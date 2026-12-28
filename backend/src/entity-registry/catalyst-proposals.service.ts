@@ -23,6 +23,8 @@ const MAX_PAGES = 5;
 const TTL_MS = 15 * 60_000;
 const TIMEOUT_MS = 10_000;
 
+type CatalystRows = { rows: UpstreamProposal[]; readAt: string };
+
 /** Reads an entity's Project Catalyst proposals live from Catalyst Explorer; never stored. */
 @Injectable()
 export class CatalystProposalsService {
@@ -30,7 +32,7 @@ export class CatalystProposalsService {
   private readonly baseUrl: string;
   private readonly cache = new Map<
     string,
-    { at: number; value: Promise<CatalystProposals> }
+    { at: number; value: Promise<CatalystRows> }
   >();
 
   constructor(
@@ -43,7 +45,22 @@ export class CatalystProposalsService {
     );
   }
 
-  read(slug: string): Promise<CatalystProposals> {
+  async read(slug: string): Promise<CatalystProposals> {
+    const { rows, readAt } = await this.readRows(slug);
+    const proposals = rows.map(toCatalystProposal).sort(byNewestFund);
+    return {
+      groups: catalystGroupsFor(slug).map((g) => ({
+        slug: g.slug,
+        url: `${CATALYST_EXPLORER_WEB}/en/groups/${encodeURIComponent(g.slug)}/proposals`,
+      })),
+      summary: summarise(proposals),
+      proposals,
+      readAt,
+    };
+  }
+
+  /** The rows as Catalyst Explorer gives them, where a missing amount is not yet a 0. */
+  readRows(slug: string): Promise<CatalystRows> {
     const groups = catalystGroupsFor(slug);
     const ids = catalystProposalIdsFor(slug);
     if (!groups.length && !ids.length)
@@ -60,18 +77,7 @@ export class CatalystProposalsService {
     ]).then((reads) => {
       // A proposal reached twice, by two groups or a group and its id, is counted once.
       const rows = new Map(reads.flat().map((row) => [row.id, row]));
-      const proposals = [...rows.values()]
-        .map(toCatalystProposal)
-        .sort(byNewestFund);
-      return {
-        groups: groups.map((g) => ({
-          slug: g.slug,
-          url: `${CATALYST_EXPLORER_WEB}/en/groups/${encodeURIComponent(g.slug)}/proposals`,
-        })),
-        summary: summarise(proposals),
-        proposals,
-        readAt: new Date().toISOString(),
-      };
+      return { rows: [...rows.values()], readAt: new Date().toISOString() };
     });
     this.cache.set(slug, { at: Date.now(), value });
     // A failed read is not cached, so the next visitor tries again.

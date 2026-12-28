@@ -1,0 +1,822 @@
+{
+  "txpipe": [
+    {
+      "id": "10aa244e-993c-41c8-b599-e5d31339326c",
+      "title": "Decentralized Demeter.run - Federated Frontend Hosting - New revenue stream for SPOs",
+      "slug": "decentralized-demeterrun-federated-frontend-hosting-new-revenue-stream-for-spos-f10",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 407857,
+      "amount_received": 407857,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/decentralized-demeterrun-federated-frontend-hosting-new-revenue-stream-for-spos-f10",
+      "fund": {
+        "title": "Fund 10"
+      },
+      "campaign": {
+        "title": "F10: SPO Tools & Community Projects"
+      }
+    },
+    {
+      "id": "17129f76-1c31-4ea3-ad27-700651c35b97",
+      "title": "by TxPipe - Cardano Buidler Fest Buenos Aires 2026",
+      "slug": "by-txpipe-cardano-buidler-fest-buenos-aires-2026-f14",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 60000,
+      "amount_received": 60000,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/by-txpipe-cardano-buidler-fest-buenos-aires-2026-f14",
+      "fund": {
+        "title": "Fund 14"
+      },
+      "campaign": {
+        "title": "F14: Cardano Open: Ecosystem"
+      }
+    },
+    {
+      "id": "17d007ca-92f6-4b18-9e49-c12ee11b7a79",
+      "title": "Telchar: Plutus blacksmith by TxPipe",
+      "slug": "telchar-plutus-blacksmith-by-txpipe-f12",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 196250,
+      "amount_received": 196250,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/telchar-plutus-blacksmith-by-txpipe-f12",
+      "fund": {
+        "title": "Fund 12"
+      },
+      "campaign": {
+        "title": "F12: Cardano Open: Developers"
+      }
+    },
+    {
+      "id": "1850989d-bc48-4ca7-af47-67e518aab0cd",
+      "title": "Griffin: A Substrate node that supports Plutus by TxPipe",
+      "slug": "griffin-a-substrate-node-that-supports-plutus-by-txpipe-f12",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 198750,
+      "amount_received": 198750,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/griffin-a-substrate-node-that-supports-plutus-by-txpipe-f12",
+      "fund": {
+        "title": "Fund 12"
+      },
+      "campaign": {
+        "title": "F12: Cardano Open: Developers"
+      }
+    },
+    {
+      "id": "2194d371-cf2b-4c65-adbb-c70272e5ac6b",
+      "title": "Asteria by TxPipe: A bot challenge to showcase the capabilities of the UTxO model",
+      "slug": "asteria-by-txpipe-a-bot-challenge-to-showcase-the-capabilities-of-the-utxo-model-f11",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 191572,
+      "amount_received": 191572,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/asteria-by-txpipe-a-bot-challenge-to-showcase-the-capabilities-of-the-utxo-model-f11",
+      "fund": {
+        "title": "Fund 11"
+      },
+      "campaign": {
+        "title": "F11: Cardano Open: Developers - technical"
+      }
+    },
+    {
+      "id": "25e05f45-84d5-4128-b010-908448084723",
+      "title": "Aiken: Smart Contract Toolchain",
+      "slug": "aiken-smart-contract-toolchain-f9",
+      "status": "unfunded",
+      "funding_status": "over_budget",
+      "amount_requested": 111480,
+      "amount_received": 0,
+      "currency": "USD",
+      "link": "https://www.catalystexplorer.com/en/proposals/aiken-smart-contract-toolchain-f9",
+      "fund": {
+        "title": "Fund 9"
+      },
+      "campaign": {
+        "title": "F9: Developer Ecosystem"
+      }
+    },
+    {
+      "id": "293931a7-609f-4c32-a649-4ac11c341609",
+      "title": "CShell by TxPipe: A Cardano wallet in your terminal",
+      "slug": "cshell-by-txpipe-a-cardano-wallet-in-your-terminal-f13",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 197143,
+      "amount_received": 197143,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/cshell-by-txpipe-a-cardano-wallet-in-your-terminal-f13",
+      "fund": {
+        "title": "Fund 13"
+      },
+      "campaign": {
+        "title": "F13: Cardano Open: Developers"
+      }
+    },
+    {
+      "id": "407c1c64-fe50-4562-a26c-1c07aabb2384",
+      "title": "Cardano Partnerchain Reference Implementation by TxPipe",
+      "slug": "cardano-partnerchain-reference-implementation-by-txpipe-f13",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 197143,
+      "amount_received": 197143,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/cardano-partnerchain-reference-implementation-by-txpipe-f13",
+      "fund": {
+        "title": "Fund 13"
+      },
+      "campaign": {
+        "title": "F13: Cardano Open: Developers"
+      }
+    },
+    {
+      "id": "4188f90b-f1d3-40d1-9631-af382961a454",
+      "title": "Marlowe - Decentralized Oracle Integration",
+      "slug": "marlowe-decentralized-oracle-integration-f10",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 235714,
+      "amount_received": 235714,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/marlowe-decentralized-oracle-integration-f10",
+      "fund": {
+        "title": "Fund 10"
+      },
+      "campaign": {
+        "title": "F10: Developer Ecosystem - The Evolution"
+      }
+    },
+    {
+      "id": "4458793b-27b9-4620-b5c8-75dd77b01109",
+      "title": "gRPC ❤️ Cardano: A streaming API for Cardano using Dolos by TxPipe",
+      "slug": "grpc-cardano-a-streaming-api-for-cardano-using-dolos-by-txpipe-f11",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 177082,
+      "amount_received": 177082,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/grpc-cardano-a-streaming-api-for-cardano-using-dolos-by-txpipe-f11",
+      "fund": {
+        "title": "Fund 11"
+      },
+      "campaign": {
+        "title": "F11: Cardano Open: Developers - technical"
+      }
+    },
+    {
+      "id": "46d211b6-389e-4bc1-b13c-d9f16318b7a8",
+      "title": "Kelley: Cardano k8s Operators",
+      "slug": "kelley-cardano-k8s-operators-f9",
+      "status": "unfunded",
+      "funding_status": "over_budget",
+      "amount_requested": 64560,
+      "amount_received": 0,
+      "currency": "USD",
+      "link": "https://www.catalystexplorer.com/en/proposals/kelley-cardano-k8s-operators-f9",
+      "fund": {
+        "title": "Fund 9"
+      },
+      "campaign": {
+        "title": "F9: Developer Ecosystem"
+      }
+    },
+    {
+      "id": "67fb352e-c764-4914-86b3-575e8746d6ae",
+      "title": "Ephemeral Cardano DevNets by TxPipe",
+      "slug": "ephemeral-cardano-devnets-by-txpipe-f13",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 197143,
+      "amount_received": 197143,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/ephemeral-cardano-devnets-by-txpipe-f13",
+      "fund": {
+        "title": "Fund 13"
+      },
+      "campaign": {
+        "title": "F13: Cardano Open: Developers"
+      }
+    },
+    {
+      "id": "6ff64d30-b6b7-49f6-9598-6f3e96fcc948",
+      "title": "Dolos: Cardano “Data Node”",
+      "slug": "dolos-cardano-data-node-f9",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 75680,
+      "amount_received": 75680,
+      "currency": "USD",
+      "link": "https://www.catalystexplorer.com/en/proposals/dolos-cardano-data-node-f9",
+      "fund": {
+        "title": "Fund 9"
+      },
+      "campaign": {
+        "title": "F9: Developer Ecosystem"
+      }
+    },
+    {
+      "id": "749c3a79-e5fa-4bd8-a7ad-7e8fd782bd5f",
+      "title": "Dolos - A step closer to a Rust node - Phase-1 Validations",
+      "slug": "dolos-a-step-closer-to-a-rust-node-phase-1-validations-f10",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 182142,
+      "amount_received": 182142,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/dolos-a-step-closer-to-a-rust-node-phase-1-validations-f10",
+      "fund": {
+        "title": "Fund 10"
+      },
+      "campaign": {
+        "title": "F10: OSDE: Open Source Dev Ecosystem"
+      }
+    },
+    {
+      "id": "8366366c-01a5-4a0c-83e7-d19a607e8e45",
+      "title": "Oura by TxPipe: going multi-chain",
+      "slug": "oura-by-txpipe-going-multi-chain-f13",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 198571,
+      "amount_received": 198571,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/oura-by-txpipe-going-multi-chain-f13",
+      "fund": {
+        "title": "Fund 13"
+      },
+      "campaign": {
+        "title": "F13: Cardano Open: Developers"
+      }
+    },
+    {
+      "id": "83fa3793-57e6-48fc-85e9-8b9a17299d64",
+      "title": "by TxPipe - API Layer for Cardano protocols using Tx3",
+      "slug": "by-txpipe-api-layer-for-cardano-protocols-using-tx3-f14",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 97917,
+      "amount_received": 97917,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/by-txpipe-api-layer-for-cardano-protocols-using-tx3-f14",
+      "fund": {
+        "title": "Fund 14"
+      },
+      "campaign": {
+        "title": "F14: Cardano Open: Developers"
+      }
+    },
+    {
+      "id": "84d8075e-eb99-4e96-bab8-f976e30dfe08",
+      "title": "by TxPipe - Shipping Oracle to unlock Cardano e-Commerce",
+      "slug": "by-txpipe-shipping-oracle-to-unlock-cardano-e-commerce-f14",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 99917,
+      "amount_received": 99917,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/by-txpipe-shipping-oracle-to-unlock-cardano-e-commerce-f14",
+      "fund": {
+        "title": "Fund 14"
+      },
+      "campaign": {
+        "title": "F14: Cardano Open: Developers"
+      }
+    },
+    {
+      "id": "90f575e3-ff3a-404e-8891-33f11eba887c",
+      "title": "Githoney by TxPipe: Dev bounty system using Marlowe contracts, deep integration with Github",
+      "slug": "githoney-by-txpipe-dev-bounty-system-using-marlowe-contracts-deep-integration-with-github-f11",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 297136,
+      "amount_received": 297136,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/githoney-by-txpipe-dev-bounty-system-using-marlowe-contracts-deep-integration-with-github-f11",
+      "fund": {
+        "title": "Fund 11"
+      },
+      "campaign": {
+        "title": "F11: Cardano Use Cases: Solution"
+      }
+    },
+    {
+      "id": "9c182d7b-883c-4d30-97fe-5cb4bc4a19ac",
+      "title": "by Txpipe - White-label e-Commerce Platform on Cardano",
+      "slug": "by-txpipe-white-label-e-commerce-platform-on-cardano-f14",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 99917,
+      "amount_received": 99917,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/by-txpipe-white-label-e-commerce-platform-on-cardano-f14",
+      "fund": {
+        "title": "Fund 14"
+      },
+      "campaign": {
+        "title": "F14: Cardano Open: Developers"
+      }
+    },
+    {
+      "id": "9e47baae-4343-453b-8c15-50970397e2b0",
+      "title": "Lace Anatomy: Tx Viewer and Builder by TxPipe",
+      "slug": "lace-anatomy-tx-viewer-and-builder-by-txpipe-f12",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 199375,
+      "amount_received": 199375,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/lace-anatomy-tx-viewer-and-builder-by-txpipe-f12",
+      "fund": {
+        "title": "Fund 12"
+      },
+      "campaign": {
+        "title": "F12: Cardano Open: Developers"
+      }
+    },
+    {
+      "id": "a0b11e03-203a-4a7d-9134-9a937f8de4eb",
+      "title": "Mithril - Open-source contributor",
+      "slug": "mithril-open-source-contributor-f10",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 143571,
+      "amount_received": 143571,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/mithril-open-source-contributor-f10",
+      "fund": {
+        "title": "Fund 10"
+      },
+      "campaign": {
+        "title": "F10: OSDE: Open Source Dev Ecosystem"
+      }
+    },
+    {
+      "id": "a7d63d7d-f36b-4862-93e5-0dbcbde90e4a",
+      "title": "Amaru: P2P networking component by TxPipe",
+      "slug": "amaru-p2p-networking-component-by-txpipe-f12",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 148125,
+      "amount_received": 148125,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/amaru-p2p-networking-component-by-txpipe-f12",
+      "fund": {
+        "title": "Fund 12"
+      },
+      "campaign": {
+        "title": "F12: Cardano Open: Developers"
+      }
+    },
+    {
+      "id": "aeb4a46b-5a06-4c0d-9744-c57088f7699a",
+      "title": "Mumak by TxPipe: A PostgreSQL custom extension to process raw Cardano CBOR",
+      "slug": "mumak-by-txpipe-a-postgresql-custom-extension-to-process-raw-cardano-cbor-f11",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 170714,
+      "amount_received": 170714,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/mumak-by-txpipe-a-postgresql-custom-extension-to-process-raw-cardano-cbor-f11",
+      "fund": {
+        "title": "Fund 11"
+      },
+      "campaign": {
+        "title": "F11: Cardano Open: Developers - technical"
+      }
+    },
+    {
+      "id": "b1d5068f-888a-4186-9e8f-32103bb2f756",
+      "title": "by TxPipe - Monitoring Dashboards Tailored for your dApp",
+      "slug": "by-txpipe-monitoring-dashboards-tailored-for-your-dapp-f14",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 97083,
+      "amount_received": 97083,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/by-txpipe-monitoring-dashboards-tailored-for-your-dapp-f14",
+      "fund": {
+        "title": "Fund 14"
+      },
+      "campaign": {
+        "title": "F14: Cardano Open: Developers"
+      }
+    },
+    {
+      "id": "b83c637f-12f6-4ac8-9898-4632d5910ed3",
+      "title": "Cardano Partnerchain SuperNode by TxPipe",
+      "slug": "cardano-partnerchain-supernode-by-txpipe-f13",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 198713,
+      "amount_received": 198713,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/cardano-partnerchain-supernode-by-txpipe-f13",
+      "fund": {
+        "title": "Fund 13"
+      },
+      "campaign": {
+        "title": "F13: Cardano Open: Developers"
+      }
+    },
+    {
+      "id": "c8c9bb7e-0c30-4b2c-a245-5132fc4ca521",
+      "title": "Oura v2",
+      "slug": "oura-v2-f9",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 44640,
+      "amount_received": 44640,
+      "currency": "USD",
+      "link": "https://www.catalystexplorer.com/en/proposals/oura-v2-f9",
+      "fund": {
+        "title": "Fund 9"
+      },
+      "campaign": {
+        "title": "F9: Developer Ecosystem"
+      }
+    },
+    {
+      "id": "caa1b672-7739-43cf-952f-794b2df1baeb",
+      "title": "Marlowe Runtime SDKs",
+      "slug": "marlowe-runtime-sdks-f10",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 154286,
+      "amount_received": 154286,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/marlowe-runtime-sdks-f10",
+      "fund": {
+        "title": "Fund 10"
+      },
+      "campaign": {
+        "title": "F10: Developer Ecosystem - The Evolution"
+      }
+    },
+    {
+      "id": "d18e2c08-7854-4734-b325-13af8041a933",
+      "title": "Hollow by TxPipe: Headless dApp Framework, a friendly SDK for off-chain development",
+      "slug": "hollow-by-txpipe-headless-dapp-framework-a-friendly-sdk-for-off-chain-development-f11",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 194444,
+      "amount_received": 194444,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/hollow-by-txpipe-headless-dapp-framework-a-friendly-sdk-for-off-chain-development-f11",
+      "fund": {
+        "title": "Fund 11"
+      },
+      "campaign": {
+        "title": "F11: Cardano Open: Developers - technical"
+      }
+    },
+    {
+      "id": "d4c31d37-29f5-473d-bac4-6522924c6e19",
+      "title": "Pallas - Open-source maintainer",
+      "slug": "pallas-open-source-maintainer-f10",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 143571,
+      "amount_received": 143571,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/pallas-open-source-maintainer-f10",
+      "fund": {
+        "title": "Fund 10"
+      },
+      "campaign": {
+        "title": "F10: OSDE: Open Source Dev Ecosystem"
+      }
+    },
+    {
+      "id": "e655054e-67a0-4880-9584-25f9ff8b6fbf",
+      "title": "Scrolls - Develop and deploy Custom GraphQL chain indexes",
+      "slug": "scrolls-develop-and-deploy-custom-graphql-chain-indexes-f10",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 207857,
+      "amount_received": 207857,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/scrolls-develop-and-deploy-custom-graphql-chain-indexes-f10",
+      "fund": {
+        "title": "Fund 10"
+      },
+      "campaign": {
+        "title": "F10: Developer Ecosystem - The Evolution"
+      }
+    },
+    {
+      "id": "e666fc47-867d-4eb0-bf09-dded172543bc",
+      "title": "Boros: Tx submission for intense workloads by TxPipe",
+      "slug": "boros-tx-submission-for-intense-workloads-by-txpipe-f12",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 198750,
+      "amount_received": 198750,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/boros-tx-submission-for-intense-workloads-by-txpipe-f12",
+      "fund": {
+        "title": "Fund 12"
+      },
+      "campaign": {
+        "title": "F12: Cardano Open: Developers"
+      }
+    },
+    {
+      "id": "ec0cca47-1c14-40fb-8245-2b11bc691367",
+      "title": "Githoney by TxPipe: Good-First-Issue Program",
+      "slug": "githoney-by-txpipe-good-first-issue-program-f13",
+      "status": "unfunded",
+      "funding_status": "over_budget",
+      "amount_requested": 199943,
+      "amount_received": 0,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/githoney-by-txpipe-good-first-issue-program-f13",
+      "fund": {
+        "title": "Fund 13"
+      },
+      "campaign": {
+        "title": "F13: Cardano Open: Developers"
+      }
+    },
+    {
+      "id": "f6b26572-7f21-4e48-a6c8-8c6b06f33069",
+      "title": "by TxPipe - Early Aiken vulnerability detection using AI",
+      "slug": "by-txpipe-early-aiken-vulnerability-detection-using-ai-f14",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 96000,
+      "amount_received": 96000,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/by-txpipe-early-aiken-vulnerability-detection-using-ai-f14",
+      "fund": {
+        "title": "Fund 14"
+      },
+      "campaign": {
+        "title": "F14: Cardano Open: Developers"
+      }
+    }
+  ],
+  "sundaeswap-labs": [
+    {
+      "id": "00bc8c87-20ee-42e8-91c0-106431a17c3d",
+      "title": "Sundae Labs: Amaru Node Development Support - Rust Developer Contract",
+      "slug": "sundae-labs-amaru-node-development-support-rust-developer-contract-f13",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 200000,
+      "amount_received": 200000,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/sundae-labs-amaru-node-development-support-rust-developer-contract-f13",
+      "fund": {
+        "title": "Fund 13"
+      },
+      "campaign": {
+        "title": "F13: Cardano Open: Developers"
+      }
+    },
+    {
+      "id": "09bd8475-eeb7-4201-b1f1-ceaf89204acc",
+      "title": "Sundae Governance + Atala Prism Integration",
+      "slug": "sundae-governance-atala-prism-integration-f10",
+      "status": "terminated",
+      "funding_status": "funded",
+      "amount_requested": 184000,
+      "amount_received": 110400,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/sundae-governance-atala-prism-integration-f10",
+      "fund": {
+        "title": "Fund 10"
+      },
+      "campaign": {
+        "title": "F10: Atala PRISM: Launch Ecosystem"
+      }
+    },
+    {
+      "id": "199dd603-a0fe-440a-b350-664470d882ec",
+      "title": "Sundae Labs Hydra Ledger-only Mode",
+      "slug": "sundae-labs-hydra-ledger-only-mode-f10",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 588000,
+      "amount_received": 588000,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/sundae-labs-hydra-ledger-only-mode-f10",
+      "fund": {
+        "title": "Fund 10"
+      },
+      "campaign": {
+        "title": "F10: Development & Infrastructure"
+      }
+    },
+    {
+      "id": "248bb148-5211-4e6d-8df0-c7e4cdcb514b",
+      "title": "Sundae Labs UPLC Debugger (Gastronomy): Feature upgrades and enhancements",
+      "slug": "sundae-labs-uplc-debugger-gastronomy-feature-upgrades-and-enhancements-f13",
+      "status": "unfunded",
+      "funding_status": "over_budget",
+      "amount_requested": 100000,
+      "amount_received": 0,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/sundae-labs-uplc-debugger-gastronomy-feature-upgrades-and-enhancements-f13",
+      "fund": {
+        "title": "Fund 13"
+      },
+      "campaign": {
+        "title": "F13: Cardano Use Cases: Product"
+      }
+    },
+    {
+      "id": "2e532bdb-b226-4d6d-8795-fdb2934f1e4c",
+      "title": "Sundae Labs Hydra Transaction Stream Plugin",
+      "slug": "sundae-labs-hydra-transaction-stream-plugin-f10",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 588000,
+      "amount_received": 588000,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/sundae-labs-hydra-transaction-stream-plugin-f10",
+      "fund": {
+        "title": "Fund 10"
+      },
+      "campaign": {
+        "title": "F10: Development & Infrastructure"
+      }
+    },
+    {
+      "id": "40e804b9-c7f2-4958-88ad-95158bc1d2b7",
+      "title": "Margin Pool: Enhanced Liquidity for Margin Trading on SundaeSwap",
+      "slug": "margin-pool-enhanced-liquidity-for-margin-trading-on-sundaeswap-f11",
+      "status": "terminated",
+      "funding_status": "funded",
+      "amount_requested": 300000,
+      "amount_received": 60000,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/margin-pool-enhanced-liquidity-for-margin-trading-on-sundaeswap-f11",
+      "fund": {
+        "title": "Fund 11"
+      },
+      "campaign": {
+        "title": "F11: Cardano Use Cases: Solution"
+      }
+    },
+    {
+      "id": "6de8fd6e-926b-4057-ba33-6f6b05c345af",
+      "title": "SundaeSwap Aiken Smart Contracts",
+      "slug": "sundaeswap-aiken-smart-contracts-f10",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 276000,
+      "amount_received": 276000,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/sundaeswap-aiken-smart-contracts-f10",
+      "fund": {
+        "title": "Fund 10"
+      },
+      "campaign": {
+        "title": "F10: Products & Integrations"
+      }
+    },
+    {
+      "id": "8da0747d-63c1-4d13-b7d7-d9f6066c605c",
+      "title": "Sundae Labs Next-Gen UPLC Debugger with Aiken Integration",
+      "slug": "sundae-labs-next-gen-uplc-debugger-with-aiken-integration-f11",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 140000,
+      "amount_received": 140000,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/sundae-labs-next-gen-uplc-debugger-with-aiken-integration-f11",
+      "fund": {
+        "title": "Fund 11"
+      },
+      "campaign": {
+        "title": "F11: Cardano Open: Developers - technical"
+      }
+    },
+    {
+      "id": "9531cfe9-9ab2-48d2-a6ee-31ec3eedc612",
+      "title": "Sundae Labs Credit Protocol powered by Gummiworm - Leveraging SundaeSwap V3 and Permissioned Liquidity Pools to bring real-world assets on-chain",
+      "slug": "sundae-labs-credit-protocol-powered-by-gummiworm-leveraging-sundaeswap-v3-and-permissioned-liquidity-pools-to-bring-real-world-assets-on-chain-f13",
+      "status": "unfunded",
+      "funding_status": "over_budget",
+      "amount_requested": 500000,
+      "amount_received": 0,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/sundae-labs-credit-protocol-powered-by-gummiworm-leveraging-sundaeswap-v3-and-permissioned-liquidity-pools-to-bring-real-world-assets-on-chain-f13",
+      "fund": {
+        "title": "Fund 13"
+      },
+      "campaign": {
+        "title": "F13: Cardano Use Cases: Product"
+      }
+    },
+    {
+      "id": "9b88b7be-4ea1-4b23-91ec-cf8b29bb1d6b",
+      "title": "Sundae Labs Automated Price Discovery",
+      "slug": "sundae-labs-automated-price-discovery-f10",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 310000,
+      "amount_received": 310000,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/sundae-labs-automated-price-discovery-f10",
+      "fund": {
+        "title": "Fund 10"
+      },
+      "campaign": {
+        "title": "F10: DAOs <3 Cardano"
+      }
+    },
+    {
+      "id": "c5431597-53e8-4ff7-9b89-a98d7449cde9",
+      "title": "Regulated and Permissioned DeFi with Sundae and Kora Labs",
+      "slug": "regulated-and-permissioned-defi-with-sundae-and-kora-labs-f11",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 100000,
+      "amount_received": 100000,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/regulated-and-permissioned-defi-with-sundae-and-kora-labs-f11",
+      "fund": {
+        "title": "Fund 11"
+      },
+      "campaign": {
+        "title": "F11: Cardano Use Cases: Concept"
+      }
+    },
+    {
+      "id": "d6107bbb-9fea-4d36-9c90-8b3f7ac43d2f",
+      "title": "Sundae Labs Comprehensive Specification Development for Gummiworm Protocol on Cardano",
+      "slug": "sundae-labs-comprehensive-specification-development-for-gummiworm-protocol-on-cardano-f11",
+      "status": "in_progress",
+      "funding_status": "funded",
+      "amount_requested": 100000,
+      "amount_received": 54000,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/sundae-labs-comprehensive-specification-development-for-gummiworm-protocol-on-cardano-f11",
+      "fund": {
+        "title": "Fund 11"
+      },
+      "campaign": {
+        "title": "F11: Cardano Use Cases: Concept"
+      }
+    },
+    {
+      "id": "dc309cc4-7e13-41a2-ae6c-06edadfdbb72",
+      "title": "Sorbet Wallet Debugger, by Sundae Labs",
+      "slug": "sorbet-wallet-debugger-by-sundae-labs-f10",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 200000,
+      "amount_received": 200000,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/sorbet-wallet-debugger-by-sundae-labs-f10",
+      "fund": {
+        "title": "Fund 10"
+      },
+      "campaign": {
+        "title": "F10: Developer Ecosystem - The Evolution"
+      }
+    },
+    {
+      "id": "f8b239ca-091f-475f-af0b-aa65f9dea974",
+      "title": "SundaeSwap Smart Contract Audit",
+      "slug": "sundaeswap-smart-contract-audit-f10",
+      "status": "complete",
+      "funding_status": "funded",
+      "amount_requested": 167000,
+      "amount_received": 167000,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/sundaeswap-smart-contract-audit-f10",
+      "fund": {
+        "title": "Fund 10"
+      },
+      "campaign": {
+        "title": "F10: Products & Integrations"
+      }
+    },
+    {
+      "id": "f8d310c4-ec10-4d54-a90d-9ae133dbebb5",
+      "title": "CoSponsor by Sundae Labs: A Community Crowdfunding Tool for Proposal Submission",
+      "slug": "cosponsor-by-sundae-labs-a-community-crowdfunding-tool-for-proposal-submission-f13",
+      "status": "terminated",
+      "funding_status": "funded",
+      "amount_requested": 100000,
+      "amount_received": 64000,
+      "currency": "ADA",
+      "link": "https://www.catalystexplorer.com/en/proposals/cosponsor-by-sundae-labs-a-community-crowdfunding-tool-for-proposal-submission-f13",
+      "fund": {
+        "title": "Fund 13"
+      },
+      "campaign": {
+        "title": "F13: Cardano Open: Developers"
+      }
+    }
+  ]
+}
