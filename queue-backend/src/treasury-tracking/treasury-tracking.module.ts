@@ -1,7 +1,10 @@
 import { Module } from '@nestjs/common';
 import { BlockfrostModule } from '../blockfrost/blockfrost.module';
 import { ContractDiscovery } from './contract-discovery';
+import { TransactionReader } from './transaction-reader';
+import { TransactionSync } from './transaction-sync';
 import { TreasuryContractStore } from './treasury-contract.store';
+import { TreasuryLedgerStore } from './treasury-ledger.store';
 import { TreasurySource } from './treasury-source';
 import { TreasuryTrackingWorker } from './treasury-tracking.worker';
 
@@ -10,7 +13,10 @@ import { TreasuryTrackingWorker } from './treasury-tracking.worker';
   imports: [BlockfrostModule],
   providers: [
     ContractDiscovery,
+    TransactionReader,
+    TransactionSync,
     TreasuryContractStore,
+    TreasuryLedgerStore,
     TreasurySource,
     TreasuryTrackingWorker,
   ],

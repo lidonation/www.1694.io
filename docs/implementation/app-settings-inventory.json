@@ -1232,6 +1232,16 @@
         "CMS_SITE_DISPLAY_ORIGIN",
         "WORKSTREAMS_CMS_ORIGIN"
       ]
+    },
+    {
+      "id": "treasury-tracking-gateway",
+      "owner": "Platform Operations",
+      "decision": "The treasury tracking job's own network, gateway and client key (#867); deployment-only, never editable in the CMS. The job is off while any is missing.",
+      "keys": [
+        "TREASURY_TRACKING_API_PROJECT_ID",
+        "TREASURY_TRACKING_API_URL",
+        "TREASURY_TRACKING_NETWORK"
+      ]
     }
   ]
 }

@@ -15,11 +15,18 @@ const SETTINGS = {
 export type TreasuryChain = Pick<
   BlockfrostService,
   | 'getAddressAssetUtxos'
+  | 'getAddressTransactions'
   | 'getAssetAddresses'
   | 'getBlock'
+  | 'getLatestBlock'
   | 'getScriptCbor'
+  | 'getScriptDatum'
+  | 'getTransaction'
   | 'getTransactionMetadata'
+  | 'getTransactionRedeemers'
   | 'getTransactionsByMetadataLabel'
+  | 'getTransactionUtxos'
+  | 'getTransactionWithdrawals'
   | 'readGatewayGovernance'
 >;
 
