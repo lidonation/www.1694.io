@@ -213,7 +213,102 @@ test('hides results from the previous query during the debounce', async () => {
   expect(screen.getByText('Alice')).toBeVisible();
   fireEvent.change(input, { target: { value: 'bob' } });
   expect(screen.queryByText('Alice')).toBeNull();
-  expect(screen.queryByTestId('global-search-more-drep')).toBeNull();
+  // Placeholders for the new words are there at once, so the panel never blinks
+  // empty, and nothing is asked for until typing pauses.
+  const dreps = screen.getByTestId('global-search-group-drep');
+  expect(dreps.querySelectorAll('[data-skeleton]').length).toBeGreaterThan(0);
+  expect(requested.some((url) => url.search.includes('bob'))).toBe(false);
+  fireEvent.click(screen.getByTestId('global-search-more-action'));
+  expect(state.push).toHaveBeenLastCalledWith(
+    '/cardano-governance-actions?q=bob',
+  );
+});
+
+test('fills each group as its own search lands, from alternating sides', async () => {
+  let landDreps = (_: Response) => {};
+  const answer = vi.mocked(fetch).getMockImplementation()!;
+  vi.mocked(fetch).mockImplementation((input, init) =>
+    new URL(input as URL).pathname === '/dreps'
+      ? new Promise((resolve) => (landDreps = resolve))
+      : answer(input, init),
+  );
+  const input = await open();
+  fireEvent.change(input, { target: { value: 'ada' } });
+  await act(() => vi.advanceTimersByTimeAsync(300));
+
+  // The slow group keeps its placeholders and holds nobody back.
+  const dreps = screen.getByTestId('global-search-group-drep');
+  expect(dreps.querySelector('[data-skeleton]')).not.toBeNull();
+  const action = screen.getByText('Ada treasury').closest('[data-search-hit]')!;
+  expect(action.closest('[data-search-side]')).toHaveAttribute(
+    'data-search-side',
+    'right',
+  );
+
+  await act(async () => landDreps(Response.json(bodies.dreps)));
+  const alice = await screen.findByText('Alice');
+  expect(alice.closest('[data-search-side]')).toHaveAttribute(
+    'data-search-side',
+    'left',
+  );
+  expect(
+    screen
+      .getByTestId('global-search-group-drep')
+      .querySelector('[data-skeleton]'),
+  ).toBeNull();
+});
+
+test('the next query keeps the room each group needed, without reviving empty ones', async () => {
+  const input = await open();
+  fireEvent.change(input, { target: { value: 'ada' } });
+  await act(() => vi.advanceTimersByTimeAsync(300));
+  expect(screen.queryByTestId('global-search-group-entity')).toBeNull();
+
+  fireEvent.change(input, { target: { value: 'adap' } });
+  const avatars = (kind: string) =>
+    screen
+      .getByTestId(`global-search-group-${kind}`)
+      .querySelectorAll('[data-skeleton].size-8').length;
+  expect([avatars('drep'), avatars('action')]).toEqual([2, 1]);
+  expect(screen.queryByTestId('global-search-group-entity')).toBeNull();
+});
+
+test('a group with no results that names its scope stays between keystrokes', async () => {
+  const saved = bodies['actions-proposals'];
+  bodies['actions-proposals'] = {
+    groupName: 'Intersect',
+    cycleLabel: '2026',
+    data: [],
+    total: 0,
+  };
+  try {
+    const input = await open();
+    fireEvent.change(input, { target: { value: 'ada' } });
+    await act(() => vi.advanceTimersByTimeAsync(300));
+    const proposals = screen.getByTestId('global-search-group-proposal');
+    expect(proposals).toHaveTextContent('Intersect · 2026');
+
+    fireEvent.change(input, { target: { value: 'adap' } });
+    expect(screen.getByTestId('global-search-group-proposal')).toBe(proposals);
+    expect(proposals).toHaveTextContent('Intersect · 2026');
+    expect(proposals.querySelector('[data-skeleton]')).toBeNull();
+  } finally {
+    bodies['actions-proposals'] = saved;
+  }
+});
+
+test('a letter typed and deleted leaves the results in place', async () => {
+  const input = await open();
+  fireEvent.change(input, { target: { value: 'ada' } });
+  await act(() => vi.advanceTimersByTimeAsync(300));
+  fireEvent.change(input, { target: { value: 'adap' } });
+  fireEvent.change(input, { target: { value: 'ada' } });
+  const alice = screen.getByText('Alice');
+
+  vi.mocked(fetch).mockImplementation(() => new Promise(() => {}));
+  await act(() => vi.advanceTimersByTimeAsync(300));
+  expect(screen.getByText('Alice')).toBe(alice);
+  expect(document.querySelector('[data-skeleton]')).toBeNull();
 });
 
 test('accepts actions with an unknown public type', async () => {
