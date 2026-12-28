@@ -386,7 +386,7 @@ const changeOf = ({
   return change && publicChanges.has(change) ? change : undefined;
 };
 
-const currency = z.enum(['ADA', 'USD']);
+const currency = z.enum(['ADA', 'USD', 'USDM']);
 const catalystStatus = z.enum([
   'funded',
   'not_approved',
@@ -427,18 +427,21 @@ const catalystResponse = z.object({
 });
 type Catalyst = z.output<typeof catalystResponse>;
 
-/** An amount under the name of its currency; the two are never added up. */
+const currencySuffix = { ADA: 'Ada', USD: 'Usd', USDM: 'Usdm' } as const;
+/** An amount under the name of its currency; currencies are never added up. */
 const inCurrency = <Name extends string>(
   name: Name,
   unit: z.output<typeof currency>,
   amount: number,
 ) =>
-  (unit === 'ADA'
-    ? { [`${name}Ada`]: adaDecimal.parse(amount) }
-    : { [`${name}Usd`]: amount }) as Partial<
-    Record<`${Name}Ada`, string> & Record<`${Name}Usd`, number>
+  ({
+    [`${name}${currencySuffix[unit]}`]:
+      unit === 'ADA' ? adaDecimal.parse(amount) : amount,
+  }) as Partial<
+    Record<`${Name}Ada`, string> & Record<`${Name}${'Usd' | 'Usdm'}`, number>
   >;
 
+const usdm = usd.describe('In USDM, a US dollar token.');
 const catalystShape = z.object({
   proposals: count,
   funded: count,
@@ -449,6 +452,8 @@ const catalystShape = z.object({
   receivedAda: adaAmountSchema.optional(),
   awardedUsd: usd.optional(),
   receivedUsd: usd.optional(),
+  awardedUsdm: usdm.optional(),
+  receivedUsdm: usdm.optional(),
   readAt: z.string(),
 });
 const catalystFields = ({
@@ -633,10 +638,12 @@ export const getEntity = defineTool({
           completion,
           awardedAda: adaAmountSchema.optional(),
           awardedUsd: usd.optional(),
+          awardedUsdm: usdm.optional(),
           requestedAda: adaAmountSchema
             .optional()
             .describe('Given when it was not funded.'),
           requestedUsd: usd.optional(),
+          requestedUsdm: usdm.optional(),
         }),
       )
       .optional(),
