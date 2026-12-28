@@ -1,0 +1,25 @@
+{{- $scaling := .Values.frontend.autoscaling | default dict }}
+{{- if and $scaling.enabled (gt (int .Values.frontend.replicaCount) 0) }}
+{{- if lt (int $scaling.maxReplicas) (int .Values.frontend.replicaCount) }}
+{{- fail "frontend.autoscaling.maxReplicas must be at least frontend.replicaCount" }}
+{{- end }}
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: "{{ $.Chart.Name }}-frontend"
+  namespace: {{ .Values.namespace }}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: "{{ $.Chart.Name }}-frontend"
+  minReplicas: {{ .Values.frontend.replicaCount }}
+  maxReplicas: {{ $scaling.maxReplicas }}
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: AverageValue
+          averageValue: {{ $scaling.targetCPU | quote }}
+{{- end }}
