@@ -17,6 +17,8 @@ import {
   type PaidProject,
   type PartFigure,
   type PartProjects,
+  type SuppliedFigure,
+  type UsdmAgreement,
 } from './entity-funds';
 
 const report = {
@@ -404,6 +406,100 @@ describe('entityFunds: a figure the entity supplies', () => {
       figures(entityFunds([part({ distributed: chain(2) })], [own]))
         .distributed,
     ).toMatchObject({ amount: '2000000', source: { kind: 'on chain' } });
+  });
+});
+
+describe('entityFunds: agreements paid in USDM (#884)', () => {
+  const journal = {
+    name: 'Payment journal',
+    url: 'https://example.org/journal',
+    readAt: '2026-12-28',
+  };
+  const agreement = (
+    amounts: number[],
+    source = journal,
+  ): UsdmAgreement['agreement'] => ({
+    payments: amounts.map((amount) => ({
+      transaction: 'a'.repeat(64),
+      paidOn: '2026-05-01',
+      amount,
+      treasury: 'Core',
+      note: 'Work',
+    })),
+    source,
+  });
+  const own = (...args: Parameters<typeof agreement>): UsdmAgreement => ({
+    agreement: agreement(...args),
+    shared: false,
+  });
+  const funds = (
+    agreements: UsdmAgreement[],
+    parts: FundsPart[] = [],
+    supplied: SuppliedFigure[] = [],
+  ) => figures(entityFunds(parts, supplied, [], undefined, agreements));
+  const nothingInAda = {
+    awarded: { kind: 'not published' },
+    distributed: { kind: 'not published' },
+    returned: { kind: 'not published' },
+  };
+
+  it('gives an entity with only USDM agreements the exact sum of its payments', () => {
+    const record = {
+      ...journal,
+      name: 'On-chain record',
+      readAt: '2026-12-27',
+    };
+    expect(funds([own([0.1, 0.2]), own([64962.75], record), own([5])])).toEqual(
+      {
+        kind: 'figures',
+        ...nothingInAda,
+        paidInUsdm: {
+          kind: 'amount',
+          currency: 'USDM',
+          amount: '64968.05',
+          source: {
+            kind: 'reported',
+            reports: [journal, record],
+            readAt: '2026-12-27',
+          },
+        },
+        onlyUsdm: true,
+      },
+    );
+  });
+
+  it('keeps the ada totals of an entity that also has a USDM agreement', () => {
+    const ada = [part({ awarded: chain(100) })];
+    const both = funds([own([7])], ada);
+    expect(both).toEqual({
+      ...figures(entityFunds(ada)),
+      paidInUsdm: expect.objectContaining({ amount: '7' }) as unknown,
+    });
+    expect(both.awarded).toMatchObject({ amount: '100000000' });
+  });
+
+  it('does not call an entity USDM only when an ada figure is missing or its own', () => {
+    const missing = [withFigure('awarded', notPublished)];
+    expect(funds([own([7])], missing)).not.toHaveProperty('onlyUsdm');
+    const supplied: SuppliedFigure = {
+      figure: 'awarded',
+      amountLovelace: '1',
+      recordedOn: '2026-11-20',
+    };
+    expect(funds([own([7])], [], [supplied])).not.toHaveProperty('onlyUsdm');
+  });
+
+  it('leaves a shared agreement out of the sum and counts it', () => {
+    const together = { agreement: agreement([1000]), shared: true };
+    expect(funds([own([7]), together]).paidInUsdm).toMatchObject({
+      kind: 'amount',
+      amount: '7',
+      excludesShared: 1,
+    });
+    expect(funds([together, together]).paidInUsdm).toEqual({
+      kind: 'not attributable',
+      reason: 'shared-between-entities',
+    });
   });
 });
 

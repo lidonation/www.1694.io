@@ -5117,6 +5117,7 @@
       "governanceActions": "Hành động quản trị",
       "proposals": "Đề xuất ngoài chuỗi",
       "awarded": "Được trao",
+      "paidInUsdm": "Đã trả bằng USDM",
       "groupFigures": "Số liệu nằm trên trang nhóm của tổ chức này",
       "viewProfile": "Xem hồ sơ",
       "viewProfileName": "Xem hồ sơ của {name}"
@@ -5294,6 +5295,9 @@
       "milestones": "Cột mốc đã hoàn thành",
       "milestonesValue": "{completed} trên {total}",
       "stablecoin": "Thanh toán bằng stablecoin, nên tiến độ được hiển thị theo số cột mốc đã hoàn thành.",
+      "paidInUsdm": "Đã trả bằng USDM",
+      "paidInUsdmNote": "Số tiền đã thanh toán đến nay theo các thỏa thuận, bằng một stablecoin đô la Mỹ. Số tiền không được quy đổi sang ada.",
+      "excludesSharedAgreements": "{count, plural, other {Không tính # thỏa thuận được chia sẻ với tổ chức khác.}}",
       "reasons": {
         "return-shared-by-cycle": "Khoản hoàn trả được thực hiện cho nhiều đề xuất cùng lúc nên không thể chia cho từng đề xuất.",
         "return-shared-by-group": "Khoản hoàn trả được thực hiện cho cả nhóm nên không thể chia cho các đề xuất của nhóm.",

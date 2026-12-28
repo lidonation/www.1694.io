@@ -8,8 +8,11 @@ export type NumericFigure =
 export type MissingFigure =
   { kind: 'not-published' } | { kind: 'not-imported' };
 
+/** An amount in an asset other than ada, as an exact decimal. It is never compared with ada. */
+export type TokenFigure = { kind: 'token'; ticker: string; amount: string };
+
 export type BudgetFigureValue =
-  NumericFigure | MissingFigure | { kind: 'quote'; text: string };
+  NumericFigure | MissingFigure | TokenFigure | { kind: 'quote'; text: string };
 
 export type FigureSource = {
   id: string;

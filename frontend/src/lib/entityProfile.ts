@@ -61,17 +61,16 @@ export const entityProposalSchema = z.object({
   }),
 });
 
+const reportedSource = z.object({
+  kind: z.literal('reported'),
+  reports: z
+    .array(z.object({ name: z.string().min(1), url: z.string(), readAt: day }))
+    .min(1),
+  readAt: day,
+});
 const figureSource = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('on chain'), readAt: day }),
-  z.object({
-    kind: z.literal('reported'),
-    reports: z
-      .array(
-        z.object({ name: z.string().min(1), url: z.string(), readAt: day }),
-      )
-      .min(1),
-    readAt: day,
-  }),
+  reportedSource,
   z.object({ kind: z.literal('entity'), recordedOn: day }),
 ]);
 export const entityLinkKinds = [
@@ -128,6 +127,21 @@ const milestones = z.object({
   excludesShared: z.number().int().positive().optional(),
   ...projectTotal,
 });
+
+/** Paid under the entity's own USDM agreements; absent from an API older than #884. */
+export const usdmPayments = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('amount'),
+    currency: z.literal('USDM'),
+    amount: z.string().regex(/^\d+(?:\.\d+)?$/),
+    source: reportedSource,
+    excludesShared: z.number().int().positive().optional(),
+  }),
+  z.object({
+    kind: z.literal('not attributable'),
+    reason: z.literal('shared-between-entities'),
+  }),
+]);
 
 // A link in force from the wallet-link API (#516), shaped for the LinkedWallet row.
 const linkedWallet = z
@@ -213,6 +227,8 @@ export const entityProfileSchema = z
           )
           .optional(),
         contracts: z.array(linkedContract).optional(),
+        paidInUsdm: usdmPayments.optional(),
+        onlyUsdm: z.literal(true).optional(),
       })
       .optional(),
   })

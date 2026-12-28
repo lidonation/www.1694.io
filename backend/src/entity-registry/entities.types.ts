@@ -1,4 +1,8 @@
-import type { EntityFigure, EntityFunds } from './entity-funds.contract';
+import type {
+  EntityFigure,
+  EntityFunds,
+  EntityUsdmPayments,
+} from './entity-funds.contract';
 import type { GovernanceActionFreshness } from 'src/governance-actions/governance-action-record.types';
 import type { EntityCatalogue } from './entity-registry.schema';
 
@@ -19,6 +23,8 @@ export interface EntityListRow {
   governanceActionsCount: number;
   offChainProposalsCount: number;
   awarded: EntityFigure | Extract<EntityFunds, { kind: 'on group page' }>;
+  /** Beside Awarded, and no part of the order. */
+  paidInUsdm?: EntityUsdmPayments;
   /** Catalyst Explorer group slug when one is linked; proposals are read live. */
   catalystGroup: string | null;
   /** Whether Project Catalyst proposals are linked, by group or one by one. */

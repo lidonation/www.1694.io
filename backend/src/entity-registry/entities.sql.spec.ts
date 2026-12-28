@@ -22,7 +22,11 @@ import {
   createValidationTestApp,
   expectValidationError,
 } from '../../test/helpers/validation-test-app';
-import type { EntityFunds, EntityFigure } from './entity-funds.contract';
+import type {
+  EntityFigure,
+  EntityFunds,
+  EntityUsdmPayments,
+} from './entity-funds.contract';
 import { EntityFundsService } from './entity-funds.service';
 import { EntitiesController } from './entities.controller';
 import { EntitiesService } from './entities.service';
@@ -417,6 +421,43 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
       'ent-sort-b',
     ]);
     expect(page.totalItems).toBe(3);
+  });
+  it('gives what was paid in USDM beside Awarded, and keeps it out of the order (#884)', async () => {
+    await add('ent_sort_a', 'Sort Alpha');
+    await add('ent_sort_b', 'Sort Bravo');
+    const paidInUsdm: EntityUsdmPayments = {
+      kind: 'amount',
+      currency: 'USDM',
+      amount: '791390.75',
+      source: { kind: 'reported', reports: [], readAt: '2026-12-28' },
+    };
+    const nothing = { kind: 'not published' } as const;
+    const figures = { distributed: nothing, returned: nothing };
+    readFunds.mockResolvedValueOnce(
+      new Map<string, EntityFunds>([
+        [
+          'ent_sort_a',
+          { kind: 'figures', awarded: nothing, ...figures, paidInUsdm },
+        ],
+        [
+          'ent_sort_b',
+          {
+            kind: 'figures',
+            awarded: {
+              kind: 'amount',
+              amount: '1',
+              source: { kind: 'on chain', readAt: '2026-12-01' },
+            },
+            ...figures,
+          },
+        ],
+      ]),
+    );
+    const { data } = await list({ q: 'Sort', sort: 'awarded' });
+    expect(data.map((r) => [r.slug, r.paidInUsdm])).toEqual([
+      ['ent-sort-b', undefined],
+      ['ent-sort-a', paidInUsdm],
+    ]);
   });
   it('does not silently replace a failed funds read with an unpublished figure', async () => {
     readFunds.mockResolvedValueOnce(new Map());

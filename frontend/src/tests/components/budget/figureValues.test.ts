@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import {
+  decimalText,
   figureDifference,
   isNumericFigure,
   isZeroFigure,
@@ -34,6 +35,7 @@ test('never compares quotations, missing states or incompatible units', () => {
     { kind: 'not-published' },
     { kind: 'not-imported' },
     { kind: 'count', value: 20 },
+    { kind: 'token', ticker: 'USDM', amount: '20' },
   ];
   for (const value of values)
     expect(
@@ -78,4 +80,11 @@ test('numeric API ADA adaptation handles exponent notation and rounds only at th
   });
   expect(() => adaSourceValue(Infinity)).toThrow('Invalid ADA');
   expect(() => adaSourceValue(-1)).toThrow('Invalid ADA');
+});
+
+test('a decimal string keeps every digit', () => {
+  expect(decimalText('9007199254740993.000001', 'en')).toBe(
+    '9,007,199,254,740,993.000001',
+  );
+  expect(decimalText('791390.75', 'de')).toBe('791.390,75');
 });

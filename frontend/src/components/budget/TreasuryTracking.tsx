@@ -32,6 +32,7 @@ import {
   type TreasuryReading,
   type WholeContract,
 } from '@/lib/treasuryTracking';
+import { decimalText } from './figureValues';
 import { useTrackingTranslations } from './useTrackingTranslations';
 
 export function NotAvailable({ children }: { children?: ReactNode }) {
@@ -115,13 +116,9 @@ export function AssetAmount({
         {adaValue(amount, locale, 'full', 'signing')}
       </span>
     );
-  // Intl keeps a decimal string exact, unlike an intermediate Number.
-  const value = new Intl.NumberFormat(locale, {
-    maximumFractionDigits: 20,
-  }).format(amount as `${number}`);
   return (
     <span className="wrap-anywhere">
-      {value}
+      {decimalText(amount, locale)}
       {asset && <span translate="no"> {asset}</span>}
     </span>
   );

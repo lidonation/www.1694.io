@@ -20,6 +20,13 @@ const routes = {
 };
 const get = (input: Record<string, unknown> = {}, answers = {}) =>
   run('get_entity', { entity: 'txpipe', ...input }, { ...routes, ...answers });
+const paidInUsdm = {
+  kind: 'amount',
+  currency: 'USDM',
+  amount: '791390.75',
+  source: { kind: 'reported', reports: [], readAt: '2026-12-28' },
+  excludesShared: 1,
+};
 const size = (result: unknown) => JSON.stringify(result).length;
 const long = '"\\\n\u0001'.repeat(100);
 
@@ -103,6 +110,16 @@ describe('list_entities', () => {
     expect(JSON.stringify(result).match(/amountAda/g)).toHaveLength(1);
   });
 
+  test('gives what USDM agreements paid beside the ada', async () => {
+    const [first, ...others] = recorded.list.data;
+    const { result } = await list(
+      {},
+      { ...recorded.list, data: [{ ...first, paidInUsdm }, ...others] },
+    );
+    expect(result?.entities[0].paidUsdm).toBe('791390.75');
+    expect(result?.entities[1]).not.toHaveProperty('paidUsdm');
+  });
+
   test('fits six long names', async () => {
     const data = recorded.list.data.map((row) => ({
       ...row,
@@ -114,6 +131,7 @@ describe('list_entities', () => {
         source: { kind: 'on chain', readAt: '2026-11-19' },
         excludesShared: 3,
       },
+      paidInUsdm,
     }));
     const { outcome, result } = await list({}, { ...recorded.list, data });
     expect(outcome.status).toBe('ok');
@@ -239,6 +257,44 @@ describe('get_entity', () => {
     expect(result?.distributed).toMatchObject({ leavesOutProjects: 1 });
     expect(result?.awarded).not.toHaveProperty('leavesOutProjects');
     expect(result).not.toHaveProperty('sharedProjects');
+  });
+
+  test('gives what USDM agreements paid with its currency, apart from ada', async () => {
+    const paid = (over: object) => ({
+      'entities/txpipe': {
+        ...entity,
+        funds: { ...entity.funds, paidInUsdm, ...over },
+      },
+    });
+    const amount = {
+      currency: 'USDM',
+      amount: '791390.75',
+      source: 'reported',
+      readAt: '2026-12-28',
+      leavesOutAgreements: 1,
+    };
+    const both = await get({}, paid({}));
+    expect(both.result?.paidInUsdm).toEqual(amount);
+    expect(both.result?.awarded).toHaveProperty('amountAda');
+
+    const only = await get({}, paid({ onlyUsdm: true }));
+    expect(only.result?.paidInUsdm).toEqual(amount);
+    expect(only.result).not.toHaveProperty('awarded');
+    expect(only.result).not.toHaveProperty('distributed');
+
+    const shared = await get(
+      {},
+      paid({
+        paidInUsdm: {
+          kind: 'not attributable',
+          reason: 'shared-between-entities',
+        },
+      }),
+    );
+    expect(shared.result?.paidInUsdm).toEqual({
+      currency: 'USDM',
+      unknown: 'shared_between_entities',
+    });
   });
 
   test('milestones take the place of an amount, beside the tokens paid', async () => {

@@ -96,6 +96,42 @@ export default function TreasuryTrackingFixture() {
           }}
         />
       </div>
+      {([undefined, true] as const).map((onlyUsdm) => (
+        <div key={String(onlyUsdm)} data-card="usdm">
+          <EntityFundsFigures
+            entity={{ name: 'Sample', slug: 'sample', status: 'claimed' }}
+            funds={{
+              kind: 'figures',
+              awarded: {
+                kind: 'amount',
+                amount: '8436929500000',
+                source: onChain,
+              },
+              distributed: { kind: 'not published' },
+              returned: { kind: 'zero', amount: '0', source: onChain },
+              paidInUsdm: {
+                kind: 'amount',
+                currency: 'USDM',
+                amount: '791390.75',
+                source: {
+                  kind: 'reported',
+                  reports: [
+                    'Amaru treasury journal 2025',
+                    'Payment record in the transaction',
+                  ].map((name) => ({
+                    name,
+                    url: 'https://github.com/pragma-org/amaru-treasury',
+                    readAt: '2026-12-28',
+                  })),
+                  readAt: '2026-12-28',
+                },
+                excludesShared: 1,
+              },
+              onlyUsdm,
+            }}
+          />
+        </div>
+      ))}
     </div>
   );
 }

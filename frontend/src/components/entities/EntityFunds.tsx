@@ -10,6 +10,7 @@ import { useFigureTranslations } from '@/components/budget/useFigureTranslations
 import { useTrackingTranslations } from '@/components/budget/useTrackingTranslations';
 import { DateValue } from '@/components/formatting/Values';
 import { Badge } from '@/components/ui/Badge';
+import { cx } from '@/components/ui/classes';
 import { ExternalLink } from '@/components/ui/ExternalLink';
 import type {
   FigureBySourceProps,
@@ -22,6 +23,10 @@ type Metric = 'awarded' | 'distributed' | 'returned';
 type EntityFundsTokens = NonNullable<
   EntityFunds['sharedProjects']
 >[number]['paid'];
+
+/** Each payment record is its own report, so several can have the same name. */
+const reportNames = (reports: readonly { name: string }[]) =>
+  [...new Set(reports.map(({ name }) => name))].join(', ');
 
 /** Actions received with another entity are left out of a total and named beside it. */
 function ExcludesShared({ count }: { count?: number }) {
@@ -158,8 +163,7 @@ function Figure({
     value,
   };
   let chainLabel: string | undefined;
-  if (source.kind === 'reported')
-    chainLabel = source.reports.map((report) => report.name).join(', ');
+  if (source.kind === 'reported') chainLabel = reportNames(source.reports);
   if (source.kind === 'entity') {
     chain = { ...chain, from: 'entity' };
     chainLabel = entity.name;
@@ -182,6 +186,66 @@ function Figure({
   );
 }
 
+const box =
+  'bg-surface-raised border-border-subtle rounded-large p-space-5 gap-space-3 flex min-w-0 flex-col border wrap-anywhere';
+
+/** Paid under USDM agreements: beside the ada totals, never converted to ada or added to them. */
+function PaidInUsdm({
+  payments,
+  name,
+}: {
+  payments: NonNullable<EntityFunds['paidInUsdm']>;
+  name: string;
+}) {
+  const t = useTranslations('entityProfile.funds');
+  const id = useId();
+  return (
+    <section
+      aria-labelledby={id}
+      data-entity-figure="paidInUsdm"
+      className={box}
+    >
+      <h3 id={id} className="type-label text-text-secondary">
+        {t('paidInUsdm')}
+      </h3>
+      {payments.kind === 'amount' ? (
+        <>
+          <FigureBySource
+            metric={t('paidInUsdm')}
+            groupName={name}
+            groupReports={false}
+            showSource
+            chain={{
+              id: 'agreements',
+              readAt: payments.source.readAt,
+              value: {
+                kind: 'token',
+                ticker: payments.currency,
+                amount: payments.amount,
+              },
+            }}
+            chainLabel={reportNames(payments.source.reports)}
+          />
+          <p className="type-body-small">{t('paidInUsdmNote')}</p>
+          {payments.excludesShared && (
+            <p className="type-body-small text-text-secondary">
+              {t('excludesSharedAgreements', {
+                count: payments.excludesShared,
+              })}
+            </p>
+          )}
+        </>
+      ) : (
+        <FigureStub
+          metric={t('paidInUsdm')}
+          state="not-attributable"
+          reason={t(`reasons.${payments.reason}`)}
+        />
+      )}
+    </section>
+  );
+}
+
 /** Awarded, Distributed and Returned, each with where it came from (spec 17 section 10). */
 export function EntityFundsFigures({
   funds,
@@ -193,11 +257,15 @@ export function EntityFundsFigures({
   const t = useTranslations('entityProfile.funds');
   const tracking = useTrackingTranslations();
   const base = useId();
-  const metrics: Metric[] = ['awarded', 'distributed', 'returned'];
-  const { sharedProjects = [], contracts = [] } = funds;
+  const { sharedProjects = [], contracts = [], paidInUsdm, onlyUsdm } = funds;
+  const metrics: Metric[] = onlyUsdm
+    ? []
+    : ['awarded', 'distributed', 'returned'];
+  let columns = 'tablet:grid-cols-3';
+  if (paidInUsdm) columns = onlyUsdm ? '' : 'tablet:grid-cols-2';
   return (
     <>
-      <div className="gap-space-4 tablet:grid-cols-3 grid min-w-0">
+      <div className={cx('gap-space-4 grid min-w-0', columns)}>
         {metrics.map((metric) => {
           const figure = funds[metric];
           const milestones = figure.kind === 'milestones' ? figure : null;
@@ -208,7 +276,7 @@ export function EntityFundsFigures({
               key={metric}
               aria-labelledby={id}
               data-entity-figure={metric}
-              className="bg-surface-raised border-border-subtle rounded-large p-space-5 gap-space-3 flex min-w-0 flex-col border wrap-anywhere"
+              className={box}
             >
               <h3 id={id} className="type-label text-text-secondary">
                 {label}
@@ -237,6 +305,7 @@ export function EntityFundsFigures({
             </section>
           );
         })}
+        {paidInUsdm && <PaidInUsdm payments={paidInUsdm} name={entity.name} />}
       </div>
       {sharedProjects.length > 0 && (
         <SharedProjects projects={sharedProjects} />

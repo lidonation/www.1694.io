@@ -1,3 +1,7 @@
+import {
+  agreementPaid,
+  type Agreement,
+} from 'src/actions-proposals/agreement.contract';
 import type {
   ContractSnapshot,
   ProposalDetailInput,
@@ -21,6 +25,7 @@ import {
   type EntityFunds,
   type EntityMilestones,
   type EntitySharedProject,
+  type EntityUsdmPayments,
   type NotAttributableReason,
   type TokenAmount,
 } from './entity-funds.contract';
@@ -69,6 +74,13 @@ export type SuppliedFigure = {
   figure: EntityFigureName;
   amountLovelace: string;
   recordedOn: string;
+};
+
+/** An agreement paid in USDM. It has no ada figure, so it is no part of the ada totals. */
+export type UsdmAgreement = {
+  agreement: Pick<Agreement, 'payments' | 'source'>;
+  /** Other entities are tied to it too. */
+  shared: boolean;
 };
 
 const notPublished = { availability: 'not published' } as const;
@@ -272,6 +284,10 @@ function noteShared(figure: EntityFigure, shared: number): EntityFigure {
   return { ...figure, excludesShared: shared };
 }
 
+const distinctSources = (sources: FigureSource[]) => [
+  ...new Map(sources.map((s) => [JSON.stringify(s), s])).values(),
+];
+
 function total(parts: PartFigure[]): EntityFigure {
   if (!parts.length) return { kind: 'not published' };
   if (parts.some((p) => p.availability === 'not published'))
@@ -300,9 +316,7 @@ function total(parts: PartFigure[]): EntityFigure {
     amount: sum.toString(),
     source: {
       kind: 'reported',
-      reports: [
-        ...new Map(reports.map((r) => [JSON.stringify(r), r])).values(),
-      ],
+      reports: distinctSources(reports),
       readAt,
     },
   };
@@ -399,6 +413,25 @@ function distributedTotal(
   return { ...ada, tokens, ...notes };
 }
 
+function usdmPayments(agreements: UsdmAgreement[]): EntityUsdmPayments {
+  const own = agreements.filter((a) => !a.shared).map((a) => a.agreement);
+  if (!own.length)
+    return { kind: 'not attributable', reason: 'shared-between-entities' };
+  const shared = agreements.length - own.length;
+  const sources = own.map(({ source }) => source);
+  return {
+    kind: 'amount',
+    currency: 'USDM',
+    amount: own.map((a) => String(agreementPaid(a))).reduce(addDecimals),
+    source: {
+      kind: 'reported',
+      reports: distinctSources(sources),
+      readAt: oldest(sources.map(({ readAt }) => readAt)),
+    },
+    ...(shared ? { excludesShared: shared } : {}),
+  };
+}
+
 /**
  * An entity's three totals. One unpublished part makes the total unpublished rather than
  * the sum of the others. The entity's own figure fills only a total nobody else published.
@@ -408,6 +441,7 @@ export function entityFunds(
   supplied: SuppliedFigure[] = [],
   groups: string[] = [],
   owns: OwnsAction = () => false,
+  agreements: UsdmAgreement[] = [],
 ): EntityFunds {
   if (groups.length) return { kind: 'on group page', groups };
   const distributed = parts.map((p) => p.distributed);
@@ -438,5 +472,9 @@ export function entityFunds(
       ? { sharedProjects: projects.shared.map(sharedProject) }
       : {}),
     ...(contracts.length ? { contracts } : {}),
+    ...(agreements.length ? { paidInUsdm: usdmPayments(agreements) } : {}),
+    ...(agreements.length && !parts.length && !supplied.length
+      ? { onlyUsdm: true }
+      : {}),
   };
 }
