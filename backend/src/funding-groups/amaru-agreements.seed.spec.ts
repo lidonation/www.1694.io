@@ -1,5 +1,8 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import contributors from '../entity-registry/data/amaru-contributors-2026-12-28.json';
+import logos from '../entity-registry/data/amaru-logos-2026-12-28.json';
 import members from '../entity-registry/data/builder-dao-members-2026-12-28.json';
 import v3 from '../entity-registry/data/public-record-2026-12-21-v3.json';
 import { validateEntityCatalogue } from '../entity-registry/entity-registry.seed';
@@ -98,5 +101,22 @@ describe('Amaru agreement seed', () => {
     expect(contributors.entities.filter((e) => !known.has(e.id))).toHaveLength(
       8,
     );
+  });
+
+  it('has a logo file for each approved contributor logo', () => {
+    const { entities } = validateEntityCatalogue(logos);
+    expect(entities.map((e) => e.id)).toEqual([
+      'ent_antithesis',
+      'ent_cyber_castellum',
+      'ent_open_the_lead',
+    ]);
+    for (const e of entities) {
+      const logo = e.details.find((d) => d.field === 'logo');
+      const { light } = logo.value as { light: string };
+      expect(
+        existsSync(join(__dirname, '../../../frontend/public', light)),
+        e.slug,
+      ).toBe(true);
+    }
   });
 });

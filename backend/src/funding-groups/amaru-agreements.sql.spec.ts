@@ -18,6 +18,7 @@ import { BudgetUpstreamVoterSync1797001010000 } from '../migrations/179700101000
 import { BudgetUpstreamFreeze1797001012000 } from '../migrations/1797001012000-BudgetUpstreamFreeze';
 import { EntityDRepLinks1798200838000 } from '../migrations/1798200838000-EntityDRepLinks';
 import { AmaruAgreements1798441200000 } from '../migrations/1798441200000-AmaruAgreements';
+import { AmaruEntityLogos1798444800000 } from '../migrations/1798444800000-AmaruEntityLogos';
 import { cycleFigures } from './chain-vendor-contracts';
 import { emptyTreasuryRecord } from '../../test/treasury-ledger';
 import { CycleSummaryService } from './cycle-summary.service';
@@ -118,6 +119,32 @@ describe.skipIf(!url)('Amaru agreements migration', () => {
     });
     expect(await of('amaru-2026-antithesis-legal')).toBeNull();
     expect(await ties()).toBe(22);
+  });
+
+  it('adds the approved logos and keeps a logo that is already published', async () => {
+    const logos = () =>
+      db.query<{ entity_id: string; light: string }[]>(
+        `SELECT entity_id,value->>'light' light FROM entity_details
+        WHERE field='logo' AND entity_id=ANY($1) ORDER BY entity_id`,
+        [['ent_antithesis', 'ent_cyber_castellum', 'ent_open_the_lead']],
+      );
+    const add = () =>
+      db.transaction((tx) =>
+        new AmaruEntityLogos1798444800000().up(tx.queryRunner),
+      );
+    expect(await logos()).toEqual([]);
+    await add();
+    expect((await logos()).map((l) => l.light)).toEqual([
+      '/images/funding-groups/antithesis-0.png',
+      '/images/funding-groups/cyber-castellum-0.png',
+      '/images/funding-groups/open-the-lead-0.png',
+    ]);
+    await db.query(
+      `UPDATE entity_details SET value=jsonb_set(value,'{light}','"/own.png"')
+      WHERE field='logo' AND entity_id='ent_antithesis'`,
+    );
+    await add();
+    expect((await logos())[0].light).toBe('/own.png');
   });
 
   it('rolls back the cycles and their ties, and applies again', async () => {

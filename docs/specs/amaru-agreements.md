@@ -18,7 +18,7 @@ Lists both treasury withdrawals of the `amaru` group and every contributor agree
 6. Cycle totals stay those of the withdrawal and the treasury contracts. Agreements are not added to them.
 7. The start of each cycle is the day its budget first went on chain: 6 May 2025 (Info action) and 23 February 2026 (withdrawal). The end is the end of the budget, 31 December. This settles the two start dates left open in section 4.5 of the [budget proposals spec](ui-ux/09-budget-proposals.md).
 8. Pages link to transactions, not to the agreement or invoice files. Those files hold home addresses and the IP addresses of the people who signed.
-9. A company named in the payment records has an entity: 8 are new, and Amaru and Sundae Labs already existed. Jacob Finkelman, a person, and Probst Partners, whose identity could not be confirmed, are named without an entity. The new entities have no logo until one is approved.
+9. A company named in the payment records has an entity: 8 are new, and Amaru and Sundae Labs already existed. Jacob Finkelman, a person, and Probst Partners, whose identity could not be confirmed, are named without an entity. Antithesis, Cyber Castellum and Open The Lead show their official logos, taken from their own websites (approved 2026-12-28). The other five have no logo because no official one was found.
 
 10. An agreement without a known total is never shown as paid. Its state is "Payments made".
 11. The page of an agreement adds only the funding steps and the return to its own details. It has no recipient, vote or action of its own.

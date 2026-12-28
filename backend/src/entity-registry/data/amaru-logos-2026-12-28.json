@@ -1,0 +1,111 @@
+{
+  "version": "amaru-contributor-logos-2026-12-28",
+  "entities": [
+    {
+      "id": "ent_antithesis",
+      "slug": "antithesis",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Antithesis",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the payment record of transaction affe90d1 and its own website, read 2026-12-28."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/antithesis-0.png",
+            "dark": "/images/funding-groups/antithesis-0.png",
+            "icon": null,
+            "sources": ["https://antithesis.com/apple-touch-icon.png"],
+            "fetchedAt": "2026-12-28",
+            "permission": "Lido Nation approved on 2026-12-28 showing the official logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Logo file published by the organisation at https://antithesis.com/apple-touch-icon.png, fetched 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_cyber_castellum",
+      "slug": "cyber-castellum",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Cyber Castellum",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the payment records of the Amaru network compliance treasury and its own website, read 2026-12-28."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/cyber-castellum-0.png",
+            "dark": "/images/funding-groups/cyber-castellum-0.png",
+            "icon": null,
+            "sources": [
+              "https://cybercastellum.com/wp-content/uploads/2025/05/cropped-cc-icon-192x192.png"
+            ],
+            "fetchedAt": "2026-12-28",
+            "permission": "Lido Nation approved on 2026-12-28 showing the official logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Logo file published by the organisation at https://cybercastellum.com/wp-content/uploads/2025/05/cropped-cc-icon-192x192.png, fetched 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_open_the_lead",
+      "slug": "open-the-lead",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Open The Lead",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the Amaru treasury journal and its own website, read 2026-12-28."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/open-the-lead-0.png",
+            "dark": "/images/funding-groups/open-the-lead-0.png",
+            "icon": null,
+            "sources": [
+              "https://framerusercontent.com/images/j0zAA9nEtmqPa8FSk0hr0Kzw4c.jpg"
+            ],
+            "fetchedAt": "2026-12-28",
+            "permission": "Lido Nation approved on 2026-12-28 showing the official logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from the share image of its own website, cropped to a square on its own background and resized to 256 px",
+            "darkTreatment": "Official logo from the share image of its own website, cropped to a square on its own background and resized to 256 px"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Logo file published by the organisation at https://framerusercontent.com/images/j0zAA9nEtmqPa8FSk0hr0Kzw4c.jpg, fetched 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": []
+    }
+  ]
+}
