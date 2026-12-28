@@ -20,6 +20,7 @@ import {
 } from './cycle-summary.service';
 import { FundingGroupsController } from './funding-groups.controller';
 import { FundingGroupsService } from './funding-groups.service';
+import { GroupContractsController } from './group-contracts.controller';
 import { GroupDetailController } from './group-detail.controller';
 import { GroupDetailService } from './group-detail.service';
 
@@ -29,6 +30,7 @@ import { GroupDetailService } from './group-detail.service';
     FundingDirectoryController,
     FundingGroupsController,
     CycleSummaryController,
+    GroupContractsController,
     GroupDetailController,
   ],
   providers: [

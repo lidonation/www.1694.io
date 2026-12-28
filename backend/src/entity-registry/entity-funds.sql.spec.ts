@@ -16,6 +16,8 @@ import { EntityTieRoles1797001008000 } from '../migrations/1797001008000-EntityT
 import { BudgetUpstreamStorage1797001009000 } from '../migrations/1797001009000-BudgetUpstreamStorage';
 import { TREASURY_RECIPIENTS_SQL } from '../analytics/analytics.sql';
 import type { GatewayAction } from 'src/governance/gateway-actions';
+import { actionDistribution } from '../treasury-contracts/action-distribution';
+import { readTreasuryRecord } from '../treasury-contracts/treasury-record.reader';
 import { readEntityFunds } from './entity-funds.service';
 import { readActionEntity } from './entity-attribution.reader';
 
@@ -506,6 +508,134 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
         source: { kind: 'on chain' },
       },
       returned: { kind: 'not attributable', reason: 'return-shared-by-cycle' },
+    });
+  });
+
+  describe('live vendor projects (#872)', () => {
+    /** Ties each action behind these projects, or whole contracts, to one entity. */
+    const enact = (refs: string[]) => {
+      const actions = new Map(
+        refs.map((ref) => {
+          const [tx_hash, index] = ref.split('#');
+          return [
+            ref,
+            {
+              ...chainAction('1', 'treasury_withdrawals', 510),
+              tx_hash,
+              cert_index: Number(index),
+            },
+          ];
+        }),
+      );
+      gateway.byIds.mockResolvedValueOnce(actions as never);
+      for (let i = 0; i < refs.length; i++) {
+        gateway.findWithPoint.mockImplementationOnce((asked: string) =>
+          Promise.resolve({
+            action: actions.get(asked),
+            updatedAt: '2026-12-03T10:00:00.000Z',
+            epoch: 600,
+          }),
+        );
+        gateway.withdrawals.mockResolvedValueOnce([
+          { address: 'stake1', amountLovelace: '1000000', isScript: true },
+        ]);
+      }
+    };
+    const actionsOf = (...projectIds: string[]) =>
+      matches
+        .filter((m) => projectIds.includes(m.projectId))
+        .map((m) => m.actionId)
+        .sort();
+    const paidOnProposalPage = async (projectId: string) => {
+      const [ref] = actionsOf(projectId);
+      const { contracts } = actionDistribution(
+        await readTreasuryRecord(db, [ref]),
+        ref,
+        { awarded: null, enacted: true },
+      );
+      return contracts.find((c) => c.id === projectId);
+    };
+
+    it('shows ada and USDCx as two amounts, the same as on the proposal pages', async () => {
+      const refs = actionsOf('EC-0009-25', 'CTW-26-0022');
+      await entity('ent_two_assets');
+      for (const ref of refs) await tieAction('ent_two_assets', ref);
+      enact(refs);
+      const funds = (await read(['ent_two_assets'])).get('ent_two_assets');
+      const inAda = await paidOnProposalPage('EC-0009-25');
+      const inTokens = await paidOnProposalPage('CTW-26-0022');
+      expect(funds).toMatchObject({
+        distributed: {
+          kind: 'amount',
+          amount: String(inAda.parts.paid * 1_000_000),
+          tokens: [{ ticker: 'USDCx', amount: '3092813.13' }],
+        },
+      });
+      const paid = inTokens.milestones.filter(
+        (m) => m.state === 'paid' && m.asset === 'USDCx',
+      );
+      expect(
+        paid.reduce((sum, m) => sum + Number(m.amount), 0).toFixed(2),
+      ).toBe('3092813.13');
+    });
+
+    it('counts a project once when all of its actions are the entity’s, and labels it for two entities', async () => {
+      const id = 'EC-0011-25 EC-0005-25';
+      const refs = actionsOf(id);
+      expect(refs).toHaveLength(2);
+      const paid = (await paidOnProposalPage(id)).parts.paid;
+      await entity('ent_both_actions');
+      for (const ref of refs) await tieAction('ent_both_actions', ref);
+      enact(refs);
+      expect(
+        (await read(['ent_both_actions'])).get('ent_both_actions'),
+      ).toMatchObject({
+        distributed: {
+          kind: 'amount',
+          amount: String(paid * 1_000_000),
+          countedOnce: 1,
+        },
+      });
+
+      await db.query(
+        `DELETE FROM entity_governance_actions WHERE entity_id='ent_both_actions'`,
+      );
+      await entity('ent_half_one');
+      await entity('ent_half_two');
+      await tieAction('ent_half_one', refs[0]);
+      await tieAction('ent_half_two', refs[1]);
+      enact(refs);
+      const halves = await read(['ent_half_one', 'ent_half_two']);
+      for (const half of ['ent_half_one', 'ent_half_two'])
+        expect(halves.get(half)).toMatchObject({
+          distributed: { kind: 'not attributable', reason: 'shared-project' },
+          sharedProjects: [
+            { id, paid: [{ ticker: 'ADA', amount: String(paid) }] },
+          ],
+        });
+    });
+
+    it('shows the whole contract of an entity that has one of its own', async () => {
+      const dingo = 'd161c89f1123fac8043df44aeec0ca36b2a76e84df47592fe92980ac';
+      const { actionId } = matches.find((m) => m.instanceId === dingo);
+      await entity('ent_own_contract');
+      await tieAction('ent_own_contract', actionId);
+      enact([actionId]);
+      expect(
+        (await read(['ent_own_contract'])).get('ent_own_contract'),
+      ).toMatchObject({
+        distributed: { kind: 'not published' },
+        contracts: [
+          {
+            instanceId: dingo,
+            budgetUrl: null,
+            assets: [
+              { ticker: 'ADA', received: '6900000000000' },
+              { ticker: 'USDCx', paid: '695833333335' },
+            ],
+          },
+        ],
+      });
     });
   });
 

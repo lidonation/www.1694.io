@@ -4373,7 +4373,22 @@
       "returned": "Cardanoトレジャリーへの返還",
       "held": "現在の保有額"
     },
-    "uncollected": "承認済み、コントラクトには未入金"
+    "uncollected": "承認済み、コントラクトには未入金",
+    "contracts": {
+      "title": "トレジャリーコントラクト",
+      "lead": "各コントラクトの受取額、支払額、現在の保有額をチェーンから読み取ったものです。「直接送金」は、ベンダーのマイルストーンを経ずに出た資金で、ベンダーへの支払いではありません。",
+      "total": "全コントラクトの合計",
+      "movedWithin": "これらのコントラクト間で移動し、この合計では一度だけ数えた額：",
+      "noTotal": "いずれかのコントラクトの数値が利用できない間は、合計を表示しません。",
+      "budget": "Sundaeで予算を見る",
+      "budgetOf": "Sundaeで予算を見る：{contract}",
+      "address": "コントラクトのアドレスを見る",
+      "addressOf": "コントラクトのアドレスを見る：{contract}",
+      "unknownTokens": "{count, plural, other {不明なトークン#種類}}",
+      "failed": "トレジャリーコントラクトを読み込めませんでした。表示されない数値はゼロという意味ではありません。",
+      "retry": "再試行",
+      "loading": "読み込み中…"
+    }
   },
   "proposalDecision": {
     "fallbackTitle": "このグループの意思決定方法",
@@ -5277,14 +5292,22 @@
       "returned": "トレジャリーへの返還額",
       "milestones": "完了したマイルストーン",
       "milestonesValue": "{total} 件中 {completed} 件",
-      "stablecoin": "ステーブルコインで支払われています。金額は各マイルストーンの詳細にあります。",
+      "stablecoin": "ステーブルコインで支払われているため、進捗は完了したマイルストーンの数で示します。",
       "reasons": {
         "return-shared-by-cycle": "返還は複数の提案についてまとめて行われたため、提案ごとに分けられません。",
         "return-shared-by-group": "返還はグループ全体として行われたため、その提案ごとに分けられません。",
         "mixed-currencies": "金額が複数の通貨にまたがるため、合算できません。",
-        "shared-between-entities": "金額は他のエンティティと共有されているため、分けられません。"
+        "shared-between-entities": "金額は他のエンティティと共有されているため、分けられません。",
+        "shared-project": "このプロジェクトはほかの主体のアクションの支払いも兼ねているため、金額を分けられません。下に表示しています。"
       },
-      "excludesShared": "{count, plural, other {他の主体と共有されている#件のアクションを除きます。}}"
+      "excludesShared": "{count, plural, other {他の主体と共有されている#件のアクションを除きます。}}",
+      "countedOnce": "{count, plural, other {#件のプロジェクトが複数のアクションにまたがるため、それぞれ一度だけ数えています。}}",
+      "shared": "共有",
+      "sharedTitle": "共有プロジェクト",
+      "sharedNote": "これらのプロジェクトは、ほかの主体のアクションの支払いも兼ねています。金額はプロジェクト全体のもので、上の合計には含まれません。",
+      "sharedPaid": "プロジェクト全体への支払額",
+      "sharedLink": "Sundaeでプロジェクトを見る",
+      "sharedLinkOf": "Sundaeでプロジェクトを見る：{project}"
     },
     "wallets": {
       "title": "連携ウォレット",

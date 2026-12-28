@@ -300,6 +300,19 @@ Built in #871. The proposal page and the action page draw the same parts, from [
 
 `/en/dev/treasury-tracking` shows every page state on a development build.
 
+### Group and entity pages
+
+Built in #872.
+
+- `GET /funding-groups/:group/contracts` has one entry for each contract of the group's cycles (`CYCLE_CONTRACTS`), whichever cycle the page shows. A group with no contract gets an empty list, and its page has no section for it.
+- `total` adds the contracts up by asset. What one of them sent to another is `movedWithin`, and is left out of `movedIn` and `movedOut`, so the [balance equation](#balance-check) holds for the total too. The contracts are saved one by one, so a transfer that only one side has recorded yet stays in `movedIn` or `movedOut`. It is null while any contract is unavailable.
+- Every contract has its `address`. `budgetUrl` is set only for the three contracts that Sundae lists: Intersect 2025, Intersect 2026 and the DeFi Liquidity Budget. The page links to the budget when there is one, and to the address in the reader's explorer otherwise.
+- The five Amaru 2026 contracts published no name. Theirs are in [`group-contracts.ts`](../../backend/src/funding-groups/group-contracts.ts).
+- A token that we do not know is counted, not named, and its amount is not shown. The Amaru contracts hold a few of these.
+- An entity's Distributed adds up the projects matched to its actions, each once. Ada and each token are separate amounts. An entity paid only in stablecoins shows milestones completed, with the amount paid beside it.
+- **A project behind several actions** is the entity's own when it is the only entity tied to every one of them, as TxPipe, Vacuumlabs and MLabs are. It is then counted once. When any of the actions belongs to somebody else, or to nobody we know, the project is listed whole under "Shared projects", with the date it was read, and is in no total.
+- An entity's page shows a whole contract only when every action that paid it is that entity's, as for Blink Labs and HLabs. The DeFi Liquidity Budget has no entity yet, so no page shows its row.
+
 ## Preview
 
 The funded contracts are on Mainnet, so **Preview reads the Mainnet contracts, read only**.

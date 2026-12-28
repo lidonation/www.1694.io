@@ -4373,7 +4373,22 @@
       "returned": "Hoàn về ngân quỹ Cardano",
       "held": "Đang giữ"
     },
-    "uncollected": "Đã phê duyệt, chưa vào hợp đồng"
+    "uncollected": "Đã phê duyệt, chưa vào hợp đồng",
+    "contracts": {
+      "title": "Hợp đồng ngân quỹ",
+      "lead": "Số tiền mỗi hợp đồng đã nhận, đã trả và còn giữ, đọc từ chuỗi. “Gửi đi trực tiếp” là tiền rời hợp đồng mà không qua cột mốc của nhà cung cấp, nên không phải khoản trả cho nhà cung cấp.",
+      "total": "Tất cả hợp đồng cộng lại",
+      "movedWithin": "Đã chuyển giữa các hợp đồng này và chỉ được tính một lần trong tổng này:",
+      "noTotal": "Không có tổng khi số liệu của một hợp đồng chưa có.",
+      "budget": "Xem ngân sách trên Sundae",
+      "budgetOf": "Xem ngân sách trên Sundae: {contract}",
+      "address": "Xem địa chỉ hợp đồng",
+      "addressOf": "Xem địa chỉ hợp đồng: {contract}",
+      "unknownTokens": "{count, plural, other {# token chúng tôi không nhận ra}}",
+      "failed": "Không tải được các hợp đồng ngân quỹ. Số liệu còn thiếu không có nghĩa là bằng không.",
+      "retry": "Thử lại",
+      "loading": "Đang tải…"
+    }
   },
   "proposalDecision": {
     "fallbackTitle": "Cách nhóm này ra quyết định",
@@ -5277,14 +5292,22 @@
       "returned": "Đã hoàn trả kho bạc",
       "milestones": "Cột mốc đã hoàn thành",
       "milestonesValue": "{completed} trên {total}",
-      "stablecoin": "Thanh toán bằng stablecoin: số tiền nằm trong chi tiết của từng cột mốc.",
+      "stablecoin": "Thanh toán bằng stablecoin, nên tiến độ được hiển thị theo số cột mốc đã hoàn thành.",
       "reasons": {
         "return-shared-by-cycle": "Khoản hoàn trả được thực hiện cho nhiều đề xuất cùng lúc nên không thể chia cho từng đề xuất.",
         "return-shared-by-group": "Khoản hoàn trả được thực hiện cho cả nhóm nên không thể chia cho các đề xuất của nhóm.",
         "mixed-currencies": "Các khoản tiền ở nhiều loại tiền tệ nên không thể cộng lại.",
-        "shared-between-entities": "Khoản tiền được chia sẻ với các tổ chức khác nên không thể tách ra."
+        "shared-between-entities": "Khoản tiền được chia sẻ với các tổ chức khác nên không thể tách ra.",
+        "shared-project": "Dự án này cũng chi trả cho hành động của bên khác nên không thể tách số tiền. Số tiền được hiển thị bên dưới."
       },
-      "excludesShared": "{count, plural, other {Không tính # hành động được chia sẻ với tổ chức khác.}}"
+      "excludesShared": "{count, plural, other {Không tính # hành động được chia sẻ với tổ chức khác.}}",
+      "countedOnce": "{count, plural, other {# dự án bao gồm nhiều hành động trong số này và mỗi dự án chỉ được tính một lần.}}",
+      "shared": "Dùng chung",
+      "sharedTitle": "Dự án dùng chung",
+      "sharedNote": "Các dự án này cũng chi trả cho hành động của bên khác. Mỗi số tiền là của toàn bộ dự án và không nằm trong các tổng ở trên.",
+      "sharedPaid": "Đã trả cho toàn bộ dự án",
+      "sharedLink": "Xem dự án trên Sundae",
+      "sharedLinkOf": "Xem dự án trên Sundae: {project}"
     },
     "wallets": {
       "title": "Ví đã liên kết",

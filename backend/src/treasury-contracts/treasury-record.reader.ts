@@ -28,6 +28,7 @@ export interface TreasuryMatch {
 
 export interface TreasuryContract {
   instanceId: string;
+  scriptHash: string;
   label: string | null;
   registryTx: string;
   /** The last read that balanced. Null before the first. */
@@ -39,6 +40,13 @@ export interface TreasuryContract {
   /** Lovelace enacted for the contract and still in its reward account. */
   uncollected: string | null;
   flows: Partial<Record<FlowKind, AssetTotals>>;
+  /** What it recorded as sent to or received from each other tracked contract. */
+  moves: {
+    kind: 'moved_out' | 'moved_in';
+    counterparty: string;
+    asset: string;
+    amount: string;
+  }[];
   returns: { txHash: string; time: string; lovelace: string }[];
   /** Every action matched to this contract, whether to a project in it or to all of it. */
   actions: string[];
@@ -121,10 +129,15 @@ export async function readTreasuryRecord(
            'ref',action_id,'cycle',group_slug||'/'||cycle_slug) ORDER BY action_id,group_slug,cycle_slug)
          FROM funding_cycle_actions WHERE action_id=ANY($2::text[])),'[]'),
        'contracts',COALESCE((SELECT jsonb_agg(jsonb_build_object(
-           'instanceId',c.instance_id,'label',c.label,'registryTx',c.registry_tx,
+           'instanceId',c.instance_id,'scriptHash',c.treasury_script_hash,'label',c.label,'registryTx',c.registry_tx,
            'readBlock',c.read_block,'readAt',c.read_at,'unbalancedSince',c.unbalanced_since,
            'held',c.held,'uncollected',c.uncollected::text,
            'flows',${flows('network=$1 AND instance_id=c.instance_id')},
+           'moves',COALESCE((SELECT jsonb_agg(jsonb_build_object('kind',kind,'counterparty',counterparty,'asset',asset,'amount',total)
+               ORDER BY kind,counterparty,asset)
+             FROM (SELECT kind,counterparty,asset,sum(amount)::text AS total FROM treasury_contract_movement
+               WHERE network=$1 AND instance_id=c.instance_id AND kind IN ('moved_out','moved_in')
+               GROUP BY kind,counterparty,asset) moved),'[]'),
            'returns',COALESCE((SELECT jsonb_agg(jsonb_build_object(
                'txHash',m.tx_hash,'time',t.block_time,'lovelace',m.amount::text)
                ORDER BY t.block_height,t.block_index)

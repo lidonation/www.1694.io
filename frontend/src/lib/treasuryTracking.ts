@@ -39,23 +39,38 @@ export const contractFlows = [
   'returned',
   'held',
 ] as const;
+const contractAsset = z.object({
+  unit: z.string(),
+  ticker: z.string(),
+  decimals: z.number().int().min(0).max(30),
+  ...(Object.fromEntries(contractFlows.map((flow) => [flow, count])) as Record<
+    (typeof contractFlows)[number],
+    typeof count
+  >),
+});
 const wholeContract = z.object({
   instanceId: z.string(),
   label: z.string().nullable(),
   reading,
-  assets: z
-    .array(
-      z.object({
-        unit: z.string(),
-        ticker: z.string(),
-        decimals: z.number().int().min(0).max(30),
-        ...(Object.fromEntries(
-          contractFlows.map((flow) => [flow, count]),
-        ) as Record<(typeof contractFlows)[number], typeof count>),
-      }),
-    )
-    .nullable(),
+  assets: z.array(contractAsset).nullable(),
   uncollected: count.nullable(),
+});
+/** A contract with where to look it up: Sundae's page for the few it lists, else its address. */
+export const linkedContract = wholeContract.extend({
+  address: z
+    .string()
+    .regex(/^addr1[a-z0-9]+$/)
+    .nullable(),
+  budgetUrl: z.url({ protocol: /^https$/ }).nullable(),
+});
+/** GET /funding-groups/:group/contracts (#872). */
+export const groupContractsSchema = z.object({
+  group: z.string(),
+  reading: reading.nullable(),
+  contracts: z.array(
+    linkedContract.extend({ name: z.string().nullable(), cycle: z.string() }),
+  ),
+  total: z.array(contractAsset.extend({ movedWithin: count })).nullable(),
 });
 /** What the figures of an action rest on (#864, "Page states"). */
 const basis = z.enum([
@@ -76,6 +91,9 @@ export const trackingFields = {
 export type TrackedMilestone = z.infer<typeof trackedMilestone>;
 export type TreasuryReading = z.infer<typeof reading>;
 export type WholeContract = z.infer<typeof wholeContract>;
+export type LinkedContract = z.infer<typeof linkedContract>;
+export type ContractAsset = z.infer<typeof contractAsset>;
+export type GroupContracts = z.infer<typeof groupContractsSchema>;
 export interface Tracking {
   mode: 'ada' | 'milestones' | 'unavailable';
   basis?: z.infer<typeof basis>;

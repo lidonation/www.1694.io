@@ -45,8 +45,17 @@ const unknownReasons = {
   'return-shared-by-group': 'returned_for_the_whole_group',
   'mixed-currencies': 'mixed_currencies',
   'shared-between-entities': 'shared_between_entities',
+  'shared-project': 'shared_project',
 } as const;
 
+const tokensSchema = z
+  .array(
+    z.object({
+      ticker: z.string(),
+      amount: z.string().regex(/^\d+(?:\.\d+)?$/),
+    }),
+  )
+  .optional();
 const figureShape = z.object({
   amountAda: adaAmountSchema
     .optional()
@@ -54,7 +63,8 @@ const figureShape = z.object({
   milestones: z
     .object({ completed: count, total: count })
     .optional()
-    .describe('In place of an amount when the contract pays in a stablecoin.'),
+    .describe('In place of an amount when it is paid in stablecoins only.'),
+  tokens: tokensSchema.describe('Also paid, in assets other than ada.'),
   source: z
     .enum(['on_chain', 'reported', 'entity'])
     .optional()
@@ -63,6 +73,11 @@ const figureShape = z.object({
   leavesOutActions: count
     .optional()
     .describe('Actions that another entity received too, not in the amount.'),
+  leavesOutProjects: count
+    .optional()
+    .describe(
+      'Projects that also pay for actions of others, not in the amount.',
+    ),
   unknown: z
     .enum(['not_published', 'on_group_page', ...Object.values(unknownReasons)])
     .optional()
@@ -88,10 +103,12 @@ const figure = z.union([
         recordedOn: text,
       }),
       excludesShared: count.optional(),
+      tokens: tokensSchema,
     })
-    .transform(({ amount, source, excludesShared }): Figure => ({
+    .transform(({ amount, source, excludesShared, tokens }): Figure => ({
       amountAda: amount,
       source: sourceNames[source.kind],
+      tokens,
       readAt: (source.readAt ?? source.recordedOn)?.slice(0, 10),
       leavesOutActions: excludesShared,
     })),
@@ -101,9 +118,11 @@ const figure = z.union([
       completed: count,
       total: count,
       excludesShared: count.optional(),
+      tokens: tokensSchema,
     })
-    .transform(({ completed, total, excludesShared }): Figure => ({
+    .transform(({ completed, total, excludesShared, tokens }): Figure => ({
       milestones: { completed, total },
+      tokens,
       leavesOutActions: excludesShared,
     })),
   z
@@ -249,7 +268,19 @@ const profileResponse = z.object({
   // An entity that is also a group has neither: they are on the group's page.
   proposals: z.object({ totalItems: count }).optional(),
   funds: z
-    .object({ awarded: figure, distributed: figure, returned: figure })
+    .object({
+      awarded: figure,
+      distributed: figure,
+      returned: figure,
+      sharedProjects: z.array(z.unknown()).optional(),
+    })
+    .transform(({ sharedProjects, distributed, ...funds }) => ({
+      ...funds,
+      distributed: {
+        ...distributed,
+        leavesOutProjects: sharedProjects?.length || undefined,
+      },
+    }))
     .optional(),
   alsoOn1694: z.object({
     groups: z.array(z.object({ slug: z.string() })),

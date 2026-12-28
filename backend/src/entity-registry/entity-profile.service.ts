@@ -334,9 +334,9 @@ export class EntityProfileService {
               ? figure.source.recordedOn
               : figure.source.readAt,
           );
-        if (figure.kind === 'milestones')
-          dates.push(...figure.contracts.map((c) => c.source.readAt));
+        if (figure.kind === 'milestones') dates.push(figure.readAt);
       }
+      dates.push(...(funds.sharedProjects ?? []).map((p) => p.readAt));
     }
     const [{ oldest }] = await m.query<Array<{ oldest: string | null }>>(
       `SELECT min(recorded_on)::text AS oldest FROM entity_governance_actions WHERE entity_id=$1 AND network=$2`,

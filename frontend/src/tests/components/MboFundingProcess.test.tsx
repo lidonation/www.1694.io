@@ -21,6 +21,9 @@ const nav = vi.hoisted(() => ({
   path: '/en/cardano-mbos-groups/intersect',
   router: { replace: vi.fn(), push: vi.fn(), refresh: vi.fn() },
 }));
+vi.mock('@/components/mbos/MboTreasuryContracts', () => ({
+  MboTreasuryContracts: () => null,
+}));
 vi.mock('next/navigation', async (original) => ({
   ...(await original<object>()),
   useSearchParams: () => new URLSearchParams(nav.current),

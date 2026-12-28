@@ -24,6 +24,7 @@ import {
   milestoneState,
   readingProblem,
   unitAmount,
+  type ContractAsset,
   type MilestoneRow,
   type MilestoneState,
   type TrackedMilestone,
@@ -98,7 +99,7 @@ export function TrackingUnavailable({
   );
 }
 
-function AssetAmount({
+export function AssetAmount({
   asset,
   amount,
 }: {
@@ -294,8 +295,6 @@ const always: Record<'ada' | 'other', readonly string[]> = {
   // The Cardano treasury pays out ada only, and takes back ada only.
   other: ['sentOut', 'held'],
 };
-
-type ContractAsset = NonNullable<WholeContract['assets']>[number];
 
 function AssetFigures({ asset }: { asset: ContractAsset }) {
   const t = useTrackingTranslations();

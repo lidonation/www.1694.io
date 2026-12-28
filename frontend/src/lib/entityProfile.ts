@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { urls } from '@/constants/urls';
+import { linkedContract } from '@/lib/treasuryTracking';
 import {
   catalystGroupSlug,
   hasCatalystProposals,
@@ -84,19 +85,33 @@ export const notAttributableReasons = [
   'return-shared-by-group',
   'mixed-currencies',
   'shared-between-entities',
+  'shared-project',
 ] as const;
+const tokens = z.array(
+  z.object({
+    ticker: z.string().min(1),
+    amount: z.string().regex(/^\d+(?:\.\d+)?$/),
+  }),
+);
+/** Absent from an API older than #872. */
+const projectTotal = {
+  tokens: tokens.optional(),
+  countedOnce: z.number().int().positive().optional(),
+};
 const figure = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('amount'),
     amount: lovelace,
     source: figureSource,
     excludesShared: z.number().int().positive().optional(),
+    ...projectTotal,
   }),
   z.object({
     kind: z.literal('zero'),
     amount: z.literal('0'),
     source: z.object({ kind: z.literal('on chain'), readAt: day }),
     excludesShared: z.number().int().positive().optional(),
+    ...projectTotal,
   }),
   z.object({ kind: z.literal('not published') }),
   z.object({
@@ -107,8 +122,11 @@ const figure = z.discriminatedUnion('kind', [
 const milestones = z.object({
   kind: z.literal('milestones'),
   completed: z.number().int().nonnegative(),
-  total: z.number().int().positive(),
+  // None are left to count once every milestone was cancelled.
+  total: z.number().int().nonnegative(),
+  readAt: day.optional(),
   excludesShared: z.number().int().positive().optional(),
+  ...projectTotal,
 });
 
 // A link in force from the wallet-link API (#516), shaped for the LinkedWallet row.
@@ -183,6 +201,18 @@ export const entityProfileSchema = z
         awarded: figure,
         distributed: z.union([figure, milestones]),
         returned: figure,
+        sharedProjects: z
+          .array(
+            z.object({
+              id: z.string(),
+              title: z.string().nullable(),
+              url: z.url({ protocol: /^https$/ }).nullable(),
+              paid: tokens,
+              readAt: day.optional(),
+            }),
+          )
+          .optional(),
+        contracts: z.array(linkedContract).optional(),
       })
       .optional(),
   })
