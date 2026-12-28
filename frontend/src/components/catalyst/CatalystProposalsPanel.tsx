@@ -177,8 +177,7 @@ function Loaded({
   const [filter, setFilter] = useState<CatalystFilter>('all');
   const [showAll, setShowAll] = useState(false);
   const matching = filterCatalystProposals(data.proposals, filter);
-  const rows =
-    showAll && variant === 'section' ? matching : matching.slice(0, PREVIEW);
+  const rows = showAll ? matching : matching.slice(0, PREVIEW);
   const { summary } = data;
   const tiles = (
     <ul
@@ -192,6 +191,19 @@ function Loaded({
         <Tile key={proposal.id} proposal={proposal} />
       ))}
     </ul>
+  );
+  const showAllButton = matching.length > PREVIEW && (
+    <button
+      type="button"
+      aria-expanded={showAll}
+      onClick={() => setShowAll(!showAll)}
+      className={cx(
+        focusRing,
+        'cursor-pointer font-semibold text-(--cx-strong) underline underline-offset-2',
+      )}
+    >
+      {showAll ? t('showFewer') : t('showAll', { count: matching.length })}
+    </button>
   );
   const empty = (
     <p
@@ -226,9 +238,12 @@ function Loaded({
           summary={summary}
           className="border-border-subtle border-t px-4 py-3"
         />
-        <div className="border-border-subtle type-caption text-text-secondary border-t px-4 py-3">
-          {t('source', { count: data.groups.length })}{' '}
-          <GroupLinks groups={data.groups} />
+        <div className="border-border-subtle type-caption text-text-secondary flex flex-wrap justify-between gap-3 border-t px-4 py-3">
+          <span>
+            {t('source', { count: data.groups.length })}{' '}
+            <GroupLinks groups={data.groups} />
+          </span>
+          {showAllButton}
         </div>
       </>
     );
@@ -260,21 +275,7 @@ function Loaded({
           )}
         </span>
         <span className="flex flex-wrap items-center gap-4">
-          {matching.length > PREVIEW && (
-            <button
-              type="button"
-              aria-expanded={showAll}
-              onClick={() => setShowAll(!showAll)}
-              className={cx(
-                focusRing,
-                'cursor-pointer font-semibold text-(--cx-strong) underline underline-offset-2',
-              )}
-            >
-              {showAll
-                ? t('showFewer')
-                : t('showAll', { count: matching.length })}
-            </button>
-          )}
+          {showAllButton}
           {data.groups.length === 1 && (
             <ExternalAnchor
               href={data.groups[0].url}

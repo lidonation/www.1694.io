@@ -35,6 +35,10 @@ export type CatalystFundingStatus =
   | 'leftover'
   | 'other';
 
+/** USDM is a dollar token: neither ada nor dollars. */
+const currencies = ['ADA', 'USD', 'USDM'] as const;
+export type CatalystCurrency = (typeof currencies)[number];
+
 /** Delivery of a proposal: none until it is funded. */
 export type CatalystCompletion =
   'completed' | 'open' | 'did-not-finish' | 'not-started';
@@ -48,7 +52,7 @@ export interface CatalystProposal {
   completion: CatalystCompletion;
   /** Catalyst Explorer marks the project paused; shown as did-not-finish. */
   paused: boolean;
-  currency: 'ADA' | 'USD';
+  currency: CatalystCurrency;
   /** Awarded when funded, otherwise requested. */
   amount: number;
   /** Paid out so far, shown for proposals that did not finish. */
@@ -60,7 +64,7 @@ export interface CatalystProposal {
 
 /** Funded proposals' totals in one currency; currencies are never added together. */
 export interface CatalystFundingTotal {
-  currency: 'ADA' | 'USD';
+  currency: CatalystCurrency;
   awarded: number;
   received: number;
 }
@@ -129,7 +133,7 @@ export function toCatalystProposal(row: UpstreamProposal): CatalystProposal {
     fundingStatus,
     completion,
     paused: row.status === 'paused',
-    currency: row.currency === 'USD' ? 'USD' : 'ADA',
+    currency: currencies.find((c) => c === row.currency) ?? 'ADA',
     amount: row.amount_requested ?? 0,
     paid: completion === 'did-not-finish' ? row.amount_received : null,
     received: row.amount_received ?? 0,
@@ -157,7 +161,7 @@ export function summarise(
     completed: count((p) => p.completion === 'completed'),
     open: count((p) => p.completion === 'open'),
     didNotFinish: count((p) => p.completion === 'did-not-finish'),
-    funding: (['ADA', 'USD'] as const).flatMap((currency) => {
+    funding: currencies.flatMap((currency) => {
       const rows = proposals.filter(
         (p) => p.fundingStatus === 'funded' && p.currency === currency,
       );

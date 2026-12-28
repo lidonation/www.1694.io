@@ -351,6 +351,35 @@ describe('get_entity', () => {
     expect(JSON.stringify(row)).not.toMatch(/awarded(Ada|Usd)/);
   });
 
+  test('gives a USDM amount under its own name', async () => {
+    const answers = {
+      'entities/txpipe/catalyst-proposals': {
+        ...recorded.catalyst,
+        summary: {
+          ...recorded.catalyst.summary,
+          funding: [{ currency: 'USDM', awarded: 9000, received: 3000 }],
+        },
+        proposals: [
+          {
+            ...recorded.catalyst.proposals[0],
+            fundingStatus: 'pending',
+            currency: 'USDM',
+            amount: 7500,
+          },
+        ],
+      },
+    };
+    const overview = await get({}, answers);
+    expect(overview.result?.catalyst).toMatchObject({
+      awardedUsdm: 9000,
+      receivedUsdm: 3000,
+    });
+    const { result } = await get({ section: 'catalyst_proposals' }, answers);
+    const [row] = result?.catalystProposals as object[];
+    expect(row).toMatchObject({ requestedUsdm: 7500 });
+    expect(JSON.stringify(row)).not.toMatch(/(Ada|Usd)"/);
+  });
+
   test('says when the Catalyst proposals were read', async () => {
     const { result } = await get({ section: 'catalyst_proposals' });
     expect(result?.readAt).toBe(recorded.catalyst.readAt.slice(0, 10));

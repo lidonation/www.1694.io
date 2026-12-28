@@ -225,6 +225,18 @@ describe('toCatalystProposal', () => {
     expect(summarise([]).funding).toEqual([]);
   });
 
+  it('keeps USDM apart from ada and dollars', () => {
+    const proposals = ['ADA', 'USD', 'USDM'].map((currency) =>
+      toCatalystProposal(row({ id: currency, currency })),
+    );
+    expect(proposals.map((p) => p.currency)).toEqual(['ADA', 'USD', 'USDM']);
+    expect(summarise(proposals).funding.map((f) => f.currency)).toEqual([
+      'ADA',
+      'USD',
+      'USDM',
+    ]);
+  });
+
   it('shows what was paid for a proposal that did not finish', () => {
     const p = toCatalystProposal(
       row({ status: 'paused', amount_received: 55200, currency: 'USD' }),
@@ -249,7 +261,7 @@ describe('CatalystProposalsService', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
-  it('404s for an entity without a Catalyst group, without calling upstream', async () => {
+  it('404s for an entity without linked proposals, without calling upstream', async () => {
     const { service, get } = setup([]);
     await expect(service.read('intersect')).rejects.toBeInstanceOf(
       NotFoundException,

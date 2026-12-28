@@ -223,6 +223,43 @@ describe('CatalystProposalsPanel', () => {
   });
 });
 
+test('the rail shows the rest on request when no group page lists them', async () => {
+  const proposals = Array.from({ length: 8 }, (_, i) => proposal(`p${i}`));
+  respond(200, {
+    ...body,
+    groups: [],
+    summary: { ...body.summary, total: 8 },
+    proposals,
+  });
+  view(<CatalystProposalsPanel slug="zkfold" name="zkFold" variant="rail" />);
+  const region = await screen.findByRole('region', {
+    name: 'Project Catalyst proposals',
+  });
+  expect(within(region).getAllByRole('link')).toHaveLength(6);
+  fireEvent.click(within(region).getByRole('button', { name: 'Show all 8' }));
+  expect(within(region).getAllByRole('link')).toHaveLength(8);
+  fireEvent.click(within(region).getByRole('button', { name: 'Show fewer' }));
+  expect(within(region).getAllByRole('link')).toHaveLength(6);
+});
+
+test('shows a USDM amount as USDM, not ada', async () => {
+  respond(200, {
+    ...body,
+    summary: {
+      ...body.summary,
+      funding: [{ currency: 'USDM', awarded: 7500, received: 1500 }],
+    },
+    proposals: [proposal('usdm', { currency: 'USDM', amount: 7500 })],
+  });
+  view(<CatalystProposalsPanel slug="bankfi" name="BankFi" />);
+  const tile = await screen.findByRole('link', { name: /Proposal usdm/ });
+  expect(tile).toHaveTextContent('7,500 USDM');
+  expect(tile).not.toHaveTextContent('₳');
+  expect(document.querySelector('[data-currency="USDM"]')).toHaveTextContent(
+    '1,500 USDM',
+  );
+});
+
 test('shows six proposals at first and the rest on request', async () => {
   respond(200, {
     ...body,
