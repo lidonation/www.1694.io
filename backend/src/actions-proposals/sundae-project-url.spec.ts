@@ -12,15 +12,19 @@ describe('Sundae project addresses (#865)', () => {
     ['EC-0013(6,10,4)-25', 'EC-0013%286%2C10%2C4%29-25'],
     ['EMI-0006a-25&EMI-0006b-25', 'EMI-0006a-25%26EMI-0006b-25'],
   ])('encodes %s as one path segment', (id, encoded) => {
-    const url = sundaeProjectUrl({ id, instance: first });
+    const url = sundaeProjectUrl({ id, instance: first, onSundae: true });
     expect(url).toBe(
       `https://treasury.sundae.fi/budgets/${first}/project/${encoded}`,
     );
     expect(decodeURIComponent(new URL(url).pathname.split('/')[4])).toBe(id);
   });
 
-  it('has no address for a contract without an instance', () => {
-    expect(sundaeProjectUrl({ id: 'EC-0001-25' })).toBeUndefined();
+  it.each([
+    ['without an instance', { onSundae: true }],
+    ['that Sundae does not list', { instance: first, onSundae: false }],
+    ['that no reading of Sundae covers', { instance: first }],
+  ])('has no address for a contract %s', (_, contract) => {
+    expect(sundaeProjectUrl({ id: 'EC-0001-25', ...contract })).toBeUndefined();
   });
 
   it('gives every contract in the snapshot its own project address', () => {
@@ -34,9 +38,9 @@ describe('Sundae project addresses (#865)', () => {
       expect(contract.instance, contract.id).toBe(
         cycle === 'cardano-budget-2026' ? second : first,
       );
-      expect(new URL(sundaeProjectUrl(contract)).pathname).toMatch(
-        /^\/budgets\/[0-9a-f]{56}\/project\/[^/]+$/,
-      );
+      expect(
+        new URL(sundaeProjectUrl({ ...contract, onSundae: true })).pathname,
+      ).toMatch(/^\/budgets\/[0-9a-f]{56}\/project\/[^/]+$/);
     }
   });
 });

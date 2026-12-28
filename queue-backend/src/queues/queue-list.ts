@@ -135,6 +135,13 @@ export const QUEUE_LIST: readonly QueueInfo[] = [
     jobs: { 'treasury-tracking-job': 'Read treasury contracts' },
   },
   {
+    name: Queues.TREASURY_SUNDAE,
+    title: 'Sundae treasury site',
+    description:
+      "Reads Sundae's treasury site and compares its payouts with the chain",
+    jobs: { 'treasury-sundae-job': 'Read and compare Sundae' },
+  },
+  {
     name: Queues.TELEGRAM_MESSAGES,
     title: 'Telegram messages',
     description: 'Sends notifications to linked Telegram chats',

@@ -32,6 +32,7 @@ export enum Queues {
   DREP_NAMES = 'drep-names',
   TREASURY_CACHE = 'treasury-cache',
   TREASURY_TRACKING = 'treasury-tracking',
+  TREASURY_SUNDAE = 'treasury-sundae',
 }
 
 /** Queues that synced chain data; their schedulers are removed on boot. */

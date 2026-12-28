@@ -78,7 +78,8 @@ function parseJson(text: string): unknown {
 export class UpstreamHttp {
   constructor(
     private readonly base: URL,
-    private readonly scope: 'ekklesia' | 'intersect-proposal-module',
+    private readonly scope:
+      'ekklesia' | 'intersect-proposal-module' | 'sundae-treasury',
     private readonly fetch: typeof globalThis.fetch,
     private readonly pacing?: EkklesiaPacing,
   ) {}
@@ -95,7 +96,10 @@ export class UpstreamHttp {
         ? schema.safeParse(entry.data)
         : undefined;
     const conditional = previous?.success ? entry : undefined;
-    let response = await this.request(url, conditional?.etag);
+    let response = await this.request(
+      url,
+      conditional && { headers: { 'If-None-Match': conditional.etag } },
+    );
     if (response.status === 304 && previous?.success) {
       return {
         status: 'unchanged',
@@ -122,15 +126,52 @@ export class UpstreamHttp {
     };
   }
 
-  private async request(url: string, etag?: string): Promise<Response> {
+  /** Posts one GraphQL query. The answer is refused once it passes `maxBytes`. */
+  async query<T>(
+    query: string,
+    schema: z.ZodType<T>,
+    maxBytes: number,
+  ): Promise<T> {
+    const response = await this.request(this.base.href, {
+      method: 'POST',
+      body: JSON.stringify({ query }),
+      headers: { 'Content-Type': 'application/json' },
+    });
+    if (!response.ok) {
+      this.discard(response);
+      throw this.failure(response.status, response.headers);
+    }
+    const chunks: Uint8Array[] = [];
+    let size = 0;
+    try {
+      for await (const chunk of response.body ?? []) {
+        size += chunk.byteLength;
+        if (size > maxBytes) break;
+        chunks.push(chunk);
+      }
+    } catch {
+      throw this.failure(503);
+    }
+    if (size > maxBytes)
+      throw new Error(`${this.scope} answered with over ${maxBytes} bytes`);
+    return schema.parse(parseJson(Buffer.concat(chunks).toString('utf8')));
+  }
+
+  private async request(
+    url: string,
+    init: Pick<RequestInit, 'method' | 'body'> & {
+      headers?: Record<string, string>;
+    } = {},
+  ): Promise<Response> {
     await this.pacing?.acquire();
     let response: Response;
     try {
       response = await this.fetch(url, {
+        ...init,
         headers: {
           Accept: 'application/json',
           'User-Agent': '1694.io budget sync',
-          ...(etag ? { 'If-None-Match': etag } : {}),
+          ...init.headers,
         },
         // Node's default mode adds Cache-Control: no-cache to conditional
         // requests, which makes the Ekklesia server ignore If-None-Match.

@@ -176,6 +176,8 @@ queue:
   # The network whose treasury contracts are tracked (#864). Preview tracks Mainnet too,
   # once TREASURY_TRACKING_API_PROJECT_ID is in the queue env file. Empty turns it off.
   treasuryTrackingNetwork: mainnet
+  # One read a day of Sundae's treasury site (#874). Off, the last good reading stays.
+  sundaeSyncEnabled: true
   replicaCount: 2
   # PodMonitor + queue PrometheusRule (templates/queue.monitoring.yaml).
   monitoring:

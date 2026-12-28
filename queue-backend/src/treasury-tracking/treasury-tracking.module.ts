@@ -22,5 +22,6 @@ import { TreasuryTrackingWorker } from './treasury-tracking.worker';
     TreasurySource,
     TreasuryTrackingWorker,
   ],
+  exports: [TreasurySource],
 })
 export class TreasuryTrackingModule {}

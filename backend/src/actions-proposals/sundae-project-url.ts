@@ -2,12 +2,16 @@ import type { ContractSnapshot } from './proposal-detail.contract';
 
 const SUNDAE_TREASURY = 'https://treasury.sundae.fi';
 
-/** A vendor contract's own page on Sundae's treasury site. */
+/**
+ * A vendor contract's own page on Sundae's treasury site. Without a reading that lists
+ * the project there is no link: a wrong ID still loads a page there.
+ */
 export function sundaeProjectUrl({
   id,
   instance,
-}: Pick<ContractSnapshot, 'id' | 'instance'>): string | undefined {
-  if (!instance) return undefined;
+  onSundae,
+}: Pick<ContractSnapshot, 'id' | 'instance' | 'onSundae'>): string | undefined {
+  if (!instance || !onSundae) return undefined;
   // encodeURIComponent leaves brackets as they are, and project IDs contain them.
   const project = encodeURIComponent(id)
     .replaceAll('(', '%28')

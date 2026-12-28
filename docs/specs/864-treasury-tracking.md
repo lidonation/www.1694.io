@@ -169,7 +169,7 @@ Table names are proposals. Every table has a `network`. Amounts are integers in 
 - **Match types** are `project`, `contract` (no vendor project to point at) and `wallet`. An enacted withdrawal has one type. It has several rows when it paid several projects or, as Amaru did, several contracts.
 - One action can fund several projects, and one project can cover several actions. Show amounts per project. Never divide a project between actions, and count it once in a total.
 - **Test projects** are left out of lists. Their money stays in contract totals, or the contract would not balance.
-- **Sundae's data** has its own tables (#874). Nothing above refers to them.
+- **Sundae's data** has its own tables, `treasury_sundae_*`. Nothing above refers to them. See [Sundae's site](#sundaes-site).
 
 ### Storing chain data
 
@@ -183,7 +183,7 @@ The exception covers these tables only. `queue-backend` writes the chain tables,
 
 ## Reading and rollbacks
 
-One queue job in `queue-backend` runs every 15 minutes. It finds new contracts (#867), reads transactions (#868), then checks balances and sends alerts (#869). The daily Sundae comparison is a second queue job (#874). Both are listed in [recurring jobs](../recurring-jobs.md) when they are built.
+One queue job in `queue-backend` runs every 15 minutes. It finds new contracts (#867), reads transactions (#868), then checks balances and sends alerts (#869). The daily [Sundae comparison](#sundaes-site) is a second queue job (#874). Both are listed in [recurring jobs](../recurring-jobs.md).
 
 1. Read the tip. If it is below the last tip we read or the newest transaction we stored, or the gateway calls itself stale, change nothing and end the run.
 2. Look for new contracts in the enacted withdrawals. If this step fails, go on with the known contracts and report the failure.
@@ -228,6 +228,28 @@ The rest of a change always lands in `other_in` or `sent_out`, so this equation 
 Alerts are sent from the same job, to the channel in `BUDGET_UPSTREAM_ALERT_SLACK_WEBHOOK_URL`. They reuse the Slack delivery of `BudgetSyncAlertService`, not its timer. An alert counts as sent only once Slack has taken it, so one that Slack refused, or that a restart cut short, is sent again on the next run. Without a webhook it is only logged. The [queue alerts](../queue-dashboard.md#alerts) cover a job that fails or stops running.
 
 A total over several instances is unavailable while any of them is unavailable. It is never the sum of the rest.
+
+## Sundae's site
+
+Built in #874. The `treasury-sundae` job makes one request a day to `api.treasury.sundae.fi/graphql`, and up to two more when that fails. It runs only where the Mainnet contracts are tracked, and `queue.sundaeSyncEnabled: false` turns it off.
+
+**A reading is kept whole or not at all.** The last good one stays when an answer has an error in it, is over 8 MB, has a shape or state we do not know, lists fewer projects than Sundae's own count, comes from an indexer that is behind the chain, or has no projects for a budget that had some.
+
+**What is kept** for each project is its title, description, vendor and contract address, and for each milestone its text, evidence, approvals and pause reasons. Amounts and states are used for the comparison and are not stored with them. The text is written by vendors and administrators, so it is never trusted as HTML or as a link.
+
+- A milestone's `number` is Sundae's own. After a contract change it can differ from our `position`, so compare the label and the claim date as well. On 28 December 2026 the number was another one for 39 of 385 paid milestones.
+- Approvals name a key hash. Sundae gives no name with it.
+- Sundae's `details` field is not asked for. On that day it failed on their side for many milestones.
+
+**A link** to a project's page on Sundae is shown only when the last good reading lists that project in that budget. A project that Sundae removes loses its link and keeps its figures. Before the first reading no project has a link.
+
+**The comparison** adds up what each side says a project was paid, for each asset. It does not compare transactions, because Sundae credits several payouts of an older project to its last one. Payouts of the last hour before our own reading are left out. A project that Sundae shows such a payout for waits for the next run as a whole, because its older payouts may carry the new date too. A contract that does not balance is not compared.
+
+- Every difference is a row in `treasury_sundae_difference`, with both amounts and the dates it was first and last seen. It is closed when the two agree again.
+- A new difference sends one Slack alert, to the same channel as the balance alerts. It is sent again only when the gap changes. While no Slack webhook is set, it is logged each day and stays due.
+- A difference that a person has explained is listed with its exact gap and the reason in [`payout-comparison.ts`](../../queue-backend/src/treasury-sundae/payout-comparison.ts). It is recorded and sends no alert.
+
+On 28 December 2026 the 70 projects agreed except for two. `ER-0004a-25` is ₳61,000 higher on Sundae, which counts the project change `c82a652e…` as a payout. `EX-000-02` is the ₳10 test deposit, and is reviewed.
 
 ## Freshness
 
@@ -353,6 +375,7 @@ The rules above were run over all 15 funded instances, up to block 14,366,359 on
 - Removing one movement, `funded` and `cancelled` included, makes that instance, and every total that includes it, unavailable.
 - When the amounts held cannot be read, the stored rows and figures are the same as before the run.
 - Every page state above renders its text, in every supported language. No missing figure renders as zero.
+- Two Sundae readings report the ₳61,000 on `ER-0004a-25` once. A partial or changed answer keeps the last good reading. No answer changes a chain table, and neither does turning the job off.
 
 ## Left to the builder
 

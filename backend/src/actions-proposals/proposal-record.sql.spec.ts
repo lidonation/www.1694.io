@@ -1,5 +1,6 @@
 import {
   createTreasuryTables,
+  loadSundaeReading,
   loadTreasuryLedger,
 } from '../../test/treasury-ledger';
 import { EntityMerges1796425500000 } from '../migrations/1796425500000-EntityMerges';
@@ -86,6 +87,13 @@ describe.skipIf(!url)(
       }
       await createTreasuryTables(db);
       await loadTreasuryLedger(db);
+      await loadSundaeReading(db, [
+        {
+          instanceId:
+            '9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619',
+          projectId: 'EC-0001-25',
+        },
+      ]);
       const groups = new FundingGroupsService(db);
       records = new ProposalRecordService(
         db,

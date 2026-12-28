@@ -23,6 +23,7 @@
         "ogTranslationsEnabled": { "type": "boolean" },
         "ogCleanupDeletesEnabled": { "type": "boolean" },
         "treasuryTrackingNetwork": { "type": "string" },
+        "sundaeSyncEnabled": { "type": "boolean" },
         "ekklesiaApiUrl": { "type": "string", "pattern": "^https?://[^/]+" },
         "intersectProposalModuleUrl": { "type": "string", "pattern": "^https?://[^/]+" },
         "monitoring": {

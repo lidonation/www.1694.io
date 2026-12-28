@@ -207,6 +207,7 @@ describe('entityFunds: vendor projects (#872)', () => {
         contract: {
           id,
           instance: 'a'.repeat(56),
+          onSundae: true,
           title: `Title of ${id}`,
           currency: 'tokens' in paid ? 'USDCx' : 'ADA',
           source: { ...report, readAt: '2026-11-30' },
