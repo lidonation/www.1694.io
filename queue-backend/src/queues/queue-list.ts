@@ -131,8 +131,8 @@ export const QUEUE_LIST: readonly QueueInfo[] = [
   {
     name: Queues.TREASURY_TRACKING,
     title: 'Treasury contracts',
-    description: 'Finds the contracts that hold treasury withdrawals',
-    jobs: { 'treasury-tracking-job': 'Look for treasury contracts' },
+    description: 'Finds treasury contracts and records what they paid',
+    jobs: { 'treasury-tracking-job': 'Read treasury contracts' },
   },
   {
     name: Queues.TELEGRAM_MESSAGES,

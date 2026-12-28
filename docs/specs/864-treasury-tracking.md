@@ -64,7 +64,7 @@ We follow money until it leaves a tracked contract. We name the address it went 
 
 ## Movements
 
-For each instance and asset, work out two changes, each as outputs minus inputs: what the two contracts hold together, and the total of the milestones in the vendor datums. Leave out reference inputs and collateral. A transaction that failed its scripts (`valid_contract: false`) moves nothing.
+For each instance and asset, work out two changes, each as outputs minus inputs: what the two contracts hold together, and the total of the milestones in the vendor datums. Leave out reference inputs and collateral. A transaction that failed its scripts (`valid_contract: false`) moves its collateral and nothing else.
 
 ### Between a contract and the outside
 
@@ -77,6 +77,8 @@ For each instance and asset, work out two changes, each as outputs minus inputs:
 | `moved_out`, `moved_in` | One tracked instance decreases and another increases, in the same transaction and asset. The amount is the smaller of the two | Moved to, or from, another contract |
 | `deposit_out`           | Money leaves a vendor output that [belongs to no project](#details-that-decide-an-amount)                                     | Deposit taken back out              |
 | `sent_out`              | Any other decrease in what the instance holds. Only a treasury `Disburse` can cause one                                       | Sent out directly                   |
+
+The counterparty of `paid`, `sent_out` and `deposit_out` is each address outside the tracked contracts that gained the asset, and of `other_in` each one that lost it. The network fee comes out of the largest share. The counterparty is empty when no outside address gained or lost that asset, for example when a payout came with extra ada.
 
 ### Inside one instance
 
@@ -112,11 +114,12 @@ These do not change what the instance holds.
 
 A **project** starts at each vendor output that a `Fund` transaction creates. The output is its permanent key. The project ID in the note is a label used for matching and links.
 
-A **milestone** is a payout in the vendor datum. It has an amount, an asset, a date from which it can be claimed, and `Active` or `Paused`. Its key is the project plus its **position**, counted from 1.
+A **milestone** is a payout in the vendor datum. It has an amount, an asset, a date from which it can be claimed, and `Active` or `Paused`. Its key is the project plus its **position**, counted from 1. One milestone can pay in two assets at once, as Intersect 2026 and Blink Labs do, so it has a row for each asset.
 
 - Positions are given once, in datum order, and never reused. Later datums drop paid milestones, so an index in the current datum is not a position.
 - After each transaction, match new payouts to old ones by date, amount and status, then by date and amount, both in datum order. A match keeps its position. An unmatched new payout takes the next position.
 - Never match by label. `ER-0004a-25` uses `m-8`, `m-11` and `m-12` twice.
+- A label comes from the note of the `Fund` or `Modify` that added the milestone, by its place in the datum. It is empty when the note lists another number of milestones.
 - If a change splits a project over several outputs, all of them stay the same project.
 
 | State       | Rule                                                                             | Counted in                                                                            |
@@ -151,14 +154,14 @@ All on Mainnet. Classify each from the rules above.
 
 Table names are proposals. Every table has a `network`. Amounts are integers in the smallest unit, in a `numeric` column and a string in JSON.
 
-| Table                        | Key                                                          | Holds                                                                                                                                                                                                                                                                                                     |
-| ---------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `treasury_contract`          | treasury script hash                                         | Built in #867: instance ID (empty while the contract is unknown), vendor script hash, label, transaction and block of its registry, the first action that paid it. Still to add: amount held per asset, amount still in the reward account, balance check result, time and block of the last good reading |
-| `treasury_transaction`       | instance ID, transaction hash                                | Block hash, height and time, position in the block, start of the validity range, redeemer actions, the inputs, outputs, withdrawals, donation and datums that the rules use, and the note as published                                                                                                    |
-| `treasury_contract_movement` | transaction, instance ID, kind, asset, counterparty, project | Amount. The counterparty is an address or an instance. The project is empty for movements that have none                                                                                                                                                                                                  |
-| `treasury_project`           | instance ID, funding output                                  | Project ID, title and vendor name from the note, and whether it is a test                                                                                                                                                                                                                                 |
-| `treasury_milestone`         | project, position                                            | Label, amount, asset, claim date, state, and the transaction that last changed it                                                                                                                                                                                                                         |
-| `treasury_action_matches`    | action, instance ID, project ID                              | Built in #866. Tracking, vendor entity, evidence, reviewer and date. See [the spec](866-treasury-action-matches.md)                                                                                                                                                                                       |
+| Table                        | Key                                                          | Holds                                                                                                                                                                                                                                                                                                                     |
+| ---------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `treasury_contract`          | treasury script hash                                         | Built in #867: instance ID (empty while the contract is unknown), vendor script hash, label, transaction and block of its registry, the first action that paid it. Added in #868: block and time of the last complete read. Still to add: amount held per asset, amount still in the reward account, balance check result |
+| `treasury_transaction`       | instance ID, transaction hash                                | Block hash, height and time, position in the block, start of the validity range, redeemer actions, the inputs, outputs, withdrawals, donation and datums that the rules use, and the note as published                                                                                                                    |
+| `treasury_contract_movement` | transaction, instance ID, kind, asset, counterparty, project | Amount. The counterparty is an address or an instance. The project is empty for movements that have none                                                                                                                                                                                                                  |
+| `treasury_project`           | instance ID, funding output                                  | Project ID, title and vendor name from the note, and whether it is a test                                                                                                                                                                                                                                                 |
+| `treasury_milestone`         | project, position, asset                                     | Label, amount, claim date, state, and the transaction that last changed it                                                                                                                                                                                                                                                |
+| `treasury_action_matches`    | action, instance ID, project ID                              | Built in #866. Tracking, vendor entity, evidence, reviewer and date. See [the spec](866-treasury-action-matches.md)                                                                                                                                                                                                       |
 
 - **Movements, projects and milestones are derived.** They are rebuilt from `treasury_transaction`, so a corrected rule or a newly found contract fixes history without reading the chain again. Money sent to a contract we did not know becomes `moved_out` once we do.
 - **Empty key parts** count as equal in the unique index, so a rebuild cannot store a row twice. PostgreSQL treats them as different unless told `NULLS NOT DISTINCT`.
@@ -189,6 +192,11 @@ One queue job in `queue-backend` runs every 15 minutes. It finds new contracts (
 5. Work out the new derived rows, read what is held and what is in the reward account, and run the [balance check](#balance-check). Nothing is saved yet.
 6. In one database transaction per instance, remove stored transactions in that range that are no longer listed, add the new ones, replace the derived rows, and save the amounts held, the check result and the tip from step 1.
 
+Steps 1 to 4 and 6 are built (#868). Until #869 adds step 5, rows are saved without a balance check.
+
+- A transaction that is missing from the list is removed only when the chain no longer has it. A list can lag behind the chain.
+- Every output that a contract spent must come from a stored transaction. With a gap, that instance saves nothing.
+- The first read of a contract can take thousands of requests. When it fails, the next run in the same process fetches only what is left.
 - A failed or incomplete page, or a check that could not be read, ends that instance's run with nothing saved. The last good figures stay whole, and never mix with rows that were not checked.
 - When an instance is newly tracked, rebuild the derived rows of the others too. Money they sent to it becomes `moved_out`.
 - One failed instance does not stop the others. Each has its own reading time.
