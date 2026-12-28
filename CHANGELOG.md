@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The entity catalogue can record which GitHub organisations, repositories and cardano.org leaderboard apps belong to an organisation, and which award paid for each. A link is suggested until a named reviewer confirms it. Nothing shows on the site yet (#886)
 
+### Fixed
+
+- When two entity entries are merged and only the one that goes received a withdrawal the other administers, the merged entry keeps it as received (#886)
+
 ## [v2.56.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.56.0) 2026-12-28
 
 ### Added

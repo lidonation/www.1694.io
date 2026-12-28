@@ -62,6 +62,7 @@ import { EntityClaimEnded1796424600000 } from '../src/migrations/1796424600000-E
 import { EntityActionTies1796424700000 } from '../src/migrations/1796424700000-EntityActionTies';
 import { EntityMerges1796425500000 } from '../src/migrations/1796425500000-EntityMerges';
 import { EntityMergeMoves1796425600000 } from '../src/migrations/1796425600000-EntityMergeMoves';
+import { EntityTieRoles1797001008000 } from '../src/migrations/1797001008000-EntityTieRoles';
 import { EntityWorkRecords1798452000000 } from '../src/migrations/1798452000000-EntityWorkRecords';
 
 @Module({
@@ -320,6 +321,7 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
         EntityActionTies1796424700000,
         EntityMerges1796425500000,
         EntityMergeMoves1796425600000,
+        EntityTieRoles1797001008000,
         EntityDRepLinks1798200838000,
         EntityWorkRecords1798452000000,
       ])

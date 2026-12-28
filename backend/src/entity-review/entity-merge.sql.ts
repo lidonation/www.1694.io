@@ -95,6 +95,10 @@ const MERGE_WORK_SQL = [
 
 export const MERGE_TIES_SQL = [
   ...moveKeyed('entity_untied_actions', ['network', 'action_ref']),
+  // Of one action on both entries, the tie that received the money is kept over one that administers it.
+  `UPDATE entity_governance_actions s SET role=g.role,basis=g.basis,recorded_on=g.recorded_on,evidence=g.evidence
+    FROM entity_governance_actions g WHERE g.entity_id=$1 AND s.entity_id=$2 AND g.network=s.network
+      AND g.action_ref=s.action_ref AND g.role='recipient' AND s.role='administrator'`,
   ...moveKeyed('entity_governance_actions', ['network', 'action_ref']),
   ...moveKeyed('entity_proposals', [
     'network',
