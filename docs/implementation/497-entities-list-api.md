@@ -25,6 +25,8 @@ additional guides; checked-in specs and the explicit ticket supply the contract.
   chain zero, Not published (no amount), or Not attributable (reason key). An
   organisation also serving as a group instead returns the shared
   `{kind: 'on group page', groups: string[]}` reference. No second money type.
+  `paidInUsdm` stands beside it when USDM agreements paid the entity, and never
+  changes the order (#884).
 - R5: Oldest public-record observation date across the directory, never import or
   request time, unaffected by filters or entity-authored edits. Reuse actionFreshness
   and its >2 observed epochs rule. The historical record has no epoch; stale is

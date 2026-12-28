@@ -141,6 +141,45 @@ const figure = z.union([
     .transform((): Figure => ({ unknown: 'on_group_page' })),
 ]);
 
+const usdmShape = z.object({
+  currency: z.literal('USDM').describe('A US dollar token. Not in ada.'),
+  amount: z.string().optional(),
+  source: z.literal('reported').optional(),
+  readAt: z.string().optional(),
+  leavesOutAgreements: count
+    .optional()
+    .describe('Agreements with another entity too, not in the amount.'),
+  unknown: z
+    .enum(['shared_between_entities'])
+    .optional()
+    .describe('Why there is no amount.'),
+});
+const usdmPayments = z
+  .discriminatedUnion('kind', [
+    z.object({
+      kind: z.literal('amount'),
+      currency: z.literal('USDM'),
+      amount: z.string().regex(/^\d+(?:\.\d+)?$/),
+      source: z.object({ kind: z.literal('reported'), readAt: z.string() }),
+      excludesShared: count.optional(),
+    }),
+    z.object({
+      kind: z.literal('not attributable'),
+      reason: z.literal('shared-between-entities'),
+    }),
+  ])
+  .transform((paid): z.input<typeof usdmShape> =>
+    paid.kind === 'amount'
+      ? {
+          currency: paid.currency,
+          amount: paid.amount,
+          source: paid.source.kind,
+          readAt: paid.source.readAt.slice(0, 10),
+          leavesOutAgreements: paid.excludesShared,
+        }
+      : { currency: 'USDM', unknown: unknownReasons[paid.reason] },
+  );
+
 const listResponse = z.object({
   data: z.array(
     z.object({
@@ -150,6 +189,7 @@ const listResponse = z.object({
       governanceActionsCount: count,
       offChainProposalsCount: count,
       awarded: figure,
+      paidInUsdm: usdmPayments.optional(),
     }),
   ),
   totalItems: count,
@@ -166,7 +206,7 @@ const sorts = {
 export const listEntities = defineTool({
   name: 'list_entities',
   description:
-    'Lists the organisations, companies, projects and people that asked for Cardano treasury funds, six per page, with the ada awarded to each and how many governance actions and budget proposals they have. The largest award comes first. Use get_entity for what the funds were for. An entity has its page at /cardano-treasury-funded-entities/{entity}, after the language in the address.',
+    'Lists the organisations, companies, projects and people that asked for Cardano treasury funds, six per page, with the ada awarded to each, what agreements paid it in USDM, and how many governance actions and budget proposals they have. The largest award comes first. Use get_entity for what the funds were for. An entity has its page at /cardano-treasury-funded-entities/{entity}, after the language in the address.',
   annotations,
   input: z.object({
     query: z
@@ -201,6 +241,12 @@ export const listEntities = defineTool({
           .omit({ milestones: true, readAt: true })
           .describe(
             'All treasury funds and grants. on_group_page: see get_funding_group.',
+          ),
+        paidUsdm: z
+          .string()
+          .optional()
+          .describe(
+            'Paid under agreements in USDM, a US dollar token. In no ada amount. See get_entity.',
           ),
       }),
     ),
@@ -237,6 +283,7 @@ export const listEntities = defineTool({
         governanceActions: row.governanceActionsCount,
         budgetProposals: row.offChainProposalsCount,
         awarded: row.awarded,
+        paidUsdm: row.paidInUsdm?.amount,
       })),
     });
     // Names share the room that is left, so a full page always fits.
@@ -273,14 +320,21 @@ const profileResponse = z.object({
       distributed: figure,
       returned: figure,
       sharedProjects: z.array(z.unknown()).optional(),
+      paidInUsdm: usdmPayments.optional(),
+      onlyUsdm: z.literal(true).optional(),
     })
-    .transform(({ sharedProjects, distributed, ...funds }) => ({
-      ...funds,
-      distributed: {
-        ...distributed,
-        leavesOutProjects: sharedProjects?.length || undefined,
-      },
-    }))
+    .transform(
+      ({ sharedProjects, distributed, paidInUsdm, onlyUsdm, ...funds }) => ({
+        ...(!onlyUsdm && {
+          ...funds,
+          distributed: {
+            ...distributed,
+            leavesOutProjects: sharedProjects?.length || undefined,
+          },
+        }),
+        paidInUsdm,
+      }),
+    )
     .optional(),
   alsoOn1694: z.object({
     groups: z.array(z.object({ slug: z.string() })),
@@ -536,7 +590,7 @@ async function readSection(
 export const getEntity = defineTool({
   name: 'get_entity',
   description:
-    'Describes one organisation, company, project or person that asked for Cardano treasury funds: the ada awarded, paid out and returned, and its Project Catalyst funding, which is separate from the treasury. Name a section to page through its governance actions, budget proposals, Catalyst proposals or public record, which say what the funds were for. Use search or list_entities to find it.',
+    'Describes one organisation, company, project or person that asked for Cardano treasury funds: the ada awarded, paid out and returned, what agreements paid it in USDM, and its Project Catalyst funding, which is separate from the treasury. Name a section to page through its governance actions, budget proposals, Catalyst proposals or public record, which say what the funds were for. Use search or list_entities to find it.',
   annotations,
   input: z.object({
     entity: slugInput.describe(
@@ -574,9 +628,14 @@ export const getEntity = defineTool({
     drepIds: z.array(z.string()).optional().describe('DReps it runs.'),
     awarded: figureShape
       .optional()
-      .describe('All treasury funds and grants it was awarded.'),
+      .describe(
+        'All treasury funds and grants it was awarded. Absent, like the two below, when it was paid in USDM only.',
+      ),
     distributed: figureShape.optional().describe('Paid out to it so far.'),
     returned: figureShape.optional().describe('Given back to the treasury.'),
+    paidInUsdm: usdmShape
+      .optional()
+      .describe('Paid so far under agreements. In none of the ada amounts.'),
     governanceActionsTotal: count.optional(),
     budgetProposalsTotal: count.optional(),
     catalyst: catalystShape

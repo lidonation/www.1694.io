@@ -5117,6 +5117,7 @@
       "governanceActions": "治理行动",
       "proposals": "链下提案",
       "awarded": "已授予",
+      "paidInUsdm": "以 USDM 支付",
       "groupFigures": "数字见其团体页面",
       "viewProfile": "查看资料",
       "viewProfileName": "查看资料：{name}"
@@ -5294,6 +5295,9 @@
       "milestones": "已完成的里程碑",
       "milestonesValue": "{total} 个中的 {completed} 个",
       "stablecoin": "以稳定币支付，因此以已完成的里程碑数显示进度。",
+      "paidInUsdm": "以 USDM 支付",
+      "paidInUsdmNote": "迄今根据协议支付的金额，以美元稳定币支付，未折算为 ada。",
+      "excludesSharedAgreements": "{count, plural, other {不含与其他实体共享的 # 份协议。}}",
       "reasons": {
         "return-shared-by-cycle": "该退款是同时为多个提案进行的，因此无法在它们之间拆分。",
         "return-shared-by-group": "该退款是为整个群组进行的，因此无法在其提案之间拆分。",

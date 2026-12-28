@@ -77,6 +77,19 @@ export type EntitySharedProject = {
   readAt: string;
 };
 
+/** Paid so far under the entity's own USDM agreements. Never converted to ada or added to it. */
+export type EntityUsdmPayments =
+  | {
+      kind: 'amount';
+      currency: 'USDM';
+      /** An exact decimal. */
+      amount: string;
+      source: Extract<EntityFigureSource, { kind: 'reported' }>;
+      /** Agreements that also name another entity, left out of this amount. */
+      excludesShared?: number;
+    }
+  | { kind: 'not attributable'; reason: 'shared-between-entities' };
+
 export type EntityFunds =
   | {
       kind: 'figures';
@@ -86,6 +99,9 @@ export type EntityFunds =
       sharedProjects?: EntitySharedProject[];
       /** Treasury contracts that only this entity's actions paid, each as a whole. */
       contracts?: ContractFigures[];
+      paidInUsdm?: EntityUsdmPayments;
+      /** Nothing tied to the entity is in ada, so its ada totals are empty, not unpublished. */
+      onlyUsdm?: true;
     }
   /** An organisation that is also a group: its figures live on the group page only. */
   | { kind: 'on group page'; groups: string[] };

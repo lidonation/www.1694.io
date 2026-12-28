@@ -5117,6 +5117,7 @@
       "governanceActions": "ガバナンスアクション",
       "proposals": "オフチェーン提案",
       "awarded": "採択額",
+      "paidInUsdm": "USDMでの支払額",
       "groupFigures": "数値はグループページにあります",
       "viewProfile": "プロフィールを見る",
       "viewProfileName": "{name} のプロフィールを見る"
@@ -5294,6 +5295,9 @@
       "milestones": "完了したマイルストーン",
       "milestonesValue": "{total} 件中 {completed} 件",
       "stablecoin": "ステーブルコインで支払われているため、進捗は完了したマイルストーンの数で示します。",
+      "paidInUsdm": "USDMでの支払額",
+      "paidInUsdmNote": "契約に基づくこれまでの支払額です。米ドルのステーブルコインで支払われ、ADAには換算していません。",
+      "excludesSharedAgreements": "{count, plural, other {他の主体と共有されている#件の契約を除きます。}}",
       "reasons": {
         "return-shared-by-cycle": "返還は複数の提案についてまとめて行われたため、提案ごとに分けられません。",
         "return-shared-by-group": "返還はグループ全体として行われたため、その提案ごとに分けられません。",

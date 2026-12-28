@@ -194,3 +194,60 @@ test('an agent can find the named discovery controls and change the name search'
   });
   expect(change).toHaveBeenLastCalledWith({ q: 'Ada' });
 });
+
+test('a card shows what USDM agreements paid only without an ada amount, in the order of the API', () => {
+  const paidInUsdm = {
+    kind: 'amount',
+    currency: 'USDM',
+    amount: '400000',
+    source: { kind: 'reported', reports: [], readAt: '2026-12-28' },
+  } as const;
+  const awarded = {
+    kind: 'amount',
+    amount: '5000000',
+    source: { kind: 'on chain', readAt: '2026-12-01' },
+  } as const;
+  render(
+    view({
+      data: {
+        ...response(5),
+        data: [
+          { ...row, slug: 'both', name: 'Both', awarded, paidInUsdm },
+          { ...row, slug: 'usdm', name: 'Only USDM', paidInUsdm },
+          { ...row, slug: 'none', name: 'Neither' },
+          {
+            ...row,
+            slug: 'dropped',
+            name: 'Request dropped',
+            awarded: { ...awarded, kind: 'zero', amount: '0' },
+            paidInUsdm,
+          },
+          {
+            ...row,
+            slug: 'shared',
+            name: 'Shared award',
+            awarded: {
+              kind: 'not attributable',
+              reason: 'shared-between-entities',
+            },
+            paidInUsdm,
+          },
+        ],
+      },
+    }),
+  );
+  const cards = screen.getAllByRole('article');
+  expect(cards.map((card) => card.getAttribute('aria-labelledby'))).toEqual(
+    ['Both', 'Only USDM', 'Neither', 'Request dropped', 'Shared award'].map(
+      (name) => screen.getByRole('heading', { name }).id,
+    ),
+  );
+  const [both, usdm, neither, dropped, shared] = cards;
+  expect(both).toHaveTextContent(/Awarded₳/);
+  expect(both).not.toHaveTextContent('USDM');
+  for (const card of [usdm, dropped, shared]) {
+    expect(card).toHaveTextContent('Paid in USDM400,000 USDM');
+    expect(card).not.toHaveTextContent(/Awarded|₳/);
+  }
+  expect(neither).toHaveTextContent('Not published');
+});

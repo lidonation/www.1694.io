@@ -7,6 +7,8 @@ import {
   createTreasuryTables,
   loadTreasuryLedger,
 } from '../../test/treasury-ledger';
+import agreements from '../funding-groups/data/amaru-agreements-2026-12-28.json';
+import contributors from './data/amaru-contributors-2026-12-28.json';
 import matches from '../treasury-matches/data/action-matches-2026-12-27.json';
 import { FundingGroups1796175000000 } from '../migrations/1796175000000-FundingGroups';
 import { EntityRegistry1796400000000 } from '../migrations/1796400000000-EntityRegistry';
@@ -734,6 +736,72 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
     expect((await read(['ent_voted'])).get('ent_voted')).toMatchObject({
       awarded: { kind: 'amount', amount: '100000000' },
       distributed: { kind: 'amount', amount: '40000000' },
+    });
+  });
+
+  describe('agreements paid in USDM (#884)', () => {
+    const amaru = async (id: string, proposals: string[]) => {
+      await entity(id);
+      for (const proposal of proposals)
+        await tieProposal(id, 'amaru', proposal);
+    };
+    const contributor = (slug: string) =>
+      contributors.entities
+        .find((e) => e.slug === slug)
+        .proposals.map((p) => p.proposalId);
+    beforeAll(async () => {
+      await db.query(
+        `INSERT INTO funding_groups(slug,position,record) VALUES('amaru',99,'{}') ON CONFLICT DO NOTHING`,
+      );
+      for (const { groupSlug, slug, position, ...record } of agreements.cycles)
+        await db.query(
+          `INSERT INTO funding_cycles(group_slug,slug,position,start_date,end_date,record) VALUES($1,$2,$3,$4,$5,$6::jsonb)`,
+          [
+            groupSlug,
+            slug,
+            position + 100,
+            record.startDate,
+            record.endDate,
+            record,
+          ],
+        );
+    });
+
+    it('Sundae Labs was paid 791,390.75 USDM, and keeps the ada it was awarded', async () => {
+      await amaru('ent_sundae', contributor('sundaeswap-labs'));
+      const usdm = {
+        kind: 'amount',
+        currency: 'USDM',
+        amount: '791390.75',
+        source: { kind: 'reported', readAt: '2026-12-28' },
+      };
+      expect((await read(['ent_sundae'])).get('ent_sundae')).toMatchObject({
+        awarded: { kind: 'not published' },
+        paidInUsdm: usdm,
+        onlyUsdm: true,
+      });
+
+      await tieProposal('ent_sundae', await groupOf('ent_sundae'), 'p-chain');
+      const both = (await read(['ent_sundae'])).get('ent_sundae');
+      expect(both).toMatchObject({
+        awarded: { kind: 'amount', amount: '100000000' },
+        paidInUsdm: usdm,
+      });
+      expect(both).not.toHaveProperty('onlyUsdm');
+    });
+
+    it('leaves an agreement tied to two entities out of both, and an ada agreement in the ada totals', async () => {
+      const shared = 'amaru-2025-node-diversity-events';
+      await amaru('ent_lead', contributor('open-the-lead'));
+      await amaru('ent_partner', [shared, 'amaru-2026-networking-rksw-h1']);
+      const funds = await read(['ent_lead', 'ent_partner']);
+      expect(funds.get('ent_lead')).toMatchObject({
+        paidInUsdm: { amount: '48462', excludesShared: 1 },
+      });
+      expect(funds.get('ent_partner')).toMatchObject({
+        distributed: { kind: 'amount', amount: '300000000000' },
+        paidInUsdm: { kind: 'not attributable' },
+      });
     });
   });
 

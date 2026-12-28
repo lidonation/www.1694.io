@@ -32,6 +32,7 @@ import {
   sharedPart,
   type FundsPart,
   type SuppliedFigure,
+  type UsdmAgreement,
 } from './entity-funds';
 
 export type EntityNetwork = 'mainnet' | 'preview' | 'preprod';
@@ -240,12 +241,17 @@ export async function readEntityFunds(
       if (!part) return [];
       return [t.shared ? sharedPart(part) : part];
     });
+    const agreements: UsdmAgreement[] = [];
     for (const { tie, row } of proposalsOf.get(entity.id) ?? []) {
       // A budget proposal that was only submitted off-chain asked for funds; it holds no award.
       // A tie to an ID nobody submitted is still unknown, so a typo cannot hide a missing award.
       if (!row && tie.submitted && syncedProposalId.test(tie.proposal_id))
         continue;
       if (row?.action && counted.has(row.action.id)) continue;
+      if (row?.agreement?.currency === 'USDM') {
+        agreements.push({ agreement: row.agreement, shared: tie.shared });
+        continue;
+      }
       const part = row && proposalPart(row);
       if (tie.shared) parts.push(sharedPart(part));
       else parts.push(part ?? unknownPart);
@@ -261,6 +267,7 @@ export async function readEntityFunds(
         })),
         [],
         (ref) => owners.get(ref) === entity.id,
+        agreements,
       ),
     );
   }

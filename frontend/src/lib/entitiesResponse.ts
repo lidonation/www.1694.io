@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { catalystGroupSlug, hasCatalystProposals } from './catalystProposals';
 import { entityKinds, entityDirectoryPageSize } from './entityDirectory';
+import { usdmPayments } from './entityProfile';
 
 const instant = z.iso.datetime({ offset: true });
 const date = z.union([z.iso.date(), instant]);
@@ -63,6 +64,7 @@ export const entitiesResponse = z.object({
         governanceActionsCount: count,
         offChainProposalsCount: count,
         awarded,
+        paidInUsdm: usdmPayments.optional(),
         catalystGroup: catalystGroupSlug,
         hasCatalystProposals,
       }),

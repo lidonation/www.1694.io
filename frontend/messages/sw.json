@@ -5117,6 +5117,7 @@
       "governanceActions": "Hatua za utawala",
       "proposals": "Mapendekezo nje ya mnyororo",
       "awarded": "Kilichotolewa",
+      "paidInUsdm": "Kilicholipwa kwa USDM",
       "groupFigures": "Takwimu ziko kwenye ukurasa wa kikundi chake",
       "viewProfile": "Tazama wasifu",
       "viewProfileName": "Tazama wasifu wa {name}"
@@ -5294,6 +5295,9 @@
       "milestones": "Hatua zilizokamilika",
       "milestonesValue": "{completed} kati ya {total}",
       "stablecoin": "Imelipwa kwa stablecoin, kwa hiyo maendeleo yanaonyeshwa kama hatua zilizokamilika.",
+      "paidInUsdm": "Kilicholipwa kwa USDM",
+      "paidInUsdmNote": "Kilicholipwa hadi sasa chini ya makubaliano, kwa stablecoin ya dola ya Marekani. Hakijabadilishwa kuwa ada.",
+      "excludesSharedAgreements": "{count, plural, one {Haijumuishi makubaliano # yanayoshirikiwa na taasisi nyingine.} other {Haijumuishi makubaliano # yanayoshirikiwa na taasisi nyingine.}}",
       "reasons": {
         "return-shared-by-cycle": "Urejeshaji ulifanywa kwa mapendekezo kadhaa kwa pamoja, kwa hivyo hauwezi kugawanywa kati yao.",
         "return-shared-by-group": "Urejeshaji ulifanywa kwa kikundi kizima, kwa hivyo hauwezi kugawanywa kati ya mapendekezo yake.",

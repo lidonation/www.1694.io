@@ -3,6 +3,7 @@
 import { useId } from 'react';
 import { useFormatter } from 'next-intl';
 import { FigureStub } from '@/components/budget/FigureStub';
+import { AssetAmount } from '@/components/budget/TreasuryTracking';
 import { CatalystSummaryStrip } from '@/components/catalyst/CatalystSummaryStrip';
 import { useAdaFormatter } from '@/components/formatting/Values';
 import { Link } from '@/components/ui/Link';
@@ -20,10 +21,17 @@ function CardFigure({ figure }: { figure: EntityCardFigure }) {
     return <p className="type-body-small">{t('card.groupFigures')}</p>;
   return (
     <div className="gap-space-1 flex min-w-0 flex-col items-start">
-      <p className="type-caption text-text-secondary">{t('card.awarded')}</p>
+      <p className="type-caption text-text-secondary">
+        {t(figure.kind === 'usdm' ? 'card.paidInUsdm' : 'card.awarded')}
+      </p>
       {figure.kind === 'awarded' && (
         <p className="type-title-md">
           {ada(lovelaceAdaValue(figure.lovelace), 'list')}
+        </p>
+      )}
+      {figure.kind === 'usdm' && (
+        <p className="type-title-md">
+          <AssetAmount asset="USDM" amount={figure.amount} />
         </p>
       )}
       {figure.kind === 'not-attributable' && (

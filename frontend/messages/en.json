@@ -5117,6 +5117,7 @@
       "governanceActions": "Governance actions",
       "proposals": "Off-chain proposals",
       "awarded": "Awarded",
+      "paidInUsdm": "Paid in USDM",
       "groupFigures": "Figures are on its group page",
       "viewProfile": "View profile",
       "viewProfileName": "View profile of {name}"
@@ -5294,6 +5295,9 @@
       "milestones": "Milestones completed",
       "milestonesValue": "{completed} of {total}",
       "stablecoin": "Paid in a stablecoin, so progress is shown as milestones completed.",
+      "paidInUsdm": "Paid in USDM",
+      "paidInUsdmNote": "Paid so far under agreements, in a US dollar stablecoin. It is not converted to ada.",
+      "excludesSharedAgreements": "{count, plural, one {Leaves out # agreement shared with another entity.} other {Leaves out # agreements shared with other entities.}}",
       "reasons": {
         "return-shared-by-cycle": "The return was made for several proposals at once, so it cannot be split between them.",
         "return-shared-by-group": "The return was made for the whole group, so it cannot be split between its proposals.",

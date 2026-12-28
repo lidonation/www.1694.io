@@ -49,6 +49,12 @@ export function numericText(value: NumericFigure, locale: string) {
   }).format(value.kind === 'percent' ? value.value / 100 : value.value);
 }
 
+/** Intl keeps a decimal string exact, unlike an intermediate Number. */
+export const decimalText = (amount: string, locale: string) =>
+  new Intl.NumberFormat(locale, { maximumFractionDigits: 20 }).format(
+    amount as `${number}`,
+  );
+
 export function numericSpeech(value: NumericFigure, locale: string) {
   if (value.kind !== 'ada') return numericText(value, locale);
   numericValue(value);

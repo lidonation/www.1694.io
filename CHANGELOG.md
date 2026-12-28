@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- An organisation's page shows what it was paid in USDM under its agreements, such as 791,390.75 USDM for Sundae Labs, beside its ada totals and never converted to ada. These agreements no longer turn the ada totals into "Not published". An organisation paid only in USDM shows that one figure, also on its card in the directory. AI agents get the amount with its currency (#884)
 - 110 entities show their Project Catalyst proposals, up from 33. Teams without a group on Catalyst Explorer, such as zkFold, are linked proposal by proposal, and Snek Foundation shows what both Snek Labs and Snek Foundation proposed. Entities that already had a group also show their proposals that the group misses
 - The page of a treasury withdrawal and of its proposal list every milestone of the funded project: its name, amount, state, date and transaction, with the time the figures were last read from the chain. A withdrawal tracked only as a whole contract shows what the contract received, sent out, returned and holds. One paid to an ordinary wallet says that no milestones are published (#871)
 - The page of a funding group has a row for each of its treasury contracts, with what it received, paid to vendors, sent out, returned and still holds, in ada and in each token. A total over all of them counts money that moved between two of the contracts once. Rows link to the budget on Sundae where Sundae lists it, and otherwise to the contract's address in a block explorer (#872)

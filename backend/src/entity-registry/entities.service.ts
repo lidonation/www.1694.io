@@ -21,7 +21,12 @@ export function logoPlate(treatment: string): 'dark' | 'light' {
 }
 type StoredRow = Omit<
   EntityListRow,
-  'logo' | 'logoAllowed' | 'awarded' | 'catalystGroup' | 'hasCatalystProposals'
+  | 'logo'
+  | 'logoAllowed'
+  | 'awarded'
+  | 'paidInUsdm'
+  | 'catalystGroup'
+  | 'hasCatalystProposals'
 > & {
   id: string;
   rawLogo: unknown;
@@ -113,6 +118,9 @@ export class EntitiesService {
           logoAllowed: logo !== null,
           logo,
           awarded: funds.kind === 'figures' ? funds.awarded : funds,
+          ...(funds.kind === 'figures' && funds.paidInUsdm
+            ? { paidInUsdm: funds.paidInUsdm }
+            : {}),
           catalystGroup: catalystGroupsFor(row.slug)[0]?.slug ?? null,
           hasCatalystProposals: hasCatalystProposals(row.slug),
         };

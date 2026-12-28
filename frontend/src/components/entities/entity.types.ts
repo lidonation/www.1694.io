@@ -21,6 +21,7 @@ export type EntityReference = {
 /** The card's one headline figure (spec 17 section 5). */
 export type EntityCardFigure =
   | { kind: 'awarded'; lovelace: string }
+  | { kind: 'usdm'; amount: string }
   | { kind: 'not-published' }
   | { kind: 'not-attributable'; reason: string }
   | { kind: 'group' };
