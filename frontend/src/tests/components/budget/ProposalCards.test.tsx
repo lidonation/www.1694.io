@@ -4,6 +4,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { CycleProposalCard } from '@/components/molecules/CycleProposalCard';
 import { ProposalCardList } from '@/components/budget/ProposalCardList';
+import { ProposalGridSkeleton } from '@/components/ui/ShapedLoader';
 import { externalConfig } from '@/lib/external/config';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
 import type {
@@ -377,6 +378,19 @@ test('DAO list explanation and source figures react to award report presence', (
     screen.queryByText(/The group publishes no figure for a single award/),
   ).toBeNull();
   expect(screen.getByText(/DAO own report/)).toBeVisible();
+});
+test('cards and their placeholders stand one, then at most two, to a row', () => {
+  const list = renderUi(
+    <ProposalCardList proposals={[row]} context={context} />,
+  ).container.querySelector('ul');
+  const placeholder = renderUi(
+    <ProposalGridSkeleton />,
+  ).container.querySelector('[data-loading-slot="proposal-grid"]');
+  for (const grid of [list, placeholder])
+    expect(grid?.className.match(/\S*grid-cols-\S+/g)?.sort()).toEqual([
+      'grid-cols-1',
+      'tablet:grid-cols-2',
+    ]);
 });
 test('an operating group without records is one programme panel with stub and programme record', () => {
   const { container } = renderUi(

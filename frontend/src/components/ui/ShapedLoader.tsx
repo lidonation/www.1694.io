@@ -50,12 +50,13 @@ export function PlaceholderPanel({ className }: { className?: string }) {
   );
 }
 
+// Shared with the loaded list, so cards land where their placeholders stood.
+export const proposalGridClass =
+  'gap-space-5 tablet:grid-cols-2 grid grid-cols-1';
+
 export function ProposalGridSkeleton() {
   return (
-    <div
-      className="gap-space-5 tablet:grid-cols-2 desktop:grid-cols-3 grid grid-cols-1"
-      data-loading-slot="proposal-grid"
-    >
+    <div className={proposalGridClass} data-loading-slot="proposal-grid">
       {Array.from({ length: 12 }, (_, slot) => (
         <div
           key={slot}

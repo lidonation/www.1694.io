@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+### Changed
+
+- Budget proposal cards stand two to a row on wide screens instead of three, so payment lines and recipient addresses have room
+
 ### Fixed
 
 - The Constitutional Committee tab on an action's votes page lists every seated member and their vote on the live site, from the same committee the action's tally uses. It said the committee could not be read (#882)
