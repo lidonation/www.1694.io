@@ -8,6 +8,7 @@ import { CatalystSummaryStrip } from '@/components/catalyst/CatalystSummaryStrip
 import {
   catalystProposalsSchema,
   filterCatalystProposals,
+  linksCatalyst,
   type CatalystProposals,
 } from '@/lib/catalystProposals';
 import de from '../../../../messages/de.json';
@@ -209,7 +210,7 @@ describe('CatalystProposalsPanel', () => {
     expect(catalystProposalsSchema.safeParse(tampered).success).toBe(false);
   });
 
-  test('the rail variant scrolls its own list and links to every proposal', async () => {
+  test('the rail variant scrolls its own list and links to its group', async () => {
     respond(200);
     view(<CatalystProposalsPanel slug="txpipe" name="TxPipe" variant="rail" />);
     const region = await screen.findByRole('region', {
@@ -217,7 +218,7 @@ describe('CatalystProposalsPanel', () => {
     });
     expect(region).toHaveTextContent('3/4 funded');
     expect(
-      within(region).getByRole('link', { name: /All 4 proposals/ }),
+      within(region).getByRole('link', { name: 'txpipe, opens in a new tab' }),
     ).toHaveAttribute('href', body.groups[0].url);
   });
 });
@@ -282,6 +283,35 @@ test('leaves the totals out when the API sends none', async () => {
     name: 'Project Catalyst proposals by TxPipe',
   });
   expect(document.querySelector('[data-catalyst-funding]')).toBeNull();
+});
+
+describe('an entity whose proposals are linked one by one', () => {
+  test('shows them without naming a group', async () => {
+    respond(200, { ...body, groups: [] });
+    view(<CatalystProposalsPanel slug="zkfold" name="zkFold" />);
+    const region = await screen.findByRole('region', {
+      name: 'Project Catalyst proposals by zkFold',
+    });
+    expect(region).toHaveTextContent('Live from Catalyst Explorer');
+    expect(region).not.toHaveTextContent(/group/i);
+    expect(region.querySelector('a[href*="/groups/"]')).toBeNull();
+  });
+
+  test('the card line is text, not a link', async () => {
+    respond(200, { ...body, groups: [] });
+    view(<CatalystSummaryStrip slug="zkfold" name="zkFold" />);
+    expect(await screen.findByText(/on Catalyst/)).toBeInTheDocument();
+    expect(screen.queryByRole('link')).toBeNull();
+  });
+
+  test.each([
+    [{ catalystGroup: null, hasCatalystProposals: true }, true],
+    [{ catalystGroup: null, hasCatalystProposals: false }, false],
+    [{ catalystGroup: 'txpipe' }, true],
+    [{ catalystGroup: null }, false],
+  ])('%o reads Catalyst: %s', (entity, reads) => {
+    expect(linksCatalyst(entity)).toBe(reads);
+  });
 });
 
 describe('an entity with several Catalyst Explorer groups', () => {

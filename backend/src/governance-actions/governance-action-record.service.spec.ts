@@ -259,6 +259,7 @@ test('the record carries narrative, ballot counts, and snapshot stake for an Inf
   expect((await service.read(`${hash}#0`)).identity.entity).toEqual({
     ...attribution('blink-labs'),
     catalystGroup: 'blinklabs-io',
+    hasCatalystProposals: true,
   });
   vi.mocked(readActionEntity).mockResolvedValueOnce(attribution('intersect'));
   expect(

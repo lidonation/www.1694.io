@@ -1,5 +1,6 @@
 'use client';
 
+import { linksCatalyst } from '@/lib/catalystProposals';
 import { useState } from 'react';
 import { useFormatter, useTranslations, useLocale } from 'next-intl';
 import { headerDestinations } from '@/components/layout/header.types';
@@ -307,7 +308,7 @@ export function EntityDirectory({
                     }}
                     governanceActions={row.governanceActionsCount}
                     proposals={row.offChainProposalsCount}
-                    catalystGroup={row.catalystGroup}
+                    catalyst={linksCatalyst(row)}
                     figure={figureFor(row, (reason) => t(`reasons.${reason}`))}
                   />
                 ))}

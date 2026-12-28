@@ -155,6 +155,7 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
       offChainProposalsCount: 0,
       awarded: { kind: 'not published' },
       catalystGroup: null,
+      hasCatalystProposals: false,
     });
     expect(query).toHaveBeenCalledTimes(1);
     expect(readFunds).toHaveBeenCalledTimes(1);
@@ -165,9 +166,9 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
       INSERT INTO entity_slugs(slug,entity_id) VALUES('blink-labs','ent_blink');
       INSERT INTO entity_details VALUES('ent_blink','name','"Blink Labs"','public_record','2026-11-19','Fixture record')`);
     const page = await list({ q: 'Blink' });
-    expect(page.data.map((r) => [r.slug, r.catalystGroup])).toEqual([
-      ['blink-labs', 'blinklabs-io'],
-    ]);
+    expect(
+      page.data.map((r) => [r.slug, r.catalystGroup, r.hasCatalystProposals]),
+    ).toEqual([['blink-labs', 'blinklabs-io', true]]);
   });
   it('counts only listable named entities in the unfiltered total', async () => {
     await runner.query(`INSERT INTO entities(id,slug,kind) VALUES('ent_unnamed','unnamed','person');

@@ -227,19 +227,8 @@ function Loaded({
           className="border-border-subtle border-t px-4 py-3"
         />
         <div className="border-border-subtle type-caption text-text-secondary border-t px-4 py-3">
-          {data.groups.length === 1 ? (
-            <ExternalAnchor
-              href={data.groups[0].url}
-              className="font-semibold text-(--cx-strong) underline underline-offset-2"
-            >
-              {t('allProposals', { count: summary.total })}
-            </ExternalAnchor>
-          ) : (
-            <>
-              {t('source', { count: data.groups.length })}{' '}
-              <GroupLinks groups={data.groups} />
-            </>
-          )}
+          {t('source', { count: data.groups.length })}{' '}
+          <GroupLinks groups={data.groups} />
         </div>
       </>
     );
@@ -302,7 +291,7 @@ function Loaded({
 
 /**
  * An entity's Project Catalyst proposals, read live from Catalyst Explorer.
- * Renders nothing for an entity without a Catalyst group.
+ * Renders nothing for an entity without linked Catalyst proposals.
  */
 export function CatalystProposalsPanel({
   slug,

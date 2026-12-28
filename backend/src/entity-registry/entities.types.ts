@@ -21,6 +21,8 @@ export interface EntityListRow {
   awarded: EntityFigure | Extract<EntityFunds, { kind: 'on group page' }>;
   /** Catalyst Explorer group slug when one is linked; proposals are read live. */
   catalystGroup: string | null;
+  /** Whether Project Catalyst proposals are linked, by group or one by one. */
+  hasCatalystProposals: boolean;
 }
 export interface EntitiesPage extends GovernanceActionFreshness {
   data: EntityListRow[];

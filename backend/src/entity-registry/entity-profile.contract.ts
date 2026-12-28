@@ -113,6 +113,8 @@ export type EntityProfile = {
   };
   /** Catalyst Explorer group slug when one is linked; proposals are read live. */
   catalystGroup: string | null;
+  /** Whether Project Catalyst proposals are linked, by group or one by one. */
+  hasCatalystProposals: boolean;
   readAt: string;
   stale: boolean;
   /** Absent for group-entities. */

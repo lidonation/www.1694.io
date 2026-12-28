@@ -1,5 +1,6 @@
 'use client';
 
+import { linksCatalyst } from '@/lib/catalystProposals';
 import { SplitReadingRail } from '@/components/layout/SplitReadingRail';
 
 import { PlaceholderPanel } from '@/components/ui/ShapedLoader';
@@ -538,7 +539,7 @@ function Loaded({ profile }: { profile: Profile }) {
           </div>
           <div className="gap-space-6 shell:col-start-1 shell:row-start-1 shell:flex shell:flex-col contents min-w-0">
             <Actions profile={profile} />
-            {profile.catalystGroup && (
+            {linksCatalyst(profile) && (
               <CatalystProposalsPanel slug={profile.slug} name={name} />
             )}
             {hasOwnFigures(profile) ? (

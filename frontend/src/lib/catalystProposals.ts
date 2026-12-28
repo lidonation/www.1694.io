@@ -15,6 +15,17 @@ export const catalystGroupSlug = z
   .nullish()
   .catch(null);
 
+/** Missing or malformed reads as unknown, and `linksCatalyst` falls back to the group. */
+export const hasCatalystProposals = z.boolean().optional().catch(undefined);
+
+/** Older API builds only name the group; newer ones also link proposals one by one. */
+export function linksCatalyst(entity: {
+  catalystGroup?: string | null;
+  hasCatalystProposals?: boolean;
+}): boolean {
+  return entity.hasCatalystProposals ?? Boolean(entity.catalystGroup);
+}
+
 export const catalystCompletions = [
   'completed',
   'open',
@@ -61,7 +72,8 @@ export const catalystProposalsSchema = z.preprocess(
       ? { ...value, groups: [(value as { group: unknown }).group] }
       : value,
   z.object({
-    groups: z.array(catalystGroup).min(1),
+    /** Empty when the entity's proposals are linked one by one. */
+    groups: z.array(catalystGroup),
     summary: z.object({
       total: count,
       funded: count,

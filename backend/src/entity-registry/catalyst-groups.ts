@@ -1,3 +1,5 @@
+import curated from './data/catalyst-proposals-2026-12-28.json';
+
 /**
  * Entities whose Project Catalyst group on Catalyst Explorer is confirmed by
  * name and website. Only the link is kept here; proposals are read live.
@@ -307,8 +309,104 @@ export const catalystGroups: Readonly<
         'Catalyst Explorer group "HLabs (Harmonic Laboratories)", website https://www.harmoniclabs.tech/, the same domain as the entity',
     },
   ],
+  'atrium-lab': [
+    {
+      id: '59e5bd71-4b15-4f0d-8469-3023ea989685',
+      slug: 'atrium-lab',
+      recordedOn: '2026-12-28',
+      evidence:
+        'Catalyst Explorer group "Atrium Lab", website https://www.atriumlab.io/, whose proposals describe the Âtrium platform the entity builds',
+    },
+  ],
+  taptools: [
+    {
+      id: '7cacf209-2f07-4dac-a231-c52992c3c1c9',
+      slug: 'taptools',
+      recordedOn: '2026-12-28',
+      evidence:
+        'Catalyst Explorer group "TapTools", website https://taptools.io, the same domain as the entity',
+    },
+  ],
+  'newm-foundation': [
+    {
+      id: '76054180-f0c4-4629-ac8d-415feef8a3c3',
+      slug: 'newm',
+      recordedOn: '2026-12-28',
+      evidence:
+        'Catalyst Explorer group "NEWM", website https://newm.io/, the platform the NEWM Foundation supports',
+    },
+  ],
+  'snek-foundation': [
+    {
+      id: '8f84c1ea-e01f-4c05-bd03-9007cc88ce85',
+      slug: 'snek',
+      recordedOn: '2026-12-28',
+      evidence:
+        'Catalyst Explorer group "snek", website https://www.snek.com/, the same domain as the entity; it holds the proposals of both the Snek Labs and the Snek Foundation profiles',
+    },
+  ],
+  'voltaire-swarm': [
+    {
+      id: 'af2a1c2a-340b-4860-b7a9-c79ae0c55152',
+      slug: 'swarm',
+      recordedOn: '2026-12-28',
+      evidence:
+        'Catalyst Explorer group "SWARM", website https://catalystswarm.com, the group named in the entity catalogue\'s own evidence',
+    },
+  ],
+  clarity: [
+    {
+      id: 'c2f63727-d21a-4d7e-9310-11304027d59c',
+      slug: 'clear-contracts',
+      recordedOn: '2026-12-28',
+      evidence:
+        'Catalyst Explorer group "Clear Contracts", website https://clearcontracts.com, the vendor the entity catalogue records as "Clarity/Clear Contracts"; 24 of its 25 proposals are by the Clarity Protocol profile',
+    },
+  ],
 };
 
 export function catalystGroupsFor(slug: string): readonly CatalystGroupLink[] {
   return Object.hasOwn(catalystGroups, slug) ? catalystGroups[slug] : [];
+}
+
+/** Why a proposal is tied to an entity without a group that holds it. */
+export interface CatalystProposalLink {
+  id: string;
+  fund: string;
+  title: string;
+  /**
+   * `profile`: the entity's own Catalyst profile is on the team. The others
+   * also need one of its people as proposer. `title`: the title names the
+   * entity, or an earlier or short name of it. `website`: the text cites the
+   * entity's website. `summary`: the summary names the entity as the one doing
+   * the work. `group`: a Catalyst Explorer group of the same people, not linked
+   * as a whole, holds it. `team`: the same team account is on another linked
+   * proposal that names the entity.
+   */
+  basis: string;
+  /** Null when the profile name on Catalyst Explorer is not usable. */
+  proposer: string | null;
+}
+
+/**
+ * Proposals of an entity that no linked group holds, matched by hand on 28
+ * December 2026. Most teams have no Catalyst Explorer group, or one that misses
+ * proposals. Only the ids are used at run time; proposals are still read live.
+ */
+export const catalystProposalLinks: Readonly<
+  Record<string, readonly CatalystProposalLink[]>
+> = curated.entities;
+
+export function catalystProposalIdsFor(slug: string): readonly string[] {
+  return Object.hasOwn(catalystProposalLinks, slug)
+    ? catalystProposalLinks[slug].map((link) => link.id)
+    : [];
+}
+
+/** Whether Catalyst Explorer has anything to read for the entity. */
+export function hasCatalystProposals(slug: string): boolean {
+  return (
+    catalystGroupsFor(slug).length > 0 ||
+    catalystProposalIdsFor(slug).length > 0
+  );
 }

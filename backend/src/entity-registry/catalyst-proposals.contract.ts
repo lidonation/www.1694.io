@@ -76,7 +76,7 @@ export interface CatalystProposalsSummary {
 }
 
 export interface CatalystProposals {
-  /** Every Catalyst Explorer group the entity runs; never empty. */
+  /** Every Catalyst Explorer group the entity runs; empty when its proposals are linked one by one. */
   groups: { slug: string; url: string }[];
   summary: CatalystProposalsSummary;
   proposals: CatalystProposal[];

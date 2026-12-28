@@ -31,8 +31,8 @@ export type EntityCardProps = {
   proposals: number;
   figure?: EntityCardFigure;
   headingLevel?: 2 | 3;
-  /** Catalyst Explorer group, when the entity is a Project Catalyst group. */
-  catalystGroup?: string | null;
+  /** Whether the entity has Project Catalyst proposals to read. */
+  catalyst?: boolean;
 };
 
 /** Spec 17 section 9: how the tie between an action and an entity was made. */

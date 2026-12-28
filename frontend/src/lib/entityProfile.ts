@@ -1,6 +1,9 @@
 import { z } from 'zod';
 import { urls } from '@/constants/urls';
-import { catalystGroupSlug } from '@/lib/catalystProposals';
+import {
+  catalystGroupSlug,
+  hasCatalystProposals,
+} from '@/lib/catalystProposals';
 import { logoPlate } from '@/lib/fundingGroups';
 import { actionStatuses, actionTypes } from '@/lib/governanceActionParams';
 import { entityKinds } from '@/lib/entityDirectory';
@@ -170,6 +173,7 @@ export const entityProfileSchema = z
       dreps: z.array(z.object({ id: z.string(), network: z.string() })),
     }),
     catalystGroup: catalystGroupSlug,
+    hasCatalystProposals,
     readAt: day,
     stale: z.boolean(),
     proposals: page(entityProposalSchema).optional(),
