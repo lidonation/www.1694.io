@@ -185,6 +185,88 @@ describe('entity public-record catalogue', () => {
     ).rejects.toThrow();
     expect(transaction).not.toHaveBeenCalled();
   });
+  it.each<[string, object, object?]>([
+    ['a confirmed link without a reviewer', { reviewer: undefined }],
+    ['a confirmed link without a date', { reviewedOn: undefined }],
+    ['a suggested link with a reviewer', { status: 'suggested' }],
+    ['a link without evidence', { evidence: ' ' }],
+    ['a treasury award that is no action', { awardId: 'proposal-1' }],
+    [
+      'a Catalyst award outside mainnet',
+      { awardSource: 'project_catalyst', network: 'preview' },
+    ],
+    ['an address for a repository', {}, { ref: 'https://github.com/a/b' }],
+    ['an organisation as a repository', {}, { ref: 'pragma-org' }],
+    ['two spellings of one repository', {}, { ref: 'Pragma-Org/amaru' }],
+    ['a repository left out of a repository', {}, { leftOut: [] }],
+    ['an unknown kind of work', {}, { kind: 'website' }],
+  ])('refuses %s', (_, award, item = {}) => {
+    const sourced = {
+      basis: 'public_record',
+      recordedOn: '2026-12-29',
+      evidence: 'Own site',
+    };
+    const withWork = (a: object, i: object) => ({
+      ...initial,
+      entities: [
+        {
+          ...initial.entities[0],
+          work: [
+            {
+              kind: 'github_repository',
+              ref: 'pragma-org/amaru',
+              ...sourced,
+              awards: [
+                {
+                  network: 'mainnet',
+                  awardSource: 'cardano_treasury',
+                  awardId: initial.entities[0].actions[0].actionRef,
+                  status: 'confirmed',
+                  reviewer: 'Ada',
+                  reviewedOn: '2026-12-30',
+                  ...sourced,
+                  ...a,
+                },
+              ],
+              ...i,
+            },
+          ],
+        },
+      ],
+    });
+    expect(() => validateEntityCatalogue(withWork({}, {}))).not.toThrow();
+    expect(() => validateEntityCatalogue(withWork(award, item))).toThrow();
+  });
+  it('refuses a repository that one entity both lists and leaves out', () => {
+    const sourced = {
+      basis: 'public_record',
+      recordedOn: '2026-12-29',
+      evidence: 'Own site',
+    };
+    const listing = (repository: string) => ({
+      ...initial,
+      entities: [
+        {
+          ...initial.entities[0],
+          work: [
+            {
+              kind: 'github_organisation',
+              ref: 'example',
+              ...sourced,
+              leftOut: [
+                { repository, reason: 'Fork', recordedOn: '2026-12-29' },
+              ],
+            },
+            { kind: 'github_repository', ref: 'example/tool', ...sourced },
+          ],
+        },
+      ],
+    });
+    expect(() => validateEntityCatalogue(listing('a-fork'))).not.toThrow();
+    expect(() => validateEntityCatalogue(listing('tool'))).toThrow(
+      'both lists and leaves out example/tool',
+    );
+  });
   it('repository exposes append, not update/delete, and refuses personally named authors', async () => {
     const query = vi.fn().mockResolvedValue([{ id: '1' }]);
     const repo = new EntityRecordsRepository({ query } as never);

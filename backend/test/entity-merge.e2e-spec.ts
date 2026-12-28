@@ -62,6 +62,8 @@ import { EntityClaimEnded1796424600000 } from '../src/migrations/1796424600000-E
 import { EntityActionTies1796424700000 } from '../src/migrations/1796424700000-EntityActionTies';
 import { EntityMerges1796425500000 } from '../src/migrations/1796425500000-EntityMerges';
 import { EntityMergeMoves1796425600000 } from '../src/migrations/1796425600000-EntityMergeMoves';
+import { EntityTieRoles1797001008000 } from '../src/migrations/1797001008000-EntityTieRoles';
+import { EntityWorkRecords1798452000000 } from '../src/migrations/1798452000000-EntityWorkRecords';
 
 @Module({
   providers: [
@@ -103,6 +105,9 @@ const SNAPSHOT_TABLES = [
   'entity_proposals',
   'entity_groups',
   'entity_dreps',
+  'entity_work_items',
+  'entity_work_left_out',
+  'entity_work_links',
   'entity_claims',
   'entity_claim_codes',
   'entity_tie_requests',
@@ -316,7 +321,9 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
         EntityActionTies1796424700000,
         EntityMerges1796425500000,
         EntityMergeMoves1796425600000,
+        EntityTieRoles1797001008000,
         EntityDRepLinks1798200838000,
+        EntityWorkRecords1798452000000,
       ])
         await new migration().up(r);
       await r.query(`INSERT INTO treasury_epochs(network,epoch,treasury,reserves,fees,deposits_stake,deposits_drep,deposits_proposal,withdrawals_paid,withdrawals_unpaid,incomplete_reason,read_at)
@@ -578,6 +585,17 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
         VALUES($1,'preview',$3,'public_record','2026-12-24','Own site'),($2,'preview',$4,'lido_nation','2026-12-23','Own repository')`,
         [claimed.id, unclaimed.id, claimed.slug, unclaimed.slug],
       );
+      await db.query(
+        `INSERT INTO entity_work_items(entity_id,kind,ref,shared,basis,recorded_on,evidence)
+        SELECT e,'github_repository',r,r='both/repo','public_record','2026-12-29','Own site'
+        FROM (VALUES($1,'both/repo'),($2,'both/repo'),($1,'one/'||$3),($2,'one/'||$4)) x(e,r)`,
+        [claimed.id, unclaimed.id, claimed.slug, unclaimed.slug],
+      );
+      await db.query(
+        `INSERT INTO entity_work_links(entity_id,kind,ref,network,award_source,award_id,status,basis,recorded_on,evidence)
+        VALUES($1,'github_repository','one/'||$2,'preview','first-group','p-1','suggested','public_record','2026-12-29','Milestone report')`,
+        [unclaimed.id, unclaimed.slug],
+      );
       await link(claimed, 1);
       await link(unclaimed, 3);
       await tieRequest(claimed, amaClaim, 7);
@@ -679,6 +697,8 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
           ['entity_proposals', 1],
           ['entity_groups', 2],
           ['entity_dreps', 2],
+          ['entity_work_items', 3],
+          ['entity_work_links', 1],
           ['entity_figures', 1],
           ['entity_disputes', 1],
           ['entity_wallet_links', 2],
@@ -1132,10 +1152,12 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
     await r.connect();
     try {
       await r.startTransaction();
+      await new EntityWorkRecords1798452000000().down(r);
       await new EntityMergeMoves1796425600000().down(r);
       await new EntityMerges1796425500000().down(r);
       await new EntityMerges1796425500000().up(r);
       await new EntityMergeMoves1796425600000().up(r);
+      await new EntityWorkRecords1798452000000().up(r);
       await r.rollbackTransaction();
     } finally {
       await r.release();

@@ -1,4 +1,5 @@
 import { EntityDRepLinks1798200838000 } from '../src/migrations/1798200838000-EntityDRepLinks';
+import { EntityWorkRecords1798452000000 } from '../src/migrations/1798452000000-EntityWorkRecords';
 import { EntityActionTies1796424700000 } from '../src/migrations/1796424700000-EntityActionTies';
 import { EntityMessages1796424300000 } from '../src/migrations/1796424300000-EntityMessages';
 import { EntityClaims1796422000000 } from '../src/migrations/1796422000000-EntityClaims';
@@ -180,6 +181,7 @@ describe.skipIf(!databaseUrl)(
         await new EntityActionTies1796424700000().up(m as never);
         await new EntityTieRoles1797001008000().up(m as never);
         await new EntityDRepLinks1798200838000().up(m as never);
+        await new EntityWorkRecords1798452000000().up(m as never);
         await m.query(
           'UPDATE entities SET approved_claim_count=1 WHERE id=$1',
           [id],
@@ -445,11 +447,22 @@ describe.skipIf(!databaseUrl)(
           },
         ]),
       });
+      await db.query(
+        `INSERT INTO entity_work_items(entity_id,kind,ref,basis,recorded_on,evidence)
+        VALUES($1,'leaderboard_app','example','public_record','2026-12-29','Own site')`,
+        [id],
+      );
+      await db.query(
+        `INSERT INTO entity_work_links(entity_id,kind,ref,network,award_source,award_id,status,basis,recorded_on,evidence)
+        VALUES($1,'leaderboard_app','example','preview',$2,$3,'suggested','public_record','2026-12-29','Own report')`,
+        [id, proposal.proposalSource, proposal.proposalId],
+      );
       await http()
         .delete(base)
         .set('Cookie', cookie(reviewer))
         .send(proposal)
         .expect(200);
+      expect(await db.query('SELECT 1 FROM entity_work_links')).toEqual([]);
       await http()
         .delete(base)
         .set('Cookie', cookie(reviewer))
