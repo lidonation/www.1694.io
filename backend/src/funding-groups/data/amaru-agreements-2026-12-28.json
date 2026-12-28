@@ -1,0 +1,2949 @@
+{
+  "readAt": "2026-12-28",
+  "group": "amaru",
+  "cycles": [
+    {
+      "groupSlug": "amaru",
+      "slug": "amaru-treasury-withdrawal-2025",
+      "label": "Amaru Treasury Withdrawal 2025",
+      "position": 1,
+      "state": "closed",
+      "startDate": "2025-05-06",
+      "endDate": "2025-12-31",
+      "dateMeaning": "From the day the budget went on chain as an Info action to the day the budget ended. Finished work was still paid until April 2026.",
+      "stale": false,
+      "steps": [
+        {
+          "position": 1,
+          "key": "budget-info",
+          "label": "Budget proposal (Info action)",
+          "where": "on-chain",
+          "detail": "2025 only: \"Cardano Blockchain Ecosystem Budget: Amaru Node Development 2025\"."
+        },
+        {
+          "position": 2,
+          "key": "treasury-withdrawal",
+          "label": "Treasury withdrawal",
+          "where": "on-chain",
+          "detail": "One action split across five script addresses, one per scope of work plus a contingency reserve."
+        },
+        {
+          "position": 3,
+          "key": "scope-treasuries",
+          "label": "Scope treasuries funded",
+          "where": "on-chain",
+          "detail": "Each scope has a treasury contract (extension of the Sundae Labs treasury contract); the \"fund\" action is disabled."
+        },
+        {
+          "position": 4,
+          "key": "disbursements",
+          "label": "Disbursements by scope owners",
+          "where": "on-chain",
+          "detail": "A scope owner pays a contributor with a second scope owner's approval; contingency needs all scope owners. Logged in the journal."
+        },
+        {
+          "position": 5,
+          "key": "sweep",
+          "label": "Leftovers swept back to the Cardano treasury",
+          "where": "on-chain",
+          "detail": "After the agreed delay."
+        }
+      ],
+      "pollThreshold": null,
+      "mandateActionId": "bd488931f792651fefa9c6fda185a2c6cec83245b51d994e33090ce36e29cc26#0",
+      "actions": [
+        {
+          "id": "bd488931f792651fefa9c6fda185a2c6cec83245b51d994e33090ce36e29cc26#0",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        },
+        {
+          "id": "60ed6ab43c840ff888a8af30a1ed27b41e9f4a91a89822b2b63d1bfc52aeec45#0",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "sources": [
+        {
+          "key": "koios",
+          "label": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19",
+          "parts": ["research.koios"]
+        },
+        {
+          "key": "amaru_treasury_repo",
+          "label": "pragma-org/amaru-treasury repository (contract, README, spending journal)",
+          "url": "https://github.com/pragma-org/amaru-treasury",
+          "readAt": "2026-11-19",
+          "parts": ["research.amaru_treasury_repo"]
+        },
+        {
+          "key": "spec09",
+          "label": "Budget proposals spec, approved decisions 27–40",
+          "url": "https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/release/2.0.0/docs/specs/ui-ux/09-budget-proposals.md",
+          "readAt": "2026-12-02",
+          "parts": ["identity", "logos", "cycles", "filters", "mechanism"]
+        },
+        {
+          "key": "amaru_journal",
+          "label": "Amaru treasury journal, contract and payment records",
+          "url": "https://github.com/pragma-org/amaru-treasury/tree/main/journal",
+          "readAt": "2026-12-28",
+          "parts": ["dates", "agreements", "payments"]
+        }
+      ],
+      "evidence": [
+        {
+          "path": "*",
+          "mark": "verified",
+          "sources": ["spec09"],
+          "note": "Approved specification; original research retained separately with its field-level marks."
+        },
+        {
+          "path": "steps",
+          "mark": "verified",
+          "sources": ["amaru_treasury_repo"],
+          "note": "Group’s published wording, transcribed in the 19 November research."
+        },
+        {
+          "path": "stale",
+          "mark": "unknown",
+          "sources": ["spec09"],
+          "note": "Manual editorial flag, initially false; not proof of freshness."
+        },
+        {
+          "path": "startDate",
+          "mark": "verified",
+          "sources": ["koios", "amaru_journal"],
+          "note": "Block time of the submission. Amaru published no start day."
+        }
+      ],
+      "reportedFigures": [],
+      "proposalList": {
+        "readAt": "2026-12-28",
+        "rows": [
+          {
+            "id": "60ed6ab43c840ff888a8af30a1ed27b41e9f4a91a89822b2b63d1bfc52aeec45#0",
+            "kind": "proposal",
+            "title": "Amaru Treasury Withdrawal 2025",
+            "vendor": {
+              "value": "Amaru maintainer committee",
+              "source": {
+                "name": "Amaru treasury contracts",
+                "url": "https://github.com/pragma-org/amaru-treasury",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "The committee that wrote the withdrawal and administers the funds."
+            },
+            "requested": {
+              "availability": "measured",
+              "value": 1500000,
+              "unit": "ADA",
+              "source": {
+                "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+                "url": "https://api.koios.rest/api/v1/proposal_list",
+                "readAt": "2026-12-28"
+              },
+              "mark": "verified",
+              "note": "Amount of the on-chain treasury withdrawal."
+            },
+            "awarded": {
+              "availability": "measured",
+              "value": 1500000,
+              "unit": "ADA",
+              "source": {
+                "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+                "url": "https://api.koios.rest/api/v1/proposal_list",
+                "readAt": "2026-12-28"
+              },
+              "mark": "verified",
+              "note": "Withdrawn from the Cardano treasury on enactment."
+            },
+            "paid": {
+              "availability": "not imported",
+              "reason": "Payments are read from the treasury contracts."
+            },
+            "reachedSteps": ["sweep"],
+            "statusEvidence": {
+              "mark": "verified",
+              "note": "Enacted on 18 July 2025; the scope treasuries hold the funds."
+            },
+            "action": {
+              "id": "60ed6ab43c840ff888a8af30a1ed27b41e9f4a91a89822b2b63d1bfc52aeec45#0",
+              "type": "TreasuryWithdrawals",
+              "status": "enacted",
+              "drepYesShare": 74.53,
+              "source": {
+                "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+                "url": "https://api.koios.rest/api/v1/proposal_list",
+                "readAt": "2026-12-28"
+              }
+            },
+            "recipientAddress": null,
+            "distributionTransaction": null,
+            "filters": {},
+            "poll": null,
+            "updatedAt": null
+          },
+          {
+            "id": "amaru-2025-phase-2-validations",
+            "detail": {
+              "legacyIds": [],
+              "completed": false,
+              "administrator": "Amaru maintainer committee",
+              "contracts": [],
+              "noMatchedContract": {
+                "availability": "not published",
+                "reason": "Contributors are paid straight from an Amaru treasury, without a contract on chain for each agreement."
+              },
+              "returned": {
+                "availability": "not published",
+                "reason": "Ada is returned to the Cardano treasury for a whole Amaru treasury, not for one agreement."
+              },
+              "sources": [
+                {
+                  "name": "Amaru treasury journal 2025",
+                  "url": "https://github.com/pragma-org/amaru-treasury/tree/main/journal/2025",
+                  "readAt": "2026-12-28"
+                }
+              ]
+            },
+            "kind": "award",
+            "title": "Phase 2 validations",
+            "vendor": {
+              "value": "Sundae Labs",
+              "source": {
+                "name": "Amaru treasury journal 2025",
+                "url": "https://github.com/pragma-org/amaru-treasury/tree/main/journal/2025",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "The payment journal the Amaru maintainer committee keeps, checked against each transaction on chain."
+            },
+            "agreement": {
+              "summary": "Script checks for transactions with Plutus contracts, built into the Amaru ledger.",
+              "scope": "Ledger",
+              "currency": "USDM",
+              "total": null,
+              "signedOn": null,
+              "milestones": [],
+              "payments": [
+                {
+                  "transaction": "b01713e2c24c7944d0d9e8144c71099c31749e7a49c0187e8b9f7a28ec37737f",
+                  "paidOn": "2025-12-09",
+                  "amount": 16000.0,
+                  "treasury": "Ledger",
+                  "note": "Milestone 1"
+                },
+                {
+                  "transaction": "3d633d06e9e4fcc3633cce720dbd71af0df3b61902c05ceda2bd9614c57ef26a",
+                  "paidOn": "2025-12-31",
+                  "amount": 32000.0,
+                  "treasury": "Ledger",
+                  "note": "Milestones 2 and 3"
+                },
+                {
+                  "transaction": "fe6c8c5aa3c35084e1b1d393eb8225c0f26ef87d31c82763c1665cf46b181e03",
+                  "paidOn": "2026-04-13",
+                  "amount": 5041.17,
+                  "treasury": "Ledger",
+                  "note": "Milestone 4, first part"
+                },
+                {
+                  "transaction": "bc615a110d023725a3bd780878250241e0dc7a931e3b03ce454e09911726fbb5",
+                  "paidOn": "2026-04-13",
+                  "amount": 10958.83,
+                  "treasury": "Consensus",
+                  "note": "Milestone 4, the rest"
+                }
+              ],
+              "note": "The ledger treasury ran out of USDM, so the consensus treasury paid the rest of milestone 4.",
+              "source": {
+                "name": "Amaru treasury journal 2025",
+                "url": "https://github.com/pragma-org/amaru-treasury/tree/main/journal/2025",
+                "readAt": "2026-12-28"
+              }
+            },
+            "requested": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "awarded": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "paid": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "reachedSteps": ["disbursements"],
+            "statusEvidence": {
+              "mark": "verified",
+              "note": "Paid from an Amaru treasury on chain."
+            },
+            "action": null,
+            "recipientAddress": null,
+            "distributionTransaction": null,
+            "filters": {},
+            "poll": null,
+            "updatedAt": "2026-04-13T00:00:00.000Z"
+          },
+          {
+            "id": "amaru-2025-plutus-virtual-machine",
+            "detail": {
+              "legacyIds": [],
+              "completed": false,
+              "administrator": "Amaru maintainer committee",
+              "contracts": [],
+              "noMatchedContract": {
+                "availability": "not published",
+                "reason": "Contributors are paid straight from an Amaru treasury, without a contract on chain for each agreement."
+              },
+              "returned": {
+                "availability": "not published",
+                "reason": "Ada is returned to the Cardano treasury for a whole Amaru treasury, not for one agreement."
+              },
+              "sources": [
+                {
+                  "name": "Amaru treasury journal 2025",
+                  "url": "https://github.com/pragma-org/amaru-treasury/tree/main/journal/2025",
+                  "readAt": "2026-12-28"
+                }
+              ]
+            },
+            "kind": "award",
+            "title": "Plutus virtual machine",
+            "vendor": {
+              "value": "Sundae Labs",
+              "source": {
+                "name": "Amaru treasury journal 2025",
+                "url": "https://github.com/pragma-org/amaru-treasury/tree/main/journal/2025",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "The payment journal the Amaru maintainer committee keeps, checked against each transaction on chain."
+            },
+            "agreement": {
+              "summary": "A Rust virtual machine that runs Plutus V1, V2 and V3 scripts, with conformance tests and benchmarks.",
+              "scope": "Ledger",
+              "currency": "USDM",
+              "total": null,
+              "signedOn": null,
+              "milestones": [],
+              "payments": [
+                {
+                  "transaction": "073145f5f5764735dab401e360a83a7e13ad6c1df87b742b91bc678c67d21941",
+                  "paidOn": "2025-10-24",
+                  "amount": 16000.0,
+                  "treasury": "Ledger",
+                  "note": "Milestone 1"
+                },
+                {
+                  "transaction": "e6dcc7015abe409540f190d93ebfed51e2ede9015ebd164dfd57daa5a5d84991",
+                  "paidOn": "2025-12-21",
+                  "amount": 32000.0,
+                  "treasury": "Ledger",
+                  "note": "Milestones 2 and 3"
+                },
+                {
+                  "transaction": "e97c7e9dfd6477f3415d4aca2c18d7022271edd0768233611b9ecc15cdfcfea8",
+                  "paidOn": "2026-03-11",
+                  "amount": 16000.0,
+                  "treasury": "Consensus",
+                  "note": "Milestone 4"
+                }
+              ],
+              "note": "The consensus treasury paid milestone 4 because the ledger treasury could not.",
+              "source": {
+                "name": "Amaru treasury journal 2025",
+                "url": "https://github.com/pragma-org/amaru-treasury/tree/main/journal/2025",
+                "readAt": "2026-12-28"
+              }
+            },
+            "requested": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "awarded": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "paid": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "reachedSteps": ["disbursements"],
+            "statusEvidence": {
+              "mark": "verified",
+              "note": "Paid from an Amaru treasury on chain."
+            },
+            "action": null,
+            "recipientAddress": null,
+            "distributionTransaction": null,
+            "filters": {},
+            "poll": null,
+            "updatedAt": "2026-03-11T00:00:00.000Z"
+          },
+          {
+            "id": "amaru-2025-consensus-simulation",
+            "detail": {
+              "legacyIds": [],
+              "completed": false,
+              "administrator": "Amaru maintainer committee",
+              "contracts": [],
+              "noMatchedContract": {
+                "availability": "not published",
+                "reason": "Contributors are paid straight from an Amaru treasury, without a contract on chain for each agreement."
+              },
+              "returned": {
+                "availability": "not published",
+                "reason": "Ada is returned to the Cardano treasury for a whole Amaru treasury, not for one agreement."
+              },
+              "sources": [
+                {
+                  "name": "Amaru treasury journal 2025",
+                  "url": "https://github.com/pragma-org/amaru-treasury/tree/main/journal/2025",
+                  "readAt": "2026-12-28"
+                }
+              ]
+            },
+            "kind": "award",
+            "title": "Consensus and simulation environment",
+            "vendor": {
+              "value": "Sundae Labs",
+              "source": {
+                "name": "Amaru treasury journal 2025",
+                "url": "https://github.com/pragma-org/amaru-treasury/tree/main/journal/2025",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "The payment journal the Amaru maintainer committee keeps, checked against each transaction on chain."
+            },
+            "agreement": {
+              "summary": "Consensus work and a simulation environment to test the node.",
+              "scope": "Consensus",
+              "currency": "USDM",
+              "total": null,
+              "signedOn": "2025-10-01",
+              "milestones": [],
+              "payments": [
+                {
+                  "transaction": "4dc81d95b2327ed47de07d94ea157dfc8c62daae5860557304fddd5826ad9388",
+                  "paidOn": "2025-12-18",
+                  "amount": 16000.0,
+                  "treasury": "Consensus",
+                  "note": "Milestone 1"
+                },
+                {
+                  "transaction": "699c95943b99f787f67024e482b0c30ba26d8e07bc2b414f0460d91fa30a5fe9",
+                  "paidOn": "2026-02-13",
+                  "amount": 16000.0,
+                  "treasury": "Consensus",
+                  "note": "Milestone 2"
+                },
+                {
+                  "transaction": "84106fd48fdbbd48c9059638405fa95ac9163b6a48733904ebb7af201991d37c",
+                  "paidOn": "2026-03-06",
+                  "amount": 16000.0,
+                  "treasury": "Consensus",
+                  "note": "Milestone 3"
+                }
+              ],
+              "note": null,
+              "source": {
+                "name": "Amaru treasury journal 2025",
+                "url": "https://github.com/pragma-org/amaru-treasury/tree/main/journal/2025",
+                "readAt": "2026-12-28"
+              }
+            },
+            "requested": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "awarded": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "paid": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "reachedSteps": ["disbursements"],
+            "statusEvidence": {
+              "mark": "verified",
+              "note": "Paid from an Amaru treasury on chain."
+            },
+            "action": null,
+            "recipientAddress": null,
+            "distributionTransaction": null,
+            "filters": {},
+            "poll": null,
+            "updatedAt": "2026-03-06T00:00:00.000Z"
+          },
+          {
+            "id": "amaru-2025-amaru-doctor",
+            "detail": {
+              "legacyIds": [],
+              "completed": false,
+              "administrator": "Amaru maintainer committee",
+              "contracts": [],
+              "noMatchedContract": {
+                "availability": "not published",
+                "reason": "Contributors are paid straight from an Amaru treasury, without a contract on chain for each agreement."
+              },
+              "returned": {
+                "availability": "not published",
+                "reason": "Ada is returned to the Cardano treasury for a whole Amaru treasury, not for one agreement."
+              },
+              "sources": [
+                {
+                  "name": "Amaru treasury journal 2025",
+                  "url": "https://github.com/pragma-org/amaru-treasury/tree/main/journal/2025",
+                  "readAt": "2026-12-28"
+                }
+              ]
+            },
+            "kind": "award",
+            "title": "Amaru Doctor",
+            "vendor": {
+              "value": "Sundae Labs",
+              "source": {
+                "name": "Amaru treasury journal 2025",
+                "url": "https://github.com/pragma-org/amaru-treasury/tree/main/journal/2025",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "The payment journal the Amaru maintainer committee keeps, checked against each transaction on chain."
+            },
+            "agreement": {
+              "summary": "A tool to inspect a running Amaru node, with storage improvements and tracing metrics.",
+              "scope": "Mercenaries",
+              "currency": "USDM",
+              "total": null,
+              "signedOn": "2025-09-12",
+              "milestones": [],
+              "payments": [
+                {
+                  "transaction": "a0382ad254a71c5b38d3accc669104c48742e953fd79306f8068f279aa0d4feb",
+                  "paidOn": "2025-10-23",
+                  "amount": 16480.0,
+                  "treasury": "Mercenaries",
+                  "note": "Milestone 1"
+                },
+                {
+                  "transaction": "2d754e4d7244fae4dddef98f7516f8afdd8797baaf56186a1e2c7a0cd5c77c14",
+                  "paidOn": "2026-04-09",
+                  "amount": 14182.64,
+                  "treasury": "Mercenaries",
+                  "note": "Milestone 3, first part"
+                },
+                {
+                  "transaction": "179aff5957627eea3777e2cf62f88868691a6cd9fa5e55243f7e5d0189c9cdb6",
+                  "paidOn": "2026-04-13",
+                  "amount": 2297.36,
+                  "treasury": "Consensus",
+                  "note": "Milestone 3, the rest"
+                },
+                {
+                  "transaction": "6fc66aef008c248682392a9d8bfa113c1557bc98eac190a559b140759ddc7060",
+                  "paidOn": "2026-04-13",
+                  "amount": 32002.75,
+                  "treasury": "Consensus",
+                  "note": "Milestones 2 and 4, part payment"
+                }
+              ],
+              "note": "The journal says $957.25 of the last invoice is still to be paid when funds are available.",
+              "source": {
+                "name": "Amaru treasury journal 2025",
+                "url": "https://github.com/pragma-org/amaru-treasury/tree/main/journal/2025",
+                "readAt": "2026-12-28"
+              }
+            },
+            "requested": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "awarded": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "paid": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "reachedSteps": ["disbursements"],
+            "statusEvidence": {
+              "mark": "verified",
+              "note": "Paid from an Amaru treasury on chain."
+            },
+            "action": null,
+            "recipientAddress": null,
+            "distributionTransaction": null,
+            "filters": {},
+            "poll": null,
+            "updatedAt": "2026-04-13T00:00:00.000Z"
+          },
+          {
+            "id": "amaru-2025-cbor-decoding",
+            "detail": {
+              "legacyIds": [],
+              "completed": false,
+              "administrator": "Amaru maintainer committee",
+              "contracts": [],
+              "noMatchedContract": {
+                "availability": "not published",
+                "reason": "Contributors are paid straight from an Amaru treasury, without a contract on chain for each agreement."
+              },
+              "returned": {
+                "availability": "not published",
+                "reason": "Ada is returned to the Cardano treasury for a whole Amaru treasury, not for one agreement."
+              },
+              "sources": [
+                {
+                  "name": "Amaru treasury journal 2025",
+                  "url": "https://github.com/pragma-org/amaru-treasury/tree/main/journal/2025",
+                  "readAt": "2026-12-28"
+                }
+              ]
+            },
+            "kind": "award",
+            "title": "Haskell and Pallas CBOR decoding",
+            "vendor": {
+              "value": "Sundae Labs",
+              "source": {
+                "name": "Amaru treasury journal 2025",
+                "url": "https://github.com/pragma-org/amaru-treasury/tree/main/journal/2025",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "The payment journal the Amaru maintainer committee keeps, checked against each transaction on chain."
+            },
+            "agreement": {
+              "summary": "A study of the gaps between the Haskell and Pallas decoders of Cardano data.",
+              "scope": "Mercenaries",
+              "currency": "USDM",
+              "total": null,
+              "signedOn": "2025-10-20",
+              "milestones": [],
+              "payments": [
+                {
+                  "transaction": "ee305cabe5526789a165983c415354ca82584ebdacdf9b0974f53d1a24fbaa9a",
+                  "paidOn": "2025-12-10",
+                  "amount": 16000.0,
+                  "treasury": "Mercenaries",
+                  "note": "Milestone 1"
+                }
+              ],
+              "note": null,
+              "source": {
+                "name": "Amaru treasury journal 2025",
+                "url": "https://github.com/pragma-org/amaru-treasury/tree/main/journal/2025",
+                "readAt": "2026-12-28"
+              }
+            },
+            "requested": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "awarded": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "paid": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "reachedSteps": ["disbursements"],
+            "statusEvidence": {
+              "mark": "verified",
+              "note": "Paid from an Amaru treasury on chain."
+            },
+            "action": null,
+            "recipientAddress": null,
+            "distributionTransaction": null,
+            "filters": {},
+            "poll": null,
+            "updatedAt": "2025-12-10T00:00:00.000Z"
+          },
+          {
+            "id": "amaru-2025-hourly-work",
+            "detail": {
+              "legacyIds": [],
+              "completed": false,
+              "administrator": "Amaru maintainer committee",
+              "contracts": [],
+              "noMatchedContract": {
+                "availability": "not published",
+                "reason": "Contributors are paid straight from an Amaru treasury, without a contract on chain for each agreement."
+              },
+              "returned": {
+                "availability": "not published",
+                "reason": "Ada is returned to the Cardano treasury for a whole Amaru treasury, not for one agreement."
+              },
+              "sources": [
+                {
+                  "name": "Amaru treasury journal 2025",
+                  "url": "https://github.com/pragma-org/amaru-treasury/tree/main/journal/2025",
+                  "readAt": "2026-12-28"
+                }
+              ]
+            },
+            "kind": "award",
+            "title": "Hourly work, June to November 2025",
+            "vendor": {
+              "value": "Sundae Labs",
+              "source": {
+                "name": "Amaru treasury journal 2025",
+                "url": "https://github.com/pragma-org/amaru-treasury/tree/main/journal/2025",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "The payment journal the Amaru maintainer committee keeps, checked against each transaction on chain."
+            },
+            "agreement": {
+              "summary": "Work paid by the hour, including running Amaru on a Raspberry Pi.",
+              "scope": "Mercenaries",
+              "currency": "USDM",
+              "total": null,
+              "signedOn": null,
+              "milestones": [],
+              "payments": [
+                {
+                  "transaction": "082d44d69c3347dceceaad727889a1cb6f5c4dee5ea7026a8ebc38cd302b30b9",
+                  "paidOn": "2026-04-03",
+                  "amount": 33578.0,
+                  "treasury": "Mercenaries",
+                  "note": "Invoice CON-44"
+                }
+              ],
+              "note": "The journal names no company for this work. The invoice number is in the series Sundae Labs uses.",
+              "source": {
+                "name": "Amaru treasury journal 2025",
+                "url": "https://github.com/pragma-org/amaru-treasury/tree/main/journal/2025",
+                "readAt": "2026-12-28"
+              }
+            },
+            "requested": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "awarded": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "paid": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "reachedSteps": ["disbursements"],
+            "statusEvidence": {
+              "mark": "verified",
+              "note": "Paid from an Amaru treasury on chain."
+            },
+            "action": null,
+            "recipientAddress": null,
+            "distributionTransaction": null,
+            "filters": {},
+            "poll": null,
+            "updatedAt": "2026-04-03T00:00:00.000Z"
+          },
+          {
+            "id": "amaru-2025-p2p-networking",
+            "detail": {
+              "legacyIds": [],
+              "completed": false,
+              "administrator": "Amaru maintainer committee",
+              "contracts": [],
+              "noMatchedContract": {
+                "availability": "not published",
+                "reason": "Contributors are paid straight from an Amaru treasury, without a contract on chain for each agreement."
+              },
+              "returned": {
+                "availability": "not published",
+                "reason": "Ada is returned to the Cardano treasury for a whole Amaru treasury, not for one agreement."
+              },
+              "sources": [
+                {
+                  "name": "Amaru treasury journal 2025",
+                  "url": "https://github.com/pragma-org/amaru-treasury/tree/main/journal/2025",
+                  "readAt": "2026-12-28"
+                }
+              ]
+            },
+            "kind": "award",
+            "title": "Peer-to-peer networking",
+            "vendor": {
+              "value": "RKSW",
+              "source": {
+                "name": "Amaru treasury journal 2025",
+                "url": "https://github.com/pragma-org/amaru-treasury/tree/main/journal/2025",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "The payment journal the Amaru maintainer committee keeps, checked against each transaction on chain."
+            },
+            "agreement": {
+              "summary": "Peer-to-peer networking for Amaru, with dynamic choice of peers.",
+              "scope": "Consensus",
+              "currency": "ADA",
+              "total": null,
+              "signedOn": "2025-10-01",
+              "milestones": [],
+              "payments": [
+                {
+                  "transaction": "ec61841159e0067a2cc9db4ff87d1e7ca76f1fd205d45927183a384a667fd270",
+                  "paidOn": "2025-12-02",
+                  "amount": 44000.0,
+                  "treasury": "Consensus",
+                  "note": "Milestones 1 and 2"
+                },
+                {
+                  "transaction": "dccff813154febe90874e251a61a1d05d6872327d93847dade5dda694d30f374",
+                  "paidOn": "2025-12-16",
+                  "amount": 44000.0,
+                  "treasury": "Consensus",
+                  "note": "Milestones 3 and 4"
+                }
+              ],
+              "note": null,
+              "source": {
+                "name": "Amaru treasury journal 2025",
+                "url": "https://github.com/pragma-org/amaru-treasury/tree/main/journal/2025",
+                "readAt": "2026-12-28"
+              }
+            },
+            "requested": {
+              "availability": "measured",
+              "value": 88000.0,
+              "unit": "ADA",
+              "source": {
+                "name": "Payment transaction on Cardano",
+                "url": "https://cexplorer.io/tx/dccff813154febe90874e251a61a1d05d6872327d93847dade5dda694d30f374",
+                "readAt": "2026-12-28"
+              },
+              "mark": "verified",
+              "note": "No total was read, so this is the sum of the payments."
+            },
+            "awarded": {
+              "availability": "measured",
+              "value": 88000.0,
+              "unit": "ADA",
+              "source": {
+                "name": "Payment transaction on Cardano",
+                "url": "https://cexplorer.io/tx/dccff813154febe90874e251a61a1d05d6872327d93847dade5dda694d30f374",
+                "readAt": "2026-12-28"
+              },
+              "mark": "verified",
+              "note": "No total was read, so this is the sum of the payments."
+            },
+            "paid": {
+              "availability": "measured",
+              "value": 88000.0,
+              "unit": "ADA",
+              "source": {
+                "name": "Payment transaction on Cardano",
+                "url": "https://cexplorer.io/tx/dccff813154febe90874e251a61a1d05d6872327d93847dade5dda694d30f374",
+                "readAt": "2026-12-28"
+              },
+              "mark": "verified",
+              "note": "Sum of the payments from the Amaru treasuries."
+            },
+            "reachedSteps": ["disbursements"],
+            "statusEvidence": {
+              "mark": "verified",
+              "note": "Paid from an Amaru treasury on chain."
+            },
+            "action": null,
+            "recipientAddress": null,
+            "distributionTransaction": null,
+            "filters": {},
+            "poll": null,
+            "updatedAt": "2025-12-16T00:00:00.000Z"
+          },
+          {
+            "id": "amaru-2025-consensus-development",
+            "detail": {
+              "legacyIds": [],
+              "completed": false,
+              "administrator": "Amaru maintainer committee",
+              "contracts": [],
+              "noMatchedContract": {
+                "availability": "not published",
+                "reason": "Contributors are paid straight from an Amaru treasury, without a contract on chain for each agreement."
+              },
+              "returned": {
+                "availability": "not published",
+                "reason": "Ada is returned to the Cardano treasury for a whole Amaru treasury, not for one agreement."
+              },
+              "sources": [
+                {
+                  "name": "Amaru treasury journal 2025",
+                  "url": "https://github.com/pragma-org/amaru-treasury/tree/main/journal/2025",
+                  "readAt": "2026-12-28"
+                }
+              ]
+            },
+            "kind": "award",
+            "title": "Consensus and simulation development",
+            "vendor": {
+              "value": "Pankzsoft",
+              "source": {
+                "name": "Amaru treasury journal 2025",
+                "url": "https://github.com/pragma-org/amaru-treasury/tree/main/journal/2025",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "The payment journal the Amaru maintainer committee keeps, checked against each transaction on chain."
+            },
+            "agreement": {
+              "summary": "Development of the consensus part of Amaru and of its simulation tests.",
+              "scope": "Consensus",
+              "currency": "USDM",
+              "total": null,
+              "signedOn": "2025-09-14",
+              "milestones": [],
+              "payments": [
+                {
+                  "transaction": "54861a6532a3f270fb754dcd0a45b73034289d98755fd25627e650df9572bd97",
+                  "paidOn": "2025-10-03",
+                  "amount": 10.0,
+                  "treasury": "Consensus",
+                  "note": "Test payment for milestone 1"
+                },
+                {
+                  "transaction": "79dd616f50dae7cc94ca633912bc96e8ea6de7d205d3e232ec494368c9bd453f",
+                  "paidOn": "2025-10-10",
+                  "amount": 15990.0,
+                  "treasury": "Consensus",
+                  "note": "Milestone 1"
+                },
+                {
+                  "transaction": "088c80ad8620e480de51e49c2e6c6a0d504d47e30f2255e545a2d532494cec83",
+                  "paidOn": "2025-10-14",
+                  "amount": 16000.0,
+                  "treasury": "Consensus",
+                  "note": "Milestone 2"
+                }
+              ],
+              "note": null,
+              "source": {
+                "name": "Amaru treasury journal 2025",
+                "url": "https://github.com/pragma-org/amaru-treasury/tree/main/journal/2025",
+                "readAt": "2026-12-28"
+              }
+            },
+            "requested": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "awarded": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "paid": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "reachedSteps": ["disbursements"],
+            "statusEvidence": {
+              "mark": "verified",
+              "note": "Paid from an Amaru treasury on chain."
+            },
+            "action": null,
+            "recipientAddress": null,
+            "distributionTransaction": null,
+            "filters": {},
+            "poll": null,
+            "updatedAt": "2025-10-14T00:00:00.000Z"
+          },
+          {
+            "id": "amaru-2025-node-diversity-events",
+            "detail": {
+              "legacyIds": [],
+              "completed": false,
+              "administrator": "Amaru maintainer committee",
+              "contracts": [],
+              "noMatchedContract": {
+                "availability": "not published",
+                "reason": "Contributors are paid straight from an Amaru treasury, without a contract on chain for each agreement."
+              },
+              "returned": {
+                "availability": "not published",
+                "reason": "Ada is returned to the Cardano treasury for a whole Amaru treasury, not for one agreement."
+              },
+              "sources": [
+                {
+                  "name": "Amaru treasury journal 2025",
+                  "url": "https://github.com/pragma-org/amaru-treasury/tree/main/journal/2025",
+                  "readAt": "2026-12-28"
+                }
+              ]
+            },
+            "kind": "award",
+            "title": "Node Diversity Workshop #2 and Cardano Summit 2025",
+            "vendor": {
+              "value": "Open The Lead",
+              "source": {
+                "name": "Amaru treasury journal 2025",
+                "url": "https://github.com/pragma-org/amaru-treasury/tree/main/journal/2025",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "The payment journal the Amaru maintainer committee keeps, checked against each transaction on chain."
+            },
+            "agreement": {
+              "summary": "Organisation of the second Node Diversity Workshop and of the Cardano Summit presence.",
+              "scope": "Marketing",
+              "currency": "USDM",
+              "total": null,
+              "signedOn": null,
+              "milestones": [],
+              "payments": [
+                {
+                  "transaction": "89a3f90c728486b2c4dee46ef5efec95520f5ef8a140dbbe8e550ffca9448edf",
+                  "paidOn": "2025-12-20",
+                  "amount": 50000.0,
+                  "treasury": "Marketing",
+                  "note": "Milestone 1"
+                }
+              ],
+              "note": null,
+              "source": {
+                "name": "Amaru treasury journal 2025",
+                "url": "https://github.com/pragma-org/amaru-treasury/tree/main/journal/2025",
+                "readAt": "2026-12-28"
+              }
+            },
+            "requested": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "awarded": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "paid": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "reachedSteps": ["disbursements"],
+            "statusEvidence": {
+              "mark": "verified",
+              "note": "Paid from an Amaru treasury on chain."
+            },
+            "action": null,
+            "recipientAddress": null,
+            "distributionTransaction": null,
+            "filters": {},
+            "poll": null,
+            "updatedAt": "2025-12-20T00:00:00.000Z"
+          }
+        ],
+        "submittedNotImported": {
+          "availability": "measured",
+          "value": 0,
+          "source": {
+            "name": "Amaru treasury journal and payment records",
+            "url": "https://github.com/pragma-org/amaru-treasury",
+            "readAt": "2026-12-28"
+          },
+          "note": "Every agreement paid from this withdrawal is listed. Swaps to USDM and moves between Amaru treasuries are not agreements."
+        }
+      }
+    },
+    {
+      "groupSlug": "amaru",
+      "slug": "amaru-treasury-withdrawal-2026",
+      "label": "Amaru Treasury Withdrawal 2026",
+      "position": 2,
+      "state": "ongoing",
+      "startDate": "2026-02-23",
+      "endDate": "2026-12-31",
+      "dateMeaning": "From the day the withdrawal was submitted on chain to the day the budget ends.",
+      "stale": false,
+      "steps": [
+        {
+          "position": 1,
+          "key": "treasury-withdrawal",
+          "label": "Treasury withdrawal",
+          "where": "on-chain",
+          "detail": "One action split across five script addresses, one per scope of work plus a contingency reserve."
+        },
+        {
+          "position": 2,
+          "key": "scope-treasuries",
+          "label": "Scope treasuries funded",
+          "where": "on-chain",
+          "detail": "Each scope has a treasury contract (extension of the Sundae Labs treasury contract); the \"fund\" action is disabled."
+        },
+        {
+          "position": 3,
+          "key": "disbursements",
+          "label": "Disbursements by scope owners",
+          "where": "on-chain",
+          "detail": "A scope owner pays a contributor with a second scope owner's approval; contingency needs all scope owners. Logged in the journal."
+        },
+        {
+          "position": 4,
+          "key": "sweep",
+          "label": "Leftovers swept back to the Cardano treasury",
+          "where": "on-chain",
+          "detail": "After the agreed delay."
+        }
+      ],
+      "pollThreshold": null,
+      "mandateActionId": null,
+      "actions": [
+        {
+          "id": "2f2fc2539dde550d3c83bea67c11b03861407976bbe8d07c5b0e124aa8a12baa#0",
+          "mark": "verified",
+          "source": "koios",
+          "readAt": "2026-11-19"
+        }
+      ],
+      "sources": [
+        {
+          "key": "koios",
+          "label": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+          "url": "https://api.koios.rest/api/v1/proposal_list",
+          "readAt": "2026-11-19",
+          "parts": ["research.koios"]
+        },
+        {
+          "key": "amaru_treasury_repo",
+          "label": "pragma-org/amaru-treasury repository (contract, README, spending journal)",
+          "url": "https://github.com/pragma-org/amaru-treasury",
+          "readAt": "2026-11-19",
+          "parts": ["research.amaru_treasury_repo"]
+        },
+        {
+          "key": "spec09",
+          "label": "Budget proposals spec, approved decisions 27–40",
+          "url": "https://gitlab.2lovelaces.io/voltaire/www.1694.io/-/blob/release/2.0.0/docs/specs/ui-ux/09-budget-proposals.md",
+          "readAt": "2026-12-02",
+          "parts": ["identity", "logos", "cycles", "filters", "mechanism"]
+        },
+        {
+          "key": "amaru_journal",
+          "label": "Amaru treasury journal, contract and payment records",
+          "url": "https://github.com/pragma-org/amaru-treasury/tree/main/journal",
+          "readAt": "2026-12-28",
+          "parts": ["dates", "agreements", "payments"]
+        }
+      ],
+      "evidence": [
+        {
+          "path": "*",
+          "mark": "verified",
+          "sources": ["spec09"],
+          "note": "Approved specification; original research retained separately with its field-level marks."
+        },
+        {
+          "path": "steps",
+          "mark": "verified",
+          "sources": ["amaru_treasury_repo"],
+          "note": "Group’s published wording, transcribed in the 19 November research."
+        },
+        {
+          "path": "stale",
+          "mark": "unknown",
+          "sources": ["spec09"],
+          "note": "Manual editorial flag, initially false; not proof of freshness."
+        },
+        {
+          "path": "startDate",
+          "mark": "verified",
+          "sources": ["koios", "amaru_journal"],
+          "note": "Block time of the submission. Amaru published no start day."
+        }
+      ],
+      "reportedFigures": [],
+      "proposalList": {
+        "readAt": "2026-12-28",
+        "rows": [
+          {
+            "id": "2f2fc2539dde550d3c83bea67c11b03861407976bbe8d07c5b0e124aa8a12baa#0",
+            "kind": "proposal",
+            "title": "Amaru Treasury Withdrawal 2026",
+            "vendor": {
+              "value": "Amaru maintainer committee",
+              "source": {
+                "name": "Amaru treasury contracts",
+                "url": "https://github.com/pragma-org/amaru-treasury",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "The committee that wrote the withdrawal and administers the funds."
+            },
+            "requested": {
+              "availability": "measured",
+              "value": 10142000,
+              "unit": "ADA",
+              "source": {
+                "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+                "url": "https://api.koios.rest/api/v1/proposal_list",
+                "readAt": "2026-12-28"
+              },
+              "mark": "verified",
+              "note": "Amount of the on-chain treasury withdrawal."
+            },
+            "awarded": {
+              "availability": "measured",
+              "value": 10142000,
+              "unit": "ADA",
+              "source": {
+                "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+                "url": "https://api.koios.rest/api/v1/proposal_list",
+                "readAt": "2026-12-28"
+              },
+              "mark": "verified",
+              "note": "Withdrawn from the Cardano treasury on enactment."
+            },
+            "paid": {
+              "availability": "not imported",
+              "reason": "Payments are read from the treasury contracts."
+            },
+            "reachedSteps": ["disbursements"],
+            "statusEvidence": {
+              "mark": "verified",
+              "note": "Enacted on 25 March 2026; the scope treasuries hold the funds."
+            },
+            "action": {
+              "id": "2f2fc2539dde550d3c83bea67c11b03861407976bbe8d07c5b0e124aa8a12baa#0",
+              "type": "TreasuryWithdrawals",
+              "status": "enacted",
+              "drepYesShare": 70.93,
+              "source": {
+                "name": "Koios public API (cardano-db-sync mirror), proposal_list / proposal_voting_summary / account_info / tx_info",
+                "url": "https://api.koios.rest/api/v1/proposal_list",
+                "readAt": "2026-12-28"
+              }
+            },
+            "recipientAddress": null,
+            "distributionTransaction": null,
+            "filters": {},
+            "poll": null,
+            "updatedAt": null
+          },
+          {
+            "id": "amaru-2026-core-development-sundae",
+            "detail": {
+              "legacyIds": [],
+              "completed": false,
+              "administrator": "Amaru maintainer committee",
+              "contracts": [],
+              "noMatchedContract": {
+                "availability": "not published",
+                "reason": "Contributors are paid straight from an Amaru treasury, without a contract on chain for each agreement."
+              },
+              "returned": {
+                "availability": "not published",
+                "reason": "Ada is returned to the Cardano treasury for a whole Amaru treasury, not for one agreement."
+              },
+              "sources": [
+                {
+                  "name": "Payment record in the transaction",
+                  "url": "https://cexplorer.io/tx/bd80d6f1353029231c72b68cd28f2dcf37ee1002435134eec850e8a9d1ad200e",
+                  "readAt": "2026-12-28"
+                }
+              ]
+            },
+            "kind": "award",
+            "title": "Core development: ledger, consensus and simulation",
+            "vendor": {
+              "value": "Sundae Labs",
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/bd80d6f1353029231c72b68cd28f2dcf37ee1002435134eec850e8a9d1ad200e",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "The payment record the Amaru maintainer committee writes into each transaction, with the agreement it points to."
+            },
+            "agreement": {
+              "summary": "Development of the ledger, the Plutus virtual machine, consensus, the mempool and the simulation environment.",
+              "scope": "Core development",
+              "currency": "USDM",
+              "total": null,
+              "signedOn": "2026-06-08",
+              "milestones": [
+                {
+                  "label": "Ledger: Block production release contributions",
+                  "amount": 24000,
+                  "dueOn": "2026-06-30"
+                },
+                {
+                  "label": "Ledger: Block production release contributions and audit contributions",
+                  "amount": 24000,
+                  "dueOn": "2026-07-31"
+                },
+                {
+                  "label": "Ledger: Block production release finalisation and Leios groundwork start",
+                  "amount": 24000,
+                  "dueOn": "2026-08-31"
+                },
+                {
+                  "label": "Ledger: Block production and intra-era hardfork contributions",
+                  "amount": 24000,
+                  "dueOn": "2026-09-30"
+                },
+                {
+                  "label": "Ledger: Block production and intra-era hardfork contributions",
+                  "amount": 24000,
+                  "dueOn": "2026-10-31"
+                },
+                {
+                  "label": "Ledger: Block production and Leios groundwork contributions",
+                  "amount": 24000,
+                  "dueOn": "2026-11-30"
+                },
+                {
+                  "label": "Ledger: Block production and Leios groundwork contributions",
+                  "amount": 24000,
+                  "dueOn": "2026-12-31"
+                },
+                {
+                  "label": "Consensus: Block production release contributions and simulation environment",
+                  "amount": 24000,
+                  "dueOn": "2026-06-30"
+                },
+                {
+                  "label": "Consensus: Block production release contributions and audit contributions",
+                  "amount": 24000,
+                  "dueOn": "2026-07-31"
+                },
+                {
+                  "label": "Consensus: Block production release finalisation and Leios groundwork start",
+                  "amount": 24000,
+                  "dueOn": "2026-08-31"
+                },
+                {
+                  "label": "Consensus: Block production and intra-era hardfork contributions",
+                  "amount": 24000,
+                  "dueOn": "2026-09-30"
+                },
+                {
+                  "label": "Consensus: Block production and intra-era hardfork contributions",
+                  "amount": 24000,
+                  "dueOn": "2026-10-31"
+                },
+                {
+                  "label": "Consensus: Block production and Leios groundwork contributions",
+                  "amount": 24000,
+                  "dueOn": "2026-11-30"
+                },
+                {
+                  "label": "Consensus: Block production and Leios groundwork contributions",
+                  "amount": 24000,
+                  "dueOn": "2026-12-31"
+                }
+              ],
+              "payments": [
+                {
+                  "transaction": "bf470d0751dc824c38641724e9e8a35af0fafc546187d9335a296e7b3413efce",
+                  "paidOn": "2026-06-19",
+                  "amount": 85650.0,
+                  "treasury": "Core development",
+                  "note": "January to April, consensus and networking"
+                },
+                {
+                  "transaction": "9c4daa599f7caa5105b99bdd7a732cbbc3ffcd1e3a3547fea4dc9dffeaee4a0b",
+                  "paidOn": "2026-06-28",
+                  "amount": 65887.5,
+                  "treasury": "Core development",
+                  "note": "January to April, ledger and virtual machine"
+                },
+                {
+                  "transaction": "924b5095db27beeab676f40ebc534fed9382e4eb5f4d7a42b260a5512490b2a9",
+                  "paidOn": "2026-08-27",
+                  "amount": 122662.5,
+                  "treasury": "Core development",
+                  "note": "June and July"
+                },
+                {
+                  "transaction": "ea55f07ddd4ea96c2f3bba4e60d9d5cafef30e4f4a8ab8d4da4c52b4fe68e44b",
+                  "paidOn": "2026-09-23",
+                  "amount": 40800.0,
+                  "treasury": "Core development",
+                  "note": "August"
+                },
+                {
+                  "transaction": "943b7febe870a1aa20aeeb2dfa3d2c7b6bdcd74b810b31a3600aea63594a6289",
+                  "paidOn": "2026-10-27",
+                  "amount": 42000.0,
+                  "treasury": "Core development",
+                  "note": "Invoice CON-110"
+                },
+                {
+                  "transaction": "bd80d6f1353029231c72b68cd28f2dcf37ee1002435134eec850e8a9d1ad200e",
+                  "paidOn": "2026-12-11",
+                  "amount": 143850.0,
+                  "treasury": "Core development",
+                  "note": "October, November and December"
+                }
+              ],
+              "note": "Two agreements of 8 June 2026 set $168,000 each for June to December. The payments for January to April are for earlier work, and one payment can cover both agreements.",
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/bd80d6f1353029231c72b68cd28f2dcf37ee1002435134eec850e8a9d1ad200e",
+                "readAt": "2026-12-28"
+              }
+            },
+            "requested": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "awarded": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "paid": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "reachedSteps": ["disbursements"],
+            "statusEvidence": {
+              "mark": "verified",
+              "note": "Paid from an Amaru treasury on chain."
+            },
+            "action": null,
+            "recipientAddress": null,
+            "distributionTransaction": null,
+            "filters": {},
+            "poll": null,
+            "updatedAt": "2026-12-11T00:00:00.000Z"
+          },
+          {
+            "id": "amaru-2026-networking-rksw-h1",
+            "detail": {
+              "legacyIds": [],
+              "completed": false,
+              "administrator": "Amaru maintainer committee",
+              "contracts": [],
+              "noMatchedContract": {
+                "availability": "not published",
+                "reason": "Contributors are paid straight from an Amaru treasury, without a contract on chain for each agreement."
+              },
+              "returned": {
+                "availability": "not published",
+                "reason": "Ada is returned to the Cardano treasury for a whole Amaru treasury, not for one agreement."
+              },
+              "sources": [
+                {
+                  "name": "Payment record in the transaction",
+                  "url": "https://cexplorer.io/tx/5066940d94e37ea242615b0a597f4ecf5c18fa5a7819ef0c098466184d45d3c6",
+                  "readAt": "2026-12-28"
+                }
+              ]
+            },
+            "kind": "award",
+            "title": "Consensus and networking, January to June",
+            "vendor": {
+              "value": "RKSW",
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/5066940d94e37ea242615b0a597f4ecf5c18fa5a7819ef0c098466184d45d3c6",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "The payment record the Amaru maintainer committee writes into each transaction, with the agreement it points to."
+            },
+            "agreement": {
+              "summary": "Networking, consensus and simulation work for the relay release.",
+              "scope": "Core development",
+              "currency": "ADA",
+              "total": 360000,
+              "signedOn": "2026-03-31",
+              "milestones": [
+                {
+                  "label": "Relay release contributions and pure stage architecture work",
+                  "amount": 60000,
+                  "dueOn": "2026-03-31"
+                },
+                {
+                  "label": "Relay release contributions and peer 2 peer networking contributions",
+                  "amount": 60000,
+                  "dueOn": "2026-03-31"
+                },
+                {
+                  "label": "Relay release contributions and networking finalisation",
+                  "amount": 60000,
+                  "dueOn": "2026-03-31"
+                },
+                {
+                  "label": "Relay release finalisation",
+                  "amount": 60000,
+                  "dueOn": "2026-04-30"
+                },
+                {
+                  "label": "Block production release contributions",
+                  "amount": 60000,
+                  "dueOn": "2026-05-31"
+                },
+                {
+                  "label": "Block production release contributions and simulation environment",
+                  "amount": 60000,
+                  "dueOn": "2026-06-30"
+                }
+              ],
+              "payments": [
+                {
+                  "transaction": "98b54242abaa92df0626046d41c8df7beb26e3b888eb2e4ec5c8fa6106fc3b4d",
+                  "paidOn": "2026-05-08",
+                  "amount": 180000,
+                  "treasury": "Core development",
+                  "note": "January to March"
+                },
+                {
+                  "transaction": "a54df28670cd4409bcf7b59f033c6b1fec428662ce13c8e4d0c383a6571816f4",
+                  "paidOn": "2026-05-13",
+                  "amount": 60000,
+                  "treasury": "Core development",
+                  "note": "April"
+                },
+                {
+                  "transaction": "5066940d94e37ea242615b0a597f4ecf5c18fa5a7819ef0c098466184d45d3c6",
+                  "paidOn": "2026-08-05",
+                  "amount": 60000,
+                  "treasury": "Core development",
+                  "note": "May"
+                }
+              ],
+              "note": "June was paid under the agreement of 8 June 2026.",
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/5066940d94e37ea242615b0a597f4ecf5c18fa5a7819ef0c098466184d45d3c6",
+                "readAt": "2026-12-28"
+              }
+            },
+            "requested": {
+              "availability": "reported",
+              "value": 360000,
+              "unit": "ADA",
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/5066940d94e37ea242615b0a597f4ecf5c18fa5a7819ef0c098466184d45d3c6",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "Total of the agreement."
+            },
+            "awarded": {
+              "availability": "reported",
+              "value": 360000,
+              "unit": "ADA",
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/5066940d94e37ea242615b0a597f4ecf5c18fa5a7819ef0c098466184d45d3c6",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "Total of the agreement."
+            },
+            "paid": {
+              "availability": "measured",
+              "value": 300000,
+              "unit": "ADA",
+              "source": {
+                "name": "Payment transaction on Cardano",
+                "url": "https://cexplorer.io/tx/5066940d94e37ea242615b0a597f4ecf5c18fa5a7819ef0c098466184d45d3c6",
+                "readAt": "2026-12-28"
+              },
+              "mark": "verified",
+              "note": "Sum of the payments from the Amaru treasuries."
+            },
+            "reachedSteps": ["disbursements"],
+            "statusEvidence": {
+              "mark": "verified",
+              "note": "Paid from an Amaru treasury on chain."
+            },
+            "action": null,
+            "recipientAddress": null,
+            "distributionTransaction": null,
+            "filters": {},
+            "poll": null,
+            "updatedAt": "2026-08-05T00:00:00.000Z"
+          },
+          {
+            "id": "amaru-2026-networking-rksw-h2",
+            "detail": {
+              "legacyIds": [],
+              "completed": false,
+              "administrator": "Amaru maintainer committee",
+              "contracts": [],
+              "noMatchedContract": {
+                "availability": "not published",
+                "reason": "Contributors are paid straight from an Amaru treasury, without a contract on chain for each agreement."
+              },
+              "returned": {
+                "availability": "not published",
+                "reason": "Ada is returned to the Cardano treasury for a whole Amaru treasury, not for one agreement."
+              },
+              "sources": [
+                {
+                  "name": "Payment record in the transaction",
+                  "url": "https://cexplorer.io/tx/9d8254d572ef39279308513a0c61e372f6fd7729684df034209175aa3eccf00a",
+                  "readAt": "2026-12-28"
+                }
+              ]
+            },
+            "kind": "award",
+            "title": "Consensus and networking, June to December",
+            "vendor": {
+              "value": "RKSW",
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/9d8254d572ef39279308513a0c61e372f6fd7729684df034209175aa3eccf00a",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "The payment record the Amaru maintainer committee writes into each transaction, with the agreement it points to."
+            },
+            "agreement": {
+              "summary": "Networking and consensus work for the relay and block production releases.",
+              "scope": "Core development",
+              "currency": "ADA",
+              "total": 563500,
+              "signedOn": "2026-06-08",
+              "milestones": [
+                {
+                  "label": "Relay release contributions",
+                  "amount": 62500,
+                  "dueOn": "2026-06-30"
+                },
+                {
+                  "label": "Relay release contributions and pure stage architecture work",
+                  "amount": 83500,
+                  "dueOn": "2026-07-31"
+                },
+                {
+                  "label": "Relay release contributions and peer 2 peer networking contributions",
+                  "amount": 83500,
+                  "dueOn": "2026-08-31"
+                },
+                {
+                  "label": "Relay release contributions and networking finalisation",
+                  "amount": 83500,
+                  "dueOn": "2026-09-30"
+                },
+                {
+                  "label": "Relay release finalisation",
+                  "amount": 83500,
+                  "dueOn": "2026-10-31"
+                },
+                {
+                  "label": "Block production release contributions",
+                  "amount": 83500,
+                  "dueOn": "2026-11-30"
+                },
+                {
+                  "label": "Block production release contributions and simulation environment",
+                  "amount": 83500,
+                  "dueOn": "2026-12-31"
+                }
+              ],
+              "payments": [
+                {
+                  "transaction": "5066940d94e37ea242615b0a597f4ecf5c18fa5a7819ef0c098466184d45d3c6",
+                  "paidOn": "2026-08-05",
+                  "amount": 62500,
+                  "treasury": "Core development",
+                  "note": "June"
+                },
+                {
+                  "transaction": "720bd708020f496a163cb4af29a38cc7b39f2eabee4860631d61283606936068",
+                  "paidOn": "2026-10-27",
+                  "amount": 83500.0,
+                  "treasury": "Core development",
+                  "note": "Invoice 2026-09"
+                },
+                {
+                  "transaction": "08a19a4a4fcbbaf3e2459713ab3d6a420a3b32dbb1d3665240a2eb9e115dc128",
+                  "paidOn": "2026-10-27",
+                  "amount": 83500.0,
+                  "treasury": "Core development",
+                  "note": "Invoice 2026-10"
+                },
+                {
+                  "transaction": "9d8254d572ef39279308513a0c61e372f6fd7729684df034209175aa3eccf00a",
+                  "paidOn": "2026-11-20",
+                  "amount": 167000.0,
+                  "treasury": "Core development",
+                  "note": "July, and October work invoiced in November"
+                }
+              ],
+              "note": null,
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/9d8254d572ef39279308513a0c61e372f6fd7729684df034209175aa3eccf00a",
+                "readAt": "2026-12-28"
+              }
+            },
+            "requested": {
+              "availability": "reported",
+              "value": 563500,
+              "unit": "ADA",
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/9d8254d572ef39279308513a0c61e372f6fd7729684df034209175aa3eccf00a",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "Total of the agreement."
+            },
+            "awarded": {
+              "availability": "reported",
+              "value": 563500,
+              "unit": "ADA",
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/9d8254d572ef39279308513a0c61e372f6fd7729684df034209175aa3eccf00a",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "Total of the agreement."
+            },
+            "paid": {
+              "availability": "measured",
+              "value": 396500.0,
+              "unit": "ADA",
+              "source": {
+                "name": "Payment transaction on Cardano",
+                "url": "https://cexplorer.io/tx/9d8254d572ef39279308513a0c61e372f6fd7729684df034209175aa3eccf00a",
+                "readAt": "2026-12-28"
+              },
+              "mark": "verified",
+              "note": "Sum of the payments from the Amaru treasuries."
+            },
+            "reachedSteps": ["disbursements"],
+            "statusEvidence": {
+              "mark": "verified",
+              "note": "Paid from an Amaru treasury on chain."
+            },
+            "action": null,
+            "recipientAddress": null,
+            "distributionTransaction": null,
+            "filters": {},
+            "poll": null,
+            "updatedAt": "2026-11-20T00:00:00.000Z"
+          },
+          {
+            "id": "amaru-2026-project-management-h1",
+            "detail": {
+              "legacyIds": [],
+              "completed": false,
+              "administrator": "Amaru maintainer committee",
+              "contracts": [],
+              "noMatchedContract": {
+                "availability": "not published",
+                "reason": "Contributors are paid straight from an Amaru treasury, without a contract on chain for each agreement."
+              },
+              "returned": {
+                "availability": "not published",
+                "reason": "Ada is returned to the Cardano treasury for a whole Amaru treasury, not for one agreement."
+              },
+              "sources": [
+                {
+                  "name": "Payment record in the transaction",
+                  "url": "https://cexplorer.io/tx/3dee4c1813e5d9366b65e6870e49190cd0824cc0d789f37137816747766627a4",
+                  "readAt": "2026-12-28"
+                }
+              ]
+            },
+            "kind": "award",
+            "title": "Project and product management, January to June",
+            "vendor": {
+              "value": "CZ Ventures",
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/3dee4c1813e5d9366b65e6870e49190cd0824cc0d789f37137816747766627a4",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "The payment record the Amaru maintainer committee writes into each transaction, with the agreement it points to."
+            },
+            "agreement": {
+              "summary": "Project and product management, facilitation and reporting for Amaru.",
+              "scope": "Operations and use cases",
+              "currency": "ADA",
+              "total": 360000,
+              "signedOn": "2026-03-31",
+              "milestones": [
+                {
+                  "label": "Project and product management, facilitation and reporting",
+                  "amount": 60000,
+                  "dueOn": "2026-03-31"
+                },
+                {
+                  "label": "Project and product management, facilitation and reporting",
+                  "amount": 60000,
+                  "dueOn": "2026-03-31"
+                },
+                {
+                  "label": "Project and product management, facilitation and reporting",
+                  "amount": 60000,
+                  "dueOn": "2026-03-31"
+                },
+                {
+                  "label": "Project and product management, facilitation and reporting",
+                  "amount": 60000,
+                  "dueOn": "2026-04-30"
+                },
+                {
+                  "label": "Project and product management, facilitation and reporting",
+                  "amount": 60000,
+                  "dueOn": "2026-05-31"
+                },
+                {
+                  "label": "Project and product management, facilitation and reporting",
+                  "amount": 60000,
+                  "dueOn": "2026-06-30"
+                }
+              ],
+              "payments": [
+                {
+                  "transaction": "a76e4d281edc2ad07b67187e3125c0541a39147628a47e061fad39fdc19092a7",
+                  "paidOn": "2026-04-29",
+                  "amount": 216000.0,
+                  "treasury": "Operations and use cases",
+                  "note": "January to March, VAT included"
+                },
+                {
+                  "transaction": "3dee4c1813e5d9366b65e6870e49190cd0824cc0d789f37137816747766627a4",
+                  "paidOn": "2026-07-23",
+                  "amount": 60000.0,
+                  "treasury": "Operations and use cases",
+                  "note": "May"
+                }
+              ],
+              "note": "The first payment is ₳180,000 plus VAT. No payment for April was found by 28 December 2026. June was paid under the agreement of 8 June 2026.",
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/3dee4c1813e5d9366b65e6870e49190cd0824cc0d789f37137816747766627a4",
+                "readAt": "2026-12-28"
+              }
+            },
+            "requested": {
+              "availability": "reported",
+              "value": 360000,
+              "unit": "ADA",
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/3dee4c1813e5d9366b65e6870e49190cd0824cc0d789f37137816747766627a4",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "Total of the agreement."
+            },
+            "awarded": {
+              "availability": "reported",
+              "value": 360000,
+              "unit": "ADA",
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/3dee4c1813e5d9366b65e6870e49190cd0824cc0d789f37137816747766627a4",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "Total of the agreement."
+            },
+            "paid": {
+              "availability": "measured",
+              "value": 276000.0,
+              "unit": "ADA",
+              "source": {
+                "name": "Payment transaction on Cardano",
+                "url": "https://cexplorer.io/tx/3dee4c1813e5d9366b65e6870e49190cd0824cc0d789f37137816747766627a4",
+                "readAt": "2026-12-28"
+              },
+              "mark": "verified",
+              "note": "Sum of the payments from the Amaru treasuries."
+            },
+            "reachedSteps": ["disbursements"],
+            "statusEvidence": {
+              "mark": "verified",
+              "note": "Paid from an Amaru treasury on chain."
+            },
+            "action": null,
+            "recipientAddress": null,
+            "distributionTransaction": null,
+            "filters": {},
+            "poll": null,
+            "updatedAt": "2026-07-23T00:00:00.000Z"
+          },
+          {
+            "id": "amaru-2026-project-management-h2",
+            "detail": {
+              "legacyIds": [],
+              "completed": false,
+              "administrator": "Amaru maintainer committee",
+              "contracts": [],
+              "noMatchedContract": {
+                "availability": "not published",
+                "reason": "Contributors are paid straight from an Amaru treasury, without a contract on chain for each agreement."
+              },
+              "returned": {
+                "availability": "not published",
+                "reason": "Ada is returned to the Cardano treasury for a whole Amaru treasury, not for one agreement."
+              },
+              "sources": [
+                {
+                  "name": "Payment record in the transaction",
+                  "url": "https://cexplorer.io/tx/564f970a17c77ceeab0e2af79037ba96910edea86a3675a75aedb38b23615d3b",
+                  "readAt": "2026-12-28"
+                }
+              ]
+            },
+            "kind": "award",
+            "title": "Project and product management, June to December",
+            "vendor": {
+              "value": "CZ Ventures",
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/564f970a17c77ceeab0e2af79037ba96910edea86a3675a75aedb38b23615d3b",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "The payment record the Amaru maintainer committee writes into each transaction, with the agreement it points to."
+            },
+            "agreement": {
+              "summary": "Full-time project and product management, facilitation and reporting for Amaru.",
+              "scope": "Operations and use cases",
+              "currency": "ADA",
+              "total": 1187500,
+              "signedOn": "2026-06-08",
+              "milestones": [
+                {
+                  "label": "Project and product management, facilitation and reporting",
+                  "amount": 437500,
+                  "dueOn": "2026-06-30"
+                },
+                {
+                  "label": "Project and product management, facilitation and reporting",
+                  "amount": 125000,
+                  "dueOn": "2026-07-31"
+                },
+                {
+                  "label": "Project and product management, facilitation and reporting",
+                  "amount": 125000,
+                  "dueOn": "2026-08-31"
+                },
+                {
+                  "label": "Project and product management, facilitation and reporting",
+                  "amount": 125000,
+                  "dueOn": "2026-09-30"
+                },
+                {
+                  "label": "Project and product management, facilitation and reporting",
+                  "amount": 125000,
+                  "dueOn": "2026-10-31"
+                },
+                {
+                  "label": "Project and product management, facilitation and reporting",
+                  "amount": 125000,
+                  "dueOn": "2026-11-30"
+                },
+                {
+                  "label": "Project and product management, facilitation and reporting",
+                  "amount": 125000,
+                  "dueOn": "2026-12-31"
+                }
+              ],
+              "payments": [
+                {
+                  "transaction": "ae965663f6945a662275b99db856f2c6af9e9f70784c0083997deb348051af09",
+                  "paidOn": "2026-07-31",
+                  "amount": 437500.0,
+                  "treasury": "Operations and use cases",
+                  "note": "June, and the added half-time work since January"
+                },
+                {
+                  "transaction": "0031fa0b43b70ae3ae579a3b3efeebae072359c7a16333f4ed3b30e085a67cb3",
+                  "paidOn": "2026-08-21",
+                  "amount": 125000.0,
+                  "treasury": "Operations and use cases",
+                  "note": "July"
+                },
+                {
+                  "transaction": "d011a8e01601a0d49739e8c5747bd8f6cae980eac6ffb815b954ee40eae191f7",
+                  "paidOn": "2026-09-30",
+                  "amount": 125000.0,
+                  "treasury": "Operations and use cases",
+                  "note": "August"
+                },
+                {
+                  "transaction": "5b444ec39b2501d64724000f7fd7d3a3de58037812615c731fe5f25d3af2a9a0",
+                  "paidOn": "2026-10-24",
+                  "amount": 125000.0,
+                  "treasury": "Operations and use cases",
+                  "note": "September"
+                },
+                {
+                  "transaction": "564f970a17c77ceeab0e2af79037ba96910edea86a3675a75aedb38b23615d3b",
+                  "paidOn": "2026-11-23",
+                  "amount": 125000.0,
+                  "treasury": "Operations and use cases",
+                  "note": "October"
+                }
+              ],
+              "note": null,
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/564f970a17c77ceeab0e2af79037ba96910edea86a3675a75aedb38b23615d3b",
+                "readAt": "2026-12-28"
+              }
+            },
+            "requested": {
+              "availability": "reported",
+              "value": 1187500,
+              "unit": "ADA",
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/564f970a17c77ceeab0e2af79037ba96910edea86a3675a75aedb38b23615d3b",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "Total of the agreement."
+            },
+            "awarded": {
+              "availability": "reported",
+              "value": 1187500,
+              "unit": "ADA",
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/564f970a17c77ceeab0e2af79037ba96910edea86a3675a75aedb38b23615d3b",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "Total of the agreement."
+            },
+            "paid": {
+              "availability": "measured",
+              "value": 937500.0,
+              "unit": "ADA",
+              "source": {
+                "name": "Payment transaction on Cardano",
+                "url": "https://cexplorer.io/tx/564f970a17c77ceeab0e2af79037ba96910edea86a3675a75aedb38b23615d3b",
+                "readAt": "2026-12-28"
+              },
+              "mark": "verified",
+              "note": "Sum of the payments from the Amaru treasuries."
+            },
+            "reachedSteps": ["disbursements"],
+            "statusEvidence": {
+              "mark": "verified",
+              "note": "Paid from an Amaru treasury on chain."
+            },
+            "action": null,
+            "recipientAddress": null,
+            "distributionTransaction": null,
+            "filters": {},
+            "poll": null,
+            "updatedAt": "2026-11-23T00:00:00.000Z"
+          },
+          {
+            "id": "amaru-2026-rust-optimisations",
+            "detail": {
+              "legacyIds": [],
+              "completed": false,
+              "administrator": "Amaru maintainer committee",
+              "contracts": [],
+              "noMatchedContract": {
+                "availability": "not published",
+                "reason": "Contributors are paid straight from an Amaru treasury, without a contract on chain for each agreement."
+              },
+              "returned": {
+                "availability": "not published",
+                "reason": "Ada is returned to the Cardano treasury for a whole Amaru treasury, not for one agreement."
+              },
+              "sources": [
+                {
+                  "name": "Payment record in the transaction",
+                  "url": "https://cexplorer.io/tx/d6c14625d5b017a1e86f219cb12a887c770076a0e8b2b334bb4eac03533eff7d",
+                  "readAt": "2026-12-28"
+                }
+              ]
+            },
+            "kind": "award",
+            "title": "Rust optimisations",
+            "vendor": {
+              "value": "Jacob Finkelman",
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/d6c14625d5b017a1e86f219cb12a887c770076a0e8b2b334bb4eac03533eff7d",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "The payment record the Amaru maintainer committee writes into each transaction, with the agreement it points to."
+            },
+            "agreement": {
+              "summary": "Work to make the Rust code of Amaru faster.",
+              "scope": "Operations and use cases",
+              "currency": "USDM",
+              "total": 112500,
+              "signedOn": "2026-03-31",
+              "milestones": [
+                {
+                  "label": "Relay release targeted optimisation",
+                  "amount": 9375,
+                  "dueOn": "2026-03-31"
+                },
+                {
+                  "label": "Relay release targeted optimisation",
+                  "amount": 9375,
+                  "dueOn": "2026-03-31"
+                },
+                {
+                  "label": "Relay release targeted optimisation",
+                  "amount": 9375,
+                  "dueOn": "2026-03-31"
+                },
+                {
+                  "label": "Relay release targeted optimisation",
+                  "amount": 9375,
+                  "dueOn": "2026-04-30"
+                },
+                {
+                  "label": "Relay release targeted optimisation",
+                  "amount": 9375,
+                  "dueOn": "2026-05-31"
+                },
+                {
+                  "label": "Relay release targeted optimisation",
+                  "amount": 9375,
+                  "dueOn": "2026-06-30"
+                },
+                {
+                  "label": "Block production targeted optimisation",
+                  "amount": 9375,
+                  "dueOn": "2026-07-31"
+                },
+                {
+                  "label": "Block production targeted optimisation",
+                  "amount": 9375,
+                  "dueOn": "2026-08-31"
+                },
+                {
+                  "label": "Block production targeted optimisation",
+                  "amount": 9375,
+                  "dueOn": "2026-09-30"
+                },
+                {
+                  "label": "Block production targeted optimisation",
+                  "amount": 9375,
+                  "dueOn": "2026-10-31"
+                },
+                {
+                  "label": "Block production and Leios targeted optimisation",
+                  "amount": 9375,
+                  "dueOn": "2026-11-30"
+                },
+                {
+                  "label": "Block production and Leios targeted optimisation",
+                  "amount": 9375,
+                  "dueOn": "2026-12-31"
+                }
+              ],
+              "payments": [
+                {
+                  "transaction": "d6c14625d5b017a1e86f219cb12a887c770076a0e8b2b334bb4eac03533eff7d",
+                  "paidOn": "2026-04-30",
+                  "amount": 28125.0,
+                  "treasury": "Operations and use cases",
+                  "note": "January to March"
+                }
+              ],
+              "note": "No later payment was found by 28 December 2026.",
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/d6c14625d5b017a1e86f219cb12a887c770076a0e8b2b334bb4eac03533eff7d",
+                "readAt": "2026-12-28"
+              }
+            },
+            "requested": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "awarded": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "paid": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "reachedSteps": ["disbursements"],
+            "statusEvidence": {
+              "mark": "verified",
+              "note": "Paid from an Amaru treasury on chain."
+            },
+            "action": null,
+            "recipientAddress": null,
+            "distributionTransaction": null,
+            "filters": {},
+            "poll": null,
+            "updatedAt": "2026-04-30T00:00:00.000Z"
+          },
+          {
+            "id": "amaru-2026-spo-devops",
+            "detail": {
+              "legacyIds": [],
+              "completed": false,
+              "administrator": "Amaru maintainer committee",
+              "contracts": [],
+              "noMatchedContract": {
+                "availability": "not published",
+                "reason": "Contributors are paid straight from an Amaru treasury, without a contract on chain for each agreement."
+              },
+              "returned": {
+                "availability": "not published",
+                "reason": "Ada is returned to the Cardano treasury for a whole Amaru treasury, not for one agreement."
+              },
+              "sources": [
+                {
+                  "name": "Payment record in the transaction",
+                  "url": "https://cexplorer.io/tx/f48cd585df13f70183d0cb02f2adb4bc1eebd08a3ef0cffc79df64f960fe4bcc",
+                  "readAt": "2026-12-28"
+                }
+              ]
+            },
+            "kind": "award",
+            "title": "Stake pool relations and DevOps",
+            "vendor": {
+              "value": "Wolf Pxl",
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/f48cd585df13f70183d0cb02f2adb4bc1eebd08a3ef0cffc79df64f960fe4bcc",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "The payment record the Amaru maintainer committee writes into each transaction, with the agreement it points to."
+            },
+            "agreement": {
+              "summary": "Operations work and support for the stake pools that run Amaru.",
+              "scope": "Operations and use cases",
+              "currency": "USDM",
+              "total": 108000,
+              "signedOn": "2026-06-08",
+              "milestones": [
+                {
+                  "label": "Onboarding tasks and general knowledge about Cardano",
+                  "amount": 18000,
+                  "dueOn": "2026-07-31"
+                },
+                {
+                  "label": "State of the art and public sources on how to run Amaru",
+                  "amount": 18000,
+                  "dueOn": "2026-08-31"
+                },
+                {
+                  "label": "Refined Amaru documentation",
+                  "amount": 18000,
+                  "dueOn": "2026-09-30"
+                },
+                {
+                  "label": "Japanese community and SPO playground launch",
+                  "amount": 18000,
+                  "dueOn": "2026-10-31"
+                },
+                {
+                  "label": "Amaru integrations and SPO playground",
+                  "amount": 18000,
+                  "dueOn": "2026-11-30"
+                },
+                {
+                  "label": "Marketing, lessons learned and plans for the future",
+                  "amount": 18000,
+                  "dueOn": "2026-12-31"
+                }
+              ],
+              "payments": [
+                {
+                  "transaction": "6e6baf1c98e40264bed8afb0d5d621eba7d2b24ed2964b3ec0541dde455836d8",
+                  "paidOn": "2026-08-14",
+                  "amount": 18000.0,
+                  "treasury": "Operations and use cases",
+                  "note": "July"
+                },
+                {
+                  "transaction": "335f0430b474dd6e5718414157bf41ab350409d753482014b347edcdeafef14a",
+                  "paidOn": "2026-09-09",
+                  "amount": 18000.0,
+                  "treasury": "Operations and use cases",
+                  "note": "August"
+                },
+                {
+                  "transaction": "3e82ebad04eb3a9e7504cf5f71f2ac964d00c996720885a9a6bdd983c9c8cce1",
+                  "paidOn": "2026-10-27",
+                  "amount": 18000.0,
+                  "treasury": "Operations and use cases",
+                  "note": "September"
+                },
+                {
+                  "transaction": "f48cd585df13f70183d0cb02f2adb4bc1eebd08a3ef0cffc79df64f960fe4bcc",
+                  "paidOn": "2026-11-19",
+                  "amount": 18000.0,
+                  "treasury": "Operations and use cases",
+                  "note": "October"
+                }
+              ],
+              "note": null,
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/f48cd585df13f70183d0cb02f2adb4bc1eebd08a3ef0cffc79df64f960fe4bcc",
+                "readAt": "2026-12-28"
+              }
+            },
+            "requested": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "awarded": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "paid": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "reachedSteps": ["disbursements"],
+            "statusEvidence": {
+              "mark": "verified",
+              "note": "Paid from an Amaru treasury on chain."
+            },
+            "action": null,
+            "recipientAddress": null,
+            "distributionTransaction": null,
+            "filters": {},
+            "poll": null,
+            "updatedAt": "2026-11-19T00:00:00.000Z"
+          },
+          {
+            "id": "amaru-2026-node-diversity-porto",
+            "detail": {
+              "legacyIds": [],
+              "completed": false,
+              "administrator": "Amaru maintainer committee",
+              "contracts": [],
+              "noMatchedContract": {
+                "availability": "not published",
+                "reason": "Contributors are paid straight from an Amaru treasury, without a contract on chain for each agreement."
+              },
+              "returned": {
+                "availability": "not published",
+                "reason": "Ada is returned to the Cardano treasury for a whole Amaru treasury, not for one agreement."
+              },
+              "sources": [
+                {
+                  "name": "Payment record in the transaction",
+                  "url": "https://cexplorer.io/tx/b7ebebdcc0939e9cfa00eb2b66e13bd21452d42267a56197c2038f7a0e6a93db",
+                  "readAt": "2026-12-28"
+                }
+              ]
+            },
+            "kind": "award",
+            "title": "Node diversity workshop in Porto",
+            "vendor": {
+              "value": "Open The Lead",
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/b7ebebdcc0939e9cfa00eb2b66e13bd21452d42267a56197c2038f7a0e6a93db",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "The payment record the Amaru maintainer committee writes into each transaction, with the agreement it points to."
+            },
+            "agreement": {
+              "summary": "Venue, hotels and organisation of the node diversity workshop held in Porto in June 2026.",
+              "scope": "Operations and use cases",
+              "currency": "USDM",
+              "total": 40385,
+              "signedOn": "2026-06-08",
+              "milestones": [
+                {
+                  "label": "Node diversity workshop in Porto, Hotels, restaurant, amenities",
+                  "amount": 40385,
+                  "dueOn": "2026-06-12"
+                }
+              ],
+              "payments": [
+                {
+                  "transaction": "b7ebebdcc0939e9cfa00eb2b66e13bd21452d42267a56197c2038f7a0e6a93db",
+                  "paidOn": "2026-09-08",
+                  "amount": 48462.0,
+                  "treasury": "Operations and use cases",
+                  "note": "The workshop, VAT included"
+                }
+              ],
+              "note": "The payment is the $40,385 of the agreement plus 20% VAT.",
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/b7ebebdcc0939e9cfa00eb2b66e13bd21452d42267a56197c2038f7a0e6a93db",
+                "readAt": "2026-12-28"
+              }
+            },
+            "requested": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "awarded": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "paid": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "reachedSteps": ["disbursements"],
+            "statusEvidence": {
+              "mark": "verified",
+              "note": "Paid from an Amaru treasury on chain."
+            },
+            "action": null,
+            "recipientAddress": null,
+            "distributionTransaction": null,
+            "filters": {},
+            "poll": null,
+            "updatedAt": "2026-09-08T00:00:00.000Z"
+          },
+          {
+            "id": "amaru-2026-security-research",
+            "detail": {
+              "legacyIds": [],
+              "completed": false,
+              "administrator": "Amaru maintainer committee",
+              "contracts": [],
+              "noMatchedContract": {
+                "availability": "not published",
+                "reason": "Contributors are paid straight from an Amaru treasury, without a contract on chain for each agreement."
+              },
+              "returned": {
+                "availability": "not published",
+                "reason": "Ada is returned to the Cardano treasury for a whole Amaru treasury, not for one agreement."
+              },
+              "sources": [
+                {
+                  "name": "Payment record in the transaction",
+                  "url": "https://cexplorer.io/tx/0a4f1bb91d03acf8b4eeab70037970f9f24aed1d8dea47cdf50e63f31d6ba564",
+                  "readAt": "2026-12-28"
+                }
+              ]
+            },
+            "kind": "award",
+            "title": "Security research and testing",
+            "vendor": {
+              "value": "Cyber Castellum",
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/0a4f1bb91d03acf8b4eeab70037970f9f24aed1d8dea47cdf50e63f31d6ba564",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "The payment record the Amaru maintainer committee writes into each transaction, with the agreement it points to."
+            },
+            "agreement": {
+              "summary": "Security research and testing of the Amaru node and the Haskell Cardano node.",
+              "scope": "Network compliance",
+              "currency": "USDM",
+              "total": 168750,
+              "signedOn": "2026-03-31",
+              "milestones": [
+                {
+                  "label": "Onboarding, Cardano knowledge and drafting security artifacts",
+                  "amount": 18750,
+                  "dueOn": "2026-04-30"
+                },
+                {
+                  "label": "Expand testing, edge cases and initial framework",
+                  "amount": 18750,
+                  "dueOn": "2026-05-31"
+                },
+                {
+                  "label": "Deepen network behaviour knowledge and expand the framework",
+                  "amount": 18750,
+                  "dueOn": "2026-06-30"
+                },
+                {
+                  "label": "Audit support and consensus protocol validation report",
+                  "amount": 18750,
+                  "dueOn": "2026-07-31"
+                },
+                {
+                  "label": "Mid-year consolidation and readiness checkpoint",
+                  "amount": 18750,
+                  "dueOn": "2026-08-31"
+                },
+                {
+                  "label": "Deeper resource and network abuse testing",
+                  "amount": 18750,
+                  "dueOn": "2026-09-30"
+                },
+                {
+                  "label": "Cross-implementation discrepancy research",
+                  "amount": 18750,
+                  "dueOn": "2026-10-31"
+                },
+                {
+                  "label": "Security readiness assessment and start of knowledge transfer",
+                  "amount": 18750,
+                  "dueOn": "2026-11-30"
+                },
+                {
+                  "label": "Final delivery and knowledge transfer",
+                  "amount": 18750,
+                  "dueOn": "2026-12-31"
+                }
+              ],
+              "payments": [
+                {
+                  "transaction": "c150d5c5c67658c8f2a3bc24e16a4852257d46a03224257ac990fcca6f6fde78",
+                  "paidOn": "2026-05-22",
+                  "amount": 18750.0,
+                  "treasury": "Network compliance",
+                  "note": "May"
+                },
+                {
+                  "transaction": "968fd01e074ca33de95087957f59803bb2ee8bacfe922eb81cdf18e8e23ad788",
+                  "paidOn": "2026-07-13",
+                  "amount": 18750.0,
+                  "treasury": "Network compliance",
+                  "note": "June"
+                },
+                {
+                  "transaction": "0abab118fb103b983b177fb80c247803f3b5ff7f5d98202ddd2f071b017cb23d",
+                  "paidOn": "2026-07-13",
+                  "amount": 18750.0,
+                  "treasury": "Network compliance",
+                  "note": "July"
+                },
+                {
+                  "transaction": "4f64f292d2b8d74f9bade3bdcafb92302b79b6589208147c995e55057b7696b4",
+                  "paidOn": "2026-08-27",
+                  "amount": 18750.0,
+                  "treasury": "Network compliance",
+                  "note": "August"
+                },
+                {
+                  "transaction": "ec16d8ad8e573469f18a3626830e1fe5d7bdbbf6c8e8bbd72824c38dc15b36c8",
+                  "paidOn": "2026-09-30",
+                  "amount": 18750.0,
+                  "treasury": "Network compliance",
+                  "note": "September"
+                },
+                {
+                  "transaction": "1296fd57bd8b52495d23acd6eaa2fc727e961894faba29e331b122336a54993e",
+                  "paidOn": "2026-10-27",
+                  "amount": 18750.0,
+                  "treasury": "Network compliance",
+                  "note": "October"
+                },
+                {
+                  "transaction": "0a4f1bb91d03acf8b4eeab70037970f9f24aed1d8dea47cdf50e63f31d6ba564",
+                  "paidOn": "2026-12-04",
+                  "amount": 18750.0,
+                  "treasury": "Network compliance",
+                  "note": "November"
+                }
+              ],
+              "note": "Paid through Crypto Accounting Group, which converts the USDM.",
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/0a4f1bb91d03acf8b4eeab70037970f9f24aed1d8dea47cdf50e63f31d6ba564",
+                "readAt": "2026-12-28"
+              }
+            },
+            "requested": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "awarded": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "paid": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "reachedSteps": ["disbursements"],
+            "statusEvidence": {
+              "mark": "verified",
+              "note": "Paid from an Amaru treasury on chain."
+            },
+            "action": null,
+            "recipientAddress": null,
+            "distributionTransaction": null,
+            "filters": {},
+            "poll": null,
+            "updatedAt": "2026-12-04T00:00:00.000Z"
+          },
+          {
+            "id": "amaru-2026-antithesis-testing",
+            "detail": {
+              "legacyIds": [],
+              "completed": false,
+              "administrator": "Amaru maintainer committee",
+              "contracts": [],
+              "noMatchedContract": {
+                "availability": "not published",
+                "reason": "Contributors are paid straight from an Amaru treasury, without a contract on chain for each agreement."
+              },
+              "returned": {
+                "availability": "not published",
+                "reason": "Ada is returned to the Cardano treasury for a whole Amaru treasury, not for one agreement."
+              },
+              "sources": [
+                {
+                  "name": "Payment record in the transaction",
+                  "url": "https://cexplorer.io/tx/affe90d1fa9a93b3e2a48009ef80634e9de8428640f5d673e85b002a86399982",
+                  "readAt": "2026-12-28"
+                }
+              ]
+            },
+            "kind": "award",
+            "title": "Automated testing with Antithesis",
+            "vendor": {
+              "value": "Antithesis",
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/affe90d1fa9a93b3e2a48009ef80634e9de8428640f5d673e85b002a86399982",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "The payment record the Amaru maintainer committee writes into each transaction, with the agreement it points to."
+            },
+            "agreement": {
+              "summary": "Use of the Antithesis platform to test Amaru automatically.",
+              "scope": "Network compliance",
+              "currency": "USDM",
+              "total": null,
+              "signedOn": null,
+              "milestones": [],
+              "payments": [
+                {
+                  "transaction": "affe90d1fa9a93b3e2a48009ef80634e9de8428640f5d673e85b002a86399982",
+                  "paidOn": "2026-05-23",
+                  "amount": 400000.0,
+                  "treasury": "Network compliance",
+                  "note": "Invoice INV-635"
+                }
+              ],
+              "note": "Paid through Crypto Accounting Group. The committee did not publish the agreement because of a confidentiality clause.",
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/affe90d1fa9a93b3e2a48009ef80634e9de8428640f5d673e85b002a86399982",
+                "readAt": "2026-12-28"
+              }
+            },
+            "requested": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "awarded": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "paid": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "reachedSteps": ["disbursements"],
+            "statusEvidence": {
+              "mark": "verified",
+              "note": "Paid from an Amaru treasury on chain."
+            },
+            "action": null,
+            "recipientAddress": null,
+            "distributionTransaction": null,
+            "filters": {},
+            "poll": null,
+            "updatedAt": "2026-05-23T00:00:00.000Z"
+          },
+          {
+            "id": "amaru-2026-antithesis-legal",
+            "detail": {
+              "legacyIds": [],
+              "completed": false,
+              "administrator": "Amaru maintainer committee",
+              "contracts": [],
+              "noMatchedContract": {
+                "availability": "not published",
+                "reason": "Contributors are paid straight from an Amaru treasury, without a contract on chain for each agreement."
+              },
+              "returned": {
+                "availability": "not published",
+                "reason": "Ada is returned to the Cardano treasury for a whole Amaru treasury, not for one agreement."
+              },
+              "sources": [
+                {
+                  "name": "Payment record in the transaction",
+                  "url": "https://cexplorer.io/tx/d7abd55e59c6157b2b2b343aa7c3b66c6788f45029b2230633db7116a7bca84e",
+                  "readAt": "2026-12-28"
+                }
+              ]
+            },
+            "kind": "award",
+            "title": "Legal work for the Antithesis agreement",
+            "vendor": {
+              "value": "Probst Partners",
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/d7abd55e59c6157b2b2b343aa7c3b66c6788f45029b2230633db7116a7bca84e",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "The payment record the Amaru maintainer committee writes into each transaction, with the agreement it points to."
+            },
+            "agreement": {
+              "summary": "Legal costs of negotiating and preparing the agreement with Antithesis.",
+              "scope": "Operations and use cases",
+              "currency": "USDM",
+              "total": null,
+              "signedOn": null,
+              "milestones": [],
+              "payments": [
+                {
+                  "transaction": "d7abd55e59c6157b2b2b343aa7c3b66c6788f45029b2230633db7116a7bca84e",
+                  "paidOn": "2026-07-13",
+                  "amount": 4891.45,
+                  "treasury": "Operations and use cases",
+                  "note": "Invoice"
+                }
+              ],
+              "note": "The committee says these costs were not planned in any agreement.",
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/d7abd55e59c6157b2b2b343aa7c3b66c6788f45029b2230633db7116a7bca84e",
+                "readAt": "2026-12-28"
+              }
+            },
+            "requested": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "awarded": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "paid": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "reachedSteps": ["disbursements"],
+            "statusEvidence": {
+              "mark": "verified",
+              "note": "Paid from an Amaru treasury on chain."
+            },
+            "action": null,
+            "recipientAddress": null,
+            "distributionTransaction": null,
+            "filters": {},
+            "poll": null,
+            "updatedAt": "2026-07-13T00:00:00.000Z"
+          },
+          {
+            "id": "amaru-2026-accounting",
+            "detail": {
+              "legacyIds": [],
+              "completed": false,
+              "administrator": "Amaru maintainer committee",
+              "contracts": [],
+              "noMatchedContract": {
+                "availability": "not published",
+                "reason": "Contributors are paid straight from an Amaru treasury, without a contract on chain for each agreement."
+              },
+              "returned": {
+                "availability": "not published",
+                "reason": "Ada is returned to the Cardano treasury for a whole Amaru treasury, not for one agreement."
+              },
+              "sources": [
+                {
+                  "name": "Payment record in the transaction",
+                  "url": "https://cexplorer.io/tx/af20c4a6c00c09b86686745ca862c9b509fce1327518537cfa3eb05edab42c95",
+                  "readAt": "2026-12-28"
+                }
+              ]
+            },
+            "kind": "award",
+            "title": "Accounting",
+            "vendor": {
+              "value": "Crypto Accounting Group",
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/af20c4a6c00c09b86686745ca862c9b509fce1327518537cfa3eb05edab42c95",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "The payment record the Amaru maintainer committee writes into each transaction, with the agreement it points to."
+            },
+            "agreement": {
+              "summary": "A year of accounting for Amaru, and conversion of payments for contributors.",
+              "scope": "Operations and use cases",
+              "currency": "USDM",
+              "total": null,
+              "signedOn": "2025-09-12",
+              "milestones": [],
+              "payments": [
+                {
+                  "transaction": "af20c4a6c00c09b86686745ca862c9b509fce1327518537cfa3eb05edab42c95",
+                  "paidOn": "2026-04-29",
+                  "amount": 8000.0,
+                  "treasury": "Operations and use cases",
+                  "note": "Yearly invoice"
+                }
+              ],
+              "note": null,
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/af20c4a6c00c09b86686745ca862c9b509fce1327518537cfa3eb05edab42c95",
+                "readAt": "2026-12-28"
+              }
+            },
+            "requested": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "awarded": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "paid": {
+              "availability": "not published",
+              "reason": "The agreement is priced in US dollars and paid in USDM, so there is no ada amount."
+            },
+            "reachedSteps": ["disbursements"],
+            "statusEvidence": {
+              "mark": "verified",
+              "note": "Paid from an Amaru treasury on chain."
+            },
+            "action": null,
+            "recipientAddress": null,
+            "distributionTransaction": null,
+            "filters": {},
+            "poll": null,
+            "updatedAt": "2026-04-29T00:00:00.000Z"
+          },
+          {
+            "id": "amaru-2026-spo-pioneer-incentive",
+            "detail": {
+              "legacyIds": [],
+              "completed": false,
+              "administrator": "Amaru maintainer committee",
+              "contracts": [],
+              "noMatchedContract": {
+                "availability": "not published",
+                "reason": "Contributors are paid straight from an Amaru treasury, without a contract on chain for each agreement."
+              },
+              "returned": {
+                "availability": "not published",
+                "reason": "Ada is returned to the Cardano treasury for a whole Amaru treasury, not for one agreement."
+              },
+              "sources": [
+                {
+                  "name": "Payment record in the transaction",
+                  "url": "https://cexplorer.io/tx/9736da6957ab246f9c8f2b6af25ba37407509dfde279f336adfaaeb00cf0d9a3",
+                  "readAt": "2026-12-28"
+                }
+              ]
+            },
+            "kind": "award",
+            "title": "SPO Pioneer Incentive",
+            "vendor": {
+              "value": "Amaru",
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/9736da6957ab246f9c8f2b6af25ba37407509dfde279f336adfaaeb00cf0d9a3",
+                "readAt": "2026-12-28"
+              },
+              "mark": "reported",
+              "note": "The payment record the Amaru maintainer committee writes into each transaction, with the agreement it points to."
+            },
+            "agreement": {
+              "summary": "Prizes for stake pool operators who run an Amaru node on mainnet.",
+              "scope": "Core development",
+              "currency": "ADA",
+              "total": null,
+              "signedOn": null,
+              "milestones": [],
+              "payments": [
+                {
+                  "transaction": "9736da6957ab246f9c8f2b6af25ba37407509dfde279f336adfaaeb00cf0d9a3",
+                  "paidOn": "2026-12-11",
+                  "amount": 100000.0,
+                  "treasury": "Core development",
+                  "note": "Registration and telemetry prizes"
+                }
+              ],
+              "note": "This payment funds the prize programme. It is not a payment to one contributor.",
+              "source": {
+                "name": "Payment record in the transaction",
+                "url": "https://cexplorer.io/tx/9736da6957ab246f9c8f2b6af25ba37407509dfde279f336adfaaeb00cf0d9a3",
+                "readAt": "2026-12-28"
+              }
+            },
+            "requested": {
+              "availability": "measured",
+              "value": 100000.0,
+              "unit": "ADA",
+              "source": {
+                "name": "Payment transaction on Cardano",
+                "url": "https://cexplorer.io/tx/9736da6957ab246f9c8f2b6af25ba37407509dfde279f336adfaaeb00cf0d9a3",
+                "readAt": "2026-12-28"
+              },
+              "mark": "verified",
+              "note": "No total was read, so this is the sum of the payments."
+            },
+            "awarded": {
+              "availability": "measured",
+              "value": 100000.0,
+              "unit": "ADA",
+              "source": {
+                "name": "Payment transaction on Cardano",
+                "url": "https://cexplorer.io/tx/9736da6957ab246f9c8f2b6af25ba37407509dfde279f336adfaaeb00cf0d9a3",
+                "readAt": "2026-12-28"
+              },
+              "mark": "verified",
+              "note": "No total was read, so this is the sum of the payments."
+            },
+            "paid": {
+              "availability": "measured",
+              "value": 100000.0,
+              "unit": "ADA",
+              "source": {
+                "name": "Payment transaction on Cardano",
+                "url": "https://cexplorer.io/tx/9736da6957ab246f9c8f2b6af25ba37407509dfde279f336adfaaeb00cf0d9a3",
+                "readAt": "2026-12-28"
+              },
+              "mark": "verified",
+              "note": "Sum of the payments from the Amaru treasuries."
+            },
+            "reachedSteps": ["disbursements"],
+            "statusEvidence": {
+              "mark": "verified",
+              "note": "Paid from an Amaru treasury on chain."
+            },
+            "action": null,
+            "recipientAddress": null,
+            "distributionTransaction": null,
+            "filters": {},
+            "poll": null,
+            "updatedAt": "2026-12-11T00:00:00.000Z"
+          }
+        ],
+        "submittedNotImported": {
+          "availability": "measured",
+          "value": 0,
+          "source": {
+            "name": "Amaru treasury journal and payment records",
+            "url": "https://github.com/pragma-org/amaru-treasury",
+            "readAt": "2026-12-28"
+          },
+          "note": "Every agreement paid from this withdrawal is listed. Swaps to USDM and moves between Amaru treasuries are not agreements."
+        }
+      }
+    }
+  ]
+}

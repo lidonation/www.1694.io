@@ -67,6 +67,7 @@ export const proposalDetailNamespaces = [
   'entityParts',
   'governanceActionVoters',
   'grants',
+  'agreements',
   'memberRequests',
   'mandateAction',
   'proposalCards',

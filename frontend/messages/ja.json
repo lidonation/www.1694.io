@@ -7816,6 +7816,29 @@
     "budgetVotes": "予算投票",
     "grantRounds": "助成ラウンド"
   },
+  "agreements": {
+    "title": "契約",
+    "state": {
+      "paid": "支払い済み",
+      "part-paid": "一部支払い済み",
+      "no-total": "支払いあり"
+    },
+    "total": "契約額",
+    "noTotal": "総額は見つかりませんでした",
+    "paid": "これまでの支払額",
+    "scope": "作業分野",
+    "signed": "署名日：<date></date>",
+    "onChain": "オンチェーンの支払い{count, plural, other {#件}}、最終日は<date></date>。",
+    "payments": "支払い",
+    "paidFor": "支払いの対象",
+    "date": "日付",
+    "treasury": "トレジャリー",
+    "amount": "金額",
+    "transaction": "トランザクションを見る",
+    "milestones": "合意されたマイルストーン",
+    "milestone": "マイルストーン",
+    "due": "期日"
+  },
   "memberRequests": {
     "title": "資金申請",
     "requested": "申請額",

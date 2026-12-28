@@ -7816,6 +7816,29 @@
     "budgetVotes": "Kura za bajeti",
     "grantRounds": "Awamu za ruzuku"
   },
+  "agreements": {
+    "title": "Makubaliano",
+    "state": {
+      "paid": "Imelipwa",
+      "part-paid": "Imelipwa kwa sehemu",
+      "no-total": "Malipo yamefanyika"
+    },
+    "total": "Kilichokubaliwa",
+    "noTotal": "Jumla haikupatikana",
+    "paid": "Kilicholipwa hadi sasa",
+    "scope": "Eneo la kazi",
+    "signed": "Yalitiwa saini tarehe <date></date>",
+    "onChain": "{count, plural, one {Malipo #} other {Malipo #}} kwenye mnyororo, ya mwisho tarehe <date></date>.",
+    "payments": "Malipo",
+    "paidFor": "Yalilipia",
+    "date": "Tarehe",
+    "treasury": "Hazina",
+    "amount": "Kiasi",
+    "transaction": "Tazama muamala",
+    "milestones": "Hatua zilizokubaliwa",
+    "milestone": "Hatua",
+    "due": "Tarehe ya mwisho"
+  },
   "memberRequests": {
     "title": "Ombi la ufadhili",
     "requested": "Kilichoombwa",

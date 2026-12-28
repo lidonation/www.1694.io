@@ -7816,6 +7816,29 @@
     "budgetVotes": "预算投票",
     "grantRounds": "资助轮次"
   },
+  "agreements": {
+    "title": "协议",
+    "state": {
+      "paid": "已付款",
+      "part-paid": "已部分付款",
+      "no-total": "已有付款"
+    },
+    "total": "协议金额",
+    "noTotal": "未找到总额",
+    "paid": "迄今已付",
+    "scope": "工作领域",
+    "signed": "签署于 <date></date>",
+    "onChain": "链上付款{count, plural, other { # 笔}}，最近一笔于 <date></date>。",
+    "payments": "付款",
+    "paidFor": "付款用途",
+    "date": "日期",
+    "treasury": "金库",
+    "amount": "金额",
+    "transaction": "查看交易",
+    "milestones": "约定的里程碑",
+    "milestone": "里程碑",
+    "due": "截止日期"
+  },
   "memberRequests": {
     "title": "资金申请",
     "requested": "申请额",

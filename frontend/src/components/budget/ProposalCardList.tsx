@@ -40,7 +40,9 @@ export function ProposalCardList({
         )}
       </article>
     );
-  const awards = proposals.some((row) => row.kind === 'award');
+  const awards = proposals.some(
+    (row) => row.kind === 'award' && !row.agreement,
+  );
   return (
     <div className="gap-space-4 flex min-w-0 flex-col">
       {awards && (
