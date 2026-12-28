@@ -29,7 +29,7 @@ export function SegmentedControl<Value extends string>({
           key={option.value}
           value={option.value}
           className={cx(
-            'type-label text-text-primary ui-hover:bg-surface-sunken data-pressed:bg-action-primary data-pressed:text-action-on-primary ui-focus:-outline-offset-4 min-h-11 cursor-pointer px-3.5',
+            'type-label text-text-primary not-data-pressed:ui-hover:bg-surface-sunken data-pressed:bg-action-primary data-pressed:text-action-on-primary ui-focus:-outline-offset-4 min-h-11 cursor-pointer px-3.5',
             focusRing,
           )}
         >

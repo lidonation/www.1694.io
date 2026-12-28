@@ -5,7 +5,7 @@ import type { Queue } from 'bullmq';
 import { DataSource } from 'typeorm';
 import { WORKER_METRICS } from '../queue.constants';
 import { Queues } from '../queue.types';
-import { readProject } from './project-activity.source';
+import { readProject, type SavedCommits } from './project-activity.source';
 
 @Injectable()
 @Processor(Queues.PROJECT_ACTIVITY, { metrics: WORKER_METRICS })
@@ -40,19 +40,27 @@ export class ProjectActivityWorker extends WorkerHost implements OnModuleInit {
   async process(): Promise<{ changes: number; work: number }> {
     const startedAt = new Date();
     try {
-      const { page, summary, work } = await readProject(startedAt);
+      const [saved]: { commits: SavedCommits | null }[] = await this.db.query(
+        'SELECT commits FROM project_activity',
+      );
+      const { page, summary, work, commits } = await readProject(
+        startedAt,
+        saved?.commits,
+      );
       // Two workers overlap during a rolling deploy; the later read wins.
       await this.db.query(
-        `INSERT INTO project_activity AS saved (page, summary, work, refreshed_at)
-         VALUES ($1::jsonb, $2::jsonb, $3::jsonb, $4)
+        `INSERT INTO project_activity AS saved (page, summary, work, commits, refreshed_at)
+         VALUES ($1::jsonb, $2::jsonb, $3::jsonb, $4::jsonb, $5)
          ON CONFLICT (id) DO UPDATE
            SET page = EXCLUDED.page, summary = EXCLUDED.summary,
-               work = EXCLUDED.work, refreshed_at = EXCLUDED.refreshed_at
+               work = EXCLUDED.work, commits = EXCLUDED.commits,
+               refreshed_at = EXCLUDED.refreshed_at
            WHERE saved.refreshed_at < EXCLUDED.refreshed_at`,
         [
           JSON.stringify(page),
           JSON.stringify(summary),
           JSON.stringify(work),
+          JSON.stringify(commits),
           startedAt,
         ],
       );

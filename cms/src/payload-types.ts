@@ -2361,6 +2361,15 @@ export interface AppProjectActivity {
     | boolean
     | null;
   refreshed_at?: string | null;
+  commits?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
 }
 /**
  * Settings revisions the app has received from this CMS.
@@ -4203,6 +4212,7 @@ export interface AppProjectActivitySelect<T extends boolean = true> {
   summary?: T;
   work?: T;
   refreshed_at?: T;
+  commits?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

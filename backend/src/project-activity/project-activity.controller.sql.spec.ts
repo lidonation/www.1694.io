@@ -1,9 +1,13 @@
 import { randomUUID } from 'node:crypto';
-import { ServiceUnavailableException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import type { Response } from 'express';
 import { DataSource } from 'typeorm';
 import { expect, test, vi } from 'vitest';
 import { ProjectActivity1797200000000 } from '../migrations/1797200000000-ProjectActivity';
+import { ProjectActivityCommits1798420000000 } from '../migrations/1798420000000-ProjectActivityCommits';
 import { ProjectActivityController } from './project-activity.controller';
 
 const url = process.env.BUDGET_TEST_DATABASE_URL;
@@ -22,6 +26,7 @@ test.skipIf(!url)(
     try {
       await runner.query(`CREATE SCHEMA ${schema}`);
       await new ProjectActivity1797200000000().up(runner);
+      await new ProjectActivityCommits1798420000000().up(runner);
       const api = new ProjectActivityController(db);
       const setHeader = vi.fn();
       const res = { setHeader } as unknown as Response;
@@ -35,6 +40,21 @@ test.skipIf(!url)(
       expect(await api.page(res)).toEqual({ refreshedAt, data: { a: 1 } });
       expect(await api.summary(res)).toEqual({ refreshedAt, data: { b: 2 } });
       expect(await api.work(res)).toEqual({ refreshedAt, data: [3] });
+      // A copy saved before commits were read has none yet.
+      expect(await api.commits('2026-12-22', res)).toEqual({
+        refreshedAt,
+        data: [],
+      });
+      await db.query(
+        `UPDATE project_activity SET commits = '{"head":"h","days":{"2026-12-22":[{"title":"One"}]}}'`,
+      );
+      for (const [day, data] of [
+        ['2026-12-22', [{ title: 'One' }]],
+        ['2026-12-21', []],
+      ] as const)
+        expect(await api.commits(day, res)).toEqual({ refreshedAt, data });
+      for (const day of ['head', '2026-02-30', '2026-12-22T00:00'])
+        expect(() => api.commits(day, res)).toThrow(BadRequestException);
       expect(setHeader).toHaveBeenCalledWith(
         'Cache-Control',
         'public, max-age=60',
