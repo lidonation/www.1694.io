@@ -4294,6 +4294,7 @@
     "scheduled": "Imepangwa",
     "paused": "Imesitishwa",
     "cancelled": "Imeghairiwa",
+    "replaced": "Imebadilishwa",
     "unmatched": "Hakuna mkataba unaolingana",
     "matched": "Kiungo kati ya hatua na mkataba kililinganishwa, hakikutajwa na chanzo chochote.",
     "contract": "Mkataba",

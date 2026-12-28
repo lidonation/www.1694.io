@@ -421,6 +421,14 @@ describe('parts from the existing per-proposal and per-action figures', () => {
   });
 
   it('a stablecoin contract gives milestones, and a return shared by the cycle is not attributable', () => {
+    const milestone = {
+      id: 'm1',
+      asset: 'USDM',
+      amount: '10',
+      claimFrom: '2026-12-01T00:00:00.000Z',
+      changedAt: '2026-12-02T00:00:00.000Z',
+      txHash: 'c'.repeat(64),
+    };
     const contract = {
       id: 'c',
       currency: 'USDM',
@@ -428,8 +436,8 @@ describe('parts from the existing per-proposal and per-action figures', () => {
       link: 'matched' as const,
       note: 'n',
       milestones: [
-        { id: 'm1', amount: '10', state: 'paid' as const },
-        { id: 'm2', amount: '10', state: 'scheduled' as const },
+        { ...milestone, position: 1, state: 'paid' as const },
+        { ...milestone, position: 2, state: 'scheduled' as const },
       ],
     };
     const p = proposalPart(
@@ -451,6 +459,12 @@ describe('parts from the existing per-proposal and per-action figures', () => {
       total: 2,
       contracts: [contract],
     });
+    // Two actions behind one project would count its milestones twice.
+    expect(
+      proposalPart(
+        row(detail({ contracts: [{ ...contract, sharedWith: ['other#0'] }] })),
+      ).distributed,
+    ).toEqual({ availability: 'not published' });
     expect(p.returned).toEqual({
       availability: 'not attributable',
       reason: 'return-shared-by-cycle',

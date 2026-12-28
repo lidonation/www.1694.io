@@ -1,5 +1,8 @@
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { gunzipSync, gzipSync } from 'node:zlib';
 import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
@@ -240,6 +243,38 @@ describe.skipIf(!url)('treasury contract transactions (#868, Postgres)', () => {
         ),
       ).toEqual(
         Object.fromEntries([...held].map(([key, sum]) => [key, `${sum}`])),
+      );
+    });
+
+    it('gives the API tests the same rows it works out here (#870)', async () => {
+      // To renew the file after a rule changes, run this test with UPDATE_TREASURY_LEDGER=1.
+      const file = join(
+        __dirname,
+        '../../../backend/test/treasury-ledger-2026-12-27.json.gz',
+      );
+      const columns = {
+        treasury_contract:
+          'treasury_script_hash,first_action_ref,instance_id,vendor_script_hash,registry_tx,registry_block,read_block,held,uncollected',
+        treasury_transaction:
+          'instance_id,tx_hash,block_height,block_index,block_time',
+        treasury_project:
+          'instance_id,funding_output,project_id,title,vendor_name,is_test',
+        treasury_milestone:
+          'instance_id,funding_output,position,asset,amount,label,claim_from,state,changed_tx',
+        treasury_contract_movement:
+          'instance_id,tx_hash,kind,asset,amount,counterparty,funding_output',
+      };
+      const ledger: Record<string, unknown> = {};
+      for (const [table, names] of Object.entries(columns))
+        ledger[table] = (
+          await db.query<{ row: unknown }[]>(
+            `SELECT row_to_json(t) AS row FROM (SELECT ${names} FROM ${table} ORDER BY ${names.replace(',held', '')}) t`,
+          )
+        ).map(({ row }) => row);
+      if (process.env.UPDATE_TREASURY_LEDGER)
+        writeFileSync(file, gzipSync(JSON.stringify(ledger), { level: 9 }));
+      expect(JSON.parse(gunzipSync(readFileSync(file)).toString())).toEqual(
+        ledger,
       );
     });
 

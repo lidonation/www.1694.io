@@ -6,7 +6,7 @@ import type {
   ProposalFigure,
   ProposalListRow,
 } from 'src/actions-proposals/proposal-list.contract';
-import type { contractProgress } from 'src/actions-proposals/proposal-record.service';
+import type { publicDistribution } from 'src/treasury-contracts/action-distribution';
 import type {
   GovernanceTally,
   VotingBody,
@@ -89,7 +89,7 @@ export interface ActionTreasury {
   distributed: Figure | null;
   returned: ReturnFigure | null;
   distribution:
-    | (ReturnType<typeof contractProgress> & { noMatchedContract: Figure })
+    | (ReturnType<typeof publicDistribution> & { noMatchedContract: Figure })
     | null;
   /** The vendor projects, contract or wallet this withdrawal paid. Null before enactment and off Mainnet. */
   tracking: ActionTracking | null;

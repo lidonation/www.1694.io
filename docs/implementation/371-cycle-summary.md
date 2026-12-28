@@ -52,30 +52,21 @@ this record or substitute a closed-cycle snapshot when opening a cycle.
 `backend/src/funding-groups/data/cycle-figures-2026-11-19.json` normalizes the
 corresponding `aggregates`, `offchain`, withdrawals, donation transactions, DAO
 distribution transactions, and Amaru scope records in #369's retained research.
-It is not a live read or a claim that all actions are indexed. ADA is converted
+It is not a live read or a claim that all actions are indexed. Since #870 it holds no
+payment or return of a treasury contract: `ChainVendorContracts` reads those from the
+tables the queue fills ([spec 864](../specs/864-treasury-tracking.md#what-the-api-serves)).
+Only the Builder DAO's own distribution transactions stay in the file, because tracking
+stops where money leaves a contract. ADA is converted
 to exact lovelace, removing floating-point noise from the original arithmetic.
-The Intersect 2025 contract partition is checked against the enacted withdrawal
-total before any payment figures are published. The original manually matched
-contract labels and action IDs remain in the research; they are not treated as
-an Intersect-confirmed mapping.
+The contract partition is checked against the enacted withdrawal total before any
+payment figure is published.
 
-- Sundae's Treasury Admin Portal remains the candidate vendor source. Its public
-  dashboard and general site terms did not establish a supported third-party API
-  access policy, quotas or upkeep commitment. The product site linked an
-  advertised source repository that returned HTTP 404 to the GitHub API. No
-  GraphQL runtime dependency was added. `VendorContractReader` is the replacement
-  boundary; the current reader serves date-stamped historical evidence only.
-- Intersect 2026 uses stablecoin as well as ADA milestones. An incomplete ADA
-  partition is not substituted for the full distribution. The known donations
-  cannot be attributed to that cycle and its cycle-level return remains not
-  imported. Spec 09 section 6.2 proposes an exception (#567), pending spec-owner
-  approval. The always-numeric acceptance requirement remains unresolved; the
-  current implementation publishes no cycle amount without bounded, attributable
-  chain evidence.
+- Intersect 2026 uses stablecoin as well as ADA milestones, so it has no complete
+  distribution in ada. Its contract has returned nothing, which is a measured zero.
 - Five cycles remain deferred by the funding registry pending source-backed dates.
   Their figures are tested on explicit fixtures but the public route cannot bypass
-  the registry or publish a deferred cycle. Live open-cycle feeds, additional
-  through-step counts and an operational vendor source remain follow-up gates.
+  the registry or publish a deferred cycle. Live open-cycle feeds, and additional
+  through-step counts remain follow-up gates.
 
 ## Checks
 

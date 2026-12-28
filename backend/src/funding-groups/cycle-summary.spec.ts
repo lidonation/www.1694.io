@@ -12,11 +12,14 @@ import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import type { GovernanceTally } from '../common/governance-tally.types';
-import { SnapshotVendorContracts } from './cycle-summary-evidence';
+import { cycleFigures } from './chain-vendor-contracts';
 import {
   VENDOR_CONTRACT_READER,
   type CycleSummary,
+  type VendorContractReader,
 } from './cycle-summary.contract';
+import { emptyTreasuryRecord } from '../../test/treasury-ledger';
+import { CYCLE_CONTRACTS } from '../treasury-contracts/action-distribution';
 import { MANDATE_TALLY_READER } from './cycle-summary.service';
 import catalogue from './data/catalogue-v2.json';
 import deferred from './data/deferred-cycles.json';
@@ -46,8 +49,92 @@ const scope = (slug: string) => {
   return { group: group(record.groupSlug), cycle: record };
 };
 
-const snapshot = new SnapshotVendorContracts();
-const vendorRead = vi.fn(snapshot.read.bind(snapshot));
+/** The cycles' own contracts, with round figures. treasury-contracts.sql.spec.ts has the real ones. */
+const vendorRead = vi.fn<VendorContractReader['read']>(
+  (groupSlug, cycleSlug, awarded) => {
+    const ids = CYCLE_CONTRACTS[`${groupSlug}/${cycleSlug}`] ?? [
+      'f'.repeat(56),
+    ];
+    const ref = `${'a'.repeat(64)}#0`;
+    const pays = !groupSlug.startsWith('amaru');
+    const project = { ref, instanceId: ids[0], projectId: 'project' };
+    const milestone = {
+      asset: 'lovelace',
+      label: null as string | null,
+      claimFrom: '2026-09-01T00:00:00Z',
+      changedTx: 'c'.repeat(64),
+      changedAt: '2026-09-02T00:00:00Z',
+    };
+    return Promise.resolve(
+      cycleFigures(
+        {
+          ...emptyTreasuryRecord(),
+          tracked: true,
+          matches: pays ? [{ ...project, tracking: 'project' }] : [],
+          sharing: pays ? [project] : [],
+          contracts: ids.map((instanceId) => ({
+            instanceId,
+            label: null,
+            registryTx: 'b'.repeat(64),
+            readBlock: 14_366_359,
+            readAt: '2026-12-27T12:00:00Z',
+            unbalancedSince: null,
+            held: {},
+            uncollected: '0',
+            flows: {
+              withdrawal: { lovelace: '300000000' },
+              ...(groupSlug === 'alphagrowth'
+                ? {}
+                : { returned: { lovelace: '7000000' } }),
+            },
+            returns:
+              groupSlug === 'alphagrowth'
+                ? []
+                : [
+                    {
+                      txHash: 'd'.repeat(64),
+                      time: '2026-10-20T15:53:23Z',
+                      lovelace: '7000000',
+                    },
+                  ],
+            actions: [ref],
+          })),
+          projects: pays
+            ? [
+                {
+                  instanceId: ids[0],
+                  projectId: 'project',
+                  title: null,
+                  flows: {
+                    paid: { lovelace: '118800000' },
+                    cancelled: { lovelace: '5' },
+                  },
+                  paidByMonth: [{ month: '2026-09', lovelace: '118800000' }],
+                  milestones: [
+                    {
+                      ...milestone,
+                      position: 1,
+                      amount: '118800000',
+                      state: 'paid',
+                    },
+                    {
+                      ...milestone,
+                      position: 2,
+                      amount: '240000',
+                      state: 'scheduled',
+                    },
+                  ],
+                },
+              ]
+            : [],
+        },
+        [ref],
+        CYCLE_CONTRACTS[`${groupSlug}/${cycleSlug}`] ?? [],
+        awarded,
+      ),
+    );
+  },
+);
 const tallyRead = vi.fn((): Promise<GovernanceTally | undefined> =>
   Promise.resolve(undefined),
 );
@@ -103,7 +190,7 @@ describe('public whole-cycle summary', () => {
 
   afterAll(async () => app?.close());
 
-  it('uses only the group and cycle and returns the full archived partition', async () => {
+  it('uses only the group and cycle and returns the full partition of the award', async () => {
     const url = route('intersect', '2025-cardano-budget');
     const base = await get(url)
       .expect(200)
@@ -128,14 +215,8 @@ describe('public whole-cycle summary', () => {
     });
     const { awarded, distribution } = cards.awardedAndDistributed;
     expect(distribution).toMatchObject({
-      source: { readAt: '2026-11-19' },
-      value: {
-        paid: '215562262830000',
-        scheduled: '989619000000',
-        paused: '14300529170000',
-        cancelled: '28019774000000',
-        unmatched: '11659322000000',
-      },
+      source: { name: 'Cardano treasury contracts', readAt: '2026-12-27' },
+      value: { paid: '118800000', scheduled: '240000', cancelled: '5' },
     });
     if (!('value' in distribution) || !('value' in awarded))
       throw new Error('Expected two available figures');
@@ -149,15 +230,19 @@ describe('public whole-cycle summary', () => {
       value: { linked: 39, notLinked: 155 },
     });
     expect(series.withdrawalsByMonth?.value[0]).toEqual({
-      month: '2025-08',
-      amount: '21559110000',
+      month: '2026-09',
+      amount: '118800000',
     });
     expect(cards.returnedToTreasury).toMatchObject({
-      value: { amount: '23063600000000' },
+      value: { amount: '7000000' },
+    });
+    expect((base.body as CycleSummary).contracts).toHaveLength(1);
+    expect((base.body as CycleSummary).reading).toMatchObject({
+      block: 14_366_359,
     });
     expect(
       series.returnedToTreasury?.value.transactions.map(({ amount }) => amount),
-    ).toEqual(['21000000000000', '2063600000000']);
+    ).toEqual(['7000000']);
   });
 
   it('serves the open set without substituting historical counts or zeros', async () => {
@@ -279,17 +364,56 @@ describe('public whole-cycle summary', () => {
     );
     expect(amaru.cards.awardedAndDistributed.paid.state).toBe('not published');
     expect(amaru.cards.awardedAndDistributed.paid).not.toHaveProperty('value');
-    expect(amaru.series.byScope?.value).toHaveLength(5);
+    expect(amaru.series.byScope?.value).toEqual(
+      ['marketing', 'mercenaries', 'consensus', 'ledger', 'contingency'].map(
+        (label) => ({ label, awarded: '300000000', returned: '7000000' }),
+      ),
+    );
+    expect(amaru.cards.returnedToTreasury).toMatchObject({
+      value: { amount: '35000000' },
+    });
     expect(prime.cards.awards.made.state).toBe('not published');
     expect(prime.cards.distribution).toMatchObject({
       distributed: { state: 'not published' },
-      releasedToProgramme: { state: 'measured', value: '118800000000000' },
+      releasedToProgramme: { state: 'measured', value: '118800000' },
     });
     expect(
-      prime.series.releases?.value.map(({ withdrawn }) => withdrawn),
-    ).toEqual([true, true, false]);
+      prime.series.releases?.value.map(({ label, withdrawn }) => [
+        label.slice(0, 4),
+        withdrawn,
+      ]),
+    ).toEqual([
+      ['M1.1', true],
+      ['M1.2', false],
+    ]);
     expect(prime.series.plannedSplit?.state).toBe('reported');
     expect(prime.series).not.toHaveProperty('awardedAndDistributed');
+  });
+
+  it('keeps each release’s name when an earlier milestone was replaced', async () => {
+    const answer = await vendorRead.getMockImplementation()(
+      'alphagrowth',
+      'cardano-prime',
+      '120000000000000',
+    );
+    vendorRead.mockResolvedValueOnce({
+      ...answer,
+      milestones: {
+        ...answer.milestones,
+        value: answer.milestones.value.slice(1),
+      },
+    });
+    const { series } = bodyOf(
+      await get(route('alphagrowth', 'cardano-prime')).expect(200),
+      'lump-sum',
+    );
+    expect(series.releases?.value).toEqual([
+      {
+        label: 'M1.2 Operating Group and custody readiness; balance release',
+        amount: '240000',
+        withdrawn: false,
+      },
+    ]);
   });
 
   it('isolates vendor failure and prevents caching or falling back to stale vendor money', async () => {
@@ -306,6 +430,8 @@ describe('public whole-cycle summary', () => {
       paid: { state: 'failed' },
     });
     expect(cards.awardedAndDistributed.paid).not.toHaveProperty('value');
+    expect(cards.returnedToTreasury).toMatchObject({ state: 'failed' });
+    expect(cards.returnedToTreasury).not.toHaveProperty('value');
     expect(cards.reachedChain.linked).toMatchObject({ value: 39 });
     expect(series).not.toHaveProperty('withdrawalsByMonth');
     expect(series).not.toHaveProperty('awardedAndDistributed');
@@ -338,22 +464,30 @@ describe('public whole-cycle summary', () => {
     ]);
   });
 
-  it('never presents unattributed donations as zero or as part of the selected cycle', async () => {
+  it('gives a reason, never zero, where the treasury job has not run', async () => {
+    vendorRead.mockResolvedValueOnce(
+      cycleFigures(
+        emptyTreasuryRecord(),
+        [],
+        CYCLE_CONTRACTS['intersect/cardano-budget-2026'],
+        '1',
+      ),
+    );
     const { cards, series } = bodyOf(
       await get(route('intersect', 'cardano-budget-2026')).expect(200),
       'closed-per-proposal',
     );
-    expect(cards.returnedToTreasury).toMatchObject({
-      state: 'not imported',
-      source: {
-        name: 'Koios chain transaction snapshot',
-        readAt: '2026-11-19',
-      },
-    });
-    expect(cards.returnedToTreasury).not.toHaveProperty('value');
-    expect(
-      'reason' in cards.returnedToTreasury && cards.returnedToTreasury.reason,
-    ).toContain('could not be attributed to this cycle');
+    for (const figure of [
+      cards.returnedToTreasury,
+      cards.awardedAndDistributed.paid,
+      cards.awardedAndDistributed.distribution,
+    ]) {
+      expect(figure).toMatchObject({
+        state: 'not imported',
+        reason: 'Treasury tracking is not running on this site.',
+      });
+      expect(figure).not.toHaveProperty('value');
+    }
     expect(series).not.toHaveProperty('returnedToTreasury');
   });
 

@@ -1,13 +1,10 @@
 import type {
   AvailableFigure,
-  ContractDistribution,
   FigureSource,
   Lovelace,
   MonthlyWithdrawal,
   Returns,
   UnavailableFigure,
-  VendorContractFigures,
-  VendorContractReader,
 } from './cycle-summary.contract';
 import snapshot from './data/cycle-figures-2026-11-19.json';
 
@@ -19,7 +16,6 @@ type CycleEvidence = {
     submitted?: CountEvidence;
     governance: { enacted: number; notRatified: number; inVoting: number };
     awarded: Lovelace;
-    paymentsUnpublished?: boolean;
   };
   lump?: {
     actionId: string;
@@ -28,17 +24,16 @@ type CycleEvidence = {
     awards?: number;
     applications?: CountEvidence;
     distributed?: Lovelace;
-    released?: Lovelace;
     recipientFiguresUnpublished?: boolean;
   };
+  /** Donations made outside the treasury contracts, which the queue does not read. */
   treasury?: Returns;
-  treasuryUnknown?: string;
   steps?: (CountEvidence & { key: string })[];
-  vendor?: { distribution: ContractDistribution; monthly: MonthlyWithdrawal[] };
-  vendorUnknown?: string;
   monthly?: MonthlyWithdrawal[];
-  byScope?: { label: string; awarded: Lovelace; returned: Lovelace }[];
-  releases?: { label: string; amount: Lovelace; withdrawn: boolean }[];
+  /** What the group calls each of its treasury contracts. */
+  scopes?: Record<string, string>;
+  /** What the programme calls its milestones, in contract order. */
+  releaseLabels?: string[];
   plannedSplit?: { label: string; amount: Lovelace }[];
 };
 
@@ -61,14 +56,6 @@ export const chainSnapshot = source(
 export const transactionSnapshot = source(
   'Koios chain transaction snapshot',
   'https://api.koios.rest/api/v1/tx_info',
-);
-export const contractSnapshot = source(
-  'Sundae treasury contracts snapshot',
-  'https://treasury.sundae.fi/',
-);
-export const amaruJournal = source(
-  'Amaru treasury journal',
-  'https://github.com/pragma-org/amaru-treasury',
 );
 export const primeProposal = source(
   'AlphaGrowth’s Cardano PRIME proposal',
@@ -95,31 +82,3 @@ export const failed = (reason: string): UnavailableFigure => ({
   source: null,
   reason,
 });
-
-/** Historical measurements only. Not a dependency on the dashboard's private API contract. */
-export class SnapshotVendorContracts implements VendorContractReader {
-  read(group: string, cycle: string): Promise<VendorContractFigures> {
-    const evidence = evidenceFor(group, cycle);
-    const vendor = evidence?.vendor;
-    if (!vendor) {
-      return Promise.resolve({
-        distribution: evidence?.closed?.paymentsUnpublished
-          ? notPublished(
-              'A complete paid-out amount is not published.',
-              amaruJournal,
-            )
-          : notImported(
-              evidence?.vendorUnknown ??
-                'No cycle contract distribution has been imported.',
-              evidence?.vendorUnknown ? contractSnapshot : null,
-            ),
-      });
-    }
-    return Promise.resolve({
-      distribution: measured(vendor.distribution, contractSnapshot),
-      ...(vendor.monthly.length
-        ? { withdrawalsByMonth: measured(vendor.monthly, contractSnapshot) }
-        : {}),
-    });
-  }
-}

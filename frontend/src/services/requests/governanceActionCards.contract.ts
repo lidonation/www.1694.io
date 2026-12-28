@@ -48,7 +48,7 @@ const contract = z.object({
       z.object({
         id: z.string(),
         amount: z.string(),
-        state: z.enum(['paid', 'scheduled', 'paused', 'cancelled']),
+        state: z.enum(['paid', 'scheduled', 'paused', 'cancelled', 'replaced']),
       }),
     )
     .optional(),

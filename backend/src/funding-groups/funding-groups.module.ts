@@ -7,11 +7,12 @@ import { DataSource } from 'typeorm';
 import { BlockfrostModule } from '../blockfrost/blockfrost.module';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { loadGovernanceTallies } from '../governance/governance-tally-source';
+import { TreasuryFiguresService } from '../treasury-contracts/treasury-figures.service';
 import { ProposalsModule } from '../proposals/proposals.module';
 import { CycleMandateService } from './cycle-mandate.service';
 import { CycleSummaryController } from './cycle-summary.controller';
 import { VENDOR_CONTRACT_READER } from './cycle-summary.contract';
-import { SnapshotVendorContracts } from './cycle-summary-evidence';
+import { ChainVendorContracts } from './chain-vendor-contracts';
 import {
   CycleSummaryService,
   MANDATE_TALLY_READER,
@@ -36,7 +37,8 @@ import { GroupDetailService } from './group-detail.service';
     GroupDetailService,
     CycleMandateService,
     CycleSummaryService,
-    { provide: VENDOR_CONTRACT_READER, useClass: SnapshotVendorContracts },
+    TreasuryFiguresService,
+    { provide: VENDOR_CONTRACT_READER, useClass: ChainVendorContracts },
     {
       provide: MANDATE_TALLY_READER,
       inject: [getDataSourceToken(), BlockfrostService],
@@ -46,6 +48,6 @@ import { GroupDetailService } from './group-detail.service';
           (await loadGovernanceTallies(db, chain, [id])).get(id),
     },
   ],
-  exports: [FundingGroupsService, CycleMandateService],
+  exports: [FundingGroupsService, CycleMandateService, TreasuryFiguresService],
 })
 export class FundingGroupsModule {}
