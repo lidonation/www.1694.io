@@ -13,5 +13,6 @@ export default routeMessagesLayout([
   'mboProcess',
   'proposalFrame',
   'proposalGroups',
+  'treasuryTracking',
   'votesTab',
 ]);

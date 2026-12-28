@@ -13,11 +13,16 @@ import type { Explorer, ExplorerKind, Network } from '@/lib/external/types';
 const networks: Network[] = ['mainnet', 'preview'];
 const explorers: Explorer[] = ['cardanoscan', 'cexplorer', 'adastat'];
 const paths = {
-  cardanoscan: ['transaction', 'stakekey', 'drep'],
-  cexplorer: ['tx', 'stake', 'drep'],
-  adastat: ['transactions', 'accounts', 'dreps'],
+  cardanoscan: ['transaction', 'stakekey', 'address', 'drep'],
+  cexplorer: ['tx', 'stake', 'address', 'drep'],
+  adastat: ['transactions', 'accounts', 'addresses', 'dreps'],
 };
-const kinds: ExplorerKind[] = ['transaction', 'stakeAddress', 'drep'];
+const kinds: ExplorerKind[] = [
+  'transaction',
+  'stakeAddress',
+  'address',
+  'drep',
+];
 const hash = 'ab'.repeat(32);
 for (const network of networks) {
   describe(network, () => {

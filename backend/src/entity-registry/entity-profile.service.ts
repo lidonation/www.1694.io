@@ -9,7 +9,7 @@ import { ConfigService } from '@nestjs/config';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, type EntityManager } from 'typeorm';
 import { z } from 'zod';
-import { catalystGroupsFor } from './catalyst-groups';
+import { catalystGroupsFor, hasCatalystProposals } from './catalyst-groups';
 import { EntityFundsService } from './entity-funds.service';
 import { readPublicLinks } from '../entity-wallet-links/entity-wallet-links.public';
 import { entityNetwork } from './entity-network';
@@ -334,9 +334,11 @@ export class EntityProfileService {
               ? figure.source.recordedOn
               : figure.source.readAt,
           );
-        if (figure.kind === 'milestones')
-          dates.push(...figure.contracts.map((c) => c.source.readAt));
+        if (figure.kind === 'milestones') dates.push(figure.readAt);
       }
+      dates.push(...(funds.sharedProjects ?? []).map((p) => p.readAt));
+      if (funds.paidInUsdm?.kind === 'amount')
+        dates.push(funds.paidInUsdm.source.readAt);
     }
     const [{ oldest }] = await m.query<Array<{ oldest: string | null }>>(
       `SELECT min(recorded_on)::text AS oldest FROM entity_governance_actions WHERE entity_id=$1 AND network=$2`,
@@ -413,6 +415,7 @@ export class EntityProfileService {
       ),
       alsoOn1694: { groups, dreps },
       catalystGroup: catalystGroupsFor(e.slug)[0]?.slug ?? null,
+      hasCatalystProposals: hasCatalystProposals(e.slug),
       readAt: new Date(
         Math.min(...dates.map((d) => new Date(d).getTime())),
       ).toISOString(),

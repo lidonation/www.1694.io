@@ -13,4 +13,5 @@ export default routeMessagesLayout([
   'entityTies',
   'entityWalletTransaction',
   'entityWallets',
+  'treasuryTracking',
 ]);

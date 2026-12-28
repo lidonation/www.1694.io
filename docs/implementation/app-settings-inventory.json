@@ -1245,6 +1245,14 @@
         "TREASURY_TRACKING_API_URL",
         "TREASURY_TRACKING_NETWORK"
       ]
+    },
+    {
+      "id": "sundae-treasury-sync",
+      "owner": "Platform Operations",
+      "decision": "Off switch for the daily read of Sundae's treasury site (#874); deployment-only, never editable in the CMS. The last good reading stays while it is off.",
+      "keys": [
+        "SUNDAE_SYNC_ENABLED"
+      ]
     }
   ]
 }

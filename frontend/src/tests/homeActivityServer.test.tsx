@@ -102,6 +102,12 @@ function renderHomeToHTML(page: ReactNode) {
       render.pipe(output);
     },
     onError: (error) => {
+      // Next renders a client-only part, such as a note rationale, in the browser.
+      if (
+        (error as { digest?: string }).digest ===
+        'BAILOUT_TO_CLIENT_SIDE_RENDERING'
+      )
+        return;
       output.destroy(error as Error);
     },
   });

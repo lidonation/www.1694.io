@@ -19,6 +19,7 @@ import { gatewayFailureReason } from 'src/governance/gateway-failure';
 import { GovernanceService } from 'src/governance/governance.service';
 import { actionTreasury } from 'src/governance-actions/governance-action-funding';
 import { readRowsWithChainFigures } from 'src/treasury-contracts/treasury-figures.service';
+import { contractFigures } from 'src/treasury-contracts/contract-figures';
 import { readTreasuryRecord } from 'src/treasury-contracts/treasury-record.reader';
 import { readActionRecord } from 'src/governance-actions/action-record';
 import { publicActionType } from 'src/governance-actions/governance-actions.schemas';
@@ -31,6 +32,7 @@ import {
   sharedPart,
   type FundsPart,
   type SuppliedFigure,
+  type UsdmAgreement,
 } from './entity-funds';
 
 export type EntityNetwork = 'mainnet' | 'preview' | 'preprod';
@@ -219,6 +221,14 @@ export async function readEntityFunds(
     })),
   );
 
+  const owners = await readOwners(
+    db,
+    network,
+    [...actionParts.values(), ...figures.map(proposalPart)].flatMap((part) =>
+      part ? actionsBehind(part) : [],
+    ),
+  );
+
   for (const entity of entities) {
     if (grouped.has(entity.id)) {
       result.set(entity.id, entityFunds([], [], entity.groups));
@@ -229,16 +239,22 @@ export async function readEntityFunds(
     const parts: FundsPart[] = ties.flatMap((t): FundsPart[] => {
       const part = actionParts.get(t.action_ref);
       if (!part) return [];
-      return [t.shared ? sharedPart : part];
+      return [t.shared ? sharedPart(part) : part];
     });
+    const agreements: UsdmAgreement[] = [];
     for (const { tie, row } of proposalsOf.get(entity.id) ?? []) {
       // A budget proposal that was only submitted off-chain asked for funds; it holds no award.
       // A tie to an ID nobody submitted is still unknown, so a typo cannot hide a missing award.
       if (!row && tie.submitted && syncedProposalId.test(tie.proposal_id))
         continue;
       if (row?.action && counted.has(row.action.id)) continue;
-      if (tie.shared) parts.push(sharedPart);
-      else parts.push(row ? proposalPart(row) : unknownPart);
+      if (row?.agreement?.currency === 'USDM') {
+        agreements.push({ agreement: row.agreement, shared: tie.shared });
+        continue;
+      }
+      const part = row && proposalPart(row);
+      if (tie.shared) parts.push(sharedPart(part));
+      else parts.push(part ?? unknownPart);
     }
     result.set(
       entity.id,
@@ -249,10 +265,48 @@ export async function readEntityFunds(
           amountLovelace: s.amount,
           recordedOn: s.recorded_on,
         })),
+        [],
+        (ref) => owners.get(ref) === entity.id,
+        agreements,
       ),
     );
   }
   return result;
+}
+
+/** Every action that shares a project or a whole contract with this part. */
+const actionsBehind = ({ distributed, contracts = [] }: FundsPart) => [
+  ...(distributed.availability === 'projects'
+    ? distributed.projects.flatMap(({ contract }) => contract.sharedWith ?? [])
+    : []),
+  ...contracts.flatMap(({ actions }) => actions),
+];
+
+/** The entity each action belongs to. Absent when nobody, or more than one, is tied to it. */
+async function readOwners(
+  db: Pick<DataSource, 'query'>,
+  network: EntityNetwork,
+  refs: string[],
+): Promise<Map<string, string>> {
+  if (!refs.length) return new Map();
+  const rows = await db.query<Array<{ action_ref: string; owner: string }>>(
+    `WITH carried AS MATERIALIZED (
+       SELECT c.group_slug,r->'action'->>'id' AS action_ref,r->>'id' AS id,
+         COALESCE(r->'detail'->'legacyIds','[]'::jsonb) AS legacy_ids
+       FROM funding_cycles c
+       CROSS JOIN LATERAL jsonb_array_elements(COALESCE(c.record->'proposalList'->'rows','[]'::jsonb)) r
+       WHERE r->'action'->>'id'=ANY($1::text[]))
+     SELECT action_ref,min(entity_id) AS owner FROM (
+       SELECT action_ref,entity_id FROM entity_governance_actions
+       WHERE network=$2 AND role='recipient' AND action_ref=ANY($1::text[])
+       UNION
+       SELECT c.action_ref,p.entity_id FROM carried c JOIN entity_proposals p
+         ON p.proposal_source=c.group_slug AND (p.proposal_id=c.id OR c.legacy_ids ? p.proposal_id)
+       WHERE p.network=$2
+     ) tied GROUP BY action_ref HAVING count(*)=1`,
+    [[...new Set(refs)], network],
+  );
+  return new Map(rows.map(({ action_ref, owner }) => [action_ref, owner]));
 }
 
 /** The one stored row a tie names, or undefined when no cycle lists it. */
@@ -316,14 +370,24 @@ async function readActionPart(
     readActionRecord(gateway, ref.toLowerCase(), chainEpoch),
   );
   if (!action?.updated_at) return unknownPart;
-  const treasury = actionTreasury(
-    action,
-    network === 'mainnet' ? await readTreasuryRecord(db, [ref]) : null,
-  );
-  return (
-    treasury &&
-    actionPart(treasury, new Date(action.updated_at).toISOString().slice(0, 10))
-  );
+  const record =
+    network === 'mainnet' ? await readTreasuryRecord(db, [ref]) : null;
+  const treasury = actionTreasury(action, record);
+  if (!treasury) return null;
+  const whole =
+    record?.matches.filter(({ tracking }) => tracking === 'contract') ?? [];
+  return {
+    ...actionPart(
+      treasury,
+      new Date(action.updated_at).toISOString().slice(0, 10),
+    ),
+    contracts: whole.map(({ instanceId }) => ({
+      figures: contractFigures(record, instanceId),
+      actions:
+        record.contracts.find((c) => c.instanceId === instanceId)?.actions ??
+        [],
+    })),
+  };
 }
 
 @Injectable()

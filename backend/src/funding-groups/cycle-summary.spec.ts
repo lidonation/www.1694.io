@@ -74,6 +74,8 @@ const vendorRead = vi.fn<VendorContractReader['read']>(
           sharing: pays ? [project] : [],
           contracts: ids.map((instanceId) => ({
             instanceId,
+            moves: [],
+            scriptHash: 'c'.repeat(56),
             label: null,
             registryTx: 'b'.repeat(64),
             readBlock: 14_366_359,
@@ -105,6 +107,7 @@ const vendorRead = vi.fn<VendorContractReader['read']>(
                   instanceId: ids[0],
                   projectId: 'project',
                   title: null,
+                  onSundae: true,
                   flows: {
                     paid: { lovelace: '118800000' },
                     cancelled: { lovelace: '5' },

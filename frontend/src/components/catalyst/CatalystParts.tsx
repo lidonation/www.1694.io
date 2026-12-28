@@ -108,14 +108,16 @@ export function CompletionBadge({ proposal }: { proposal: CatalystProposal }) {
 
 function useCatalystMoney() {
   const format = useFormatter();
-  return (value: number, currency: CatalystProposal['currency']) =>
-    currency === 'USD'
-      ? format.number(value, {
-          style: 'currency',
-          currency: 'USD',
-          maximumFractionDigits: 0,
-        })
-      : `₳${format.number(value, { maximumFractionDigits: 0 })}`;
+  return (value: number, currency: CatalystProposal['currency']) => {
+    if (currency === 'USD')
+      return format.number(value, {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: 0,
+      });
+    const number = format.number(value, { maximumFractionDigits: 0 });
+    return currency === 'USDM' ? `${number} USDM` : `₳${number}`;
+  };
 }
 
 export function CatalystAmount({ proposal }: { proposal: CatalystProposal }) {

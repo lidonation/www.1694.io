@@ -1,6 +1,7 @@
 import { z } from 'zod';
-import { catalystGroupSlug } from './catalystProposals';
+import { catalystGroupSlug, hasCatalystProposals } from './catalystProposals';
 import { entityKinds, entityDirectoryPageSize } from './entityDirectory';
+import { usdmPayments } from './entityProfile';
 
 const instant = z.iso.datetime({ offset: true });
 const date = z.union([z.iso.date(), instant]);
@@ -19,6 +20,7 @@ const reason = z.enum([
   'return-shared-by-group',
   'mixed-currencies',
   'shared-between-entities',
+  'shared-project',
 ]);
 const awarded = z.discriminatedUnion('kind', [
   z.object({
@@ -62,7 +64,9 @@ export const entitiesResponse = z.object({
         governanceActionsCount: count,
         offChainProposalsCount: count,
         awarded,
+        paidInUsdm: usdmPayments.optional(),
         catalystGroup: catalystGroupSlug,
+        hasCatalystProposals,
       }),
     )
     .max(entityDirectoryPageSize),

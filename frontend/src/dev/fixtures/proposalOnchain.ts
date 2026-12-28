@@ -1,5 +1,6 @@
 import { envelope } from '@/dev/fixtures/proposalDetail';
 import { canonicalActionId } from '@/lib/external/urls';
+import { er0004a, reading } from './treasuryTracking';
 const source = {
   name: 'Chain reader',
   url: 'https://example.com/chain',
@@ -132,8 +133,12 @@ export const onchainEnvelope = (group = 'intersect') => ({
           projectUrl: `https://treasury.sundae.fi/budgets/${'e'.repeat(56)}/project/EC-0001-25`,
           link: 'matched',
           note: 'Matched by recipient.',
+          milestones: er0004a.slice(0, 3),
         },
       ],
+      basis: 'project',
+      reading: reading(),
+      wholeContracts: [],
       parts: { paid: 25, scheduled: 25, paused: 10, cancelled: 10 },
       noMatchedContract: figure(30),
     },

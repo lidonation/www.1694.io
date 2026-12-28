@@ -9,9 +9,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { cachedChainEpoch } from 'src/governance/profile-metrics';
-import { committeeReadNetwork } from 'src/governance/committee-epoch';
-import { validateCommitteeSnapshot } from 'src/common/committee-epoch.types';
-import { loadGatewayCommittees } from 'src/governance/committee-gateway';
+import { committeeAtEpoch } from 'src/governance/committee-seats';
 import {
   GatewayActions,
   type GatewayAction,
@@ -225,36 +223,24 @@ export class ProposalVotesService {
     if (closures.length) epoch = Math.min(...closures);
     else if (action.enacted_epoch !== null) epoch = action.enacted_epoch - 1;
     else epoch = await cachedChainEpoch(this.chain);
-    const network = committeeReadNetwork();
-    if (!network || epoch === null) return null;
-    const snapshots = [
-      ...(
-        await loadGatewayCommittees(
-          this.chain,
-          network,
-          [epoch],
-          voters.map((v) => ({ vote_epoch: v.epoch })),
-        )
-      ).values(),
-    ];
-    try {
-      if (snapshots.length !== 1) throw new Error();
-      const snapshot = validateCommitteeSnapshot(snapshots[0], network);
-      if (snapshot.epochNo !== epoch) throw new Error();
-      const members = snapshot.members
-        .filter((m) => !m.resigned && m.expirationEpoch >= epoch)
-        .map((m) => {
-          const keys = new Set([m.coldCredential, ...m.voterAliases]);
-          return memberRow(
-            m.coldCredential,
-            voters.filter((v) => keys.has(v.voter)),
-          );
-        });
-      return { network, epoch, members };
-    } catch {
-      /* An incomplete historical registry is not an empty committee. */
-      return null;
-    }
+    if (epoch === null) return null;
+    const seats = await committeeAtEpoch(
+      this.chain,
+      epoch,
+      voters.map((v) => ({ vote_epoch: v.epoch })),
+    );
+    // An unreadable committee is not an empty one.
+    if (!seats) return null;
+    const members = seats.members
+      .filter((m) => !m.resigned && m.expirationEpoch >= epoch)
+      .map((m) => {
+        const keys = new Set([m.coldCredential, ...m.voterAliases]);
+        return memberRow(
+          m.coldCredential,
+          voters.filter((v) => keys.has(v.voter)),
+        );
+      });
+    return { network: seats.network, epoch, members };
   }
 
   private async committeePage(

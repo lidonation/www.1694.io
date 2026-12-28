@@ -32,6 +32,7 @@ export const proposalNamespaces = [
   'mandateAction',
   'proposalDetail',
   'proposalOnchain',
+  'treasuryTracking',
   'proposalDecision',
   'pollResponse',
   'proposalComments',

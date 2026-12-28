@@ -369,5 +369,12 @@
     "scope": "Deployment or tooling",
     "status": "excluded",
     "reason": "The treasury tracking job's own network, gateway and client key (#867); deployment-only, never editable in the CMS. The job is off while any is missing."
+  },
+  {
+    "id": "sundae-treasury-sync",
+    "owner": "Platform Operations",
+    "scope": "Deployment or tooling",
+    "status": "excluded",
+    "reason": "Off switch for the daily read of Sundae's treasury site (#874); deployment-only, never editable in the CMS. The last good reading stays while it is off."
   }
 ]

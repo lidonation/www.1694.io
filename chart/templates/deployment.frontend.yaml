@@ -11,7 +11,7 @@ spec:
     matchLabels:
       app: "nextjs"
       service: "{{ .Values.frontend.labels.service }}"
-  replicas: {{ .Values.frontend.replicaCount }}
+  replicas: {{ include "www-1694.frontendReplicas" . }}
   strategy:
     type: RollingUpdate
     rollingUpdate:
@@ -53,28 +53,31 @@ spec:
                 name: "{{ $.Chart.Name }}-analytics"
           # HTTP probes: a hung next-server keeps the TCP port open, so a
           # tcpSocket check kept routing traffic to pods that never answered.
+          # A busy pod answers late: allow about 50 seconds before it leaves
+          # rotation and two minutes before a restart, so an overload does not
+          # take every pod out at once.
           livenessProbe:
             httpGet:
               path: /api/healthz
               port: frontend
             initialDelaySeconds: 60
             periodSeconds: 20
-            timeoutSeconds: 5
-            failureThreshold: 3
+            timeoutSeconds: 10
+            failureThreshold: 6
           readinessProbe:
             httpGet:
               path: /api/healthz
               port: frontend
             initialDelaySeconds: 15
             periodSeconds: 10
-            timeoutSeconds: 3
-            failureThreshold: 2
+            timeoutSeconds: 8
+            failureThreshold: 5
           resources:
             limits:
               memory: 4192Mi
-              cpu: 600m
+              cpu: "2"
             requests:
-              cpu: 50m
+              cpu: 250m
               memory: 256Mi
           ports:
             - name: frontend

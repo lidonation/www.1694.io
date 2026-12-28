@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { awardAttributionSchema } from '../funding-groups/directory-identity.contract';
+import { agreementPaid, agreementSchema } from './agreement.contract';
 import { grantSchema } from './grant-record.contract';
 import { memberRequestSchema } from './member-request.contract';
 import { proposalDetailInputSchema } from './proposal-detail.contract';
@@ -32,6 +33,7 @@ export const proposalListRowSchema = z
     kind: z.enum(['proposal', 'award', 'programme', 'grant']),
     grant: grantSchema.optional(),
     memberRequest: memberRequestSchema.optional(),
+    agreement: agreementSchema.optional(),
     title: text,
     vendor: z
       .object({ value: text, source, mark: text, note: text })
@@ -100,6 +102,17 @@ export const proposalListRowSchema = z
           code: 'custom',
           message:
             'A paid member request is an award with a payout price; an unpaid one is a proposal with zero awarded and paid, and no recipient',
+        });
+    }
+    if (row.agreement) {
+      const paid = 'value' in row.paid ? row.paid.value : null;
+      const expected =
+        row.agreement.currency === 'ADA' ? agreementPaid(row.agreement) : null;
+      if (row.kind !== 'award' || row.memberRequest || paid !== expected)
+        ctx.addIssue({
+          code: 'custom',
+          message:
+            'An agreement belongs on an award, whose paid ada is the sum of its ada payments, or no figure when it is paid in USDM',
         });
     }
     if (

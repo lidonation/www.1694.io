@@ -1,4 +1,5 @@
 'use client';
+import './global-search.css';
 import { DRepAvatar } from '@/components/dreps/DRepAvatar';
 
 import {
@@ -19,17 +20,22 @@ import {
   DialogTrigger,
 } from '@ui-sdk/react/dialog';
 import { useTranslations } from 'next-intl';
-import { Fragment, useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { useRouter } from '@/navigation';
 import { Icon } from '@/components/ui/Icon';
 import { IconButton } from '@/components/ui/IconButton';
+import { Skeleton } from '@/components/ui/LoadingPlaceholder';
 import { cx, focusRing } from '@/components/ui/classes';
+import { useGlideOnReflow } from '@/hooks/useGlideOnReflow';
+import type { GroupState } from '@/lib/globalSearch';
 import {
   GLOBAL_SEARCH_MIN,
-  runGlobalSearch,
-  searchers,
-  type GroupState,
-} from '@/lib/globalSearch';
+  GLOBAL_SEARCH_PER_GROUP,
+  groupsWithoutResults,
+  isGroupShown,
+  loadingGroups,
+  searchModels,
+} from '@/lib/globalSearchModels';
 import {
   clearRecentVisits,
   useRecentVisits,
@@ -37,6 +43,8 @@ import {
 } from '@/lib/recentVisits';
 
 const DEBOUNCE_MS = 250;
+
+const loadSearch = () => import('@/lib/globalSearch');
 
 function initials(name: string) {
   const words = name.split(/\s+/u).filter(Boolean);
@@ -79,7 +87,22 @@ const MORE = 'more:';
 const CLEAR = 'clear-recent';
 
 const itemClass =
-  'flex min-h-11 cursor-pointer items-center gap-3 rounded-medium px-3 py-2 text-text-primary data-highlighted:bg-surface-raised';
+  'flex cursor-pointer items-center gap-3 rounded-medium px-3 py-2 text-text-primary data-highlighted:bg-surface-raised';
+
+/** Placeholder rows, as tall (min-h-14) as the results they stand for. */
+function LoadingHits({ rows = GLOBAL_SEARCH_PER_GROUP }: { rows?: number }) {
+  return (
+    <div aria-hidden="true">
+      {Array.from({ length: rows }, (_, row) => (
+        <div key={row} className="flex min-h-14 items-center gap-3 px-3 py-2">
+          <Skeleton className="size-8 shrink-0" />
+          <Skeleton className="h-3 w-1/2" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 const labelClass = 'type-label text-text-secondary px-3 pt-space-4 pb-space-2';
 
 function useGlobalResults(query: string) {
@@ -94,21 +117,38 @@ function useGlobalResults(query: string) {
     if (q.length < GLOBAL_SEARCH_MIN) return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
-      setResult({ query: q, groups: [] });
-      void runGlobalSearch(q, controller.signal, (group) =>
+      // A letter typed and deleted leads back to results that are still up.
+      setResult((current) =>
+        current.query === q
+          ? current
+          : { query: q, groups: loadingGroups(q, current.groups) },
+      );
+      const onGroup = (group: GroupState) => {
+        // Its placeholders are already up.
+        if (group.status === 'loading') return;
         setResult((current) => {
           const next = current.groups.filter(
             (item) => item.kind !== group.kind,
           );
           next.push(group);
-          const order = searchers.map((s) => s.kind);
+          const order = searchModels.map((model) => model.kind);
           return {
             query: q,
             groups: next.toSorted(
               (a, b) => order.indexOf(a.kind) - order.indexOf(b.kind),
             ),
           };
-        }),
+        });
+      };
+      loadSearch().then(
+        ({ runGlobalSearch }) => {
+          if (!controller.signal.aborted)
+            void runGlobalSearch(q, controller.signal, onGroup);
+        },
+        () => {
+          if (!controller.signal.aborted)
+            setResult({ query: q, groups: groupsWithoutResults(q, 'error') });
+        },
       );
     }, DEBOUNCE_MS);
     return () => {
@@ -116,9 +156,10 @@ function useGlobalResults(query: string) {
       controller.abort();
     };
   }, [q]);
-  return q.length < GLOBAL_SEARCH_MIN || result.query !== q
-    ? []
-    : result.groups;
+  if (q.length < GLOBAL_SEARCH_MIN) return [];
+  // Placeholders take the old results' place at once, so nothing blinks out
+  // while the pause in typing is awaited.
+  return result.query === q ? result.groups : loadingGroups(q, result.groups);
 }
 
 /**
@@ -143,10 +184,9 @@ export function GlobalSearch({
   const groups = useGlobalResults(query);
   const searching = query.trim().length >= GLOBAL_SEARCH_MIN;
   const loading = groups.some((group) => group.status === 'loading');
-  const shown = groups.filter(
-    (group) => group.status !== 'ok' || group.hits.length > 0 || group.scope,
-  );
-  const allDone = groups.length === searchers.length && !loading;
+  const shown = groups.filter(isGroupShown);
+  const list = useGlideOnReflow<HTMLDivElement>();
+  const allDone = groups.length === searchModels.length && !loading;
   const kindLabel = (kind: VisitKind) => t(`kinds.${kind}`);
 
   const go = (href: string) => {
@@ -155,7 +195,13 @@ export function GlobalSearch({
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (next) void loadSearch().catch(() => {});
+      }}
+    >
       {variant === 'header' ? (
         <DialogTrigger
           aria-label={t('title')}
@@ -225,8 +271,11 @@ export function GlobalSearch({
               </DialogClose>
             </div>
           </div>
-          <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-            <div className="px-space-4 pb-space-8 mx-auto w-full max-w-[760px]">
+          <div className="min-h-0 flex-1 overflow-x-hidden overflow-y-auto overscroll-contain">
+            <div
+              ref={list}
+              className="px-space-4 pb-space-8 mx-auto w-full max-w-[760px]"
+            >
               {searching ? (
                 <>
                   {allDone &&
@@ -257,7 +306,17 @@ export function GlobalSearch({
               <CommandList>
                 {searching ? (
                   shown.map((group, index) => (
-                    <Fragment key={group.kind}>
+                    <div
+                      key={group.kind}
+                      data-glide={group.kind}
+                      data-search-side={
+                        searchModels.findIndex(
+                          (model) => model.kind === group.kind,
+                        ) % 2
+                          ? 'right'
+                          : 'left'
+                      }
+                    >
                       {index > 0 ? (
                         <CommandSeparator className="border-border-subtle my-space-2 border-t" />
                       ) : null}
@@ -266,7 +325,7 @@ export function GlobalSearch({
                       >
                         <CommandGroupLabel className={labelClass}>
                           {kindLabel(group.kind)}
-                          {group.status === 'ok' && group.scope ? (
+                          {group.status !== 'error' && group.scope ? (
                             <span className="ms-2 font-normal">
                               {group.scope}
                             </span>
@@ -279,9 +338,10 @@ export function GlobalSearch({
                           ) : null}
                         </CommandGroupLabel>
                         {group.status === 'loading' ? (
-                          <p className="type-body-small text-text-secondary px-3 py-2">
-                            {t('searching')}
-                          </p>
+                          <>
+                            <p className="sr-only">{t('searching')}</p>
+                            <LoadingHits rows={group.rows} />
+                          </>
                         ) : null}
                         {group.status === 'error' ? (
                           <p className="type-body-small text-text-secondary px-3 py-2">
@@ -289,12 +349,14 @@ export function GlobalSearch({
                           </p>
                         ) : null}
                         {group.status === 'ok'
-                          ? group.hits.map((hit) => (
+                          ? group.hits.map((hit, row) => (
                               <CommandItem
                                 key={hit.href}
                                 value={hit.href}
                                 label={hit.title}
-                                className={itemClass}
+                                className={cx(itemClass, 'min-h-14')}
+                                data-search-hit=""
+                                style={{ '--search-row': row } as CSSProperties}
                               >
                                 {group.kind === 'drep' ? (
                                   <DRepAvatar
@@ -331,7 +393,7 @@ export function GlobalSearch({
                         <CommandItem
                           value={`${MORE}${group.moreHref}`}
                           label={t('more', { kind: kindLabel(group.kind) })}
-                          className={cx(itemClass, 'text-text-link')}
+                          className={cx(itemClass, 'text-text-link min-h-11')}
                           data-testid={`global-search-more-${group.kind}`}
                         >
                           <span className="type-body-small flex-1">
@@ -340,7 +402,7 @@ export function GlobalSearch({
                           <Icon name="arrow-right" size={16} />
                         </CommandItem>
                       </CommandGroup>
-                    </Fragment>
+                    </div>
                   ))
                 ) : recent.length > 0 ? (
                   <CommandGroup data-testid="global-search-recent">
@@ -352,7 +414,7 @@ export function GlobalSearch({
                         key={visit.href}
                         value={visit.href}
                         label={visit.title}
-                        className={itemClass}
+                        className={cx(itemClass, 'min-h-11')}
                       >
                         <span className="flex min-w-0 flex-1 flex-col">
                           <span className="type-body truncate">
@@ -369,7 +431,7 @@ export function GlobalSearch({
                       label={t('clearRecent')}
                       className={cx(
                         itemClass,
-                        'type-body-small text-text-secondary',
+                        'type-body-small text-text-secondary min-h-11',
                       )}
                     >
                       {t('clearRecent')}

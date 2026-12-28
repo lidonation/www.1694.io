@@ -10,7 +10,13 @@ import {
   Utxos,
 } from '@/models/wallet';
 import type { MeshTxBuilder } from '@meshsdk/transaction';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  startTransition,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import type { UTxO } from '@meshsdk/common';
 import { DEFAULT_TXN_TTL } from '@/lib/cardano/constants';
 import { isAdaOnlyUtxo } from '@/lib/cardano/utxo';
@@ -211,8 +217,9 @@ export function useTransactionHandler({
     disableSigning: false,
   });
 
+  const published = useRef(false);
   useEffect(() => {
-    updateTxnModalState({
+    const handler = {
       txnModalState,
       buildFinalTx,
       closeTxnModal,
@@ -227,7 +234,15 @@ export function useTransactionHandler({
       isLoading,
       prepareTxBody,
       userActionState,
-    } as TransactionHandler);
+    } as TransactionHandler;
+    if (published.current) {
+      updateTxnModalState(handler);
+      return;
+    }
+    // The first publish follows hydration. As an urgent update it would make
+    // React hydrate every remaining part of the page in one blocking task.
+    published.current = true;
+    startTransition(() => updateTxnModalState(handler));
   }, [txnModalState, isLoading, userActionState]);
 
   const { mutateAsync } = usePostSubmitTransaction();

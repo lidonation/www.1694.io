@@ -109,6 +109,12 @@ if render --set-string queue.treasuryTrackingNetwork=preprod > "$tmp/out" 2>&1; 
   echo 'Accepted invalid treasury tracking network' >&2; exit 1
 fi
 grep -F 'queue.treasuryTrackingNetwork must be empty, preview or mainnet' "$tmp/out" > /dev/null
+# The Sundae read (#874) is on unless a release says false, old values without it included.
+for setting in true false null; do
+  case "$setting" in false) flag=false ;; *) flag=true ;; esac
+  render --set queue.sundaeSyncEnabled="$setting" > "$tmp/out"
+  grep -A1 'name: SUNDAE_SYNC_ENABLED$' "$tmp/out" | grep -qF "value: \"$flag\""
+done
 # Legacy releases upgraded using --reuse-values should fail with actionable guidance.
 if render --set cardanoApi=null > "$tmp/out" 2>&1; then
   echo 'Missing network was silently accepted' >&2; exit 1

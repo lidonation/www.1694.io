@@ -88,6 +88,7 @@ function setup() {
     treasury.contracts = [
       {
         instanceId,
+        scriptHash: 'c'.repeat(56),
         label: null,
         registryTx: 'b'.repeat(64),
         readBlock: 1,
@@ -96,6 +97,7 @@ function setup() {
         held: {},
         uncollected: '0',
         flows: {},
+        moves: [],
         returns: [],
         actions: [row.action.id],
       },
@@ -104,6 +106,7 @@ function setup() {
       instanceId,
       projectId: `project-${i}`,
       title: null,
+      onSundae: true,
       flows: {},
       paidByMonth: [],
       milestones: [],

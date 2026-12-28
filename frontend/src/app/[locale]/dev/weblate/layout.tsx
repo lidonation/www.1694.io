@@ -11,6 +11,7 @@ export default routeMessagesLayout([
   'governanceActionDetail',
   'governanceActionVoters',
   'grants',
+  'agreements',
   'memberRequests',
   'impact',
   'mandateAction',
@@ -24,6 +25,7 @@ export default routeMessagesLayout([
   'proposalGroups',
   'proposalOnchain',
   'proposalToolbar',
+  'treasuryTracking',
   'voter',
   'votesTab',
 ]);

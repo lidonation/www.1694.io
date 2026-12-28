@@ -3,16 +3,14 @@ import { renderToString } from 'react-dom/server';
 import { expect, test, vi } from 'vitest';
 import { AppShell } from '@/components/layout/AppShell';
 
-vi.mock('@/components/atoms/Header', () => ({
-  Header: () => {
+vi.mock('@/components/layout/shellParts', () => ({
+  ShellHeader: () => {
     throw new Promise(() => {});
   },
+  ShellFooter: () => <footer>Footer</footer>,
 }));
 vi.mock('@/components/reports/ReportProvider', () => ({
   ReportProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
-}));
-vi.mock('@/components/layout/FooterWithFeedback', () => ({
-  FooterWithFeedback: () => <footer>Footer</footer>,
 }));
 vi.mock('@/components/layout/Container', () => ({
   Container: ({ children }: { children: ReactNode }) => <>{children}</>,

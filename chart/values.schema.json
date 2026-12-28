@@ -23,6 +23,7 @@
         "ogTranslationsEnabled": { "type": "boolean" },
         "ogCleanupDeletesEnabled": { "type": "boolean" },
         "treasuryTrackingNetwork": { "type": "string" },
+        "sundaeSyncEnabled": { "type": "boolean" },
         "ekklesiaApiUrl": { "type": "string", "pattern": "^https?://[^/]+" },
         "intersectProposalModuleUrl": { "type": "string", "pattern": "^https?://[^/]+" },
         "monitoring": {
@@ -240,9 +241,35 @@
         }
       }
     },
+    "crawlerGuard": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "userAgentRegex"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "userAgentRegex": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
     "frontend": {
       "type": "object",
       "properties": {
+        "autoscaling": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["enabled", "maxReplicas", "targetCPU"],
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "maxReplicas": { "type": "integer", "minimum": 1 },
+            "targetCPU": { "type": "string", "pattern": "^[1-9][0-9]*m?$" }
+          }
+        },
         "sitemapEnabled": {
           "type": "boolean"
         },

@@ -1,7 +1,6 @@
 import { Suspense, type ReactNode } from 'react';
-import { Header } from '@/components/atoms/Header';
 import { SiteNotice } from './SiteDisplay';
-import { FooterWithFeedback } from './FooterWithFeedback';
+import { ShellFooter, ShellHeader } from './shellParts';
 import { ReportProvider } from '@/components/reports/ReportProvider';
 import { ActionPageNavigation } from '@/components/governance/ActionPageNavigation';
 import { Container } from './Container';
@@ -28,7 +27,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
           }
         >
-          <Header />
+          <ShellHeader />
         </Suspense>
         <SiteNotice />
         <ReportProvider>
@@ -51,7 +50,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             </div>
             <LiquidGrowth />
           </main>
-          <FooterWithFeedback />
+          <Suspense fallback={null}>
+            <ShellFooter />
+          </Suspense>
         </ReportProvider>
         <Suspense fallback={null}>
           <TransactionTracker />

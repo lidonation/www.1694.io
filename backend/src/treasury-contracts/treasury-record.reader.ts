@@ -28,6 +28,7 @@ export interface TreasuryMatch {
 
 export interface TreasuryContract {
   instanceId: string;
+  scriptHash: string;
   label: string | null;
   registryTx: string;
   /** The last read that balanced. Null before the first. */
@@ -39,6 +40,13 @@ export interface TreasuryContract {
   /** Lovelace enacted for the contract and still in its reward account. */
   uncollected: string | null;
   flows: Partial<Record<FlowKind, AssetTotals>>;
+  /** What it recorded as sent to or received from each other tracked contract. */
+  moves: {
+    kind: 'moved_out' | 'moved_in';
+    counterparty: string;
+    asset: string;
+    amount: string;
+  }[];
   returns: { txHash: string; time: string; lovelace: string }[];
   /** Every action matched to this contract, whether to a project in it or to all of it. */
   actions: string[];
@@ -51,6 +59,8 @@ export interface TreasuryProject {
   instanceId: string;
   projectId: string;
   title: string | null;
+  /** Whether the last good reading of Sundae's site lists it (#874). */
+  onSundae: boolean;
   flows: Partial<Record<FlowKind, AssetTotals>>;
   paidByMonth: { month: string; lovelace: string }[];
   milestones: {
@@ -121,10 +131,15 @@ export async function readTreasuryRecord(
            'ref',action_id,'cycle',group_slug||'/'||cycle_slug) ORDER BY action_id,group_slug,cycle_slug)
          FROM funding_cycle_actions WHERE action_id=ANY($2::text[])),'[]'),
        'contracts',COALESCE((SELECT jsonb_agg(jsonb_build_object(
-           'instanceId',c.instance_id,'label',c.label,'registryTx',c.registry_tx,
+           'instanceId',c.instance_id,'scriptHash',c.treasury_script_hash,'label',c.label,'registryTx',c.registry_tx,
            'readBlock',c.read_block,'readAt',c.read_at,'unbalancedSince',c.unbalanced_since,
            'held',c.held,'uncollected',c.uncollected::text,
            'flows',${flows('network=$1 AND instance_id=c.instance_id')},
+           'moves',COALESCE((SELECT jsonb_agg(jsonb_build_object('kind',kind,'counterparty',counterparty,'asset',asset,'amount',total)
+               ORDER BY kind,counterparty,asset)
+             FROM (SELECT kind,counterparty,asset,sum(amount)::text AS total FROM treasury_contract_movement
+               WHERE network=$1 AND instance_id=c.instance_id AND kind IN ('moved_out','moved_in')
+               GROUP BY kind,counterparty,asset) moved),'[]'),
            'returns',COALESCE((SELECT jsonb_agg(jsonb_build_object(
                'txHash',m.tx_hash,'time',t.block_time,'lovelace',m.amount::text)
                ORDER BY t.block_height,t.block_index)
@@ -134,6 +149,8 @@ export async function readTreasuryRecord(
            ORDER BY c.instance_id) FROM contracts c),'[]'),
        'projects',COALESCE((SELECT jsonb_agg(jsonb_build_object(
            'instanceId',p.instance_id,'projectId',p.project_id,'title',p.title,
+           'onSundae',EXISTS(SELECT 1 FROM treasury_sundae_project u
+             WHERE u.network=$1 AND u.instance_id=p.instance_id AND u.project_id=p.project_id),
            'flows',${flows('network=$1 AND instance_id=p.instance_id AND funding_output=p.funding_output')},
            'paidByMonth',COALESCE((SELECT jsonb_agg(jsonb_build_object('month',month,'lovelace',total) ORDER BY month)
              FROM (SELECT to_char(t.block_time AT TIME ZONE 'UTC','YYYY-MM') AS month,sum(m.amount)::text AS total

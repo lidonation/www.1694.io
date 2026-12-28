@@ -194,11 +194,11 @@ Nest is [MIT licensed](LICENSE).
 
 ## Committee epoch snapshots
 
-Disabled by default. `COMMITTEE_SNAPSHOT_NETWORK=preview|mainnet` selects the
-network for the internal ingestion boundary and API reads. Mainnet reads also
-require `COMMITTEE_EPOCH_SEMANTICS=closing_epoch` after human sign-off. No
-historical producer or automatic backfill is available yet. Do not enable these
-settings from current-only API responses. See the [source and rollout gates](../docs/implementation/320-governance-tallies.md#committee-epoch-integration-440-blocked-draft).
+`COMMITTEE_SNAPSHOT_NETWORK=preview|mainnet` turns on committee reads from the
+gateway. Mainnet also needs `COMMITTEE_EPOCH_SEMANTICS=closing_epoch`. While they
+are unset, the tally and an action's committee votes use the members kept in code
+on Mainnet and have no committee elsewhere. See the
+[committee epoch state](../docs/specs/committee-epoch-state.md#direct-gateway-reads-5-december-2026).
 
 Site claim SQL tests require a disposable PostgreSQL URL in
 `TIMELINE_TEST_DATABASE_URL` (or `METRICS_TEST_DATABASE_URL`; CI reuses
@@ -217,9 +217,11 @@ The profile IPFS workflow is unchanged.
 `GET /governance-actions` is the public on-chain list. `q` searches the title,
 CIP-129 id and transaction hash as a literal, case-insensitive substring. `type`
 uses the seven public hyphenated slugs; `status` is `voting`, `ratified`, `enacted`,
-`expired` or `dropped`. `sort` is `newest` (default), `oldest`, `ending` or
-`withdrawal`. `page` defaults to 1 and `pageSize` to 10 (maximum 100). Invalid
-known values return the shared validation error. Unknown keys are stripped.
+`expired` or `dropped`. An action that expired stays `expired` after the chain
+removes it; `dropped` is one removed for another reason. `sort` is `newest`
+(default), `oldest`, `ending` or `withdrawal`. `page` defaults to 1 and
+`pageSize` to 10 (maximum 100). Invalid known values return the shared
+validation error. Unknown keys are stripped.
 
 The response is `{data,totalItems,currentPage,itemsPerPage,totalPages,updatedAt,
 epoch,chainEpoch,stale}`. Exact amounts are `withdrawalTotalLovelace` decimal

@@ -1,9 +1,18 @@
 import { randomUUID } from 'node:crypto';
 import { ConfigService } from '@nestjs/config';
 import { DataSource } from 'typeorm';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from 'vitest';
 import {
   createTreasuryTables,
+  loadSundaeReading,
   loadTreasuryLedger,
 } from '../../test/treasury-ledger';
 import { CycleProposalsService } from '../actions-proposals/cycle-proposals.service';
@@ -14,6 +23,7 @@ import {
   ChainVendorContracts,
   cycleFigures,
 } from '../funding-groups/chain-vendor-contracts';
+import { GroupContractsController } from '../funding-groups/group-contracts.controller';
 import { CycleMandateService } from '../funding-groups/cycle-mandate.service';
 import { FundingGroupsService } from '../funding-groups/funding-groups.service';
 import { actionTreasury } from '../governance-actions/governance-action-funding';
@@ -25,7 +35,11 @@ import { EntityRegistry1796400000000 } from '../migrations/1796400000000-EntityR
 import { EntityMerges1796425500000 } from '../migrations/1796425500000-EntityMerges';
 import matches from '../treasury-matches/data/action-matches-2026-12-27.json';
 import enactedActions from '../treasury-matches/data/enacted-withdrawals-2026-12-27.fixture.json';
-import { CYCLE_CONTRACTS } from './action-distribution';
+import {
+  CYCLE_CONTRACTS,
+  actionDistribution,
+  publicDistribution,
+} from './action-distribution';
 import { TreasuryFiguresService } from './treasury-figures.service';
 import { readTreasuryRecord } from './treasury-record.reader';
 
@@ -125,6 +139,43 @@ describe.skipIf(!url)('live treasury figures (#870, Postgres)', () => {
     if (db.isInitialized) await db.destroy();
     await admin.query(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);
     await admin.destroy();
+  });
+
+  it('links a project only while the last reading of Sundae lists it, with the same figures', async () => {
+    const ref = actionOf('EC-0001-25');
+    const shown = async () => {
+      const { contracts, ...figures } = publicDistribution(
+        actionDistribution(await readTreasuryRecord(db, [ref]), ref, {
+          awarded: BigInt(awardOf(ref)),
+          enacted: true,
+        }),
+      );
+      return {
+        figures,
+        contracts: contracts.map(({ projectUrl: _, ...rest }) => rest),
+        links: contracts.map(({ projectUrl }) => projectUrl),
+      };
+    };
+    const never = await shown();
+    expect(never.links).toEqual([undefined]);
+    expect(never.contracts[0]).not.toHaveProperty('onSundae');
+
+    await loadSundaeReading(db, [
+      { instanceId: intersect2025, projectId: 'EC-0001-25' },
+    ]);
+    const listed = await shown();
+    expect(listed.links).toEqual([
+      `https://treasury.sundae.fi/budgets/${intersect2025}/project/EC-0001-25`,
+    ]);
+
+    // The same ID in another budget is another project.
+    await loadSundaeReading(db, [
+      { instanceId: intersect2026, projectId: 'EC-0001-25' },
+    ]);
+    const removed = await shown();
+    expect(removed.links).toEqual([undefined]);
+    expect(removed).toEqual(never);
+    expect({ ...listed, links: [] }).toEqual({ ...never, links: [] });
   });
 
   describe('a funding cycle', () => {
@@ -529,6 +580,160 @@ describe.skipIf(!url)('live treasury figures (#870, Postgres)', () => {
       const stale = await action(id);
       expect(stale.distribution.reading.state).toBe('stale');
       expect(stale.distributed).toMatchObject({ value: 1_823_371 });
+    });
+  });
+
+  describe('a group (#872)', () => {
+    const setHeader = vi.fn();
+    const contractsOf = (group: string) =>
+      new GroupContractsController(db).read(group, { setHeader } as never);
+    const flows = [
+      'received',
+      'otherIn',
+      'movedIn',
+      'paid',
+      'sentOut',
+      'movedOut',
+      'depositOut',
+      'returned',
+      'held',
+    ] as const;
+
+    it('counts the ₳18,404,531 Intersect moved between its two contracts once', async () => {
+      const { contracts, total, reason } = await contractsOf('intersect');
+      const ada = contracts.map((c) =>
+        c.assets.find((a) => a.unit === 'lovelace'),
+      );
+      expect(contracts.map((c) => [c.instanceId, c.cycle])).toEqual([
+        [intersect2025, '2025-cardano-budget'],
+        [intersect2026, 'cardano-budget-2026'],
+      ]);
+      expect(ada.map((a) => [a.movedOut, a.movedIn])).toEqual([
+        ['18404531000000', '0'],
+        ['0', '18404531000000'],
+      ]);
+      expect(reason).toBeNull();
+      expect(total.find((a) => a.unit === 'lovelace')).toMatchObject({
+        received: '728135136000000',
+        movedIn: '0',
+        movedOut: '0',
+        movedWithin: '18404531000000',
+        paid: '371467864729060',
+        returned: '23178772000000',
+        held: '46620928229680',
+      });
+      expect(total.map((a) => a.ticker).sort()).toEqual([
+        'ADA',
+        'USDCx',
+        'USDM',
+      ]);
+    });
+
+    it.each(['intersect', 'amaru'])(
+      'adds up for %s in every asset: what came in went out or is held',
+      async (group) => {
+        const { contracts, total } = await contractsOf(group);
+        for (const asset of total) {
+          const n = Object.fromEntries(
+            flows.map((flow) => [flow, BigInt(asset[flow])]),
+          ) as Record<(typeof flows)[number], bigint>;
+          expect(n.received + n.otherIn + n.movedIn).toBe(
+            n.paid +
+              n.sentOut +
+              n.movedOut +
+              n.depositOut +
+              n.returned +
+              n.held,
+          );
+          expect(n.held).toBe(
+            contracts
+              .flatMap((c) => c.assets)
+              .filter((a) => a.unit === asset.unit)
+              .reduce((sum, a) => sum + BigInt(a.held), 0n),
+          );
+        }
+      },
+    );
+
+    it('leaves out of the total only what stayed between its own contracts', async () => {
+      await db.query(
+        `UPDATE treasury_contract_movement SET counterparty=$2 WHERE instance_id=$1 AND kind='moved_out'`,
+        [
+          intersect2025,
+          CYCLE_CONTRACTS['amaru/amaru-treasury-withdrawal-2025'][0],
+        ],
+      );
+      const { total } = await contractsOf('intersect');
+      expect(total.find((a) => a.unit === 'lovelace')).toMatchObject({
+        movedIn: '18404531000000',
+        movedOut: '18404531000000',
+        movedWithin: '0',
+      });
+    });
+
+    it.each([
+      // The contract that received it has not been read since, or the one that sent it.
+      ['moved_in', intersect2026, { movedIn: '0', movedOut: '18404531000000' }],
+      [
+        'moved_out',
+        intersect2025,
+        { movedIn: '18404531000000', movedOut: '0' },
+      ],
+    ])(
+      'never goes below zero while only one side of a transfer is recorded (no %s)',
+      async (kind, instanceId, expected) => {
+        await db.query(
+          `DELETE FROM treasury_contract_movement WHERE instance_id=$1 AND kind=$2`,
+          [instanceId, kind],
+        );
+        const { total } = await contractsOf('intersect');
+        expect(total.find((a) => a.unit === 'lovelace')).toMatchObject({
+          ...expected,
+          movedWithin: '0',
+        });
+      },
+    );
+
+    it('links to Sundae only for the contracts it lists, and gives every address', async () => {
+      const [first, second] = (await contractsOf('intersect')).contracts;
+      expect(first.budgetUrl).toBe(
+        `https://treasury.sundae.fi/budgets/${intersect2025}`,
+      );
+      expect(second.budgetUrl).toContain(intersect2026);
+      // Read from the chain for this contract's unspent outputs.
+      expect(first.address).toBe(
+        'addr1xxzc8pt7fgf0lc0x7eq6z7z6puhsxmzktna7dluahrj6g6v9swzhujsjlls7dajp59u95re0qdk9vh8mumlemw89535s4ecqxj',
+      );
+      const amaru = (await contractsOf('amaru')).contracts;
+      expect(amaru).toHaveLength(10);
+      for (const { budgetUrl, address, name, cycle } of amaru) {
+        expect(budgetUrl).toBeNull();
+        expect(address).toMatch(/^addr1x/);
+        if (cycle.endsWith('2026')) expect(name).toMatch(/^Amaru 2026: /);
+      }
+    });
+
+    it('gives no total while one contract is unavailable, and keeps the other rows', async () => {
+      await contract("unbalanced_since=now(),balance_problem='ada'");
+      const { contracts, total, reason } = await contractsOf('intersect');
+      expect(total).toBeNull();
+      expect(reason).toMatch(/does not balance/);
+      expect(contracts.map((c) => c.assets === null)).toEqual([true, false]);
+    });
+
+    it('has nothing to show for a group with no contract, and no answer for an unknown one', async () => {
+      expect(await contractsOf('cardano-builder-dao')).toEqual({
+        group: 'cardano-builder-dao',
+        reading: null,
+        contracts: [],
+        total: null,
+        reason: null,
+      });
+      setHeader.mockClear();
+      await expect(contractsOf('nobody')).rejects.toMatchObject({
+        status: 404,
+      });
+      expect(setHeader).not.toHaveBeenCalled();
     });
   });
 

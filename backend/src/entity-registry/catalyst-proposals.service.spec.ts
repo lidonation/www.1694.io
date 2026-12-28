@@ -1,4 +1,8 @@
-import { NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import {
+  Logger,
+  NotFoundException,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { HttpService } from '@nestjs/axios';
 import { of, throwError } from 'rxjs';
@@ -9,8 +13,16 @@ import {
   toCatalystProposal,
 } from './catalyst-proposals.contract';
 import { CatalystProposalsService } from './catalyst-proposals.service';
-import { catalystGroupsFor, catalystGroups } from './catalyst-groups';
+import {
+  catalystGroupsFor,
+  catalystGroups,
+  catalystProposalIdsFor,
+  catalystProposalLinks,
+  hasCatalystProposals,
+} from './catalyst-groups';
 import catalogue from './data/public-record-2026-12-21-v3.json';
+import builderDao from './data/builder-dao-members-2026-12-28.json';
+import primeGrantees from './data/prime-grantees-2026-12-27.json';
 
 // An entity that runs two Catalyst Explorer groups; no curated entity does yet.
 vi.mock('./catalyst-groups', async (importOriginal) => {
@@ -73,14 +85,19 @@ describe('catalystGroupsFor', () => {
       'blinklabs-io',
     ]);
   });
-  it('links only slugs the current public-record catalogue holds', () => {
+  it('links only slugs a current catalogue holds', () => {
     const slugs = new Set([
-      ...catalogue.entities.map((e) => e.slug),
+      ...[catalogue, builderDao, primeGrantees].flatMap((c) =>
+        c.entities.map((e) => e.slug),
+      ),
       'two-groups',
     ]);
-    expect(Object.keys(catalystGroups).filter((s) => !slugs.has(s))).toEqual(
-      [],
-    );
+    expect(
+      [
+        ...Object.keys(catalystGroups),
+        ...Object.keys(catalystProposalLinks),
+      ].filter((s) => !slugs.has(s)),
+    ).toEqual([]);
   });
   it('never lists the same group twice', () => {
     const ids = Object.values(catalystGroups).flatMap((g) =>
@@ -92,6 +109,66 @@ describe('catalystGroupsFor', () => {
     'has no group for %s',
     (slug) => expect(catalystGroupsFor(slug)).toEqual([]),
   );
+});
+
+describe('catalystProposalLinks', () => {
+  const links = Object.entries(catalystProposalLinks);
+  it('links an entity that has no group, such as zkFold', () => {
+    expect(catalystGroupsFor('zkfold')).toEqual([]);
+    expect(catalystProposalIdsFor('zkfold')).toHaveLength(16);
+    expect(hasCatalystProposals('zkfold')).toBe(true);
+    expect(hasCatalystProposals('txpipe')).toBe(true);
+  });
+  it.each(['intersect', '__proto__', 'constructor'])(
+    'has nothing for %s',
+    (slug) => {
+      expect(catalystProposalIdsFor(slug)).toEqual([]);
+      expect(hasCatalystProposals(slug)).toBe(false);
+    },
+  );
+  it('gives every link a proposal id, a reason and plain text', () => {
+    for (const [slug, rows] of links) {
+      expect(new Set(rows.map((r) => r.id)).size, slug).toBe(rows.length);
+      for (const row of rows) {
+        expect(row.id).toMatch(/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/);
+        expect([
+          'profile',
+          'title',
+          'website',
+          'summary',
+          'group',
+          'team',
+        ]).toContain(row.basis);
+        expect(`${row.title}${row.proposer ?? ''}`).not.toMatch(/<\/?[a-z]/i);
+      }
+    }
+  });
+  it('gives the title as the reason only when it names the entity', () => {
+    // Names a title may use that the slug does not start with.
+    const alsoKnownAs: Record<string, string> = {
+      fluidtokens: 'fluid',
+      'input-output': 'iog',
+      'splash-labs': 'ergodex',
+      'sundaeswap-labs': 'sundae',
+      vtechcom: 'vtc',
+      zkfold: 'encoins',
+    };
+    const plain = (text: string) =>
+      text
+        .normalize('NFKD')
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '');
+    const unnamed = links.flatMap(([slug, rows]) =>
+      rows
+        .filter((row) => row.basis === 'title')
+        .filter(({ title }) => {
+          const names = [slug.split('-')[0], alsoKnownAs[slug] ?? slug];
+          return !names.some((name) => plain(title).includes(plain(name)));
+        })
+        .map((row) => `${slug}: ${row.title}`),
+    );
+    expect(unnamed).toEqual([]);
+  });
 });
 
 describe('completionOf', () => {
@@ -148,6 +225,18 @@ describe('toCatalystProposal', () => {
     expect(summarise([]).funding).toEqual([]);
   });
 
+  it('keeps USDM apart from ada and dollars', () => {
+    const proposals = ['ADA', 'USD', 'USDM'].map((currency) =>
+      toCatalystProposal(row({ id: currency, currency })),
+    );
+    expect(proposals.map((p) => p.currency)).toEqual(['ADA', 'USD', 'USDM']);
+    expect(summarise(proposals).funding.map((f) => f.currency)).toEqual([
+      'ADA',
+      'USD',
+      'USDM',
+    ]);
+  });
+
   it('shows what was paid for a proposal that did not finish', () => {
     const p = toCatalystProposal(
       row({ status: 'paused', amount_received: 55200, currency: 'USD' }),
@@ -172,7 +261,7 @@ describe('CatalystProposalsService', () => {
   beforeEach(() => vi.useFakeTimers());
   afterEach(() => vi.useRealTimers());
 
-  it('404s for an entity without a Catalyst group, without calling upstream', async () => {
+  it('404s for an entity without linked proposals, without calling upstream', async () => {
     const { service, get } = setup([]);
     await expect(service.read('intersect')).rejects.toBeInstanceOf(
       NotFoundException,
@@ -207,18 +296,18 @@ describe('CatalystProposalsService', () => {
         total: 3,
       },
     ]);
-    const result = await service.read('blink-labs');
+    const result = await service.read('liqwid-labs');
     const first = new URL(get.mock.calls[0][0]);
     expect(first.origin + first.pathname).toBe('https://ce.test/api/proposals');
     expect(first.searchParams.get('groups')).toBe(
-      catalystGroupsFor('blink-labs')[0].id,
+      catalystGroupsFor('liqwid-labs')[0].id,
     );
     expect(first.searchParams.get('per_page')).toBe('60');
     expect(get).toHaveBeenCalledTimes(2);
     expect(result.groups).toEqual([
       {
-        slug: 'blinklabs-io',
-        url: 'https://www.catalystexplorer.com/en/groups/blinklabs-io/proposals',
+        slug: 'liqwid',
+        url: 'https://www.catalystexplorer.com/en/groups/liqwid/proposals',
       },
     ]);
     expect(result.proposals.map((p) => p.id)).toEqual(['c', 'b', 'a']);
@@ -267,6 +356,92 @@ describe('CatalystProposalsService', () => {
       'shared',
     ]);
     expect(result.summary.total).toBe(3);
+  });
+
+  it('reads an entity without a group by proposal id', async () => {
+    const [id] = catalystProposalIdsFor('zkfold');
+    const { service, get } = setup([
+      { data: [row({ id })], next_page_url: null, total: 1 },
+    ]);
+    const result = await service.read('zkfold');
+    const { searchParams } = new URL(get.mock.calls[0][0]);
+    expect(searchParams.get('ids')).toBe(
+      catalystProposalIdsFor('zkfold').join(','),
+    );
+    expect(searchParams.has('groups')).toBe(false);
+    expect(result.groups).toEqual([]);
+    expect(result.summary.total).toBe(1);
+  });
+
+  it('splits a long list of ids into pages of 60', async () => {
+    const ids = catalystProposalIdsFor('wada');
+    expect(ids.length).toBeGreaterThan(60);
+    const { service, get } = setup([
+      { data: [], next_page_url: null, total: 0 },
+    ]);
+    await service.read('wada');
+    const asked = get.mock.calls
+      .map(([url]) => new URL(url).searchParams.get('ids'))
+      .filter((value) => value !== null)
+      .map((value) => value.split(','));
+    expect(asked.map((part) => part.length)).toEqual([60, ids.length - 60]);
+    expect(asked.flat()).toEqual(ids);
+  });
+
+  it('adds the linked proposals to those of the group, each counted once', async () => {
+    const [group] = catalystGroupsFor('blink-labs');
+    const [first, second] = catalystProposalIdsFor('blink-labs');
+    const { service } = setup(
+      [
+        {
+          data: [row({ id: first }), row({ id: second })],
+          next_page_url: null,
+          total: 2,
+        },
+      ],
+      {
+        [group.id]: [
+          {
+            data: [row({ id: 'a' }), row({ id: first })],
+            next_page_url: null,
+            total: 2,
+          },
+        ],
+      },
+    );
+    const result = await service.read('blink-labs');
+    expect(result.groups.map((g) => g.slug)).toEqual([group.slug]);
+    expect(result.proposals.map((p) => p.id).sort()).toEqual(
+      ['a', first, second].sort(),
+    );
+    expect(result.summary.total).toBe(3);
+  });
+
+  it('names the entity, not its ids, when a linked proposal is gone or a read fails', async () => {
+    const warn = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
+    const [id] = catalystProposalIdsFor('zkfold');
+    await setup([
+      { data: [row({ id })], next_page_url: null, total: 1 },
+    ]).service.read('zkfold');
+    await setup(new Error('down'))
+      .service.read('zkfold')
+      .catch(() => undefined);
+    expect(warn.mock.calls.map(([message]) => message)).toEqual([
+      'Catalyst Explorer no longer has 15 of 16 proposals linked to zkfold',
+      'Catalyst Explorer proposals failed for zkfold, by ids: down',
+    ]);
+    warn.mockRestore();
+  });
+
+  it('refuses an answer that ignored the id filter', async () => {
+    const { service } = setup([
+      { data: [row()], next_page_url: null, total: 11528 },
+    ]);
+    await expect(service.read('zkfold')).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
+    );
   });
 
   it('answers 503 when any one of the groups cannot be read', async () => {
@@ -323,7 +498,7 @@ describe('CatalystProposalsService', () => {
       total: 1,
     };
     const { service, get } = setup(Array.from({ length: 20 }, () => loop));
-    await service.read('mlabs');
+    await service.read('txpipe');
     expect(get).toHaveBeenCalledTimes(5);
   });
 });

@@ -50,11 +50,13 @@ export const externalConfig: {
         mainnet: {
           transaction: '/transaction/',
           stakeAddress: '/stakekey/',
+          address: '/address/',
           drep: '/drep/',
         },
         preview: {
           transaction: '/transaction/',
           stakeAddress: '/stakekey/',
+          address: '/address/',
           drep: '/drep/',
         },
       },
@@ -69,11 +71,13 @@ export const externalConfig: {
         mainnet: {
           transaction: '/tx/',
           stakeAddress: '/stake/',
+          address: '/address/',
           drep: '/drep/',
         },
         preview: {
           transaction: '/tx/',
           stakeAddress: '/stake/',
+          address: '/address/',
           drep: '/drep/',
         },
       },
@@ -88,11 +92,13 @@ export const externalConfig: {
         mainnet: {
           transaction: '/transactions/',
           stakeAddress: '/accounts/',
+          address: '/addresses/',
           drep: '/dreps/',
         },
         preview: {
           transaction: '/transactions/',
           stakeAddress: '/accounts/',
+          address: '/addresses/',
           drep: '/dreps/',
         },
       },

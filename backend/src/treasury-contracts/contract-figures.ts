@@ -1,3 +1,10 @@
+import { bech32 } from 'bech32';
+import { sundaeBudgetUrl } from '../actions-proposals/sundae-project-url';
+import {
+  LOVELACE,
+  assetOf,
+  decimalAmount,
+} from '../governance-core/treasury/treasury-assets';
 import type {
   AssetTotals,
   FlowKind,
@@ -5,29 +12,11 @@ import type {
   TreasuryRecord,
 } from './treasury-record.reader';
 
-export const LOVELACE = 'lovelace';
+// Shared with the queue backend; see packages/governance-core/src/treasury.
+export { LOVELACE, assetOf, decimalAmount };
 /** Four missed runs of the 15-minute job (#864, "Freshness"). */
 export const STALE_AFTER_MS = 60 * 60 * 1000;
 
-const known: Record<string, string> = {
-  [LOVELACE]: 'ADA',
-  c48cbb3d5e57ed56e276bc45f99ab39abe94e6cd7ac39fb402da47ad0014df105553444d:
-    'USDM',
-  '1f3aec8bfe7ea4fe14c5f121e2a92e301afe414147860d557cac7e345553444378': 'USDCx',
-};
-/** An asset we do not know keeps its own ID and its smallest unit, so its amount is never misread. */
-export const assetOf = (unit: string) => ({
-  unit,
-  ticker: known[unit] ?? unit,
-  decimals: known[unit] ? 6 : 0,
-});
-
-export function decimalAmount(amount: bigint, decimals: number): string {
-  if (!decimals) return amount.toString();
-  const digits = amount.toString().padStart(decimals + 1, '0');
-  const fraction = digits.slice(-decimals).replace(/0+$/, '');
-  return digits.slice(0, -decimals) + (fraction && `.${fraction}`);
-}
 /** The API's ada figures are numbers; six decimals survive the way there and back. */
 export const adaNumber = (lovelace: bigint) =>
   Number(decimalAmount(lovelace, 6));
@@ -115,6 +104,10 @@ export interface ContractFigures {
   label: string | null;
   /** The transaction that registered the contract on chain. */
   registryTx: string | null;
+  /** Where it holds its money, for a block explorer. Null while it is unknown. */
+  address: string | null;
+  /** Its page on Sundae's treasury site, for the few that Sundae lists. */
+  budgetUrl: string | null;
   reading: Reading;
   /** Null while the figures are unavailable; `reason` says why. */
   assets: ContractAsset[] | null;
@@ -160,6 +153,16 @@ function assetsOf(contract: TreasuryContract): ContractAsset[] {
   }));
 }
 
+/** These contracts stake with their own script, so one hash gives the whole address. */
+export function contractAddress(scriptHash: string): string {
+  const mainnetScriptByScript = '31';
+  const bytes = Buffer.from(
+    mainnetScriptByScript + scriptHash + scriptHash,
+    'hex',
+  );
+  return bech32.encode('addr', bech32.toWords(bytes), 108);
+}
+
 export function contractFigures(
   record: TreasuryRecord,
   instanceId: string,
@@ -171,6 +174,8 @@ export function contractFigures(
     instanceId,
     label: contract?.label ?? null,
     registryTx: contract?.registryTx ?? null,
+    address: contract ? contractAddress(contract.scriptHash) : null,
+    budgetUrl: sundaeBudgetUrl(instanceId),
     reading,
     assets: shown && assetsOf(shown),
     uncollected: shown?.uncollected ?? null,

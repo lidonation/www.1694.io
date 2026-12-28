@@ -1,4 +1,5 @@
 'use client';
+import { linksCatalyst } from '@/lib/catalystProposals';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { useTranslations, useFormatter } from 'next-intl';
 import { Link } from '@/navigation';
@@ -162,7 +163,7 @@ export function ProposalContext({
           </Link>
         </div>
       )}
-      {entity?.catalystGroup && (
+      {entity && linksCatalyst(entity) && (
         <CatalystProposalsPanel
           slug={entity.slug}
           name={entity.name}

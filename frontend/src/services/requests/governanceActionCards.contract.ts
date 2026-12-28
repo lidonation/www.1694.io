@@ -1,3 +1,4 @@
+import { trackedProjectFields, trackingFields } from '@/lib/treasuryTracking';
 import { entityAttributionSchema } from '@/lib/entityAttribution';
 import { z } from 'zod';
 
@@ -43,15 +44,8 @@ const contract = z.object({
   link: z.enum(['matched', 'stated']),
   note: z.string(),
   parts: parts.optional(),
-  milestones: z
-    .array(
-      z.object({
-        id: z.string(),
-        amount: z.string(),
-        state: z.enum(['paid', 'scheduled', 'paused', 'cancelled', 'replaced']),
-      }),
-    )
-    .optional(),
+  title: z.string().nullish(),
+  ...trackedProjectFields,
 });
 const progress = z.object({
   contracts: z.array(contract),
@@ -111,7 +105,7 @@ export const actionCards = z.object({
             reason: z.string(),
           }),
         ])
-        .and(z.object({ noMatchedContract: actionFigure }))
+        .and(z.object({ noMatchedContract: actionFigure, ...trackingFields }))
         .nullable(),
       // Optional so a page served by an older API still renders.
       tracking: z

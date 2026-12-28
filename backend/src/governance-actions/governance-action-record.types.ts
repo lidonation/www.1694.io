@@ -184,6 +184,8 @@ export interface GovernanceActionRecord extends GovernanceActionFreshness {
       | (EntityAttribution & {
           /** Catalyst Explorer group slug, so clients only ask for proposals that exist. */
           catalystGroup: string | null;
+          /** Whether Project Catalyst proposals are linked, by group or one by one. */
+          hasCatalystProposals: boolean;
         })
       | null;
   };

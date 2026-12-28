@@ -195,13 +195,13 @@ class SharedGateway(unittest.TestCase):
                 docs = render(production)
                 self.assertFalse(any(d['kind'] in ('Gateway', 'Certificate', 'Ingress') for d in docs))
                 routes = [d for d in docs if d['kind'] == 'HTTPRoute']
-                self.assertEqual(len(routes), 6 if production else 5)  # includes probe-guard and the two staff admins
+                self.assertEqual(len(routes), 7 if production else 6)  # includes probe-guard, crawler-guard and the two staff admins
                 for route in routes:
                     self.assertEqual(route['spec']['parentRefs'], [{'name': 'public', 'namespace': 'traefik'}])
                     self.assertNotIn('http-redirect', route['metadata']['name'])
 
     def test_headers_and_backend_contract_is_retained(self):
-        for route in (d for d in render(True) if d['kind'] == 'HTTPRoute' and d['metadata']['name'] != 'probe-guard' and '-admin-' not in d['metadata']['name']):
+        for route in (d for d in render(True) if d['kind'] == 'HTTPRoute' and d['metadata']['name'] not in ('probe-guard', 'crawler-guard') and '-admin-' not in d['metadata']['name']):
             rules = route['spec']['rules']
             if 'apex' in route['metadata']['name']:
                 rule, = rules

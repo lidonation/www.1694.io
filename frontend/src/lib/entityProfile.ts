@@ -1,6 +1,10 @@
 import { z } from 'zod';
 import { urls } from '@/constants/urls';
-import { catalystGroupSlug } from '@/lib/catalystProposals';
+import { linkedContract } from '@/lib/treasuryTracking';
+import {
+  catalystGroupSlug,
+  hasCatalystProposals,
+} from '@/lib/catalystProposals';
 import { logoPlate } from '@/lib/fundingGroups';
 import { actionStatuses, actionTypes } from '@/lib/governanceActionParams';
 import { entityKinds } from '@/lib/entityDirectory';
@@ -57,17 +61,16 @@ export const entityProposalSchema = z.object({
   }),
 });
 
+const reportedSource = z.object({
+  kind: z.literal('reported'),
+  reports: z
+    .array(z.object({ name: z.string().min(1), url: z.string(), readAt: day }))
+    .min(1),
+  readAt: day,
+});
 const figureSource = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('on chain'), readAt: day }),
-  z.object({
-    kind: z.literal('reported'),
-    reports: z
-      .array(
-        z.object({ name: z.string().min(1), url: z.string(), readAt: day }),
-      )
-      .min(1),
-    readAt: day,
-  }),
+  reportedSource,
   z.object({ kind: z.literal('entity'), recordedOn: day }),
 ]);
 export const entityLinkKinds = [
@@ -81,19 +84,33 @@ export const notAttributableReasons = [
   'return-shared-by-group',
   'mixed-currencies',
   'shared-between-entities',
+  'shared-project',
 ] as const;
+const tokens = z.array(
+  z.object({
+    ticker: z.string().min(1),
+    amount: z.string().regex(/^\d+(?:\.\d+)?$/),
+  }),
+);
+/** Absent from an API older than #872. */
+const projectTotal = {
+  tokens: tokens.optional(),
+  countedOnce: z.number().int().positive().optional(),
+};
 const figure = z.discriminatedUnion('kind', [
   z.object({
     kind: z.literal('amount'),
     amount: lovelace,
     source: figureSource,
     excludesShared: z.number().int().positive().optional(),
+    ...projectTotal,
   }),
   z.object({
     kind: z.literal('zero'),
     amount: z.literal('0'),
     source: z.object({ kind: z.literal('on chain'), readAt: day }),
     excludesShared: z.number().int().positive().optional(),
+    ...projectTotal,
   }),
   z.object({ kind: z.literal('not published') }),
   z.object({
@@ -104,9 +121,27 @@ const figure = z.discriminatedUnion('kind', [
 const milestones = z.object({
   kind: z.literal('milestones'),
   completed: z.number().int().nonnegative(),
-  total: z.number().int().positive(),
+  // None are left to count once every milestone was cancelled.
+  total: z.number().int().nonnegative(),
+  readAt: day.optional(),
   excludesShared: z.number().int().positive().optional(),
+  ...projectTotal,
 });
+
+/** Paid under the entity's own USDM agreements; absent from an API older than #884. */
+export const usdmPayments = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('amount'),
+    currency: z.literal('USDM'),
+    amount: z.string().regex(/^\d+(?:\.\d+)?$/),
+    source: reportedSource,
+    excludesShared: z.number().int().positive().optional(),
+  }),
+  z.object({
+    kind: z.literal('not attributable'),
+    reason: z.literal('shared-between-entities'),
+  }),
+]);
 
 // A link in force from the wallet-link API (#516), shaped for the LinkedWallet row.
 const linkedWallet = z
@@ -170,6 +205,7 @@ export const entityProfileSchema = z
       dreps: z.array(z.object({ id: z.string(), network: z.string() })),
     }),
     catalystGroup: catalystGroupSlug,
+    hasCatalystProposals,
     readAt: day,
     stale: z.boolean(),
     proposals: page(entityProposalSchema).optional(),
@@ -179,6 +215,20 @@ export const entityProfileSchema = z
         awarded: figure,
         distributed: z.union([figure, milestones]),
         returned: figure,
+        sharedProjects: z
+          .array(
+            z.object({
+              id: z.string(),
+              title: z.string().nullable(),
+              url: z.url({ protocol: /^https$/ }).nullable(),
+              paid: tokens,
+              readAt: day.optional(),
+            }),
+          )
+          .optional(),
+        contracts: z.array(linkedContract).optional(),
+        paidInUsdm: usdmPayments.optional(),
+        onlyUsdm: z.literal(true).optional(),
       })
       .optional(),
   })

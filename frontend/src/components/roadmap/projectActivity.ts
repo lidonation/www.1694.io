@@ -29,6 +29,8 @@ const page = z.object({
   checks: z.array(z.object({ passed: z.boolean(), url, on: day })),
   // Missing from a copy saved before commits were read.
   commitDays: z.array(z.object({ on: day, count })).optional(),
+  // Missing from a copy saved before logged time was read.
+  timeDays: z.array(z.object({ on: day, seconds: z.int() })).optional(),
 });
 const commit = z.object({
   kind: z.enum(['new', 'fixed', 'docs', 'other']),
@@ -188,6 +190,13 @@ export function figuresFor(data: ActivityPage, today: string, period: Period) {
   return {
     new: changes.filter(({ kind }) => kind === 'new'),
     fixed: changes.filter(({ kind }) => kind === 'fixed'),
+    hours:
+      data.timeDays &&
+      Math.round(
+        data.timeDays
+          .filter(({ on }) => recent(on))
+          .reduce((total, { seconds }) => total + seconds, 0) / 3600,
+      ),
     closed: closed.length,
     medianDays: medianDays(closed),
     releases: data.releases.filter(({ on }) => recent(on)),

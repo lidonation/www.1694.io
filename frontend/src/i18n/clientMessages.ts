@@ -67,6 +67,7 @@ export const proposalDetailNamespaces = [
   'entityParts',
   'governanceActionVoters',
   'grants',
+  'agreements',
   'memberRequests',
   'mandateAction',
   'proposalCards',
@@ -74,6 +75,7 @@ export const proposalDetailNamespaces = [
   'proposalDetail',
   'proposalGroups',
   'proposalOnchain',
+  'treasuryTracking',
   'votesTab',
 ] as const satisfies readonly ClientNamespace[];
 

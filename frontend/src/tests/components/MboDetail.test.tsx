@@ -11,6 +11,9 @@ vi.mock('@/components/mbos/MboCycleFigures', () => ({
   MboCycleFigures: () => null,
   MboCycleSources: () => null,
 }));
+vi.mock('@/components/mbos/MboTreasuryContracts', () => ({
+  MboTreasuryContracts: () => null,
+}));
 const nav = vi.hoisted(() => ({
   current: '',
   path: '/en/cardano-mbos-groups/intersect',

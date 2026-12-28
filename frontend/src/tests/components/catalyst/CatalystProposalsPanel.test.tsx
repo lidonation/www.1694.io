@@ -8,6 +8,7 @@ import { CatalystSummaryStrip } from '@/components/catalyst/CatalystSummaryStrip
 import {
   catalystProposalsSchema,
   filterCatalystProposals,
+  linksCatalyst,
   type CatalystProposals,
 } from '@/lib/catalystProposals';
 import de from '../../../../messages/de.json';
@@ -209,7 +210,7 @@ describe('CatalystProposalsPanel', () => {
     expect(catalystProposalsSchema.safeParse(tampered).success).toBe(false);
   });
 
-  test('the rail variant scrolls its own list and links to every proposal', async () => {
+  test('the rail variant scrolls its own list and links to its group', async () => {
     respond(200);
     view(<CatalystProposalsPanel slug="txpipe" name="TxPipe" variant="rail" />);
     const region = await screen.findByRole('region', {
@@ -217,9 +218,46 @@ describe('CatalystProposalsPanel', () => {
     });
     expect(region).toHaveTextContent('3/4 funded');
     expect(
-      within(region).getByRole('link', { name: /All 4 proposals/ }),
+      within(region).getByRole('link', { name: 'txpipe, opens in a new tab' }),
     ).toHaveAttribute('href', body.groups[0].url);
   });
+});
+
+test('the rail shows the rest on request when no group page lists them', async () => {
+  const proposals = Array.from({ length: 8 }, (_, i) => proposal(`p${i}`));
+  respond(200, {
+    ...body,
+    groups: [],
+    summary: { ...body.summary, total: 8 },
+    proposals,
+  });
+  view(<CatalystProposalsPanel slug="zkfold" name="zkFold" variant="rail" />);
+  const region = await screen.findByRole('region', {
+    name: 'Project Catalyst proposals',
+  });
+  expect(within(region).getAllByRole('link')).toHaveLength(6);
+  fireEvent.click(within(region).getByRole('button', { name: 'Show all 8' }));
+  expect(within(region).getAllByRole('link')).toHaveLength(8);
+  fireEvent.click(within(region).getByRole('button', { name: 'Show fewer' }));
+  expect(within(region).getAllByRole('link')).toHaveLength(6);
+});
+
+test('shows a USDM amount as USDM, not ada', async () => {
+  respond(200, {
+    ...body,
+    summary: {
+      ...body.summary,
+      funding: [{ currency: 'USDM', awarded: 7500, received: 1500 }],
+    },
+    proposals: [proposal('usdm', { currency: 'USDM', amount: 7500 })],
+  });
+  view(<CatalystProposalsPanel slug="bankfi" name="BankFi" />);
+  const tile = await screen.findByRole('link', { name: /Proposal usdm/ });
+  expect(tile).toHaveTextContent('7,500 USDM');
+  expect(tile).not.toHaveTextContent('₳');
+  expect(document.querySelector('[data-currency="USDM"]')).toHaveTextContent(
+    '1,500 USDM',
+  );
 });
 
 test('shows six proposals at first and the rest on request', async () => {
@@ -282,6 +320,35 @@ test('leaves the totals out when the API sends none', async () => {
     name: 'Project Catalyst proposals by TxPipe',
   });
   expect(document.querySelector('[data-catalyst-funding]')).toBeNull();
+});
+
+describe('an entity whose proposals are linked one by one', () => {
+  test('shows them without naming a group', async () => {
+    respond(200, { ...body, groups: [] });
+    view(<CatalystProposalsPanel slug="zkfold" name="zkFold" />);
+    const region = await screen.findByRole('region', {
+      name: 'Project Catalyst proposals by zkFold',
+    });
+    expect(region).toHaveTextContent('Live from Catalyst Explorer');
+    expect(region).not.toHaveTextContent(/group/i);
+    expect(region.querySelector('a[href*="/groups/"]')).toBeNull();
+  });
+
+  test('the card line is text, not a link', async () => {
+    respond(200, { ...body, groups: [] });
+    view(<CatalystSummaryStrip slug="zkfold" name="zkFold" />);
+    expect(await screen.findByText(/on Catalyst/)).toBeInTheDocument();
+    expect(screen.queryByRole('link')).toBeNull();
+  });
+
+  test.each([
+    [{ catalystGroup: null, hasCatalystProposals: true }, true],
+    [{ catalystGroup: null, hasCatalystProposals: false }, false],
+    [{ catalystGroup: 'txpipe' }, true],
+    [{ catalystGroup: null }, false],
+  ])('%o reads Catalyst: %s', (entity, reads) => {
+    expect(linksCatalyst(entity)).toBe(reads);
+  });
 });
 
 describe('an entity with several Catalyst Explorer groups', () => {

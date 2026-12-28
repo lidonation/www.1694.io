@@ -1,5 +1,6 @@
 'use client';
 
+import { linksCatalyst } from '@/lib/catalystProposals';
 import { useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/Badge';
@@ -193,7 +194,7 @@ export function GovernanceActionDetail({
             origin={record.origin}
             entity={record.identity.entity}
           />
-          {record.identity.entity?.catalystGroup && (
+          {record.identity.entity && linksCatalyst(record.identity.entity) && (
             <CatalystProposalsPanel
               slug={record.identity.entity.slug}
               name={record.identity.entity.name}

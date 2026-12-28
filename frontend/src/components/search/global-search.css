@@ -1,0 +1,20 @@
+/* Results glide in from their group's side, on the site's motion tokens. */
+@media (prefers-reduced-motion: no-preference) {
+  [data-search-hit] {
+    animation: search-hit-in var(--motion-grow-duration) var(--motion-grow-ease)
+      backwards;
+    animation-delay: calc(var(--search-row) * 45ms);
+  }
+}
+[data-search-side='left'] {
+  --search-from: -2rem;
+}
+[data-search-side='right'] {
+  --search-from: 2rem;
+}
+@keyframes search-hit-in {
+  from {
+    opacity: 0;
+    translate: var(--search-from) 0;
+  }
+}

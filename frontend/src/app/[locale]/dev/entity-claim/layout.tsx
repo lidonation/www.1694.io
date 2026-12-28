@@ -7,4 +7,5 @@ export default routeMessagesLayout([
   'entityOwnership',
   'entityParts',
   'entityProfile',
+  'treasuryTracking',
 ]);

@@ -1,15 +1,26 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { usePathname } from 'next/navigation';
+import { Suspense } from 'react';
 import { useTranslations } from 'next-intl';
-import {
-  NotFoundGoals,
-  NotFoundSearch,
-} from '@/components/system/NotFoundGoals';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { headerDestinations as routes } from '@/components/layout/header.types';
 
 import { mboDirectoryPath } from '@/lib/mboRoutes';
+
+// Every page loads this file in case it has to show it, so the search and its
+// data requests stay out until a page really is missing.
+const NotFoundGoals = dynamic(() =>
+  import('@/components/system/NotFoundGoals').then(
+    (module) => module.NotFoundGoals,
+  ),
+);
+const NotFoundSearch = dynamic(() =>
+  import('@/components/system/NotFoundGoals').then(
+    (module) => module.NotFoundSearch,
+  ),
+);
 
 export function SiteNotFound({
   pathname,
@@ -40,9 +51,17 @@ export function SiteNotFound({
           <p>{t('addressMissing')}</p>
           <p className="type-mono mt-space-2 wrap-anywhere">{pathname}</p>
         </StatePanel>
-        {directory ? null : <NotFoundSearch />}
+        {directory ? null : (
+          <Suspense fallback={null}>
+            <NotFoundSearch />
+          </Suspense>
+        )}
       </div>
-      {directory ? null : <NotFoundGoals />}
+      {directory ? null : (
+        <Suspense fallback={null}>
+          <NotFoundGoals />
+        </Suspense>
+      )}
     </div>
   );
 }

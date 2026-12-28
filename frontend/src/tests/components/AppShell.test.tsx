@@ -29,14 +29,14 @@ vi.mock('@/components/layout/FooterWithFeedback', () => ({
   FooterWithFeedback: () => <footer>Footer</footer>,
 }));
 
-test('owns one shell with a first-focusable skip link and no page heading', () => {
+test('owns one shell with a first-focusable skip link and no page heading', async () => {
   const { container } = render(
     <AppShell>
       <h1>Page-owned title</h1>
     </AppShell>,
   );
-  expect(screen.getAllByRole('banner')).toHaveLength(1);
-  expect(screen.getAllByRole('contentinfo')).toHaveLength(1);
+  expect(await screen.findAllByRole('banner')).toHaveLength(1);
+  expect(await screen.findAllByRole('contentinfo')).toHaveLength(1);
   const main = screen.getByRole('main');
   expect(main).toHaveAttribute('id', 'content');
   expect(main).toHaveAttribute('tabindex', '-1');
@@ -76,7 +76,7 @@ test.each([
       </AppShell>,
     );
     for (const role of ['banner', 'main', 'contentinfo'])
-      expect(screen.getAllByRole(role)).toHaveLength(1);
+      expect(await screen.findAllByRole(role)).toHaveLength(1);
     expect(screen.getAllByRole('heading', { level: 1 })).toHaveLength(1);
   },
 );

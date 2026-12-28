@@ -176,6 +176,8 @@ queue:
   # The network whose treasury contracts are tracked (#864). Preview tracks Mainnet too,
   # once TREASURY_TRACKING_API_PROJECT_ID is in the queue env file. Empty turns it off.
   treasuryTrackingNetwork: mainnet
+  # One read a day of Sundae's treasury site (#874). Off, the last good reading stays.
+  sundaeSyncEnabled: true
   replicaCount: 2
   # PodMonitor + queue PrometheusRule (templates/queue.monitoring.yaml).
   monitoring:
@@ -190,6 +192,12 @@ queue:
 
 frontend:
   replicaCount: 2
+  # Scales between replicaCount and maxReplicas on average CPU per pod.
+  # Next.js renders on one thread, so a pod slows down near one core.
+  autoscaling:
+    enabled: false
+    maxReplicas: 5
+    targetCPU: 500m
   # Serves /sitemap.xml and names it in robots.txt; production only.
   sitemapEnabled: false
   # Baseline of the live `agent-tools` setting (#847).
@@ -314,6 +322,13 @@ preserveExistingAppEnv: false
 probeGuard:
   enabled: true
   pathRegex: '(?i)^/(.*/)?(\.env[^/]*|\.(git|svn|hg|bzr)(/.*)?|\.(aws|ssh|docker|kube|npmrc|DS_Store|htaccess|htpasswd|vscode|idea)(/.*)?|[^/]*\.(php[0-9]?|phtml)|(wp-admin|wp-includes|wp-content|wp-json|wordpress|phpmyadmin|cgi-bin)(/.*)?|[^/]*\.(sql|bak|old|swp)|(id_rsa|id_dsa|id_ecdsa|id_ed25519|credentials|gcp-sa|service[-_]account|secrets?)\.(json|ya?ml|txt|pem|key)|[^/]*\.js\.map)$'
+
+# Crawler guard: refuses matching user agents with a 403 from Traefik on the site
+# and API hosts. Lightpanda took the site down on 2026-12-28. Set enabled: false
+# to remove it.
+crawlerGuard:
+  enabled: true
+  userAgentRegex: '(?i)lightpanda'
 
 # CloudNativePG >= 1.31 features. Both change the Cluster spec and so roll the
 # instances once. Mirrors the 2lovelaces infrastructure charts

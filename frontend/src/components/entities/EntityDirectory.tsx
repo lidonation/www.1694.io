@@ -1,5 +1,6 @@
 'use client';
 
+import { linksCatalyst } from '@/lib/catalystProposals';
 import { useState } from 'react';
 import { useFormatter, useTranslations, useLocale } from 'next-intl';
 import { headerDestinations } from '@/components/layout/header.types';
@@ -36,7 +37,11 @@ function figureFor(
   row: EntityListRow,
   reason: (key: string) => string,
 ): EntityCardFigure {
-  const figure = row.awarded;
+  const { awarded: figure, paidInUsdm } = row;
+  // A request that was never enacted awards a true zero, which is no ada amount either.
+  const hasAda = figure.kind === 'amount' || figure.kind === 'on group page';
+  if (!hasAda && paidInUsdm?.kind === 'amount')
+    return { kind: 'usdm', amount: paidInUsdm.amount };
   switch (figure.kind) {
     case 'amount':
     case 'zero':
@@ -307,7 +312,7 @@ export function EntityDirectory({
                     }}
                     governanceActions={row.governanceActionsCount}
                     proposals={row.offChainProposalsCount}
-                    catalystGroup={row.catalystGroup}
+                    catalyst={linksCatalyst(row)}
                     figure={figureFor(row, (reason) => t(`reasons.${reason}`))}
                   />
                 ))}

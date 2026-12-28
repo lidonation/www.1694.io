@@ -9,6 +9,7 @@ import { cx } from '@/components/ui/classes';
 import { FigureStub } from './FigureStub';
 import { useFigureTranslations } from './useFigureTranslations';
 import {
+  decimalText,
   figureDifference,
   isNumericFigure,
   isZeroFigure,
@@ -108,12 +109,21 @@ function SourceRow({
         />
       </div>
     );
-  const quoted = value.kind === 'quote';
-  const text = quoted
-    ? t('quotation', { text: value.text })
-    : numericText(value, locale);
-  let speech = text;
-  if (!quoted) {
+  let text: ReactNode;
+  let speech: string;
+  if (value.kind === 'quote')
+    speech = text = t('quotation', { text: value.text });
+  else if (value.kind === 'token') {
+    const amount = decimalText(value.amount, locale);
+    speech = `${amount} ${value.ticker}`;
+    text = (
+      <>
+        {amount}
+        <span translate="no"> {value.ticker}</span>
+      </>
+    );
+  } else {
+    text = numericText(value, locale);
     speech = numericSpeech(value, locale);
     if (value.kind === 'ada') speech = t('adaSpeech', { value: speech });
   }

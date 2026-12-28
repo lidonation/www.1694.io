@@ -45,8 +45,17 @@ const unknownReasons = {
   'return-shared-by-group': 'returned_for_the_whole_group',
   'mixed-currencies': 'mixed_currencies',
   'shared-between-entities': 'shared_between_entities',
+  'shared-project': 'shared_project',
 } as const;
 
+const tokensSchema = z
+  .array(
+    z.object({
+      ticker: z.string(),
+      amount: z.string().regex(/^\d+(?:\.\d+)?$/),
+    }),
+  )
+  .optional();
 const figureShape = z.object({
   amountAda: adaAmountSchema
     .optional()
@@ -54,7 +63,8 @@ const figureShape = z.object({
   milestones: z
     .object({ completed: count, total: count })
     .optional()
-    .describe('In place of an amount when the contract pays in a stablecoin.'),
+    .describe('In place of an amount when it is paid in stablecoins only.'),
+  tokens: tokensSchema.describe('Also paid, in assets other than ada.'),
   source: z
     .enum(['on_chain', 'reported', 'entity'])
     .optional()
@@ -63,6 +73,11 @@ const figureShape = z.object({
   leavesOutActions: count
     .optional()
     .describe('Actions that another entity received too, not in the amount.'),
+  leavesOutProjects: count
+    .optional()
+    .describe(
+      'Projects that also pay for actions of others, not in the amount.',
+    ),
   unknown: z
     .enum(['not_published', 'on_group_page', ...Object.values(unknownReasons)])
     .optional()
@@ -88,10 +103,12 @@ const figure = z.union([
         recordedOn: text,
       }),
       excludesShared: count.optional(),
+      tokens: tokensSchema,
     })
-    .transform(({ amount, source, excludesShared }): Figure => ({
+    .transform(({ amount, source, excludesShared, tokens }): Figure => ({
       amountAda: amount,
       source: sourceNames[source.kind],
+      tokens,
       readAt: (source.readAt ?? source.recordedOn)?.slice(0, 10),
       leavesOutActions: excludesShared,
     })),
@@ -101,9 +118,11 @@ const figure = z.union([
       completed: count,
       total: count,
       excludesShared: count.optional(),
+      tokens: tokensSchema,
     })
-    .transform(({ completed, total, excludesShared }): Figure => ({
+    .transform(({ completed, total, excludesShared, tokens }): Figure => ({
       milestones: { completed, total },
+      tokens,
       leavesOutActions: excludesShared,
     })),
   z
@@ -122,6 +141,45 @@ const figure = z.union([
     .transform((): Figure => ({ unknown: 'on_group_page' })),
 ]);
 
+const usdmShape = z.object({
+  currency: z.literal('USDM').describe('A US dollar token. Not in ada.'),
+  amount: z.string().optional(),
+  source: z.literal('reported').optional(),
+  readAt: z.string().optional(),
+  leavesOutAgreements: count
+    .optional()
+    .describe('Agreements with another entity too, not in the amount.'),
+  unknown: z
+    .enum(['shared_between_entities'])
+    .optional()
+    .describe('Why there is no amount.'),
+});
+const usdmPayments = z
+  .discriminatedUnion('kind', [
+    z.object({
+      kind: z.literal('amount'),
+      currency: z.literal('USDM'),
+      amount: z.string().regex(/^\d+(?:\.\d+)?$/),
+      source: z.object({ kind: z.literal('reported'), readAt: z.string() }),
+      excludesShared: count.optional(),
+    }),
+    z.object({
+      kind: z.literal('not attributable'),
+      reason: z.literal('shared-between-entities'),
+    }),
+  ])
+  .transform((paid): z.input<typeof usdmShape> =>
+    paid.kind === 'amount'
+      ? {
+          currency: paid.currency,
+          amount: paid.amount,
+          source: paid.source.kind,
+          readAt: paid.source.readAt.slice(0, 10),
+          leavesOutAgreements: paid.excludesShared,
+        }
+      : { currency: 'USDM', unknown: unknownReasons[paid.reason] },
+  );
+
 const listResponse = z.object({
   data: z.array(
     z.object({
@@ -131,6 +189,7 @@ const listResponse = z.object({
       governanceActionsCount: count,
       offChainProposalsCount: count,
       awarded: figure,
+      paidInUsdm: usdmPayments.optional(),
     }),
   ),
   totalItems: count,
@@ -147,7 +206,7 @@ const sorts = {
 export const listEntities = defineTool({
   name: 'list_entities',
   description:
-    'Lists the organisations, companies, projects and people that asked for Cardano treasury funds, six per page, with the ada awarded to each and how many governance actions and budget proposals they have. The largest award comes first. Use get_entity for what the funds were for. An entity has its page at /cardano-treasury-funded-entities/{entity}, after the language in the address.',
+    'Lists the organisations, companies, projects and people that asked for Cardano treasury funds, six per page, with the ada awarded to each, what agreements paid it in USDM, and how many governance actions and budget proposals they have. The largest award comes first. Use get_entity for what the funds were for. An entity has its page at /cardano-treasury-funded-entities/{entity}, after the language in the address.',
   annotations,
   input: z.object({
     query: z
@@ -182,6 +241,12 @@ export const listEntities = defineTool({
           .omit({ milestones: true, readAt: true })
           .describe(
             'All treasury funds and grants. on_group_page: see get_funding_group.',
+          ),
+        paidUsdm: z
+          .string()
+          .optional()
+          .describe(
+            'Paid under agreements in USDM, a US dollar token. In no ada amount. See get_entity.',
           ),
       }),
     ),
@@ -218,6 +283,7 @@ export const listEntities = defineTool({
         governanceActions: row.governanceActionsCount,
         budgetProposals: row.offChainProposalsCount,
         awarded: row.awarded,
+        paidUsdm: row.paidInUsdm?.amount,
       })),
     });
     // Names share the room that is left, so a full page always fits.
@@ -249,13 +315,34 @@ const profileResponse = z.object({
   // An entity that is also a group has neither: they are on the group's page.
   proposals: z.object({ totalItems: count }).optional(),
   funds: z
-    .object({ awarded: figure, distributed: figure, returned: figure })
+    .object({
+      awarded: figure,
+      distributed: figure,
+      returned: figure,
+      sharedProjects: z.array(z.unknown()).optional(),
+      paidInUsdm: usdmPayments.optional(),
+      onlyUsdm: z.literal(true).optional(),
+    })
+    .transform(
+      ({ sharedProjects, distributed, paidInUsdm, onlyUsdm, ...funds }) => ({
+        ...(!onlyUsdm && {
+          ...funds,
+          distributed: {
+            ...distributed,
+            leavesOutProjects: sharedProjects?.length || undefined,
+          },
+        }),
+        paidInUsdm,
+      }),
+    )
     .optional(),
   alsoOn1694: z.object({
     groups: z.array(z.object({ slug: z.string() })),
     dreps: z.array(z.object({ id: z.string() })),
   }),
   catalystGroup: text,
+  /** Older API builds send only the group. */
+  hasCatalystProposals: z.boolean().optional(),
   readAt: z.string(),
   stale: z.boolean(),
 });
@@ -353,7 +440,7 @@ const changeOf = ({
   return change && publicChanges.has(change) ? change : undefined;
 };
 
-const currency = z.enum(['ADA', 'USD']);
+const currency = z.enum(['ADA', 'USD', 'USDM']);
 const catalystStatus = z.enum([
   'funded',
   'not_approved',
@@ -394,18 +481,21 @@ const catalystResponse = z.object({
 });
 type Catalyst = z.output<typeof catalystResponse>;
 
-/** An amount under the name of its currency; the two are never added up. */
+const currencySuffix = { ADA: 'Ada', USD: 'Usd', USDM: 'Usdm' } as const;
+/** An amount under the name of its currency; currencies are never added up. */
 const inCurrency = <Name extends string>(
   name: Name,
   unit: z.output<typeof currency>,
   amount: number,
 ) =>
-  (unit === 'ADA'
-    ? { [`${name}Ada`]: adaDecimal.parse(amount) }
-    : { [`${name}Usd`]: amount }) as Partial<
-    Record<`${Name}Ada`, string> & Record<`${Name}Usd`, number>
+  ({
+    [`${name}${currencySuffix[unit]}`]:
+      unit === 'ADA' ? adaDecimal.parse(amount) : amount,
+  }) as Partial<
+    Record<`${Name}Ada`, string> & Record<`${Name}${'Usd' | 'Usdm'}`, number>
   >;
 
+const usdm = usd.describe('In USDM, a US dollar token.');
 const catalystShape = z.object({
   proposals: count,
   funded: count,
@@ -416,6 +506,8 @@ const catalystShape = z.object({
   receivedAda: adaAmountSchema.optional(),
   awardedUsd: usd.optional(),
   receivedUsd: usd.optional(),
+  awardedUsdm: usdm.optional(),
+  receivedUsdm: usdm.optional(),
   readAt: z.string(),
 });
 const catalystFields = ({
@@ -435,10 +527,10 @@ const catalystFields = ({
 });
 
 const readCatalyst = (
-  { slug, catalystGroup }: Profile,
+  { slug, catalystGroup, hasCatalystProposals }: Profile,
   api: PublicFetcher,
 ): Promise<Catalyst | undefined> =>
-  catalystGroup
+  (hasCatalystProposals ?? catalystGroup)
     ? api.get([LIST, slug, 'catalyst-proposals'], catalystResponse)
     : Promise.resolve(undefined);
 
@@ -498,7 +590,7 @@ async function readSection(
 export const getEntity = defineTool({
   name: 'get_entity',
   description:
-    'Describes one organisation, company, project or person that asked for Cardano treasury funds: the ada awarded, paid out and returned, and its Project Catalyst funding, which is separate from the treasury. Name a section to page through its governance actions, budget proposals, Catalyst proposals or public record, which say what the funds were for. Use search or list_entities to find it.',
+    'Describes one organisation, company, project or person that asked for Cardano treasury funds: the ada awarded, paid out and returned, what agreements paid it in USDM, and its Project Catalyst funding, which is separate from the treasury. Name a section to page through its governance actions, budget proposals, Catalyst proposals or public record, which say what the funds were for. Use search or list_entities to find it.',
   annotations,
   input: z.object({
     entity: slugInput.describe(
@@ -536,14 +628,19 @@ export const getEntity = defineTool({
     drepIds: z.array(z.string()).optional().describe('DReps it runs.'),
     awarded: figureShape
       .optional()
-      .describe('All treasury funds and grants it was awarded.'),
+      .describe(
+        'All treasury funds and grants it was awarded. Absent, like the two below, when it was paid in USDM only.',
+      ),
     distributed: figureShape.optional().describe('Paid out to it so far.'),
     returned: figureShape.optional().describe('Given back to the treasury.'),
+    paidInUsdm: usdmShape
+      .optional()
+      .describe('Paid so far under agreements. In none of the ada amounts.'),
     governanceActionsTotal: count.optional(),
     budgetProposalsTotal: count.optional(),
     catalyst: catalystShape
       .nullish()
-      .describe('Null when 1694.io knows no Project Catalyst group of it.'),
+      .describe('Null when 1694.io knows no Project Catalyst proposals of it.'),
     readAt: z
       .string()
       .optional()
@@ -600,10 +697,12 @@ export const getEntity = defineTool({
           completion,
           awardedAda: adaAmountSchema.optional(),
           awardedUsd: usd.optional(),
+          awardedUsdm: usdm.optional(),
           requestedAda: adaAmountSchema
             .optional()
             .describe('Given when it was not funded.'),
           requestedUsd: usd.optional(),
+          requestedUsdm: usdm.optional(),
         }),
       )
       .optional(),

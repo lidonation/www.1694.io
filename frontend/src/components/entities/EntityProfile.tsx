@@ -1,5 +1,6 @@
 'use client';
 
+import { linksCatalyst } from '@/lib/catalystProposals';
 import { SplitReadingRail } from '@/components/layout/SplitReadingRail';
 
 import { PlaceholderPanel } from '@/components/ui/ShapedLoader';
@@ -141,7 +142,13 @@ function Identity({ profile }: { profile: Profile }) {
         );
       })}
       <p className="type-caption text-text-secondary">
-        {t(logo ? 'identity.logoShown' : 'identity.noLogo')}
+        {t(
+          !logo
+            ? 'identity.noLogo'
+            : logo.source === 'entity'
+              ? 'identity.logoShown'
+              : 'identity.logoPublic',
+        )}
       </p>
     </Section>
   );
@@ -538,7 +545,7 @@ function Loaded({ profile }: { profile: Profile }) {
           </div>
           <div className="gap-space-6 shell:col-start-1 shell:row-start-1 shell:flex shell:flex-col contents min-w-0">
             <Actions profile={profile} />
-            {profile.catalystGroup && (
+            {linksCatalyst(profile) && (
               <CatalystProposalsPanel slug={profile.slug} name={name} />
             )}
             {hasOwnFigures(profile) ? (

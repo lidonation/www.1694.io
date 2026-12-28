@@ -198,6 +198,25 @@ describe('entity profile', () => {
     }
   });
 
+  test.each([
+    ['public_record', "Logo from the entity's public website or profile."],
+    ['entity', 'Logo shown with permission.'],
+  ] as const)('a logo from %s says where it came from', (source, line) => {
+    const path = '/images/funding-groups/big-blymp-0.png';
+    profile({
+      ...kijani,
+      identity: {
+        ...kijani.identity,
+        logo: {
+          value: { light: path, dark: path, permission: 'Recorded' },
+          source,
+          recordedOn: '2026-12-28',
+        },
+      },
+    });
+    expect(screen.getByText(line)).toBeVisible();
+  });
+
   test('every identity detail says where it came from, links leave 1694.io', () => {
     profile({
       ...kijani,
@@ -392,6 +411,108 @@ describe('entity profile', () => {
         name: 'Figure from Kijani Labs, 20 November 2026: 1,840,000 ada',
       }),
     ).toBeVisible();
+  });
+
+  test('funds: what USDM agreements paid stands beside the ada totals, in its own currency', async () => {
+    const report = { url: 'https://example.org', readAt: '2026-12-28' };
+    const record = { ...report, name: 'Payment record in the transaction' };
+    const paidInUsdm: NonNullable<Profile['funds']>['paidInUsdm'] = {
+      kind: 'amount',
+      currency: 'USDM',
+      amount: '791390.75',
+      source: {
+        kind: 'reported',
+        reports: [
+          { ...report, name: 'Amaru treasury journal 2025' },
+          record,
+          { ...record, url: 'https://example.org/2' },
+        ],
+        readAt: '2026-12-28',
+      },
+      excludesShared: 1,
+    };
+    const funds = () =>
+      document.querySelector('[data-entity-section="funds"]') as HTMLElement;
+    const headings = () =>
+      within(funds())
+        .getAllByRole('heading', { level: 3 })
+        .map((heading) => heading.textContent);
+    const ada = ['Awarded', 'Distributed', 'Returned to the treasury'];
+
+    const beside = profile({
+      ...kijani,
+      funds: { ...kijani.funds!, paidInUsdm },
+    });
+    expect(headings()).toEqual([...ada, 'Paid in USDM']);
+    const usdm = within(funds()).getByRole('region', { name: 'Paid in USDM' });
+    expect(
+      within(usdm).getByRole('figure', { name: /: 791,390\.75 USDM$/ }),
+    ).toHaveTextContent('791,390.75 USDM');
+    expect(within(usdm).getByText('USDM')).toHaveAttribute('translate', 'no');
+    expect(usdm).toHaveTextContent(
+      /Amaru treasury journal 2025, Payment record in the transaction · read 28\sDecember/,
+    );
+    expect(usdm).toHaveTextContent(
+      'Leaves out 1 agreement shared with another entity.',
+    );
+    expect(usdm).not.toHaveTextContent('₳');
+    await expectNoAxeViolations(beside.container);
+    beside.unmount();
+
+    const only = profile({
+      ...kijani,
+      funds: { ...kijani.funds!, paidInUsdm, onlyUsdm: true },
+    });
+    expect(headings()).toEqual(['Paid in USDM']);
+    expect(within(funds()).queryByText('Not published')).toBeNull();
+    only.unmount();
+
+    const shared = profile({
+      ...kijani,
+      funds: {
+        ...kijani.funds!,
+        paidInUsdm: {
+          kind: 'not attributable',
+          reason: 'shared-between-entities',
+        },
+      },
+    });
+    expect(
+      within(funds()).getByRole('region', { name: 'Paid in USDM' }),
+    ).toHaveTextContent('Not attributable');
+    shared.unmount();
+
+    profile(kijani);
+    expect(headings()).toEqual(ada);
+  });
+
+  test('funds: two payment records of an ada total are named once', () => {
+    const report = {
+      name: 'Payment record in the transaction',
+      readAt: '2026-12-28',
+    };
+    profile({
+      ...kijani,
+      funds: {
+        ...kijani.funds!,
+        distributed: {
+          kind: 'amount',
+          amount: '1213500000000',
+          source: {
+            kind: 'reported',
+            reports: [
+              { ...report, url: 'https://example.org/1' },
+              { ...report, url: 'https://example.org/2' },
+            ],
+            readAt: '2026-12-28',
+          },
+        },
+      },
+    });
+    const distributed = screen.getByRole('region', { name: 'Distributed' });
+    expect(
+      distributed.textContent?.match(/Payment record in the transaction/g),
+    ).toHaveLength(1);
   });
 
   test('funds: actions shared with other recipients are named beside each total', () => {

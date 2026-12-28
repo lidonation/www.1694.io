@@ -9,6 +9,9 @@ import { mboGroupsSchema } from '@/lib/mboGroups';
 import fixture from '../../../cypress/fixtures/mbo-groups.json';
 import { expectNoAxeViolations, renderUi } from './ui/helpers';
 import { detail, detailFor } from './mboDetailFixtures';
+vi.mock('@/components/mbos/MboTreasuryContracts', () => ({
+  MboTreasuryContracts: () => null,
+}));
 vi.mock('@/components/mbos/MboCycleFigures', () => ({
   MboCycleFigures: () => null,
   MboCycleSources: () => null,

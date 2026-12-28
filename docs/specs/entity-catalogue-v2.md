@@ -53,6 +53,21 @@ When a proposal tie matches no stored cycle row, the profile resolves it through
 
 `catalyst-groups.ts` adds the Catalyst Explorer group of every new entity whose group was matched by name, with the group's id, slug and website as evidence.
 
+### Catalyst audit (28 December 2026)
+
+All 11,528 proposals on Catalyst Explorer were compared with the 164 entities. Few teams have a group there, so an entity can also be linked proposal by proposal, in `data/catalyst-proposals-2026-12-28.json`. A proposal is linked when one of these holds, recorded as its `basis`:
+
+- `profile`: a Catalyst profile in the entity's own name is on the team, as proposer or co-proposer.
+- `title`: the title names the entity, or an earlier or short name of it, and one of its people proposed it.
+- `website`: the text on Catalyst Explorer or projectcatalyst.io cites the entity's website and one of its people proposed it.
+- `summary`: the summary names the entity as the one doing the work and one of its people proposed it.
+- `group`: one of its people proposed it and a Catalyst Explorer group of the same people holds it, though that group is not linked as a whole.
+- `team`: one of its people proposed it and the same team account is on another linked proposal that names the entity.
+
+Darlington confirmed three links that names alone do not show: ENCOINS is zkFold's earlier work, the Catalyst profile "Catalyst Rider" is WingRiders' team account, and Splash Labs is the former Spectrum Labs (ErgoDex) team.
+
+A shared name alone links nothing (Lava Network is not Lava), and neither do courses, integrations or marketing by others that only mention an entity. Ikigai Technologies is linked proposal by proposal, because half of its Catalyst Explorer group is other teams' work. Six more groups were linked: Atrium Lab, TapTools, NEWM, snek, SWARM and Clear Contracts (Clarity). Only the ids are used at run time; titles and amounts are still read live.
+
 ### Logos (approved 21 December 2026)
 
 66 of the new entities get their official logo, unaltered, as a 256 px PNG at `/images/funding-groups/<slug>-0.png`: the image of their Catalyst Explorer group, else the site's apple-touch-icon, icon or a 48 px or larger favicon. Page banners, framework placeholder icons and icons under 48 px are not used; those entities keep the initials tile. A white logo on transparency is shown on the fixed dark plate. Each id is added to `PUBLIC_RECORD_LOGO_ENTITIES`.

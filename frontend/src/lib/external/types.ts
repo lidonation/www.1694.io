@@ -2,7 +2,7 @@ import type { Preferences } from '@/lib/preferences/types';
 
 export type Network = 'mainnet' | 'preview';
 export type Explorer = Preferences['explorer'];
-export type ExplorerKind = 'transaction' | 'stakeAddress' | 'drep';
+export type ExplorerKind = 'transaction' | 'stakeAddress' | 'address' | 'drep';
 export type ExternalKind =
   | ExplorerKind
   | 'govtoolAction'

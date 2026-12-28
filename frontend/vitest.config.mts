@@ -22,6 +22,13 @@ export default defineConfig({
   plugins: [jsxInJs],
   resolve: {
     alias: [
+      // Every route is in the App Router; the plain entry is the Pages version.
+      {
+        find: /^next\/dynamic$/,
+        replacement: fromRoot(
+          './node_modules/next/dist/shared/lib/app-dynamic.js',
+        ),
+      },
       { find: /^@\/(.*)$/, replacement: `${fromRoot('./src')}/$1` },
       // packages/ has no node_modules; tsconfig.json has the same alias.
       { find: /^zod$/, replacement: fromRoot('./node_modules/zod') },
