@@ -16,7 +16,7 @@ Migration `1798452000000-EntityWorkRecords` adds:
 
   GitHub ignores case, so GitHub names are stored in lower case.
 
-- **`entity_work_left_out`**: repositories an organisation holds that do not count as its work, each with a reason.
+- **`entity_work_left_out`**: repositories an organisation holds that do not count as its work, each with a reason. One file cannot both list and leave out a repository. Across files, a repository listed on its own counts.
 - **`entity_work_links`**: one work item joined to one award, `suggested` or `confirmed`. The database refuses a confirmed link without `reviewer` and `reviewed_on`, and a suggested link with either.
 
 Items and links carry `basis`, `recorded_on` and `evidence`, as a proposal tie does.
@@ -31,7 +31,7 @@ Items and links carry `basis`, `recorded_on` and `evidence`, as a proposal tie d
 | A funding group's slug, such as `intersect` or `amaru` | The proposal ID in the entity's proposal tie | It has that proposal tie                                                     |
 | `project_catalyst`                                     | The Catalyst Explorer proposal ID            | The ID is listed for the entity in `data/catalyst-proposals-2026-12-28.json` |
 
-Catalyst Explorer is read live and an import runs during a deploy, so the import never calls it. To link a proposal that an entity holds only through its Catalyst Explorer group, list its ID for the entity in the Catalyst file as well. A proposal reached both ways is counted once.
+Catalyst Explorer is read live and an import runs during a deploy, so the import never calls it. To link a proposal that an entity holds only through its Catalyst Explorer group, list its ID for the entity in the Catalyst file as well. A proposal reached both ways is counted once. Keep an ID in the Catalyst file while a catalogue links to it: a new database imports every catalogue again and stops when the ID is gone.
 
 A tie that a reviewer made on the live site is not in Preview or in a new database. A catalogue that links work to such an award must list the tie too, or its import stops there.
 
@@ -85,11 +85,11 @@ To link an award to one repository of a listed organisation, list that repositor
 
 This repository is public, so a reviewer's name in a catalogue file is public.
 
-A new file goes live through a migration that calls `seedEntityCatalogueWith`, like every catalogue. A later file can add records, mark an item shared and confirm a suggested link, which then takes the new file's evidence. It never unmarks, unconfirms or deletes. Removing a wrong record needs a migration.
+A new file goes live through a migration that calls `seedEntityCatalogueWith`, like every catalogue. A later file can add records, mark an item shared and confirm a suggested link, which then takes the new file's evidence. It never unmarks, unconfirms or deletes. Removing a wrong record needs a migration, and a migration that deletes ties must delete the links to those awards too.
 
 An import stops, and changes nothing, when work held by two entities is not marked shared or a link names an award the entity does not hold.
 
 ## With the reviewer tools
 
-- Removing an entity's action or proposal tie also removes the links to that award. A later import does not bring them back.
-- Merging two entities moves their work, links and left-out repositories. If both had the same link, a confirmed one is kept over a suggested one.
+- Removing an entity's action or proposal tie also removes the links to that award. A later import does not bring them back while the tie is gone. If a reviewer makes the tie again, list the links in a new file.
+- Merging two entities moves their work, links and left-out repositories. If both had the same link, a confirmed one is kept over a suggested one. If both were tied to the same action, a recipient tie is kept over an administrator tie.
