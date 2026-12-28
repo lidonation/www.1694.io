@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { trackedProjectFields, trackingFields } from './treasuryTracking';
 import { governanceTally } from '@/services/governanceTally.schema';
 
 const readDate = z.union([z.iso.date(), z.iso.datetime({ offset: true })]);
@@ -109,18 +110,7 @@ const contract = z.object({
   projectUrl: z.string().optional().catch(undefined),
   link: z.enum(['matched', 'stated']),
   note: z.string(),
-  milestones: z
-    .array(
-      z.object({
-        // The project's own label, which two of its milestones can share.
-        id: z.string(),
-        position: z.number().int().positive(),
-        asset: z.string(),
-        amount: z.string().regex(/^\d+(?:\.\d+)?$/),
-        state: z.enum([...distributionParts, 'replaced']),
-      }),
-    )
-    .optional(),
+  ...trackedProjectFields,
 });
 // Each subsection falls back on its own, so one malformed part is shown as
 // unavailable without discarding the valid identity and figures beside it.
@@ -156,6 +146,7 @@ export const proposalOnchainSchema = z.object({
       completed: z.number().int().nonnegative().nullish(),
       total: z.number().int().nonnegative().nullish(),
       noMatchedContract: proposalFigure,
+      ...trackingFields,
     })
     .optional()
     .catch(undefined),

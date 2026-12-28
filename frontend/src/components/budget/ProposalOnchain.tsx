@@ -14,6 +14,11 @@ import { lovelaceAdaValue } from '@/lib/valueFormatters';
 import type { ProposalRecord } from '@/lib/proposalDetail';
 import { BUILDER_DAO_GROUP } from '@/lib/fundingGroups';
 import {
+  milestonesStartOpen,
+  readingProblem,
+  trackingProblem,
+} from '@/lib/treasuryTracking';
+import {
   adaLovelace,
   distributionParts,
   onchainSections,
@@ -24,7 +29,15 @@ import { ProposalAwardRounds } from './ProposalAwardRounds';
 import { FigureStub } from './FigureStub';
 import { FigureBySource } from './FigureBySource';
 import { BudgetBar } from './BudgetBar';
+import {
+  NotAvailable,
+  TrackedProject,
+  TrackingReading,
+  TrackingUnavailable,
+  WholeContracts,
+} from './TreasuryTracking';
 import { useOnchainTranslations } from './useOnchainTranslations';
+import { useTrackingTranslations } from './useTrackingTranslations';
 
 export function ProposalFact({
   label,
@@ -64,6 +77,7 @@ export function ProposalActionLink({ record }: { record: ProposalRecord }) {
 export function ProposalOnchain({ record }: { record: ProposalRecord }) {
   const t = useOnchainTranslations();
   const labels = useTranslations('governanceReference');
+  const tracking = useTrackingTranslations();
   const chain = record.onchain;
   const reference = chain?.action ?? chain?.lumpSumAction;
   const action =
@@ -123,6 +137,11 @@ export function ProposalOnchain({ record }: { record: ProposalRecord }) {
       <AdaAmount value={lovelaceAdaValue(value)} context="signing" />
     );
   const distribution = chain?.distribution;
+  const problem = distribution && trackingProblem(distribution);
+  // A whole contract that could not be read is why its return is missing too.
+  const returnProblem = readingProblem(distribution?.reading) ?? problem;
+  const wholeContracts = distribution?.wholeContracts ?? [];
+  const startOpen = milestonesStartOpen(distribution?.contracts ?? []);
   const contractLink = ({ id, projectUrl, source }: ProposalContract) => {
     if (projectUrl && httpsDestination(projectUrl))
       return (
@@ -308,39 +327,32 @@ export function ProposalOnchain({ record }: { record: ProposalRecord }) {
     );
   };
   const renderDistribution = () => {
+    if (problem)
+      return (
+        <TrackingUnavailable
+          problem={problem}
+          reading={distribution?.reading}
+        />
+      );
     if (distribution?.mode === 'milestones')
       return (
-        <>
-          <p className="type-label">
-            {distribution.availability === 'measured' &&
-            distribution.completed !== null &&
-            distribution.completed !== undefined &&
-            distribution.total !== null &&
-            distribution.total !== undefined
-              ? t(
-                  record.kind === 'programme'
-                    ? 'releasedMilestones'
-                    : 'milestones',
-                  {
-                    completed: distribution.completed,
-                    total: distribution.total,
-                  },
-                )
-              : t('unavailable')}
-          </p>
-          {distribution.contracts.map((contract) => (
-            <ul key={contract.id} className="space-y-space-2">
-              {contract.milestones?.map((m) => (
-                <li
-                  key={`${m.position}/${m.asset}`}
-                  className="type-body-small wrap-anywhere"
-                >
-                  {m.id}: {m.amount} {m.asset} · {t(m.state)}
-                </li>
-              ))}
-            </ul>
-          ))}
-        </>
+        <p className="type-label">
+          {distribution.availability === 'measured' &&
+          distribution.completed !== null &&
+          distribution.completed !== undefined &&
+          distribution.total !== null &&
+          distribution.total !== undefined
+            ? t(
+                record.kind === 'programme'
+                  ? 'releasedMilestones'
+                  : 'milestones',
+                {
+                  completed: distribution.completed,
+                  total: distribution.total,
+                },
+              )
+            : t('unavailable')}
+        </p>
       );
     const parts = distribution?.parts;
     if (
@@ -372,12 +384,13 @@ export function ProposalOnchain({ record }: { record: ProposalRecord }) {
                   : [],
               )}
           />
-          {!('value' in distribution.noMatchedContract) && (
-            <ProposalFact
-              label={t('unmatched')}
-              figure={distribution.noMatchedContract}
-            />
-          )}
+          {!distribution.basis &&
+            !('value' in distribution.noMatchedContract) && (
+              <ProposalFact
+                label={t('unmatched')}
+                figure={distribution.noMatchedContract}
+              />
+            )}
         </>
       );
     return <ProposalFact label={t('paid')} figure={chain?.paid} />;
@@ -472,22 +485,23 @@ export function ProposalOnchain({ record }: { record: ProposalRecord }) {
         'awardedDistributed',
         <>
           {renderDistribution()}
+          {!problem && distribution?.reading && (
+            <TrackingReading reading={distribution.reading} />
+          )}
           {distribution?.contracts.map((contract) => (
-            <div key={contract.id} className="space-y-space-2">
+            <div
+              key={`${contract.instance}/${contract.id}`}
+              className="space-y-space-2"
+            >
               <dl>{identity(t('contract'), contract.id)}</dl>
               {contractLink(contract)}
-              <p className="type-body-small">
-                {t('readAt')}:{' '}
-                <DateValue value={contract.source.readAt} hideEpoch />
-              </p>
-              <p className="type-body-small" translate="no">
-                {contract.note}
-              </p>
+              <TrackedProject project={contract} defaultOpen={startOpen} />
             </div>
           ))}
-          {distribution?.matched && (
+          {(distribution?.matched || wholeContracts.length > 0) && (
             <p className="type-body-small">{t('matched')}</p>
           )}
+          <WholeContracts contracts={wholeContracts} />
           {groupReports && (
             <div className="space-y-space-4">
               <p className="type-label">{t('thisAward')}</p>
@@ -535,7 +549,13 @@ export function ProposalOnchain({ record }: { record: ProposalRecord }) {
               </p>
             </>
           )}
-          <ProposalFact label={t('returnedTreasury')} figure={returnFigure} />
+          {distribution?.basis && !(returnFigure && 'value' in returnFigure) ? (
+            <NotAvailable>
+              {returnProblem && tracking(`problem.${returnProblem}`)}
+            </NotAvailable>
+          ) : (
+            <ProposalFact label={t('returnedTreasury')} figure={returnFigure} />
+          )}
           {returnFigure && 'scanned' in returnFigure && (
             <p className="type-body-small">
               {t('scanned', { scope: returnFigure.scanned })}

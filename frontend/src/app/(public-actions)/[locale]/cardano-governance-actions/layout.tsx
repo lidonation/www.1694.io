@@ -12,5 +12,6 @@ export default routeMessagesLayout([
   'governanceActionVotes',
   'surveyDetail',
   'surveyLinks',
+  'treasuryTracking',
   'votesTab',
 ]);
