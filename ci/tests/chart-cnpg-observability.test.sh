@@ -103,9 +103,10 @@ for env in preview production; do
   # Volume alert is scoped to this namespace and cluster PVCs.
   if grep -q "namespace=\"$ns\", persistentvolumeclaim=~\"$cluster-" "$tmp/alerts"; then pass; else fail "$env: volume alert not scoped to $ns/$cluster PVCs"; fi
 
-  # The CI deployer has no RBAC in cattle-dashboards, and both releases would
-  # claim the same object: the board stays off unless explicitly enabled.
-  if grep -q 'namespace: cattle-dashboards' "$tmp/out-$env.yaml"; then fail "$env: dashboard rendered by default"; else pass; fi
+  # Both releases would claim the same object, so only production owns the board.
+  if grep -q 'namespace: cattle-dashboards' "$tmp/out-$env.yaml"; then owns=yes; else owns=no; fi
+  if [ "$env" = production ]; then expected=yes; else expected=no; fi
+  if [ "$owns" = "$expected" ]; then pass; else fail "$env: dashboard rendered=$owns, expected $expected"; fi
 done
 
 # R4: dashboard ConfigMap where the sidecar watches, labelled for import,

@@ -4,13 +4,12 @@ watches ONLY the cattle-dashboards namespace and imports every ConfigMap
 labelled grafana_dashboard="1"; a copy of this board in any other namespace
 is silently ignored.
 
-Off by default (cnpg.dashboard.enabled): the CI deployer (gitlab-agent
-ci-voltaire) is bound only in the release namespaces, so creating this object
-fails the whole helm upgrade until infrastructure grants it configmaps
-create/get/patch/update/delete in cattle-dashboards. One board serves both
-environments through its Database picker, so exactly one release may own it:
-enable it in values.prod.yaml only. Enabling it in preview too makes the second
-release fail Helm's ownership check on the shared ConfigMap.
+Enabled in values.prod.yaml only (cnpg.dashboard.enabled): one board serves both
+environments through its Database picker, and enabling it in preview too makes
+the second release fail Helm's ownership check on the shared ConfigMap. The CI
+deployer (gitlab-agent ci-voltaire) needs configmaps create/get/patch/update/
+delete in cattle-dashboards, granted by dashboardConfigMaps in the
+infrastructure repo's ci-access chart; without it the whole helm upgrade fails.
 */ -}}
 {{- if and .Values.cnpg.enabled .Values.cnpg.dashboard.enabled }}
 ---

@@ -228,8 +228,8 @@ cnpg:
     maxSlotWalKeepSize: "15GB"
 
   # INTERNAL::1694 Grafana board (templates/cnpg.dashboard.yaml). Keep false
-  # here: production owns the one shared board, and only once the CI deployer
-  # can write to cattle-dashboards.
+  # here: production owns the one shared board and enables it in
+  # values.prod.yaml.
   dashboard:
     enabled: false
 
