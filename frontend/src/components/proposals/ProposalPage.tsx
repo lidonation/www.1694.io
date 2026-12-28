@@ -16,6 +16,7 @@ import UserMarkdown from '@/components/atoms/UserMarkdown';
 import { UpstreamPollSummary } from '@/components/budget/UpstreamPollSummary';
 import { EkklesiaResultsCard } from '@/components/budget/EkklesiaResultsCard';
 import { GrantDetails, GrantStatus } from '@/components/budget/GrantDetails';
+import { AgreementDetails } from '@/components/budget/ContributorAgreement';
 import { MemberRequestDetails } from '@/components/budget/MemberRequest';
 import { TrackRecordCard } from '@/components/budget/TrackRecordCard';
 import { EkklesiaWhoVotedCard } from '@/components/governance/WhoVotedCard';
@@ -47,7 +48,11 @@ import {
   ProposalOnchainSources,
 } from '@/components/budget/ProposalOnchain';
 import { useOnchainTranslations } from '@/components/budget/useOnchainTranslations';
-import { isOnchainProposal, onchainSections } from '@/lib/proposalOnchain';
+import {
+  isOnchainProposal,
+  proposalOnchainSections,
+  type onchainSections,
+} from '@/lib/proposalOnchain';
 import { useDetailTranslations } from './useDetailTranslations';
 import { raisedPanel as panel } from '@/components/ui/classes';
 
@@ -89,6 +94,7 @@ export function ProposalPage({
   const record = detail?.record;
   const onchain = isOnchainProposal(record);
   const request = record?.memberRequest ?? null;
+  const agreement = record?.agreement ?? null;
   // An unpaid member request never reaches the chain, but its record is complete.
   const recorded = onchain || Boolean(request);
   let vendorLine = ot('notPublished');
@@ -140,7 +146,7 @@ export function ProposalPage({
   const grant = record?.kind === 'grant' ? record.grant : null;
   const hasPollMechanism = !grant && supportsPoll(record?.group);
   let contents: readonly string[] = fields;
-  if (onchain) contents = onchainSections;
+  if (onchain && record) contents = proposalOnchainSections(record);
   // Grants and unpaid member requests are one section, so they need no contents list.
   else if (grant || request) contents = [];
   const closed = record?.cycle.state === 'closed';
@@ -450,7 +456,7 @@ export function ProposalPage({
           {closed && (
             <p className="type-body-small text-text-secondary">{t('closed')}</p>
           )}
-          {record && (recorded || grant) ? (
+          {agreement ? null : record && (recorded || grant) ? (
             <dl className="gap-space-4 tablet:grid-cols-3 grid min-w-0">
               {(['requested', 'awarded', 'paid'] as const).map((metric) => (
                 <div key={metric} className={panel}>
@@ -575,6 +581,7 @@ export function ProposalPage({
                 ) : onchain && record ? (
                   <div data-slot="onchain" className="space-y-space-6">
                     {request && <MemberRequestDetails request={request} />}
+                    {agreement && <AgreementDetails agreement={agreement} />}
                     {slots.onchain ?? <ProposalOnchain record={record} />}
                   </div>
                 ) : request ? (

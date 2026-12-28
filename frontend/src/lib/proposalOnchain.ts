@@ -195,6 +195,11 @@ export const onchainSections = [
   'awardedDistributed',
   'returnedTreasury',
 ] as const;
+/** An agreement lists its own payments, so its page adds only the steps and the return. */
+export const proposalOnchainSections = (record: {
+  agreement?: unknown;
+}): readonly (typeof onchainSections)[number][] =>
+  record.agreement ? ['fundingSteps', 'returnedTreasury'] : onchainSections;
 export const isOnchainProposal = (
   record: { action?: boolean; kind: string } | null | undefined,
 ) =>

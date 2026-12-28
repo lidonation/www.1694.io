@@ -7759,6 +7759,29 @@
     "budgetVotes": "Bỏ phiếu ngân sách",
     "grantRounds": "Vòng tài trợ"
   },
+  "agreements": {
+    "title": "Thỏa thuận",
+    "state": {
+      "paid": "Đã thanh toán",
+      "part-paid": "Đã thanh toán một phần",
+      "no-total": "Đã có khoản thanh toán"
+    },
+    "total": "Giá trị thỏa thuận",
+    "noTotal": "Không tìm thấy tổng số",
+    "paid": "Đã thanh toán đến nay",
+    "scope": "Lĩnh vực công việc",
+    "signed": "Ký ngày <date></date>",
+    "onChain": "{count, plural, other {# khoản thanh toán}} trên chuỗi, lần cuối vào <date></date>.",
+    "payments": "Các khoản thanh toán",
+    "paidFor": "Thanh toán cho",
+    "date": "Ngày",
+    "treasury": "Ngân quỹ",
+    "amount": "Số tiền",
+    "transaction": "Xem giao dịch",
+    "milestones": "Các cột mốc đã thỏa thuận",
+    "milestone": "Cột mốc",
+    "due": "Hạn"
+  },
   "memberRequests": {
     "title": "Yêu cầu cấp vốn",
     "requested": "Đã yêu cầu",

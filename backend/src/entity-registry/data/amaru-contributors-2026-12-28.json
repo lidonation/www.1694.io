@@ -1,0 +1,514 @@
+{
+  "version": "amaru-contributors-2026-12-28",
+  "entities": [
+    {
+      "id": "ent_antithesis",
+      "slug": "antithesis",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Antithesis",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the payment record of transaction affe90d1 and its own website, read 2026-12-28."
+        },
+        {
+          "field": "description",
+          "value": "Antithesis runs a platform that tests software automatically to find bugs.",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the payment record of transaction affe90d1 and its own website, read 2026-12-28."
+        },
+        {
+          "field": "website",
+          "value": "https://antithesis.com",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "The company’s own website, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the 2026 payment records of the Amaru treasuries.",
+          "proposalSource": "amaru",
+          "proposalId": "amaru-2026-antithesis-testing"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_crypto_accounting_group",
+      "slug": "crypto-accounting-group",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Crypto Accounting Group",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the payment records of the Amaru treasuries, read 2026-12-28."
+        },
+        {
+          "field": "description",
+          "value": "Crypto Accounting Group does the accounting for Amaru and converts USDM payments for its contributors.",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the payment records of the Amaru treasuries, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the 2026 payment records of the Amaru treasuries.",
+          "proposalSource": "amaru",
+          "proposalId": "amaru-2026-accounting"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_cyber_castellum",
+      "slug": "cyber-castellum",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Cyber Castellum",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the payment records of the Amaru network compliance treasury and its own website, read 2026-12-28."
+        },
+        {
+          "field": "description",
+          "value": "Cyber Castellum is a cybersecurity consulting firm in the United States.",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the payment records of the Amaru network compliance treasury and its own website, read 2026-12-28."
+        },
+        {
+          "field": "website",
+          "value": "https://cybercastellum.com",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "The company’s own website, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the 2026 payment records of the Amaru treasuries.",
+          "proposalSource": "amaru",
+          "proposalId": "amaru-2026-security-research"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_cz_ventures",
+      "slug": "cz-ventures",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "CZ Ventures",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the payment records of the Amaru operations treasury, read 2026-12-28."
+        },
+        {
+          "field": "description",
+          "value": "CZ Ventures does project and product management for Amaru.",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the payment records of the Amaru operations treasury, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the 2026 payment records of the Amaru treasuries.",
+          "proposalSource": "amaru",
+          "proposalId": "amaru-2026-project-management-h1"
+        },
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the 2026 payment records of the Amaru treasuries.",
+          "proposalSource": "amaru",
+          "proposalId": "amaru-2026-project-management-h2"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_open_the_lead",
+      "slug": "open-the-lead",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Open The Lead",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the Amaru treasury journal and its own website, read 2026-12-28."
+        },
+        {
+          "field": "description",
+          "value": "Open The Lead organised the node diversity workshops for Amaru.",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the Amaru treasury journal and its own website, read 2026-12-28."
+        },
+        {
+          "field": "website",
+          "value": "https://www.openthelead.com",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "The company’s own website, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the 2025 payment records of the Amaru treasuries.",
+          "proposalSource": "amaru",
+          "proposalId": "amaru-2025-node-diversity-events"
+        },
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the 2026 payment records of the Amaru treasuries.",
+          "proposalSource": "amaru",
+          "proposalId": "amaru-2026-node-diversity-porto"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_pankzsoft",
+      "slug": "pankzsoft",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Pankzsoft",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the Amaru treasury journal, and its Project Catalyst Fund 14 proposal, read 2026-12-28."
+        },
+        {
+          "field": "description",
+          "value": "Pankzsoft is a French software cooperative that worked on consensus and simulation for Amaru.",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the Amaru treasury journal, and its Project Catalyst Fund 14 proposal, read 2026-12-28."
+        },
+        {
+          "field": "github",
+          "value": "https://github.com/Pankzsoft",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "The company’s GitHub organisation, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the 2025 payment records of the Amaru treasuries.",
+          "proposalSource": "amaru",
+          "proposalId": "amaru-2025-consensus-development"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_rksw",
+      "slug": "rksw",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "RKSW",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the Amaru treasury journal and the payment records of the core development treasury, read 2026-12-28."
+        },
+        {
+          "field": "description",
+          "value": "RKSW is a German software company that works on networking and consensus for Amaru.",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the Amaru treasury journal and the payment records of the core development treasury, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the 2025 payment records of the Amaru treasuries.",
+          "proposalSource": "amaru",
+          "proposalId": "amaru-2025-p2p-networking"
+        },
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the 2026 payment records of the Amaru treasuries.",
+          "proposalSource": "amaru",
+          "proposalId": "amaru-2026-networking-rksw-h1"
+        },
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the 2026 payment records of the Amaru treasuries.",
+          "proposalSource": "amaru",
+          "proposalId": "amaru-2026-networking-rksw-h2"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_wolf_pxl",
+      "slug": "wolf-pxl",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Wolf Pxl",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the payment records of the Amaru operations treasury, read 2026-12-28."
+        },
+        {
+          "field": "description",
+          "value": "Wolf Pxl is a French company that does operations work and stake pool relations for Amaru.",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the payment records of the Amaru operations treasury, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the 2026 payment records of the Amaru treasuries.",
+          "proposalSource": "amaru",
+          "proposalId": "amaru-2026-spo-devops"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_sundaeswap_labs",
+      "slug": "sundaeswap-labs",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Sundae Labs",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: SundaeSwap Labs."
+        },
+        {
+          "field": "website",
+          "value": "https://sundae.fi",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Verified 2026-12-21: website https://sundae.fi names the organisation (checked 2026-12-21); Catalyst Explorer group \"Sundae Labs\" (sundae-labs)."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/sundaeswap-labs-0.png",
+            "dark": "/images/funding-groups/sundaeswap-labs-0.png",
+            "icon": null,
+            "sources": [
+              "https://storage.2lovelaces.com/catalystexplorer/media/100/sundae-labs-logo-thumbnail.jpg"
+            ],
+            "fetchedAt": "2026-12-21",
+            "permission": "Lido Nation approved on 2026-12-21 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its Catalyst Explorer group, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Logo image of the organisation's Catalyst Explorer group at https://storage.2lovelaces.com/catalystexplorer/media/100/sundae-labs-logo-thumbnail.jpg, fetched 2026-12-21."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the 2025 payment records of the Amaru treasuries.",
+          "proposalSource": "amaru",
+          "proposalId": "amaru-2025-phase-2-validations"
+        },
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the 2025 payment records of the Amaru treasuries.",
+          "proposalSource": "amaru",
+          "proposalId": "amaru-2025-plutus-virtual-machine"
+        },
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the 2025 payment records of the Amaru treasuries.",
+          "proposalSource": "amaru",
+          "proposalId": "amaru-2025-consensus-simulation"
+        },
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the 2025 payment records of the Amaru treasuries.",
+          "proposalSource": "amaru",
+          "proposalId": "amaru-2025-amaru-doctor"
+        },
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the 2025 payment records of the Amaru treasuries.",
+          "proposalSource": "amaru",
+          "proposalId": "amaru-2025-cbor-decoding"
+        },
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the 2025 payment records of the Amaru treasuries.",
+          "proposalSource": "amaru",
+          "proposalId": "amaru-2025-hourly-work"
+        },
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the 2026 payment records of the Amaru treasuries.",
+          "proposalSource": "amaru",
+          "proposalId": "amaru-2026-core-development-sundae"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_amaru",
+      "slug": "amaru",
+      "kind": "open_source_project",
+      "details": [
+        {
+          "field": "name",
+          "value": "Amaru",
+          "source": "public_record",
+          "recordedOn": "2026-12-02",
+          "evidence": "Rebuilt on 2026-12-21 from the live 1694.io entity record, which was imported from the public record on 2026-12-02."
+        },
+        {
+          "field": "description",
+          "value": "Amaru is an open-source Cardano node written in Rust. The Amaru maintainer committee submits its treasury actions and administers the funds: each year’s budget goes on chain as its own treasury withdrawal. 1694.io shows the record and does not run the process.",
+          "source": "public_record",
+          "recordedOn": "2026-12-02",
+          "evidence": "Rebuilt on 2026-12-21 from the live 1694.io entity record, which was imported from the public record on 2026-12-02."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/amaru-0.svg",
+            "dark": "/images/funding-groups/amaru-1.svg",
+            "icon": "/images/funding-groups/amaru-2.svg",
+            "sources": [
+              "https://amaru.global/_astro/logo-light.C5lipD4m.svg",
+              "https://amaru.global/_astro/logo-dark.De0RyNtz.svg",
+              "https://amaru.global/layout/logo-icon.svg"
+            ],
+            "fetchedAt": "2026-12-02",
+            "permission": "Darlington approved official unaltered logo beside the group name; spec09 decisions 7, 24, 26 and 40. No broader trademark licence asserted.",
+            "lightTreatment": "Official light version on light tile",
+            "darkTreatment": "Official dark version on dark tile"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-02",
+          "evidence": "Rebuilt on 2026-12-21 from the live 1694.io entity record, which was imported from the public record on 2026-12-02."
+        },
+        {
+          "field": "website",
+          "value": "https://amaru.global/treasury/",
+          "source": "public_record",
+          "recordedOn": "2026-12-02",
+          "evidence": "Rebuilt on 2026-12-21 from the live 1694.io entity record, which was imported from the public record on 2026-12-02."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "The Amaru maintainer committee wrote and administers it.",
+          "proposalSource": "amaru",
+          "proposalId": "60ed6ab43c840ff888a8af30a1ed27b41e9f4a91a89822b2b63d1bfc52aeec45#0"
+        },
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "The Amaru maintainer committee wrote and administers it.",
+          "proposalSource": "amaru",
+          "proposalId": "2f2fc2539dde550d3c83bea67c11b03861407976bbe8d07c5b0e124aa8a12baa#0"
+        },
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "The Amaru maintainer committee wrote and administers it.",
+          "proposalSource": "amaru",
+          "proposalId": "amaru-2026-spo-pioneer-incentive"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    }
+  ]
+}

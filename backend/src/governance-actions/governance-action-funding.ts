@@ -87,10 +87,12 @@ export async function readActionFunding(
       rows = parsed.data.rows;
     }
     if (link.mandate_action_id === actionRef) {
+      // An agreement is paid from a withdrawal that is already listed.
       const funded = rows?.filter(
         (r) =>
-          (r.kind === 'award' && r.distributionTransaction !== null) ||
-          ('value' in r.awarded && r.awarded.value > 0),
+          !r.agreement &&
+          ((r.kind === 'award' && r.distributionTransaction !== null) ||
+            ('value' in r.awarded && r.awarded.value > 0)),
       );
       mandates.push({
         ...cycleIdentity(link),

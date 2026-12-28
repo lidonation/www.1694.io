@@ -7759,6 +7759,29 @@
     "budgetVotes": "Budget votes",
     "grantRounds": "Grant rounds"
   },
+  "agreements": {
+    "title": "The agreement",
+    "state": {
+      "paid": "Paid",
+      "part-paid": "Part paid",
+      "no-total": "Payments made"
+    },
+    "total": "Agreed",
+    "noTotal": "No total found",
+    "paid": "Paid so far",
+    "scope": "Area of work",
+    "signed": "Signed on <date></date>",
+    "onChain": "{count, plural, one {# payment} other {# payments}} on chain, the last on <date></date>.",
+    "payments": "Payments",
+    "paidFor": "Paid for",
+    "date": "Date",
+    "treasury": "Treasury",
+    "amount": "Amount",
+    "transaction": "View transaction",
+    "milestones": "Agreed milestones",
+    "milestone": "Milestone",
+    "due": "Due"
+  },
   "memberRequests": {
     "title": "The funding request",
     "requested": "Requested",

@@ -16,7 +16,8 @@ import { BUILDER_DAO_GROUP } from '@/lib/fundingGroups';
 import {
   adaLovelace,
   distributionParts,
-  onchainSections,
+  proposalOnchainSections,
+  type onchainSections,
   type ProposalContract,
   type ProposalFigure,
 } from '@/lib/proposalOnchain';
@@ -81,18 +82,20 @@ export function ProposalOnchain({ record }: { record: ProposalRecord }) {
   const missing = () => (
     <p className="type-body-small text-text-secondary">{t('unavailable')}</p>
   );
+  const sections = proposalOnchainSections(record);
   const section = (
     key: (typeof onchainSections)[number],
     children: ReactNode,
-  ) => (
-    <section
-      id={key}
-      className="bg-surface-raised border-border-subtle rounded-large p-space-5 space-y-space-4 min-w-0 scroll-mt-24 border"
-    >
-      <h2 className="type-title-md">{t(key)}</h2>
-      {children}
-    </section>
-  );
+  ) =>
+    sections.includes(key) && (
+      <section
+        id={key}
+        className="bg-surface-raised border-border-subtle rounded-large p-space-5 space-y-space-4 min-w-0 scroll-mt-24 border"
+      >
+        <h2 className="type-title-md">{t(key)}</h2>
+        {children}
+      </section>
+    );
   const identity = (
     label: string,
     value: string | null | undefined,

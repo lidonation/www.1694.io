@@ -468,6 +468,34 @@ describe('get_budget_proposal', () => {
     });
   });
 
+  test('gives what a contributor agreement paid, in its own currency', async () => {
+    const source = `https://cexplorer.io/tx/${'a'.repeat(64)}`;
+    const agreement = {
+      summary: 'Operations work for stake pools.',
+      currency: 'USDM',
+      total: 36000,
+      payments: [
+        { amount: 18000.1, paidOn: '2026-10-27' },
+        { amount: 0.2, paidOn: '2026-09-09' },
+      ],
+      source: { url: source },
+    };
+    const { result } = await get({ upstreamText: undefined, agreement });
+    expect(result).toMatchObject({
+      agreement: {
+        currency: 'USDM',
+        agreed: 36000,
+        paid: 18000.3,
+        payments: 2,
+        lastPaidOn: '2026-10-27',
+      },
+      summary: { text: agreement.summary },
+      sourceUrl: source,
+    });
+    const open = await get({ agreement: { ...agreement, total: null } });
+    expect(open.result?.agreement).not.toHaveProperty('agreed');
+  });
+
   test('takes the ID as a page address writes it', async () => {
     const { result } = await run(
       'get_budget_proposal',

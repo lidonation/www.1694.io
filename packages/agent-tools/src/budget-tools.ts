@@ -329,6 +329,8 @@ const memberOutcome = z.enum([
   'not-paid',
 ]);
 
+const agreementCurrency = z.enum(['ADA', 'USDM']);
+
 const recordResponse = z.object({
   record: z.object({
     id: z.string(),
@@ -368,9 +370,39 @@ const recordResponse = z.object({
         source: z.object({ url: z.string() }),
       })
       .nullish(),
+    agreement: z
+      .object({
+        summary: text,
+        currency: agreementCurrency,
+        total: z.number().positive().nullable(),
+        payments: z
+          .array(z.object({ amount: z.number(), paidOn: z.string() }))
+          .min(1),
+        source: z.object({ url: z.string() }),
+      })
+      .nullish(),
   }),
 });
 type ProposalRecord = z.output<typeof recordResponse>['record'];
+
+function agreementFields({
+  currency,
+  total,
+  payments,
+}: NonNullable<ProposalRecord['agreement']>) {
+  return {
+    currency,
+    agreed: total ?? undefined,
+    paid:
+      Math.round(payments.reduce((sum, { amount }) => sum + amount, 0) * 100) /
+      100,
+    payments: payments.length,
+    lastPaidOn: payments
+      .map(({ paidOn }) => paidOn)
+      .sort()
+      .at(-1)!,
+  };
+}
 
 const voteShape = z.object({
   votes: count,
@@ -541,6 +573,23 @@ export const getBudgetProposal = defineTool({
       .describe(
         'Only for a request to a DAO whose members vote on it: one member, one vote.',
       ),
+    agreement: z
+      .object({
+        currency: agreementCurrency.describe(
+          'USDM is a US dollar token. Its amounts are not in ada.',
+        ),
+        agreed: z
+          .number()
+          .optional()
+          .describe('The full price. Absent when no total was found.'),
+        paid: z.number(),
+        payments: count,
+        lastPaidOn: z.string(),
+      })
+      .optional()
+      .describe(
+        'Only for a contributor that a group pays from a treasury withdrawal it already has.',
+      ),
     action: z
       .object({ id: z.string(), status: z.string().optional() })
       .optional()
@@ -580,9 +629,12 @@ export const getBudgetProposal = defineTool({
     return { record, freshness, row, ballot, poll };
   },
   project({ record, freshness, row, ballot, poll }, { pageUrl }) {
-    const { action, upstreamText, memberRequest } = record;
+    const { action, upstreamText, memberRequest, agreement } = record;
     const summary =
-      upstreamText?.summary ?? record.grant?.scope ?? memberRequest?.summary;
+      upstreamText?.summary ??
+      record.grant?.scope ??
+      memberRequest?.summary ??
+      agreement?.summary;
     const reached = record.steps.filter(({ state }) => state !== 'not reached');
     const unavailable = [
       ...(action?.availability === 'unavailable' ? (['action'] as const) : []),
@@ -614,6 +666,7 @@ export const getBudgetProposal = defineTool({
             outcome: memberRequest.outcome,
           }
         : undefined,
+      agreement: agreement ? agreementFields(agreement) : undefined,
       action: action
         ? { id: action.id, status: action.status ?? undefined }
         : undefined,
@@ -623,7 +676,8 @@ export const getBudgetProposal = defineTool({
       sourceUrl:
         upstreamText?.viewUrl ??
         record.grant?.source.url ??
-        memberRequest?.source.url,
+        memberRequest?.source.url ??
+        agreement?.source.url,
       unavailable: unavailable.length ? unavailable : undefined,
     };
     if (!summary?.trim()) return result;

@@ -36,6 +36,11 @@ import { FigureBySource } from '@/components/budget/FigureBySource';
 import { UpstreamPollSummary } from '@/components/budget/UpstreamPollSummary';
 import { useProposalCardTranslations } from '@/components/budget/useProposalCardTranslations';
 import {
+  AgreementFigures,
+  AgreementOnChain,
+  AgreementState,
+} from '@/components/budget/ContributorAgreement';
+import {
   MemberRequestFigures,
   MemberRequestOutcome,
 } from '@/components/budget/MemberRequest';
@@ -168,6 +173,8 @@ function OnChainLine({
         </p>
       </>
     );
+  } else if (proposal.agreement) {
+    content = <AgreementOnChain agreement={proposal.agreement} />;
   } else if (proposal.kind === 'award') {
     const distributionDate = proposal.distributionDate;
     content = (
@@ -383,6 +390,8 @@ export function CycleProposalCard({
         <div title={proposal.status.note}>
           {proposal.memberRequest ? (
             <MemberRequestOutcome request={proposal.memberRequest} />
+          ) : proposal.agreement ? (
+            <AgreementState agreement={proposal.agreement} />
           ) : (
             <Badge kind="neutral" outlined>
               {proposal.upstream?.withdrawn
@@ -417,7 +426,9 @@ export function CycleProposalCard({
       {proposal.memberRequest && (
         <MemberRequestFigures request={proposal.memberRequest} />
       )}
-      {proposal.kind === 'award' ? (
+      {proposal.agreement ? (
+        <AgreementFigures agreement={proposal.agreement} />
+      ) : proposal.kind === 'award' ? (
         <AwardBody proposal={proposal} context={context} entity={entity} />
       ) : proposal.memberRequest ? null : (
         <>

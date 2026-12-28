@@ -232,6 +232,7 @@ function validateReferences(
         });
       if (
         row.kind === 'award' &&
+        !row.agreement &&
         (row.action || !row.recipientAddress || !row.distributionTransaction)
       )
         ctx.addIssue({

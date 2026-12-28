@@ -7759,6 +7759,29 @@
     "budgetVotes": "Budgetabstimmungen",
     "grantRounds": "Förderrunden"
   },
+  "agreements": {
+    "title": "Die Vereinbarung",
+    "state": {
+      "paid": "Bezahlt",
+      "part-paid": "Teilweise bezahlt",
+      "no-total": "Zahlungen erfolgt"
+    },
+    "total": "Vereinbart",
+    "noTotal": "Keine Gesamtsumme gefunden",
+    "paid": "Bisher bezahlt",
+    "scope": "Arbeitsbereich",
+    "signed": "Unterzeichnet am <date></date>",
+    "onChain": "{count, plural, one {# Zahlung} other {# Zahlungen}} on-chain, zuletzt am <date></date>.",
+    "payments": "Zahlungen",
+    "paidFor": "Bezahlt für",
+    "date": "Datum",
+    "treasury": "Kasse",
+    "amount": "Betrag",
+    "transaction": "Transaktion ansehen",
+    "milestones": "Vereinbarte Meilensteine",
+    "milestone": "Meilenstein",
+    "due": "Fällig"
+  },
   "memberRequests": {
     "title": "Der Förderantrag",
     "requested": "Beantragt",

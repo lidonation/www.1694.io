@@ -4,6 +4,7 @@ export default routeMessagesLayout([
   'budgetFigures',
   'entityParts',
   'grants',
+  'agreements',
   'memberRequests',
   'proposalCards',
 ]);

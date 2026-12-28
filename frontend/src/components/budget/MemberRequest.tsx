@@ -8,7 +8,7 @@ import type { MemberRequest } from '@/lib/memberRequest';
 
 type Kpi = MemberRequest['kpis'][number];
 
-function Usd({ value, digits = 0 }: { value: number; digits?: number }) {
+export function Usd({ value, digits = 0 }: { value: number; digits?: number }) {
   const format = useFormatter();
   return (
     <>
