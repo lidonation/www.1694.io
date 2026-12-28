@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - The roadmap page counts new features and fixes in one card, with the split below the total, and shows the hours logged in the chosen period next to it
 - Budget proposal cards stand two to a row on wide screens instead of three, so payment lines and recipient addresses have room
+- The Git log on the page on how 1694.io is built lists every commit of the chosen day in a box that scrolls, so a busy day no longer makes the page long
 
 ### Fixed
 

@@ -57,14 +57,17 @@ function DayCommits({ on, count }: { on: string; count: number }) {
       </div>
     );
   return (
-    <Rows
-      size={5}
-      empty={t('noCommitsDay')}
-      rows={(data?.data ?? []).map((commit) => ({
-        ...commit,
-        end: t(kindLabels[commit.kind]),
-      }))}
-    />
+    // About seven rows show at once. The padding keeps a link's focus ring whole.
+    <div className="-ms-1 max-h-80 overflow-y-auto ps-1 pe-3">
+      <Rows
+        size={Infinity}
+        empty={t('noCommitsDay')}
+        rows={(data?.data ?? []).map((commit) => ({
+          ...commit,
+          end: t(kindLabels[commit.kind]),
+        }))}
+      />
+    </div>
   );
 }
 

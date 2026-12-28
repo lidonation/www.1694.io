@@ -16,7 +16,7 @@
 | R10 | Hidden field, signed expiring form token, link limit and Turnstile run before anything is saved, sent or counted against the hourly limit                         |
 | R11 | If Turnstile is unreachable the draft stays and a retry is offered; the script loads only when the drawer opens; `feedback-intake` still pauses everything        |
 | R12 | Footer card: figures, 90-day weekly chart, three latest changes, report totals, report button, page link; works without project data                              |
-| R13 | Below the four figures, a Git log shows every day of the chosen period as a calendar and lists the commits of the chosen day. It has no period control of its own |
+| R13 | Below the four figures, a Git log shows every day of the chosen period as a calendar and lists every commit of the chosen day in a box that shows about seven and scrolls. It has no period control of its own |
 
 ## Project data
 

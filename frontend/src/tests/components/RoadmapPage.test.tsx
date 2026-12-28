@@ -119,7 +119,7 @@ function view(answer: (address: string) => Response) {
   );
 }
 const commitsOf = (on: string) =>
-  Array.from({ length: 7 }, (_, index) => ({
+  Array.from({ length: 12 }, (_, index) => ({
     kind: index ? 'other' : 'new',
     title: `Work ${index} of ${on}`,
     hash: `abc${index}`,
@@ -317,10 +317,10 @@ test('lists the commits of the day chosen by click, key or button', async () => 
   const log = region('Git log');
   expect(link).toHaveAttribute('href', at('commit/2026-12-22-0'));
   expect(log.getByText('Work 0 of 2026-12-22')).toHaveAttribute('lang', 'en');
-  expect(log.getAllByRole('link')).toHaveLength(5);
-  fireEvent.click(log.getByRole('button', { name: 'Show more' }));
-  expect(log.getAllByRole('link')).toHaveLength(7);
-  expect(log.getAllByRole('link')[5]).toHaveFocus();
+  expect(log.getAllByRole('link')).toHaveLength(12);
+  expect(
+    log.queryByRole('button', { name: 'Show more' }),
+  ).not.toBeInTheDocument();
 
   const latest = log.getByRole('radio', { name: 'Dec 22, 2026: 164 commits' });
   // With Alt it is the browser's own shortcut for going back.
