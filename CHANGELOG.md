@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+## [v2.55.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.55.0) 2026-12-28
+
 ### Added
 
 - The page on how 1694.io is built has a Git log: a calendar with a square for every day, darker with more commits, that follows the page's period buttons. Choosing a day lists its commits with links to GitLab
