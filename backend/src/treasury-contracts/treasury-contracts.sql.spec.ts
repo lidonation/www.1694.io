@@ -12,6 +12,7 @@ import {
 } from 'vitest';
 import {
   createTreasuryTables,
+  loadSundaeReading,
   loadTreasuryLedger,
 } from '../../test/treasury-ledger';
 import { CycleProposalsService } from '../actions-proposals/cycle-proposals.service';
@@ -34,7 +35,11 @@ import { EntityRegistry1796400000000 } from '../migrations/1796400000000-EntityR
 import { EntityMerges1796425500000 } from '../migrations/1796425500000-EntityMerges';
 import matches from '../treasury-matches/data/action-matches-2026-12-27.json';
 import enactedActions from '../treasury-matches/data/enacted-withdrawals-2026-12-27.fixture.json';
-import { CYCLE_CONTRACTS } from './action-distribution';
+import {
+  CYCLE_CONTRACTS,
+  actionDistribution,
+  publicDistribution,
+} from './action-distribution';
 import { TreasuryFiguresService } from './treasury-figures.service';
 import { readTreasuryRecord } from './treasury-record.reader';
 
@@ -134,6 +139,43 @@ describe.skipIf(!url)('live treasury figures (#870, Postgres)', () => {
     if (db.isInitialized) await db.destroy();
     await admin.query(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);
     await admin.destroy();
+  });
+
+  it('links a project only while the last reading of Sundae lists it, with the same figures', async () => {
+    const ref = actionOf('EC-0001-25');
+    const shown = async () => {
+      const { contracts, ...figures } = publicDistribution(
+        actionDistribution(await readTreasuryRecord(db, [ref]), ref, {
+          awarded: BigInt(awardOf(ref)),
+          enacted: true,
+        }),
+      );
+      return {
+        figures,
+        contracts: contracts.map(({ projectUrl: _, ...rest }) => rest),
+        links: contracts.map(({ projectUrl }) => projectUrl),
+      };
+    };
+    const never = await shown();
+    expect(never.links).toEqual([undefined]);
+    expect(never.contracts[0]).not.toHaveProperty('onSundae');
+
+    await loadSundaeReading(db, [
+      { instanceId: intersect2025, projectId: 'EC-0001-25' },
+    ]);
+    const listed = await shown();
+    expect(listed.links).toEqual([
+      `https://treasury.sundae.fi/budgets/${intersect2025}/project/EC-0001-25`,
+    ]);
+
+    // The same ID in another budget is another project.
+    await loadSundaeReading(db, [
+      { instanceId: intersect2026, projectId: 'EC-0001-25' },
+    ]);
+    const removed = await shown();
+    expect(removed.links).toEqual([undefined]);
+    expect(removed).toEqual(never);
+    expect({ ...listed, links: [] }).toEqual({ ...never, links: [] });
   });
 
   describe('a funding cycle', () => {

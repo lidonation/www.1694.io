@@ -107,6 +107,7 @@ const vendorRead = vi.fn<VendorContractReader['read']>(
                   instanceId: ids[0],
                   projectId: 'project',
                   title: null,
+                  onSundae: true,
                   flows: {
                     paid: { lovelace: '118800000' },
                     cancelled: { lovelace: '5' },

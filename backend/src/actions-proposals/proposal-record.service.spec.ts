@@ -106,6 +106,7 @@ function setup() {
       instanceId,
       projectId: `project-${i}`,
       title: null,
+      onSundae: true,
       flows: {},
       paidByMonth: [],
       milestones: [],

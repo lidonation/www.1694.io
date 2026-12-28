@@ -322,5 +322,18 @@
       "removeOnComplete": 24,
       "removeOnFail": 24
     }
+  },
+  {
+    "queue": "treasury-sundae",
+    "id": "treasury-sundae-recurring",
+    "name": "treasury-sundae-job",
+    "every": 86400000,
+    "data": {},
+    "opts": {
+      "attempts": 3,
+      "backoff": { "type": "exponential", "delay": 900000 },
+      "removeOnComplete": 24,
+      "removeOnFail": 24
+    }
   }
 ]

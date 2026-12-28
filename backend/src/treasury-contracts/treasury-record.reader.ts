@@ -59,6 +59,8 @@ export interface TreasuryProject {
   instanceId: string;
   projectId: string;
   title: string | null;
+  /** Whether the last good reading of Sundae's site lists it (#874). */
+  onSundae: boolean;
   flows: Partial<Record<FlowKind, AssetTotals>>;
   paidByMonth: { month: string; lovelace: string }[];
   milestones: {
@@ -147,6 +149,8 @@ export async function readTreasuryRecord(
            ORDER BY c.instance_id) FROM contracts c),'[]'),
        'projects',COALESCE((SELECT jsonb_agg(jsonb_build_object(
            'instanceId',p.instance_id,'projectId',p.project_id,'title',p.title,
+           'onSundae',EXISTS(SELECT 1 FROM treasury_sundae_project u
+             WHERE u.network=$1 AND u.instance_id=p.instance_id AND u.project_id=p.project_id),
            'flows',${flows('network=$1 AND instance_id=p.instance_id AND funding_output=p.funding_output')},
            'paidByMonth',COALESCE((SELECT jsonb_agg(jsonb_build_object('month',month,'lovelace',total) ORDER BY month)
              FROM (SELECT to_char(t.block_time AT TIME ZONE 'UTC','YYYY-MM') AS month,sum(m.amount)::text AS total

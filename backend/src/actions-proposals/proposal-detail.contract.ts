@@ -37,6 +37,8 @@ export const contractSnapshotSchema = z
       .string()
       .regex(/^[0-9a-f]{56}$/)
       .optional(),
+    /** Whether the last good reading of Sundae's site lists it, so a link to it works. */
+    onSundae: z.boolean().optional(),
     currency: text,
     source: detailSourceSchema,
     link: z.enum(['matched', 'stated']),

@@ -163,6 +163,7 @@ function contractSnapshot(
   return {
     id: project.projectId,
     instance: project.instanceId,
+    onSundae: project.onSundae,
     title: project.title,
     currency: paysIn(project)
       .map((asset) => assetOf(asset).ticker)
@@ -359,9 +360,9 @@ export function publicDistribution(live: ActionDistribution) {
   const { contracts, adaParts, reason, basis, reading, wholeContracts } = live;
   return {
     ...contractProgress(
-      contracts.map((contract) => ({
+      contracts.map(({ onSundae, ...contract }) => ({
         ...contract,
-        projectUrl: sundaeProjectUrl(contract),
+        projectUrl: sundaeProjectUrl({ ...contract, onSundae }),
       })),
       adaParts,
       reason ?? undefined,

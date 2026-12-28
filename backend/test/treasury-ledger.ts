@@ -6,6 +6,7 @@ import { TreasuryActionMatches1798380000000 } from '../src/migrations/1798380000
 import { TreasuryContract1798390000000 } from '../src/migrations/1798390000000-TreasuryContract';
 import { TreasuryMovements1798410000000 } from '../src/migrations/1798410000000-TreasuryMovements';
 import { TreasuryBalanceCheck1798420000000 } from '../src/migrations/1798420000000-TreasuryBalanceCheck';
+import { TreasurySundae1798448400000 } from '../src/migrations/1798448400000-TreasurySundae';
 import matches from '../src/treasury-matches/data/action-matches-2026-12-27.json';
 import type { TreasuryRecord } from '../src/treasury-contracts/treasury-record.reader';
 
@@ -43,6 +44,7 @@ export async function createTreasuryTables(db: DataSource): Promise<void> {
       new TreasuryContract1798390000000(),
       new TreasuryMovements1798410000000(),
       new TreasuryBalanceCheck1798420000000(),
+      new TreasurySundae1798448400000(),
     ])
       await migration.up(queryRunner);
   });
@@ -91,5 +93,22 @@ export async function loadTreasuryLedger(
           })),
         ),
       ],
+    );
+}
+
+/** Puts projects in the last good reading of Sundae's site, in place of any before it. */
+export async function loadSundaeReading(
+  db: DataSource,
+  projects: readonly { instanceId: string; projectId: string }[],
+): Promise<void> {
+  await db.query('TRUNCATE treasury_sundae_reading CASCADE');
+  await db.query(
+    `INSERT INTO treasury_sundae_reading(network,read_at) VALUES('mainnet',now())`,
+  );
+  for (const { instanceId, projectId } of projects)
+    await db.query(
+      `INSERT INTO treasury_sundae_project(network,instance_id,project_id,milestones)
+       VALUES('mainnet',$1,$2,'[]')`,
+      [instanceId, projectId],
     );
 }
