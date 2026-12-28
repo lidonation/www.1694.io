@@ -43,11 +43,39 @@ const milestone = {
   state: 'active',
   web_url: `${web}/milestones/9`,
 };
+const entry = (
+  id: number,
+  spentAt: string,
+  timeSpent: number,
+  issue: object | null = { confidential: false },
+) => ({ id: `gid://gitlab/Timelog/${id}`, spentAt, timeSpent, issue });
 let lists: Record<string, object[]>;
+let timeErrors: object[] | undefined;
 let status: number;
 let head: string;
 const fetchMock = vi.fn((address: string, _options: RequestInit) => {
   const { pathname, searchParams } = new URL(address);
+  if (pathname === '/api/graphql') {
+    const { after } = JSON.parse(searchParams.get('variables'));
+    const from = Number(after ?? 0);
+    return Response.json(
+      {
+        errors: timeErrors,
+        data: {
+          project: {
+            timelogs: {
+              nodes: lists.time.slice(from, from + 2),
+              pageInfo: {
+                hasNextPage: from + 2 < lists.time.length,
+                endCursor: String(from + 2),
+              },
+            },
+          },
+        },
+      },
+      { status },
+    );
+  }
   if (pathname.endsWith('/branches/dev'))
     return Response.json({ commit: { id: head } }, { status });
   const range = searchParams.get('ref_name');
@@ -65,7 +93,18 @@ const fetchMock = vi.fn((address: string, _options: RequestInit) => {
 beforeEach(() => {
   status = 200;
   head = 'head1';
+  timeErrors = undefined;
   lists = {
+    time: [
+      entry(1, '2026-12-22T00:00:00Z', 3600),
+      entry(2, '2026-12-23T01:30:00+03:00', 5400),
+      // Seen twice when the list shifts between pages.
+      entry(2, '2026-12-23T01:30:00+03:00', 5400),
+      entry(3, '2026-12-20T09:00:00Z', 7200, null),
+      entry(4, '2026-12-20T09:00:00Z', -1800),
+      entry(5, '2026-12-20T09:00:00Z', 9000, { confidential: true }),
+      entry(6, '2026-12-20T09:00:00Z', 9000, {}),
+    ],
     commits: [
       commit('aaaaaaaa1', 'feat(ui)!: draw a calendar (#7)'),
       commit('bbbbbbbb2', 'fix: hold the filter', {
@@ -184,7 +223,7 @@ describe('public project data', () => {
       expect(stored).not.toContain(hidden);
     for (const [address, options] of fetchMock.mock.calls) {
       expect(address).toMatch(
-        /^https:\/\/gitlab\.2lovelaces\.io\/api\/v4\/projects\/voltaire%2Fwww\.1694\.io\//,
+        /^https:\/\/gitlab\.2lovelaces\.io\/api\/(?:v4\/projects\/voltaire%2Fwww\.1694\.io\/|graphql\?)/,
       );
       const headers = new Headers(options.headers);
       for (const name of ['private-token', 'authorization', 'cookie'])
@@ -192,6 +231,14 @@ describe('public project data', () => {
       expect(address).not.toMatch(/token/i);
       expect(options.redirect).toBe('error');
     }
+  });
+
+  test('adds up the time logged on public work by UTC day', async () => {
+    const { page } = await readProject(now);
+    expect(page.timeDays).toEqual([
+      { on: '2026-12-20', seconds: 5400 },
+      { on: '2026-12-22', seconds: 9000 },
+    ]);
   });
 
   test('lists commits by UTC day, without merges, releases, security work or authors', async () => {
@@ -287,6 +334,7 @@ describe('public project data', () => {
   test.each([
     ['a refused read', () => (status = 401)],
     ['an empty list', () => (lists.issues = [])],
+    ['half an answer', () => (timeErrors = [{ message: 'Timeout' }])],
     [
       'an address outside the project',
       () =>

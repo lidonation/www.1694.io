@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The roadmap page counts new features and fixes in one card, with the split below the total, and shows the hours logged in the chosen period next to it
 - Budget proposal cards stand two to a row on wide screens instead of three, so payment lines and recipient addresses have room
 
 ### Fixed

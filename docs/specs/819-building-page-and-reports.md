@@ -21,7 +21,7 @@
 ## Project data
 
 `queue-backend/src/project-activity` runs every 30 minutes and once at boot. It
-reads issues, merge requests, commits, releases and pipelines of the public project and
+reads issues, merge requests, commits, logged time, releases and pipelines of the public project and
 replaces the single `project_activity` row in one statement. The API serves
 that row and nothing else:
 
@@ -35,6 +35,8 @@ that row and nothing else:
 Each answers `503` until the first refresh has succeeded.
 
 - **New / Fixed**: merge requests merged into `dev` titled `feat` / `fix`. Everything else is internal.
+- **Figures**: new and fixed share one card, their sum with the split below it; hours logged, requests closed and releases follow.
+- **Hours logged**: time logged on public issues and merge requests, by the UTC day it was spent and rounded to whole hours for the period. Time on confidential issues is left out. Who logged it is never read.
 - **Status**: `status::In Progress`, `status::In Review`, otherwise Planned.
 - **Milestones**: active ones of this project, counted from the public issues that carry them. Group milestones are left out. GitLab does not list milestones to signed-out readers.
 - **Release checks**: finished push pipelines on `main`, passed or failed.

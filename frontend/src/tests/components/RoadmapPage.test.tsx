@@ -84,6 +84,13 @@ const page = {
     { on: '2026-12-15', count: 7 },
     { on: '2026-12-22', count: 164 },
   ],
+  timeDays: [
+    { on: '2026-01-05', seconds: 3_600_000 },
+    { on: '2026-09-25', seconds: 7200 },
+    { on: '2026-12-10', seconds: 5400 },
+    { on: '2026-12-22', seconds: 9000 },
+    { on: '2026-12-23', seconds: -1800 },
+  ],
 };
 const empty = {
   changes: [],
@@ -93,6 +100,7 @@ const empty = {
   releases: [],
   checks: [],
   commitDays: [],
+  timeDays: [],
 };
 
 function view(answer: (address: string) => Response) {
@@ -137,17 +145,48 @@ test('opens on 90 days and recounts for every period', async () => {
   const chosen = await screen.findByRole('button', { name: '90 days' });
   expect(chosen).toHaveAttribute('aria-pressed', 'true');
   expect(screen.getByText(/v2\.48\.0/, { selector: 'p a' })).toBeVisible();
-  for (const [period, news, closed] of [
-    ['90 days', 4, '2Half were closed within 2 days'],
-    ['7 days', 1, '1Half were closed within 2 days'],
-    ['14 days', 2, '1Half were closed within 2 days'],
-    ['30 days', 3, '2Half were closed within 2 days'],
-    ['All time', 5, '2Half were closed within 2 days'],
+  for (const [period, news, split, hours, closed] of [
+    [
+      '90 days',
+      4,
+      '54 new · 1 fixed',
+      '6Last 90 days',
+      '2Half were closed within 2 days',
+    ],
+    [
+      '7 days',
+      1,
+      '21 new · 1 fixed',
+      '2Last 7 days',
+      '1Half were closed within 2 days',
+    ],
+    [
+      '14 days',
+      2,
+      '32 new · 1 fixed',
+      '4Last 14 days',
+      '1Half were closed within 2 days',
+    ],
+    [
+      '30 days',
+      3,
+      '43 new · 1 fixed',
+      '4Last 30 days',
+      '2Half were closed within 2 days',
+    ],
+    [
+      'All time',
+      5,
+      '65 new · 1 fixed',
+      '1,006All time',
+      '2Half were closed within 2 days',
+    ],
   ] as const) {
     fireEvent.click(screen.getByRole('button', { name: period }));
-    expect(figure('New features and improvements')).toHaveTextContent(
-      `improvements${news}`,
+    expect(figure('New features and fixes')).toHaveTextContent(
+      `New features and fixes${split}`,
     );
+    expect(figure('Hours logged')).toHaveTextContent(`Hours logged${hours}`);
     expect(figure('Requests and tasks closed')).toHaveTextContent(closed);
     expect(
       region("What's new").getByRole('button', { name: `New ${news}` }),
@@ -330,12 +369,13 @@ test('a day that cannot be loaded can be retried', async () => {
   expect(await screen.findByText('Work 0 of 2026-12-22')).toBeVisible();
 });
 
-test('leaves the git log out of a copy saved before commits were read', async () => {
-  view(loaded({ ...page, commitDays: undefined }));
+test('leaves out what an older saved copy does not hold', async () => {
+  view(loaded({ ...page, commitDays: undefined, timeDays: undefined }));
   await screen.findByRole('button', { name: '90 days' });
   expect(
     screen.queryByRole('heading', { name: 'Git log' }),
   ).not.toBeInTheDocument();
+  expect(screen.queryByText('Hours logged')).not.toBeInTheDocument();
 });
 
 test('names a month only where there is room for it', () => {
