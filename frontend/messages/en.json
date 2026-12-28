@@ -4785,6 +4785,7 @@
     "scheduled": "Scheduled",
     "paused": "Paused",
     "cancelled": "Cancelled",
+    "replaced": "Replaced",
     "unmatched": "In no matched contract",
     "matched": "The link from the action to the contract was matched, not stated by either source.",
     "contract": "Contract",

@@ -1,4 +1,4 @@
-import type { contractProgress } from 'src/actions-proposals/proposal-record.service';
+import type { contractProgress } from 'src/actions-proposals/proposal-detail.contract';
 import type {
   FigureSource,
   Lovelace,

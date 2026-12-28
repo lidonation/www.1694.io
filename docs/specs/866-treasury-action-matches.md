@@ -40,7 +40,7 @@ The migration loads `backend/src/treasury-matches/data/action-matches-2026-12-27
 
 The 52 projects matched on 19 November 2026 keep the same actions, with "1694.io research" as the reviewer. Darlington reviewed the rest on 27 December 2026.
 
-The paid and scheduled figures of those 52 projects stay in the proposal snapshot until #870 replaces it. A test keeps the snapshot's project IDs equal to the table's.
+Their paid and scheduled figures come from the chain ([spec 864](864-treasury-tracking.md#what-the-api-serves)). A test keeps the project IDs of the November snapshot equal to the table's.
 
 ## Adding a match later
 

@@ -132,7 +132,7 @@ A **milestone** is a payout in the vendor datum. It has an amount, an asset, a d
 
 For each project and asset, `funded = paid + cancelled + scheduled + paused`, to the last unit. The [balance check](#balance-check) tests this. `cancelled` in that sum is the movement, not the sum of milestone rows.
 
-`replaced` is new. [`contractSnapshotSchema`](../../backend/src/actions-proposals/proposal-detail.contract.ts) knows four states and rejects a repeated label, so #870 adds the state and checks positions instead.
+The API gives each milestone its position, asset, amount, state, dates and transaction, and tells milestones apart by position and asset ([`contractSnapshotSchema`](../../backend/src/actions-proposals/proposal-detail.contract.ts), #870).
 
 Progress on a contract that pays in a stablecoin is milestones completed, as spec 09 section 8.4 already says. `replaced` and `cancelled` milestones are not in that count.
 
@@ -267,6 +267,20 @@ Scheduled, Ready to claim, Paused, Paid, Cancelled, Replaced. Paid, Cancelled an
 ### Evidence from Sundae
 
 Shown with its date, none published, or could not be read. The last two never hide a figure.
+
+## What the API serves
+
+Built in #870. The queue writes the tables and the API only reads them.
+
+- One function, [`actionDistribution`](../../backend/src/treasury-contracts/action-distribution.ts), works out what an action paid. The proposal page, action page, proposal list and its CSV, entity totals and group pages all use it, so they cannot disagree.
+- `distribution` on the proposal and action endpoints is the same block. `basis` and `reading.state` together name the [page state](#page-states). A figure that is missing has a `reason` and no amount.
+- An action tracked at contract level gets `wholeContracts`: received, other money in, paid, sent out, moved, returned and held, for each asset. These are never the action's own figures.
+- A project that several actions share is shown in full, with the other actions in `sharedWith` and a note that says so. None of those actions gets a paid amount of its own.
+- A return belongs to an action only when that action alone paid the contract. Otherwise it stays with the cycle that owns the contract, or with the group when the action is in no such cycle. When a contract returned nothing, that is a true zero for all of its actions.
+- `GET /funding-groups/:group/cycles/:cycle/summary` adds up the matched projects of the cycle, each once. Its `contracts` has one entry for each contract that the cycle owns, listed in `CYCLE_CONTRACTS`. The cycle's paid amount can be lower than its contract's, because the contract may also pay for actions outside the cycle.
+- A cycle that pays any project in a stablecoin has no total in ada.
+
+The payment and return figures typed in on 19 November 2026 are no longer read. Their copies in `funding_cycles` stay for the migrations that wrote them, and every reader replaces them with the chain's.
 
 ## Preview
 

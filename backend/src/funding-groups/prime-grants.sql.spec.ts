@@ -18,7 +18,8 @@ import { BudgetUpstreamVoterSync1797001010000 } from '../migrations/179700101000
 import { BudgetUpstreamFreeze1797001012000 } from '../migrations/1797001012000-BudgetUpstreamFreeze';
 import { EntityDRepLinks1798200838000 } from '../migrations/1798200838000-EntityDRepLinks';
 import { AlphaGrowthPrimeGrants1798376400000 } from '../migrations/1798376400000-AlphaGrowthPrimeGrants';
-import { SnapshotVendorContracts } from './cycle-summary-evidence';
+import { cycleFigures } from './chain-vendor-contracts';
+import { emptyTreasuryRecord } from '../../test/treasury-ledger';
 import { CycleSummaryService } from './cycle-summary.service';
 import catalogue from './data/catalogue-v3.json';
 import { FundingGroupsService } from './funding-groups.service';
@@ -101,7 +102,10 @@ describe.skipIf(!url)('AlphaGrowth PRIME grants migration', () => {
   it('quotes the reported number of grants and dollars paid in the summary', async () => {
     const summary = await new CycleSummaryService(
       new FundingGroupsService(db),
-      new SnapshotVendorContracts(),
+      {
+        read: () =>
+          Promise.resolve(cycleFigures(emptyTreasuryRecord(), [], [], null)),
+      },
       () => Promise.resolve(undefined),
     ).read('alphagrowth', 'cardano-prime-grants');
     const quoted = (metric: string) =>

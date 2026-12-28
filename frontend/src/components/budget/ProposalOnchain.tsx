@@ -331,8 +331,11 @@ export function ProposalOnchain({ record }: { record: ProposalRecord }) {
           {distribution.contracts.map((contract) => (
             <ul key={contract.id} className="space-y-space-2">
               {contract.milestones?.map((m) => (
-                <li key={m.id} className="type-body-small wrap-anywhere">
-                  {m.id}: {m.amount} {contract.currency} · {t(m.state)}
+                <li
+                  key={`${m.position}/${m.asset}`}
+                  className="type-body-small wrap-anywhere"
+                >
+                  {m.id}: {m.amount} {m.asset} · {t(m.state)}
                 </li>
               ))}
             </ul>

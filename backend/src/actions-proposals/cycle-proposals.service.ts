@@ -6,6 +6,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { GrantTrackRecordReader } from '../funding-groups/grant-track-record.reader';
+import { TreasuryFiguresService } from '../treasury-contracts/treasury-figures.service';
 import { trackRecord } from '../funding-groups/grant-rounds';
 import { FundingGroupsService } from '../funding-groups/funding-groups.service';
 import {
@@ -36,6 +37,7 @@ export class CycleProposalsService {
     @Optional() private readonly mandates?: CycleMandateService,
     @Optional() private readonly upstream?: SyncedProposalsReader,
     @Optional() private readonly tracks?: GrantTrackRecordReader,
+    @Optional() private readonly treasury?: TreasuryFiguresService,
   ) {}
 
   private async resolve(query: Query) {
@@ -115,7 +117,9 @@ export class CycleProposalsService {
         cycle: scope.cycle.slug,
         message: 'This cycle proposal list has not been imported.',
       });
-    const rows = (synced?.rows ?? list?.rows ?? []).map((row) => {
+    const recorded = synced?.rows ?? list?.rows ?? [];
+    const read = (await this.treasury?.rows(recorded)) ?? recorded;
+    const rows = read.map((row) => {
       if (
         row.action &&
         !scope.cycle?.actions.some((a) => a.id === row.action.id)

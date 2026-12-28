@@ -26,7 +26,7 @@ import type {
 import type { GatewayCommittee } from '../src/governance/committee-gateway';
 import type { GovernanceActionsPage } from '../src/governance-actions/governance-actions.types';
 import type { GovernanceActionRecord } from '../src/governance-actions/governance-action-record.types';
-import type { ProposalDetailInput } from '../src/actions-proposals/proposal-detail.contract';
+import { loadTreasuryLedger } from './treasury-ledger';
 import { actionReads } from './gateway-actions.fake';
 
 const actionId = (hash: string, index: number) =>
@@ -531,7 +531,8 @@ it('uses the canonical tally for info, bootstrap, security-relevant parameters a
   }
 });
 
-it('uses curated reverse links for carried proposals and mandate awards, and preserves treasury provenance', async () => {
+it('uses curated reverse links for carried proposals and mandate awards, and reads payments from the chain', async () => {
+  await loadTreasuryLedger(db);
   const action = seedAction({
     hash: '8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e',
     governance_type: 'treasury_withdrawals',
@@ -639,70 +640,30 @@ it('uses curated reverse links for carried proposals and mandate awards, and pre
   });
   expect(mandate.origin.mandates[0].fundedProposals).toHaveLength(4);
 
+  // Two proposals on one action change its origin, not what the chain says it paid.
   const cycle = ['intersect', '2025-cardano-budget'];
   const [snapshot] = await db.query<
-    Array<{
-      list: {
-        rows: Array<{ id: string; detail: ProposalDetailInput }>;
-      };
-    }>
+    Array<{ list: { rows: Array<{ id: string }> } }>
   >(
     `SELECT record->'proposalList' AS list FROM funding_cycles WHERE group_slug=$1 AND slug=$2`,
     cycle,
   );
-  const changed = structuredClone(snapshot.list);
-  const detail = changed.rows[0].detail;
-  const [source] = detail.sources;
-  detail.returned = {
-    availability: 'measured',
-    unit: 'ADA',
-    value: 0,
-    source,
-    mark: 'verified',
-    scanned: 'Seeded chain scan covering all withdrawal recipients',
-    note: 'No donations found',
-  };
-  delete detail.adaParts;
-  detail.contracts = [
-    {
-      ...detail.contracts[0],
-      currency: 'USDM',
-      milestones: [
-        { id: 'paid', amount: '15.20', state: 'paid' },
-        { id: 'pending', amount: '16.50', state: 'scheduled' },
-      ],
-    },
-  ];
   const save = (list: object) =>
     db.query(
       `UPDATE funding_cycles SET record=jsonb_set(record,'{proposalList}',$3::jsonb) WHERE group_slug=$1 AND slug=$2`,
       [...cycle, list],
     );
-  await save(changed);
+  await save({
+    ...snapshot.list,
+    rows: [
+      ...snapshot.list.rows,
+      { ...snapshot.list.rows[0], id: 'second-fixture-proposal' },
+    ],
+  });
   try {
-    expect((await getRecord(action)).treasury).toMatchObject({
-      distributed: { availability: 'not published' },
-      returned: {
-        availability: 'measured',
-        value: 0,
-        scanned: 'Seeded chain scan covering all withdrawal recipients',
-      },
-      distribution: {
-        mode: 'milestones',
-        availability: 'measured',
-        completed: 1,
-        total: 2,
-      },
-    });
-    changed.rows.push({ ...changed.rows[0], id: 'second-fixture-proposal' });
-    await save(changed);
     const shared = await getRecord(action);
     expect(shared.origin.proposals).toHaveLength(2);
-    expect(shared.treasury).toMatchObject({
-      distributed: { availability: 'not published' },
-      returned: { availability: 'not published' },
-      distribution: null,
-    });
+    expect(shared.treasury).toEqual(carried.treasury);
   } finally {
     await save(snapshot.list);
   }

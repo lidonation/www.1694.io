@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The page on how 1694.io is built has a Git log: a calendar with a square for every day, darker with more commits, that follows the page's period buttons. Choosing a day lists its commits with links to GitLab
 - The bottom of every page names the release and build that is running, across from the independence line
 - The treasury tracking job checks that each contract's money in equals its money out plus what the chain says it holds, in ada and in every token. Slack gets one message when a contract stops balancing and one when it balances again (#869)
+- What a treasury withdrawal paid, what is scheduled, paused or cancelled, and what came back are read from the chain every 15 minutes, in place of figures typed in on 19 November 2026. Governance actions, budget proposals, entities and funding rounds give the same amounts. A figure that cannot be read says why, and is never shown as zero (#870)
 
 ### Fixed
 

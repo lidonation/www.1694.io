@@ -22,7 +22,8 @@ import { FundingDirectoryController } from './funding-directory.controller';
 import { FundingDirectoryService } from './funding-directory.service';
 import { FundingGroupsService } from './funding-groups.service';
 import { CycleSummaryService } from './cycle-summary.service';
-import { SnapshotVendorContracts } from './cycle-summary-evidence';
+import { cycleFigures } from './chain-vendor-contracts';
+import { emptyTreasuryRecord } from '../../test/treasury-ledger';
 import type { FundingDirectoryResponse } from './funding-directory.contract';
 import { seedFundingCatalogue } from './funding-groups.seed';
 import rawCatalogue from './data/catalogue-v2.json';
@@ -62,7 +63,10 @@ describe.skipIf(!process.env.FUNDING_TEST_DATABASE_URL)(
       }
       summaries = new CycleSummaryService(
         new FundingGroupsService(db),
-        new SnapshotVendorContracts(),
+        {
+          read: () =>
+            Promise.resolve(cycleFigures(emptyTreasuryRecord(), [], [], null)),
+        },
         () => Promise.resolve(undefined),
       );
       const module = await Test.createTestingModule({

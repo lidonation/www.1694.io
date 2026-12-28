@@ -7,17 +7,19 @@ import {
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
-import { proposalListSchema } from 'src/actions-proposals/proposal-list.contract';
+import {
+  proposalListSchema,
+  type ProposalListRow,
+} from 'src/actions-proposals/proposal-list.contract';
 import {
   GatewayActions,
   type GatewayAction,
 } from 'src/governance/gateway-actions';
 import { gatewayFailureReason } from 'src/governance/gateway-failure';
 import { GovernanceService } from 'src/governance/governance.service';
-import {
-  actionTreasury,
-  readActionFunding,
-} from 'src/governance-actions/governance-action-funding';
+import { actionTreasury } from 'src/governance-actions/governance-action-funding';
+import { readRowsWithChainFigures } from 'src/treasury-contracts/treasury-figures.service';
+import { readTreasuryRecord } from 'src/treasury-contracts/treasury-record.reader';
 import { readActionRecord } from 'src/governance-actions/action-record';
 import { publicActionType } from 'src/governance-actions/governance-actions.schemas';
 import type { IndexedAction } from 'src/governance-actions/governance-action-record.sql';
@@ -169,6 +171,7 @@ export async function readEntityFunds(
       ref,
       tied.get(ref.toLowerCase()) ?? null,
       chainEpoch,
+      network,
     );
     // An action the gateway could not place is read again next time.
     if (part !== unknownPart)
@@ -187,8 +190,34 @@ export async function readEntityFunds(
     for (const ref of missing) actionParts.set(ref, await readPart(ref));
   }
   const actionTiesOf = groupBy(actionTies);
-  const proposalTiesOf = groupBy(proposalTies);
   const suppliedOf = groupBy(supplied);
+  // Only an action that moves treasury money (or is not indexed yet) stands in for its proposals.
+  const countedOf = (entityId: string) =>
+    new Set(
+      (actionTiesOf.get(entityId) ?? [])
+        .filter((t) => actionParts.get(t.action_ref) !== null)
+        .map((t) => t.action_ref),
+    );
+  const proposals = proposalTies.map((tie) => ({ tie, row: tiedRow(tie) }));
+  // A proposal carried by a tied action is counted once, at the action's figure.
+  const own = proposals.filter(
+    ({ tie, row }) =>
+      row &&
+      !tie.shared &&
+      !(row.action && countedOf(tie.entity_id).has(row.action.id)),
+  );
+  const figures = await readRowsWithChainFigures(
+    db,
+    own.map(({ row }) => row),
+  );
+  const liveRows = new Map(own.map(({ tie }, i) => [tie, figures[i]]));
+  const proposalsOf = groupBy(
+    proposals.map(({ tie, row }) => ({
+      entity_id: tie.entity_id,
+      tie,
+      row: liveRows.get(tie) ?? row,
+    })),
+  );
 
   for (const entity of entities) {
     if (grouped.has(entity.id)) {
@@ -196,40 +225,17 @@ export async function readEntityFunds(
       continue;
     }
     const ties = actionTiesOf.get(entity.id) ?? [];
-    // Only an action that moves treasury money (or is not indexed yet) stands in for its proposals.
-    const counted = new Set(
-      ties
-        .filter((t) => actionParts.get(t.action_ref) !== null)
-        .map((t) => t.action_ref),
-    );
+    const counted = countedOf(entity.id);
     const parts: FundsPart[] = ties.flatMap((t): FundsPart[] => {
       const part = actionParts.get(t.action_ref);
       if (!part) return [];
       return [t.shared ? sharedPart : part];
     });
-    for (const tie of proposalTiesOf.get(entity.id) ?? []) {
-      const rows = tie.lists.flatMap((list) => {
-        const parsed = proposalListSchema.safeParse(list);
-        if (!parsed.success)
-          throw new ServiceUnavailableException(
-            'The cycle proposal snapshot is invalid.',
-          );
-        return parsed.data.rows.filter(
-          (r) =>
-            r.id === tie.proposal_id ||
-            r.detail?.legacyIds.includes(tie.proposal_id),
-        );
-      });
-      if (rows.length > 1)
-        throw new ServiceUnavailableException(
-          'Proposal membership is ambiguous.',
-        );
-      const row = rows[0];
+    for (const { tie, row } of proposalsOf.get(entity.id) ?? []) {
       // A budget proposal that was only submitted off-chain asked for funds; it holds no award.
       // A tie to an ID nobody submitted is still unknown, so a typo cannot hide a missing award.
       if (!row && tie.submitted && syncedProposalId.test(tie.proposal_id))
         continue;
-      // A proposal carried by a tied action is counted once, at the action's figure.
       if (row?.action && counted.has(row.action.id)) continue;
       if (tie.shared) parts.push(sharedPart);
       else parts.push(row ? proposalPart(row) : unknownPart);
@@ -247,6 +253,28 @@ export async function readEntityFunds(
     );
   }
   return result;
+}
+
+/** The one stored row a tie names, or undefined when no cycle lists it. */
+function tiedRow(tie: {
+  proposal_id: string;
+  lists: unknown[];
+}): ProposalListRow | undefined {
+  const rows = tie.lists.flatMap((list) => {
+    const parsed = proposalListSchema.safeParse(list);
+    if (!parsed.success)
+      throw new ServiceUnavailableException(
+        'The cycle proposal snapshot is invalid.',
+      );
+    return parsed.data.rows.filter(
+      (r) =>
+        r.id === tie.proposal_id ||
+        r.detail?.legacyIds.includes(tie.proposal_id),
+    );
+  });
+  if (rows.length > 1)
+    throw new ServiceUnavailableException('Proposal membership is ambiguous.');
+  return rows[0];
 }
 
 function groupBy<T extends { entity_id: string }>(rows: T[]) {
@@ -279,6 +307,7 @@ async function readActionPart(
   ref: string,
   found: GatewayAction | null,
   chainEpoch: number | null,
+  network: EntityNetwork,
 ): Promise<FundsPart | null> {
   if (!found) return unknownPart;
   if (publicActionType.get(found.governance_type) !== 'treasury-withdrawal')
@@ -287,8 +316,10 @@ async function readActionPart(
     readActionRecord(gateway, ref.toLowerCase(), chainEpoch),
   );
   if (!action?.updated_at) return unknownPart;
-  const { proposals } = await readActionFunding(db, ref);
-  const treasury = actionTreasury(action, proposals);
+  const treasury = actionTreasury(
+    action,
+    network === 'mainnet' ? await readTreasuryRecord(db, [ref]) : null,
+  );
   return (
     treasury &&
     actionPart(treasury, new Date(action.updated_at).toISOString().slice(0, 10))

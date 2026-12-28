@@ -1,3 +1,8 @@
+import {
+  createTreasuryTables,
+  loadTreasuryLedger,
+} from '../../test/treasury-ledger';
+import { EntityMerges1796425500000 } from '../migrations/1796425500000-EntityMerges';
 import { EntityRegistry1796400000000 } from '../migrations/1796400000000-EntityRegistry';
 import { proposalEntitySource } from '../entity-registry/entity-attribution.contract';
 import { ConfigService } from '@nestjs/config';
@@ -71,6 +76,7 @@ describe.skipIf(!url)(
         await new ProposalDetails1796210400000().up(r);
         await new ProposalDetails1796210400000().up(r);
         await new EntityRegistry1796400000000().up(r);
+        await new EntityMerges1796425500000().up(r);
         await r.commitTransaction();
       } catch (error) {
         await r.rollbackTransaction();
@@ -78,6 +84,8 @@ describe.skipIf(!url)(
       } finally {
         await r.release();
       }
+      await createTreasuryTables(db);
+      await loadTreasuryLedger(db);
       const groups = new FundingGroupsService(db);
       records = new ProposalRecordService(
         db,
@@ -238,25 +246,22 @@ describe.skipIf(!url)(
         returned: {
           availability: 'not attributable',
           scope: 'cycle',
-          figure: { value: 23063600, mark: 'matched' },
+          figure: { value: 23178772, mark: 'verified' },
         },
         action: { tallies: [{ body: 'drep' }, { body: 'committee' }] },
       });
       expect(http.get).not.toHaveBeenCalled();
     });
-    it('source return scope for 2026 stays group-wide; no false zero or fabricated stablecoin progress', async () => {
+    it('a stablecoin project of 2026 has milestones, and its contract returned nothing', async () => {
       const id = lists[1].proposalList.rows[4].id;
       expect(await records.findOne(id)).toMatchObject({
         distribution: {
           mode: 'milestones',
-          availability: 'not imported',
-          completed: null,
+          availability: 'measured',
+          completed: 3,
+          total: 12,
         },
-        returned: {
-          availability: 'not attributable',
-          scope: 'group',
-          figure: { value: 23178772 },
-        },
+        returned: { availability: 'measured', value: 0, mark: 'verified' },
       });
     });
     it('a legacy alias selects the same record; quotes and unknown IDs cannot select another row', async () => {

@@ -19,6 +19,7 @@ import {
 import { actionFreshness, isoDate } from './governance-action-freshness';
 import { readActionTracking } from '../treasury-matches/action-tracking.reader';
 import { actionTreasury, readActionFunding } from './governance-action-funding';
+import { readTreasuryRecord } from '../treasury-contracts/treasury-record.reader';
 import { ActionForceService } from './action-force.service';
 import type { IndexedAction } from './governance-action-record.sql';
 import { readActionRecord } from './action-record';
@@ -56,7 +57,7 @@ export class GovernanceActionRecordService {
     if (!action) throw new NotFoundException('Governance action not found');
 
     const network = this.config.get<string>('CARDANO_NETWORK');
-    const [tallies, funding, entity, turnout, force, tracking] =
+    const [tallies, funding, entity, turnout, force, tracking, contracts] =
       await Promise.all([
         this.votes.tallies([action.id], {
           includeCommitteeNonVoters: true,
@@ -70,6 +71,11 @@ export class GovernanceActionRecordService {
         action.status === 'enacted' ? this.forces.read(ref) : null,
         action.status === 'enacted' && action.type === 'treasury-withdrawal'
           ? readActionTracking(this.db, network, ref)
+          : null,
+        network === 'mainnet' &&
+        action.status === 'enacted' &&
+        action.type === 'treasury-withdrawal'
+          ? readTreasuryRecord(this.db, [ref])
           : null,
       ]);
     const tally = tallies.get(action.id);
@@ -110,7 +116,7 @@ export class GovernanceActionRecordService {
             cast: [],
           },
       ...(turnout ? { turnout } : {}),
-      treasury: actionTreasury(action, funding.proposals, network, tracking),
+      treasury: actionTreasury(action, contracts, network, tracking),
       origin: funding.origin,
       anchor: {
         url: action.anchor_url,

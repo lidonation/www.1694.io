@@ -3,6 +3,11 @@ import { ServiceUnavailableException } from '@nestjs/common';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { DataSource } from 'typeorm';
 import { randomUUID } from 'node:crypto';
+import {
+  createTreasuryTables,
+  loadTreasuryLedger,
+} from '../../test/treasury-ledger';
+import matches from '../treasury-matches/data/action-matches-2026-12-27.json';
 import { FundingGroups1796175000000 } from '../migrations/1796175000000-FundingGroups';
 import { EntityRegistry1796400000000 } from '../migrations/1796400000000-EntityRegistry';
 import { EntitySuppliedFigures1796410000000 } from '../migrations/1796410000000-EntitySuppliedFigures';
@@ -265,6 +270,8 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
     await new BudgetUpstreamStorage1797001009000().up(r);
     await r.commitTransaction();
     await r.release();
+    await createTreasuryTables(db);
+    await loadTreasuryLedger(db);
   });
   afterAll(async () => {
     await db?.destroy();
@@ -469,6 +476,56 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
       slug: 'vendor',
       name: 'Vendor',
     });
+  });
+
+  it('takes what a tied withdrawal paid from the chain, not from its stored proposal (#870)', async () => {
+    const { actionId } = matches.find((m) => m.projectId === 'EC-0014-25');
+    const [tx_hash, index] = actionId.split('#');
+    const action = {
+      ...chainAction('1', 'treasury_withdrawals', 510),
+      tx_hash,
+      cert_index: Number(index),
+    };
+    gateway.findWithPoint.mockResolvedValueOnce({
+      action,
+      updatedAt: '2026-12-03T10:00:00.000Z',
+      epoch: 600,
+    });
+    gateway.byIds.mockResolvedValueOnce(
+      new Map([[actionId as `${string}#0`, action]]),
+    );
+    gateway.withdrawals.mockResolvedValueOnce([
+      { address: 'stake1', amountLovelace: '578571000000', isScript: true },
+    ]);
+    await entity('ent_live');
+    await tieAction('ent_live', actionId);
+    expect((await read(['ent_live'])).get('ent_live')).toMatchObject({
+      distributed: {
+        kind: 'amount',
+        amount: '578571000000',
+        source: { kind: 'on chain' },
+      },
+      returned: { kind: 'not attributable', reason: 'return-shared-by-cycle' },
+    });
+  });
+
+  it('reads the chain once for the tied proposals of every entity', async () => {
+    for (const id of ['ent_batch_one', 'ent_batch_two']) {
+      await entity(id);
+      await tieProposal(id, await groupOf(id), 'p-carried');
+    }
+    const query = vi.spyOn(db, 'query');
+    try {
+      const funds = await read(['ent_batch_one', 'ent_batch_two']);
+      expect(funds.size).toBe(2);
+      expect(
+        query.mock.calls.filter(([sql]) =>
+          sql.includes('treasury_action_matches'),
+        ),
+      ).toHaveLength(1);
+    } finally {
+      query.mockRestore();
+    }
   });
 
   it('treasury recipients read only recipient ties', async () => {

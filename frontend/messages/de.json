@@ -4294,6 +4294,7 @@
     "scheduled": "Geplant",
     "paused": "Pausiert",
     "cancelled": "Storniert",
+    "replaced": "Ersetzt",
     "unmatched": "In keinem zugeordneten Vertrag",
     "matched": "Die Verknüpfung der Aktion mit dem Vertrag wurde zugeordnet, nicht von einer der Quellen angegeben.",
     "contract": "Vertrag",

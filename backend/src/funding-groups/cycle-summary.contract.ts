@@ -1,4 +1,8 @@
 import type { GovernanceTally } from '../common/governance-tally.types';
+import type {
+  ContractFigures,
+  Reading,
+} from '../treasury-contracts/contract-figures';
 
 export type FigureSource = { name: string; url: string; readAt: string };
 
@@ -66,6 +70,10 @@ export type CycleSummaryBase = {
   cycle: string;
   series: Partial<CycleSeries>;
   bySource: Comparison[];
+  /** When the contract figures were read from the chain. Null for a cycle with none. */
+  reading: Reading | null;
+  /** The treasury contracts that hold this cycle's money, each as a whole. */
+  contracts: ContractFigures[];
 };
 
 export type CycleSummary = CycleSummaryBase &
@@ -133,8 +141,20 @@ export type CycleSummary = CycleSummaryBase &
 
 export type MonthlyWithdrawal = { month: string; amount: Lovelace };
 export type VendorContractFigures = {
+  reading: Reading | null;
+  contracts: ContractFigures[];
   distribution: CycleFigure<ContractDistribution>;
+  returned: CycleFigure<Returns>;
   withdrawalsByMonth?: AvailableFigure<MonthlyWithdrawal[]>;
+  /** Those still to complete or paid, each with its place in its project. */
+  milestones?: AvailableFigure<
+    {
+      position: number;
+      label: string;
+      amount: Lovelace;
+      withdrawn: boolean;
+    }[]
+  >;
 };
 
 /** Cycle-scoped read; a provider can be replaced without changing the public response. */
@@ -142,7 +162,8 @@ export interface VendorContractReader {
   read(
     group: string,
     cycle: string,
-    awarded: Lovelace,
+    /** Null when the award is not known; returns can still be read. */
+    awarded: Lovelace | null,
   ): Promise<VendorContractFigures>;
 }
 

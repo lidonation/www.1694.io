@@ -4294,6 +4294,7 @@
     "scheduled": "Đã lên lịch",
     "paused": "Tạm dừng",
     "cancelled": "Đã hủy",
+    "replaced": "Đã thay thế",
     "unmatched": "Không thuộc hợp đồng nào được ghép",
     "matched": "Liên kết từ hành động đến hợp đồng là do được ghép, không phải do nguồn nào nêu.",
     "contract": "Hợp đồng",

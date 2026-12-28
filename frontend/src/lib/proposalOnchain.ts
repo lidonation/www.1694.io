@@ -112,9 +112,12 @@ const contract = z.object({
   milestones: z
     .array(
       z.object({
+        // The project's own label, which two of its milestones can share.
         id: z.string(),
+        position: z.number().int().positive(),
+        asset: z.string(),
         amount: z.string().regex(/^\d+(?:\.\d+)?$/),
-        state: z.enum(distributionParts),
+        state: z.enum([...distributionParts, 'replaced']),
       }),
     )
     .optional(),

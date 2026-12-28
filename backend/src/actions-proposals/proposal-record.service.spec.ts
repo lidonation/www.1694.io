@@ -6,6 +6,8 @@ import lists from '../funding-groups/data/proposal-lists-2026-11-19.json';
 import { ProposalRecordService } from './proposal-record.service';
 import { proposalListRowSchema } from './proposal-list.contract';
 import { proposalDetailInputSchema } from './proposal-detail.contract';
+import { emptyTreasuryRecord } from '../../test/treasury-ledger';
+import type { TreasuryProject } from '../treasury-contracts/treasury-record.reader';
 const source = {
   name: 'Contract index',
   url: 'https://example.test/contracts',
@@ -44,10 +46,15 @@ function setup() {
     sources: [source],
   });
   row.detail = detail;
+  const treasury = emptyTreasuryRecord();
   const db = {
-    query: vi
-      .fn()
-      .mockResolvedValue([{ group_slug: group.slug, slug: cycle.slug }]),
+    query: vi.fn((sql: string): Promise<unknown[]> =>
+      Promise.resolve(
+        sql.includes('treasury_contract')
+          ? [{ record: treasury }]
+          : [{ group_slug: group.slug, slug: cycle.slug }],
+      ),
+    ),
   };
   const groups = {
     findCycle: vi
@@ -74,7 +81,53 @@ function setup() {
     mandate as never,
     new ConfigService({ CARDANO_NETWORK: '' }),
   );
-  return { row, group, cycle, detail, db, groups, actions, mandate, service };
+  /** Matches the row's action to these projects of one contract. */
+  const track = (...projects: Partial<TreasuryProject>[]) => {
+    const instanceId = 'a'.repeat(56);
+    treasury.tracked = true;
+    treasury.contracts = [
+      {
+        instanceId,
+        label: null,
+        registryTx: 'b'.repeat(64),
+        readBlock: 1,
+        readAt: new Date().toISOString(),
+        unbalancedSince: null,
+        held: {},
+        uncollected: '0',
+        flows: {},
+        returns: [],
+        actions: [row.action.id],
+      },
+    ];
+    treasury.projects = projects.map((project, i) => ({
+      instanceId,
+      projectId: `project-${i}`,
+      title: null,
+      flows: {},
+      paidByMonth: [],
+      milestones: [],
+      ...project,
+    }));
+    treasury.matches = treasury.projects.map(({ projectId }) => ({
+      ref: row.action.id,
+      tracking: 'project',
+      instanceId,
+      projectId,
+    }));
+  };
+  return {
+    row,
+    group,
+    cycle,
+    detail,
+    db,
+    groups,
+    actions,
+    mandate,
+    service,
+    track,
+  };
 }
 describe('proposal page record (#372)', () => {
   it('keeps overall group figures separate from cycle figures for proposal comparisons', async () => {
@@ -107,7 +160,6 @@ describe('proposal page record (#372)', () => {
       requested: row.requested,
       action: { id: 'gov_action1id', tallies: [{ yes: 7 }] },
       mandateAction: { action: { id: 'mandate' } },
-      returned: { availability: 'not attributable', figure: { value: 17 } },
     });
     expect(result?.steps).toHaveLength(cycle.steps.length);
     expect(
@@ -129,21 +181,34 @@ describe('proposal page record (#372)', () => {
       status: 503,
     });
   });
-  it('stablecoin progress counts actual milestones, keeps currencies and omits ADA progress', async () => {
-    const { service, row, detail } = setup();
-    detail.contracts = [
-      {
-        id: 'vendor-contract',
-        currency: 'USDM',
-        source,
-        link: 'matched',
-        note: 'Matched by code; neither source states the link',
-        milestones: [
-          { id: '1', amount: '123.450000', state: 'paid' },
-          { id: '2', amount: '76.55', state: 'scheduled' },
-        ],
-      },
-    ];
+  it('stablecoin progress counts the milestones still to complete, keeps currencies and omits ADA progress', async () => {
+    const { service, row, track } = setup();
+    const usdm =
+      'c48cbb3d5e57ed56e276bc45f99ab39abe94e6cd7ac39fb402da47ad0014df105553444d';
+    const milestone = (
+      position: number,
+      state: 'paid' | 'scheduled' | 'cancelled' | 'replaced',
+      amount: string,
+      asset = usdm,
+    ) => ({
+      position,
+      state,
+      amount,
+      asset,
+      label: 'm-1',
+      claimFrom: '2026-12-01T00:00:00Z',
+      changedTx: 'c'.repeat(64),
+      changedAt: '2026-12-02T00:00:00Z',
+    });
+    track({
+      milestones: [
+        milestone(1, 'paid', '123450000'),
+        milestone(1, 'paid', '1180000', 'lovelace'),
+        milestone(2, 'scheduled', '76550000'),
+        milestone(3, 'cancelled', '1'),
+        milestone(4, 'replaced', '1'),
+      ],
+    });
     const result = await service.findOne(row.id);
     expect(result?.distribution).toMatchObject({
       mode: 'milestones',
@@ -153,50 +218,48 @@ describe('proposal page record (#372)', () => {
     });
     expect(result?.distribution).not.toHaveProperty('parts');
     expect(result?.paid).toMatchObject({ availability: 'not published' });
-    expect(result?.distribution.contracts[0].milestones?.[0].amount).toBe(
-      '123.450000',
-    );
-  });
-  it('gives each contract its own Sundae project address, and none to a contract without an instance (#865)', async () => {
-    const { service, row, detail } = setup();
-    const contract = {
-      currency: 'ADA',
-      source,
-      link: 'matched' as const,
-      note: 'Matched by code',
-    };
-    const instance = 'a'.repeat(56);
-    detail.contracts = [
-      { ...contract, id: 'EC-0001-25', instance },
-      { ...contract, id: 'EC-0013(6,10,4)-25', instance },
-      { ...contract, id: 'unlisted' },
-    ];
-    const result = await service.findOne(row.id);
     expect(
-      result?.distribution.contracts.map(({ projectUrl }) => projectUrl),
+      result?.distribution.contracts[0].milestones?.map((m) => [
+        m.position,
+        m.amount,
+        m.asset,
+      ]),
+    ).toEqual([
+      [1, '123.45', 'USDM'],
+      [1, '1.18', 'ADA'],
+      [2, '76.55', 'USDM'],
+      [3, '0.000001', 'USDM'],
+      [4, '0.000001', 'USDM'],
+    ]);
+  });
+  it('gives each project its own Sundae address (#865)', async () => {
+    const { service, row, track } = setup();
+    track({ projectId: 'EC-0001-25' }, { projectId: 'EC-0013(6,10,4)-25' });
+    const result = await service.findOne(row.id);
+    const instance = 'a'.repeat(56);
+    expect(
+      result?.distribution.contracts.map((contract) =>
+        'projectUrl' in contract ? contract.projectUrl : null,
+      ),
     ).toEqual([
       `https://treasury.sundae.fi/budgets/${instance}/project/EC-0001-25`,
       `https://treasury.sundae.fi/budgets/${instance}/project/EC-0013%286%2C10%2C4%29-25`,
-      undefined,
     ]);
   });
-  it('never invents milestone counts when contract data has not been imported', async () => {
+  it('never falls back to the stored figures of a withdrawal it cannot read', async () => {
     const { service, row, detail } = setup();
+    expect(row.paid).toHaveProperty('value');
     detail.contracts = [
-      {
-        id: 'stable',
-        currency: 'USDM',
-        source,
-        link: 'matched',
-        note: 'No milestone data',
-      },
+      { id: 'old', currency: 'ADA', source, link: 'matched', note: 'Old' },
     ];
-    expect((await service.findOne(row.id))?.distribution).toMatchObject({
-      mode: 'milestones',
-      completed: null,
-      total: null,
-      availability: 'not imported',
+    const result = await service.findOne(row.id);
+    expect(result?.distribution).toMatchObject({
+      mode: 'unavailable',
+      contracts: [],
+      reason: expect.any(String),
     });
+    for (const figure of [result?.paid, result?.returned])
+      expect(figure).not.toHaveProperty('value');
   });
   it('award has no own action and suppresses unpublished name/request, retaining genuine scanned zero', async () => {
     const { service, row, group, detail, actions } = setup();
@@ -237,20 +300,10 @@ describe('proposal page record (#372)', () => {
     ]);
     await expect(service.findOne('20')).rejects.toMatchObject({ status: 503 });
   });
-  it('preserves independent measured returns and explicit missing mandate', async () => {
-    const { service, row, detail, mandate } = setup();
-    detail.returned = {
-      availability: 'measured',
-      value: 920400,
-      unit: 'ADA',
-      source,
-      mark: 'verified',
-      note: 'Per withdrawal',
-      scanned: 'Withdrawal contract transactions',
-    };
+  it('says when the mandate is missing, and still names the detail’s sources', async () => {
+    const { service, row, mandate } = setup();
     mandate.read.mockResolvedValue(null);
     expect(await service.findOne(row.id)).toMatchObject({
-      returned: { value: 920400 },
       mandateAction: null,
       sources: expect.arrayContaining([source]),
     });

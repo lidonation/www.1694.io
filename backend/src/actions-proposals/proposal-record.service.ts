@@ -21,73 +21,18 @@ import {
 } from '../funding-groups/cycle-mandate.service';
 import { ProposalsService } from '../proposals/proposals.service';
 import { proposalListSchema } from './proposal-list.contract';
-import { sundaeProjectUrl } from './sundae-project-url';
-import type {
-  ContractSnapshot,
-  ProposalDetailInput,
-} from './proposal-detail.contract';
+import { contractProgress } from './proposal-detail.contract';
+import {
+  publicDistribution,
+  rowDistribution,
+  trackedRef,
+} from '../treasury-contracts/action-distribution';
+import { readTreasuryRecord } from '../treasury-contracts/treasury-record.reader';
 
 const missing = (reason: string) => ({
   availability: 'not imported' as const,
   reason,
 });
-
-/** A contract reader supplies source-dated snapshots; progress is computed from its actual milestone rows. */
-export function contractProgress(
-  contracts: ContractSnapshot[],
-  aggregate?: ProposalDetailInput['adaParts'],
-) {
-  const matched = contracts.some((c) => c.link === 'matched');
-  if (!contracts.length)
-    return {
-      mode: 'unavailable' as const,
-      contracts,
-      matched,
-      ...missing('No vendor contract data has been imported.'),
-    };
-  if (contracts.some((c) => c.currency !== 'ADA')) {
-    const complete = contracts.every((c) => c.milestones !== undefined);
-    const milestones = contracts.flatMap((c) => c.milestones ?? []);
-    return {
-      mode: 'milestones' as const,
-      contracts,
-      matched,
-      availability: complete
-        ? ('measured' as const)
-        : ('not imported' as const),
-      completed: complete
-        ? milestones.filter((m) => m.state === 'paid').length
-        : null,
-      total: complete ? milestones.length : null,
-    };
-  }
-  if (aggregate)
-    return {
-      mode: 'ada' as const,
-      contracts,
-      matched,
-      availability: 'measured' as const,
-      parts: aggregate,
-    };
-  const complete = contracts.every((c) => c.parts !== undefined);
-  return {
-    mode: 'ada' as const,
-    contracts,
-    matched,
-    availability: complete ? ('measured' as const) : ('not imported' as const),
-    parts: complete
-      ? contracts.reduce(
-          (sum, c) => ({
-            paid: sum.paid + c.parts.paid,
-            scheduled: sum.scheduled + c.parts.scheduled,
-            paused: sum.paused + c.parts.paused,
-            cancelled: sum.cancelled + c.parts.cancelled,
-          }),
-          { paid: 0, scheduled: 0, paused: 0, cancelled: 0 },
-        )
-      : null,
-  };
-}
 
 @Injectable()
 export class ProposalRecordService {
@@ -185,42 +130,48 @@ export class ProposalRecordService {
     const upstreamText = upstreamId
       ? synced?.details.get(upstreamId)
       : undefined;
-    const distribution = contractProgress(
-      detail?.contracts ?? [],
-      detail?.adaParts,
-    );
+    const ref = trackedRef(row);
     const trackIds = [
       row.id,
       row.upstream?.moduleId,
       row.upstream?.ekklesiaId,
     ].filter((value): value is string => Boolean(value));
-    const [action, mandateAction, entity, trackRecord] = await Promise.all([
-      row.action
-        ? readIndexedAction(
-            this.actions,
-            row.action.id,
-            'The linked action was not found on chain.',
-          )
-        : Promise.resolve<null>(null),
-      this.mandates.read(cycle),
-      readProposalEntity(
-        this.db,
-        this.config.get<string>('CARDANO_NETWORK'),
-        [group.slug, proposalEntitySource(group.slug, cycle.slug)],
-        row.id,
-      ),
-      this.tracks
-        ? this.tracks.read(trackIds)
-        : Promise.resolve<TrackRecord | null>(null),
-    ]);
+    const [action, mandateAction, entity, trackRecord, live] =
+      await Promise.all([
+        row.action
+          ? readIndexedAction(
+              this.actions,
+              row.action.id,
+              'The linked action was not found on chain.',
+            )
+          : Promise.resolve<null>(null),
+        this.mandates.read(cycle),
+        readProposalEntity(
+          this.db,
+          this.config.get<string>('CARDANO_NETWORK'),
+          [group.slug, proposalEntitySource(group.slug, cycle.slug)],
+          row.id,
+        ),
+        this.tracks
+          ? this.tracks.read(trackIds)
+          : Promise.resolve<TrackRecord | null>(null),
+        ref
+          ? readTreasuryRecord(this.db, [ref]).then((record) =>
+              rowDistribution(row, record),
+            )
+          : Promise.resolve<null>(null),
+      ]);
+    // Without an action there is no contract to read: a lump-sum award or a grant.
+    const distribution = live ? publicDistribution(live) : contractProgress([]);
     const sources = [
       ...(row.grant ? [row.grant.source] : []),
       ...(detail?.sources ?? []),
+      ...(live?.contracts.map((c) => c.source) ?? []),
     ];
     for (const figure of [
       row.requested,
       row.awarded,
-      row.paid,
+      live?.paid ?? row.paid,
       ...Object.values(row.reportedFigures ?? {}),
     ])
       if ('source' in figure) sources.push(figure.source);
@@ -241,7 +192,6 @@ export class ProposalRecordService {
     ];
     let vendor: unknown = row.vendor;
     let requested = row.requested;
-    let paid = row.paid;
     if (row.kind === 'award') {
       vendor = {
         availability: 'not published',
@@ -252,12 +202,6 @@ export class ProposalRecordService {
         reason: 'The recipient amount asked for is not published.',
       };
     }
-    if (distribution.mode === 'milestones')
-      paid = {
-        availability: 'not published',
-        reason:
-          'This contract pays in a non-ADA asset; use milestone progress, not ADA paid of ADA awarded.',
-      };
     return {
       id: row.id,
       entity,
@@ -291,7 +235,7 @@ export class ProposalRecordService {
       administrator: detail?.administrator ?? null,
       requested,
       awarded: row.awarded,
-      paid,
+      paid: live?.paid ?? row.paid,
       poll: row.poll ? { proposalId: row.poll.proposalId } : null,
       reportedFigures: row.reportedFigures ?? null,
       overallReportedFigures: group.reportedFigures,
@@ -306,15 +250,13 @@ export class ProposalRecordService {
       distributionTransaction: row.distributionTransaction,
       distribution: {
         ...distribution,
-        contracts: distribution.contracts.map((contract) => ({
-          ...contract,
-          projectUrl: sundaeProjectUrl(contract),
-        })),
         noMatchedContract:
+          live?.noMatchedContract ??
           detail?.noMatchedContract ??
           missing('Unmatched contract balance has not been imported.'),
       },
       returned:
+        live?.returned ??
         detail?.returned ??
         missing('Treasury return scan has not been imported.'),
       offchainText: missing(

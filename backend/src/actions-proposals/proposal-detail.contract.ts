@@ -41,6 +41,9 @@ export const contractSnapshotSchema = z
     source: detailSourceSchema,
     link: z.enum(['matched', 'stated']),
     note: text,
+    title: text.nullable().optional(),
+    /** The other actions this project pays for. */
+    sharedWith: z.array(text).optional(),
     parts: z
       .object({
         paid: amount,
@@ -52,9 +55,24 @@ export const contractSnapshotSchema = z
     milestones: z
       .array(
         z.object({
+          /** The label its project gives it, which two milestones can share. */
           id: text,
+          /** Its place in the contract, counted from 1. It never changes. */
+          position: z.int().positive(),
+          /** A milestone that pays in two assets has a row for each. */
+          asset: text,
           amount: z.string().regex(/^\d+(?:\.\d+)?$/),
-          state: z.enum(['paid', 'scheduled', 'paused', 'cancelled']),
+          state: z.enum([
+            'paid',
+            'scheduled',
+            'paused',
+            'cancelled',
+            'replaced',
+          ]),
+          claimFrom: z.iso.datetime(),
+          /** When and where the chain last changed it: for a paid one, its payment. */
+          changedAt: z.iso.datetime(),
+          txHash: z.string().regex(/^[0-9a-f]{64}$/),
         }),
       )
       .optional(),
@@ -65,9 +83,11 @@ export const contractSnapshotSchema = z
         code: 'custom',
         message: 'Non-ADA contracts cannot carry ADA distribution parts',
       });
-    const ids = contract.milestones?.map((m) => m.id) ?? [];
-    if (new Set(ids).size !== ids.length)
-      ctx.addIssue({ code: 'custom', message: 'Duplicate milestone id' });
+    // Real projects repeat labels, so only the position tells milestones apart.
+    const rows =
+      contract.milestones?.map((m) => `${m.position} ${m.asset}`) ?? [];
+    if (new Set(rows).size !== rows.length)
+      ctx.addIssue({ code: 'custom', message: 'Duplicate milestone position' });
   });
 export const proposalDetailInputSchema = z
   .object({
@@ -103,3 +123,71 @@ export const proposalDetailInputSchema = z
   });
 export type ProposalDetailInput = z.infer<typeof proposalDetailInputSchema>;
 export type ContractSnapshot = z.infer<typeof contractSnapshotSchema>;
+
+/** A contract reader supplies source-dated snapshots; progress is computed from its actual milestone rows. */
+export function contractProgress<C extends ContractSnapshot>(
+  contracts: C[],
+  aggregate?: ProposalDetailInput['adaParts'],
+  /** Why there is no contract to show. */
+  reason = 'No vendor contract data has been imported.',
+) {
+  const matched = contracts.some((c) => c.link === 'matched');
+  if (!contracts.length)
+    return {
+      mode: 'unavailable' as const,
+      contracts,
+      matched,
+      availability: 'not imported' as const,
+      reason,
+    };
+  if (contracts.some((c) => c.currency !== 'ADA')) {
+    const complete = contracts.every((c) => c.milestones !== undefined);
+    // Each milestone once, whatever number of assets it pays in. One that was
+    // cancelled or replaced is no longer there to complete.
+    const milestones = contracts.flatMap((c) => [
+      ...new Map(
+        c.milestones
+          ?.filter((m) => m.state !== 'cancelled' && m.state !== 'replaced')
+          .map((m) => [m.position, m]),
+      ).values(),
+    ]);
+    return {
+      mode: 'milestones' as const,
+      contracts,
+      matched,
+      availability: complete
+        ? ('measured' as const)
+        : ('not imported' as const),
+      completed: complete
+        ? milestones.filter((m) => m.state === 'paid').length
+        : null,
+      total: complete ? milestones.length : null,
+    };
+  }
+  if (aggregate)
+    return {
+      mode: 'ada' as const,
+      contracts,
+      matched,
+      availability: 'measured' as const,
+      parts: aggregate,
+    };
+  const complete = contracts.every((c) => c.parts !== undefined);
+  return {
+    mode: 'ada' as const,
+    contracts,
+    matched,
+    availability: complete ? ('measured' as const) : ('not imported' as const),
+    parts: complete
+      ? contracts.reduce(
+          (sum, c) => ({
+            paid: sum.paid + c.parts.paid,
+            scheduled: sum.scheduled + c.parts.scheduled,
+            paused: sum.paused + c.parts.paused,
+            cancelled: sum.cancelled + c.parts.cancelled,
+          }),
+          { paid: 0, scheduled: 0, paused: 0, cancelled: 0 },
+        )
+      : null,
+  };
+}
