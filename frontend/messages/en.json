@@ -1280,6 +1280,7 @@
     "sourceCode": "Source code",
     "support": "Support",
     "independence": "An independent public record. Not affiliated with GovTool.",
+    "release": "Release {version} · Build {build}",
     "contribution": {
       "title": "Get involved",
       "loading": "Loading…",

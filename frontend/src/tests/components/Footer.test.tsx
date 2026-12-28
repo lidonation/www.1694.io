@@ -16,6 +16,7 @@ import {
   ReportProvider,
 } from '@/components/reports/ReportProvider';
 import * as config from '@/components/layout/footer';
+import { DOCUMENT_PUBLIC_ENV_GLOBAL } from '@/lib/publicEnv';
 import { expectNoAxeViolations } from './ui/helpers';
 import en from '../../../messages/en.json';
 import de from '../../../messages/de.json';
@@ -40,6 +41,7 @@ afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
+  delete window[DOCUMENT_PUBLIC_ENV_GLOBAL];
   flags.notes = false;
 });
 const translations = { en, de, ja, sw, vi: viMessages, zh };
@@ -458,3 +460,31 @@ test('Cardano Entities uses the treasury-funded address', () => {
     screen.getByRole('link', { name: 'Cardano Entities' }),
   ).toHaveAttribute('href', '/en/cardano-treasury-funded-entities');
 });
+
+test.each(Object.keys(translations) as (keyof typeof translations)[])(
+  'shows the deployed release and build across from the independence line in %s',
+  (locale) => {
+    window[DOCUMENT_PUBLIC_ENV_GLOBAL] = {
+      releaseVersion: 'v2.55.0',
+      buildNumber: '45999',
+    };
+    view(locale);
+    const release = screen.getByText(/v2\.55\.0.*45999/);
+    expect(release).toBeVisible();
+    const independence = screen.getByText(
+      translations[locale].footer.independence,
+    );
+    expect(independence.nextElementSibling).toBe(release);
+    expect(screen.getByRole('contentinfo').textContent).toMatch(/45999$/);
+  },
+);
+
+test.each([{}, { releaseVersion: 'v2.55.0' }, { buildNumber: '45999' }])(
+  'leaves the release out when the deployment did not set it: %j',
+  (env) => {
+    window[DOCUMENT_PUBLIC_ENV_GLOBAL] = env;
+    view();
+    const independence = screen.getByText(en.footer.independence);
+    expect(independence.nextElementSibling).toBeNull();
+  },
+);

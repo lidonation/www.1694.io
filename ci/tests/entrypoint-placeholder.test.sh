@@ -144,6 +144,29 @@ for shell in $TEST_SHELLS; do
   check "$shell" "$([ "$rc" -eq 0 ] && grep -Fq '"ipfsGateway":"https://ipfs.example.test"' "$tmp/tree/page.html" && ! grep -rq 'ipfs.example.test' "$tmp/tree/static" && echo 0 || echo 1)" \
     "document config fills in the page and never a static chunk (exit $rc)"
 
+  # The footer's release and build go into the page, never a static chunk, and
+  # a deployment that does not set them still starts.
+  for key in RELEASE_VERSION BUILD_NUMBER; do
+    setup_tree
+    mkdir -p "$tmp/tree/static/chunks"
+    printf 'v="__NEXT_PUBLIC_%s__"\n' "$key" > "$tmp/tree/static/chunks/1-abc.js"
+    rc=$(run_entrypoint "$shell" 0)
+    check "$shell" "$([ "$rc" -ne 0 ] && grep -q '1-abc.js' "$tmp/report" && echo 0 || echo 1)" \
+      "$key in a static chunk must fail the start (exit $rc)"
+  done
+  for release in 'v2.55.0 45999' ''; do
+    setup_tree
+    printf '<p>Release __NEXT_PUBLIC_RELEASE_VERSION__ · Build __NEXT_PUBLIC_BUILD_NUMBER__</p>\n' >> "$tmp/tree/page.html"
+    set -- ${release:+"NEXT_PUBLIC_RELEASE_VERSION=${release% *}" "NEXT_PUBLIC_BUILD_NUMBER=${release#* }"}
+    rc=$(env -i "PATH=/usr/bin:/bin" "APP_ROOT=$tmp/tree" "$@" \
+      NEXT_PUBLIC_GOVTOOL_URL=https://gov.tools \
+      NEXT_PUBLIC_API_URL=https://api.example.test \
+      "$shell" "$script" true > "$tmp/report" 2>&1; printf '%s' "$?")
+    [ -n "$release" ] && want='Release v2.55.0 · Build 45999' || want='Release unknown · Build unknown'
+    check "$shell" "$([ "$rc" -eq 0 ] && grep -Fq "$want" "$tmp/tree/page.html" && echo 0 || echo 1)" \
+      "page must read '$want' (exit $rc)"
+  done
+
   # Only the canonical network IDs start the image (#697): the footer label
   # matches the literal "1" while wallet checks use Number(), so "01" would
   # label Preview on a mainnet wallet.

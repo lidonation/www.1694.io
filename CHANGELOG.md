@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+### Added
+
+- The bottom of every page names the release and build that is running, across from the independence line
+
 ### Fixed
 
 - The address of a survey that does not exist answers 404 instead of a normal page, and so does an address that cannot be a survey. A survey that could not be read is kept out of search results for that response only (#879)

@@ -1280,6 +1280,7 @@
     "sourceCode": "源代码",
     "support": "支持",
     "independence": "独立的公共记录。与GovTool无关联。",
+    "release": "发布版本 {version} · 构建 {build}",
     "contribution": {
       "title": "参与贡献",
       "loading": "正在加载…",
