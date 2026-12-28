@@ -9,6 +9,7 @@ import { GrantTrackRecordReader } from '../funding-groups/grant-track-record.rea
 import { TreasuryFiguresService } from '../treasury-contracts/treasury-figures.service';
 import { trackRecord } from '../funding-groups/grant-rounds';
 import { FundingGroupsService } from '../funding-groups/funding-groups.service';
+import { agreementPaid } from './agreement.contract';
 import {
   proposalListSchema,
   type ProposalFigure,
@@ -386,6 +387,11 @@ export class CycleProposalsService {
         `${key}_mark`,
         `${key}_note`,
       ]),
+      'agreement_currency',
+      'agreement_total',
+      'agreement_paid',
+      'requested_usd',
+      'payout_price_usd',
     ];
     const lines = rows.map((row) => [
       scope.group.slug,
@@ -407,6 +413,14 @@ export class CycleProposalsService {
       ...figure(row.requested, row.reportedFigures?.requested),
       ...figure(row.awarded, row.reportedFigures?.awarded),
       ...figure(row.paid, row.reportedFigures?.paid),
+      row.agreement?.currency,
+      row.agreement?.total,
+      row.agreement && agreementPaid(row.agreement),
+      row.memberRequest?.usd,
+      // An unpaid request can still carry the price its round paid at.
+      row.memberRequest?.outcome === 'paid'
+        ? row.memberRequest.payoutPriceUsd
+        : null,
     ]);
     return {
       filename: `proposals-${scope.group.slug}-${scope.cycle?.slug ?? 'no-cycle'}.csv`,
