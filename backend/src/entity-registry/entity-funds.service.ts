@@ -283,7 +283,7 @@ const actionsBehind = ({ distributed, contracts = [] }: FundsPart) => [
 ];
 
 /** The entity each action belongs to. Absent when nobody, or more than one, is tied to it. */
-async function readOwners(
+export async function readOwners(
   db: Pick<DataSource, 'query'>,
   network: EntityNetwork,
   refs: string[],
