@@ -217,9 +217,11 @@ The profile IPFS workflow is unchanged.
 `GET /governance-actions` is the public on-chain list. `q` searches the title,
 CIP-129 id and transaction hash as a literal, case-insensitive substring. `type`
 uses the seven public hyphenated slugs; `status` is `voting`, `ratified`, `enacted`,
-`expired` or `dropped`. `sort` is `newest` (default), `oldest`, `ending` or
-`withdrawal`. `page` defaults to 1 and `pageSize` to 10 (maximum 100). Invalid
-known values return the shared validation error. Unknown keys are stripped.
+`expired` or `dropped`. An action that expired stays `expired` after the chain
+removes it; `dropped` is one removed for another reason. `sort` is `newest`
+(default), `oldest`, `ending` or `withdrawal`. `page` defaults to 1 and
+`pageSize` to 10 (maximum 100). Invalid known values return the shared
+validation error. Unknown keys are stripped.
 
 The response is `{data,totalItems,currentPage,itemsPerPage,totalPages,updatedAt,
 epoch,chainEpoch,stale}`. Exact amounts are `withdrawalTotalLovelace` decimal
