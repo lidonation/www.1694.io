@@ -57,6 +57,31 @@ const commitRow = z.object({
   parent_ids: z.array(z.string()),
   web_url: url,
 });
+const timePage = z.object({
+  // GraphQL answers 200 with a list of errors, and sometimes half the data.
+  errors: z.undefined().optional(),
+  data: z.object({
+    project: z.object({
+      timelogs: z.object({
+        nodes: z.array(
+          z.object({
+            id: z.string().min(1),
+            spentAt: time,
+            // Seconds; a correction is negative.
+            timeSpent: z.int(),
+            issue: z
+              .object({ confidential: z.unknown().optional() })
+              .nullable(),
+          }),
+        ),
+        pageInfo: z.object({
+          hasNextPage: z.boolean(),
+          endCursor: z.string().nullable(),
+        }),
+      }),
+    }),
+  }),
+});
 
 export type Commit = {
   kind: 'new' | 'fixed' | 'docs' | 'other';
@@ -87,6 +112,7 @@ export type ProjectActivity = {
     releases: { name: string; url: string; on: string }[];
     checks: { passed: boolean; url: string; on: string }[];
     commitDays: { on: string; count: number }[];
+    timeDays: { on: string; seconds: number }[];
   };
   summary: {
     new: number;
@@ -109,14 +135,7 @@ const sensitive = (title: string) =>
  * One public answer. No token is ever sent, so GitLab itself answers with what
  * a signed-out visitor can see.
  */
-async function read(path: string, page?: string): Promise<Response> {
-  const address = new URL(
-    `${origin}/api/v4/projects/${encodeURIComponent(project)}/${path}`,
-  );
-  if (page) {
-    address.searchParams.set('per_page', '100');
-    address.searchParams.set('page', page);
-  }
+async function readPublic(address: URL, what: string): Promise<Response> {
   const response = await outboundFetch(address.href, {
     upstream: 'gitlab-public',
     cache: { bypass: true },
@@ -124,8 +143,19 @@ async function read(path: string, page?: string): Promise<Response> {
     signal: AbortSignal.timeout(20_000),
   });
   if (!response.ok)
-    throw new Error(`GitLab answered ${response.status} for ${path}`);
+    throw new Error(`GitLab answered ${response.status} for ${what}`);
   return response;
+}
+
+function read(path: string, page?: string): Promise<Response> {
+  const address = new URL(
+    `${origin}/api/v4/projects/${encodeURIComponent(project)}/${path}`,
+  );
+  if (page) {
+    address.searchParams.set('per_page', '100');
+    address.searchParams.set('page', page);
+  }
+  return readPublic(address, path);
 }
 
 /** Every page of a public list. */
@@ -148,6 +178,45 @@ async function readAll<T>(
   if (!found.size && !mayBeEmpty)
     throw new Error(`GitLab returned no rows for ${path}`);
   return [...found.values()];
+}
+
+/**
+ * Time logged on public issues and merge requests, by the UTC day it was spent.
+ * Only GraphQL gives the day; the lists above hold one total for each issue.
+ */
+async function readTimeDays(): Promise<ProjectActivity['page']['timeDays']> {
+  const entries = new Map<string, { on: string; seconds: number }>();
+  let after: string | null = null;
+  for (let reads = 0; ; reads++) {
+    if (reads >= 200) throw new Error('Too many pages of logged time');
+    const address = new URL(`${origin}/api/graphql`);
+    address.searchParams.set(
+      'query',
+      `query ($after: String) {
+        project(fullPath: "${project}") {
+          timelogs(first: 100, after: $after) {
+            nodes { id spentAt timeSpent issue { confidential } }
+            pageInfo { hasNextPage endCursor }
+          }
+        }
+      }`,
+    );
+    address.searchParams.set('variables', JSON.stringify({ after }));
+    const response = await readPublic(address, 'logged time');
+    const { nodes, pageInfo } = timePage.parse(await response.json()).data
+      .project.timelogs;
+    for (const { id, spentAt, timeSpent, issue } of nodes)
+      if (!issue || issue.confidential === false)
+        entries.set(id, { on: dateOf(spentAt), seconds: timeSpent });
+    if (!pageInfo.hasNextPage) break;
+    after = pageInfo.endCursor;
+  }
+  const days = new Map<string, number>();
+  for (const { on, seconds } of entries.values())
+    days.set(on, (days.get(on) ?? 0) + seconds);
+  return [...days]
+    .map(([on, seconds]) => ({ on, seconds }))
+    .sort((a, b) => a.on.localeCompare(b.on));
 }
 
 /** The type and the text of a title such as `feat(ui)!: draw a calendar`. */
@@ -289,7 +358,7 @@ export async function readProject(
   now: Date,
   saved: SavedCommits | null = null,
 ): Promise<ProjectActivity> {
-  const [issueRows, changeRows, releaseRows, pipelineRows, commits] =
+  const [issueRows, changeRows, releaseRows, pipelineRows, commits, timeDays] =
     await Promise.all([
       readAll(
         'issues?scope=all&order_by=created_at&sort=asc',
@@ -304,6 +373,7 @@ export async function readProject(
       readAll('releases', releaseRow, (row) => row.tag_name),
       readAll('pipelines?ref=main&source=push', pipelineRow, (row) => row.id),
       readCommits(saved),
+      readTimeDays(),
     ]);
   const issues = issueRows.filter(
     (row) => row.confidential === false && !sensitive(row.title),
@@ -355,6 +425,7 @@ export async function readProject(
       commitDays: Object.entries(commits.days)
         .map(([on, list]) => ({ on, count: list.length }))
         .sort((a, b) => a.on.localeCompare(b.on)),
+      timeDays,
     },
     summary: summaryOf(changes, work, now),
     work,

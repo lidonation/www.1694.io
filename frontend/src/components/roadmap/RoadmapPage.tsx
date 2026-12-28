@@ -81,8 +81,17 @@ function Figures({ data, today }: { data: ActivityPage; today: string }) {
   const span =
     period === 'all' ? t('allTime') : t('lastDays', { count: Number(period) });
   const cards = [
-    ['newFigure', figures.new.length, span],
-    ['fixes', figures.fixed.length, span],
+    [
+      'finished',
+      figures.new.length + figures.fixed.length,
+      t('finishedSplit', {
+        added: figures.new.length,
+        fixed: figures.fixed.length,
+      }),
+    ],
+    ...(figures.hours === undefined
+      ? []
+      : [['hours', figures.hours, span] as const]),
     [
       'closed',
       figures.closed,
