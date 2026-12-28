@@ -57,17 +57,18 @@ export const entityTieBasisSchema = z.enum([
   'public_record',
   'lido_nation',
 ]);
-const tie = {
-  network,
+const sourced = {
   basis: entityTieBasisSchema,
   recordedOn: date,
   evidence: text,
 };
+const tie = { network, ...sourced };
 /** Administering a withdrawal is not receiving it; only a recipient tie carries money. */
 export const entityTieRoleSchema = z.enum(['recipient', 'administrator']);
+const ACTION_REF = /^[a-f0-9]{64}#(?:0|[1-9][0-9]*)$/;
 const action = z.strictObject({
   ...tie,
-  actionRef: z.string().regex(/^[a-f0-9]{64}#(?:0|[1-9][0-9]*)$/),
+  actionRef: z.string().regex(ACTION_REF),
   role: entityTieRoleSchema.optional(),
 });
 const proposal = z.strictObject({
@@ -75,6 +76,71 @@ const proposal = z.strictObject({
   proposalSource: text,
   proposalId: text,
 });
+/**
+ * Awards that no funding group holds. A group's award is named by the group's slug, as in a
+ * proposal tie; a slug has no underscore, so these two can never be one.
+ */
+export const TREASURY_AWARD = 'cardano_treasury';
+export const CATALYST_AWARD = 'project_catalyst';
+const award = z
+  .strictObject({
+    ...tie,
+    awardSource: z.union([z.enum([TREASURY_AWARD, CATALYST_AWARD]), slug]),
+    awardId: text,
+    status: z.enum(['suggested', 'confirmed']),
+    reviewer: text.optional(),
+    reviewedOn: date.optional(),
+  })
+  .superRefine((a, ctx) => {
+    const refuse = (message: string) =>
+      ctx.addIssue({ code: 'custom', message });
+    if (a.status === 'confirmed' && !(a.reviewer && a.reviewedOn))
+      refuse('A confirmed link names its reviewer and the date');
+    if (a.status === 'suggested' && (a.reviewer || a.reviewedOn))
+      refuse('A suggested link has no reviewer');
+    if (a.awardSource === TREASURY_AWARD && !ACTION_REF.test(a.awardId))
+      refuse('A treasury award is named by its governance action');
+    if (a.awardSource === CATALYST_AWARD && a.network !== 'mainnet')
+      refuse('Project Catalyst awards are on mainnet');
+  });
+const workItem = {
+  ...sourced,
+  /** Several entities are paid to work on it, so its activity is credited to none of them. */
+  shared: z.boolean().optional(),
+  awards: z.array(award).optional(),
+};
+// GitHub ignores case, so names are kept in lower case and one repository has one spelling.
+const work = z.discriminatedUnion('kind', [
+  z.strictObject({
+    kind: z.literal('github_organisation'),
+    ref: z.string().regex(/^[a-z0-9][a-z0-9-]{0,38}$/),
+    ...workItem,
+    /** An organisation brings in all its public repositories except these. */
+    leftOut: z
+      .array(
+        z.strictObject({
+          repository: z.string().regex(/^(?!\.{1,2}$)[a-z0-9._-]{1,100}$/),
+          reason: text,
+          recordedOn: date,
+        }),
+      )
+      .optional(),
+  }),
+  z.strictObject({
+    kind: z.literal('github_repository'),
+    ref: z
+      .string()
+      .regex(/^[a-z0-9][a-z0-9-]{0,38}\/(?!\.{1,2}$)[a-z0-9._-]{1,100}$/),
+    ...workItem,
+  }),
+  z.strictObject({
+    kind: z.literal('leaderboard_app'),
+    /** The app's `label` in cardano.org's tx-stats.json. */
+    ref: z.string().regex(/^[a-z0-9$][^\sA-Z]{0,99}$/),
+    ...workItem,
+  }),
+]);
+export type EntityWork = z.infer<typeof work>;
 const drep = z.union([
   z.strictObject({ ...tie, drepId: text }),
   // Catalogues up to v3 kept no evidence for a link.
@@ -234,6 +300,8 @@ export const entityCatalogueSchema = z
           proposals: z.array(proposal),
           groups: z.array(slug),
           dreps: z.array(drep),
+          // Optional without a default: the checksum of an older catalogue must not change.
+          work: z.array(work).optional(),
         }),
       )
       .min(1),
@@ -281,6 +349,23 @@ export const entityCatalogueSchema = z
         e.dreps.map((d) => JSON.stringify([d.network, d.drepId])),
         `${e.slug} DRep`,
       );
+      unique(
+        (e.work ?? []).map((w) => `${w.kind} ${w.ref}`),
+        `${e.slug} work item`,
+      );
+      for (const w of e.work ?? []) {
+        unique(
+          (w.awards ?? []).map((a) =>
+            JSON.stringify([a.network, a.awardSource, a.awardId]),
+          ),
+          `${e.slug} award of ${w.ref}`,
+        );
+        if (w.kind === 'github_organisation')
+          unique(
+            (w.leftOut ?? []).map((l) => l.repository),
+            `${e.slug} repository left out of ${w.ref}`,
+          );
+      }
     }
   });
 export type EntityCatalogue = z.infer<typeof entityCatalogueSchema>;

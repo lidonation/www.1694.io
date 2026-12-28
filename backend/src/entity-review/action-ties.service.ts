@@ -35,6 +35,7 @@ import {
 import type { Reviewer } from './entity-review.contract';
 import { EntityReviewWriter } from './entity-review.writer';
 import { reviewEntity, type StoredReviewEntity } from './review-entity';
+import { DROP_UNHELD_WORK_LINKS_SQL } from '../entity-registry/entity-work.sql';
 
 type PendingRow = {
   id: string;
@@ -283,6 +284,7 @@ export class ActionTiesService {
           args,
         );
         if (!removed) throw new NotFoundException();
+        await m.query(DROP_UNHELD_WORK_LINKS_SQL, [entityId]);
         // Write the entity lock row as well: a concurrent repeatable-read importer must retry rather than see a stale tombstone snapshot.
         await m.query(
           'UPDATE entities SET approved_claim_count=approved_claim_count WHERE id=$1',
