@@ -1,5 +1,6 @@
 import { drepRowPicture } from '@/lib/drepListIdentity';
 import { entityLogoUrl } from '@/lib/entityProfile';
+import { GLOBAL_SEARCH_PER_GROUP } from '@/lib/globalSearchModels';
 import { listSearchHref } from '@/lib/listSearch';
 import { publicApi } from '@/lib/publicApi';
 import type { VisitKind } from '@/lib/recentVisits';
@@ -9,9 +10,6 @@ import {
   type SearchHit as SearchMatch,
   type SearchModel,
 } from '../../../packages/agent-tools/src/search';
-
-/** Results each model shows before its "More" link. */
-export const GLOBAL_SEARCH_PER_GROUP = 3;
 
 export type SearchHit = {
   href: string;
@@ -82,7 +80,15 @@ export const searchers = siteSearches.map(({ model, list, pages, read }) => ({
 }));
 
 export type GroupState =
-  | { kind: SearchGroup['kind']; status: 'loading'; moreHref: string }
+  | {
+      kind: SearchGroup['kind'];
+      status: 'loading';
+      moreHref: string;
+      /** Results the group last held, so its placeholders take that space. */
+      rows?: number;
+      /** The scope it last named, which keeps an empty group on screen. */
+      scope?: string;
+    }
   | { kind: SearchGroup['kind']; status: 'error'; moreHref: string }
   | ({ status: 'ok' } & SearchGroup);
 

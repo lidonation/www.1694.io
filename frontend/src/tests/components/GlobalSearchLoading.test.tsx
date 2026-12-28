@@ -23,6 +23,8 @@ test('the search says it is searching while its code loads, and reports a failed
   );
   const dreps = await screen.findByTestId('global-search-group-drep');
   expect(dreps).toHaveTextContent('Searching');
+  // The placeholders come first; the code is asked for after the debounce.
+  await act(() => new Promise((resolve) => setTimeout(resolve, 300)));
   await act(async () => code.fail(new Error('offline')));
   expect(await screen.findAllByText(/could not be searched/)).toHaveLength(6);
   expect(screen.getByTestId('global-search-more-drep')).toBeInTheDocument();

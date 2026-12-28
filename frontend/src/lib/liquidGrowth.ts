@@ -5,7 +5,7 @@
  * `--motion-grow-*` tokens in globals.css so every region moves the same way.
  */
 
-import { prefersReducedMotion } from './motion';
+import { growTiming, prefersReducedMotion } from './motion';
 
 export const GROW_SELECTOR = '[data-grow]';
 
@@ -58,13 +58,6 @@ export function shouldAnimate(
   return next.height - previous.height >= MIN_DELTA;
 }
 
-function readMs(el: Element, name: string, fallback: number): number {
-  const raw = getComputedStyle(el).getPropertyValue(name).trim();
-  const value = Number.parseFloat(raw);
-  if (!Number.isFinite(value)) return fallback;
-  return raw.endsWith('ms') ? value : raw.endsWith('s') ? value * 1000 : value;
-}
-
 /** Watch every `[data-grow]` region under `root`, now and as routes add more. */
 export function startLiquidGrowth(root: HTMLElement = document.body) {
   const states = new WeakMap<HTMLElement, GrowState>();
@@ -104,12 +97,7 @@ export function startLiquidGrowth(root: HTMLElement = document.body) {
         { height: `${from}px`, overflow: 'clip' },
         { height: `${height}px`, overflow: 'clip' },
       ],
-      {
-        duration: readMs(el, '--motion-grow-duration', 520),
-        easing:
-          getComputedStyle(el).getPropertyValue('--motion-grow-ease').trim() ||
-          'ease-out',
-      },
+      growTiming(getComputedStyle(el)),
     );
     state.animation = animation;
     el.dataset.growing = '';
