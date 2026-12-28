@@ -210,6 +210,20 @@ describe('get_entity', () => {
     expect(requests).toHaveLength(1);
   });
 
+  test('asks Catalyst about an entity without a group that has proposals', async () => {
+    const { requests } = await get(
+      {},
+      {
+        'entities/txpipe': {
+          ...entity,
+          catalystGroup: null,
+          hasCatalystProposals: true,
+        },
+      },
+    );
+    expect(requests).toHaveLength(2);
+  });
+
   test('milestones take the place of an amount', async () => {
     const milestones = {
       kind: 'milestones',

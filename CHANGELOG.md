@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- 110 entities show their Project Catalyst proposals, up from 33. Teams without a group on Catalyst Explorer, such as zkFold, are linked proposal by proposal, and Snek Foundation shows what both Snek Labs and Snek Foundation proposed. Entities that already had a group also show their proposals that the group misses
 - The page of a treasury withdrawal and of its proposal list every milestone of the funded project: its name, amount, state, date and transaction, with the time the figures were last read from the chain. A withdrawal tracked only as a whole contract shows what the contract received, sent out, returned and holds. One paid to an ordinary wallet says that no milestones are published (#871)
 
 ### Changed

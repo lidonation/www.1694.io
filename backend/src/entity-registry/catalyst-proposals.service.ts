@@ -7,7 +7,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
-import { catalystGroupsFor } from './catalyst-groups';
+import { catalystGroupsFor, catalystProposalIdsFor } from './catalyst-groups';
 import {
   byNewestFund,
   CATALYST_EXPLORER_WEB,
@@ -45,38 +45,68 @@ export class CatalystProposalsService {
 
   read(slug: string): Promise<CatalystProposals> {
     const groups = catalystGroupsFor(slug);
-    if (!groups.length)
+    const ids = catalystProposalIdsFor(slug);
+    if (!groups.length && !ids.length)
       return Promise.reject(
-        new NotFoundException('This entity has no Project Catalyst group.'),
+        new NotFoundException(
+          'This entity has no linked Project Catalyst proposals.',
+        ),
       );
-    const key = groups.map((g) => g.id).join(',');
-    const hit = this.cache.get(key);
+    const hit = this.cache.get(slug);
     if (hit && Date.now() - hit.at < TTL_MS) return hit.value;
-    const value = Promise.all(groups.map((g) => this.fetch(g.id))).then(
-      (reads) => {
-        // A proposal filed under two of the entity's groups is counted once.
-        const rows = new Map(reads.flat().map((row) => [row.id, row]));
-        const proposals = [...rows.values()]
-          .map(toCatalystProposal)
-          .sort(byNewestFund);
-        return {
-          groups: groups.map((g) => ({
-            slug: g.slug,
-            url: `${CATALYST_EXPLORER_WEB}/en/groups/${encodeURIComponent(g.slug)}/proposals`,
-          })),
-          summary: summarise(proposals),
-          proposals,
-          readAt: new Date().toISOString(),
-        };
-      },
-    );
-    this.cache.set(key, { at: Date.now(), value });
+    const value = Promise.all([
+      ...groups.map((g) => this.fetchGroup(slug, g.id)),
+      ...chunk(ids, PER_PAGE).map((part) => this.fetchProposals(slug, part)),
+    ]).then((reads) => {
+      // A proposal reached twice, by two groups or a group and its id, is counted once.
+      const rows = new Map(reads.flat().map((row) => [row.id, row]));
+      const proposals = [...rows.values()]
+        .map(toCatalystProposal)
+        .sort(byNewestFund);
+      return {
+        groups: groups.map((g) => ({
+          slug: g.slug,
+          url: `${CATALYST_EXPLORER_WEB}/en/groups/${encodeURIComponent(g.slug)}/proposals`,
+        })),
+        summary: summarise(proposals),
+        proposals,
+        readAt: new Date().toISOString(),
+      };
+    });
+    this.cache.set(slug, { at: Date.now(), value });
     // A failed read is not cached, so the next visitor tries again.
-    value.catch(() => this.cache.delete(key));
+    value.catch(() => this.cache.delete(slug));
     return value;
   }
 
-  private async fetch(groupId: string): Promise<UpstreamProposal[]> {
+  private fetchGroup(
+    slug: string,
+    groupId: string,
+  ): Promise<UpstreamProposal[]> {
+    // A Catalyst Explorer without the groups filter answers with every proposal.
+    return this.fetch(slug, 'groups', groupId, PER_PAGE * MAX_PAGES);
+  }
+
+  private async fetchProposals(
+    slug: string,
+    ids: readonly string[],
+  ): Promise<UpstreamProposal[]> {
+    const rows = await this.fetch(slug, 'ids', ids.join(','), ids.length);
+    const missing = ids.length - rows.length;
+    if (missing > 0)
+      this.logger.warn(
+        `Catalyst Explorer no longer has ${missing} of ${ids.length} proposals linked to ${slug}`,
+      );
+    return rows;
+  }
+
+  /** Reads every page of one filter; more than `most` rows means it was ignored. */
+  private async fetch(
+    slug: string,
+    filter: 'groups' | 'ids',
+    value: string,
+    most: number,
+  ): Promise<UpstreamProposal[]> {
     if (!this.baseUrl)
       throw new ServiceUnavailableException(
         'Catalyst Explorer is not configured.',
@@ -84,7 +114,7 @@ export class CatalystProposalsService {
     const rows = new Map<string, UpstreamProposal>();
     for (let page = 1; page <= MAX_PAGES; page++) {
       const url = new URL(`${this.baseUrl}/proposals`);
-      url.searchParams.set('groups', groupId);
+      url.searchParams.set(filter, value);
       url.searchParams.set('per_page', String(PER_PAGE));
       url.searchParams.set('page', String(page));
       let body: unknown;
@@ -98,7 +128,7 @@ export class CatalystProposalsService {
         body = response.data;
       } catch (error) {
         this.logger.warn(
-          `Catalyst Explorer proposals failed for group ${groupId}: ${error instanceof Error ? error.message : 'unknown error'}`,
+          `Catalyst Explorer proposals failed for ${slug}, by ${filter}: ${error instanceof Error ? error.message : 'unknown error'}`,
         );
         throw new ServiceUnavailableException(
           'Catalyst Explorer is not answering.',
@@ -109,14 +139,19 @@ export class CatalystProposalsService {
         throw new ServiceUnavailableException(
           'Catalyst Explorer answered in an unexpected shape.',
         );
-      // A Catalyst Explorer without the groups filter answers with every proposal.
-      if (parsed.data.total > PER_PAGE * MAX_PAGES)
+      if (parsed.data.total > most)
         throw new ServiceUnavailableException(
-          'Catalyst Explorer did not apply the group filter.',
+          `Catalyst Explorer did not apply the ${filter} filter.`,
         );
       for (const row of parsed.data.data) rows.set(row.id, row);
       if (!parsed.data.next_page_url || parsed.data.data.length === 0) break;
     }
     return [...rows.values()];
   }
+}
+
+function chunk<T>(items: readonly T[], size: number): T[][] {
+  return Array.from({ length: Math.ceil(items.length / size) }, (_, i) =>
+    items.slice(i * size, (i + 1) * size),
+  );
 }

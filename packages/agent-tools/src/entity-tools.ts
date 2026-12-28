@@ -256,6 +256,8 @@ const profileResponse = z.object({
     dreps: z.array(z.object({ id: z.string() })),
   }),
   catalystGroup: text,
+  /** Older API builds send only the group. */
+  hasCatalystProposals: z.boolean().optional(),
   readAt: z.string(),
   stale: z.boolean(),
 });
@@ -435,10 +437,10 @@ const catalystFields = ({
 });
 
 const readCatalyst = (
-  { slug, catalystGroup }: Profile,
+  { slug, catalystGroup, hasCatalystProposals }: Profile,
   api: PublicFetcher,
 ): Promise<Catalyst | undefined> =>
-  catalystGroup
+  (hasCatalystProposals ?? catalystGroup)
     ? api.get([LIST, slug, 'catalyst-proposals'], catalystResponse)
     : Promise.resolve(undefined);
 
@@ -543,7 +545,7 @@ export const getEntity = defineTool({
     budgetProposalsTotal: count.optional(),
     catalyst: catalystShape
       .nullish()
-      .describe('Null when 1694.io knows no Project Catalyst group of it.'),
+      .describe('Null when 1694.io knows no Project Catalyst proposals of it.'),
     readAt: z
       .string()
       .optional()

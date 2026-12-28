@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { catalystGroupSlug } from './catalystProposals';
+import { catalystGroupSlug, hasCatalystProposals } from './catalystProposals';
 
 const logoPath = z
   .string()
@@ -24,5 +24,6 @@ export const entityAttributionSchema = z.object({
   }),
   /** Set on a governance action's entity, so only linked groups are read. */
   catalystGroup: catalystGroupSlug,
+  hasCatalystProposals,
 });
 export type EntityAttribution = z.infer<typeof entityAttributionSchema>;

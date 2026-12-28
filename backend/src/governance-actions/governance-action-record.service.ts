@@ -2,7 +2,10 @@ import { committeeMemberName } from 'src/governance/committee-roster';
 import { RuntimeConfigService } from '../runtime-config/runtime-config.service';
 import { ConfigService } from '@nestjs/config';
 import { readActionEntity } from '../entity-registry/entity-attribution.reader';
-import { catalystGroupsFor } from '../entity-registry/catalyst-groups';
+import {
+  catalystGroupsFor,
+  hasCatalystProposals,
+} from '../entity-registry/catalyst-groups';
 import {
   Inject,
   BadRequestException,
@@ -135,6 +138,7 @@ export class GovernanceActionRecordService {
         entity: entity && {
           ...entity,
           catalystGroup: catalystGroupsFor(entity.slug)[0]?.slug ?? null,
+          hasCatalystProposals: hasCatalystProposals(entity.slug),
         },
       },
       ...actionFreshness(action, chainEpoch),
