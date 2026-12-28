@@ -123,11 +123,9 @@ Add a job's own secrets to `chart/templates/deployment.queue.yaml` when that job
 
 ## Committee epoch snapshots
 
-Disabled by default. `COMMITTEE_SNAPSHOT_NETWORK=preview|mainnet` selects the
-network for the internal ingestion boundary and API reads. Mainnet reads also
-require `COMMITTEE_EPOCH_SEMANTICS=closing_epoch` after human sign-off. No
-historical producer or automatic backfill is available yet. Do not enable these
-settings from current-only API responses. See the [source and rollout gates](../docs/implementation/320-governance-tallies.md#committee-epoch-integration-440-blocked-draft).
+The queue no longer reads or stores committee snapshots, and ignores
+`COMMITTEE_SNAPSHOT_NETWORK`. The API reads the committee from the gateway: see the
+[committee epoch state](../docs/specs/committee-epoch-state.md#direct-gateway-reads-5-december-2026).
 
 The production claim transaction is mirrored with the API and equality-tested.
 Its PostgreSQL tests use `TIMELINE_TEST_DATABASE_URL`,

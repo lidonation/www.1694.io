@@ -8,13 +8,9 @@ import type {
   TallyVote,
 } from '../common/governance-tally.types';
 import { canonicalActionId, resolveActionId } from './action-id';
-import {
-  committeeContext,
-  committeeReadNetwork,
-  unavailableCommittee,
-} from './committee-epoch';
-import { FAILED_READ_MS, loadGatewayCommittees } from './committee-gateway';
-import { hardcodedCommitteeSnapshot } from './committee-roster';
+import { committeeContext, unavailableCommittee } from './committee-epoch';
+import { FAILED_READ_MS } from './committee-gateway';
+import { committeeAtEpoch } from './committee-seats';
 import {
   actionRef,
   CHAIN_CACHE,
@@ -410,7 +406,6 @@ export class GatewayVotes {
   ): Promise<TallyEnvelope> {
     const counted = await this.tally(action);
     const at = counted.power_epoch;
-    const network = committeeReadNetwork();
     const [parameters, description, committeeVotes] = await Promise.all([
       epochParameters(this.chain, at),
       action.governance_type === 'parameter_change'
@@ -418,29 +413,16 @@ export class GatewayVotes {
         : null,
       this.part(this.committeeVotes(action)),
     ]);
-    const rosterNetwork =
-      network ??
-      (process.env.CARDANO_NETWORK === 'mainnet' ? 'mainnet' : undefined);
-    // Seats come from the committee route even when the vote list failed, so
-    // an aggregate-only tally uses the gateway roster before the hardcoded one.
-    const gatewayCommittee = network
-      ? (
-          await loadGatewayCommittees(
-            this.chain,
-            network,
-            [at],
-            (committeeVotes ?? []).map((v) => ({ vote_epoch: v.epoch })),
-          )
-        ).get(at)
-      : undefined;
-    // The gateway's committee wins; the hardcoded roster only fills an outage.
-    const committeeSnapshot =
-      gatewayCommittee ??
-      (rosterNetwork ? hardcodedCommitteeSnapshot(rosterNetwork, at) : null);
-    const committee =
-      rosterNetwork && committeeSnapshot
-        ? committeeContext(committeeSnapshot, rosterNetwork, at)
-        : unavailableCommittee();
+    // Seats are read even when the vote list failed: an aggregate-only tally
+    // still partitions them by the counted totals.
+    const seats = await committeeAtEpoch(
+      this.chain,
+      at,
+      (committeeVotes ?? []).map((v) => ({ vote_epoch: v.epoch })),
+    );
+    const committee = seats
+      ? committeeContext(seats, seats.network, at)
+      : unavailableCommittee();
     const major =
       parameters?.protocol_major_ver ?? parameters?.protocol_major ?? null;
     const pools = counted.spo.lovelace;

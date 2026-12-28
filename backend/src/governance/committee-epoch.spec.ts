@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { committeeReadNetwork, committeeContext } from './committee-epoch';
 import type { CommitteeEpochSnapshot } from '../common/committee-epoch.types';
@@ -41,7 +42,10 @@ const snapshot = (): CommitteeEpochSnapshot => ({
     },
   ],
 });
-afterEach(() => vi.unstubAllEnvs());
+afterEach(() => {
+  vi.unstubAllEnvs();
+  vi.restoreAllMocks();
+});
 describe('committee epoch read boundary', () => {
   it('keeps term-boundary members eligible, excluding expiry/resignation/unregistered', () => {
     expect(committeeContext(snapshot(), 'preview', 12)).toMatchObject({
@@ -67,6 +71,23 @@ describe('committee epoch read boundary', () => {
         committeeThreshold: null,
         committeeConfidence: null,
       });
+  });
+  it('warns once that the settings are missing, not on every read', async () => {
+    vi.resetModules();
+    const fresh = await import('./committee-epoch.js');
+    const warn = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => undefined);
+    vi.stubEnv('COMMITTEE_SNAPSHOT_NETWORK', 'preview');
+    fresh.committeeReadNetwork();
+    expect(warn).not.toHaveBeenCalled();
+    vi.stubEnv('COMMITTEE_SNAPSHOT_NETWORK', 'mainnet');
+    vi.stubEnv('COMMITTEE_EPOCH_SEMANTICS', '');
+    fresh.committeeReadNetwork();
+    fresh.committeeReadNetwork();
+    expect(warn).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining('COMMITTEE_EPOCH_SEMANTICS'),
+    );
   });
   it('requires explicit network activation and mainnet sign-off', () => {
     vi.stubEnv('COMMITTEE_SNAPSHOT_NETWORK', '');
