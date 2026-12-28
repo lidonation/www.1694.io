@@ -186,6 +186,27 @@ export const PUBLIC_RECORD_LOGO_ENTITIES = [
   'ent_sustainable_ada',
   'ent_trivolve_tech',
   'ent_via_labs',
+  // Approved 2026-12-28 with the Cardano Builder DAO members.
+  'ent_atrium_lab',
+  'ent_bankfi',
+  'ent_begin_wallet',
+  'ent_big_blymp',
+  'ent_bodega_labs',
+  'ent_cexplorer',
+  'ent_cswap',
+  'ent_ikigai_technologies',
+  'ent_metera_protocol',
+  'ent_newm_foundation',
+  'ent_nuvola_digital',
+  'ent_orcfax',
+  'ent_snek_foundation',
+  'ent_splash_labs',
+  'ent_strike_finance',
+  'ent_taptools',
+  'ent_utxo_ag',
+  'ent_utxos',
+  'ent_walkers',
+  'ent_xray_network',
 ];
 export const entityCatalogueSchema = z
   .strictObject({

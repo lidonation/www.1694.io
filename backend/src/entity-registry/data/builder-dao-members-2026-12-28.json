@@ -1,0 +1,2006 @@
+{
+  "version": "builder-dao-members-2026-12-28",
+  "entities": [
+    {
+      "id": "ent_adalink",
+      "slug": "adalink",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "AdaLink",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Blockverse Media, Inc. (AdaLink)."
+        },
+        {
+          "field": "website",
+          "value": "https://adalink.io",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Verified 2026-12-21: website https://adalink.io names the organisation (checked 2026-12-21)."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 2 member vote and application of the Cardano Builder DAO, under the name AdaLink (Blockverse Media, Inc.).",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r2-adalink"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_andamio",
+      "slug": "andamio",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Andamio",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Andamio."
+        },
+        {
+          "field": "website",
+          "value": "https://andamio.io",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Verified 2026-12-21: website https://www.andamio.io names the organisation (checked 2026-12-21); Catalyst Explorer group \"Andamio platform by GimbaLabs\" (andamio)."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 2 member vote and application of the Cardano Builder DAO, under the name Andamio.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r2-andamio"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_anvil",
+      "slug": "anvil",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Anvil",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Anvil; Anvil Development Agency, Inc.."
+        },
+        {
+          "field": "website",
+          "value": "https://ada-anvil.io",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Verified 2026-12-21: website https://ada-anvil.io names the organisation (checked 2026-12-21)."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 1 member vote and application of the Cardano Builder DAO, under the name Anvil Development Agency.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r1-anvil"
+        },
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 2 member vote and application of the Cardano Builder DAO, under the name Anvil Development Agency.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r2-anvil"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_atrium_lab",
+      "slug": "atrium-lab",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Atrium Lab",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "description",
+          "value": "Atrium Lab builds Âtrium, a Cardano platform for education, staking baskets and rewards.",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "website",
+          "value": "https://atrium.io",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Verified 2026-12-28: https://atrium.io names the organisation."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/atrium-lab-0.png",
+            "dark": "/images/funding-groups/atrium-lab-0.png",
+            "icon": null,
+            "sources": ["https://atrium.io/atrium.ico"],
+            "fetchedAt": "2026-12-28",
+            "permission": "Lido Nation approved on 2026-12-28 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square, on a fixed dark neutral plate",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square, on a fixed dark neutral plate"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Logo file published by the organisation at https://atrium.io/atrium.ico, fetched 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 1 member vote and application of the Cardano Builder DAO, under the name Atrium Lab.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r1-atrium"
+        },
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 2 member vote and application of the Cardano Builder DAO, under the name Atrium Lab.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r2-atrium"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_bankfi",
+      "slug": "bankfi",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "BankFi",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "description",
+          "value": "BankFi, by Banker Labs, sells units of yield-bearing assets on Cardano and helps projects raise funds.",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "website",
+          "value": "https://bankerlabs.io",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Verified 2026-12-28: https://bankerlabs.io names the organisation."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/bankfi-0.png",
+            "dark": "/images/funding-groups/bankfi-0.png",
+            "icon": null,
+            "sources": ["https://www.bankerlabs.io/favicon/180x180.png"],
+            "fetchedAt": "2026-12-28",
+            "permission": "Lido Nation approved on 2026-12-28 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Logo file published by the organisation at https://www.bankerlabs.io/favicon/180x180.png, fetched 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 2 member vote and application of the Cardano Builder DAO, under the name BankFi (Banker Labs).",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r2-bankfi"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_begin_wallet",
+      "slug": "begin-wallet",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Begin Wallet",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "description",
+          "value": "Begin Wallet is a wallet for Bitcoin, Cardano and Solana.",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "website",
+          "value": "https://begin.is",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Verified 2026-12-28: https://begin.is names the organisation."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/begin-wallet-0.png",
+            "dark": "/images/funding-groups/begin-wallet-0.png",
+            "icon": null,
+            "sources": ["https://begin.is/favicon/apple-touch-icon.png"],
+            "fetchedAt": "2026-12-28",
+            "permission": "Lido Nation approved on 2026-12-28 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Logo file published by the organisation at https://begin.is/favicon/apple-touch-icon.png, fetched 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 1 member vote and application of the Cardano Builder DAO, under the name Begin Wallet.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r1-begin"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_big_blymp",
+      "slug": "big-blymp",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Big BLYMP",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Name on its X profile, https://x.com/bigblymp, read 2026-12-28."
+        },
+        {
+          "field": "description",
+          "value": "Big BLYMP built Yamfore, a lending protocol on Cardano, and the Obymare stablecoin protocol. Its team announced it would step back from development on November 20, 2025.",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Its article \"Community Governance Transition\", https://x.com/bigblymp/status/1989072184283955427, read 2026-12-28."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/big-blymp-0.png",
+            "dark": "/images/funding-groups/big-blymp-0.png",
+            "icon": null,
+            "sources": [
+              "https://pbs.twimg.com/profile_images/1841339100261208064/U8AK8XOT_400x400.jpg"
+            ],
+            "fetchedAt": "2026-12-28",
+            "permission": "Lido Nation approved on 2026-12-28 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official profile image from its own X account, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official profile image from its own X account, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Logo file published by the organisation at https://pbs.twimg.com/profile_images/1841339100261208064/U8AK8XOT_400x400.jpg, fetched 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 1 member vote and application of the Cardano Builder DAO, under the name Big BLYMP.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r1-big-blymp"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_bodega_labs",
+      "slug": "bodega-labs",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Bodega Labs",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "description",
+          "value": "Bodega Labs builds Bodega Market, a prediction market on Cardano.",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "website",
+          "value": "https://www.bodegamarket.xyz",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Verified 2026-12-28: https://www.bodegamarket.xyz names the organisation."
+        },
+        {
+          "field": "github",
+          "value": "https://github.com/bodega-market",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Linked from https://www.bodegamarket.xyz, read 2026-12-28."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/bodega-labs-0.png",
+            "dark": "/images/funding-groups/bodega-labs-0.png",
+            "icon": null,
+            "sources": ["https://www.bodegamarket.xyz/assets/img/favicon.png"],
+            "fetchedAt": "2026-12-28",
+            "permission": "Lido Nation approved on 2026-12-28 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Logo file published by the organisation at https://www.bodegamarket.xyz/assets/img/favicon.png, fetched 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 1 member vote and application of the Cardano Builder DAO, under the name Bodega Labs.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r1-bodega"
+        },
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 2 member vote and application of the Cardano Builder DAO, under the name Bodega Labs.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r2-bodega"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_cexplorer",
+      "slug": "cexplorer",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Cexplorer",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "description",
+          "value": "Cexplorer runs a block explorer and API for Cardano.",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "website",
+          "value": "https://cexplorer.io",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Linked from the Cardano Builder DAO KPI dashboard, https://cbdao.taptools.io/, read 2026-12-28."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/cexplorer-0.png",
+            "dark": "/images/funding-groups/cexplorer-0.png",
+            "icon": null,
+            "sources": [
+              "https://pbs.twimg.com/profile_images/1876941900671782913/afXSrV-m_400x400.jpg"
+            ],
+            "fetchedAt": "2026-12-28",
+            "permission": "Lido Nation approved on 2026-12-28 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official profile image from its own X account, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official profile image from its own X account, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Logo file published by the organisation at https://pbs.twimg.com/profile_images/1876941900671782913/afXSrV-m_400x400.jpg, fetched 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 2 member vote and application of the Cardano Builder DAO, under the name Cexplorer.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r2-cexplorer"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_charli3",
+      "slug": "charli3",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Charli3",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Listed by the INDEX:80 registry (snapshot 0008) as the treasury-funded project \"Charli3\"; funding reference: https://projectcatalyst.io/proposers/djzwar."
+        },
+        {
+          "field": "website",
+          "value": "https://charli3.io",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Verified 2026-12-21: website https://charli3.io names the organisation (checked 2026-12-21); Catalyst Explorer group \"CHARLi3\" (charlie3) lists the same domain."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 2 member vote and application of the Cardano Builder DAO, under the name Charli3 Oracles.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r2-charli3"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_clarity",
+      "slug": "clarity",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Clarity",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Clarity/Clear Contracts."
+        },
+        {
+          "field": "website",
+          "value": "https://www.clarity.vote",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Verified 2026-12-21: website https://www.clarity.vote names the organisation (checked 2026-12-21)."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 1 member vote and application of the Cardano Builder DAO, under the name Clarity.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r1-clarity"
+        },
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 2 member vote and application of the Cardano Builder DAO, under the name Clarity.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r2-clarity"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_cswap",
+      "slug": "cswap",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "CSWAP",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "description",
+          "value": "CSWAP runs a decentralised exchange on Cardano.",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "website",
+          "value": "https://www.cswap.fi",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Verified 2026-12-28: https://www.cswap.fi names the organisation."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/cswap-0.png",
+            "dark": "/images/funding-groups/cswap-0.png",
+            "icon": null,
+            "sources": ["https://www.cswap.fi/cswap-logo.jpg"],
+            "fetchedAt": "2026-12-28",
+            "permission": "Lido Nation approved on 2026-12-28 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Logo file published by the organisation at https://www.cswap.fi/cswap-logo.jpg, fetched 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 2 member vote and application of the Cardano Builder DAO, under the name CSWAP.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r2-cswap"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_dano_finance",
+      "slug": "dano-finance",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Dano Finance",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Listed by the INDEX:80 registry (snapshot 0008) as the treasury-funded project \"Dano Finance\"; funding reference: https://app.projectcatalyst.io/proposals/d265a090-7a8f-4f6f-b5b9-085bb93eb29b."
+        },
+        {
+          "field": "website",
+          "value": "https://dano.finance",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Verified 2026-12-21: website https://dano.finance names the organisation (checked 2026-12-21)."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 2 member vote and application of the Cardano Builder DAO, under the name Dano Foundation.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r2-dano-finance"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_deltadefi",
+      "slug": "deltadefi",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "DeltaDeFi",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: DeltaDeFi."
+        },
+        {
+          "field": "website",
+          "value": "https://www.deltadefi.io",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Verified 2026-12-21: website https://www.deltadefi.io names the organisation (checked 2026-12-21)."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 2 member vote and application of the Cardano Builder DAO, under the name DeltaDeFi.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r2-deltadefi"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_dexhunter",
+      "slug": "dexhunter",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "DexHunter",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Listed by the INDEX:80 registry (snapshot 0008) as the treasury-funded project \"DexHunter\"; funding reference: https://projectcatalyst.io/proposers/dexhunter."
+        },
+        {
+          "field": "website",
+          "value": "https://www.dexhunter.io",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Verified 2026-12-21: website https://www.dexhunter.io names the organisation (checked 2026-12-21); Catalyst Explorer group \"DexHunter\" (dexhunter) lists the same domain."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 1 member vote and application of the Cardano Builder DAO, under the name DexHunter.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r1-dexhunter"
+        },
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 2 member vote and application of the Cardano Builder DAO, under the name DexHunter.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r2-dexhunter"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_fluidtokens",
+      "slug": "fluidtokens",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "FluidTokens",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Listed by the INDEX:80 registry (snapshot 0008) as the treasury-funded project \"FluidTokens\"; funding reference: https://projectcatalyst.io/proposers/fluidtokens."
+        },
+        {
+          "field": "website",
+          "value": "https://fluidtokens.com",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Verified 2026-12-21: website https://fluidtokens.com names the organisation (checked 2026-12-21)."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 1 member vote and application of the Cardano Builder DAO, under the name FluidTokens (FT Labs GmbH).",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r1-fluidtokens"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_flux_point_studios",
+      "slug": "flux-point-studios",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Flux Point Studios",
+          "source": "public_record",
+          "recordedOn": "2026-12-27",
+          "evidence": "Named as grantee in the Cardano PRIME vote record or quarterly report, read 2026-12-27."
+        },
+        {
+          "field": "description",
+          "value": "Flux Point Studios builds Aegis, a parametric cover protocol for Cardano DeFi.",
+          "source": "public_record",
+          "recordedOn": "2026-12-27",
+          "evidence": "Written from https://fluxpointstudios.com and the Cardano PRIME grant record, read 2026-12-27."
+        },
+        {
+          "field": "website",
+          "value": "https://fluxpointstudios.com",
+          "source": "public_record",
+          "recordedOn": "2026-12-27",
+          "evidence": "Official website, opened 2026-12-27."
+        },
+        {
+          "field": "x",
+          "value": "https://x.com/fluxpointstudio",
+          "source": "public_record",
+          "recordedOn": "2026-12-27",
+          "evidence": "Linked from https://fluxpointstudios.com, read 2026-12-27."
+        },
+        {
+          "field": "github",
+          "value": "https://github.com/Flux-Point-Studios",
+          "source": "public_record",
+          "recordedOn": "2026-12-27",
+          "evidence": "Linked from https://fluxpointstudios.com, read 2026-12-27."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 1 member vote and application of the Cardano Builder DAO, under the name Flux Point Studios.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r1-flux-point-studios"
+        },
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 2 member vote and application of the Cardano Builder DAO, under the name Flux Point Studios.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r2-flux-point-studios"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_gero",
+      "slug": "gero",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "GeroWallet",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: GERO."
+        },
+        {
+          "field": "website",
+          "value": "https://gerowallet.io",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Verified 2026-12-21: website https://gerowallet.io names the organisation (checked 2026-12-21)."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 1 member vote and application of the Cardano Builder DAO, under the name Gero.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r1-gero"
+        },
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 2 member vote and application of the Cardano Builder DAO, under the name Gero.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r2-gero"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_iagon",
+      "slug": "iagon",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Iagon",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Listed by the INDEX:80 registry (snapshot 0008) as the treasury-funded project \"Iagon\"; funding reference: https://projectcatalyst.io/proposers/iagon."
+        },
+        {
+          "field": "website",
+          "value": "https://iagon.com",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Verified 2026-12-21: website https://iagon.com names the organisation (checked 2026-12-21)."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 1 member vote and application of the Cardano Builder DAO, under the name Iagon.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r1-iagon"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_ikigai_technologies",
+      "slug": "ikigai-technologies",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Ikigai Technologies",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "description",
+          "value": "Ikigai Technologies builds the game Ascent: Rivals.",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "website",
+          "value": "https://ikigaitech.org",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Verified 2026-12-28: https://ikigaitech.org names the organisation."
+        },
+        {
+          "field": "github",
+          "value": "https://github.com/ikigai-github",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Linked from https://ikigaitech.org, read 2026-12-28."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/ikigai-technologies-0.png",
+            "dark": "/images/funding-groups/ikigai-technologies-0.png",
+            "icon": null,
+            "sources": [
+              "https://ikigaitech.org/wp-content/uploads/2022/02/cropped-Ikigai_favicon-192x192.png"
+            ],
+            "fetchedAt": "2026-12-28",
+            "permission": "Lido Nation approved on 2026-12-28 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Logo file published by the organisation at https://ikigaitech.org/wp-content/uploads/2022/02/cropped-Ikigai_favicon-192x192.png, fetched 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 1 member vote and application of the Cardano Builder DAO, under the name Ikigai Technologies.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r1-ikigai"
+        },
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 2 member vote and application of the Cardano Builder DAO, under the name Ikigai Technologies.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r2-ikigai"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_kora_labs",
+      "slug": "kora-labs",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Kora Labs",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Kora Labs, LLC."
+        },
+        {
+          "field": "website",
+          "value": "https://www.koralabs.io",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Verified 2026-12-21: website https://www.koralabs.io names the organisation (checked 2026-12-21)."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 1 member vote and application of the Cardano Builder DAO, under the name Kora Labs.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r1-kora-labs"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_l4va",
+      "slug": "l4va",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "L4VA",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Listed by the INDEX:80 registry (snapshot 0008) as the treasury-funded project \"L4VA\"; funding reference: https://app.projectcatalyst.io/proposals/964fc201-ffb9-4ec8-b62d-c5510db1493f."
+        },
+        {
+          "field": "website",
+          "value": "https://l4va.com",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Verified 2026-12-21: website https://l4va.com names the organisation (checked 2026-12-21)."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 2 member vote and application of the Cardano Builder DAO, under the name L4VA Technologies.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r2-l4va"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_metera_protocol",
+      "slug": "metera-protocol",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Metera Protocol",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "description",
+          "value": "Metera Protocol lets people create and buy tokenised indexes of Cardano assets.",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "website",
+          "value": "https://metera.io",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Verified 2026-12-28: https://metera.io names the organisation."
+        },
+        {
+          "field": "github",
+          "value": "https://github.com/MeteraProtocol",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Linked from https://metera.io, read 2026-12-28."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/metera-protocol-0.png",
+            "dark": "/images/funding-groups/metera-protocol-0.png",
+            "icon": null,
+            "sources": [
+              "https://pbs.twimg.com/profile_images/1879833888627048448/sNbiUUmu_400x400.jpg"
+            ],
+            "fetchedAt": "2026-12-28",
+            "permission": "Lido Nation approved on 2026-12-28 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official profile image from its own X account, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official profile image from its own X account, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Logo file published by the organisation at https://pbs.twimg.com/profile_images/1879833888627048448/sNbiUUmu_400x400.jpg, fetched 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 1 member vote and application of the Cardano Builder DAO, under the name Metera Protocol.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r1-metera"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_minswap",
+      "slug": "minswap",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Minswap",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Listed by the INDEX:80 registry (snapshot 0008) as the treasury-funded project \"Minswap\"; funding reference: https://projectcatalyst.io/proposers/minswapdex."
+        },
+        {
+          "field": "website",
+          "value": "https://minswap.org",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Verified 2026-12-21: website https://minswap.org names the organisation (checked 2026-12-21); Catalyst Explorer group \"Minswap Labs\" (minswaplabs) lists the same domain."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 1 member vote and application of the Cardano Builder DAO, under the name Minswap Labs.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r1-minswap"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_newm_foundation",
+      "slug": "newm-foundation",
+      "kind": "organisation",
+      "details": [
+        {
+          "field": "name",
+          "value": "NEWM Foundation",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "description",
+          "value": "The NEWM Foundation supports NEWM, a platform for music distribution and royalties on Cardano.",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/newm-foundation-0.png",
+            "dark": "/images/funding-groups/newm-foundation-0.png",
+            "icon": null,
+            "sources": ["https://github.com/projectNEWM.png"],
+            "fetchedAt": "2026-12-28",
+            "permission": "Lido Nation approved on 2026-12-28 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official GitHub organisation avatar, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official GitHub organisation avatar, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Logo file published by the organisation at https://github.com/projectNEWM.png, fetched 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 1 member vote and application of the Cardano Builder DAO, under the name NEWM Foundation.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r1-newm"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_nuvola_digital",
+      "slug": "nuvola-digital",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Nuvola Digital",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "description",
+          "value": "Nuvola Digital builds a cloud storage app and the Vola Network for decentralised storage.",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "website",
+          "value": "https://nuvoladigital.io",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Verified 2026-12-28: https://nuvoladigital.io names the organisation."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/nuvola-digital-0.png",
+            "dark": "/images/funding-groups/nuvola-digital-0.png",
+            "icon": null,
+            "sources": ["https://vola.network/img/Vola-logomark-favicon.svg"],
+            "fetchedAt": "2026-12-28",
+            "permission": "Lido Nation approved on 2026-12-28 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo of its Vola network from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo of its Vola network from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Logo file published by the organisation at https://vola.network/img/Vola-logomark-favicon.svg, fetched 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 2 member vote and application of the Cardano Builder DAO, under the name Nuvola Digital.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r2-nuvola"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_orcfax",
+      "slug": "orcfax",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Orcfax",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "description",
+          "value": "Orcfax runs a decentralised oracle that publishes verifiable data on Cardano.",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "website",
+          "value": "https://orcfax.io",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Verified 2026-12-28: https://orcfax.io names the organisation."
+        },
+        {
+          "field": "github",
+          "value": "https://github.com/orcfax",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Linked from https://orcfax.io, read 2026-12-28."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/orcfax-0.png",
+            "dark": "/images/funding-groups/orcfax-0.png",
+            "icon": null,
+            "sources": ["https://orcfax.io/logo.svg"],
+            "fetchedAt": "2026-12-28",
+            "permission": "Lido Nation approved on 2026-12-28 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Logo file published by the organisation at https://orcfax.io/logo.svg, fetched 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 1 member vote and application of the Cardano Builder DAO, under the name Orcfax.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r1-orcfax"
+        },
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 2 member vote and application of the Cardano Builder DAO, under the name Orcfax.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r2-orcfax"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_snek_foundation",
+      "slug": "snek-foundation",
+      "kind": "organisation",
+      "details": [
+        {
+          "field": "name",
+          "value": "Snek Foundation",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "description",
+          "value": "The Snek Foundation supports the SNEK token and builds the Snek.fun token launchpad.",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "website",
+          "value": "https://www.snek.com",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Verified 2026-12-28: https://www.snek.com names the organisation."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/snek-foundation-0.png",
+            "dark": "/images/funding-groups/snek-foundation-0.png",
+            "icon": null,
+            "sources": [
+              "https://pbs.twimg.com/profile_images/2040094963178901504/8hlcOMHQ_400x400.jpg"
+            ],
+            "fetchedAt": "2026-12-28",
+            "permission": "Lido Nation approved on 2026-12-28 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official profile image from its own X account, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official profile image from its own X account, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Logo file published by the organisation at https://pbs.twimg.com/profile_images/2040094963178901504/8hlcOMHQ_400x400.jpg, fetched 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 1 member vote and application of the Cardano Builder DAO, under the name Snek Foundation.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r1-snek"
+        },
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 2 member vote and application of the Cardano Builder DAO, under the name Snek Foundation.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r2-snek"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_splash_labs",
+      "slug": "splash-labs",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Splash Labs",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "description",
+          "value": "Splash Labs builds Splash Protocol, a decentralised exchange on Cardano.",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/splash-labs-0.png",
+            "dark": "/images/funding-groups/splash-labs-0.png",
+            "icon": null,
+            "sources": [
+              "https://pbs.twimg.com/profile_images/1732048580436017152/ombQpo1o_400x400.jpg"
+            ],
+            "fetchedAt": "2026-12-28",
+            "permission": "Lido Nation approved on 2026-12-28 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official profile image from its own X account, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official profile image from its own X account, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Logo file published by the organisation at https://pbs.twimg.com/profile_images/1732048580436017152/ombQpo1o_400x400.jpg, fetched 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 1 member vote and application of the Cardano Builder DAO, under the name Splash Labs.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r1-splash"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_strike_finance",
+      "slug": "strike-finance",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Strike Finance",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "description",
+          "value": "Strike Finance runs a platform for trading perpetual contracts on chain.",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "website",
+          "value": "https://www.strikefinance.org",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Verified 2026-12-28: https://www.strikefinance.org names the organisation."
+        },
+        {
+          "field": "github",
+          "value": "https://github.com/strike-finance",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Linked from https://www.strikefinance.org, read 2026-12-28."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/strike-finance-0.png",
+            "dark": "/images/funding-groups/strike-finance-0.png",
+            "icon": null,
+            "sources": ["https://www.strikefinance.org/apple-icon.png"],
+            "fetchedAt": "2026-12-28",
+            "permission": "Lido Nation approved on 2026-12-28 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Logo file published by the organisation at https://www.strikefinance.org/apple-icon.png, fetched 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 1 member vote and application of the Cardano Builder DAO, under the name Strike Finance.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r1-strike"
+        },
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 2 member vote and application of the Cardano Builder DAO, under the name Strike Finance.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r2-strike"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_tapdano",
+      "slug": "tapdano",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Tapdano",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Tapdano."
+        },
+        {
+          "field": "website",
+          "value": "https://tapdano.com",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Verified 2026-12-21: website https://tapdano.com names the organisation (checked 2026-12-21)."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 1 member vote and application of the Cardano Builder DAO, under the name TapDano.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r1-tapdano"
+        },
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 2 member vote and application of the Cardano Builder DAO, under the name TapDano.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r2-tapdano"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_taptools",
+      "slug": "taptools",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "TapTools",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "description",
+          "value": "TapTools runs a market data platform and API for Cardano tokens.",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "website",
+          "value": "https://www.taptools.io",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Verified 2026-12-28: https://www.taptools.io names the organisation."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/taptools-0.png",
+            "dark": "/images/funding-groups/taptools-0.png",
+            "icon": null,
+            "sources": [
+              "https://pbs.twimg.com/profile_images/1872683481178009600/_yVhhJr3_400x400.jpg"
+            ],
+            "fetchedAt": "2026-12-28",
+            "permission": "Lido Nation approved on 2026-12-28 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official profile image from its own X account, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official profile image from its own X account, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Logo file published by the organisation at https://pbs.twimg.com/profile_images/1872683481178009600/_yVhhJr3_400x400.jpg, fetched 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 1 member vote and application of the Cardano Builder DAO, under the name TapTools.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r1-taptools"
+        },
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 2 member vote and application of the Cardano Builder DAO, under the name TapTools.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r2-taptools"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_utxo_ag",
+      "slug": "utxo-ag",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "utxo AG",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "description",
+          "value": "utxo AG is the Swiss software company behind NMKR and the Masumi network.",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "website",
+          "value": "https://www.utxo.ag",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Verified 2026-12-28: https://www.utxo.ag names the organisation."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/utxo-ag-0.png",
+            "dark": "/images/funding-groups/utxo-ag-0.png",
+            "icon": null,
+            "sources": [
+              "https://utxo.ag/_astro/apple-touch-icon-180x180.C3RRcX10.png"
+            ],
+            "fetchedAt": "2026-12-28",
+            "permission": "Lido Nation approved on 2026-12-28 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a white square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a white square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Logo file published by the organisation at https://utxo.ag/_astro/apple-touch-icon-180x180.C3RRcX10.png, fetched 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 1 member vote and application of the Cardano Builder DAO, under the name UTXO AG, NMKR and Masumi.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r1-utxo-ag"
+        },
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 2 member vote and application of the Cardano Builder DAO, under the name UTXO AG.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r2-utxo-ag"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_utxos",
+      "slug": "utxos",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "UTXOS",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "description",
+          "value": "UTXOS, from the team behind Mesh, provides a service that puts wallets into apps.",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "website",
+          "value": "https://utxos.dev",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Verified 2026-12-28: https://utxos.dev names the organisation."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/utxos-0.png",
+            "dark": "/images/funding-groups/utxos-0.png",
+            "icon": null,
+            "sources": ["https://utxos.dev/favicon.ico"],
+            "fetchedAt": "2026-12-28",
+            "permission": "Lido Nation approved on 2026-12-28 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Logo file published by the organisation at https://utxos.dev/favicon.ico, fetched 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 2 member vote and application of the Cardano Builder DAO, under the name UTXOS.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r2-utxos"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_vespr",
+      "slug": "vespr",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "VESPR",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Vespr."
+        },
+        {
+          "field": "website",
+          "value": "https://vespr.xyz",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Verified 2026-12-21: website https://vespr.xyz names the organisation (checked 2026-12-21)."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 1 member vote and application of the Cardano Builder DAO, under the name Vespr.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r1-vespr"
+        },
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 2 member vote and application of the Cardano Builder DAO, under the name Vespr.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r2-vespr"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_walkers",
+      "slug": "walkers",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Walkers",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "description",
+          "value": "Walkers makes a fitness app that rewards walking with Cardano tokens.",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "website",
+          "value": "https://www.walkerscardano.xyz",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Verified 2026-12-28: https://www.walkerscardano.xyz names the organisation."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/walkers-0.png",
+            "dark": "/images/funding-groups/walkers-0.png",
+            "icon": null,
+            "sources": [
+              "https://www.walkerscardano.xyz/icons/navbar/logo-w.svg"
+            ],
+            "fetchedAt": "2026-12-28",
+            "permission": "Lido Nation approved on 2026-12-28 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Logo file published by the organisation at https://www.walkerscardano.xyz/icons/navbar/logo-w.svg, fetched 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 2 member vote and application of the Cardano Builder DAO, under the name Walkers.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r2-walkers"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_wanchain",
+      "slug": "wanchain",
+      "kind": "open_source_project",
+      "details": [
+        {
+          "field": "name",
+          "value": "Wanchain",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Wanchain."
+        },
+        {
+          "field": "website",
+          "value": "https://www.wanchain.org",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Verified 2026-12-21: website https://www.wanchain.org names the organisation (checked 2026-12-21)."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 1 member vote and application of the Cardano Builder DAO, under the name Wanchain.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r1-wanchain"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_wingriders",
+      "slug": "wingriders",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "WingRiders",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: WingRiders Ltd.."
+        },
+        {
+          "field": "website",
+          "value": "https://www.wingriders.com",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Verified 2026-12-21: website https://www.wingriders.com names the organisation (checked 2026-12-21)."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 2 member vote and application of the Cardano Builder DAO, under the name WingRiders.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r2-wingriders"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_xerberus",
+      "slug": "xerberus",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Xerberus",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Xerberus Labs."
+        },
+        {
+          "field": "website",
+          "value": "https://www.xerberus.io",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Verified 2026-12-21: website https://xerberus.io names the organisation (checked 2026-12-21)."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 1 member vote and application of the Cardano Builder DAO, under the name Xerberus.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r1-xerberus"
+        },
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 2 member vote and application of the Cardano Builder DAO, under the name Xerberus.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r2-xerberus"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    },
+    {
+      "id": "ent_xray_network",
+      "slug": "xray-network",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "XRAY Network",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "description",
+          "value": "XRAY Network builds a wallet, apps and infrastructure for Cardano.",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        },
+        {
+          "field": "website",
+          "value": "https://xray.app",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Verified 2026-12-28: https://xray.app names the organisation."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/xray-network-0.png",
+            "dark": "/images/funding-groups/xray-network-0.png",
+            "icon": null,
+            "sources": ["https://xray.app/favicon.png"],
+            "fetchedAt": "2026-12-28",
+            "permission": "Lido Nation approved on 2026-12-28 showing the official, unaltered logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square",
+            "darkTreatment": "Official logo from its own website, unaltered, resized to 256 px on a transparent square"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Logo file published by the organisation at https://xray.app/favicon.png, fetched 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Round 1 member vote and application of the Cardano Builder DAO, under the name XRAY Network.",
+          "proposalSource": "cardano-builder-dao",
+          "proposalId": "cbdao-r1-xray"
+        }
+      ],
+      "groups": [],
+      "dreps": []
+    }
+  ]
+}

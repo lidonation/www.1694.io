@@ -12,6 +12,11 @@ for (const path of [
       statusCode: 503,
       body: {},
     });
+    // When the proposal is served with its proposer, the page also reads their Catalyst totals.
+    cy.intercept('GET', '**/metrics/catalyst-proposals/*', {
+      statusCode: 503,
+      body: {},
+    });
     cy.request(path).then(({ body }) => {
       const served = new DOMParser()
         .parseFromString(body, 'text/html')

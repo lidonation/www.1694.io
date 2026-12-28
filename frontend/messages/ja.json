@@ -7759,6 +7759,36 @@
     "budgetVotes": "予算投票",
     "grantRounds": "助成ラウンド"
   },
+  "memberRequests": {
+    "title": "資金申請",
+    "requested": "申請額",
+    "memberVote": "メンバー投票",
+    "votes": "賛成 {yes} · 反対 {no} · 棄権 {abstain}",
+    "outcome": {
+      "paid": "資金提供済み",
+      "no-funds-left": "可決、資金残高なし",
+      "not-passed": "否決",
+      "not-paid": "支払い対象外"
+    },
+    "outcomeDetail": {
+      "no-funds-left": "賛成が反対を上回りましたが、より差の大きい申請でこのラウンドの資金がなくなりました。DAO は申請額の全額を支払うか、まったく支払わないかのどちらかです。",
+      "not-passed": "賛成票が反対票を上回ると、申請は可決されます。",
+      "not-paid": "賛成が反対を上回りましたが、このラウンドの支払いにこの申請は含まれませんでした。DAO が公表した理由は見つかりませんでした。"
+    },
+    "payoutPrice": "DAO はこのラウンドを 1 ada あたり <price></price> で支払いました。価格下落からメンバーを守るため、市場価格から 20% を引いた額です。",
+    "link": {
+      "vote": "メンバー投票",
+      "application": "申請書",
+      "video": "紹介動画"
+    },
+    "kpis": "プロジェクトが設定した目標",
+    "kpi": "指標",
+    "kpiStart": "開始時",
+    "kpiTarget": "6か月の目標",
+    "kpiLatest": "最新",
+    "kpiMissing": "未公表",
+    "kpiNote": "プロジェクトの報告値で、1694.io は確認していません。出典："
+  },
   "markdownEditor": {
     "toolbar": "{field}の書式",
     "textStyle": "文字スタイル：{style}",

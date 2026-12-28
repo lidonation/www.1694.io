@@ -42,13 +42,15 @@ with the group/cycle and missing field named. SQL NOT NULL and finite ordered
 date constraints also reject writes that bypass the seed. No day is inferred
 from a month, enactment, transaction or final milestone. A fixture supplying dates
 proves every agreed opaque slug can resolve; those fixture dates are not seed data.
+Migration `1798435200000-BuilderDaoRounds` has since imported both Builder DAO rounds
+from their own dated file; see [the member rounds spec](../specs/builder-dao-rounds.md).
 
 | Cycle | Missing dates |
 | --- | --- |
 | Amaru Treasury Withdrawal 2025 | Start; end is 31 December 2025, the budget/contract expiry |
 | Amaru Treasury Withdrawal 2026 | Start; end is 31 December 2026, the budget end |
-| Cardano Builder DAO Round 1 | Start and end |
-| Cardano Builder DAO Round 2 | Start and end |
+| Cardano Builder DAO Round 1 | Start and end; imported later with both dates |
+| Cardano Builder DAO Round 2 | Start and end; imported later with both dates |
 | Cardano PRIME | Start and end |
 
 Intersect 2025 uses 1 April to 5 May 2025 (anchor, spec09 decision 37). Intersect

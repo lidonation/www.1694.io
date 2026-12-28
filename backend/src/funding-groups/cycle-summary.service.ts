@@ -131,11 +131,14 @@ function staticSeries(
     return count ? [{ key, count }] : [];
   });
   if (steps.length) series.steps = steps;
-  if (evidence.treasury)
-    series.returnedToTreasury = measured(
-      evidence.treasury,
-      transactionSnapshot,
-    );
+  if (evidence.treasury) {
+    const { readAt = transactionSnapshot.readAt, ...returns } =
+      evidence.treasury;
+    series.returnedToTreasury = measured(returns, {
+      ...transactionSnapshot,
+      readAt,
+    });
+  }
   if (evidence.monthly?.length)
     series.withdrawalsByMonth = measured(evidence.monthly, transactionSnapshot);
   if (evidence.plannedSplit?.length)

@@ -7759,6 +7759,36 @@
     "budgetVotes": "预算投票",
     "grantRounds": "资助轮次"
   },
+  "memberRequests": {
+    "title": "资金申请",
+    "requested": "申请额",
+    "memberVote": "成员投票",
+    "votes": "赞成 {yes} · 反对 {no} · 弃权 {abstain}",
+    "outcome": {
+      "paid": "已资助",
+      "no-funds-left": "已通过，资金已用完",
+      "not-passed": "未通过",
+      "not-paid": "未列入拨款"
+    },
+    "outcomeDetail": {
+      "no-funds-left": "赞成票多于反对票，但票数差距更大的申请已用完本轮资金。DAO 对申请要么全额支付，要么不支付。",
+      "not-passed": "赞成票多于反对票时，申请即获通过。",
+      "not-paid": "赞成票多于反对票，但本轮拨款未包括此申请。我们没有找到 DAO 公布的原因。"
+    },
+    "payoutPrice": "DAO 本轮按每 ada <price></price> 支付：市场价格减去 20%，以便在价格下跌时保护成员。",
+    "link": {
+      "vote": "成员投票",
+      "application": "申请书",
+      "video": "视频介绍"
+    },
+    "kpis": "项目设定的目标",
+    "kpi": "指标",
+    "kpiStart": "开始时",
+    "kpiTarget": "六个月目标",
+    "kpiLatest": "最新",
+    "kpiMissing": "未公布",
+    "kpiNote": "由项目自行报告，1694.io 未核实。来源："
+  },
   "markdownEditor": {
     "toolbar": "{field}的格式",
     "textStyle": "文字样式：{style}",

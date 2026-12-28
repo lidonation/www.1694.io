@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The bottom of every page names the release and build that is running, across from the independence line
 - The treasury tracking job checks that each contract's money in equals its money out plus what the chain says it holds, in ada and in every token. Slack gets one message when a contract stops balancing and one when it balances again (#869)
 - What a treasury withdrawal paid, what is scheduled, paused or cancelled, and what came back are read from the chain every 15 minutes, in place of figures typed in on 19 November 2026. Governance actions, budget proposals, entities and funding rounds give the same amounts. A figure that cannot be read says why, and is never shown as zero (#870)
+- The Cardano Builder DAO page lists every funding request its members made in rounds 1 and 2, paid or not, with the dollars asked for, the member vote, the outcome and the organisation behind it. Round 2 shows the ₳355,810 the DAO returned to the treasury. AI agents that read a budget proposal get the same vote and outcome
 
 ### Fixed
 

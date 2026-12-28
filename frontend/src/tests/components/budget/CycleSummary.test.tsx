@@ -407,6 +407,8 @@ test('a singular summary metric opens its entity profile without attributing ano
   const card = screen
     .getByRole('heading', { name: 'Distributed in Round 1' })
     .closest('article')!;
+  // Another round spends the same lump sum, so one round cannot show what is left.
+  expect(within(card).queryByText(/^Remaining/)).toBeNull();
   expect(
     within(card).getByRole('link', { name: 'View profile of Kijani Labs' }),
   ).toHaveAttribute('href', '/en/cardano-treasury-funded-entities/kijani-labs');

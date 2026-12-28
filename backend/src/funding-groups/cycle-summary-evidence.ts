@@ -26,8 +26,11 @@ type CycleEvidence = {
     distributed?: Lovelace;
     recipientFiguresUnpublished?: boolean;
   };
-  /** Donations made outside the treasury contracts, which the queue does not read. */
-  treasury?: Returns;
+  /**
+   * Donations made outside the treasury contracts, which the queue does not read.
+   * `readAt` is set when the scan is newer than the snapshot.
+   */
+  treasury?: Returns & { readAt?: string };
   steps?: (CountEvidence & { key: string })[];
   monthly?: MonthlyWithdrawal[];
   /** What the group calls each of its treasury contracts. */

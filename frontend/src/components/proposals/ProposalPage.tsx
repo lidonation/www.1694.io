@@ -16,6 +16,7 @@ import UserMarkdown from '@/components/atoms/UserMarkdown';
 import { UpstreamPollSummary } from '@/components/budget/UpstreamPollSummary';
 import { EkklesiaResultsCard } from '@/components/budget/EkklesiaResultsCard';
 import { GrantDetails, GrantStatus } from '@/components/budget/GrantDetails';
+import { MemberRequestDetails } from '@/components/budget/MemberRequest';
 import { TrackRecordCard } from '@/components/budget/TrackRecordCard';
 import { EkklesiaWhoVotedCard } from '@/components/governance/WhoVotedCard';
 import { ActionId } from '@/components/governance/ActionId';
@@ -87,6 +88,9 @@ export function ProposalPage({
   const detail = result.status === 'found' ? result.value : undefined;
   const record = detail?.record;
   const onchain = isOnchainProposal(record);
+  const request = record?.memberRequest ?? null;
+  // An unpaid member request never reaches the chain, but its record is complete.
+  const recorded = onchain || Boolean(request);
   let vendorLine = ot('notPublished');
   if (record?.onchain?.vendor?.value)
     vendorLine = ot('vendor', { name: record.onchain.vendor.value });
@@ -135,6 +139,10 @@ export function ProposalPage({
     fallbackPoll = { status: 'failed', retry: onRetry };
   const grant = record?.kind === 'grant' ? record.grant : null;
   const hasPollMechanism = !grant && supportsPoll(record?.group);
+  let contents: readonly string[] = fields;
+  if (onchain) contents = onchainSections;
+  // Grants and unpaid member requests are one section, so they need no contents list.
+  else if (grant || request) contents = [];
   const closed = record?.cycle.state === 'closed';
   const responseSlot = closed ? slots.ownResponse : slots.response;
   const sourceId = proposalSourceId(detail, id);
@@ -261,7 +269,7 @@ export function ProposalPage({
                   <Badge
                     kind={record.cycle.state === 'open' ? 'success' : 'neutral'}
                   >
-                    {onchain && statusStep
+                    {recorded && statusStep
                       ? statusStep.label
                       : t(
                           (
@@ -305,7 +313,7 @@ export function ProposalPage({
                 attribution={record.entity}
               />
             )}
-            {onchain ? (
+            {recorded ? (
               <div className="type-body-small text-text-secondary space-y-space-2">
                 <p>{vendorLine}</p>
                 {record?.onchain?.distribution?.contracts.map((contract) => (
@@ -442,7 +450,7 @@ export function ProposalPage({
           {closed && (
             <p className="type-body-small text-text-secondary">{t('closed')}</p>
           )}
-          {record && (onchain || grant) ? (
+          {record && (recorded || grant) ? (
             <dl className="gap-space-4 tablet:grid-cols-3 grid min-w-0">
               {(['requested', 'awarded', 'paid'] as const).map((metric) => (
                 <div key={metric} className={panel}>
@@ -506,25 +514,27 @@ export function ProposalPage({
             </dl>
           )}
           <div className={detailGrid}>
-            <nav
-              aria-label={t('toc')}
-              className="min-[1536px]:sticky-rail hidden min-[1536px]:col-start-1 min-[1536px]:row-start-1 min-[1536px]:block"
-            >
-              <ul className="space-y-space-3">
-                {(onchain ? onchainSections : fields).map((name) => (
-                  <li key={name}>
-                    <a
-                      className="type-body-small text-action-primary underline focus-visible:outline-2"
-                      href={`#${name}`}
-                    >
-                      {onchain
-                        ? ot(name as (typeof onchainSections)[number])
-                        : t(name as (typeof fields)[number])}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
+            {contents.length > 0 && (
+              <nav
+                aria-label={t('toc')}
+                className="min-[1536px]:sticky-rail hidden min-[1536px]:col-start-1 min-[1536px]:row-start-1 min-[1536px]:block"
+              >
+                <ul className="space-y-space-3">
+                  {contents.map((name) => (
+                    <li key={name}>
+                      <a
+                        className="type-body-small text-action-primary underline focus-visible:outline-2"
+                        href={`#${name}`}
+                      >
+                        {onchain
+                          ? ot(name as (typeof onchainSections)[number])
+                          : t(name as (typeof fields)[number])}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            )}
             <SplitReadingRail className="gap-space-6 min-[1024px]:sticky-rail contents min-w-0 min-[1024px]:col-start-2 min-[1024px]:row-start-1 min-[1024px]:flex min-[1024px]:flex-col min-[1536px]:col-start-3">
               <div
                 data-slot="decision-stack"
@@ -564,8 +574,11 @@ export function ProposalPage({
                   <GrantDetails grant={grant} />
                 ) : onchain && record ? (
                   <div data-slot="onchain" className="space-y-space-6">
+                    {request && <MemberRequestDetails request={request} />}
                     {slots.onchain ?? <ProposalOnchain record={record} />}
                   </div>
+                ) : request ? (
+                  <MemberRequestDetails request={request} />
                 ) : (
                   <>
                     {heading('problem', text(summary?.problem_statement))}
