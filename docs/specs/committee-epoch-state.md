@@ -67,13 +67,14 @@ CIP-129 cold and hot IDs, term expiry, resignation, quorum and no confidence per
 epoch. That is the authoritative history R6 waited for, so the tally reads it
 directly and the snapshot job stays unused.
 
-- **Switch.** `COMMITTEE_GATEWAY=true` on the backend, with the existing
-  `COMMITTEE_SNAPSHOT_NETWORK` read gate and the gateway pair (`CARDANO_API_URL`,
-  `CARDANO_API_PROJECT_ID`). Off: the stored tables are read as before.
-- **Read.** `loadGovernanceTallies` asks `loadGatewayCommittees`
+- **Switch.** The `COMMITTEE_SNAPSHOT_NETWORK` read gate, with the gateway pair
+  (`CARDANO_API_URL`, `CARDANO_API_PROJECT_ID`). `COMMITTEE_GATEWAY` was removed
+  ([remove-chain-sync](remove-chain-sync.md)) and is ignored; the stored tables
+  are no longer read for committee seats.
+- **Read.** The tally asks `loadGatewayCommittees`
   (`backend/src/governance/committee-gateway.ts`) for each evaluation epoch. It
   first checks the gateway tip's `network` (cached 10 minutes) and reads nothing
-  from a gateway on another network. The same flag moves the other two committee
+  from a gateway on another network. The same gate covers the other two committee
   readers, so no page mixes sources: the action's vote list (non-voting members,
   `ProposalVotesService`) and the voting-bodies analytics committee series,
   whose coverage is the first and last epoch the gateway answered.
@@ -88,9 +89,20 @@ directly and the snapshot job stays unused.
   epochs); the tip epoch is re-read after a minute. A failed read (tip or epoch)
   is logged and retried after 15 seconds, so an outage costs one timeout per
   window rather than one per request.
-- **Failure.** An epoch the gateway cannot answer leaves the three committee
-  inputs unavailable for that tally, exactly like missing stored state. It never
-  fails the request.
+- **Failure.** On Mainnet an epoch the gateway cannot answer uses the members
+  kept in code (`committee-roster.ts`, epochs 581 and later). Anywhere else the
+  three committee inputs are unavailable for that tally, exactly like missing
+  stored state. It never fails the request.
+- **One read (#882).** The tally and the votes list both take their seats from
+  `committeeAtEpoch` (`backend/src/governance/committee-seats.ts`). While the
+  Mainnet settings are missing it answers from the same members kept in code, so
+  the two agree and nothing is read from the gateway's committee route. A member
+  with no hot key is listed as not voted but is not a seat in the tally, so the
+  list can be longer for the first epochs after the 581 election. The API
+  logs one warning per process when the settings leave committee reads off.
+  Voting body analytics and the committee review have no such fallback and wait
+  for the settings. Committee names on survey responses need the settings and
+  rows in `committee_epoch_members`, which nothing in this repository fills.
 
 **Known gap.** Hot keys are as of each epoch's end: a key authorised, used and
 replaced within one epoch leaves that vote unresolved. None on Preview today.
@@ -100,8 +112,32 @@ replaced within one epoch leaves that vote unresolved. None on Preview today.
 First request per action 32 ms at most (2 gateway reads), cached afterwards 1 ms.
 A batch over all 300 distinct evaluation epochs from a cold cache took 1.35 s.
 
-**Activation (Preview).** Set `COMMITTEE_GATEWAY=true` and
-`COMMITTEE_SNAPSHOT_NETWORK=preview` in the backend env file and roll the API.
-Roll back by unsetting `COMMITTEE_GATEWAY`. Mainnet is out of scope for now.
+**Activation (Preview).** Set `COMMITTEE_SNAPSHOT_NETWORK=preview` in the backend
+env file and roll the API. Roll back by unsetting it.
 Once Preview is accepted, the snapshot job and the `committee_epoch_*` tables can
 be removed in a follow-up.
+
+## Mainnet approval (#882, 28 December 2026): given
+
+The Mainnet hold above was written before the gateway served committee history.
+Darlington approved the closing-epoch rule for Mainnet on 28 December 2026, on
+the evidence below and with the missing comparisons listed there.
+
+**Evidence, from public production answers and Koios on 28 December 2026.** For
+all 98 closed Mainnet actions proposed since epoch 581, the tally's epoch equals
+the closing epoch the votes list works out from Koios' dates. 37 of them were
+ratified with a committee vote, and in all 37 the committee share at that epoch
+reaches the 2/3 the ledger required. The seven members, hot keys and term ends
+kept in code equal Koios `committee_info`. These tallies use the members kept in
+code, so the gateway's own Mainnet history is not compared yet, and neither are
+GovTool and AdaStat (R7).
+
+**Activation (Mainnet).** `COMMITTEE_SNAPSHOT_NETWORK=mainnet` and
+`COMMITTEE_EPOCH_SEMANTICS=closing_epoch` were set in `ENV_FILE_BACKEND`
+(production scope) on 28 December 2026 and start with the next production deploy.
+From then on the gateway's committee replaces the members kept in code wherever
+the gateway answers. After that deploy, check that the committee tab still lists
+seven members and matches the tally, then the committee series in voting body
+analytics and the committee review in the Voting Center. The settings alone
+do not bring back committee names on survey responses. Roll back by unsetting
+both and deploying again.

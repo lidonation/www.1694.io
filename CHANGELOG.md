@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+### Fixed
+
+- The Constitutional Committee tab on an action's votes page lists every seated member and their vote on the live site, from the same committee the action's tally uses. It said the committee could not be read (#882)
+
 ## [v2.55.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.55.0) 2026-12-28
 
 ### Added

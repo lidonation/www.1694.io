@@ -4,11 +4,15 @@ import { Logger } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import type {
+  ChainCache,
   GatewayAction,
   GatewayActions,
 } from 'src/governance/gateway-actions';
-import type { GatewayVoter, GatewayVotes } from 'src/governance/gateway-votes';
-import { ProposalVotesService } from './proposal-votes.service';
+import { GatewayVotes, type GatewayVoter } from 'src/governance/gateway-votes';
+import {
+  canonicalActionId,
+  ProposalVotesService,
+} from './proposal-votes.service';
 import { proposalVotesQuerySchema } from './proposal-votes.schemas';
 import { bech32 } from 'bech32';
 
@@ -112,6 +116,7 @@ function service(
     page = { rows: [], total: 0, counts: tally(0) },
     committee = [] as GatewayVoter[],
     rows = { total: 0, items: [] },
+    action: found = action,
   } = {},
 ) {
   const sql = vi.fn().mockResolvedValue([rows]);
@@ -119,7 +124,11 @@ function service(
     findWithPoint: vi.fn((ref: string) =>
       Promise.resolve(
         ref === id
-          ? { action, updatedAt: '2026-02-06T00:00:20.000Z', epoch: 20 }
+          ? {
+              action: found,
+              updatedAt: '2026-02-06T00:00:20.000Z',
+              epoch: 20,
+            }
           : null,
       ),
     ),
@@ -387,6 +396,120 @@ describe('action votes from the Cardano gateway', () => {
       vote: 'yes',
       replaced: { vote: 'no', epoch: 3 },
     });
+  });
+
+  it('lists the seats the tally counts on mainnet without the committee settings', async () => {
+    vi.stubEnv('CARDANO_NETWORK', 'mainnet');
+    vi.stubEnv('COMMITTEE_SNAPSHOT_NETWORK', '');
+    vi.stubEnv('COMMITTEE_EPOCH_SEMANTICS', '');
+    vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+    const cast = { ...action, ratified_epoch: 676 };
+    const curia =
+      'cc_hot1qwz0aw5583t56fvcg96ulqjhjk0xkwsuvs2rmp0xflhkh4g5e22ce';
+    const none = { yes: 0, no: 0, abstain: 0 };
+    const read = vi.fn((route: string) => {
+      if (route.endsWith('/tally'))
+        return Promise.resolve(
+          envelope({
+            open: false,
+            power_epoch: 676,
+            drep: { votes: none, not_voted_count: null, lovelace: null },
+            spo: { votes: none, not_voted_count: null, lovelace: null },
+            constitutional_committee: { ...none, yes: 1 },
+          }),
+        );
+      if (route === 'votes')
+        return Promise.resolve(
+          envelope([
+            {
+              tx_hash: 'cd'.repeat(32),
+              cert_index: 0,
+              proposal_id: canonicalActionId(id),
+              proposal_tx_hash: hash,
+              proposal_cert_index: 0,
+              voter_role: 'constitutional_committee',
+              voter: curia,
+              voter_has_script: true,
+              vote: 'yes',
+              counted: true,
+              epoch: 675,
+              slot: 1,
+              voted_at: '2026-12-20T00:00:00Z',
+              anchor_url: null,
+              anchor_hash: null,
+              voting_power: null,
+              power_epoch: null,
+            },
+          ]),
+        );
+      return Promise.reject(new Error(`unexpected ${route}`));
+    });
+    const chain = {
+      readGatewayGovernance: read,
+      getEpochParameters: () => Promise.resolve({ protocol_major_ver: 10 }),
+    } as unknown as BlockfrostService;
+    const tallies = await new GatewayVotes(
+      chain,
+      {
+        get: () => Promise.resolve(null),
+        set: () => Promise.resolve(),
+      } satisfies ChainCache,
+      {
+        byIds: () => Promise.resolve(new Map([[id, cast]])),
+      } as unknown as GatewayActions,
+    ).tallies([id], { includeCommitteeNonVoters: true });
+    const tallied = tallies.get(id);
+    const seats = tallied?.tallies.find((t) => t.body === 'committee');
+    expect(seats).toMatchObject({ membersSeated: 7, seatedYes: 1 });
+
+    const f = service(chain, {
+      action: cast,
+      committee: [
+        voter('constitutional_committee', curia, 'yes', 675, {
+          block_time: '2026-12-20T00:00:00Z',
+        }),
+      ],
+    });
+    expect(await f.s.list(id, query)).toMatchObject({
+      committeeState: 'available',
+      counts: {
+        committee: {
+          yes: seats?.seatedYes,
+          no: 0,
+          abstain: seats?.seatedAbstain,
+          didNotVote: seats?.seatedNotVoted,
+        },
+      },
+    });
+    const members = JSON.parse(f.parameters()[0] as string) as Array<{
+      voter: string;
+      vote: string | null;
+    }>;
+    expect(members).toHaveLength(7);
+    expect(members.filter((m) => m.vote === null).map((m) => m.voter)).toEqual(
+      tallied?.committeeNonVoters,
+    );
+    expect(f.parameters()[1]).toBe('mainnet');
+    expect(read.mock.calls.map(([route]) => route)).not.toContain('committee');
+  });
+
+  it('stays unavailable without the settings where no member list is kept', async () => {
+    vi.stubEnv('COMMITTEE_SNAPSHOT_NETWORK', '');
+    vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+    const unavailable = {
+      committeeState: 'unavailable',
+      counts: { committee: null },
+      items: [],
+    };
+    vi.stubEnv('CARDANO_NETWORK', 'preview');
+    expect(
+      await service({} as BlockfrostService).s.list(id, query),
+    ).toMatchObject(unavailable);
+    // Epoch 5 is before the first elected mainnet committee.
+    vi.stubEnv('CARDANO_NETWORK', 'mainnet');
+    expect(
+      await service({} as BlockfrostService).s.list(id, query),
+    ).toMatchObject(unavailable);
   });
 
   it('rejects a committee for another epoch and does not infer a historical term', async () => {

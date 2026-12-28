@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { snapshotReadNetwork, type SnapshotNetwork } from './snapshot-network';
 import { validateCommitteeSnapshot } from '../common/committee-epoch.types';
 import type { TallyContext } from '../common/governance-tally.types';
@@ -12,11 +13,22 @@ export const unavailableCommittee = (): CommitteeContext => ({
   committeeConfidence: null,
 });
 
+const logger = new Logger('CommitteeEpoch');
+let missingSettingLogged = false;
+
+/** The network committee reads are on for; settings that leave them off are logged once per process. */
 export function committeeReadNetwork(): SnapshotNetwork | undefined {
-  return snapshotReadNetwork(
+  const network = snapshotReadNetwork(
     'COMMITTEE_SNAPSHOT_NETWORK',
     'COMMITTEE_EPOCH_SEMANTICS',
   );
+  if (!network && !missingSettingLogged) {
+    missingSettingLogged = true;
+    logger.warn(
+      'Committee reads from the gateway are off: set COMMITTEE_SNAPSHOT_NETWORK, and COMMITTEE_EPOCH_SEMANTICS=closing_epoch on Mainnet',
+    );
+  }
+  return network;
 }
 
 export function committeeContext(

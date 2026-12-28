@@ -194,11 +194,11 @@ Nest is [MIT licensed](LICENSE).
 
 ## Committee epoch snapshots
 
-Disabled by default. `COMMITTEE_SNAPSHOT_NETWORK=preview|mainnet` selects the
-network for the internal ingestion boundary and API reads. Mainnet reads also
-require `COMMITTEE_EPOCH_SEMANTICS=closing_epoch` after human sign-off. No
-historical producer or automatic backfill is available yet. Do not enable these
-settings from current-only API responses. See the [source and rollout gates](../docs/implementation/320-governance-tallies.md#committee-epoch-integration-440-blocked-draft).
+`COMMITTEE_SNAPSHOT_NETWORK=preview|mainnet` turns on committee reads from the
+gateway. Mainnet also needs `COMMITTEE_EPOCH_SEMANTICS=closing_epoch`. While they
+are unset, the tally and an action's committee votes use the members kept in code
+on Mainnet and have no committee elsewhere. See the
+[committee epoch state](../docs/specs/committee-epoch-state.md#direct-gateway-reads-5-december-2026).
 
 Site claim SQL tests require a disposable PostgreSQL URL in
 `TIMELINE_TEST_DATABASE_URL` (or `METRICS_TEST_DATABASE_URL`; CI reuses

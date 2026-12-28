@@ -168,6 +168,11 @@ stake distributions are still outside this change (#441/#442).
 
 ### Source evidence and activation
 
+Superseded: the API now reads the committee from the gateway and falls back to the
+members kept in code on Mainnet. Current rules and activation are in
+[committee epoch state](../specs/committee-epoch-state.md#direct-gateway-reads-5-december-2026).
+The text below records the state on 29 November 2026.
+
 No historical provider is selected. On 29 November 2026, both public Koios
 network endpoints answered, but [committee_info SQL](https://github.com/cardano-community/koios-artifacts/blob/c202fce5c499b117538f1886c7a9a207cfe2707b/files/grest/rpc/governance/committee_info.sql)
 has no epoch parameter and selects the latest committee and hot-key registration.
