@@ -10,6 +10,7 @@ import { DataSource, type EntityManager } from 'typeorm';
 import { consumeEntityClaimRate } from '../entity-claims/entity-claim-rate';
 import { EntityMessages } from '../entity-messages/entity-messages';
 import { entityNetworkSchema } from '../entity-registry/entity-registry.schema';
+import { DROP_UNHELD_WORK_LINKS_SQL } from '../entity-registry/entity-work.sql';
 import {
   actionSummary,
   readActionDisplay,
@@ -35,7 +36,6 @@ import {
 import type { Reviewer } from './entity-review.contract';
 import { EntityReviewWriter } from './entity-review.writer';
 import { reviewEntity, type StoredReviewEntity } from './review-entity';
-import { DROP_UNHELD_WORK_LINKS_SQL } from '../entity-registry/entity-work.sql';
 
 type PendingRow = {
   id: string;

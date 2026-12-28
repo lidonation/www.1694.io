@@ -16,11 +16,14 @@ const HELD_AWARD_SQL = `CASE l.award_source
     AND p.network=l.network AND ${groupOf('p.proposal_source')}=l.award_source AND p.proposal_id=l.award_id)
   END`;
 
-/** Whether a reviewer took the award that row `l` names away from $1. */
+/**
+ * Whether a reviewer took the award that row `l` names away from $1. A merge moves the untied
+ * actions, but the audit stays with the entry that went, so a proposal is looked up on both.
+ */
 const REMOVED_AWARD_SQL = `CASE l.award_source
   WHEN '${TREASURY_AWARD}' THEN EXISTS(SELECT 1 FROM entity_untied_actions u WHERE u.entity_id=$1
     AND u.network=l.network AND u.action_ref=l.award_id)
-  ELSE EXISTS(SELECT 1 FROM entity_review_audit r WHERE r.entity_id=$1 AND r.decision='proposal_untied'
+  ELSE EXISTS(SELECT 1 FROM entity_review_audit r WHERE r.entity_id IN (SELECT entity_joined($1)) AND r.decision='proposal_untied'
     AND r.network=l.network AND ${groupOf("r.details->>'proposalSource'")}=l.award_source
     AND r.details->>'proposalId'=l.award_id)
   END`;

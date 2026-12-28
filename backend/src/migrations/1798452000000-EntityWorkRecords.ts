@@ -21,7 +21,7 @@ export class EntityWorkRecords1798452000000 implements MigrationInterface {
         PRIMARY KEY(entity_id,kind,ref),
         CHECK(CASE kind
           WHEN 'github_organisation' THEN ref ~ '^[a-z0-9][a-z0-9-]{0,38}$'
-          WHEN 'github_repository' THEN ref ~ '^[a-z0-9][a-z0-9-]{0,38}/[a-z0-9._-]{1,100}$'
+          WHEN 'github_repository' THEN ref ~ '^[a-z0-9][a-z0-9-]{0,38}/(?!\\.{1,2}$)[a-z0-9._-]{1,100}$'
           WHEN 'leaderboard_app' THEN ref ~ '^[a-z0-9$][^[:space:]A-Z]{0,99}$'
           ELSE false END)
       );
@@ -30,7 +30,7 @@ export class EntityWorkRecords1798452000000 implements MigrationInterface {
         entity_id text NOT NULL,
         kind text NOT NULL DEFAULT 'github_organisation' CHECK(kind='github_organisation'),
         ref text NOT NULL,
-        repository text NOT NULL CHECK(repository ~ '^[a-z0-9._-]{1,100}$'),
+        repository text NOT NULL CHECK(repository ~ '^(?!\\.{1,2}$)[a-z0-9._-]{1,100}$'),
         reason text NOT NULL CHECK(length(btrim(reason))>0),
         recorded_on date NOT NULL CHECK(isfinite(recorded_on)),
         PRIMARY KEY(entity_id,ref,repository),

@@ -237,6 +237,36 @@ describe('entity public-record catalogue', () => {
     expect(() => validateEntityCatalogue(withWork({}, {}))).not.toThrow();
     expect(() => validateEntityCatalogue(withWork(award, item))).toThrow();
   });
+  it('refuses a repository that one entity both lists and leaves out', () => {
+    const sourced = {
+      basis: 'public_record',
+      recordedOn: '2026-12-29',
+      evidence: 'Own site',
+    };
+    const listing = (repository: string) => ({
+      ...initial,
+      entities: [
+        {
+          ...initial.entities[0],
+          work: [
+            {
+              kind: 'github_organisation',
+              ref: 'example',
+              ...sourced,
+              leftOut: [
+                { repository, reason: 'Fork', recordedOn: '2026-12-29' },
+              ],
+            },
+            { kind: 'github_repository', ref: 'example/tool', ...sourced },
+          ],
+        },
+      ],
+    });
+    expect(() => validateEntityCatalogue(listing('a-fork'))).not.toThrow();
+    expect(() => validateEntityCatalogue(listing('tool'))).toThrow(
+      'both lists and leaves out example/tool',
+    );
+  });
   it('repository exposes append, not update/delete, and refuses personally named authors', async () => {
     const query = vi.fn().mockResolvedValue([{ id: '1' }]);
     const repo = new EntityRecordsRepository({ query } as never);

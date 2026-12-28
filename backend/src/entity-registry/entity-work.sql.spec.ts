@@ -14,7 +14,11 @@ import { EntityDRepLinks1798200838000 } from '../migrations/1798200838000-Entity
 import { EntityWorkRecords1798452000000 } from '../migrations/1798452000000-EntityWorkRecords';
 import { catalystProposalIdsFor } from './catalyst-groups';
 import type { EntityCatalogue, EntityWork } from './entity-registry.schema';
-import { seedEntityCatalogue } from './entity-registry.seed';
+import {
+  seedEntityCatalogue,
+  seedEntityCatalogueWith,
+} from './entity-registry.seed';
+import { DROP_UNHELD_WORK_LINKS_SQL } from './entity-work.sql';
 
 const url =
   process.env.ENTITIES_TEST_DATABASE_URL ?? process.env.QUOTA_TEST_DB_URL;
@@ -327,6 +331,101 @@ describe.skipIf(!url)('entity work records (PostgreSQL)', () => {
     expect(await items()).toHaveLength(1);
     expect(await links()).toMatchObject([{ award_id: 'gamma-1' }]);
   });
+
+  it('leaves out a link to an award that a reviewer removed before a merge', async () => {
+    const r = db.createQueryRunner();
+    await r.connect();
+    await r.startTransaction();
+    try {
+      await r.query(
+        `WITH record AS (INSERT INTO entity_records(entity_id,change,author)
+          VALUES('ent_gamma','Proposal tie removed','Lido Nation') RETURNING id)
+        INSERT INTO entity_review_audit(entity_id,network,reviewer_stake_address,decision,reason,details,record_id)
+        SELECT 'ent_gamma','mainnet','stake1','proposal_untied','Not theirs',
+          '{"proposalSource":"amaru","proposalId":"removed-1"}',id FROM record`,
+      );
+      await r.query(`WITH record AS (INSERT INTO entity_records(entity_id,change,author)
+          VALUES('ent_beta','Merged','Lido Nation') RETURNING id)
+        INSERT INTO entity_merges(entity_id,into_entity_id,record_id)
+        SELECT 'ent_gamma','ent_beta',id FROM record`);
+      await seedEntityCatalogueWith(r.manager, {
+        version: randomUUID(),
+        entities: [
+          entity('beta', [
+            item('leaderboard_app', 'app', {
+              awards: [award('amaru', 'removed-1'), award('amaru', 'beta-1')],
+            }),
+          ]),
+        ],
+      });
+      expect(
+        await r.query('SELECT entity_id,award_id FROM entity_work_links'),
+      ).toEqual([{ entity_id: 'ent_beta', award_id: 'beta-1' }]);
+    } finally {
+      await r.rollbackTransaction();
+      await r.release();
+    }
+  });
+
+  it('keeps the recipient tie, and the link it holds, when the entry that stays only administers the action', async () => {
+    await load(
+      entity('zkfold', [
+        item('leaderboard_app', 'app', {
+          awards: [award('cardano_treasury', action, confirmed)],
+        }),
+      ]),
+    );
+    const r = db.createQueryRunner();
+    await r.connect();
+    await r.startTransaction();
+    try {
+      await r.query(
+        `UPDATE entity_governance_actions SET role='administrator',evidence='Administers it' WHERE entity_id='ent_beta'`,
+      );
+      for (const sql of MERGE_TIES_SQL)
+        await r.query(sql, ['ent_zkfold', 'ent_beta']);
+      expect(
+        await r.query(
+          `SELECT action_ref,role,evidence FROM entity_governance_actions WHERE entity_id='ent_beta' ORDER BY 1`,
+        ),
+      ).toEqual([
+        { action_ref: action, role: 'recipient', evidence: sourced.evidence },
+        {
+          action_ref: administered,
+          role: 'administrator',
+          evidence: 'Administers it',
+        },
+      ]);
+      await r.query(DROP_UNHELD_WORK_LINKS_SQL, ['ent_beta']);
+      expect(
+        await r.query('SELECT entity_id,status FROM entity_work_links'),
+      ).toEqual([{ entity_id: 'ent_beta', status: 'confirmed' }]);
+    } finally {
+      await r.rollbackTransaction();
+      await r.release();
+    }
+  });
+
+  it.each(['.', '..'])(
+    'refuses %s as a repository name in the database',
+    async (name) => {
+      await expect(
+        db.query(
+          `INSERT INTO entity_work_items(entity_id,kind,ref,basis,recorded_on,evidence)
+          VALUES('ent_zkfold','github_repository',$1,'public_record','2026-12-29','Own site')`,
+          [`zkfold/${name}`],
+        ),
+      ).rejects.toThrow('check constraint');
+      await load(entity('zkfold', [item('github_organisation', 'zkfold')]));
+      await expect(
+        db.query(
+          `INSERT INTO entity_work_left_out(entity_id,ref,repository,reason,recorded_on)
+          VALUES('ent_zkfold','zkfold',$1,'Fork','2026-12-29')`,
+          [name],
+        ),
+      ).rejects.toThrow('check constraint');
+    },
+  );
 
   it('moves work to the entry that stays in a merge, and keeps a confirmed link over a suggested one', async () => {
     const both = (name: string, more: object, own: string) =>

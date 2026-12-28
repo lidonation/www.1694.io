@@ -366,6 +366,19 @@ export const entityCatalogueSchema = z
             `${e.slug} repository left out of ${w.ref}`,
           );
       }
+      const leftOut = new Set(
+        (e.work ?? []).flatMap((w) =>
+          w.kind === 'github_organisation'
+            ? (w.leftOut ?? []).map((l) => `${w.ref}/${l.repository}`)
+            : [],
+        ),
+      );
+      for (const w of e.work ?? [])
+        if (w.kind === 'github_repository' && leftOut.has(w.ref))
+          ctx.addIssue({
+            code: 'custom',
+            message: `${e.slug} both lists and leaves out ${w.ref}`,
+          });
     }
   });
 export type EntityCatalogue = z.infer<typeof entityCatalogueSchema>;
