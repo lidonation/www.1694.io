@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import { DataSource } from 'typeorm';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import v3 from '../entity-registry/data/public-record-2026-12-21-v3.json';
 import { readProposalEntity } from '../entity-registry/entity-attribution.reader';
 import { seedEntityCatalogueWith } from '../entity-registry/entity-registry.seed';
@@ -28,6 +28,8 @@ import { PRIME_GROUP_COPY, PRIME_GROUP_EVIDENCE } from './prime-group-record';
 const url = process.env.FUNDING_TEST_DATABASE_URL;
 
 describe.skipIf(!url)('AlphaGrowth PRIME grants migration', () => {
+  // Migration specs share one database lock, so they wait for each other.
+  vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
   const schema = `prime_grants_${randomUUID().replaceAll('-', '')}`;
   let admin: DataSource;
   let db: DataSource;

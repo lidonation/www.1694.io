@@ -332,7 +332,7 @@ describe('public whole-cycle summary', () => {
       value: {
         amount: '0',
         scanned:
-          'None in the two distribution transactions. Other transactions of the DAO were not scanned.',
+          'None in the round 1 payout. What the DAO returned later is shown with round 2.',
         transactions: [],
       },
     });

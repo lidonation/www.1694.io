@@ -165,6 +165,7 @@ export class ProposalRecordService {
     const distribution = live ? publicDistribution(live) : contractProgress([]);
     const sources = [
       ...(row.grant ? [row.grant.source] : []),
+      ...(row.memberRequest ? [row.memberRequest.source] : []),
       ...(detail?.sources ?? []),
       ...(live?.contracts.map((c) => c.source) ?? []),
     ];
@@ -175,9 +176,9 @@ export class ProposalRecordService {
       ...Object.values(row.reportedFigures ?? {}),
     ])
       if ('source' in figure) sources.push(figure.source);
-    // A group's own sources describe the group and its other rounds, not a grant.
+    // A group's own sources describe the group and its other rounds, not one request.
     const roundSources =
-      row.kind === 'grant'
+      row.kind === 'grant' || row.memberRequest
         ? cycle.sources
         : [...cycle.sources, ...group.sources];
     sources.push(
@@ -192,7 +193,7 @@ export class ProposalRecordService {
     ];
     let vendor: unknown = row.vendor;
     let requested = row.requested;
-    if (row.kind === 'award') {
+    if (row.kind === 'award' && !row.memberRequest) {
       vendor = {
         availability: 'not published',
         reason: 'The recipient name is not published.',
@@ -207,6 +208,7 @@ export class ProposalRecordService {
       entity,
       kind: row.kind,
       grant: row.grant ?? null,
+      memberRequest: row.memberRequest ?? null,
       trackRecord,
       title: row.title,
       group: {

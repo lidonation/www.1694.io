@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { awardAttributionSchema } from '../funding-groups/directory-identity.contract';
 import { grantSchema } from './grant-record.contract';
+import { memberRequestSchema } from './member-request.contract';
 import { proposalDetailInputSchema } from './proposal-detail.contract';
 import {
   syncedProposalMetadata,
@@ -30,6 +31,7 @@ export const proposalListRowSchema = z
     detail: proposalDetailInputSchema.optional(),
     kind: z.enum(['proposal', 'award', 'programme', 'grant']),
     grant: grantSchema.optional(),
+    memberRequest: memberRequestSchema.optional(),
     title: text,
     vendor: z
       .object({ value: text, source, mark: text, note: text })
@@ -82,6 +84,24 @@ export const proposalListRowSchema = z
         code: 'custom',
         message: 'A grant block belongs on, and only on, a grant row',
       });
+    if (row.memberRequest) {
+      const paid = row.memberRequest.outcome === 'paid';
+      const isZero = (figure: typeof row.paid) =>
+        'value' in figure && figure.value === 0;
+      const consistent = paid
+        ? row.kind === 'award' && row.memberRequest.payoutPriceUsd !== null
+        : row.kind === 'proposal' &&
+          isZero(row.awarded) &&
+          isZero(row.paid) &&
+          !row.recipientAddress &&
+          !row.distributionTransaction;
+      if (!consistent)
+        ctx.addIssue({
+          code: 'custom',
+          message:
+            'A paid member request is an award with a payout price; an unpaid one is a proposal with zero awarded and paid, and no recipient',
+        });
+    }
     if (
       row.kind === 'grant' &&
       (row.action ||

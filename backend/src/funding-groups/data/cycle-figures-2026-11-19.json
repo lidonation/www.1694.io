@@ -90,7 +90,8 @@
     },
     "treasury": {
       "amount": "0",
-      "scanned": "None in the two distribution transactions. Other transactions of the DAO were not scanned.",
+      "readAt": "2026-12-28",
+      "scanned": "None in the round 1 payout. What the DAO returned later is shown with round 2.",
       "transactions": []
     },
     "monthly": [
@@ -123,12 +124,33 @@
       "enactedOn": "2025-08-17",
       "received": "12000000000000",
       "awards": 14,
-      "distributed": "5682679000000"
+      "distributed": "5682679000000",
+      "applications": {
+        "count": 29,
+        "source": "round_votes"
+      }
     },
     "treasury": {
-      "amount": "0",
-      "scanned": "None in the two distribution transactions. Other transactions of the DAO were not scanned.",
-      "transactions": []
+      "amount": "355810000000",
+      "readAt": "2026-12-28",
+      "scanned": "Donations to the Cardano treasury from the wallet the DAO released its unspent ada to, after the round 2 payout. The DAO returned one sum, not split by round.",
+      "transactions": [
+        {
+          "txId": "2f022f6033aeb7f6f5180eb7f6bb90f267683d6606e7c956818e225aef5c226b",
+          "date": "2026-03-31T13:54:34Z",
+          "amount": "10000000"
+        },
+        {
+          "txId": "dfcf57c8c65c50bb208106db91b2db38c4a7512f9fbf100f9f5e1f6301ceb8fc",
+          "date": "2026-03-31T14:06:37Z",
+          "amount": "354800000000"
+        },
+        {
+          "txId": "96ef4741da94ad4322dfb28e582200d0901c87061107f5904cf6751a01b1908c",
+          "date": "2026-04-24T18:36:28Z",
+          "amount": "1000000000"
+        }
+      ]
     },
     "monthly": [
       {

@@ -362,3 +362,43 @@ test('a linked proposal shows its reviewed track record', () => {
     screen.getByRole('region', { name: 'Track record' }),
   ).toBeInTheDocument();
 });
+
+test('an unpaid member request shows its vote and outcome instead of empty proposal sections', () => {
+  const value = detailFromEnvelope(structuredClone(envelope))!;
+  const record = value.record as Record<string, unknown>;
+  record.kind = 'proposal';
+  record.action = false;
+  record.memberRequest = {
+    summary: 'Build an API for on-chain challenges.',
+    usd: 85000,
+    payoutPriceUsd: 0.21152,
+    votes: { yes: 19, no: 15, abstain: 4 },
+    outcome: 'no-funds-left',
+    links: [],
+    kpis: [],
+    source: {
+      name: 'Round 2 results sheet',
+      url: 'https://example.org/results',
+      readAt: '2026-12-28',
+    },
+    kpiSource: null,
+  };
+  renderUi(
+    <ProposalPage
+      id="20"
+      result={{ status: 'found', value }}
+      onRetry={vi.fn()}
+    />,
+  );
+  expect(
+    screen.getByRole('heading', { name: 'The funding request' }),
+  ).toBeInTheDocument();
+  expect(screen.getByText('19 yes · 15 no · 4 abstain')).toBeInTheDocument();
+  expect(screen.getByText('Passed, no money left')).toBeInTheDocument();
+  expect(
+    screen.queryByRole('heading', { name: 'Problem statement' }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('navigation', { name: 'On this page' }),
+  ).not.toBeInTheDocument();
+});

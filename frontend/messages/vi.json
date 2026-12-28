@@ -7759,6 +7759,36 @@
     "budgetVotes": "Bỏ phiếu ngân sách",
     "grantRounds": "Vòng tài trợ"
   },
+  "memberRequests": {
+    "title": "Yêu cầu cấp vốn",
+    "requested": "Đã yêu cầu",
+    "memberVote": "Bỏ phiếu của thành viên",
+    "votes": "{yes} thuận · {no} chống · {abstain} trắng",
+    "outcome": {
+      "paid": "Đã cấp vốn",
+      "no-funds-left": "Được thông qua, hết tiền",
+      "not-passed": "Không được thông qua",
+      "not-paid": "Không có trong đợt chi trả"
+    },
+    "outcomeDetail": {
+      "no-funds-left": "Số phiếu thuận nhiều hơn phiếu chống, nhưng các yêu cầu có chênh lệch lớn hơn đã dùng hết tiền của vòng này. DAO trả toàn bộ một yêu cầu hoặc không trả.",
+      "not-passed": "Một yêu cầu được thông qua khi số phiếu thuận nhiều hơn phiếu chống.",
+      "not-paid": "Số phiếu thuận nhiều hơn phiếu chống, nhưng đợt chi trả của vòng này không có yêu cầu này. Chúng tôi không tìm thấy lý do do DAO công bố."
+    },
+    "payoutPrice": "DAO chi trả vòng này ở mức <price></price> mỗi ada: giá thị trường trừ 20%, để bảo vệ thành viên nếu giá giảm.",
+    "link": {
+      "vote": "Bỏ phiếu của thành viên",
+      "application": "Đơn yêu cầu",
+      "video": "Video giới thiệu"
+    },
+    "kpis": "Mục tiêu dự án đặt ra",
+    "kpi": "Chỉ số",
+    "kpiStart": "Lúc bắt đầu",
+    "kpiTarget": "Mục tiêu sáu tháng",
+    "kpiLatest": "Mới nhất",
+    "kpiMissing": "Chưa công bố",
+    "kpiNote": "Theo báo cáo của dự án, 1694.io chưa kiểm chứng. Nguồn:"
+  },
   "markdownEditor": {
     "toolbar": "Định dạng cho {field}",
     "textStyle": "Kiểu văn bản: {style}",

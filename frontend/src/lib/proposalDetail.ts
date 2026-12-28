@@ -1,6 +1,7 @@
 import { entityAttributionSchema } from './entityAttribution';
 import { z } from 'zod';
 import { grantSchema, trackRecordSchema } from './grantRecord';
+import { memberRequestSchema } from './memberRequest';
 import {
   syncedProposalId,
   syncedProposalPoll,
@@ -76,6 +77,7 @@ const recordSchema = z.object({
   title: z.string().min(1),
   kind: z.string(),
   grant: grantSchema.nullable().default(null),
+  memberRequest: memberRequestSchema.nullable().default(null),
   trackRecord: trackRecordSchema.nullable().default(null),
   group: z.object({
     slug: z.string(),

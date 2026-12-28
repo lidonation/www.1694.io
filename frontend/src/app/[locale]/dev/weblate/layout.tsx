@@ -11,6 +11,7 @@ export default routeMessagesLayout([
   'governanceActionDetail',
   'governanceActionVoters',
   'grants',
+  'memberRequests',
   'impact',
   'mandateAction',
   'noteResponses',

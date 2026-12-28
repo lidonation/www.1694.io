@@ -7759,6 +7759,36 @@
     "budgetVotes": "Kura za bajeti",
     "grantRounds": "Awamu za ruzuku"
   },
+  "memberRequests": {
+    "title": "Ombi la ufadhili",
+    "requested": "Kilichoombwa",
+    "memberVote": "Kura ya wanachama",
+    "votes": "Ndiyo {yes} · Hapana {no} · Waliojizuia {abstain}",
+    "outcome": {
+      "paid": "Limefadhiliwa",
+      "no-funds-left": "Limepita, fedha zimekwisha",
+      "not-passed": "Halikupita",
+      "not-paid": "Halimo kwenye malipo"
+    },
+    "outcomeDetail": {
+      "no-funds-left": "Wanachama wengi zaidi walipiga kura ya ndiyo kuliko hapana, lakini maombi yenye tofauti kubwa zaidi yalimaliza fedha za awamu. DAO hulipa ombi lote au hailipi kabisa.",
+      "not-passed": "Ombi hupita wanachama wengi zaidi wanapopiga kura ya ndiyo kuliko hapana.",
+      "not-paid": "Wanachama wengi zaidi walipiga kura ya ndiyo kuliko hapana, lakini malipo ya awamu hayakujumuisha ombi hili. Hatukupata sababu iliyochapishwa na DAO."
+    },
+    "payoutPrice": "DAO ililipa awamu hii kwa <price></price> kwa kila ada: bei ya soko ukiondoa 20%, ili kuwalinda wanachama bei ikishuka.",
+    "link": {
+      "vote": "Kura ya wanachama",
+      "application": "Ombi",
+      "video": "Video ya utambulisho"
+    },
+    "kpis": "Malengo yaliyowekwa na mradi",
+    "kpi": "Kipimo",
+    "kpiStart": "Mwanzoni",
+    "kpiTarget": "Lengo la miezi sita",
+    "kpiLatest": "Ya karibuni",
+    "kpiMissing": "Haijachapishwa",
+    "kpiNote": "Kama mradi ulivyoripoti, 1694.io haijathibitisha. Chanzo:"
+  },
   "markdownEditor": {
     "toolbar": "Uumbizaji wa {field}",
     "textStyle": "Mtindo wa maandishi: {style}",

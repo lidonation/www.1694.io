@@ -35,6 +35,10 @@ import { referenceStatusLabel, referenceType } from '@/lib/governanceReference';
 import { FigureBySource } from '@/components/budget/FigureBySource';
 import { UpstreamPollSummary } from '@/components/budget/UpstreamPollSummary';
 import { useProposalCardTranslations } from '@/components/budget/useProposalCardTranslations';
+import {
+  MemberRequestFigures,
+  MemberRequestOutcome,
+} from '@/components/budget/MemberRequest';
 import { TrackRecordBadge } from '@/components/budget/TrackRecordCard';
 
 export function Amount({
@@ -181,7 +185,7 @@ function OnChainLine({
           {distributionDate
             ? t.rich('distribution', {
                 cycle: context.cycleLabel ?? proposal.cycle,
-                date: () => <DateValue value={distributionDate} />,
+                date: () => <DateValue value={distributionDate} hideEpoch />,
               })
             : t('distributionUnknown')}
         </p>
@@ -341,6 +345,8 @@ function AwardBody({
   ) : (
     <FigureStub metric={t('recipientName')} state="not-imported" />
   );
+  // A member request names its organisation in the card header.
+  const named = Boolean(proposal.memberRequest && proposal.vendor);
   return (
     <>
       {address && (
@@ -348,7 +354,7 @@ function AwardBody({
           {t('recipientAddress', { address: shortAddress })}
         </p>
       )}
-      {recipientName}
+      {!named && recipientName}
       <AwardFigure proposal={proposal} context={context} entity={entity} />
     </>
   );
@@ -375,11 +381,15 @@ export function CycleProposalCard({
     >
       <header className="gap-space-3 flex min-w-0 flex-col">
         <div title={proposal.status.note}>
-          <Badge kind="neutral" outlined>
-            {proposal.upstream?.withdrawn
-              ? t('withdrawn')
-              : proposal.status.label}
-          </Badge>
+          {proposal.memberRequest ? (
+            <MemberRequestOutcome request={proposal.memberRequest} />
+          ) : (
+            <Badge kind="neutral" outlined>
+              {proposal.upstream?.withdrawn
+                ? t('withdrawn')
+                : proposal.status.label}
+            </Badge>
+          )}
         </div>
         <h3 id={titleId} className="type-title-sm line-clamp-2">
           {proposal.title}
@@ -404,9 +414,12 @@ export function CycleProposalCard({
       {proposal.upstreamPoll && (
         <UpstreamPollSummary poll={proposal.upstreamPoll} />
       )}
+      {proposal.memberRequest && (
+        <MemberRequestFigures request={proposal.memberRequest} />
+      )}
       {proposal.kind === 'award' ? (
         <AwardBody proposal={proposal} context={context} entity={entity} />
-      ) : (
+      ) : proposal.memberRequest ? null : (
         <>
           <dl>
             <Amount

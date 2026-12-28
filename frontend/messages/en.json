@@ -7759,6 +7759,36 @@
     "budgetVotes": "Budget votes",
     "grantRounds": "Grant rounds"
   },
+  "memberRequests": {
+    "title": "The funding request",
+    "requested": "Requested",
+    "memberVote": "Member vote",
+    "votes": "{yes} yes · {no} no · {abstain} abstain",
+    "outcome": {
+      "paid": "Funded",
+      "no-funds-left": "Passed, no money left",
+      "not-passed": "Did not pass",
+      "not-paid": "Not in the payout"
+    },
+    "outcomeDetail": {
+      "no-funds-left": "More members voted yes than no, but requests with a larger lead had used up the round’s money. The DAO pays a request in full or not at all.",
+      "not-passed": "A request passes when more members vote yes than no.",
+      "not-paid": "More members voted yes than no, but the round’s payout left this request out. The DAO did not publish a reason that we found."
+    },
+    "payoutPrice": "The DAO paid this round at <price></price> per ada: the market price less 20%, to protect members if the price fell.",
+    "link": {
+      "vote": "Member vote",
+      "application": "Application",
+      "video": "Video pitch"
+    },
+    "kpis": "Targets the project set",
+    "kpi": "Measure",
+    "kpiStart": "At the start",
+    "kpiTarget": "Six-month target",
+    "kpiLatest": "Latest",
+    "kpiMissing": "Not published",
+    "kpiNote": "As the project reported it, not checked by 1694.io. Source:"
+  },
   "markdownEditor": {
     "toolbar": "Formatting for {field}",
     "textStyle": "Text style: {style}",

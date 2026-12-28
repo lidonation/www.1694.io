@@ -7759,6 +7759,36 @@
     "budgetVotes": "Budgetabstimmungen",
     "grantRounds": "Förderrunden"
   },
+  "memberRequests": {
+    "title": "Der Förderantrag",
+    "requested": "Beantragt",
+    "memberVote": "Abstimmung der Mitglieder",
+    "votes": "{yes} Ja · {no} Nein · {abstain} Enthaltungen",
+    "outcome": {
+      "paid": "Gefördert",
+      "no-funds-left": "Angenommen, kein Geld übrig",
+      "not-passed": "Nicht angenommen",
+      "not-paid": "Nicht in der Auszahlung"
+    },
+    "outcomeDetail": {
+      "no-funds-left": "Mehr Mitglieder stimmten mit Ja als mit Nein, aber Anträge mit größerem Vorsprung hatten das Geld der Runde aufgebraucht. Die DAO zahlt einen Antrag ganz oder gar nicht.",
+      "not-passed": "Ein Antrag ist angenommen, wenn mehr Mitglieder mit Ja als mit Nein stimmen.",
+      "not-paid": "Mehr Mitglieder stimmten mit Ja als mit Nein, aber die Auszahlung der Runde enthielt diesen Antrag nicht. Wir haben keine veröffentlichte Begründung der DAO gefunden."
+    },
+    "payoutPrice": "Die DAO zahlte diese Runde zu <price></price> pro Ada: der Marktpreis minus 20 %, um Mitglieder vor einem Kursrückgang zu schützen.",
+    "link": {
+      "vote": "Abstimmung der Mitglieder",
+      "application": "Antrag",
+      "video": "Videovorstellung"
+    },
+    "kpis": "Ziele des Projekts",
+    "kpi": "Kennzahl",
+    "kpiStart": "Zu Beginn",
+    "kpiTarget": "Sechsmonatsziel",
+    "kpiLatest": "Zuletzt",
+    "kpiMissing": "Nicht veröffentlicht",
+    "kpiNote": "Angaben des Projekts, von 1694.io nicht geprüft. Quelle:"
+  },
   "markdownEditor": {
     "toolbar": "Formatierung für {field}",
     "textStyle": "Textformat: {style}",
