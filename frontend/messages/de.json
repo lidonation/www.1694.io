@@ -4373,7 +4373,22 @@
       "returned": "An die Cardano-Treasury zurückgezahlt",
       "held": "Aktuell gehalten"
     },
-    "uncollected": "Genehmigt, noch nicht im Vertrag"
+    "uncollected": "Genehmigt, noch nicht im Vertrag",
+    "contracts": {
+      "title": "Treasury-Verträge",
+      "lead": "Was jeder Vertrag erhalten und bezahlt hat und noch hält, aus der Chain gelesen. „Direkt versendet“ ist Geld, das ohne Meilenstein eines Anbieters abgeflossen ist, also keine Zahlung an einen Anbieter.",
+      "total": "Alle Verträge zusammen",
+      "movedWithin": "Zwischen diesen Verträgen übertragen und in dieser Summe nur einmal gezählt:",
+      "noTotal": "Solange die Zahlen eines Vertrags nicht verfügbar sind, gibt es keine Summe.",
+      "budget": "Budget bei Sundae ansehen",
+      "budgetOf": "Budget bei Sundae ansehen: {contract}",
+      "address": "Vertragsadresse ansehen",
+      "addressOf": "Vertragsadresse ansehen: {contract}",
+      "unknownTokens": "{count, plural, one {# Token, den wir nicht kennen} other {# Token, die wir nicht kennen}}",
+      "failed": "Die Treasury-Verträge konnten nicht geladen werden. Fehlende Zahlen bedeuten nicht null.",
+      "retry": "Erneut versuchen",
+      "loading": "Wird geladen…"
+    }
   },
   "proposalDecision": {
     "fallbackTitle": "Wie diese Gruppe entscheidet",
@@ -5277,14 +5292,22 @@
       "returned": "An die Treasury zurückgegeben",
       "milestones": "Abgeschlossene Meilensteine",
       "milestonesValue": "{completed} von {total}",
-      "stablecoin": "In einem Stablecoin bezahlt: Die Beträge stehen bei jedem Meilenstein.",
+      "stablecoin": "In einem Stablecoin bezahlt, daher wird der Fortschritt in abgeschlossenen Meilensteinen angezeigt.",
       "reasons": {
         "return-shared-by-cycle": "Die Rückgabe erfolgte für mehrere Vorschläge zugleich und lässt sich daher nicht auf sie aufteilen.",
         "return-shared-by-group": "Die Rückgabe erfolgte für die ganze Gruppe und lässt sich daher nicht auf ihre Vorschläge aufteilen.",
         "mixed-currencies": "Die Beträge lauten auf mehr als eine Währung und lassen sich daher nicht addieren.",
-        "shared-between-entities": "Der Betrag wird mit anderen Organisationen geteilt und lässt sich daher nicht aufteilen."
+        "shared-between-entities": "Der Betrag wird mit anderen Organisationen geteilt und lässt sich daher nicht aufteilen.",
+        "shared-project": "Das Projekt bezahlt auch für Aktionen anderer, daher lässt sich sein Betrag nicht aufteilen. Er steht weiter unten."
       },
-      "excludesShared": "{count, plural, one {Ohne # Aktion, die mit einer anderen Einrichtung geteilt wird.} other {Ohne # Aktionen, die mit anderen Einrichtungen geteilt werden.}}"
+      "excludesShared": "{count, plural, one {Ohne # Aktion, die mit einer anderen Einrichtung geteilt wird.} other {Ohne # Aktionen, die mit anderen Einrichtungen geteilt werden.}}",
+      "countedOnce": "{count, plural, one {# Projekt deckt mehrere dieser Aktionen ab und wird einmal gezählt.} other {# Projekte decken mehrere dieser Aktionen ab und werden je einmal gezählt.}}",
+      "shared": "Geteilt",
+      "sharedTitle": "Geteilte Projekte",
+      "sharedNote": "Diese Projekte bezahlen auch für Aktionen anderer. Jeder Betrag gilt für das ganze Projekt und ist in den Summen oben nicht enthalten.",
+      "sharedPaid": "An das ganze Projekt bezahlt",
+      "sharedLink": "Projekt bei Sundae ansehen",
+      "sharedLinkOf": "Projekt bei Sundae ansehen: {project}"
     },
     "wallets": {
       "title": "Verknüpfte Wallets",

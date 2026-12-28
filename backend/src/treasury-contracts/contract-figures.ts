@@ -1,3 +1,5 @@
+import { bech32 } from 'bech32';
+import { sundaeBudgetUrl } from '../actions-proposals/sundae-project-url';
 import type {
   AssetTotals,
   FlowKind,
@@ -115,6 +117,10 @@ export interface ContractFigures {
   label: string | null;
   /** The transaction that registered the contract on chain. */
   registryTx: string | null;
+  /** Where it holds its money, for a block explorer. Null while it is unknown. */
+  address: string | null;
+  /** Its page on Sundae's treasury site, for the few that Sundae lists. */
+  budgetUrl: string | null;
   reading: Reading;
   /** Null while the figures are unavailable; `reason` says why. */
   assets: ContractAsset[] | null;
@@ -160,6 +166,16 @@ function assetsOf(contract: TreasuryContract): ContractAsset[] {
   }));
 }
 
+/** These contracts stake with their own script, so one hash gives the whole address. */
+export function contractAddress(scriptHash: string): string {
+  const mainnetScriptByScript = '31';
+  const bytes = Buffer.from(
+    mainnetScriptByScript + scriptHash + scriptHash,
+    'hex',
+  );
+  return bech32.encode('addr', bech32.toWords(bytes), 108);
+}
+
 export function contractFigures(
   record: TreasuryRecord,
   instanceId: string,
@@ -171,6 +187,8 @@ export function contractFigures(
     instanceId,
     label: contract?.label ?? null,
     registryTx: contract?.registryTx ?? null,
+    address: contract ? contractAddress(contract.scriptHash) : null,
+    budgetUrl: sundaeBudgetUrl(instanceId),
     reading,
     assets: shown && assetsOf(shown),
     uncollected: shown?.uncollected ?? null,

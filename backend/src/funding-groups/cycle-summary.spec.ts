@@ -74,6 +74,8 @@ const vendorRead = vi.fn<VendorContractReader['read']>(
           sharing: pays ? [project] : [],
           contracts: ids.map((instanceId) => ({
             instanceId,
+            moves: [],
+            scriptHash: 'c'.repeat(56),
             label: null,
             registryTx: 'b'.repeat(64),
             readBlock: 14_366_359,

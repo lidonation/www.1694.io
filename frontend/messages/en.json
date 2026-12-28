@@ -4864,7 +4864,22 @@
       "returned": "Returned to the Cardano treasury",
       "held": "Held now"
     },
-    "uncollected": "Approved, not yet in the contract"
+    "uncollected": "Approved, not yet in the contract",
+    "contracts": {
+      "title": "Treasury contracts",
+      "lead": "What each contract received, paid and still holds, read from the chain. “Sent out directly” is money that left without a vendor milestone, so it is not a payment to a vendor.",
+      "total": "All contracts together",
+      "movedWithin": "Moved between these contracts, and counted once in this total:",
+      "noTotal": "There is no total while the figures of one contract are not available.",
+      "budget": "View budget on Sundae",
+      "budgetOf": "View budget on Sundae: {contract}",
+      "address": "View contract address",
+      "addressOf": "View contract address: {contract}",
+      "unknownTokens": "{count, plural, one {# token we do not recognise} other {# tokens we do not recognise}}",
+      "failed": "The treasury contracts could not be loaded. Missing figures are not zero.",
+      "retry": "Try again",
+      "loading": "Loading…"
+    }
   },
   "proposalDecision": {
     "fallbackTitle": "How this group decides",
@@ -5277,14 +5292,22 @@
       "returned": "Returned to the treasury",
       "milestones": "Milestones completed",
       "milestonesValue": "{completed} of {total}",
-      "stablecoin": "Paid in a stablecoin: amounts are in each milestone’s detail.",
+      "stablecoin": "Paid in a stablecoin, so progress is shown as milestones completed.",
       "reasons": {
         "return-shared-by-cycle": "The return was made for several proposals at once, so it cannot be split between them.",
         "return-shared-by-group": "The return was made for the whole group, so it cannot be split between its proposals.",
         "mixed-currencies": "The amounts are in more than one currency, so they cannot be added together.",
-        "shared-between-entities": "The amount is shared with other entities, so it cannot be split between them."
+        "shared-between-entities": "The amount is shared with other entities, so it cannot be split between them.",
+        "shared-project": "The project also pays for actions of others, so its amount cannot be split. It is shown below."
       },
-      "excludesShared": "{count, plural, one {Leaves out # action shared with another entity.} other {Leaves out # actions shared with other entities.}}"
+      "excludesShared": "{count, plural, one {Leaves out # action shared with another entity.} other {Leaves out # actions shared with other entities.}}",
+      "countedOnce": "{count, plural, one {# project covers several of these actions and is counted once.} other {# projects cover several of these actions, and each is counted once.}}",
+      "shared": "Shared",
+      "sharedTitle": "Shared projects",
+      "sharedNote": "These projects also pay for actions of others. Each amount is for the whole project, and is not in the totals above.",
+      "sharedPaid": "Paid to the whole project",
+      "sharedLink": "View project on Sundae",
+      "sharedLinkOf": "View project on Sundae: {project}"
     },
     "wallets": {
       "title": "Linked wallets",

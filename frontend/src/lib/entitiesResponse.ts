@@ -19,6 +19,7 @@ const reason = z.enum([
   'return-shared-by-group',
   'mixed-currencies',
   'shared-between-entities',
+  'shared-project',
 ]);
 const awarded = z.discriminatedUnion('kind', [
   z.object({

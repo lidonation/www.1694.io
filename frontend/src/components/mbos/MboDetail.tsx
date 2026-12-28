@@ -18,6 +18,7 @@ import { mboDetailFrame, mboDetailGrid } from './MboDetailRecovery';
 import { MboFundingProcess } from './MboFundingProcess';
 import { MboOwnWork } from './MboOwnWork';
 import { MboReportedFigures } from './MboReportedFigures';
+import { MboTreasuryContracts } from './MboTreasuryContracts';
 import { MboSourceLine, hostOf } from './MboSourceLine';
 
 function Identity({
@@ -266,6 +267,9 @@ export function MboDetail({
   const t = useTranslations('mboRoutes');
   const shell = useTranslations('shell');
   const figures = figuresScope(detail, group);
+  const hasFunding =
+    detail.process.status !== 'no-process' &&
+    group?.fundingSummary?.state !== 'not-applicable';
   const headingId = useId();
   const frame = mboPageFrame(detail.identity, {
     home: shell('home'),
@@ -281,6 +285,14 @@ export function MboDetail({
           <Relationships detail={detail} groups={groups} />
           <MboFundingProcess detail={detail} groups={groups} />
           {figures && <MboCycleFigures {...figures} />}
+          {hasFunding && (
+            <MboTreasuryContracts
+              group={detail.identity.slug}
+              cycles={
+                'cycles' in detail.process ? (detail.process.cycles ?? []) : []
+              }
+            />
+          )}
           <MboReportedFigures
             detail={detail}
             hasCycleFigures={Boolean(figures)}

@@ -90,6 +90,7 @@ describe('list_entities', () => {
         amount: '0',
         source: { kind: 'on chain', readAt: '2026-11-19' },
       },
+      { kind: 'not attributable', reason: 'shared-project' },
     ].map((awarded) => ({ ...recorded.list.data[0], awarded }));
     const { result } = await list({}, { ...recorded.list, data: rows });
     expect(result?.entities).toMatchObject([
@@ -97,6 +98,7 @@ describe('list_entities', () => {
       { awarded: { unknown: 'mixed_currencies' } },
       { awarded: { unknown: 'on_group_page' } },
       { awarded: { amountAda: '0' } },
+      { awarded: { unknown: 'shared_project' } },
     ]);
     expect(JSON.stringify(result).match(/amountAda/g)).toHaveLength(1);
   });
@@ -224,12 +226,28 @@ describe('get_entity', () => {
     expect(requests).toHaveLength(2);
   });
 
-  test('milestones take the place of an amount', async () => {
+  test('says how many shared projects the amount leaves out', async () => {
+    const { result } = await get(
+      {},
+      {
+        'entities/txpipe': {
+          ...entity,
+          funds: { ...entity.funds, sharedProjects: [{ id: 'p1' }] },
+        },
+      },
+    );
+    expect(result?.distributed).toMatchObject({ leavesOutProjects: 1 });
+    expect(result?.awarded).not.toHaveProperty('leavesOutProjects');
+    expect(result).not.toHaveProperty('sharedProjects');
+  });
+
+  test('milestones take the place of an amount, beside the tokens paid', async () => {
     const milestones = {
       kind: 'milestones',
       completed: 2,
       total: 5,
       excludesShared: 1,
+      tokens: [{ ticker: 'USDCx', amount: '10.5' }],
     };
     const { result } = await get(
       {},
@@ -242,6 +260,7 @@ describe('get_entity', () => {
     );
     expect(result?.distributed).toEqual({
       milestones: { completed: 2, total: 5 },
+      tokens: [{ ticker: 'USDCx', amount: '10.5' }],
       leavesOutActions: 1,
     });
   });

@@ -4373,7 +4373,22 @@
       "returned": "退回 Cardano 国库",
       "held": "当前持有"
     },
-    "uncollected": "已批准，尚未进入合约"
+    "uncollected": "已批准，尚未进入合约",
+    "contracts": {
+      "title": "国库合约",
+      "lead": "每个合约收到、支付和仍持有的金额，均从链上读取。“直接转出”是未经供应商里程碑而离开的资金，因此不是对供应商的付款。",
+      "total": "所有合约合计",
+      "movedWithin": "在这些合约之间转移，合计中只计算一次：",
+      "noTotal": "只要有一个合约的数字不可用，就不显示合计。",
+      "budget": "在 Sundae 上查看预算",
+      "budgetOf": "在 Sundae 上查看预算：{contract}",
+      "address": "查看合约地址",
+      "addressOf": "查看合约地址：{contract}",
+      "unknownTokens": "{count, plural, other {# 种我们无法识别的代币}}",
+      "failed": "无法加载国库合约。缺少的数字不代表零。",
+      "retry": "重试",
+      "loading": "正在加载…"
+    }
   },
   "proposalDecision": {
     "fallbackTitle": "该团体如何决策",
@@ -5277,14 +5292,22 @@
       "returned": "退回国库",
       "milestones": "已完成的里程碑",
       "milestonesValue": "{total} 个中的 {completed} 个",
-      "stablecoin": "以稳定币支付：金额见各里程碑的详情。",
+      "stablecoin": "以稳定币支付，因此以已完成的里程碑数显示进度。",
       "reasons": {
         "return-shared-by-cycle": "该退款是同时为多个提案进行的，因此无法在它们之间拆分。",
         "return-shared-by-group": "该退款是为整个群组进行的，因此无法在其提案之间拆分。",
         "mixed-currencies": "金额涉及多种货币，因此无法相加。",
-        "shared-between-entities": "该金额与其他实体共享，因此无法拆分。"
+        "shared-between-entities": "该金额与其他实体共享，因此无法拆分。",
+        "shared-project": "该项目也为他方的行动付款，因此其金额无法拆分。金额显示在下方。"
       },
-      "excludesShared": "{count, plural, other {不含与其他实体共享的 # 项行动。}}"
+      "excludesShared": "{count, plural, other {不含与其他实体共享的 # 项行动。}}",
+      "countedOnce": "{count, plural, other {有 # 个项目涵盖其中多项行动，每个只计算一次。}}",
+      "shared": "共享",
+      "sharedTitle": "共享项目",
+      "sharedNote": "这些项目也为他方的行动付款。每笔金额属于整个项目，不包含在上方的合计中。",
+      "sharedPaid": "已支付给整个项目",
+      "sharedLink": "在 Sundae 上查看项目",
+      "sharedLinkOf": "在 Sundae 上查看项目：{project}"
     },
     "wallets": {
       "title": "已关联钱包",

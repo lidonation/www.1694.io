@@ -3,6 +3,9 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/Button';
 import { ActionTreasury } from '@/components/governance/GovernanceActionFunding';
 import { ProposalOnchain } from '@/components/budget/ProposalOnchain';
+import { GroupTreasuryContracts } from '@/components/budget/TreasuryContracts';
+import { EntityFundsFigures } from '@/components/entities/EntityFunds';
+import { groupContractsSchema, linkedContract } from '@/lib/treasuryTracking';
 import { actionCards } from '@/services/requests/governanceActionCards.contract';
 import { detailFromEnvelope } from '@/lib/proposalDetail';
 import { onchainEnvelope } from '@/dev/fixtures/proposalOnchain';
@@ -12,6 +15,10 @@ import {
   trackedTreasury,
   type TrackedState,
 } from '@/dev/fixtures/treasuryTracking';
+
+import recorded from '@/dev/fixtures/treasuryContracts.json';
+
+const onChain = { kind: 'on chain', readAt: '2026-12-27' } as const;
 
 export default function TreasuryTrackingFixture() {
   const [state, setState] = useState<TrackedState>('ada');
@@ -45,6 +52,49 @@ export default function TreasuryTrackingFixture() {
         >
           {record && <ProposalOnchain record={record} />}
         </div>
+      </div>
+      {(['intersect', 'amaru'] as const).map((group) => (
+        <section
+          key={group}
+          aria-label={group}
+          data-card={group}
+          className="gap-space-4 flex min-w-0 flex-col"
+        >
+          <GroupTreasuryContracts
+            data={groupContractsSchema.parse(recorded[group])}
+          />
+        </section>
+      ))}
+      <div data-card="entity" className="gap-space-4 flex min-w-0 flex-col">
+        <EntityFundsFigures
+          entity={{ name: 'Sample', slug: 'sample', status: 'claimed' }}
+          funds={{
+            kind: 'figures',
+            awarded: {
+              kind: 'amount',
+              amount: '8436929500000',
+              source: onChain,
+            },
+            distributed: {
+              kind: 'amount',
+              amount: '936929500000',
+              source: onChain,
+              tokens: [{ ticker: 'USDCx', amount: '3092813.13' }],
+              countedOnce: 1,
+            },
+            returned: { kind: 'zero', amount: '0', source: onChain },
+            sharedProjects: [
+              {
+                id: 'sample',
+                title: 'A project that two entities share',
+                url: 'https://treasury.sundae.fi/budgets/sample/project/sample',
+                paid: [{ ticker: 'ADA', amount: '1000.5' }],
+                readAt: '2026-12-27',
+              },
+            ],
+            contracts: [linkedContract.parse(recorded.blinkLabs)],
+          }}
+        />
       </div>
     </div>
   );

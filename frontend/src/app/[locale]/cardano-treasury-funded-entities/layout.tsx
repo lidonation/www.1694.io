@@ -16,4 +16,5 @@ export default routeMessagesLayout([
   'entityWalletTransaction',
   'entityWallets',
   'liveStakeObservation',
+  'treasuryTracking',
 ]);

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ProposalListRow } from 'src/actions-proposals/proposal-list.contract';
+import type { ContractFigures } from 'src/treasury-contracts/contract-figures';
 import type { ActionTreasury } from 'src/governance-actions/governance-action-record.types';
 import {
   ENTITY_FIGURES,
@@ -13,7 +14,9 @@ import {
   proposalPart,
   sharedPart,
   type FundsPart,
+  type PaidProject,
   type PartFigure,
+  type PartProjects,
 } from './entity-funds';
 
 const report = {
@@ -150,7 +153,7 @@ describe('entityFunds: totals of a mix', () => {
     const funds = figures(
       entityFunds([
         part({ awarded: chain(10), distributed: chain(4), returned: chain(0) }),
-        sharedPart,
+        sharedPart(),
       ]),
     );
     expect(funds.awarded).toMatchObject({
@@ -166,7 +169,7 @@ describe('entityFunds: totals of a mix', () => {
   });
 
   it('only shared actions keep the total not attributable', () => {
-    expect(figures(entityFunds([sharedPart, sharedPart])).awarded).toEqual({
+    expect(figures(entityFunds([sharedPart(), sharedPart()])).awarded).toEqual({
       kind: 'not attributable',
       reason: 'shared-between-entities',
     });
@@ -190,68 +193,181 @@ describe('entityFunds: totals of a mix', () => {
   });
 });
 
-describe('entityFunds: stablecoin contracts', () => {
-  const contract = {
-    id: 'c1',
-    currency: 'USDM',
-    source: report,
-    link: 'matched' as const,
-    note: 'contract',
-    milestones: [],
-  };
-  const milestones = (completed: number, total: number) => ({
-    availability: 'milestones' as const,
+describe('entityFunds: vendor projects (#872)', () => {
+  const project = (
+    id: string,
+    paid: PaidProject['paid'],
+    sharedWith: string[] = [],
+  ): PartProjects => ({
+    availability: 'projects',
+    projects: [
+      {
+        contract: {
+          id,
+          instance: 'a'.repeat(56),
+          title: `Title of ${id}`,
+          currency: 'tokens' in paid ? 'USDCx' : 'ADA',
+          source: { ...report, readAt: '2026-11-30' },
+          link: 'matched',
+          note: 'contract',
+          sharedWith,
+        },
+        paid,
+      },
+    ],
+  });
+  const ada = (value: number) => ({ lovelace: adaToLovelace(value) });
+  const usdcx = (amount: string, completed = 1, count = 2) => ({
+    tokens: [{ ticker: 'USDCx', amount }],
     completed,
-    total,
-    contracts: [contract],
+    total: count,
+  });
+  const fundsOf = (
+    distributed: FundsPart['distributed'][],
+    owns?: (ref: string) => boolean,
+  ) =>
+    figures(
+      entityFunds(
+        distributed.map((d) => part({ distributed: d })),
+        [],
+        [],
+        owns,
+      ),
+    );
+
+  it('shows two amounts for an entity paid in ada and in USDCx', () => {
+    expect(
+      fundsOf([
+        project('p1', ada(12.5)),
+        project('p2', usdcx('0.1')),
+        project('p3', usdcx('1000.25')),
+      ]).distributed,
+    ).toEqual({
+      kind: 'amount',
+      amount: '12500000',
+      source: { kind: 'on chain', readAt: '2026-11-30' },
+      tokens: [{ ticker: 'USDCx', amount: '1000.35' }],
+    });
   });
 
-  it('reports milestones completed in place of Distributed, with the contracts in the detail', () => {
+  it('dates a reported total by its oldest figure, tokens included', () => {
+    const reported: PartFigure = {
+      availability: 'reported',
+      lovelace: 5n,
+      readAt: '2026-12-20',
+      source: { ...report, readAt: '2026-12-20' },
+      verified: false,
+    };
     expect(
-      figures(
-        entityFunds([
-          part({ distributed: milestones(3, 8) }),
-          part({ distributed: milestones(1, 2) }),
-        ]),
-      ).distributed,
-    ).toEqual({
+      fundsOf([reported, project('p1', usdcx('10'))]).distributed,
+    ).toMatchObject({
+      amount: '5',
+      source: { kind: 'reported', readAt: '2026-11-30' },
+      tokens: [{ ticker: 'USDCx', amount: '10' }],
+    });
+  });
+
+  it('gives milestones completed, with the amount, for an entity paid in stablecoins only', () => {
+    const { distributed } = fundsOf([
+      project('p1', usdcx('10', 3, 8)),
+      project('p2', usdcx('5', 1, 2)),
+      // An action that is not enacted yet has paid nothing.
+      chain(0),
+    ]);
+    expect(distributed).toMatchObject({
       kind: 'milestones',
       completed: 4,
       total: 10,
-      contracts: [contract, contract],
+      readAt: '2026-11-30',
+      tokens: [{ ticker: 'USDCx', amount: '15' }],
     });
   });
 
-  it('beside an ADA part that cannot be split, keeps that part’s reason', () => {
+  it('counts a project that covers several of its own actions once', () => {
+    expect(
+      fundsOf(
+        [
+          project('p1', ada(30), ['b#0', 'c#0']),
+          project('p1', ada(30), ['a#0', 'c#0']),
+          project('p2', ada(1)),
+        ],
+        (ref) => ['a#0', 'b#0', 'c#0'].includes(ref),
+      ),
+    ).toMatchObject({
+      distributed: { kind: 'amount', amount: '31000000', countedOnce: 1 },
+    });
+  });
+
+  it('lists a project shared with an action of others whole, and in no total', () => {
+    const funds = fundsOf(
+      [project('p1', ada(30), ['b#0']), project('p2', ada(1))],
+      (ref) => ref === 'a#0',
+    );
+    expect(funds.distributed).toMatchObject({ amount: '1000000' });
+    expect(funds.sharedProjects).toEqual([
+      {
+        id: 'p1',
+        title: 'Title of p1',
+        url: `https://treasury.sundae.fi/budgets/${'a'.repeat(56)}/project/p1`,
+        paid: [{ ticker: 'ADA', amount: '30' }],
+        readAt: '2026-11-30',
+      },
+    ]);
+    expect(fundsOf([project('p1', ada(30), ['b#0'])]).distributed).toEqual({
+      kind: 'not attributable',
+      reason: 'shared-project',
+    });
+  });
+
+  it('labels the project of an action that two entities received, for both', () => {
+    const together = sharedPart(part({ distributed: project('p1', ada(30)) }));
+    const funds = figures(
+      entityFunds([together, part({ distributed: project('p2', ada(1)) })]),
+    );
+    expect(funds.distributed).toMatchObject({ amount: '1000000' });
+    expect(funds.awarded).toMatchObject({ excludesShared: 1 });
+    expect(funds.sharedProjects).toMatchObject([{ id: 'p1' }]);
+  });
+
+  it('gives no total when one figure is not published, and still lists what is shared', () => {
+    const funds = fundsOf([notPublished, project('p1', ada(30), ['b#0'])]);
+    expect(funds.distributed).toEqual({ kind: 'not published' });
+    expect(funds.sharedProjects).toHaveLength(1);
+  });
+
+  it('leaves an action shared with another recipient out, and counts it', () => {
     expect(
       figures(
         entityFunds([
-          part({ distributed: milestones(3, 8) }),
-          part({ distributed: shared }),
+          part({ distributed: project('p1', usdcx('10', 3, 8)) }),
+          sharedPart(),
         ]),
       ).distributed,
-    ).toEqual({ kind: 'not attributable', reason: 'return-shared-by-group' });
+    ).toMatchObject({ kind: 'milestones', completed: 3, excludesShared: 1 });
   });
 
-  it('milestones beside an action shared with another recipient count it beside them', () => {
-    expect(
-      figures(
-        entityFunds([part({ distributed: milestones(3, 8) }), sharedPart]),
-      ).distributed,
-    ).toEqual({
-      kind: 'milestones',
-      completed: 3,
-      total: 8,
-      contracts: [contract],
-      excludesShared: 1,
+  it('shows a whole contract only when all its actions are the entity’s', () => {
+    const contract = (instanceId: string, actions: string[]) => ({
+      figures: { instanceId } as ContractFigures,
+      actions,
     });
-  });
-
-  it('never adds stablecoin milestones to ADA', () => {
-    expect(
-      figures(entityFunds([part({ distributed: milestones(3, 8) }), part({})]))
-        .distributed,
-    ).toEqual({ kind: 'not attributable', reason: 'mixed-currencies' });
+    const funds = entityFunds(
+      [
+        part({
+          contracts: [
+            contract('own', ['a#0', 'c#0']),
+            contract('big', ['a#0', 'b#0']),
+            // Not read yet, so nobody knows who else paid it.
+            contract('unread', []),
+          ],
+        }),
+        part({ contracts: [contract('own', ['a#0', 'c#0'])] }),
+      ],
+      [],
+      [],
+      (ref) => ['a#0', 'c#0'].includes(ref),
+    );
+    expect(figures(funds).contracts).toEqual([{ instanceId: 'own' }]);
   });
 });
 
@@ -420,7 +536,7 @@ describe('parts from the existing per-proposal and per-action figures', () => {
     });
   });
 
-  it('a stablecoin contract gives milestones, and a return shared by the cycle is not attributable', () => {
+  it('a stablecoin contract gives its amount and milestones, and a return shared by the cycle is not attributable', () => {
     const milestone = {
       id: 'm1',
       asset: 'USDM',
@@ -431,6 +547,7 @@ describe('parts from the existing per-proposal and per-action figures', () => {
     };
     const contract = {
       id: 'c',
+      instance: 'a'.repeat(56),
       currency: 'USDM',
       source,
       link: 'matched' as const,
@@ -454,17 +571,18 @@ describe('parts from the existing per-proposal and per-action figures', () => {
       ),
     );
     expect(p.distributed).toEqual({
-      availability: 'milestones',
-      completed: 1,
-      total: 2,
-      contracts: [contract],
+      availability: 'projects',
+      projects: [
+        {
+          contract,
+          paid: {
+            tokens: [{ ticker: 'USDM', amount: '10' }],
+            completed: 1,
+            total: 2,
+          },
+        },
+      ],
     });
-    // Two actions behind one project would count its milestones twice.
-    expect(
-      proposalPart(
-        row(detail({ contracts: [{ ...contract, sharedWith: ['other#0'] }] })),
-      ).distributed,
-    ).toEqual({ availability: 'not published' });
     expect(p.returned).toEqual({
       availability: 'not attributable',
       reason: 'return-shared-by-cycle',

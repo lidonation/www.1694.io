@@ -95,6 +95,12 @@ export function canonicalActionId(input: LinkId): string {
   return bech32.encode('gov_action', bech32.toWords(bytes), 120);
 }
 
+const isExplorerKind = (kind: ExternalKind): kind is ExplorerKind =>
+  kind === 'transaction' ||
+  kind === 'stakeAddress' ||
+  kind === 'address' ||
+  kind === 'drep';
+
 export function externalUrl(
   kind: ExternalKind,
   input: LinkId = '',
@@ -104,7 +110,7 @@ export function externalUrl(
   }: ExternalOptions = {},
 ): string {
   const id = typeof input === 'string' ? input : input.id;
-  if (kind === 'transaction' || kind === 'stakeAddress' || kind === 'drep') {
+  if (isExplorerKind(kind)) {
     const config = explorerFor(kind, explorer, network);
     return `${config.hosts[network]}${config.paths[network][kind]}${encodeURIComponent(id)}`;
   }
@@ -127,10 +133,8 @@ export function externalHandoff(
   id: LinkId = '',
   options: ExternalOptions = {},
 ): Handoff {
-  const explorerKind =
-    kind === 'transaction' || kind === 'stakeAddress' || kind === 'drep';
   let destination = 'GovTool';
-  if (explorerKind)
+  if (isExplorerKind(kind))
     destination = explorerDestination(kind, options.explorer, options.network);
   else if (kind === 'internalAction') destination = '1694.io';
   else if (kind === 'adastatAction') destination = 'AdaStat';
