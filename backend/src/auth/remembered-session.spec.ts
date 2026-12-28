@@ -210,3 +210,19 @@ it.each(['hot_wallet', 'cardano_signer', 'drep'])(
       );
   },
 );
+
+it('reads a role session as absent without its cookie, and refuses one it cannot verify', async () => {
+  const read = (cookie?: string) => {
+    const pending = request(app.getHttpServer()).get(
+      '/auth/governance/session',
+    );
+    return cookie ? pending.set('Cookie', cookie) : pending;
+  };
+  for (const cookie of [undefined, `${SESSION_COOKIE}=other`])
+    await read(cookie)
+      .expect(204)
+      .expect('Cache-Control', 'no-store')
+      .expect(({ text }) => expect(text).toBe(''));
+  await read(`${GOVERNANCE_COOKIE}=`).expect(401);
+  await read(`${GOVERNANCE_COOKIE}=invalid`).expect(401);
+});

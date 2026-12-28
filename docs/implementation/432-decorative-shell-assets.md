@@ -1,5 +1,9 @@
 # Decorative shell transfers (#432)
 
+Superseded on 28 December 2026: the artwork, its encoder and the measurement
+runner are removed. See the [spec](../specs/432-decorative-shell-assets.md). The
+record below describes the shell as it was on 1 December 2026.
+
 ## Result
 
 The shared shell uses the existing artwork in responsive AVIF, with WebP fallback.

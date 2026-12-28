@@ -337,6 +337,10 @@ export class AuthenticationService {
       await this.sessionMutation;
       const serverSession = await getAuthSession();
       if (attempt !== this.authenticationAttempt) return { success: false };
+      if (!serverSession) {
+        this.releaseLocally(attempt);
+        return { success: false };
+      }
       const lastProvider =
         serverSession.loginMethod === 'linked_role'
           ? AuthMethod.CARDANO_SIGNER

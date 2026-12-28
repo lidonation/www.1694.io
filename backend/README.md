@@ -78,8 +78,9 @@ accepts a request without an `Origin` and never reads a session. CORS permits cr
 `rememberMe: true`, or 24 hours when false/omitted. Non-boolean preferences are
 rejected; clients cannot select a duration.
 The body contains user/session metadata, never the token. `GET /auth/session`
-requires the cookie and returns `{ stakeKey, loginMethod, expiresAt }`, with an ISO
-expiry; `POST /auth/logout` clears it. Session responses must not be cached.
+returns `{ stakeKey, loginMethod, expiresAt }`, with an ISO expiry, for a valid
+cookie, 204 when the request carries no session cookie, and 401 when the cookie
+is expired or not valid; `POST /auth/logout` clears it. Session responses must not be cached.
 The former `Authorization-1694` header is no longer accepted.
 
 Frontend and API must use the same scheme and registrable domain: Preview uses

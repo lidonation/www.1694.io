@@ -18,10 +18,14 @@ vi.mock('@/context/authContext', () => ({
   useAuth: () => ({ isAuthenticated: false, accountInfo: null }),
 }));
 
-function renderPage(view: ReactElement) {
+function renderPage(
+  view: ReactElement,
+  seed: (client: QueryClient) => void = () => {},
+) {
   const client = new QueryClient({
     defaultOptions: { queries: { retry: false } },
   });
+  seed(client);
   const result = render(
     <QueryClientProvider client={client}>
       <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
@@ -90,6 +94,20 @@ test('record responds to shared role-session updates without navigating', async 
   expect(
     screen.queryByText(en.votingCenter.record.signIn),
   ).not.toBeInTheDocument();
+});
+
+test('no role cookie reads as signed out and drops what the last role loaded', async () => {
+  api.get.mockResolvedValue({ status: 204, data: '' });
+  const { client } = renderPage(<DelegatorRecord />, (queries) =>
+    queries.setQueryData(['voting-center', 'drep1fixture'], 'PRIVATE'),
+  );
+  expect(
+    await screen.findByText(en.votingCenter.record.signIn),
+  ).toBeInTheDocument();
+  expect(client.getQueryData(governanceSessionKey)).toBeNull();
+  expect(
+    client.getQueryData(['voting-center', 'drep1fixture']),
+  ).toBeUndefined();
 });
 
 test('record session failures retain retry rather than offering sign-in', async () => {

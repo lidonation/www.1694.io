@@ -238,11 +238,12 @@ export async function signInForGovernance(
   return session;
 }
 
+/** Null when the browser sends no role cookie; one the API refuses rejects with 401. */
 export async function getGovernanceSession() {
-  const { data } = await axiosInstance.get<GovernanceSession>(
+  const { data } = await axiosInstance.get<GovernanceSession | ''>(
     '/auth/governance/session',
   );
-  return data;
+  return data || null;
 }
 
 export async function endGovernanceSession() {

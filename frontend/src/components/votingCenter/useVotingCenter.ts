@@ -37,7 +37,10 @@ export function useGovernanceSession(enabled = true, recheckOnMount = false) {
     enabled,
     queryFn: async ({ signal }) => {
       try {
-        return await getGovernanceSession();
+        const session = await getGovernanceSession();
+        signal.throwIfAborted();
+        if (!session) forgetRoleData(client);
+        return session;
       } catch (error) {
         signal.throwIfAborted();
         const status = responseStatus(error);

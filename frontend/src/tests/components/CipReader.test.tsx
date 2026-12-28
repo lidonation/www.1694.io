@@ -103,6 +103,22 @@ describe('CIP reader', () => {
       headings.map((h) => h.id),
     );
   });
+  it('parses a document once for all requests, and again when it changes', () => {
+    const tree = (markdown: string, commit: string) =>
+      CipMarkdown({ markdown, commit }).props.children;
+    const first = tree('## One\n\n[File](a.md)', 'a'.repeat(40));
+    expect(tree('## One\n\n[File](a.md)', 'a'.repeat(40))).toBe(first);
+    const { container } = render(
+      <CipMarkdown
+        markdown={'## Two\n\n[File](a.md)'}
+        commit={'b'.repeat(40)}
+      />,
+    );
+    expect(container.querySelector('h2')).toHaveTextContent('Two');
+    expect(container.querySelector('a')?.href).toContain('b'.repeat(40));
+    expect(getHeadings('## Two')).toBe(getHeadings('## Two'));
+    expect(getHeadings('## Three')[0].text).toBe('Three');
+  });
   it('provides an operable retry and no source card on error or loading', async () => {
     const agent = createAgent();
     const view = render(

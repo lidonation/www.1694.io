@@ -17,6 +17,9 @@ import {
 import { homeMetricsFixture } from '../fixtures/homeMetrics';
 import { homeActivityFixture } from '../fixtures/homeActivity';
 import { metricsQueryKeyFor } from '../../../types/metrics';
+import { renderToString } from 'react-dom/server';
+import { NextIntlClientProvider } from 'next-intl';
+import messages from '../../../messages/en.json';
 import { renderUi } from './ui/helpers';
 const request = vi.hoisted(() => vi.fn());
 const activityRequest = vi.hoisted(() => vi.fn());
@@ -135,6 +138,29 @@ test('streaming placeholders render each panel loading shape without touching th
   expect(activityRequest).not.toHaveBeenCalled();
   unmount();
   client.clear();
+});
+
+test('activity that streams first leaves the outlook its figures in server HTML', () => {
+  const seed = new QueryClient();
+  seed.setQueryData(metricsQueryKeyFor('home'), homeMetricsFixture);
+  const client = new QueryClient();
+  const outlook = (
+    <HydrationBoundary state={dehydrate(seed)}>
+      <GovernanceOutlook />
+    </HydrationBoundary>
+  );
+  const html = renderToString(
+    <NextIntlClientProvider locale="en" messages={messages} timeZone="UTC">
+      <QueryClientProvider client={client}>
+        <HomeActivity />
+        {outlook}
+      </QueryClientProvider>
+    </NextIntlClientProvider>,
+  );
+  expect(html).toContain('812 / 1,204');
+  expect(html).not.toContain('Loading governance outlook');
+  client.clear();
+  seed.clear();
 });
 
 test('activity observes home metrics without requesting them before the outlook seed', async () => {

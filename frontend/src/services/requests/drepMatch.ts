@@ -55,7 +55,7 @@ export async function getDrepMatches(
   });
   const session = await getGovernanceSession();
   signal?.throwIfAborted();
-  if (session.role !== 'delegator' || session.credential !== credential)
+  if (session?.role !== 'delegator' || session.credential !== credential)
     throw new Error('Governance session changed');
   return readMatchRows(data);
 }

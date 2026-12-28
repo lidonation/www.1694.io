@@ -19,7 +19,8 @@ is the source of the JWT duration and reported expiry. Rounding down cookie
 Max-Age to whole seconds never extends the signed token's lifetime.
 
 - POST `/auth/login`: `{ user, session: { stakeKey, loginMethod, expiresAt } }`.
-- GET `/auth/session`: `{ stakeKey, loginMethod, expiresAt }`, or 401.
+- GET `/auth/session`: `{ stakeKey, loginMethod, expiresAt }`; 204 when the request
+  carries no session cookie; 401 when the cookie is expired or not valid.
 - POST `/auth/logout`: clears the cookie, including when already signed out.
 - `AUTH_ALLOWED_ORIGINS`: required comma-separated exact origins. See backend README.
 

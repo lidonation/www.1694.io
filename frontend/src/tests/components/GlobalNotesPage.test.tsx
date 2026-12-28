@@ -408,6 +408,14 @@ test('account and ownership changes immediately hide the previous reader, even i
   rerender(wrap(<NotesPage opening={opening()} />));
   expect(screen.queryByText('OWNER_PRIVATE')).not.toBeInTheDocument();
 });
+test('a session read that finds no cookie ends the sign-in without reading private notes', async () => {
+  controls.authenticated = true;
+  controls.generation = 1;
+  controls.session.mockResolvedValue(null);
+  render(wrap(<NotesPage opening={opening()} />));
+  await waitFor(() => expect(controls.endSession).toHaveBeenCalledWith(1));
+  expect(controls.fetch).not.toHaveBeenCalled();
+});
 test('pagehide strips restricted cards before the page can enter the back-forward cache', async () => {
   controls.authenticated = true;
   controls.generation = 1;

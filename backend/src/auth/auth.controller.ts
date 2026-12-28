@@ -11,6 +11,7 @@ import {
   Controller,
   Delete,
   GoneException,
+  HttpStatus,
   Header,
   Get,
   Post,
@@ -20,6 +21,7 @@ import {
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
 import { JwtAuthGuard } from './guards/jwt.guard';
+import { SessionReadGuard } from './guards/session-read.guard';
 import {
   SESSION_COOKIE,
   sessionCookieOptions,
@@ -125,12 +127,16 @@ export class AuthController {
   }
 
   @Get('session')
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(SessionReadGuard)
   async session(
-    @Req() request: Request & { user: SessionInfo },
+    @Req() request: Request & { user?: SessionInfo },
     @Res({ passthrough: true }) response: Response,
   ) {
     response.setHeader('Cache-Control', 'no-store');
+    if (!request.user) {
+      response.status(HttpStatus.NO_CONTENT);
+      return;
+    }
     const { stakeKey, loginMethod, expiresAt } = request.user;
     const link = await this.claimService.linkedAccount({
       role: 'stakeholder',

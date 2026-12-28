@@ -151,12 +151,18 @@ test('failed reauthentication revokes an earlier API instead of leaving hidden s
   expect(raw.signTx).not.toHaveBeenCalled();
 });
 
-test('signed-out reconnect never requests a new signature or silently logs in', async () => {
-  const { service } = fixture();
-  sessionApi.getAuthSession.mockRejectedValueOnce(new Error('401'));
-  expect((await service.reconnect()).success).toBe(false);
-  expect(login).not.toHaveBeenCalled();
-});
+test.each(['ended', 'never started'])(
+  'reconnect with a session that %s never requests a new signature or silently logs in',
+  async (session) => {
+    const { service } = fixture();
+    if (session === 'ended')
+      sessionApi.getAuthSession.mockRejectedValueOnce(new Error('401'));
+    else sessionApi.getAuthSession.mockResolvedValueOnce(null);
+    expect((await service.reconnect()).success).toBe(false);
+    expect(service.isConnected()).toBe(false);
+    expect(login).not.toHaveBeenCalled();
+  },
+);
 
 test('logout waits for pending login and clears its late cookie', async () => {
   const { service } = fixture(AuthMethod.CARDANO_SIGNER);
