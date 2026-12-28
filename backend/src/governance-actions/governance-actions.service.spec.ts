@@ -1,6 +1,7 @@
 import { Logger, ServiceUnavailableException } from '@nestjs/common';
 import { describe, expect, it, vi } from 'vitest';
 import type { GatewayAction } from 'src/governance/gateway-actions';
+import { readActionRecord } from './action-record';
 import { governanceActionsQuerySchema } from './governance-actions.schemas';
 import { GovernanceActionsService } from './governance-actions.service';
 
@@ -245,6 +246,33 @@ describe('GovernanceActionsService.list', () => {
       expect(gateway.byIds).not.toHaveBeenCalled();
       expect(gateway.withdrawals).not.toHaveBeenCalled();
       expect(gateway.searchProposals).not.toHaveBeenCalled();
+    },
+  );
+
+  // The chain removes an expired action an epoch later, so it has both epochs.
+  it.each([
+    ['expired', { expired_epoch: 1197, dropped_epoch: 1198 }, 1197],
+    ['dropped', { expired_epoch: null, dropped_epoch: 1198 }, 1198],
+  ] as const)(
+    'gives an %s action the same status in the list and in its record',
+    async (status, epochs, statusEpoch) => {
+      const row = action(1, { status, ...epochs });
+      const { service, gateway } = setup([row]);
+      const page = await service.list(query({ status }));
+      expect(gateway.browseProposals).toHaveBeenCalledWith(
+        expect.objectContaining({ status }),
+      );
+      const record = await readActionRecord(
+        {
+          ...gateway,
+          findWithPoint: () =>
+            Promise.resolve({ action: row, updatedAt: null, epoch: 1201 }),
+        } as never,
+        `${row.tx_hash}#0`,
+        1201,
+      );
+      expect(page.data).toMatchObject([{ status, statusEpoch }]);
+      expect(record?.status).toBe(page.data[0].status);
     },
   );
 
