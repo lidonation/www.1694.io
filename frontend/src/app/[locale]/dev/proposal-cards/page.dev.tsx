@@ -3,6 +3,7 @@ import { CONFIGURED_NETWORK } from '@/constants/urls';
 import { CycleProposalCard } from '@/components/molecules/CycleProposalCard';
 import { ProposalCardList } from '@/components/budget/ProposalCardList';
 import { Button } from '@/components/ui/Button';
+import { proposalGridClass } from '@/components/ui/ShapedLoader';
 import { updatePreferences } from '@/lib/preferences/store';
 import type {
   CycleProposal,
@@ -108,7 +109,7 @@ export default function ProposalCardsVerification() {
           className="bg-surface-page text-text-primary p-space-4 space-y-space-5"
         >
           <h2 className="type-title-md">{theme}</h2>
-          <div className="gap-space-5 tablet:grid-cols-2 desktop:grid-cols-3 grid grid-cols-1">
+          <div className={proposalGridClass}>
             <CycleProposalCard proposal={base} context={context} poll={poll} />
             <CycleProposalCard
               proposal={{

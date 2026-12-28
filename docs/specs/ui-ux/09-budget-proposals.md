@@ -703,7 +703,7 @@ Every URL comes from the group record or configuration, never from a string in a
 - Widths drawn: 375, 768, 1280 and 1536 px, light and dark. Dialogs do not grow.
 - **Summary cards:** four in a row from 1280 px, two by two from 768 px, stacked below.
 - **Cycle figures:** two charts side by side from 1024 px, stacked below; closed by default below 768 px.
-- **Columns of proposal cards:** one below 768 px, two from 768 px, three at 1280 px and at 1536 px.
+- **Columns of proposal cards:** one below 768 px, two from 768 px at every wider size.
 - **Filters:** a sheet below 1024 px, opened by a Filters button that carries the number applied; menus in a row from 1024 px; a rail 304 px wide at 1536 px with "On chain" first and then the group's own filters. The Group and Cycle menus are in the group card at every width.
 - **Proposal page:** one column below 1024 px, with the decision widget first; main column and a 300 px side column from 1024 px; a 416 px side column at 1536 px.
 - At 375 px the first proposal card starts well down the page (group card, mandate action, four cards). This is the cost of saying whose process it is and what it produced before listing it, and is recorded as a trade-off.
@@ -775,7 +775,7 @@ At 1536 px the table of contents on the off-chain proposal page is a navigation 
 | 3 | Results of a closed cycle | "Needs a snapshot" | Section 13 |
 | 4 | A poll response is final, with a review step | "ok, let note this in the ticket". **Superseded** the same day by change and withdraw (section 16.2, item 13); the review step stays | Section 12 |
 | 5 | The explanations for holders and visitors | ok | Section 14.1 |
-| 6 | List layout: 12 a page; three columns at 1280 and 1536, two at 768, a filter rail at 1536 | ok | Sections 6.1, 15.2 |
+| 6 | List layout: 12 a page; two columns from 768, a filter rail at 1536 | ok. Three columns at 1280 and 1536 until 28 December 2026: the cards were too narrow | Sections 6.1, 15.2 |
 | 7 | Comments inline, one level of replies, cannot be edited or removed from 1694.io | ok | Section 14.2 |
 | 8 | Filters | "note filters are unique to mbos, intersect for example are the only ones currently that has a 'committee' filter" | Sections 3, 4.2 |
 | 9 | Cycle labels | "some group funding cycles have version numbers instead of years, like builder dao, lets account for that." Research found Cardano Builder DAO names its cycles "Round 1" and "Round 2"; the labels are the group's own whatever their form | Sections 3, 4 |
@@ -1011,7 +1011,7 @@ Tickets that exist are named; the rest is to be filed after review.
 15. On a closed cycle with a snapshot, every poll share shown is the stored final tally; without a snapshot, no share or bar is shown anywhere. The stale warning cannot be produced on a closed cycle, and on an open cycle it is never produced by the age of the data alone: only by the flag set by hand or by a comparison with the chain (section 6.5). Treasury contract figures are the exception to both: they are stale after one hour without a check (section 6.5, rule 6).
 16. A reader who is not a DRep cannot reach the review dialog, and is told why by text that comes from the server's answer. Nothing is published before **Publish response**. While the poll is open the owner can change the response (it replaces the earlier one; one response per DRep is ever counted) or withdraw it and respond again; once the poll is closed both are refused by the API and neither control is shown. No open-poll state uses the word "final".
 17. A comment cannot be published without a session; the box states the username, the network and that it cannot be edited or removed from 1694.io, before the button. Replies are one level deep. No character counter is shown; a text over 50,000 characters is refused with the text kept. The shallowest heading level used in a comment renders as h4, the next as h5, deeper as h6; an image from another host is not loaded; "Add an image" accepts images only and stores them as 1694.io uploads.
-18. Twelve cards a page; one, two and three columns at 375, 768 and 1280 px; three columns beside a 304 px rail at 1536 px.
+18. Twelve cards a page; one column at 375 px and two at 768 and 1280 px; two columns beside a 304 px rail at 1536 px.
 19. Keyboard: every control is reachable in reading order; menus and dialogs trap and return focus; each filter group is exposed as a group with a name.
 20. Both themes meet the contrast floor of spec 03 for text, controls and chart marks.
 21. Each page has exactly one h1; no page markup is deeper than h3; a dialog title is an h2 (section 15.3).

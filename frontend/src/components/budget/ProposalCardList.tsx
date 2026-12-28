@@ -8,6 +8,7 @@ import { CycleProposalCard } from '@/components/molecules/CycleProposalCard';
 import { FigureStub } from './FigureStub';
 import { GrantProposalCard } from './GrantProposalCard';
 import { Link } from '@/components/ui/Link';
+import { proposalGridClass } from '@/components/ui/ShapedLoader';
 import { useProposalCardTranslations } from './useProposalCardTranslations';
 
 export function ProposalCardList({
@@ -48,7 +49,7 @@ export function ProposalCardList({
           {!context.hasAwardReports && <> {t('noAwardReport')}</>}
         </p>
       )}
-      <ul className="gap-space-5 tablet:grid-cols-2 desktop:grid-cols-3 grid grid-cols-1">
+      <ul className={proposalGridClass}>
         {proposals.map((proposal) => (
           <li key={proposal.id} className="min-w-0">
             {proposal.kind === 'grant' ? (
