@@ -53,6 +53,7 @@ async function mount(data: SurveyListRow[] | null) {
   );
   await act(async () => {
     renderUi(<SurveySpotlight />);
+    await vi.dynamicImportSettled();
   });
 }
 test('omits empty and unavailable results', async () => {

@@ -24,12 +24,12 @@ import { useRouter } from '@/navigation';
 import { Icon } from '@/components/ui/Icon';
 import { IconButton } from '@/components/ui/IconButton';
 import { cx, focusRing } from '@/components/ui/classes';
+import type { GroupState } from '@/lib/globalSearch';
 import {
   GLOBAL_SEARCH_MIN,
-  runGlobalSearch,
-  searchers,
-  type GroupState,
-} from '@/lib/globalSearch';
+  groupsWithoutResults,
+  searchModels,
+} from '@/lib/globalSearchModels';
 import {
   clearRecentVisits,
   useRecentVisits,
@@ -37,6 +37,8 @@ import {
 } from '@/lib/recentVisits';
 
 const DEBOUNCE_MS = 250;
+
+const loadSearch = () => import('@/lib/globalSearch');
 
 function initials(name: string) {
   const words = name.split(/\s+/u).filter(Boolean);
@@ -94,21 +96,30 @@ function useGlobalResults(query: string) {
     if (q.length < GLOBAL_SEARCH_MIN) return;
     const controller = new AbortController();
     const timer = setTimeout(() => {
-      setResult({ query: q, groups: [] });
-      void runGlobalSearch(q, controller.signal, (group) =>
+      setResult({ query: q, groups: groupsWithoutResults(q, 'loading') });
+      const onGroup = (group: GroupState) =>
         setResult((current) => {
           const next = current.groups.filter(
             (item) => item.kind !== group.kind,
           );
           next.push(group);
-          const order = searchers.map((s) => s.kind);
+          const order = searchModels.map((model) => model.kind);
           return {
             query: q,
             groups: next.toSorted(
               (a, b) => order.indexOf(a.kind) - order.indexOf(b.kind),
             ),
           };
-        }),
+        });
+      loadSearch().then(
+        ({ runGlobalSearch }) => {
+          if (!controller.signal.aborted)
+            void runGlobalSearch(q, controller.signal, onGroup);
+        },
+        () => {
+          if (!controller.signal.aborted)
+            setResult({ query: q, groups: groupsWithoutResults(q, 'error') });
+        },
       );
     }, DEBOUNCE_MS);
     return () => {
@@ -146,7 +157,7 @@ export function GlobalSearch({
   const shown = groups.filter(
     (group) => group.status !== 'ok' || group.hits.length > 0 || group.scope,
   );
-  const allDone = groups.length === searchers.length && !loading;
+  const allDone = groups.length === searchModels.length && !loading;
   const kindLabel = (kind: VisitKind) => t(`kinds.${kind}`);
 
   const go = (href: string) => {
@@ -155,7 +166,13 @@ export function GlobalSearch({
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (next) void loadSearch().catch(() => {});
+      }}
+    >
       {variant === 'header' ? (
         <DialogTrigger
           aria-label={t('title')}

@@ -1,3 +1,5 @@
+// The search loads its code on demand; have it ready so only the search is timed.
+import '@/lib/globalSearch';
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { GlobalSearch } from '@/components/search/GlobalSearch';

@@ -20,10 +20,8 @@ import {
   GovernanceOutlookPlaceholder,
   HomeOpening,
 } from '@/components/home/HomeOpening';
-import {
-  HomeActivity,
-  HomeActivityPlaceholder,
-} from '@/components/home/HomeActivity';
+import { HomeActivityEntry } from '@/components/home/HomeActivityEntry';
+import { HomeActivityPlaceholder } from '@/components/home/HomeActivityPlaceholder';
 import { SurveySpotlight } from '@/components/home/SurveySpotlight';
 import { HomePanels } from '@/components/home/HomePanels';
 import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
@@ -65,7 +63,7 @@ async function ActivitySnapshot({
   if (activity) client.setQueryData(homeActivityQueryKey, activity);
   return (
     <HydrationBoundary state={dehydrate(client)}>
-      <HomeActivity initialUnavailable={!activity} />
+      <HomeActivityEntry initialUnavailable={!activity} />
     </HydrationBoundary>
   );
 }

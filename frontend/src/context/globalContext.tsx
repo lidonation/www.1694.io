@@ -2,6 +2,7 @@
 import { useAccountDraftKey } from '@/hooks/useAccountDraftKey';
 import type { AuthResult } from '../../types/auth';
 import React, {
+  startTransition,
   createContext,
   useContext,
   useState,
@@ -587,13 +588,15 @@ const AccountGlobalProvider: React.FC<
       ]);
 
       if (protocolResult.status === 'fulfilled') {
-        setLatestEpoch(protocolResult.value.epoch);
+        const { epoch } = protocolResult.value;
+        startTransition(() => setLatestEpoch(epoch));
       } else {
         console.error('Failed to fetch epoch params:', protocolResult.reason);
       }
 
       if (firstEpochResult.status === 'fulfilled') {
-        setFirstEpoch(firstEpochResult.value.no);
+        const { no } = firstEpochResult.value;
+        startTransition(() => setFirstEpoch(no));
       } else {
         console.error('Failed to fetch first epoch:', firstEpochResult.reason);
       }
@@ -1301,10 +1304,13 @@ const AccountGlobalProvider: React.FC<
     [wallet, user, latestEpoch, firstEpoch, currentLocale, walletApi],
   );
 
+  const contextValue = useMemo(
+    () => ({ ...walletContextValue, ...modalContextValue }),
+    [walletContextValue, modalContextValue],
+  );
+
   return (
-    <GlobalContext.Provider
-      value={{ ...walletContextValue, ...modalContextValue }}
-    >
+    <GlobalContext.Provider value={contextValue}>
       {children}
       {signedInAddress &&
         signedInAddress === accountInfo?.stakeKeyBech32 &&

@@ -10,10 +10,8 @@ import {
   GovernanceOutlook,
   GovernanceOutlookPlaceholder,
 } from '@/components/home/HomeOpening';
-import {
-  HomeActivity,
-  HomeActivityPlaceholder,
-} from '@/components/home/HomeActivity';
+import { HomeActivity } from '@/components/home/HomeActivity';
+import { HomeActivityPlaceholder } from '@/components/home/HomeActivityPlaceholder';
 import { homeMetricsFixture } from '../fixtures/homeMetrics';
 import { homeActivityFixture } from '../fixtures/homeActivity';
 import { metricsQueryKeyFor } from '../../../types/metrics';

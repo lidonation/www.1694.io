@@ -3,6 +3,7 @@
 import {
   createContext,
   useContext,
+  useDeferredValue,
   useEffect,
   useState,
   type ReactNode,
@@ -37,12 +38,13 @@ export function SiteDisplayProvider({ children }: { children: ReactNode }) {
     refetchOnWindowFocus: 'always',
     retry: false,
   });
+  // Deferred because the answer often lands while the page is still hydrating:
+  // an urgent context change makes React hydrate all of it in one blocking task.
+  const display = useDeferredValue(
+    query.isError ? emptySiteDisplay : (query.data ?? emptySiteDisplay),
+  );
   return (
-    <DisplayContext.Provider
-      value={
-        query.isError ? emptySiteDisplay : (query.data ?? emptySiteDisplay)
-      }
-    >
+    <DisplayContext.Provider value={display}>
       {children}
     </DisplayContext.Provider>
   );
