@@ -1,5 +1,6 @@
 'use client';
 import { externalUrl } from '@/lib/external/urls';
+import { readPublicEnv } from '@/lib/publicEnv';
 
 import { useTranslations } from 'next-intl';
 import { Link } from '@/navigation';
@@ -25,6 +26,8 @@ const Footer = ({
 }) => {
   const t = useTranslations('footer');
   const { footerLinks } = useSiteDisplay();
+  const version = readPublicEnv('releaseVersion');
+  const build = readPublicEnv('buildNumber');
   const destinations = { ...footerExternalUrls, ...footerLinks };
   const externalGroups = [
     {
@@ -102,7 +105,10 @@ const Footer = ({
         ) : contributions ? (
           <FooterContributionRow contributions={contributions} />
         ) : null}
-        <p className="footer-independence type-caption">{t('independence')}</p>
+        <div className="footer-closing type-caption">
+          <p>{t('independence')}</p>
+          {version && build ? <p>{t('release', { version, build })}</p> : null}
+        </div>
       </Container>
     </footer>
   );

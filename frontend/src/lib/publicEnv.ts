@@ -15,9 +15,11 @@
 const ENV_SUFFIX = {
   adaHandles: 'ADA_HANDLE_ENABLED',
   apiBase: 'BASE_URL_API',
+  buildNumber: 'BUILD_NUMBER',
   govToolApi: 'BASE_URL_GOVTOOL_API',
   ipfsGateway: 'IPFS_GATEWAY',
   pdfApi: 'PDF_BASE_URL',
+  releaseVersion: 'RELEASE_VERSION',
 } as const;
 
 export type DocumentPublicEnvName = keyof typeof ENV_SUFFIX;

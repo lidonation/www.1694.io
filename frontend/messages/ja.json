@@ -1280,6 +1280,7 @@
     "sourceCode": "ソースコード",
     "support": "サポート",
     "independence": "独立した公開記録です。GovToolとは提携していません。",
+    "release": "リリース {version} · ビルド {build}",
     "contribution": {
       "title": "開発に参加する",
       "loading": "読み込み中…",

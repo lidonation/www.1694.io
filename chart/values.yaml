@@ -196,6 +196,9 @@ frontend:
   agentToolsEnabled: false
   # Chrome's WebMCP trial token. Public: the site sends it to every visitor.
   webmcpOriginTrialToken: ""
+  # Shown in the footer. The deploy jobs set both on every deploy.
+  releaseVersion: ""
+  buildNumber: ""
   labels:
     service: frontend
   image:

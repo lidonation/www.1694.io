@@ -1280,6 +1280,7 @@
     "sourceCode": "Quellcode",
     "support": "Hilfe",
     "independence": "Ein unabhängiges öffentliches Verzeichnis. Nicht mit GovTool verbunden.",
+    "release": "Version {version} · Build {build}",
     "contribution": {
       "title": "Mitmachen",
       "loading": "Wird geladen…",

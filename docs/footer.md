@@ -7,7 +7,17 @@ has four equal blocks. The container caps at 1440 px with four 360 px tracks.
 At a 1536 px viewport this cap is reached with overlay scrollbars; classic
 scrollbars reduce
 the available content width while preserving the four equal tracks. The
-independence statement spans the container below its rule.
+closing line spans the container below its rule: the independence statement,
+and across from it the release and build. They wrap to two lines when they do
+not fit side by side.
+
+The release is the one deployed, such as `v2.54.0`, and the build is the GitLab
+pipeline that deployed it. Both deploy jobs set them on every deploy, through
+`ci/resolve-release-version.sh` and the frontend ConfigMap, so every deploy
+rolls the frontend pods, including one that only changed the API. The image
+cannot carry the release itself, because the tag is made while the image builds.
+On Preview, a `dev` deploy shows the last release that `dev` contains. A local
+run without the two settings shows no release.
 
 Internal destinations live in `frontend/src/components/layout/footer.ts` and
 reuse the header destinations where applicable. `@/navigation` supplies locale

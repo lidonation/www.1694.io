@@ -944,7 +944,11 @@ table.dreps-table .drep_always_no_confidence > td {
   flex-shrink: 0;
 }
 
-.footer-independence {
+.footer-closing {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 24px;
   border-block-start: 1px solid var(--border-subtle);
   margin-block-start: 24px;
   padding-block-start: 16px;

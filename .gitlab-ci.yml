@@ -230,6 +230,7 @@ cache:
         - ci/prepare-community-feedback-env.sh
         - ci/select-kube-context.sh
         - ci/resolve-service-tags.sh
+        - ci/resolve-release-version.sh
         - .dockerignore
         - backend/src/activity/activity.types.ts
         - backend/src/common/drep-votes.types.ts
@@ -259,7 +260,7 @@ build_frontend:
       cat $ENV_FILE_NEXT_PUBLIC_TEMPLATE > frontend/.env.production
       # Keys decided per deployment always get a placeholder, so enabling one
       # never needs a CI variable edit and an image rebuild.
-      for key in NEXT_PUBLIC_TRANSACTION_ATTRIBUTION_MAINNET; do
+      for key in NEXT_PUBLIC_TRANSACTION_ATTRIBUTION_MAINNET NEXT_PUBLIC_RELEASE_VERSION NEXT_PUBLIC_BUILD_NUMBER; do
         grep -q "^$key=" frontend/.env.production || printf '\n%s=__%s__\n' "$key" "$key" >> frontend/.env.production
       done
 
@@ -406,6 +407,7 @@ app-preview:
       if [ -n "$GLOBAL_ENV_FILE" ]; then cp "$GLOBAL_ENV_FILE" ./chart/global_env; else touch ./chart/global_env; fi
 
       . ci/resolve-service-tags.sh "$KUBE_NAMESPACE"
+      RELEASE_VERSION=$(sh ci/resolve-release-version.sh "$APP_VERSION")
 
       # No registry pull secrets are created — the cluster nodes authenticate
       # pulls at the node level (k3s registries.yaml + long-lived read_registry
@@ -439,6 +441,8 @@ app-preview:
         --set-string adderStream.startPoint="${PREVIEW_ADDER_START_POINT:-}" \
         --set frontend.agentToolsEnabled="${PREVIEW_AGENT_TOOLS_ENABLED:-true}" \
         --set-string frontend.webmcpOriginTrialToken="${WEBMCP_ORIGIN_TRIAL_TOKEN:-}" \
+        --set-string frontend.releaseVersion="$RELEASE_VERSION" \
+        --set-string frontend.buildNumber="$CI_PIPELINE_ID" \
         --set backend.replicaCount=1 \
         --set frontend.replicaCount=1 \
         --set queue.replicaCount=1 \
@@ -513,6 +517,7 @@ production:
       if [ -n "$GLOBAL_ENV_FILE" ]; then cp "$GLOBAL_ENV_FILE" ./chart/global_env; else touch ./chart/global_env; fi
 
       . ci/resolve-service-tags.sh "$KUBE_NAMESPACE"
+      RELEASE_VERSION=$(sh ci/resolve-release-version.sh "$APP_VERSION")
 
       helm upgrade $DEPLOYMENT_NAME ./chart --install \
         -f ./chart/values.yaml \
@@ -536,6 +541,8 @@ production:
         --set signalCli.enabled="${MAINNET_SIGNAL_ENABLED:-false}" \
         --set-string adderStream.startPoint="${MAINNET_ADDER_START_POINT:-}" \
         --set-string frontend.webmcpOriginTrialToken="${WEBMCP_ORIGIN_TRIAL_TOKEN:-}" \
+        --set-string frontend.releaseVersion="$RELEASE_VERSION" \
+        --set-string frontend.buildNumber="$CI_PIPELINE_ID" \
         --set backend.replicaCount=2 \
         --set frontend.replicaCount=2 \
         --set queue.replicaCount=2 \
@@ -648,7 +655,7 @@ test_deploy_config:
   cache: {}
   # chart-cnpg-observability.test.sh parses the rendered dashboard with Python.
   before_script:
-    - apk add --no-cache python3
+    - apk add --no-cache git python3
   needs: []
   dependencies: []
   script:
@@ -671,6 +678,7 @@ test_deploy_config:
     - sh ci/tests/ci-config-ipfs.test.sh
     - sh ci/tests/select-kube-context.test.sh
     - sh ci/tests/resolve-service-tags.test.sh
+    - sh ci/tests/resolve-release-version.test.sh
     - sh ci/tests/entrypoint-placeholder.test.sh
     - sh ci/tests/frontend-runtime-env.test.sh
   rules: &test_rules

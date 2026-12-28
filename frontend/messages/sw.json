@@ -1280,6 +1280,7 @@
     "sourceCode": "Msimbo chanzo",
     "support": "Usaidizi",
     "independence": "Rekodi huru ya umma. Haihusiani na GovTool.",
+    "release": "Toleo {version} · Build {build}",
     "contribution": {
       "title": "Shiriki",
       "loading": "Inapakia…",
