@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+## [v2.56.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.56.0) 2026-12-28
+
 ### Added
 
 - An organisation's page shows what it was paid in USDM under its agreements, such as 791,390.75 USDM for Sundae Labs, beside its ada totals and never converted to ada. These agreements no longer turn the ada totals into "Not published". An organisation paid only in USDM shows that one figure, also on its card in the directory. AI agents get the amount with its currency (#884)
