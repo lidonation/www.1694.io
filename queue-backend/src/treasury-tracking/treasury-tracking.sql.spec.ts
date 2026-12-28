@@ -19,6 +19,7 @@ import { RequestBudget } from '../blockfrost/request-budget';
 import schedules from '../scheduler/recurring-jobs.json';
 import { ContractDiscovery } from './contract-discovery';
 import recorded from './fixtures/mainnet-2026-12-27.json';
+import type { TransactionSync } from './transaction-sync';
 import { TreasuryContractStore } from './treasury-contract.store';
 import { TreasurySource } from './treasury-source';
 import { TreasuryTrackingWorker } from './treasury-tracking.worker';
@@ -40,6 +41,7 @@ const amaru2025 = '9475c9888c3d8e6f9a7413635eeea2ca9a29e4793c76b012e51d7974';
 const amaru2026 = '1e1ee91b8e2bddc9d583d92fd1ba5ea47b8a3e62c1eacb0ec799b99b';
 const amaru2026Treasury =
   '5fbb3e5295c211c7595ddd23db2e0a0833131e0681cc7ea800f85d34';
+const NOTHING_READ = { read: 0, removed: 0 };
 const attacker = 'a77acce7'.repeat(7);
 
 type Recorded = Omit<typeof recorded, 'registries'> & {
@@ -163,11 +165,42 @@ it.each(['NETWORK', 'API_URL', 'API_PROJECT_ID'])(
     const worker = new TreasuryTrackingWorker(
       source(gateway, { [`TREASURY_TRACKING_${name}`]: ' ' }),
       undefined,
+      undefined,
+      undefined,
     );
     expect(await worker.process()).toEqual({ skipped: 'not-configured' });
     expect(gateway.calls).toEqual([]);
   },
 );
+
+const alerts = { send: vi.fn(() => Promise.resolve()) };
+
+it('reports transactions that could not be read', async () => {
+  const worker = new TreasuryTrackingWorker(
+    source(new Gateway()),
+    { run: () => Promise.resolve({ found: 0, unknown: 0 }) } as never,
+    { run: () => Promise.reject(new Error('gone')) } as never,
+    alerts as never,
+  );
+  await expect(worker.process()).rejects.toThrow(
+    'Treasury transactions could not be read (gone)',
+  );
+  // One contract that cannot be read does not hold back the alert about another.
+  expect(alerts.send).toHaveBeenCalledExactlyOnceWith('mainnet');
+});
+
+it('reports both steps when both fail', async () => {
+  const fail = { run: () => Promise.reject(new Error('gone')) } as never;
+  const worker = new TreasuryTrackingWorker(
+    source(new Gateway()),
+    fail,
+    fail,
+    alerts as never,
+  );
+  await expect(worker.process()).rejects.toThrow(
+    'Treasury contracts could not be looked up (gone); Treasury transactions could not be read (gone)',
+  );
+});
 
 describe.skipIf(!url)('treasury contract discovery (#867, Postgres)', () => {
   const schema = `treasury_contract_${randomUUID().replaceAll('-', '')}`;
@@ -178,10 +211,14 @@ describe.skipIf(!url)('treasury contract discovery (#867, Postgres)', () => {
     extra: { options: `-c search_path=${schema}` },
   });
   let gateway: Gateway;
+  // The second step has its own tests; it adds nothing here.
+  const sync = { run: vi.fn(() => Promise.resolve(NOTHING_READ)) };
   const run = () =>
     new TreasuryTrackingWorker(
       source(gateway),
       new ContractDiscovery(new TreasuryContractStore(db)),
+      sync as unknown as TransactionSync,
+      alerts as never,
     ).process();
   const rows = () =>
     db.query<Record<string, string | null>[]>(
@@ -202,6 +239,7 @@ describe.skipIf(!url)('treasury contract discovery (#867, Postgres)', () => {
     gateway = new Gateway();
     vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
     await db.query('TRUNCATE treasury_contract');
+    sync.run.mockClear();
   });
   afterAll(async () => {
     await db.destroy();
@@ -211,7 +249,7 @@ describe.skipIf(!url)('treasury contract discovery (#867, Postgres)', () => {
 
   it('finds the 15 funded contracts and leaves out the test and unfunded ones', async () => {
     gateway.pageSize = 30;
-    expect(await run()).toEqual({ contracts: { found: 15, unknown: 0 } });
+    expect(await run()).toMatchObject({ contracts: { found: 15, unknown: 0 } });
     const found = await rows();
     const unfunded = [
       '7e205d7680d4fac1aa45cff00c0b3c83bf0fff9fd239f476536cf89d', // Summit26Token2049TW
@@ -253,7 +291,7 @@ describe.skipIf(!url)('treasury contract discovery (#867, Postgres)', () => {
     await run();
     const before = await rows();
     gateway.calls.length = 0;
-    expect(await run()).toEqual({ contracts: { found: 0, unknown: 0 } });
+    expect(await run()).toMatchObject({ contracts: { found: 0, unknown: 0 } });
     expect(await rows()).toEqual(before);
     expect(gateway.calls).toEqual(['/api/v2/governance/treasury/withdrawals']);
   });
@@ -296,7 +334,7 @@ describe.skipIf(!url)('treasury contract discovery (#867, Postgres)', () => {
     gateway.data.notes.unshift(...notes);
     gateway.failing.add('/assets/');
     gateway.calls.length = 0;
-    expect(await run()).toEqual({ contracts: { found: 0, unknown: 1 } });
+    expect(await run()).toMatchObject({ contracts: { found: 0, unknown: 1 } });
     expect(gateway.calls).toEqual([
       '/api/v2/governance/treasury/withdrawals',
       `/api/v0/scripts/${amaru2026Treasury}/cbor`,
@@ -312,7 +350,7 @@ describe.skipIf(!url)('treasury contract discovery (#867, Postgres)', () => {
     ]);
     gateway.data.registries[amaru2026] = { ...real, scriptExcerpt: undefined };
     gateway.calls.length = 0;
-    expect(await run()).toEqual({ contracts: { found: 0, unknown: 1 } });
+    expect(await run()).toMatchObject({ contracts: { found: 0, unknown: 1 } });
     expect(gateway.calls).toHaveLength(2);
   });
 
@@ -341,7 +379,7 @@ describe.skipIf(!url)('treasury contract discovery (#867, Postgres)', () => {
       ({ json_metadata }) => json_metadata.instance !== amaru2026,
     );
     const warn = vi.spyOn(Logger.prototype, 'warn');
-    expect(await run()).toEqual({ contracts: { found: 14, unknown: 1 } });
+    expect(await run()).toMatchObject({ contracts: { found: 14, unknown: 1 } });
     await run();
     const [unknown] = (await rows()).filter((row) => !row.instance_id);
     expect(unknown).toMatchObject({
@@ -354,7 +392,7 @@ describe.skipIf(!url)('treasury contract discovery (#867, Postgres)', () => {
     );
 
     gateway.data.notes = notes;
-    expect(await run()).toEqual({ contracts: { found: 1, unknown: 0 } });
+    expect(await run()).toMatchObject({ contracts: { found: 1, unknown: 0 } });
     expect(await contract(amaru2026)).toMatchObject({
       first_action_ref: unknown.first_action_ref,
       found_at: unknown.found_at,
@@ -367,6 +405,8 @@ describe.skipIf(!url)('treasury contract discovery (#867, Postgres)', () => {
     await expect(run()).rejects.toThrow(
       'Treasury contracts could not be looked up',
     );
+    // The contracts already known are still read.
+    expect(sync.run).toHaveBeenCalledOnce();
     const partial = await rows();
     expect(partial).toHaveLength(14);
     expect(partial.every((row) => row.instance_id)).toBe(true);
@@ -379,6 +419,7 @@ describe.skipIf(!url)('treasury contract discovery (#867, Postgres)', () => {
   it('changes nothing while the gateway is behind the chain', async () => {
     gateway.freshness = 'stale';
     expect(await run()).toEqual({ contracts: { skipped: 'stale-gateway' } });
+    expect(sync.run).not.toHaveBeenCalled();
     expect(await rows()).toEqual([]);
   });
 });

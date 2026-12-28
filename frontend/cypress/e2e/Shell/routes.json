@@ -63,6 +63,7 @@
   "review/[[...parts]]/page.tsx",
   "roadmap/page.tsx",
   "sitemap/page.tsx",
+  "survey-route-status/page.tsx",
   "transactions/[hash]/page.tsx",
   "voter-handle-status/page.tsx",
   "voters/[voterId]/impact/page.tsx",

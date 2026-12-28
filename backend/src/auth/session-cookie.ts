@@ -19,18 +19,27 @@ export interface SessionInfo {
   expiresAt: string;
 }
 
-/** The value of the one cookie called `name`; null when absent, repeated or malformed. */
-export function singleCookie(req: Request, name: string): string | null {
-  const values = (req.headers.cookie ?? '')
+function cookiesNamed(req: Request, name: string): string[] {
+  return (req.headers.cookie ?? '')
     .split(';')
     .map((part) => part.trim())
     .filter((part) => part.startsWith(`${name}=`));
+}
+
+/** The value of the one cookie called `name`; null when absent, repeated or malformed. */
+export function singleCookie(req: Request, name: string): string | null {
+  const values = cookiesNamed(req, name);
   if (values.length !== 1) return null;
   try {
     return decodeURIComponent(values[0].slice(name.length + 1)) || null;
   } catch {
     return null;
   }
+}
+
+/** Whether the request names the cookie at all, even with a value that is not usable. */
+export function sendsCookie(req: Request, name: string): boolean {
+  return cookiesNamed(req, name).length > 0;
 }
 
 export function sessionCookieExtractor(req: Request): string | null {

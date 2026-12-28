@@ -1280,6 +1280,7 @@
     "sourceCode": "源代码",
     "support": "支持",
     "independence": "独立的公共记录。与GovTool无关联。",
+    "release": "发布版本 {version} · 构建 {build}",
     "contribution": {
       "title": "参与贡献",
       "loading": "正在加载…",
@@ -4293,6 +4294,7 @@
     "scheduled": "已排期",
     "paused": "已暂停",
     "cancelled": "已取消",
+    "replaced": "已替换",
     "unmatched": "不在任何匹配的合约中",
     "matched": "行动与合约之间的关联是匹配得出的，并非任一来源所述。",
     "contract": "合约",
@@ -7757,6 +7759,36 @@
     "budgetVotes": "预算投票",
     "grantRounds": "资助轮次"
   },
+  "memberRequests": {
+    "title": "资金申请",
+    "requested": "申请额",
+    "memberVote": "成员投票",
+    "votes": "赞成 {yes} · 反对 {no} · 弃权 {abstain}",
+    "outcome": {
+      "paid": "已资助",
+      "no-funds-left": "已通过，资金已用完",
+      "not-passed": "未通过",
+      "not-paid": "未列入拨款"
+    },
+    "outcomeDetail": {
+      "no-funds-left": "赞成票多于反对票，但票数差距更大的申请已用完本轮资金。DAO 对申请要么全额支付，要么不支付。",
+      "not-passed": "赞成票多于反对票时，申请即获通过。",
+      "not-paid": "赞成票多于反对票，但本轮拨款未包括此申请。我们没有找到 DAO 公布的原因。"
+    },
+    "payoutPrice": "DAO 本轮按每 ada <price></price> 支付：市场价格减去 20%，以便在价格下跌时保护成员。",
+    "link": {
+      "vote": "成员投票",
+      "application": "申请书",
+      "video": "视频介绍"
+    },
+    "kpis": "项目设定的目标",
+    "kpi": "指标",
+    "kpiStart": "开始时",
+    "kpiTarget": "六个月目标",
+    "kpiLatest": "最新",
+    "kpiMissing": "未公布",
+    "kpiNote": "由项目自行报告，1694.io 未核实。来源："
+  },
   "markdownEditor": {
     "toolbar": "{field}的格式",
     "textStyle": "文字样式：{style}",
@@ -8209,7 +8241,23 @@
     "unavailable": "请几分钟后重试。您仍然可以发送报告。",
     "retry": "重试",
     "note": "数据来自公开的 1694.io 项目。新增和已修复按每项更改的标题统计，因此不包括内部工作。标题为英文。",
-    "showNumbers": "显示数据"
+    "showNumbers": "显示数据",
+    "gitLog": "Git 日志",
+    "commits": "{count, plural, other {# 次提交}}",
+    "busiest": "最活跃的一天：{date}，{count, number} 次",
+    "dayCommits": "{date}：{count, plural, =0 {没有提交} other {# 次提交}}",
+    "pickDay": "选择日期",
+    "less": "少",
+    "more": "多",
+    "earlierDay": "更早",
+    "laterDay": "更晚",
+    "docsSeries": "文档和测试",
+    "otherSeries": "其他工作",
+    "loadingCommits": "正在加载提交…",
+    "commitsUnavailable": "无法加载这些提交。",
+    "noCommitsDay": "这一天没有提交。",
+    "noCommits": "此时间范围内没有提交。",
+    "gitLogNote": "每个方格代表 UTC 的一天。合并、自动发布和安全相关工作未列出。"
   },
   "actionTypesPage": {
     "title": "治理行动类型",

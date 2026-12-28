@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import { DataSource } from 'typeorm';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import v3 from '../entity-registry/data/public-record-2026-12-21-v3.json';
 import { readProposalEntity } from '../entity-registry/entity-attribution.reader';
 import { seedEntityCatalogueWith } from '../entity-registry/entity-registry.seed';
@@ -18,7 +18,8 @@ import { BudgetUpstreamVoterSync1797001010000 } from '../migrations/179700101000
 import { BudgetUpstreamFreeze1797001012000 } from '../migrations/1797001012000-BudgetUpstreamFreeze';
 import { EntityDRepLinks1798200838000 } from '../migrations/1798200838000-EntityDRepLinks';
 import { AlphaGrowthPrimeGrants1798376400000 } from '../migrations/1798376400000-AlphaGrowthPrimeGrants';
-import { SnapshotVendorContracts } from './cycle-summary-evidence';
+import { cycleFigures } from './chain-vendor-contracts';
+import { emptyTreasuryRecord } from '../../test/treasury-ledger';
 import { CycleSummaryService } from './cycle-summary.service';
 import catalogue from './data/catalogue-v3.json';
 import { FundingGroupsService } from './funding-groups.service';
@@ -27,6 +28,8 @@ import { PRIME_GROUP_COPY, PRIME_GROUP_EVIDENCE } from './prime-group-record';
 const url = process.env.FUNDING_TEST_DATABASE_URL;
 
 describe.skipIf(!url)('AlphaGrowth PRIME grants migration', () => {
+  // Migration specs share one database lock, so they wait for each other.
+  vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
   const schema = `prime_grants_${randomUUID().replaceAll('-', '')}`;
   let admin: DataSource;
   let db: DataSource;
@@ -101,7 +104,10 @@ describe.skipIf(!url)('AlphaGrowth PRIME grants migration', () => {
   it('quotes the reported number of grants and dollars paid in the summary', async () => {
     const summary = await new CycleSummaryService(
       new FundingGroupsService(db),
-      new SnapshotVendorContracts(),
+      {
+        read: () =>
+          Promise.resolve(cycleFigures(emptyTreasuryRecord(), [], [], null)),
+      },
       () => Promise.resolve(undefined),
     ).read('alphagrowth', 'cardano-prime-grants');
     const quoted = (metric: string) =>

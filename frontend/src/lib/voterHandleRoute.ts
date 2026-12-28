@@ -3,7 +3,7 @@ import { isLocale } from '@/constants/locales';
 import { getLocaleMessages } from '@/i18n/messages';
 import { normalizeStakeAddress } from '@/components/voters/voterPresentation';
 import { adaHandlesEnabled } from './adaHandleSwitch';
-import { escapeHtml, renderLoopbackStatus } from './loopbackStatus';
+import { minimalStatusPage, renderLoopbackStatus } from './loopbackStatus';
 
 import {
   fetchHandleResolution,
@@ -110,8 +110,9 @@ export async function voterHandleRouteResponse(
   const labels = messages.voter as Record<string, string>;
   const title =
     status === 404 ? labels.handleNotHeldTitle : labels.handleLookupFailed;
-  return new Response(
-    `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><title>${escapeHtml(title)} | 1694.io</title></head><body><main><h1>${escapeHtml(title)}</h1><a href="/${locale}/dreps/list">${escapeHtml(labels.searchDReps)}</a></main></body></html>`,
-    { status, headers },
+  return minimalStatusPage(
+    { locale, title, href: `/${locale}/dreps/list`, label: labels.searchDReps },
+    status,
+    headers,
   );
 }

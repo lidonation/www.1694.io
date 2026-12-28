@@ -42,11 +42,11 @@ cnpg:
     # live Cluster applies it with no restart. Set only once WAL archiving
     # works (see values.yaml).
     maxSlotWalKeepSize: "6GB"
-  # Production owns the shared INTERNAL::1694 board. Flip to true once the
-  # ci-voltaire agent can write ConfigMaps in cattle-dashboards (see
-  # templates/cnpg.dashboard.yaml); until then the upgrade would fail.
+  # Production owns the shared INTERNAL::1694 board. The upgrade fails unless
+  # the ci-voltaire agent can write ConfigMaps in cattle-dashboards
+  # (dashboardConfigMaps in the infrastructure repo's ci-access chart).
   dashboard:
-    enabled: false
+    enabled: true
   migration:
     sourceDatabase: "1694_mainnet"
     sourceUser: "voltaire"

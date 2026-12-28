@@ -8,12 +8,13 @@ import type {
   CycleSeries,
   CycleSummary,
   CycleSummaryBase,
+  Returns,
+  VendorContractFigures,
   VendorContractReader,
 } from './cycle-summary.contract';
 import { VENDOR_CONTRACT_READER } from './cycle-summary.contract';
 import {
   chainSnapshot,
-  contractSnapshot,
   evidenceFor,
   failed,
   measured,
@@ -24,6 +25,7 @@ import {
 } from './cycle-summary-evidence';
 import type { FundingCycle, FundingGroup } from './funding-groups.schema';
 import { FundingGroupsService } from './funding-groups.service';
+import { LOVELACE } from '../treasury-contracts/contract-figures';
 import { cyclePollThreshold } from '../governance/thresholds';
 
 export const MANDATE_TALLY_READER = Symbol('MANDATE_TALLY_READER');
@@ -129,17 +131,16 @@ function staticSeries(
     return count ? [{ key, count }] : [];
   });
   if (steps.length) series.steps = steps;
-  if (evidence.treasury)
-    series.returnedToTreasury = measured(
-      evidence.treasury,
-      transactionSnapshot,
-    );
+  if (evidence.treasury) {
+    const { readAt = transactionSnapshot.readAt, ...returns } =
+      evidence.treasury;
+    series.returnedToTreasury = measured(returns, {
+      ...transactionSnapshot,
+      readAt,
+    });
+  }
   if (evidence.monthly?.length)
     series.withdrawalsByMonth = measured(evidence.monthly, transactionSnapshot);
-  if (evidence.byScope?.length)
-    series.byScope = measured(evidence.byScope, transactionSnapshot);
-  if (evidence.releases?.length)
-    series.releases = measured(evidence.releases, contractSnapshot);
   if (evidence.plannedSplit?.length)
     series.plannedSplit = {
       state: 'reported',
@@ -240,6 +241,8 @@ export class CycleSummaryService {
       cycle: cycle.slug,
       bySource: [],
       series: {},
+      reading: null,
+      contracts: [],
     };
     if (
       group.fundingModel === 'per-proposal' &&
@@ -249,21 +252,9 @@ export class CycleSummaryService {
 
     const evidence = evidenceFor(group.slug, cycle.slug) ?? {};
     base.series = staticSeries(cycle, evidence);
-    const returns =
-      base.series.returnedToTreasury ??
-      notImported(
-        evidence.treasuryUnknown ??
-          'No scoped treasury scan has been imported.',
-        evidence.treasuryUnknown ? transactionSnapshot : null,
-      );
-
     if (group.fundingModel === 'lump-sum') {
       const cards = await this.lumpSum(base, group, cycle, evidence);
-      return {
-        ...base,
-        kind: 'lump-sum',
-        cards: { ...cards, returnedToTreasury: returns },
-      };
+      return { ...base, kind: 'lump-sum', cards };
     }
 
     const recorded = evidence.closed;
@@ -288,7 +279,9 @@ export class CycleSummaryService {
         },
       };
     }
-    const payment = await this.readPayments(group.slug, cycle.slug, awarded);
+    const payment = await this.readContracts(base, awarded);
+    const returns = payment.returned;
+    if (evidence.scopes) this.byScope(base, evidence.scopes, returns);
     if ('value' in awarded && 'value' in payment.distribution) {
       base.series.awardedAndDistributed = [
         {
@@ -338,41 +331,58 @@ export class CycleSummaryService {
     };
   }
 
-  private async readPayments(
-    group: string,
-    cycle: string,
-    awarded: CycleFigure<string>,
+  /** What each scope received and gave back, when its contracts could be read. */
+  private byScope(
+    base: CycleSummaryBase,
+    scopes: Record<string, string>,
+    returns: CycleFigure<Returns>,
   ) {
-    if (!('value' in awarded))
-      return {
-        distribution: notImported(
-          'The enacted withdrawal total has not been imported.',
-        ),
-      };
+    const rows = Object.entries(scopes).flatMap(([id, label]) => {
+      const ada = base.contracts
+        .find(({ instanceId }) => instanceId === id)
+        ?.assets?.find(({ unit }) => unit === LOVELACE);
+      return ada
+        ? [{ label, awarded: ada.received, returned: ada.returned }]
+        : [];
+    });
+    if ('value' in returns && rows.length === Object.keys(scopes).length)
+      base.series.byScope = measured(rows, returns.source);
+  }
+
+  /** Reads the cycle's contracts, and puts what they say about the whole cycle on `base`. */
+  private async readContracts(
+    base: CycleSummaryBase,
+    awarded: CycleFigure<string>,
+  ): Promise<Omit<VendorContractFigures, 'reading' | 'contracts'>> {
+    const { group, cycle } = base;
     try {
-      const figures = await this.vendor.read(group, cycle, awarded.value);
-      if (!('value' in figures.distribution))
-        return { distribution: figures.distribution };
-      const { paid, scheduled, paused, cancelled, unmatched } =
-        figures.distribution.value;
-      const parts = [paid, scheduled, paused, cancelled, unmatched];
-      if (
-        parts.some((part) => !/^\d+$/.test(part)) ||
-        parts.reduce((total, part) => total + BigInt(part), 0n) !==
-          BigInt(awarded.value)
-      ) {
-        throw new Error('Inconsistent award distribution');
+      const { reading, contracts, ...figures } = await this.vendor.read(
+        group,
+        cycle,
+        'value' in awarded ? awarded.value : null,
+      );
+      if ('value' in figures.distribution && 'value' in awarded) {
+        const { paid, scheduled, paused, cancelled, unmatched } =
+          figures.distribution.value;
+        const parts = [paid, scheduled, paused, cancelled, unmatched];
+        if (
+          parts.some((part) => !/^\d+$/.test(part)) ||
+          parts.reduce((total, part) => total + BigInt(part), 0n) !==
+            BigInt(awarded.value)
+        )
+          throw new Error('Inconsistent award distribution');
       }
+      base.reading = reading;
+      base.contracts = contracts;
+      if ('value' in figures.returned)
+        base.series.returnedToTreasury = figures.returned;
       return figures;
     } catch (error) {
       this.logger.warn(
         `Cycle vendor contract figures could not be read for ${group}/${cycle}: ${reasonOf(error)}`,
       );
-      return {
-        distribution: failed(
-          'Cycle vendor contract figures could not be read.',
-        ),
-      };
+      const unread = failed('Cycle vendor contract figures could not be read.');
+      return { distribution: unread, returned: unread };
     }
   }
 
@@ -413,10 +423,26 @@ export class CycleSummaryService {
       snapshot?.distributed === undefined
         ? notPublishedByGroup
         : measured(snapshot.distributed, transactionSnapshot);
-    const releasedToProgramme =
-      snapshot?.released === undefined
-        ? unknown
-        : measured(snapshot.released, contractSnapshot);
+    // A programme paid through a treasury contract has milestones to read. The other
+    // lump sums left for the group's own wallet, where tracking stops.
+    const labels = evidence.releaseLabels;
+    const programme = labels && (await this.readContracts(base, received));
+    let releasedToProgramme: CycleFigure<string> = unknown;
+    if (programme) {
+      const { distribution, milestones } = programme;
+      releasedToProgramme =
+        'value' in distribution
+          ? { ...distribution, value: distribution.value.paid }
+          : distribution;
+      if (milestones)
+        base.series.releases = {
+          ...milestones,
+          value: milestones.value.map(({ position, label, ...row }) => ({
+            label: labels[position - 1] ?? label,
+            ...row,
+          })),
+        };
+    }
     if ('value' in distributed && 'value' in made) {
       // The registered round's award and distribution are the same transaction.
       base.series.awardedAndDistributed = [
@@ -433,7 +459,10 @@ export class CycleSummaryService {
       ];
     }
     const groupReports = reportsAnything(group, cycle);
-    const returns = base.series.returnedToTreasury;
+    const returns =
+      programme?.returned ??
+      base.series.returnedToTreasury ??
+      notImported('No scoped treasury scan has been imported.');
     base.bySource = [
       compare(cycle, 'lump_sum_ada', received, groupReports),
       compare(cycle, 'awards_count', made, groupReports),
@@ -441,7 +470,9 @@ export class CycleSummaryService {
       compare(
         cycle,
         'returned_ada',
-        returns ? { ...returns, value: returns.value.amount } : unknown,
+        'value' in returns
+          ? { ...returns, value: returns.value.amount }
+          : returns,
         groupReports,
       ),
     ];
@@ -449,6 +480,7 @@ export class CycleSummaryService {
       lumpSum: { received, action, vote },
       awards: { made, applications },
       distribution: { distributed, received, releasedToProgramme },
+      returnedToTreasury: returns,
     };
   }
 

@@ -1280,6 +1280,7 @@
     "sourceCode": "Quellcode",
     "support": "Hilfe",
     "independence": "Ein unabhängiges öffentliches Verzeichnis. Nicht mit GovTool verbunden.",
+    "release": "Version {version} · Build {build}",
     "contribution": {
       "title": "Mitmachen",
       "loading": "Wird geladen…",
@@ -4293,6 +4294,7 @@
     "scheduled": "Geplant",
     "paused": "Pausiert",
     "cancelled": "Storniert",
+    "replaced": "Ersetzt",
     "unmatched": "In keinem zugeordneten Vertrag",
     "matched": "Die Verknüpfung der Aktion mit dem Vertrag wurde zugeordnet, nicht von einer der Quellen angegeben.",
     "contract": "Vertrag",
@@ -7757,6 +7759,36 @@
     "budgetVotes": "Budgetabstimmungen",
     "grantRounds": "Förderrunden"
   },
+  "memberRequests": {
+    "title": "Der Förderantrag",
+    "requested": "Beantragt",
+    "memberVote": "Abstimmung der Mitglieder",
+    "votes": "{yes} Ja · {no} Nein · {abstain} Enthaltungen",
+    "outcome": {
+      "paid": "Gefördert",
+      "no-funds-left": "Angenommen, kein Geld übrig",
+      "not-passed": "Nicht angenommen",
+      "not-paid": "Nicht in der Auszahlung"
+    },
+    "outcomeDetail": {
+      "no-funds-left": "Mehr Mitglieder stimmten mit Ja als mit Nein, aber Anträge mit größerem Vorsprung hatten das Geld der Runde aufgebraucht. Die DAO zahlt einen Antrag ganz oder gar nicht.",
+      "not-passed": "Ein Antrag ist angenommen, wenn mehr Mitglieder mit Ja als mit Nein stimmen.",
+      "not-paid": "Mehr Mitglieder stimmten mit Ja als mit Nein, aber die Auszahlung der Runde enthielt diesen Antrag nicht. Wir haben keine veröffentlichte Begründung der DAO gefunden."
+    },
+    "payoutPrice": "Die DAO zahlte diese Runde zu <price></price> pro Ada: der Marktpreis minus 20 %, um Mitglieder vor einem Kursrückgang zu schützen.",
+    "link": {
+      "vote": "Abstimmung der Mitglieder",
+      "application": "Antrag",
+      "video": "Videovorstellung"
+    },
+    "kpis": "Ziele des Projekts",
+    "kpi": "Kennzahl",
+    "kpiStart": "Zu Beginn",
+    "kpiTarget": "Sechsmonatsziel",
+    "kpiLatest": "Zuletzt",
+    "kpiMissing": "Nicht veröffentlicht",
+    "kpiNote": "Angaben des Projekts, von 1694.io nicht geprüft. Quelle:"
+  },
   "markdownEditor": {
     "toolbar": "Formatierung für {field}",
     "textStyle": "Textformat: {style}",
@@ -8209,7 +8241,23 @@
     "unavailable": "Versuchen Sie es in ein paar Minuten erneut. Meldungen können Sie weiterhin senden.",
     "retry": "Erneut versuchen",
     "note": "Die Zahlen stammen aus dem öffentlichen Projekt 1694.io. Neu und Behoben werden nach dem Titel jeder Änderung gezählt, interne Arbeiten sind daher nicht enthalten. Die Titel sind auf Englisch.",
-    "showNumbers": "Zahlen anzeigen"
+    "showNumbers": "Zahlen anzeigen",
+    "gitLog": "Git-Protokoll",
+    "commits": "{count, plural, one {# Commit} other {# Commits}}",
+    "busiest": "Aktivster Tag: {date} mit {count, number}",
+    "dayCommits": "{date}: {count, plural, =0 {keine Commits} one {# Commit} other {# Commits}}",
+    "pickDay": "Tag wählen",
+    "less": "Weniger",
+    "more": "Mehr",
+    "earlierDay": "Früher",
+    "laterDay": "Später",
+    "docsSeries": "Doku und Tests",
+    "otherSeries": "Sonstige Arbeit",
+    "loadingCommits": "Commits werden geladen…",
+    "commitsUnavailable": "Diese Commits konnten nicht geladen werden.",
+    "noCommitsDay": "Keine Commits an diesem Tag.",
+    "noCommits": "Keine Commits in diesem Zeitraum.",
+    "gitLogNote": "Jedes Quadrat steht für einen Tag in UTC. Merges, automatische Releases und Sicherheitsarbeiten sind nicht aufgeführt."
   },
   "actionTypesPage": {
     "title": "Arten von Governance-Aktionen",

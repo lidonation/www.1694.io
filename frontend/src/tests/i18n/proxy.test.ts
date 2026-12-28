@@ -11,8 +11,7 @@ test.each([
   '/manifest.webmanifest',
   '/favicon.ico',
   '/icons/1694-192.png',
-  '/img/bgorange-600.avif',
-  '/img/bgblue.avif',
+  '/img/example.avif',
 ])(
   'serves static asset %s without a language-selection document',
   async (path) => {

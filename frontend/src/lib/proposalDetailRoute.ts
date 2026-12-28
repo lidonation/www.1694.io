@@ -3,7 +3,7 @@ import { isLocale, locales } from '@/constants/locales';
 import { getProposalDetail } from '@/services/requests/getProposalDetail';
 import { getLocaleMessages } from '@/i18n/messages';
 import type { Locale } from '@/constants/locales';
-import { escapeHtml, renderLoopbackStatus } from './loopbackStatus';
+import { minimalStatusPage, renderLoopbackStatus } from './loopbackStatus';
 
 export async function proposalDetailRouteResponse(
   url: URL,
@@ -49,8 +49,14 @@ export async function proposalDetailRouteResponse(
   const messages = await getLocaleMessages(locale as Locale);
   const labels = messages.proposalDetail as Record<string, string>;
   const title = labels.notFound;
-  return new Response(
-    `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><title>${escapeHtml(title)} | 1694.io</title></head><body><main><h1>${escapeHtml(title)}</h1><a href="/${locale}${headerDestinations.offChain}">${escapeHtml(labels.back)}</a></main></body></html>`,
-    { status, headers },
+  return minimalStatusPage(
+    {
+      locale,
+      title,
+      href: `/${locale}${headerDestinations.offChain}`,
+      label: labels.back,
+    },
+    status,
+    headers,
   );
 }

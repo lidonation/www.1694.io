@@ -107,11 +107,18 @@ it('sets an unreadable secure cookie with token lifetime and returns no token', 
   expect(cookie).not.toContain('Domain=');
 });
 it('authenticates only by cookie and exposes safe session metadata', async () => {
-  await request(app.getHttpServer()).get('/auth/session').expect(401);
-  await request(app.getHttpServer())
-    .get('/auth/session')
-    .set('Authorization-1694', `Bearer ${token}`)
-    .expect(401);
+  // Never signed in: no session and no error, and a bearer token is not read.
+  for (const headers of [
+    {},
+    { 'Authorization-1694': `Bearer ${token}` },
+    { Cookie: 'other=1' },
+  ])
+    await request(app.getHttpServer())
+      .get('/auth/session')
+      .set(headers)
+      .expect(204)
+      .expect('Cache-Control', 'no-store')
+      .expect(({ text }) => expect(text).toBe(''));
   await request(app.getHttpServer())
     .get('/auth/session')
     .set('Cookie', `${SESSION_COOKIE}=${token}`)
@@ -130,6 +137,7 @@ it('authenticates only by cookie and exposes safe session metadata', async () =>
     .set('Cookie', `${SESSION_COOKIE}=${expired}`)
     .expect(401);
   for (const cookie of [
+    `${SESSION_COOKIE}=`,
     `${SESSION_COOKIE}=invalid`,
     `${SESSION_COOKIE}=%E0%A4%A`,
     `${SESSION_COOKIE}=${token}; ${SESSION_COOKIE}=${token}`,

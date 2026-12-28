@@ -1,7 +1,8 @@
 import { FundingDirectoryController } from './funding-directory.controller';
 import { FundingDirectoryService } from './funding-directory.service';
 import { CycleSummaryService } from './cycle-summary.service';
-import { SnapshotVendorContracts } from './cycle-summary-evidence';
+import { cycleFigures } from './chain-vendor-contracts';
+import { emptyTreasuryRecord } from '../../test/treasury-ledger';
 import type { FundingDirectoryResponse } from './funding-directory.contract';
 import 'reflect-metadata';
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
@@ -65,7 +66,12 @@ describe.skipIf(!process.env.FUNDING_TEST_DATABASE_URL)(
               service,
               new CycleSummaryService(
                 service,
-                new SnapshotVendorContracts(),
+                {
+                  read: () =>
+                    Promise.resolve(
+                      cycleFigures(emptyTreasuryRecord(), [], [], null),
+                    ),
+                },
                 () => Promise.resolve(undefined),
               ),
             ),

@@ -39,7 +39,9 @@ const api = createServer((req, res) => {
   if (req.method === 'OPTIONS') return res.end();
   const path = new URL(req.url, 'http://localhost').pathname;
   if (!path.includes('/misc/metrics') && !path.includes('/misc/activity')) {
-    res.statusCode = path.endsWith('/auth/session') ? 401 : 404;
+    // The API's answer to a visitor who sends no session cookie.
+    const signedOut = /\/auth\/(governance\/)?session$/.test(path);
+    res.statusCode = signedOut ? 204 : 404;
     return res.end('{}');
   }
   requests.push({
@@ -178,6 +180,12 @@ try {
       if (/hydration|Minified React error #4(18|23|25)/i.test(text))
         hydrationErrors.push(text);
     }
+    // Production React reports a mismatch as an uncaught error, not a console call.
+    if (message.method === 'Runtime.exceptionThrown') {
+      const text = JSON.stringify(message.params.exceptionDetails);
+      if (/hydration|Minified React error #4(18|23|25)/i.test(text))
+        hydrationErrors.push(text);
+    }
     const entry = pending.get(message.id);
     if (!entry) return;
     pending.delete(message.id);
@@ -269,6 +277,27 @@ try {
     dom.window.close();
   }
   mode = 'fresh';
+  // Whichever panel answers first, the response carries both panels' content.
+  for (const panel of ['metrics', 'activity']) {
+    const { promise, resolve: release } = Promise.withResolvers();
+    gate = { panels: [panel], promise };
+    const timer = setTimeout(release, 1000);
+    try {
+      const html = await (await fetch('http://127.0.0.1:19461/en')).text();
+      const dom = new JSDOM(html);
+      const outlook = dom.window.document.querySelector(
+        '[aria-labelledby="governance-outlook"]',
+      );
+      assert.match(outlook.textContent, /812 \/ 1,204/, `${panel} last`);
+      assert.doesNotMatch(outlook.textContent, /Loading governance outlook/);
+      dom.window.close();
+      records.push({ panel, streamedLast: 'passed' });
+    } finally {
+      clearTimeout(timer);
+      gate = undefined;
+      release();
+    }
+  }
   const visible = (selector) =>
     `[...document.querySelectorAll(${JSON.stringify(selector)})].some(el => el.getClientRects().length > 0)`;
   const panels = {

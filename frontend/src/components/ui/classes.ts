@@ -11,7 +11,7 @@ export const raisedPanel =
 // Shared by the secondary button, icon button, select button and filter chip.
 export const outlinedControl = cx(
   'border border-border-control bg-surface-raised text-text-primary',
-  'ui-hover:bg-surface-sunken',
+  'not-data-pressed:ui-hover:bg-surface-sunken',
   'data-disabled:border-transparent data-disabled:bg-border-subtle data-disabled:text-text-secondary',
   focusRing,
 );

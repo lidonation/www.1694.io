@@ -322,6 +322,13 @@ const ballotTally = z.object({
   threshold: z.object({ percent, met: z.boolean().nullable() }).nullable(),
 });
 
+const memberOutcome = z.enum([
+  'paid',
+  'no-funds-left',
+  'not-passed',
+  'not-paid',
+]);
+
 const recordResponse = z.object({
   record: z.object({
     id: z.string(),
@@ -351,6 +358,15 @@ const recordResponse = z.object({
       .optional(),
     grant: z
       .object({ scope: text, source: z.object({ url: z.string() }) })
+      .nullish(),
+    memberRequest: z
+      .object({
+        summary: text,
+        usd: z.number().positive(),
+        votes: z.object({ yes: count, no: count, abstain: count }),
+        outcome: memberOutcome,
+        source: z.object({ url: z.string() }),
+      })
       .nullish(),
   }),
 });
@@ -507,8 +523,24 @@ export const getBudgetProposal = defineTool({
       .describe('Any amount is absent when it is not known.'),
     awardedAda: adaAmountSchema
       .optional()
-      .describe('Zero when its governance action was not enacted.'),
+      .describe(
+        'Zero when its governance action was not enacted, or its DAO did not pay it.',
+      ),
     paidAda: adaAmountSchema.optional(),
+    memberVote: z
+      .object({
+        requestedUsd: z.number(),
+        yes: count,
+        no: count,
+        abstain: count,
+        outcome: memberOutcome.describe(
+          'no-funds-left: it passed, but the money of the round was used up. not-paid: it passed, but the payout left it out and no reason was found.',
+        ),
+      })
+      .optional()
+      .describe(
+        'Only for a request to a DAO whose members vote on it: one member, one vote.',
+      ),
     action: z
       .object({ id: z.string(), status: z.string().optional() })
       .optional()
@@ -548,8 +580,9 @@ export const getBudgetProposal = defineTool({
     return { record, freshness, row, ballot, poll };
   },
   project({ record, freshness, row, ballot, poll }, { pageUrl }) {
-    const { action, upstreamText } = record;
-    const summary = upstreamText?.summary ?? record.grant?.scope;
+    const { action, upstreamText, memberRequest } = record;
+    const summary =
+      upstreamText?.summary ?? record.grant?.scope ?? memberRequest?.summary;
     const reached = record.steps.filter(({ state }) => state !== 'not reached');
     const unavailable = [
       ...(action?.availability === 'unavailable' ? (['action'] as const) : []),
@@ -574,13 +607,23 @@ export const getBudgetProposal = defineTool({
       requestedAda: record.requested ?? undefined,
       awardedAda: record.awarded ?? undefined,
       paidAda: record.paid ?? undefined,
+      memberVote: memberRequest
+        ? {
+            requestedUsd: memberRequest.usd,
+            ...memberRequest.votes,
+            outcome: memberRequest.outcome,
+          }
+        : undefined,
       action: action
         ? { id: action.id, status: action.status ?? undefined }
         : undefined,
       polls: [ballot?.found, poll?.found].filter((one) => !!one),
       comments: row?.commentsCount ?? null,
       freshness: freshnessFields(freshness),
-      sourceUrl: upstreamText?.viewUrl ?? record.grant?.source.url,
+      sourceUrl:
+        upstreamText?.viewUrl ??
+        record.grant?.source.url ??
+        memberRequest?.source.url,
       unavailable: unavailable.length ? unavailable : undefined,
     };
     if (!summary?.trim()) return result;

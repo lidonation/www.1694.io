@@ -33,7 +33,7 @@ unset NEXT_PUBLIC_ENTITY_CLAIMS_ENABLED
 # cache as immutable (#735). A token for one of them in a static asset means a
 # client module reads it with a literal process.env access; refuse to start
 # rather than bake a value that a later redeploy can never replace.
-document_keys='NEXT_PUBLIC_ADA_HANDLE_ENABLED|NEXT_PUBLIC_BASE_URL_API|NEXT_PUBLIC_BASE_URL_GOVTOOL_API|NEXT_PUBLIC_IPFS_GATEWAY|NEXT_PUBLIC_PDF_BASE_URL'
+document_keys='NEXT_PUBLIC_ADA_HANDLE_ENABLED|NEXT_PUBLIC_BASE_URL_API|NEXT_PUBLIC_BASE_URL_GOVTOOL_API|NEXT_PUBLIC_BUILD_NUMBER|NEXT_PUBLIC_IPFS_GATEWAY|NEXT_PUBLIC_PDF_BASE_URL|NEXT_PUBLIC_RELEASE_VERSION'
 if [ -d "$APP_ROOT/static" ]; then
   baked_file=$(grep -rlE "__(${document_keys})__|[\"'](${document_keys})[\"']" "$APP_ROOT/static" 2>/dev/null | head -n 1 || true)
   if [ -n "$baked_file" ]; then
@@ -45,6 +45,11 @@ fi
 # The build template always carries the Mainnet attribution token (#683).
 # Default it to off so deployments that never set it still start.
 export NEXT_PUBLIC_TRANSACTION_ATTRIBUTION_MAINNET="${NEXT_PUBLIC_TRANSACTION_ATTRIBUTION_MAINNET-false}"
+
+# The chart passes the release and build the footer shows. A deployment that
+# does not, such as a rollback to an older chart, must still start.
+export NEXT_PUBLIC_RELEASE_VERSION="${NEXT_PUBLIC_RELEASE_VERSION:-unknown}"
+export NEXT_PUBLIC_BUILD_NUMBER="${NEXT_PUBLIC_BUILD_NUMBER:-unknown}"
 
 # One sed program for every key, applied once to each file that carries a
 # token. Rewriting the whole tree once per key outran the liveness probe on a

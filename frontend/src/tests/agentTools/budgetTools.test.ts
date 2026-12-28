@@ -443,6 +443,31 @@ describe('get_budget_proposal', () => {
     expect(result).not.toHaveProperty('requestedAda');
   });
 
+  test('describes a request to a DAO with its member vote', async () => {
+    const source = 'https://www.clarity.vote/vote';
+    const { result } = await get({
+      upstreamText: undefined,
+      memberRequest: {
+        summary: 'Build an API for on-chain challenges.',
+        usd: 85000,
+        votes: { yes: 19, no: 15, abstain: 4 },
+        outcome: 'no-funds-left',
+        source: { url: source },
+      },
+    });
+    expect(result).toMatchObject({
+      memberVote: {
+        requestedUsd: 85000,
+        yes: 19,
+        no: 15,
+        abstain: 4,
+        outcome: 'no-funds-left',
+      },
+      summary: { text: 'Build an API for on-chain challenges.' },
+      sourceUrl: source,
+    });
+  });
+
   test('takes the ID as a page address writes it', async () => {
     const { result } = await run(
       'get_budget_proposal',

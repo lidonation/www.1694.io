@@ -5,7 +5,11 @@ import {
   proposalListSchema,
   type ProposalListRow,
 } from 'src/actions-proposals/proposal-list.contract';
-import { contractProgress } from 'src/actions-proposals/proposal-record.service';
+import {
+  actionDistribution,
+  publicDistribution,
+} from 'src/treasury-contracts/action-distribution';
+import type { TreasuryRecord } from 'src/treasury-contracts/treasury-record.reader';
 import type { FundingGroup } from 'src/funding-groups/funding-groups.schema';
 import { MAINNET_NET_CHANGE_LIMIT } from 'src/analytics/net-change-limit';
 import type {
@@ -153,7 +157,7 @@ export async function readActionFunding(
     proposals,
     mandates,
   };
-  return { origin, proposals: carried.map(({ row }) => row) };
+  return { origin };
 }
 
 function cycleIdentity(link: CycleLink) {
@@ -198,9 +202,10 @@ export function netChangeLimitShare(
   };
 }
 
+/** `record` is null where no treasury contract is tracked: on any network but Mainnet. */
 export function actionTreasury(
   action: IndexedAction,
-  proposals: ProposalListRow[],
+  record: TreasuryRecord | null,
   network?: string,
   tracking: ActionTracking | null = null,
 ): ActionTreasury | null {
@@ -223,50 +228,25 @@ export function actionTreasury(
       netChangeLimit: null,
     };
   const total = action.withdrawal_total_lovelace;
-  // Proposal-level financial figures must be attributable to this action without double counting.
-  const row = proposals.length === 1 ? proposals[0] : undefined;
-  const detail = row?.detail;
-  const progress =
-    detail && contractProgress(detail.contracts, detail.adaParts);
-  const unavailableReason =
-    proposals.length > 1
-      ? 'This action carries multiple proposals without a published action-level total.'
-      : 'No action-level figure is published.';
-  const paid = row?.paid;
-  let distributed = published(paid, unavailableReason);
-  if (progress?.mode === 'milestones')
-    distributed = unpublished(
-      'The contract pays in a non-ADA asset; use milestone progress.',
-    );
-  else if (paid && 'value' in paid && paid.value === 0)
-    distributed = unpublished(
-      'No action-level distribution is verified on chain.',
-    );
-  const returned = detail?.returned;
+  const live =
+    record &&
+    actionDistribution(record, `${action.tx_hash}#${action.cert_index}`, {
+      awarded: total === null ? null : BigInt(total),
+      enacted: true,
+    });
+  const untracked = 'Treasury contracts are read on Mainnet only.';
   return {
     ...paidTo,
     awarded:
       total === null
         ? unpublished('The enacted withdrawal total has not been indexed.')
         : { availability: 'measured', amountLovelace: total },
-    distributed,
-    returned:
-      returned &&
-      'value' in returned &&
-      returned.value === 0 &&
-      (returned.availability !== 'measured' || returned.mark !== 'verified')
-        ? unpublished('No action-level zero return has been verified on chain.')
-        : published(returned, unavailableReason),
-    distribution:
-      progress && detail
-        ? {
-            ...progress,
-            noMatchedContract: published(
-              detail.noMatchedContract,
-              'No unmatched amount is published.',
-            ),
-          }
-        : null,
+    distributed: published(live?.paid, untracked),
+    returned: published(live?.returned, untracked),
+    distribution: live && {
+      ...publicDistribution(live),
+      noMatchedContract: published(live.noMatchedContract, untracked),
+    },
     tracking,
     netChangeLimit: netChangeLimitShare(action, network),
   };

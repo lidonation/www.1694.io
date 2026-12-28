@@ -139,6 +139,13 @@ export interface Config {
     'app-budget-response-weight': AppBudgetResponseWeight;
     'app-budget-comment-attempt': AppBudgetCommentAttempt;
     'app-budget-comment-publication': AppBudgetCommentPublication;
+    'app-treasury-contract': AppTreasuryContract;
+    'app-treasury-transaction': AppTreasuryTransaction;
+    'app-treasury-contract-movement': AppTreasuryContractMovement;
+    'app-treasury-project': AppTreasuryProject;
+    'app-treasury-milestone': AppTreasuryMilestone;
+    'app-treasury-action-matches': AppTreasuryActionMatch;
+    'app-treasury-action-match-changes': AppTreasuryActionMatchChange;
     'app-voting-center-ballot': AppVotingCenterBallot;
     'app-voting-center-drep-reply': AppVotingCenterDrepReply;
     'app-voting-center-note-quota': AppVotingCenterNoteQuota;
@@ -271,6 +278,13 @@ export interface Config {
     'app-budget-response-weight': AppBudgetResponseWeightSelect<false> | AppBudgetResponseWeightSelect<true>;
     'app-budget-comment-attempt': AppBudgetCommentAttemptSelect<false> | AppBudgetCommentAttemptSelect<true>;
     'app-budget-comment-publication': AppBudgetCommentPublicationSelect<false> | AppBudgetCommentPublicationSelect<true>;
+    'app-treasury-contract': AppTreasuryContractSelect<false> | AppTreasuryContractSelect<true>;
+    'app-treasury-transaction': AppTreasuryTransactionSelect<false> | AppTreasuryTransactionSelect<true>;
+    'app-treasury-contract-movement': AppTreasuryContractMovementSelect<false> | AppTreasuryContractMovementSelect<true>;
+    'app-treasury-project': AppTreasuryProjectSelect<false> | AppTreasuryProjectSelect<true>;
+    'app-treasury-milestone': AppTreasuryMilestoneSelect<false> | AppTreasuryMilestoneSelect<true>;
+    'app-treasury-action-matches': AppTreasuryActionMatchesSelect<false> | AppTreasuryActionMatchesSelect<true>;
+    'app-treasury-action-match-changes': AppTreasuryActionMatchChangesSelect<false> | AppTreasuryActionMatchChangesSelect<true>;
     'app-voting-center-ballot': AppVotingCenterBallotSelect<false> | AppVotingCenterBallotSelect<true>;
     'app-voting-center-drep-reply': AppVotingCenterDrepReplySelect<false> | AppVotingCenterDrepReplySelect<true>;
     'app-voting-center-note-quota': AppVotingCenterNoteQuotaSelect<false> | AppVotingCenterNoteQuotaSelect<true>;
@@ -1570,6 +1584,198 @@ export interface AppBudgetCommentPublication {
   reconciled_at?: string | null;
 }
 /**
+ * The contracts that received enacted treasury withdrawals. A row without an instance ID is a contract nobody has identified yet, and needs a review. While it has a balance problem, its figures are not shown.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-treasury-contract".
+ */
+export interface AppTreasuryContract {
+  id: string;
+  network?: string | null;
+  treasury_script_hash?: string | null;
+  first_action_ref?: string | null;
+  instance_id?: string | null;
+  vendor_script_hash?: string | null;
+  label?: string | null;
+  registry_tx?: string | null;
+  registry_block?: number | null;
+  found_at?: string | null;
+  read_block?: number | null;
+  read_at?: string | null;
+  held?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  uncollected?: string | null;
+  unbalanced_since?: string | null;
+  balance_problem?: string | null;
+  balance_alerted?: boolean | null;
+}
+/**
+ * Every transaction of the tracked treasury contracts, as read from the chain. The queue reads it again after a rollback.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-treasury-transaction".
+ */
+export interface AppTreasuryTransaction {
+  id: string;
+  network?: string | null;
+  instance_id?: string | null;
+  tx_hash?: string | null;
+  block_hash?: string | null;
+  block_height?: number | null;
+  block_index?: number | null;
+  block_time?: string | null;
+  valid_from?: string | null;
+  actions?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  inputs?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  outputs?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  withdrawn?: string | null;
+  donation?: string | null;
+  note?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+}
+/**
+ * What each treasury contract transaction did, for each asset. Worked out from the transactions, so an edit is undone by the next run.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-treasury-contract-movement".
+ */
+export interface AppTreasuryContractMovement {
+  id: string;
+  network?: string | null;
+  instance_id?: string | null;
+  tx_hash?: string | null;
+  kind?: string | null;
+  asset?: string | null;
+  amount?: string | null;
+  counterparty?: string | null;
+  funding_output?: string | null;
+}
+/**
+ * The vendor projects paid by the treasury contracts, with the names their notes give. Worked out from the transactions.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-treasury-project".
+ */
+export interface AppTreasuryProject {
+  id: string;
+  network?: string | null;
+  instance_id?: string | null;
+  funding_output?: string | null;
+  project_id?: string | null;
+  title?: string | null;
+  vendor_name?: string | null;
+  is_test?: boolean | null;
+}
+/**
+ * The milestones of each vendor project and what became of them. A milestone that pays in two assets has two rows. Worked out from the transactions.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-treasury-milestone".
+ */
+export interface AppTreasuryMilestone {
+  id: string;
+  network?: string | null;
+  instance_id?: string | null;
+  funding_output?: string | null;
+  position?: number | null;
+  asset?: string | null;
+  amount?: string | null;
+  label?: string | null;
+  claim_from?: string | null;
+  state?: string | null;
+  changed_tx?: string | null;
+}
+/**
+ * Which vendor projects, contract or wallet each enacted withdrawal paid. A row without a reviewer is a suggestion and is not published.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-treasury-action-matches".
+ */
+export interface AppTreasuryActionMatch {
+  id: string;
+  recordId?: string | null;
+  network?: string | null;
+  action_ref?: string | null;
+  tracking?: string | null;
+  instance_id?: string | null;
+  project_id?: string | null;
+  vendor_entity_id?: string | null;
+  evidence?: string | null;
+  reviewer?: string | null;
+  reviewed_on?: string | null;
+}
+/**
+ * What each reviewed change to a treasury match replaced, who made it and why. Rows are never edited.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-treasury-action-match-changes".
+ */
+export interface AppTreasuryActionMatchChange {
+  id: string;
+  recordId?: string | null;
+  network?: string | null;
+  action_ref?: string | null;
+  matches_before?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  matches_after?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  evidence?: string | null;
+  reviewer?: string | null;
+  changed_at?: string | null;
+}
+/**
  * Ballots in progress. Choices and rationales are withheld until they are on chain.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2168,6 +2374,15 @@ export interface AppProjectActivity {
     | boolean
     | null;
   refreshed_at?: string | null;
+  commits?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
 }
 /**
  * Settings revisions the app has received from this CMS.
@@ -3348,6 +3563,128 @@ export interface AppBudgetCommentPublicationSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-treasury-contract_select".
+ */
+export interface AppTreasuryContractSelect<T extends boolean = true> {
+  id?: T;
+  network?: T;
+  treasury_script_hash?: T;
+  first_action_ref?: T;
+  instance_id?: T;
+  vendor_script_hash?: T;
+  label?: T;
+  registry_tx?: T;
+  registry_block?: T;
+  found_at?: T;
+  read_block?: T;
+  read_at?: T;
+  held?: T;
+  uncollected?: T;
+  unbalanced_since?: T;
+  balance_problem?: T;
+  balance_alerted?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-treasury-transaction_select".
+ */
+export interface AppTreasuryTransactionSelect<T extends boolean = true> {
+  id?: T;
+  network?: T;
+  instance_id?: T;
+  tx_hash?: T;
+  block_hash?: T;
+  block_height?: T;
+  block_index?: T;
+  block_time?: T;
+  valid_from?: T;
+  actions?: T;
+  inputs?: T;
+  outputs?: T;
+  withdrawn?: T;
+  donation?: T;
+  note?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-treasury-contract-movement_select".
+ */
+export interface AppTreasuryContractMovementSelect<T extends boolean = true> {
+  id?: T;
+  network?: T;
+  instance_id?: T;
+  tx_hash?: T;
+  kind?: T;
+  asset?: T;
+  amount?: T;
+  counterparty?: T;
+  funding_output?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-treasury-project_select".
+ */
+export interface AppTreasuryProjectSelect<T extends boolean = true> {
+  id?: T;
+  network?: T;
+  instance_id?: T;
+  funding_output?: T;
+  project_id?: T;
+  title?: T;
+  vendor_name?: T;
+  is_test?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-treasury-milestone_select".
+ */
+export interface AppTreasuryMilestoneSelect<T extends boolean = true> {
+  id?: T;
+  network?: T;
+  instance_id?: T;
+  funding_output?: T;
+  position?: T;
+  asset?: T;
+  amount?: T;
+  label?: T;
+  claim_from?: T;
+  state?: T;
+  changed_tx?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-treasury-action-matches_select".
+ */
+export interface AppTreasuryActionMatchesSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  network?: T;
+  action_ref?: T;
+  tracking?: T;
+  instance_id?: T;
+  project_id?: T;
+  vendor_entity_id?: T;
+  evidence?: T;
+  reviewer?: T;
+  reviewed_on?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-treasury-action-match-changes_select".
+ */
+export interface AppTreasuryActionMatchChangesSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  network?: T;
+  action_ref?: T;
+  matches_before?: T;
+  matches_after?: T;
+  evidence?: T;
+  reviewer?: T;
+  changed_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "app-voting-center-ballot_select".
  */
 export interface AppVotingCenterBallotSelect<T extends boolean = true> {
@@ -3893,6 +4230,7 @@ export interface AppProjectActivitySelect<T extends boolean = true> {
   summary?: T;
   work?: T;
   refreshed_at?: T;
+  commits?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

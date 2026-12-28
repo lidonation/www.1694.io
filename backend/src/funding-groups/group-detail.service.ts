@@ -4,6 +4,7 @@ import {
   NotFoundException,
   ServiceUnavailableException,
 } from '@nestjs/common';
+import { readRowsWithChainFigures } from '../treasury-contracts/treasury-figures.service';
 import { defaultCycleOf } from './grant-rounds';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
@@ -243,8 +244,11 @@ export class GroupDetailService {
         [[group.slug, ...(entity ? [entity.id] : [])]],
       );
       const records = new Map<string, OwnWorkRecord>();
-      for (const { row: raw } of rows) {
-        const row = proposalListRowSchema.parse(raw);
+      const read = await readRowsWithChainFigures(
+        this.db,
+        rows.map(({ row }) => proposalListRowSchema.parse(row)),
+      );
+      for (const row of read) {
         const sources = [
           ...Object.values(row.attribution ?? {}).flatMap((f) =>
             'source' in f ? [f.source] : [],

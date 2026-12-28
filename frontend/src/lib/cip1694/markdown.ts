@@ -1,6 +1,7 @@
 import remarkGfm from 'remark-gfm';
 import remarkParse from 'remark-parse';
 import { unified } from 'unified';
+import { rememberLast } from '@/lib/rememberLast';
 import type { CipDocument, CipHeading } from './types';
 
 /** The reader's visible title and current breadcrumb label. */
@@ -44,7 +45,7 @@ const parser = unified().use(remarkParse).use(remarkGfm);
  * Headings exactly as CipMarkdown renders them: the same remark parse, ids and
  * depth (source h1s are rendered as h2s), so contents links always resolve.
  */
-export function getHeadings(markdown: string): CipHeading[] {
+export const getHeadings = rememberLast((markdown: string): CipHeading[] => {
   const slug = createHeadingId();
   const headings: CipHeading[] = [];
   const visit = (node: HeadingNode) => {
@@ -61,7 +62,7 @@ export function getHeadings(markdown: string): CipHeading[] {
   };
   visit(parser.parse(markdown) as HeadingNode);
   return headings;
-}
+});
 
 export function contentsHeadings(headings: CipHeading[]) {
   let specification = false;

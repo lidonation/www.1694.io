@@ -10,7 +10,7 @@ import { isLocale, locales, type Locale } from '@/constants/locales';
 import { getLocaleMessages } from '@/i18n/messages';
 import { getEntityProfile } from '@/services/requests/getEntityProfile';
 import type { EntityProfileResult } from './entityProfile';
-import { escapeHtml, renderLoopbackStatus } from './loopbackStatus';
+import { minimalStatusPage, renderLoopbackStatus } from './loopbackStatus';
 
 export const entityStatusPath = '/entity-route-status';
 
@@ -91,8 +91,9 @@ export async function entityRouteResponse(
   const messages = await getLocaleMessages(locale as Locale);
   const labels = messages.system as Record<string, string>;
   const title = labels.notFound;
-  return new Response(
-    `<!doctype html><html lang="${locale}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, follow"><title>${escapeHtml(title)} | 1694.io</title></head><body><main><h1>${escapeHtml(title)}</h1><a href="/${locale}">${escapeHtml(labels.goHome)}</a></main></body></html>`,
-    { status, headers },
+  return minimalStatusPage(
+    { locale, title, href: `/${locale}`, label: labels.goHome },
+    status,
+    headers,
   );
 }

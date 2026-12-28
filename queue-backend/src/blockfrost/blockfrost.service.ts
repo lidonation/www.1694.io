@@ -204,6 +204,19 @@ export class BlockfrostService {
     });
   }
 
+  /** One page of the unspent outputs at an address or payment credential. */
+  async getAddressUtxoPage(
+    address: string,
+    page: number,
+    count = 100,
+  ): Promise<unknown> {
+    return this.request({
+      method: 'GET',
+      endpoint: `/addresses/${encodeURIComponent(address)}/utxos?page=${page}&count=${count}&order=asc`,
+      live: true,
+    });
+  }
+
   async getEpochParameters(epoch?: number) {
     return this.request({
       method: 'GET',
@@ -343,6 +356,51 @@ export class BlockfrostService {
     return this.request({
       method: 'GET',
       endpoint: `/txs/${txHash}`,
+    });
+  }
+
+  /** What a transaction spent and created, with its collateral and reference inputs marked. */
+  async getTransactionUtxos(txHash: string): Promise<unknown> {
+    return this.request({
+      method: 'GET',
+      endpoint: `/txs/${encodeURIComponent(txHash)}/utxos`,
+    });
+  }
+
+  async getTransactionRedeemers(txHash: string): Promise<unknown> {
+    return this.request({
+      method: 'GET',
+      endpoint: `/txs/${encodeURIComponent(txHash)}/redeemers`,
+    });
+  }
+
+  /** What a transaction took out of reward accounts. */
+  async getTransactionWithdrawals(txHash: string): Promise<unknown> {
+    return this.request({
+      method: 'GET',
+      endpoint: `/txs/${encodeURIComponent(txHash)}/withdrawals`,
+    });
+  }
+
+  /** The value behind a datum or redeemer hash. */
+  async getScriptDatum(hash: string): Promise<unknown> {
+    return this.request({
+      method: 'GET',
+      endpoint: `/scripts/datum/${encodeURIComponent(hash)}`,
+    });
+  }
+
+  /** Transactions at an address or payment credential, oldest first, from a block on. */
+  async getAddressTransactions(
+    address: string,
+    fromBlock: number,
+    page = 1,
+    count = 100,
+  ): Promise<unknown> {
+    return this.request({
+      method: 'GET',
+      endpoint: `/addresses/${encodeURIComponent(address)}/transactions?page=${page}&count=${count}&order=asc&from=${fromBlock}`,
+      live: true,
     });
   }
 

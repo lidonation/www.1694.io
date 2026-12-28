@@ -45,4 +45,4 @@ All under the reviewer guard, with `Cache-Control: no-store`. `:id` is the gover
 
 ## Limits
 
-- The project and contract fields offer what earlier matches used and take anything else. There is no list of vendor projects to check against until #868 stores them, so a mistyped ID is accepted.
+- The project and contract fields offer what earlier matches used and take anything else. They are not checked against the vendor projects that #868 stores, so a mistyped ID is accepted.

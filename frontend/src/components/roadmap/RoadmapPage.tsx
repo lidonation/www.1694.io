@@ -1,7 +1,6 @@
 'use client';
 
-import { useRef, useState, type ReactNode } from 'react';
-import { flushSync } from 'react-dom';
+import { useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { ReportButton } from '@/components/reports/ReportProvider';
 import { Badge } from '@/components/ui/Badge';
@@ -11,10 +10,12 @@ import { SearchField } from '@/components/ui/SearchField';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { cx, raisedPanel } from '@/components/ui/classes';
-import { useSmoothHeight } from '@/hooks/useSmoothHeight';
 import { ActivityChart } from './ActivityChart';
+import { GitLog } from './GitLog';
+import { Panel, ProjectLink, Rows, useDay } from './parts';
 import {
   buckets,
+  commitDaysFor,
   figuresFor,
   periods,
   useActivityPage,
@@ -23,88 +24,12 @@ import {
   type Work,
 } from './projectActivity';
 
-const pageSize = 10;
 const statuses = ['all', 'progress', 'review', 'planned'] as const;
 const statusKinds = {
   progress: 'warning',
   review: 'info',
   planned: 'neutral',
 } as const;
-
-function useDay() {
-  const format = useFormatter();
-  return (on: string) =>
-    format.dateTime(new Date(on), { dateStyle: 'medium', timeZone: 'UTC' });
-}
-
-function Panel({
-  title,
-  lead,
-  children,
-}: {
-  title: string;
-  lead?: ReactNode;
-  children: ReactNode;
-}) {
-  const { box, content } = useSmoothHeight<HTMLElement, HTMLDivElement>();
-  return (
-    <section ref={box} className={raisedPanel}>
-      <div ref={content} className="space-y-4">
-        <div>
-          <h2 className="type-title-md">{title}</h2>
-          {lead && (
-            <p className="type-body-small text-text-secondary mt-1">{lead}</p>
-          )}
-        </div>
-        {children}
-      </div>
-    </section>
-  );
-}
-
-/** Project titles are written in English in every language. */
-function ProjectLink({ url, title }: { url: string; title: string }) {
-  return (
-    <Link href={url} external>
-      <span lang="en">{title}</span>
-    </Link>
-  );
-}
-
-type Row = { url: string; title: string; end: ReactNode };
-function Rows({ rows, empty }: { rows: readonly Row[]; empty?: string }) {
-  const t = useTranslations('roadmapPage');
-  const [shown, setShown] = useState(pageSize);
-  const list = useRef<HTMLUListElement>(null);
-  // The button goes away on the last page, so focus moves to the first new row.
-  function showMore() {
-    flushSync(() => setShown((count) => count + pageSize));
-    list.current?.children[shown]?.querySelector('a')?.focus();
-  }
-  if (!rows.length) return <p className="text-text-secondary">{empty}</p>;
-  return (
-    <>
-      <ul ref={list}>
-        {rows.slice(0, shown).map(({ url, title, end }, index) => (
-          <li
-            key={`${url}-${index}`}
-            className="border-border-subtle flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t py-2.5 [overflow-wrap:anywhere]"
-          >
-            <span className="min-w-0 flex-1 basis-56">
-              <ProjectLink url={url} title={title} />
-            </span>
-            <span className="type-caption text-text-secondary">{end}</span>
-          </li>
-        ))}
-      </ul>
-      {rows.length > shown && (
-        <Button type="button" variant="secondary" onClick={showMore}>
-          {t('showMore')}
-        </Button>
-      )}
-    </>
-  );
-}
 
 function OpenWork({ work }: { work: readonly Work[] }) {
   const t = useTranslations('roadmapPage');
@@ -200,6 +125,14 @@ function Figures({ data, today }: { data: ActivityPage; today: string }) {
           </div>
         ))}
       </dl>
+      {data.commitDays && (
+        <GitLog
+          key={period}
+          days={commitDaysFor(data.commitDays, today, period)}
+          period={period}
+          span={span}
+        />
+      )}
       <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
         <div className="min-w-0 space-y-4">
           <Panel title={t('whatsNew')} lead={span}>

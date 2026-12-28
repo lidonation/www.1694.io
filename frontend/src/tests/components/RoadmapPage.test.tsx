@@ -8,6 +8,7 @@ import {
 } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { afterEach, expect, test, vi } from 'vitest';
+import { calendarFor } from '@/components/roadmap/projectActivity';
 import { RoadmapPage } from '@/components/roadmap/RoadmapPage';
 import { expectNoAxeViolations } from './ui/helpers';
 import messages from '../../../messages/en.json';
@@ -77,6 +78,12 @@ const page = {
     { passed: true, url: at('pipelines/2'), on: '2026-12-23' },
     { passed: false, url: at('pipelines/1'), on: '2026-12-01' },
   ],
+  commitDays: [
+    { on: '2025-11-30', count: 4 },
+    { on: '2026-12-10', count: 19 },
+    { on: '2026-12-15', count: 7 },
+    { on: '2026-12-22', count: 164 },
+  ],
 };
 const empty = {
   changes: [],
@@ -85,12 +92,13 @@ const empty = {
   milestones: [],
   releases: [],
   checks: [],
+  commitDays: [],
 };
 
-function view(answer: () => Response) {
+function view(answer: (address: string) => Response) {
   vi.stubGlobal(
     'fetch',
-    vi.fn(async () => answer()),
+    vi.fn(async (address: string) => answer(address)),
   );
   render(
     <QueryClientProvider client={new QueryClient()}>
@@ -102,8 +110,20 @@ function view(answer: () => Response) {
     </QueryClientProvider>,
   );
 }
-const loaded = (data: object) => () =>
-  Response.json({ refreshedAt: '2026-12-23T10:00:00.000Z', data });
+const commitsOf = (on: string) =>
+  Array.from({ length: 7 }, (_, index) => ({
+    kind: index ? 'other' : 'new',
+    title: `Work ${index} of ${on}`,
+    hash: `abc${index}`,
+    url: at(`commit/${on}-${index}`),
+  }));
+const loaded = (data: object) => (address: string) => {
+  const day = /\/commits\/(.+)$/.exec(address)?.[1];
+  return Response.json({
+    refreshedAt: '2026-12-23T10:00:00.000Z',
+    data: day ? commitsOf(day) : data,
+  });
+};
 const figure = (name: string) =>
   screen.getAllByText(name).find((node) => node.tagName === 'DT')!
     .parentElement;
@@ -191,13 +211,16 @@ test('has empty states', async () => {
   for (const text of [
     'No open milestones right now.',
     'No checks finished in this period.',
+    'No commits in this period.',
   ])
     expect(screen.getByText(text)).toBeVisible();
 });
 
 test('keeps the report button when figures are unavailable, and can retry', async () => {
   let ready = false;
-  view(() => (ready ? loaded(page)() : new Response(null, { status: 503 })));
+  view((address) =>
+    ready ? loaded(page)(address) : new Response(null, { status: 503 }),
+  );
   expect(
     await screen.findByText('Project figures are not available'),
   ).toBeVisible();
@@ -224,4 +247,108 @@ test('stacks the cards in two independent columns', async () => {
   expect(column(messages.roadmapPage.milestones)).toBe(left);
   expect(column(messages.roadmapPage.checks)).toBe(right);
   expect(column(messages.roadmapPage.latestReleases)).toBe(right);
+});
+
+test('the git log follows the page period', async () => {
+  view(loaded(page));
+  await screen.findByRole('button', { name: '90 days' });
+  for (const [period, days, lead] of [
+    ['90 days', 90, '190 commits · Last 90 days'],
+    ['7 days', 7, '164 commits · Last 7 days'],
+    ['14 days', 14, '190 commits · Last 14 days'],
+    ['30 days', 30, '190 commits · Last 30 days'],
+    ['All time', 389, '194 commits · All time'],
+  ] as const) {
+    fireEvent.click(screen.getByRole('button', { name: period }));
+    const log = region('Git log');
+    expect(log.getAllByRole('radio')).toHaveLength(days);
+    expect(
+      log.getByText(`${lead} · Busiest day: Dec 22, 2026, with 164`),
+    ).toBeVisible();
+    expect(
+      log.getByRole('radio', { name: 'Dec 22, 2026: 164 commits' }),
+    ).toBeChecked();
+  }
+  expect(region('Git log').queryByRole('combobox')).not.toBeInTheDocument();
+});
+
+test('lists the commits of the day chosen by click, key or button', async () => {
+  view(loaded(page));
+  const link = await screen.findByRole('link', { name: /abc0/ });
+  const log = region('Git log');
+  expect(link).toHaveAttribute('href', at('commit/2026-12-22-0'));
+  expect(log.getByText('Work 0 of 2026-12-22')).toHaveAttribute('lang', 'en');
+  expect(log.getAllByRole('link')).toHaveLength(5);
+  fireEvent.click(log.getByRole('button', { name: 'Show more' }));
+  expect(log.getAllByRole('link')).toHaveLength(7);
+  expect(log.getAllByRole('link')[5]).toHaveFocus();
+
+  const latest = log.getByRole('radio', { name: 'Dec 22, 2026: 164 commits' });
+  // With Alt it is the browser's own shortcut for going back.
+  expect(fireEvent.keyDown(latest, { key: 'ArrowLeft', altKey: true })).toBe(
+    true,
+  );
+  expect(latest).toBeChecked();
+  fireEvent.keyDown(latest, { key: 'ArrowLeft' });
+  const weekBefore = log.getByRole('radio', {
+    name: 'Dec 15, 2026: 7 commits',
+  });
+  expect(weekBefore).toBeChecked();
+  expect(weekBefore).toHaveFocus();
+  expect(await log.findByText('Work 0 of 2026-12-15')).toBeVisible();
+
+  const earlier = log.getByRole('button', { name: 'Earlier' });
+  earlier.focus();
+  fireEvent.click(earlier);
+  expect(
+    log.getByRole('radio', { name: 'Dec 10, 2026: 19 commits' }),
+  ).toBeChecked();
+  expect(earlier).toBeDisabled();
+  expect(log.getByRole('button', { name: 'Later' })).toHaveFocus();
+
+  fireEvent.click(log.getByRole('radio', { name: 'Dec 11, 2026: no commits' }));
+  expect(log.getByText('No commits on this day.')).toBeVisible();
+  expect(fetch).not.toHaveBeenCalledWith(
+    expect.stringContaining('/commits/2026-12-11'),
+    expect.anything(),
+  );
+  await expectNoAxeViolations(document.body);
+});
+
+test('a day that cannot be loaded can be retried', async () => {
+  let ready = false;
+  view((address) =>
+    ready || !address.includes('/commits/')
+      ? loaded(page)(address)
+      : new Response(null, { status: 503 }),
+  );
+  expect(
+    await screen.findByText('These commits could not be loaded.'),
+  ).toBeVisible();
+  ready = true;
+  fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+  expect(await screen.findByText('Work 0 of 2026-12-22')).toBeVisible();
+});
+
+test('leaves the git log out of a copy saved before commits were read', async () => {
+  view(loaded({ ...page, commitDays: undefined }));
+  await screen.findByRole('button', { name: '90 days' });
+  expect(
+    screen.queryByRole('heading', { name: 'Git log' }),
+  ).not.toBeInTheDocument();
+});
+
+test('names a month only where there is room for it', () => {
+  const months = (from: string, length: number) =>
+    calendarFor(
+      Array.from({ length }, (_, index) => ({
+        on: new Date(Date.parse(from) + index * 86_400_000)
+          .toISOString()
+          .slice(0, 10),
+        count: 0,
+      })),
+    ).months;
+  // 24 November 2026 is a Tuesday, one column before 1 December.
+  expect(months('2026-11-24', 30)).toEqual([{ from: '2026-12-01', week: 1 }]);
+  expect(months('2026-12-17', 7)).toEqual([{ from: '2026-12-17', week: 0 }]);
 });

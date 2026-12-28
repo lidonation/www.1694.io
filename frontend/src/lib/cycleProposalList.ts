@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { grantSchema, trackRecordSchema } from './grantRecord';
+import { memberRequestSchema } from '@/lib/memberRequest';
 import {
   syncedProposalId,
   syncedProposalMetadata,
@@ -74,6 +75,7 @@ export const cycleProposalListSchema = z.object({
       id: z.string(),
       kind: z.enum(['proposal', 'award', 'programme', 'grant']),
       grant: grantSchema.nullable().optional(),
+      memberRequest: memberRequestSchema.nullable().optional(),
       trackRecord: trackRecordSchema.optional(),
       title: z.string(),
       group: z.string(),

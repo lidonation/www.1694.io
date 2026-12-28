@@ -3,7 +3,7 @@ import type {
   ProposalFigure,
   ProposalListRow,
 } from 'src/actions-proposals/proposal-list.contract';
-import { contractProgress } from 'src/actions-proposals/proposal-record.service';
+import { contractProgress } from 'src/actions-proposals/proposal-detail.contract';
 import type { FigureSource } from 'src/funding-groups/cycle-summary.contract';
 import type { ActionTreasury } from 'src/governance-actions/governance-action-record.types';
 import {
@@ -90,6 +90,8 @@ function fromProgress(
   progress: ReturnType<typeof contractProgress>,
 ): PartMilestones | typeof notPublished | null {
   if (progress.mode !== 'milestones') return null;
+  // Each action behind a shared project would count its milestones again.
+  if (progress.contracts.some((c) => c.sharedWith?.length)) return notPublished;
   if (progress.completed === null || progress.total === null)
     return notPublished;
   return {

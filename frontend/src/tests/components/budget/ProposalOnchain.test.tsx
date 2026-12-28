@@ -225,9 +225,12 @@ test('stablecoin progress uses actual milestone rows and no ada bar', () => {
         ...original.record.distribution.contracts[0],
         currency: 'USDM',
         milestones: Array.from({ length: 12 }, (_, i) => ({
-          id: `m${i}`,
+          // Real projects repeat their labels; only the position is unique.
+          id: `m${i % 6}`,
+          position: i + 1,
+          asset: i === 11 ? 'ADA' : 'USDM',
           amount: '100.25',
-          state: i < 3 ? 'paid' : 'scheduled',
+          state: i < 3 ? 'paid' : i === 10 ? 'replaced' : 'scheduled',
         })),
       },
     ],
@@ -236,7 +239,9 @@ test('stablecoin progress uses actual milestone rows and no ada bar', () => {
   const { container } = page(input);
   expect(screen.getByText('3 of 12 milestones completed')).toBeInTheDocument();
   expect(container.querySelector('[data-bar-part]')).toBeNull();
-  expect(screen.getAllByText(/100.25 USDM/)).toHaveLength(12);
+  expect(screen.getAllByText(/100.25 USDM/)).toHaveLength(11);
+  expect(screen.getByText(/100.25 ADA/)).toBeInTheDocument();
+  expect(screen.getByText(/· Replaced/)).toBeInTheDocument();
 });
 test('failed on-chain validation never forwards arbitrary fields or loses proposal identity', () => {
   const input = onchainEnvelope();

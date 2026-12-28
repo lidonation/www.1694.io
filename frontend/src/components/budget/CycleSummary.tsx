@@ -531,7 +531,9 @@ export function CycleSummaryCards({
           </p>
         ),
         amount: true,
+        // One round's payout says nothing about what is left: other rounds spend the same lump sum.
         parts:
+          !round &&
           'value' in paid.distributed &&
           'value' in paid.received &&
           BigInt(paid.received.value) >= BigInt(paid.distributed.value)

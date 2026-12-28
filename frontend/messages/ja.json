@@ -1280,6 +1280,7 @@
     "sourceCode": "ソースコード",
     "support": "サポート",
     "independence": "独立した公開記録です。GovToolとは提携していません。",
+    "release": "リリース {version} · ビルド {build}",
     "contribution": {
       "title": "開発に参加する",
       "loading": "読み込み中…",
@@ -4293,6 +4294,7 @@
     "scheduled": "予定",
     "paused": "一時停止",
     "cancelled": "取り消し",
+    "replaced": "差し替え済み",
     "unmatched": "照合された契約なし",
     "matched": "アクションから契約へのリンクは照合によるもので、どちらのソースにも記載されていません。",
     "contract": "契約",
@@ -7757,6 +7759,36 @@
     "budgetVotes": "予算投票",
     "grantRounds": "助成ラウンド"
   },
+  "memberRequests": {
+    "title": "資金申請",
+    "requested": "申請額",
+    "memberVote": "メンバー投票",
+    "votes": "賛成 {yes} · 反対 {no} · 棄権 {abstain}",
+    "outcome": {
+      "paid": "資金提供済み",
+      "no-funds-left": "可決、資金残高なし",
+      "not-passed": "否決",
+      "not-paid": "支払い対象外"
+    },
+    "outcomeDetail": {
+      "no-funds-left": "賛成が反対を上回りましたが、より差の大きい申請でこのラウンドの資金がなくなりました。DAO は申請額の全額を支払うか、まったく支払わないかのどちらかです。",
+      "not-passed": "賛成票が反対票を上回ると、申請は可決されます。",
+      "not-paid": "賛成が反対を上回りましたが、このラウンドの支払いにこの申請は含まれませんでした。DAO が公表した理由は見つかりませんでした。"
+    },
+    "payoutPrice": "DAO はこのラウンドを 1 ada あたり <price></price> で支払いました。価格下落からメンバーを守るため、市場価格から 20% を引いた額です。",
+    "link": {
+      "vote": "メンバー投票",
+      "application": "申請書",
+      "video": "紹介動画"
+    },
+    "kpis": "プロジェクトが設定した目標",
+    "kpi": "指標",
+    "kpiStart": "開始時",
+    "kpiTarget": "6か月の目標",
+    "kpiLatest": "最新",
+    "kpiMissing": "未公表",
+    "kpiNote": "プロジェクトの報告値で、1694.io は確認していません。出典："
+  },
   "markdownEditor": {
     "toolbar": "{field}の書式",
     "textStyle": "文字スタイル：{style}",
@@ -8209,7 +8241,23 @@
     "unavailable": "数分後にもう一度お試しください。報告は引き続き送信できます。",
     "retry": "もう一度試す",
     "note": "数値は公開されている 1694.io プロジェクトのものです。新機能と修正は各変更のタイトルから数えているため、内部作業は含まれません。タイトルは英語です。",
-    "showNumbers": "数値を表示"
+    "showNumbers": "数値を表示",
+    "gitLog": "Git ログ",
+    "commits": "{count, plural, other {コミット #件}}",
+    "busiest": "最も多い日: {date}（{count, number}件）",
+    "dayCommits": "{date}: {count, plural, =0 {コミットなし} other {コミット #件}}",
+    "pickDay": "日を選択",
+    "less": "少",
+    "more": "多",
+    "earlierDay": "前の日",
+    "laterDay": "次の日",
+    "docsSeries": "ドキュメントとテスト",
+    "otherSeries": "その他の作業",
+    "loadingCommits": "コミットを読み込んでいます…",
+    "commitsUnavailable": "コミットを読み込めませんでした。",
+    "noCommitsDay": "この日のコミットはありません。",
+    "noCommits": "この期間のコミットはありません。",
+    "gitLogNote": "1マスは UTC の1日です。マージ、自動リリース、セキュリティに関する作業は含まれません。"
   },
   "actionTypesPage": {
     "title": "ガバナンスアクションの種類",

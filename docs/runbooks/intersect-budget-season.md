@@ -33,7 +33,7 @@ Install the approved **internal** Slack incoming webhook as
 input that populates the environment's `www-1694-queue-secrets` Secret. Never
 commit the URL or rely on a manual edit that a later deploy could overwrite. Restart the queue pods after updating it. Without
 it, alerts still log locally. An error is claimed once per cycle per UTC day.
-Slack delivery is attempted once; investigate delivery warnings in the queue
+Slack delivery is attempted once (the treasury balance alerts on the same webhook are retried); investigate delivery warnings in the queue
 logs. A source with no successful run has no stale timestamp; check its
 `last_error` and escalate a missed first import.
 

@@ -108,7 +108,7 @@ export function surveyReference(tx: string, position: string) {
   return `${parsedTx.data}/${parsedIndex.data}`;
 }
 
-async function get(path: string) {
+async function get(path: string, timeout = 5000) {
   const base = urls.baseServerUrl.replace(/\/$/, '');
   const url = new URL(`${base}${path}`);
   if (url.protocol !== 'https:' && url.protocol !== 'http:')
@@ -118,7 +118,7 @@ async function get(path: string) {
     credentials: 'omit',
     redirect: 'error',
     headers: { Accept: 'application/json' },
-    signal: AbortSignal.timeout(5000),
+    signal: AbortSignal.timeout(timeout),
   });
 }
 
@@ -150,6 +150,21 @@ async function readPresentation(
     // The verified definition still works by question and option number.
   }
   return { status: 'unavailable' };
+}
+
+/**
+ * True only when the API answers in time that the survey does not exist.
+ * `reference` comes from `surveyReference()`. The page waits for this answer
+ * before it can show its placeholder, so a slow read is given up early.
+ */
+export async function isSurveyMissing(reference: string): Promise<boolean> {
+  try {
+    const response = await get(`/surveys/${reference}`, 1000);
+    await response.body?.cancel();
+    return response.status === 404;
+  } catch {
+    return false;
+  }
 }
 
 export async function readSurvey(

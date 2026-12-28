@@ -4,6 +4,7 @@ import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
 import rehypeSanitize, { defaultSchema } from 'rehype-sanitize';
 import { CipMarkdownTable } from './CipMarkdownTable';
+import { rememberLast } from '@/lib/rememberLast';
 import { createHeadingId, nodeText, sourceUrl } from '@/lib/cip1694/markdown';
 import './cip-reader.css';
 
@@ -136,6 +137,73 @@ function taskLabels() {
   };
 }
 
+/**
+ * Parsing this document takes about a second of server CPU and stalls every
+ * other visitor meanwhile, so one tree serves all requests until the source
+ * changes. ReactMarkdown runs as a plain function because rendering it as a
+ * component would parse again each time; it uses no hooks.
+ */
+const renderDocument = rememberLast((markdown: string, commit: string) => {
+  // Filled by headingAnchors (remark) and read by safeAnchors (rehype) in one render.
+  const headingIds = new Set<string>();
+  return ReactMarkdown({
+    children: markdown,
+    remarkPlugins: [remarkGfm, headingAnchors(headingIds)],
+    rehypePlugins: [
+      rehypeRaw,
+      [rehypeSanitize, { ...defaultSchema, clobberPrefix: 'cip-' }],
+      safeAnchors(headingIds),
+      taskLabels,
+    ],
+    components: {
+      h2: ({ id, children }) => (
+        <Heading id={id} level={2}>
+          {children}
+        </Heading>
+      ),
+      h3: ({ id, children }) => (
+        <Heading id={id} level={3}>
+          {children}
+        </Heading>
+      ),
+      h4: ({ id, children }) => (
+        <Heading id={id} level={4}>
+          {children}
+        </Heading>
+      ),
+      h5: ({ id, children }) => (
+        <Heading id={id} level={5}>
+          {children}
+        </Heading>
+      ),
+      h6: ({ id, children }) => (
+        <Heading id={id} level={6}>
+          {children}
+        </Heading>
+      ),
+      // Only the table needs client code; never pass react-markdown's AST node across.
+      table: ({ children }) => <CipMarkdownTable>{children}</CipMarkdownTable>,
+      pre: ({ children }) => <pre tabIndex={0}>{children}</pre>,
+      a: ({ node: _node, href, children, ...props }) => (
+        <a {...props} href={href ? sourceUrl(href, commit) : undefined}>
+          {children}
+        </a>
+      ),
+      // Document images have source-defined dimensions and are not app artwork.
+      img: ({ src, alt }) => (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={
+            typeof src === 'string' ? sourceUrl(src, commit, true) : undefined
+          }
+          alt={alt ?? ''}
+          loading="lazy"
+        />
+      ),
+    },
+  });
+});
+
 export function CipMarkdown({
   markdown,
   commit,
@@ -143,71 +211,9 @@ export function CipMarkdown({
   markdown: string;
   commit: string;
 }) {
-  // Filled by headingAnchors (remark) and read by safeAnchors (rehype) in one render.
-  const headingIds = new Set<string>();
   return (
     <div className="cip-markdown" lang="en">
-      <ReactMarkdown
-        remarkPlugins={[remarkGfm, headingAnchors(headingIds)]}
-        rehypePlugins={[
-          rehypeRaw,
-          [rehypeSanitize, { ...defaultSchema, clobberPrefix: 'cip-' }],
-          safeAnchors(headingIds),
-          taskLabels,
-        ]}
-        components={{
-          h2: ({ id, children }) => (
-            <Heading id={id} level={2}>
-              {children}
-            </Heading>
-          ),
-          h3: ({ id, children }) => (
-            <Heading id={id} level={3}>
-              {children}
-            </Heading>
-          ),
-          h4: ({ id, children }) => (
-            <Heading id={id} level={4}>
-              {children}
-            </Heading>
-          ),
-          h5: ({ id, children }) => (
-            <Heading id={id} level={5}>
-              {children}
-            </Heading>
-          ),
-          h6: ({ id, children }) => (
-            <Heading id={id} level={6}>
-              {children}
-            </Heading>
-          ),
-          // Only the table needs client code; never pass react-markdown's AST node across.
-          table: ({ children }) => (
-            <CipMarkdownTable>{children}</CipMarkdownTable>
-          ),
-          pre: ({ children }) => <pre tabIndex={0}>{children}</pre>,
-          a: ({ node: _node, href, children, ...props }) => (
-            <a {...props} href={href ? sourceUrl(href, commit) : undefined}>
-              {children}
-            </a>
-          ),
-          // Document images have source-defined dimensions and are not app artwork.
-          img: ({ src, alt }) => (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={
-                typeof src === 'string'
-                  ? sourceUrl(src, commit, true)
-                  : undefined
-              }
-              alt={alt ?? ''}
-              loading="lazy"
-            />
-          ),
-        }}
-      >
-        {markdown}
-      </ReactMarkdown>
+      {renderDocument(markdown, commit)}
     </div>
   );
 }

@@ -179,5 +179,38 @@ else
   fail "only the Preview job may turn agent tools on"
 fi
 
+# The footer names the deployed release and build. A new deploy rolls the pods,
+# and a render without them leaves the keys out instead of empty.
+expect_absent "$tmp/agent-on" 'NEXT_PUBLIC_(RELEASE_VERSION|BUILD_NUMBER)' "an unset release must not render"
+for build in 45999 46000; do
+  frontend_settings --set-string frontend.releaseVersion=v2.55.0 --set-string frontend.buildNumber=$build > "$tmp/release-$build" || exit 1
+  if grep -Fxq '  NEXT_PUBLIC_RELEASE_VERSION: "v2.55.0"' "$tmp/release-$build" &&
+    grep -Fxq "  NEXT_PUBLIC_BUILD_NUMBER: \"$build\"" "$tmp/release-$build"; then
+    pass
+  else
+    fail "the release and build do not reach the frontend"
+  fi
+done
+if [ "$(settings_checksum "$tmp/release-45999")" != "$(settings_checksum "$tmp/release-46000")" ]; then
+  pass
+else
+  fail "a new build must roll the frontend pods"
+fi
+for job in app-preview production; do
+  if awk -v job="$job" '$0 == job ":" {p=1; next} p && /^[^ #]/ {exit} p' "$ci_file" > "$tmp/job" &&
+    grep -Fq 'RELEASE_VERSION=$(sh ci/resolve-release-version.sh "$APP_VERSION")' "$tmp/job" &&
+    grep -Fq -- '--set-string frontend.releaseVersion="$RELEASE_VERSION"' "$tmp/job" &&
+    grep -Fq -- '--set-string frontend.buildNumber="$CI_PIPELINE_ID"' "$tmp/job"; then
+    pass
+  else
+    fail "$job must pass the release and build"
+  fi
+done
+if awk '/^build_frontend:/{p=1} /^build_payload:/{p=0} p' "$ci_file" | grep '^ *for key in ' | grep NEXT_PUBLIC_RELEASE_VERSION | grep -q NEXT_PUBLIC_BUILD_NUMBER; then
+  pass
+else
+  fail "the image build must carry the release and build placeholders"
+fi
+
 echo "frontend-runtime-env: $count checks, $failures failed ($("$helm" version --short 2>/dev/null))"
 [ "$failures" -eq 0 ]

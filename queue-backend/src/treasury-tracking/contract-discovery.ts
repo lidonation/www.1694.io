@@ -1,11 +1,13 @@
-import { HttpException, Injectable, Logger } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { z } from 'zod';
 import {
   actionRef,
   mapBounded,
 } from '../action-surveys/shared/gateway-action-list';
 import { rewardCredential } from '../governance-core/entity-wallet-links/wallet-link-chain';
+import { found } from './gateway-read';
 import { readRegistryDatum } from './registry-datum';
+import { NOTE_LABEL, noteText, transactionNotes } from './transaction-note';
 import {
   TreasuryContractStore,
   type TreasuryInstance,
@@ -15,9 +17,7 @@ import type { TreasuryChain, TreasurySourceTarget } from './treasury-source';
 const PAGE = 100;
 // Low, because the asset and script reads pass through to a rate-limited provider.
 const CONCURRENCY = 4;
-const NOTE_LABEL = '1694';
 const REGISTRY_TOKEN = Buffer.from('REGISTRY').toString('hex');
-const MAX_LABEL_LENGTH = 200;
 
 const txHash = z.string().regex(/^[0-9a-f]{64}$/);
 const instanceId = z.string().regex(/^[0-9a-f]{56}$/);
@@ -36,8 +36,7 @@ const notePage = z.array(z.object({ json_metadata: z.unknown() }));
 const note = z.object({ instance: instanceId, body: z.unknown() });
 const publishBody = z.object({
   event: z.literal('publish'),
-  // Metadata text over 64 bytes is split into a list.
-  label: z.union([z.string(), z.array(z.string())]),
+  label: noteText,
 });
 const holders = z.array(
   z.object({ address: z.string().min(1), quantity: z.string() }),
@@ -50,21 +49,7 @@ const registryOutputs = z.array(
   }),
 );
 const script = z.object({ cbor: z.string().nullable() });
-const transactionNotes = z.array(
-  z.object({ label: z.string(), json_metadata: z.unknown() }),
-);
 const block = z.object({ height: z.number().int().nonnegative() });
-
-/** Null when the chain has no such record; any other failure is not an answer. */
-async function found<T>(read: Promise<T>): Promise<T | null> {
-  try {
-    return await read;
-  } catch (error) {
-    if (error instanceof HttpException && error.getStatus() === 404)
-      return null;
-    throw error;
-  }
-}
 
 export type DiscoveryResult =
   { skipped: 'stale-gateway' } | { found: number; unknown: number };
@@ -242,13 +227,8 @@ export class ContractDiscovery {
     for (const { label, json_metadata } of notes) {
       const parsed = label === NOTE_LABEL && note.safeParse(json_metadata).data;
       if (!parsed || parsed.instance !== id) continue;
-      const body = publishBody.safeParse(parsed.body).data;
-      const text = [body?.label ?? '']
-        .flat()
-        .join('')
-        .replace(/\p{Cc}+/gu, ' ')
-        .trim();
-      if (text) return [...text].slice(0, MAX_LABEL_LENGTH).join('');
+      const name = publishBody.safeParse(parsed.body).data?.label;
+      if (name) return name;
     }
     return null;
   }

@@ -3,6 +3,13 @@ import path from 'node:path';
 import { expect, test, vi } from 'vitest';
 import axiosInstance from '@/services/axiosInstance';
 import { getAuthSession } from '@/services/requests/authSession';
+import {
+  clearSession,
+  onSessionEnded,
+  sessionGeneration,
+  startSession,
+} from '@/auth/sessionState';
+import { AuthMethod } from '../../../types/auth';
 
 const srcRoot = path.resolve(import.meta.dirname, '../..');
 
@@ -45,6 +52,50 @@ test('restores the cookie session with GET and no signed payload', async () => {
     expect(config.withCredentials).toBe(true);
     expect(config.data).toBeUndefined();
   } finally {
+    axiosInstance.defaults.adapter = previous;
+  }
+});
+
+test('an answer without a session ends the sign-in it was asked for, and no later one', async () => {
+  const session = {
+    stakeKey: 'stake_test1_session',
+    loginMethod: AuthMethod.HOT_WALLET,
+    expiresAt: '2099-01-01T00:00:00.000Z',
+  };
+  const ended = vi.fn();
+  const unsubscribe = onSessionEnded(ended);
+  let duringRequest = () => {};
+  const previous = axiosInstance.defaults.adapter;
+  axiosInstance.defaults.adapter = async (config) => {
+    duringRequest();
+    return {
+      data: '',
+      status: 204,
+      statusText: 'No Content',
+      headers: {},
+      config,
+    };
+  };
+  try {
+    // Never signed in.
+    await expect(getAuthSession()).resolves.toBeNull();
+    expect(ended).not.toHaveBeenCalled();
+
+    // The cookie went away while this page still shows the account.
+    startSession(session);
+    await expect(getAuthSession()).resolves.toBeNull();
+    expect(ended).toHaveBeenCalledOnce();
+    expect(sessionGeneration()).toBeNull();
+
+    // A new sign-in finished while the old answer was on its way.
+    startSession(session);
+    duringRequest = () => startSession(session);
+    await expect(getAuthSession()).resolves.toBeNull();
+    expect(ended).toHaveBeenCalledOnce();
+    expect(sessionGeneration()).not.toBeNull();
+  } finally {
+    unsubscribe();
+    clearSession();
     axiosInstance.defaults.adapter = previous;
   }
 });

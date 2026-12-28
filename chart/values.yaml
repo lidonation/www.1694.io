@@ -196,6 +196,9 @@ frontend:
   agentToolsEnabled: false
   # Chrome's WebMCP trial token. Public: the site sends it to every visitor.
   webmcpOriginTrialToken: ""
+  # Shown in the footer. The deploy jobs set both on every deploy.
+  releaseVersion: ""
+  buildNumber: ""
   labels:
     service: frontend
   image:
@@ -225,8 +228,8 @@ cnpg:
     maxSlotWalKeepSize: "15GB"
 
   # INTERNAL::1694 Grafana board (templates/cnpg.dashboard.yaml). Keep false
-  # here: production owns the one shared board, and only once the CI deployer
-  # can write to cattle-dashboards.
+  # here: production owns the one shared board and enables it in
+  # values.prod.yaml.
   dashboard:
     enabled: false
 

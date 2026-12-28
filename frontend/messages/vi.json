@@ -1280,6 +1280,7 @@
     "sourceCode": "Mã nguồn",
     "support": "Hỗ trợ",
     "independence": "Hồ sơ công khai độc lập. Không liên kết với GovTool.",
+    "release": "Bản phát hành {version} · Bản dựng {build}",
     "contribution": {
       "title": "Tham gia đóng góp",
       "loading": "Đang tải…",
@@ -4293,6 +4294,7 @@
     "scheduled": "Đã lên lịch",
     "paused": "Tạm dừng",
     "cancelled": "Đã hủy",
+    "replaced": "Đã thay thế",
     "unmatched": "Không thuộc hợp đồng nào được ghép",
     "matched": "Liên kết từ hành động đến hợp đồng là do được ghép, không phải do nguồn nào nêu.",
     "contract": "Hợp đồng",
@@ -7757,6 +7759,36 @@
     "budgetVotes": "Bỏ phiếu ngân sách",
     "grantRounds": "Vòng tài trợ"
   },
+  "memberRequests": {
+    "title": "Yêu cầu cấp vốn",
+    "requested": "Đã yêu cầu",
+    "memberVote": "Bỏ phiếu của thành viên",
+    "votes": "{yes} thuận · {no} chống · {abstain} trắng",
+    "outcome": {
+      "paid": "Đã cấp vốn",
+      "no-funds-left": "Được thông qua, hết tiền",
+      "not-passed": "Không được thông qua",
+      "not-paid": "Không có trong đợt chi trả"
+    },
+    "outcomeDetail": {
+      "no-funds-left": "Số phiếu thuận nhiều hơn phiếu chống, nhưng các yêu cầu có chênh lệch lớn hơn đã dùng hết tiền của vòng này. DAO trả toàn bộ một yêu cầu hoặc không trả.",
+      "not-passed": "Một yêu cầu được thông qua khi số phiếu thuận nhiều hơn phiếu chống.",
+      "not-paid": "Số phiếu thuận nhiều hơn phiếu chống, nhưng đợt chi trả của vòng này không có yêu cầu này. Chúng tôi không tìm thấy lý do do DAO công bố."
+    },
+    "payoutPrice": "DAO chi trả vòng này ở mức <price></price> mỗi ada: giá thị trường trừ 20%, để bảo vệ thành viên nếu giá giảm.",
+    "link": {
+      "vote": "Bỏ phiếu của thành viên",
+      "application": "Đơn yêu cầu",
+      "video": "Video giới thiệu"
+    },
+    "kpis": "Mục tiêu dự án đặt ra",
+    "kpi": "Chỉ số",
+    "kpiStart": "Lúc bắt đầu",
+    "kpiTarget": "Mục tiêu sáu tháng",
+    "kpiLatest": "Mới nhất",
+    "kpiMissing": "Chưa công bố",
+    "kpiNote": "Theo báo cáo của dự án, 1694.io chưa kiểm chứng. Nguồn:"
+  },
   "markdownEditor": {
     "toolbar": "Định dạng cho {field}",
     "textStyle": "Kiểu văn bản: {style}",
@@ -8209,7 +8241,23 @@
     "unavailable": "Hãy thử lại sau vài phút. Bạn vẫn có thể gửi báo cáo.",
     "retry": "Thử lại",
     "note": "Số liệu lấy từ dự án công khai 1694.io. Mới và Đã sửa được đếm theo tiêu đề của từng thay đổi nên không gồm công việc nội bộ. Tiêu đề bằng tiếng Anh.",
-    "showNumbers": "Hiện số liệu"
+    "showNumbers": "Hiện số liệu",
+    "gitLog": "Nhật ký Git",
+    "commits": "{count, plural, other {# commit}}",
+    "busiest": "Ngày nhiều nhất: {date}, với {count, number}",
+    "dayCommits": "{date}: {count, plural, =0 {không có commit} other {# commit}}",
+    "pickDay": "Chọn một ngày",
+    "less": "Ít",
+    "more": "Nhiều",
+    "earlierDay": "Trước đó",
+    "laterDay": "Sau đó",
+    "docsSeries": "Tài liệu và kiểm thử",
+    "otherSeries": "Công việc khác",
+    "loadingCommits": "Đang tải commit…",
+    "commitsUnavailable": "Không tải được các commit này.",
+    "noCommitsDay": "Không có commit nào trong ngày này.",
+    "noCommits": "Không có commit nào trong khoảng thời gian này.",
+    "gitLogNote": "Mỗi ô là một ngày theo giờ UTC. Không liệt kê các lần hợp nhất, bản phát hành tự động và công việc bảo mật."
   },
   "actionTypesPage": {
     "title": "Các loại hành động quản trị",

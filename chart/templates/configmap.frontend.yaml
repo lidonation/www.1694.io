@@ -6,6 +6,12 @@ metadata:
 data:
   SITEMAP_ENABLED: {{ .Values.frontend.sitemapEnabled | quote }}
   AGENT_TOOLS_ENABLED: {{ .Values.frontend.agentToolsEnabled | quote }}
+  {{- with .Values.frontend.releaseVersion }}
+  NEXT_PUBLIC_RELEASE_VERSION: {{ . | quote }}
+  {{- end }}
+  {{- with .Values.frontend.buildNumber }}
+  NEXT_PUBLIC_BUILD_NUMBER: {{ . | quote }}
+  {{- end }}
   {{- with .Values.frontend.webmcpOriginTrialToken }}
   WEBMCP_ORIGIN_TRIAL_TOKEN: {{ . | quote }}
   {{- end }}
