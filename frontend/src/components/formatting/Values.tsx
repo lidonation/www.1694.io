@@ -65,10 +65,13 @@ const subscribeZone = () => () => {};
 const browserZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
 const serverZone = () => 'UTC';
 
+const useBrowserZone = () =>
+  useSyncExternalStore(subscribeZone, browserZone, serverZone);
+
 export function useTimeOfDayFormatter() {
   const locale = useLocale();
   const { preferences } = usePreferences();
-  const zone = useSyncExternalStore(subscribeZone, browserZone, serverZone);
+  const zone = useBrowserZone();
   return (value: InstantValue) =>
     timeOfDayValue(value, locale, preferences.timeOfDay, zone);
 }
@@ -95,15 +98,19 @@ export function DateValue({
   epoch,
   now,
   hideEpoch = false,
+  besideTime = false,
 }: {
   value: InstantValue;
   epoch?: number | null;
   now?: number;
   hideEpoch?: boolean;
+  /** Stands beside a TimeOfDay, so it names the day in the zone of that time. */
+  besideTime?: boolean;
 }) {
   const locale = useLocale();
   const t = useTranslations('valueFormatting');
   const { preferences } = usePreferences();
+  const zone = useBrowserZone();
   const clock = useNow({
     updateInterval:
       preferences.dates === 'relative' && now === undefined
@@ -129,6 +136,9 @@ export function DateValue({
               locale,
               preferences.dates,
               now ?? clock.getTime(),
+              besideTime && !calendar && preferences.timeOfDay === 'local'
+                ? zone
+                : 'UTC',
             )}
           </time>
         </ExactValue>

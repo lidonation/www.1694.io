@@ -14,6 +14,14 @@ import { recordHandoff } from '@/lib/external/recordHandoff';
 import { FigureBySource } from '@/components/budget/FigureBySource';
 import { FigureStub } from '@/components/budget/FigureStub';
 import { BudgetBar } from '@/components/budget/BudgetBar';
+import {
+  NotAvailable,
+  TrackedProject,
+  TrackingReading,
+  TrackingUnavailable,
+  WholeContracts,
+} from '@/components/budget/TreasuryTracking';
+import { milestonesStartOpen, trackingProblem } from '@/lib/treasuryTracking';
 import { useSummaryTranslations } from '@/components/budget/useSummaryTranslations';
 import {
   adaValue,
@@ -178,11 +186,17 @@ const trackingKeys = {
   wallet: 'trackedWallet',
   unmatched: 'trackedUnmatched',
 } as const;
-/** Which vendor projects this withdrawal paid, or why none is listed. */
+type Treasury = NonNullable<ActionCards['treasury']>;
+/** Which vendor projects this withdrawal paid and their milestones, or why none is listed. */
 function TrackedProjects({
   tracking,
+  contracts,
+  explained,
 }: {
-  tracking: NonNullable<NonNullable<ActionCards['treasury']>['tracking']>;
+  tracking: NonNullable<Treasury['tracking']>;
+  contracts: NonNullable<Treasury['distribution']>['contracts'];
+  /** The reason is already given beside "Not available". */
+  explained: boolean;
 }) {
   const t = useActionCardTranslations();
   const id = useId();
@@ -193,22 +207,43 @@ function TrackedProjects({
       ),
     ).values(),
   ];
+  const startOpen = milestonesStartOpen(contracts);
+  const listed = tracking.state === 'project';
+  if (explained && !listed && !vendors.length) return null;
   return (
     <div className="gap-space-2 flex min-w-0 flex-col">
-      <p id={id} className="type-body-small text-text-secondary">
-        {t(trackingKeys[tracking.state])}
-      </p>
-      {tracking.state === 'project' && (
-        <ul aria-labelledby={id} className="gap-space-2 flex min-w-0 flex-col">
-          {tracking.matches.map(({ instanceId, projectId }) => (
-            <li
-              key={`${instanceId}/${projectId}`}
-              className="type-mono wrap-anywhere"
-              translate="no"
-            >
-              {projectId}
-            </li>
-          ))}
+      {(listed || !explained) && (
+        <p id={id} className="type-body-small text-text-secondary">
+          {t(trackingKeys[tracking.state])}
+        </p>
+      )}
+      {listed && (
+        <ul aria-labelledby={id} className="gap-space-4 flex min-w-0 flex-col">
+          {tracking.matches.map(({ instanceId, projectId }) => {
+            const contract = contracts.find(
+              (c) =>
+                c.id === projectId &&
+                (!c.instance || c.instance === instanceId),
+            );
+            return (
+              <li
+                key={`${instanceId}/${projectId}`}
+                className="gap-space-2 flex min-w-0 flex-col"
+              >
+                <span className="type-mono wrap-anywhere" translate="no">
+                  {projectId}
+                </span>
+                {contract?.title && (
+                  <span className="type-body-small" lang="und" translate="no">
+                    {contract.title}
+                  </span>
+                )}
+                {contract && (
+                  <TrackedProject project={contract} defaultOpen={startOpen} />
+                )}
+              </li>
+            );
+          })}
         </ul>
       )}
       {vendors.map(({ slug, name }) => (
@@ -243,6 +278,10 @@ export function ActionTreasury({
   const awaiting = status === 'voting' || status === 'ratified';
   const d = treasury.distribution;
   const milestone = d?.mode === 'milestones';
+  const problem = enacted && d ? trackingProblem(d) : null;
+  // Where the chain is read, a missing figure is never the organisation's to publish.
+  const tracked = Boolean(d?.basis);
+  const wholeContracts = d?.wholeContracts ?? [];
   const parts: Array<{
     key: 'paid' | 'scheduled' | 'paused' | 'cancelled' | 'unmatched';
     value: string | null;
@@ -259,15 +298,24 @@ export function ActionTreasury({
   if (!enacted) awarded = <ActionAmount value="0" />;
   else if ('amountLovelace' in treasury.awarded)
     awarded = <ActionAmount value={treasury.awarded.amountLovelace} />;
-  let distributed: ReactNode = (
-    <SourceFigure
-      figure={treasury.distributed}
-      metric={t('distributed')}
-      groupName={groupName}
-    />
-  );
+  const sourceFigure = (key: 'distributed' | 'returned') => {
+    const figure = treasury[key];
+    if (
+      tracked &&
+      (!figure ||
+        figure.availability === 'not published' ||
+        figure.availability === 'not imported')
+    )
+      return <NotAvailable />;
+    return (
+      <SourceFigure figure={figure} metric={t(key)} groupName={groupName} />
+    );
+  };
+  let distributed = sourceFigure('distributed');
   if (milestone) {
-    distributed = (
+    distributed = tracked ? (
+      <NotAvailable />
+    ) : (
       <FigureStub metric={t('distributed')} state="not-published" />
     );
     if (d.completed !== null && d.total !== null)
@@ -316,11 +364,7 @@ export function ActionTreasury({
             </div>
             <div className="gap-space-2 flex min-w-0 flex-col">
               <h3 className="type-caption-strong">{t('returned')}</h3>
-              <SourceFigure
-                figure={treasury.returned}
-                metric={t('returned')}
-                groupName={groupName}
-              />
+              {sourceFigure('returned')}
               {treasury.returned &&
                 'value' in treasury.returned &&
                 treasury.returned.value === 0 && (
@@ -352,15 +396,32 @@ export function ActionTreasury({
             amount
           />
         )}
-      {enacted && d?.mode === 'ada' && unmatched && !('value' in unmatched) && (
-        <FigureStub metric={t('unmatched')} state="not-published" />
+      {enacted &&
+        !tracked &&
+        d?.mode === 'ada' &&
+        unmatched &&
+        !('value' in unmatched) && (
+          <FigureStub metric={t('unmatched')} state="not-published" />
+        )}
+      {enacted &&
+        (d?.matched || wholeContracts.length > 0) &&
+        treasury.tracking?.state !== 'project' && (
+          <p className="type-body-small text-text-secondary">{t('matched')}</p>
+        )}
+      {problem && (
+        <TrackingUnavailable labelled problem={problem} reading={d?.reading} />
       )}
-      {enacted && d?.matched && treasury.tracking?.state !== 'project' && (
-        <p className="type-body-small text-text-secondary">{t('matched')}</p>
+      {enacted && !problem && d?.reading && (
+        <TrackingReading reading={d.reading} />
       )}
       {enacted && treasury.tracking && (
-        <TrackedProjects tracking={treasury.tracking} />
+        <TrackedProjects
+          tracking={treasury.tracking}
+          contracts={d?.contracts ?? []}
+          explained={problem !== null}
+        />
       )}
+      {enacted && <WholeContracts contracts={wholeContracts} />}
       <h3 className="type-title-sm">{t(paidToKey)}</h3>
       {treasury.withdrawalsAvailability === 'not published' ? (
         <FigureStub metric={t('paidTo')} state="not-published" />

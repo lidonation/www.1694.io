@@ -74,6 +74,7 @@ export const proposalDetailNamespaces = [
   'proposalDetail',
   'proposalGroups',
   'proposalOnchain',
+  'treasuryTracking',
   'votesTab',
 ] as const satisfies readonly ClientNamespace[];
 

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+### Added
+
+- The page of a treasury withdrawal and of its proposal list every milestone of the funded project: its name, amount, state, date and transaction, with the time the figures were last read from the chain. A withdrawal tracked only as a whole contract shows what the contract received, sent out, returned and holds. One paid to an ordinary wallet says that no milestones are published (#871)
+
 ### Changed
 
 - Budget proposal cards stand two to a row on wide screens instead of three, so payment lines and recipient addresses have room

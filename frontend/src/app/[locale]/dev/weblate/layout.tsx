@@ -24,6 +24,7 @@ export default routeMessagesLayout([
   'proposalGroups',
   'proposalOnchain',
   'proposalToolbar',
+  'treasuryTracking',
   'voter',
   'votesTab',
 ]);

@@ -282,6 +282,24 @@ Built in #870. The queue writes the tables and the API only reads them.
 
 The payment and return figures typed in on 19 November 2026 are no longer read. Their copies in `funding_cycles` stay for the migrations that wrote them, and every reader replaces them with the chain's.
 
+## What the pages show
+
+Built in #871. The proposal page and the action page draw the same parts, from [`TreasuryTracking`](../../frontend/src/components/budget/TreasuryTracking.tsx).
+
+- **One row for each milestone**, in order of position: name, state, date, amount and transaction. A milestone that pays in two assets is one row with both amounts.
+- The name is the project's own label. When two milestones share a label, "Milestone 9" stands beside it. Without a label, "Milestone 9" is the name.
+- A paid, paused, cancelled or replaced milestone shows the date of its transaction. A scheduled one shows the date it can be claimed from, and its link opens the transaction that last changed it.
+- "Ready to claim" is worked out on the page: scheduled, and its date has passed.
+- Each state has its word and its own mark, so it reads without colour.
+- With more than 25 milestones on a page, every project's list starts closed. Its counts by state stay in view.
+- A whole contract always shows received, sent out, returned and held in ada. Its other movements, such as paid to vendors, show when they are not zero.
+- The reasons and state names are translated on the site. The API's own `reason` and `note` are in English and are not shown.
+- Transactions always open on Mainnet, and Preview adds a Mainnet label.
+- The "As of" date is the day in the time zone its time is given in: UTC, or the reader's own zone when they chose local time.
+- "Not available" for what was returned gives its own reason on the proposal page, where it stands in a separate section.
+
+`/en/dev/treasury-tracking` shows every page state on a development build.
+
 ## Preview
 
 The funded contracts are on Mainnet, so **Preview reads the Mainnet contracts, read only**.

@@ -1,0 +1,158 @@
+import { z } from 'zod';
+
+const count = z.string().regex(/^\d+$/);
+const instant = z.iso.datetime({ offset: true });
+
+const trackedMilestone = z.object({
+  // The project's own label, which two of its milestones can share.
+  id: z.string(),
+  position: z.number().int().positive(),
+  asset: z.string(),
+  amount: z.string().regex(/^\d+(?:\.\d+)?$/),
+  state: z.enum(['paid', 'scheduled', 'paused', 'cancelled', 'replaced']),
+  claimFrom: instant,
+  changedAt: instant,
+  txHash: z.string().regex(/^[0-9a-f]{64}$/),
+});
+/** What the chain adds to one contract entry of a proposal or an action. */
+export const trackedProjectFields = {
+  /** The treasury contract. Two of them can use the same project ID. */
+  instance: z.string().optional(),
+  sharedWith: z.array(z.string()).optional().catch(undefined),
+  // A list that cannot be read is left out; the totals beside it still stand.
+  milestones: z.array(trackedMilestone).optional().catch(undefined),
+};
+
+const reading = z.object({
+  state: z.enum(['current', 'stale', 'unbalanced', 'not-read', 'off']),
+  readAt: instant.nullable(),
+  block: z.number().int().nonnegative().nullable(),
+});
+export const contractFlows = [
+  'received',
+  'otherIn',
+  'movedIn',
+  'paid',
+  'sentOut',
+  'movedOut',
+  'depositOut',
+  'returned',
+  'held',
+] as const;
+const wholeContract = z.object({
+  instanceId: z.string(),
+  label: z.string().nullable(),
+  reading,
+  assets: z
+    .array(
+      z.object({
+        unit: z.string(),
+        ticker: z.string(),
+        decimals: z.number().int().min(0).max(30),
+        ...(Object.fromEntries(
+          contractFlows.map((flow) => [flow, count]),
+        ) as Record<(typeof contractFlows)[number], typeof count>),
+      }),
+    )
+    .nullable(),
+  uncollected: count.nullable(),
+});
+/** What the figures of an action rest on (#864, "Page states"). */
+const basis = z.enum([
+  'project',
+  'contract',
+  'wallet',
+  'unmatched',
+  'unknown-contract',
+  'not-enacted',
+]);
+/** Absent on a record with no action, and from an older API. */
+export const trackingFields = {
+  basis: basis.optional().catch(undefined),
+  reading: reading.nullish().catch(undefined),
+  wholeContracts: z.array(wholeContract).optional().catch(undefined),
+};
+
+export type TrackedMilestone = z.infer<typeof trackedMilestone>;
+export type TreasuryReading = z.infer<typeof reading>;
+export type WholeContract = z.infer<typeof wholeContract>;
+export interface Tracking {
+  mode: 'ada' | 'milestones' | 'unavailable';
+  basis?: z.infer<typeof basis>;
+  reading?: TreasuryReading | null;
+}
+
+export function readingProblem(reading: TreasuryReading | null | undefined) {
+  const state = reading?.state;
+  return state === 'off' || state === 'not-read' || state === 'unbalanced'
+    ? state
+    : null;
+}
+/** Why there are no project figures to show; null while there are. */
+export function trackingProblem({ mode, basis, reading }: Tracking) {
+  if (!basis) return null;
+  // Each whole contract gives its own reading.
+  if (basis === 'contract') return basis;
+  const unread = readingProblem(reading);
+  if (unread) return unread;
+  if (basis !== 'project') return basis;
+  return mode === 'unavailable' ? 'project-not-found' : null;
+}
+export type TrackingProblem = NonNullable<ReturnType<typeof trackingProblem>>;
+
+export type MilestoneRow = Omit<TrackedMilestone, 'asset' | 'amount'> & {
+  /** One milestone can pay in two assets; ada beside another is only the minimum its output needs. */
+  amounts: Pick<TrackedMilestone, 'asset' | 'amount'>[];
+  /** Its label is on another milestone of the same project too. */
+  repeated: boolean;
+};
+export function milestoneRows(
+  milestones: readonly TrackedMilestone[],
+): MilestoneRow[] {
+  const rows = new Map<number, MilestoneRow>();
+  for (const { asset, amount, ...milestone } of milestones) {
+    const row = rows.get(milestone.position);
+    if (!row)
+      rows.set(milestone.position, {
+        ...milestone,
+        amounts: [{ asset, amount }],
+        repeated: false,
+      });
+    else if (asset === 'ADA') row.amounts.push({ asset, amount });
+    else row.amounts.unshift({ asset, amount });
+  }
+  const labels = new Map<string, number>();
+  for (const { id } of rows.values()) labels.set(id, (labels.get(id) ?? 0) + 1);
+  return [...rows.values()]
+    .map((row) => ({ ...row, repeated: labels.get(row.id)! > 1 }))
+    .sort((a, b) => a.position - b.position);
+}
+
+/** Above this many milestones on one page, each project's list starts closed. */
+const OPEN_MILESTONES = 25;
+export const milestonesStartOpen = (
+  contracts: readonly { milestones?: readonly TrackedMilestone[] }[],
+) =>
+  contracts.reduce(
+    (sum, { milestones = [] }) =>
+      sum + new Set(milestones.map(({ position }) => position)).size,
+    0,
+  ) <= OPEN_MILESTONES;
+
+/** A scheduled milestone can be claimed once its date has passed; the chain has no state for it. */
+export const milestoneState = (
+  { state, claimFrom }: Pick<TrackedMilestone, 'state' | 'claimFrom'>,
+  now: number,
+) =>
+  state === 'scheduled' && Date.parse(claimFrom) <= now
+    ? ('ready' as const)
+    : state;
+export type MilestoneState = ReturnType<typeof milestoneState>;
+
+/** An amount in an asset's smallest unit as an exact decimal. */
+export function unitAmount(amount: string, decimals: number): string {
+  if (!decimals) return amount;
+  const digits = amount.padStart(decimals + 1, '0');
+  const fraction = digits.slice(-decimals).replace(/0+$/, '');
+  return digits.slice(0, -decimals) + (fraction && `.${fraction}`);
+}
