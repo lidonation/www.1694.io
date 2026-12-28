@@ -1,5 +1,9 @@
 import { afterEach, expect, test, vi } from 'vitest';
-import { escapeHtml, renderLoopbackStatus } from '@/lib/loopbackStatus';
+import {
+  escapeHtml,
+  minimalStatusPage,
+  renderLoopbackStatus,
+} from '@/lib/loopbackStatus';
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -60,4 +64,27 @@ test('a failed or rejected local render lets the caller fall back', async () => 
   );
   expect(await renderLoopbackStatus('/en/x', {}, 404, {})).toBeNull();
   expect(await renderLoopbackStatus('/en/x', {}, 404, {})).toBeNull();
+});
+
+test('the minimal page keeps the status, is kept out of search and escapes its text', async () => {
+  const response = minimalStatusPage(
+    { locale: 'de', title: '<Weg> & fort', href: '/de/a"b', label: "Zu 'A'" },
+    404,
+    { 'Cache-Control': 'private, no-store' },
+  );
+  expect(response.status).toBe(404);
+  expect(response.headers.get('cache-control')).toBe('private, no-store');
+  const page = new DOMParser().parseFromString(
+    await response.text(),
+    'text/html',
+  );
+  expect(page.documentElement.lang).toBe('de');
+  expect(page.title).toBe('<Weg> & fort | 1694.io');
+  expect(page.querySelector('meta[name=robots]')?.getAttribute('content')).toBe(
+    'noindex, follow',
+  );
+  expect(page.querySelector('h1')?.textContent).toBe('<Weg> & fort');
+  const link = page.querySelector('a');
+  expect(link?.getAttribute('href')).toBe('/de/a"b');
+  expect(link?.textContent).toBe("Zu 'A'");
 });

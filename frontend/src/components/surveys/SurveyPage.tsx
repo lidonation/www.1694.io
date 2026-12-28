@@ -2,16 +2,11 @@
 
 import { useRef, useState, type ReactNode } from 'react';
 import { useFormatter, useNow, useTranslations } from 'next-intl';
-import { useRouter } from 'next/navigation';
 import { Alert } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
-import { BreadcrumbRow } from '@/components/ui/BreadcrumbRow';
-import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
-import { sectionTrail } from '@/lib/pageTrails';
 import { Button } from '@/components/ui/Button';
 import { cx } from '@/components/ui/classes';
 import { Link } from '@/components/ui/Link';
-import { StatePanel } from '@/components/ui/StatePanel';
 import { useGovernanceSession } from '@/components/votingCenter/useVotingCenter';
 import { useCopyOutcome } from '@/hooks/useCopyOutcome';
 import { useReceipts } from '@/hooks/useReceipts';
@@ -29,6 +24,7 @@ import { SurveyAnswerAccess, useScriptDRep } from './SurveyAnswerAccess';
 import { SurveyAnswerForm } from './SurveyAnswerForm';
 import { SurveyAnswerReview } from './SurveyAnswerReview';
 import type { SurveyAnswerDraft } from './surveyAnswerDraft';
+import { SurveyFailure, SurveyFrame } from './SurveyFailure';
 import { SurveyFold } from './SurveyFold';
 import { SurveyResults } from './SurveyResults';
 import { SurveyResponses } from './SurveyResponses';
@@ -606,36 +602,13 @@ function AvailableSurvey({
 }
 
 export function SurveyPage({ result }: { result: SurveyPageRead }) {
-  const t = useTranslations('surveyDetail');
-  const router = useRouter();
+  if (result.kind !== 'ok') return <SurveyFailure kind={result.kind} />;
   return (
-    <div className="pt-space-6 pb-space-9 mx-auto max-w-6xl min-w-0 px-4 has-data-survey-editing:max-w-5xl md:px-8">
-      <BreadcrumbRow>
-        <Breadcrumbs items={sectionTrail(t('home'), t('survey'))} />
-      </BreadcrumbRow>
-      {result.kind === 'ok' ? (
-        <AvailableSurvey
-          key={`${result.survey.tx_hash}/${result.survey.survey_index}`}
-          {...result}
-        />
-      ) : (
-        <div className="mt-space-8">
-          <StatePanel
-            headingLevel={1}
-            variant="page"
-            title={t(result.kind === 'not-found' ? 'notFound' : 'unavailable')}
-            actions={
-              result.kind === 'unavailable'
-                ? [{ children: t('retry'), onClick: () => router.refresh() }]
-                : []
-            }
-          >
-            {t(
-              result.kind === 'not-found' ? 'notFoundBody' : 'unavailableBody',
-            )}
-          </StatePanel>
-        </div>
-      )}
-    </div>
+    <SurveyFrame>
+      <AvailableSurvey
+        key={`${result.survey.tx_hash}/${result.survey.survey_index}`}
+        {...result}
+      />
+    </SurveyFrame>
   );
 }

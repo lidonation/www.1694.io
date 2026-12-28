@@ -51,7 +51,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!isLocale(locale)) return {};
   const t = await getTranslations({ locale, namespace: 'surveyDetail' });
   const reference = surveyReference(tx_hash, index);
-  if (!reference) return { title: t('notFound') };
+  // The proxy answers a missing survey with a 404 (surveyRouteResponse). This
+  // covers what it lets through: an in-app visit, or a read that failed.
+  const robots = { index: false, follow: true };
+  if (!reference) return { title: t('notFound'), robots };
   // The OG queue keys a survey as `<tx hash>#<index>` (#797).
   const id = reference.replace('/', '#');
   // Read beside the record, so the page waits for the slower of the two only.
@@ -60,7 +63,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     getOgImageHash('survey', id, locale),
   ]);
   if (read.kind !== 'ok')
-    return { title: t(read.kind === 'not-found' ? 'notFound' : 'unavailable') };
+    return {
+      title: t(read.kind === 'not-found' ? 'notFound' : 'unavailable'),
+      robots,
+    };
   const { survey, presentation } = read;
   const verified = presentation.status === 'verified' ? presentation : null;
   const title = surveyTitle(read) ?? t('untitled');

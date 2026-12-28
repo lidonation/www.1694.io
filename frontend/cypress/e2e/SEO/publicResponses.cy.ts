@@ -263,6 +263,16 @@ const cases: { path: string; expected: ResponseExpectation }[] = [
       indexable: true,
     },
   })),
+  // 4 does not exist. The others can never name a survey.
+  ...[
+    `/en${survey(4)}`,
+    `/de${survey(4)}`,
+    survey(4),
+    `/en${survey(65536)}`,
+    '/en/cardano-governance-surveys/not-a-hash/0',
+  ].map((path) => ({ path, expected: { status: 404, indexable: false } })),
+  // 2 could not be read, which says nothing about whether it exists.
+  { path: `/en${survey(2)}`, expected: { status: 200, indexable: false } },
   {
     path: '/en/cardano-treasury-funded-entities/kijani-labs/dispute',
     expected: { status: 200, indexable: false },
@@ -1145,7 +1155,10 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
               },
             ),
           );
-        } else if (path.includes('/cardano-governance-surveys/')) {
+        } else if (
+          expected.indexable &&
+          path.includes('/cardano-governance-surveys/')
+        ) {
           const canonical = expected.canonical ?? '';
           const id = `${origin}${path.replace(/^\/\w+/, '')}#survey`;
           const root = pageRoot(document);
@@ -1561,15 +1574,28 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
       );
     });
 
-  it('publishes no markup for a survey that could not be read', () => {
-    cy.request<string>(`/en${survey(2)}`).then(({ body }) => {
-      const document = parse(body);
-      expect(document.body.textContent).to.contain(
-        english.surveyDetail.unavailable,
-      );
-      expect(webpageData(document)).to.deep.equal([]);
+  for (const { name, index, text } of [
+    {
+      name: 'does not exist',
+      index: 4,
+      text: english.surveyDetail.notFoundBody,
+    },
+    {
+      name: 'could not be read',
+      index: 2,
+      text: english.surveyDetail.unavailable,
+    },
+  ])
+    it(`publishes no markup for a survey that ${name}`, () => {
+      cy.request<string>({
+        url: `/en${survey(index)}`,
+        failOnStatusCode: false,
+      }).then(({ body }) => {
+        const document = parse(body);
+        expect(document.body.textContent).to.contain(text);
+        expect(webpageData(document)).to.deep.equal([]);
+      });
     });
-  });
 
   for (const { name, path, heading, api, comment } of [
     {

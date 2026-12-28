@@ -62,6 +62,7 @@ test('links the survey OG image by its latest stored hash', async () => {
     height: 630,
     alt: TITLE,
   };
+  expect(metadata).not.toHaveProperty('robots');
   expect(metadata).toMatchObject({
     title: TITLE,
     description: survey.description,
@@ -106,17 +107,24 @@ test('falls back to the verified off-chain title, then the untitled label', asyn
   );
 });
 
-test('gives a missing, unavailable or malformed survey no object card', async () => {
+test('keeps a missing, unavailable or malformed survey out of search, with no object card', async () => {
   vi.mocked(getOgImageHash).mockResolvedValue(HASH);
   vi.mocked(readSurvey).mockResolvedValueOnce({ kind: 'not-found' });
-  expect(await page.generateMetadata(params())).toEqual({
-    title: expect.any(String),
+  // Kept out of search too (#879): only these keys, so no canonical address.
+  const noRecord = (title: string) => ({
+    title,
+    robots: { index: false, follow: true },
   });
+  expect(await page.generateMetadata(params())).toEqual(
+    noRecord('Survey not found'),
+  );
   vi.mocked(readSurvey).mockResolvedValueOnce({ kind: 'unavailable' });
-  expect(await page.generateMetadata(params())).not.toHaveProperty('openGraph');
+  expect(await page.generateMetadata(params())).toEqual(
+    noRecord('Survey unavailable'),
+  );
   vi.mocked(getOgImageHash).mockClear();
-  expect(await page.generateMetadata(params('not-a-hash'))).not.toHaveProperty(
-    'openGraph',
+  expect(await page.generateMetadata(params('not-a-hash'))).toEqual(
+    noRecord('Survey not found'),
   );
   expect(getOgImageHash).not.toHaveBeenCalled();
 });

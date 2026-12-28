@@ -1,4 +1,5 @@
 import { mboRouteResponse } from '@/lib/mboRouteResponse';
+import { surveyRouteResponse } from '@/lib/surveyRouteResponse';
 import { entityDirectoryPath, legacyEntityPath } from '@/lib/entityRoutes';
 import { entityRouteResponse } from '@/lib/entityRouteResponse';
 import { webMcpTrialToken } from '@/lib/agentTools.server';
@@ -152,6 +153,11 @@ async function routeResponse(request) {
     head: request.method === 'HEAD',
   });
   if (mboResponse) return mboResponse;
+  const surveyResponse = await surveyRouteResponse(new URL(request.url), {
+    document: isDocumentRequest(request),
+    head: request.method === 'HEAD',
+  });
+  if (surveyResponse) return surveyResponse;
   const entityResponse = await entityRouteResponse(new URL(request.url), {
     document: isDocumentRequest(request),
     head: request.method === 'HEAD',

@@ -7,7 +7,7 @@
 - R2: Public list links keep `prefetch={false}`. Neither rendering nor focusing
   a list link fetches its detail. Keyboard Enter starts the destination read.
 - R3: Canonicalization and locale validation remain ahead of the detail boundary.
-  Existing unavailable/not-found presentation and streaming HTTP behavior remain.
+  Existing unavailable/not-found presentation remains.
 - R4: Detail data stays request-time (`no-store`, omitted credentials); viewer
   eligibility remains a browser/session concern. A later document reads afresh.
 
@@ -18,8 +18,13 @@ not a new route-level `loading.tsx` that would move those checks beneath another
 boundary. Only `readSurvey` moves into an async child. The parent survey-list
 loader is untouched. Its existing boundary can already commit a 200 before a
 canonical redirect, in which case Next carries the redirect in the stream rather
-than an HTTP Location header. This work does not promote survey API errors to
-HTTP 404/503: the existing detail page renders those as page states with HTTP 200.
+than an HTTP Location header. A survey that could not be read is a page state with
+HTTP 200, not a 503.
+
+Since #879 the proxy asks the survey API first whether the survey exists, so a
+missing one or an invalid address answers 404 (`surveyRouteResponse`). It waits at
+most one second. After that the page renders and shows the placeholder, and a
+survey that turns out to be missing has `noindex` but answers 200.
 
 Pending chrome reuses the current detail width, breadcrumb and shared Skeleton
 with existing design tokens. No answer/tab controls, fabricated figures, animated

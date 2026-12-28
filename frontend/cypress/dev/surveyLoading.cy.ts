@@ -64,9 +64,10 @@ for (const copy of [
     cy.get('@revision').then((revision) => {
       cy.get('h1').should('have.text', `Preview fixture ${revision}`);
     });
+    // The proxy asks whether the survey exists before the page reads it (#879).
     cy.request(`${api}/__requests`)
       .its('body')
-      .should('deep.equal', [`/surveys/${hash}/0`]);
+      .should('deep.equal', Array(2).fill(`/surveys/${hash}/0`));
   });
 }
 
