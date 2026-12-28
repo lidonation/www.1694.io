@@ -198,6 +198,25 @@ describe('entity profile', () => {
     }
   });
 
+  test.each([
+    ['public_record', "Logo from the entity's public website or profile."],
+    ['entity', 'Logo shown with permission.'],
+  ] as const)('a logo from %s says where it came from', (source, line) => {
+    const path = '/images/funding-groups/big-blymp-0.png';
+    profile({
+      ...kijani,
+      identity: {
+        ...kijani.identity,
+        logo: {
+          value: { light: path, dark: path, permission: 'Recorded' },
+          source,
+          recordedOn: '2026-12-28',
+        },
+      },
+    });
+    expect(screen.getByText(line)).toBeVisible();
+  });
+
   test('every identity detail says where it came from, links leave 1694.io', () => {
     profile({
       ...kijani,

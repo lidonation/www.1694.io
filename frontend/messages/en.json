@@ -5180,6 +5180,7 @@
       "fromRecord": "From the public record · read {date}",
       "fromEntity": "From the entity · {date}",
       "logoShown": "Logo shown with permission.",
+      "logoPublic": "Logo from the entity's public website or profile.",
       "noLogo": "No logo: we show a logo only with permission."
     },
     "actions": {
