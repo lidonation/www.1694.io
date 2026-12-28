@@ -70,6 +70,8 @@ backend:
 
 frontend:
   sitemapEnabled: true
+  autoscaling:
+    enabled: true
 
 queue:
   # Mainnet only: preview draws English OG images alone.

@@ -1,0 +1,56 @@
+{{- if and (.Values.httpRoute | default dict).enabled (.Values.crawlerGuard | default dict).enabled }}
+{{- $_ := required "gateway.hosts must contain the application hostname" .Values.gateway.hosts }}
+# Crawler guard: user agents matching crawlerGuard.userAgentRegex get a 403 from
+# Traefik before any backend. As in probe-guard, the allow list holds only a
+# TEST-NET address, so no real client passes. Traefik ranks a header match above
+# the site and API PathPrefix / routes; every other request is unchanged.
+apiVersion: traefik.io/v1alpha1
+kind: Middleware
+metadata:
+  name: crawler-guard
+  namespace: {{ .Values.namespace }}
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: crawler-guard
+spec:
+  ipAllowList:
+    sourceRange:
+      - 192.0.2.1/32
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: crawler-guard
+  namespace: {{ .Values.namespace }}
+  labels:
+    app.kubernetes.io/managed-by: Helm
+    app.kubernetes.io/component: crawler-guard
+spec:
+  parentRefs: {{- include "www-1694.gateway.parentRefs" (dict "root" $) | nindent 4 }}
+  hostnames:
+  {{- range .Values.gateway.hosts }}
+    - {{ . | quote }}
+  {{- end }}
+  {{- with .Values.gateway.api }}
+    - {{ . | quote }}
+  {{- end }}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+          headers:
+            - type: RegularExpression
+              name: User-Agent
+              value: {{ required "crawlerGuard.userAgentRegex is required" .Values.crawlerGuard.userAgentRegex | quote }}
+      filters:
+        - type: ExtensionRef
+          extensionRef:
+            group: traefik.io
+            kind: Middleware
+            name: crawler-guard
+      # Never reached (the Middleware refuses first); a route needs a backend.
+      backendRefs:
+        - name: "{{ $.Chart.Name }}-frontend-service"
+          port: 80
+{{- end }}

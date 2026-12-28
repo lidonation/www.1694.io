@@ -240,9 +240,35 @@
         }
       }
     },
+    "crawlerGuard": {
+      "type": "object",
+      "required": [
+        "enabled",
+        "userAgentRegex"
+      ],
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "userAgentRegex": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
     "frontend": {
       "type": "object",
       "properties": {
+        "autoscaling": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["enabled", "maxReplicas", "targetCPU"],
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "maxReplicas": { "type": "integer", "minimum": 1 },
+            "targetCPU": { "type": "string", "pattern": "^[1-9][0-9]*m?$" }
+          }
+        },
         "sitemapEnabled": {
           "type": "boolean"
         },

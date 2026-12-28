@@ -106,6 +106,7 @@ This document tracks the iterative loops of Spec-Driven Development for the 1694
 
 ### In Progress
 
+- **Frontend overload protection ([spec](specs/frontend-overload-protection.md), in review)**: Traefik refuses the crawler that took the site down on 2026-12-28, the frontend has more CPU and scales from 2 to 5 pods in production, and slow health checks no longer take every pod out of rotation at once.
 - **Chat messages sent by the queue ([spec](specs/810-chat-delivery-queue.md), #810, in review)**: the queue pods send Telegram, Discord and Signal messages and read Signal replies, so failed and delayed sends show on the queue dashboard. Rate-limit pauses hold in every pod. Linking, status and test messages stay in the backend. A live message on each channel and one Signal link on Preview remain.
 - **Notice jobs in the queue ([spec](specs/notice-jobs-queue.md), #811, in review)**: the timers that decide who is told about a vote, action, poll or delegation change run as queue jobs that fail when they could not do their work. The hourly vote notifications no longer repeat after a crash.
 - **Survey publishing in the queue ([runbook](runbooks/survey-publishing.md), #809, in review)**: the queue publishes action surveys on chain, one run at a time, and shows each run and transaction hash on the dashboard. It publishes wherever the platform wallet Secret is set; there is no separate switch.
