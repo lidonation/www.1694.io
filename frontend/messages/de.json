@@ -5252,6 +5252,7 @@
       "fromRecord": "Aus dem öffentlichen Bestand · gelesen am {date}",
       "fromEntity": "Von der Organisation · {date}",
       "logoShown": "Logo mit Erlaubnis gezeigt.",
+      "logoPublic": "Logo von der öffentlichen Website oder dem öffentlichen Profil der Organisation.",
       "noLogo": "Kein Logo: Wir zeigen ein Logo nur mit Erlaubnis."
     },
     "actions": {

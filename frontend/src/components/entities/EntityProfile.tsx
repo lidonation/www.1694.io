@@ -142,7 +142,13 @@ function Identity({ profile }: { profile: Profile }) {
         );
       })}
       <p className="type-caption text-text-secondary">
-        {t(logo ? 'identity.logoShown' : 'identity.noLogo')}
+        {t(
+          !logo
+            ? 'identity.noLogo'
+            : logo.source === 'entity'
+              ? 'identity.logoShown'
+              : 'identity.logoPublic',
+        )}
       </p>
     </Section>
   );

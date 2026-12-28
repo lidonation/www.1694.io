@@ -5252,6 +5252,7 @@
       "fromRecord": "Từ hồ sơ công khai · đọc ngày {date}",
       "fromEntity": "Từ tổ chức · {date}",
       "logoShown": "Logo được hiển thị khi có sự cho phép.",
+      "logoPublic": "Logo lấy từ trang web hoặc hồ sơ công khai của tổ chức.",
       "noLogo": "Không có logo: chúng tôi chỉ hiển thị logo khi được cho phép."
     },
     "actions": {

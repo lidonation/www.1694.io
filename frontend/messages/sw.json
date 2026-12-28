@@ -5252,6 +5252,7 @@
       "fromRecord": "Kutoka kwenye rekodi ya umma · ilisomwa {date}",
       "fromEntity": "Kutoka kwa taasisi · {date}",
       "logoShown": "Nembo imeonyeshwa kwa ruhusa.",
+      "logoPublic": "Nembo imetoka kwenye tovuti au wasifu wa umma wa taasisi.",
       "noLogo": "Hakuna nembo: tunaonyesha nembo kwa ruhusa tu."
     },
     "actions": {
