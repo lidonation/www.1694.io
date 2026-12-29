@@ -10,7 +10,53 @@ export const READABLE_TABLES = [
   'funding_groups',
   'funding_cycles',
   'funding_cycle_actions',
+  'entity_slugs',
+  'entity_groups',
 ];
+
+/**
+ * Tables that also hold something private, such as the evidence a reviewer wrote
+ * down: only these columns can be read. A draft proposal is stored without its text.
+ */
+export const READABLE_COLUMNS: Readonly<Record<string, readonly string[]>> = {
+  entities: ['id', 'slug', 'kind'],
+  entity_merges: ['entity_id', 'into_entity_id'],
+  entity_details: ['entity_id', 'field', 'value', 'recorded_on'],
+  entity_governance_actions: ['entity_id', 'network', 'action_ref', 'role'],
+  entity_proposals: [
+    'entity_id',
+    'network',
+    'proposal_source',
+    'proposal_id',
+    'recorded_on',
+  ],
+  budget_upstream_source: [
+    'group_slug',
+    'cycle_slug',
+    'module_vote_slug',
+    'last_success_at',
+    'frozen_at',
+  ],
+  budget_upstream_proposal: [
+    'group_slug',
+    'cycle_slug',
+    'module_proposal_id',
+    'ballot_proposal_id',
+    'payload',
+    'read_at',
+    'upstream_updated_at',
+    'withdrawn',
+  ],
+  budget_upstream_result: [
+    'group_slug',
+    'cycle_slug',
+    'ballot_proposal_id',
+    'options',
+    'participation',
+    'state',
+    'certified_at',
+  ],
+};
 
 /** Whether the database has every migration of this image. A newer one is fine. */
 async function schemaReady(dataSource: DataSource): Promise<boolean> {
@@ -29,7 +75,7 @@ async function schemaReady(dataSource: DataSource): Promise<boolean> {
 }
 
 /**
- * Run as the owner: makes the list above the whole access of `role`. False while
+ * Run as the owner: makes the lists above the whole access of `role`. False while
  * the schema or the role is not there yet.
  */
 export async function grantReadAccess(
@@ -50,6 +96,10 @@ export async function grantReadAccess(
     await tx.query(`REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM ${role}`);
     await tx.query(`GRANT USAGE ON SCHEMA public TO ${role}`);
     await tx.query(`GRANT SELECT ON ${tables} TO ${role}`);
+    for (const [table, columns] of Object.entries(READABLE_COLUMNS))
+      await tx.query(
+        `GRANT SELECT (${columns.join(',')}) ON public.${table} TO ${role}`,
+      );
   });
   return true;
 }
@@ -58,9 +108,11 @@ export async function grantReadAccess(
 export async function accessReady(reader: DataSource): Promise<boolean> {
   if (!(await schemaReady(reader))) return false;
   const [{ readable }] = await reader.query<[{ readable: boolean }]>(
-    `SELECT bool_and(has_table_privilege('public.' || name, 'SELECT')) AS readable
-     FROM unnest($1::text[]) AS name`,
-    [READABLE_TABLES],
+    `SELECT (SELECT bool_and(has_table_privilege('public.' || name, 'SELECT'))
+         FROM unnest($1::text[]) AS name)
+       AND (SELECT bool_and(has_column_privilege('public.' || t.name, c.name, 'SELECT'))
+         FROM jsonb_each($2::jsonb) AS t(name,columns), jsonb_array_elements_text(t.columns) AS c(name)) AS readable`,
+    [READABLE_TABLES, JSON.stringify(READABLE_COLUMNS)],
   );
   return readable;
 }

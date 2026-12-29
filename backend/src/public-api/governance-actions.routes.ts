@@ -8,19 +8,15 @@ import {
   count,
   defineRoute,
   epoch,
+  epochPoint as point,
   lovelace,
   noInput,
   pageAnswer,
   pageQuery,
   recordAnswer,
-  utcDate,
 } from './contract';
 
 const TAG = 'Governance actions';
-
-const point = z
-  .object({ epoch: epoch.nullable(), date: utcDate.nullable() })
-  .meta({ id: 'EpochPoint', description: 'An epoch and its date in UTC.' });
 
 /** What the list and the single record both say. */
 const summary = {

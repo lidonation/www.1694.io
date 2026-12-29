@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - The public API answers with governance actions: `GET /v1/governance-actions` lists and searches them, and `GET /v1/governance-actions/{id}` gives one with its votes and the text its author wrote. `GET /v1/openapi.json` describes every route. It is not switched on yet (#901)
+- The public API also gives the entities with their awards and proposals, the funding groups and their cycles, budget proposals with the result of their poll, treasury totals by epoch, and surveys with their final result. Each amount keeps its own unit, and names its source and the day it was read. Wallets, email addresses, voters and single survey answers are not in it (#904)
 
 ## [v2.57.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.57.0) 2026-12-29
 

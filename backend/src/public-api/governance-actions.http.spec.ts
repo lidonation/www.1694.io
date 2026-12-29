@@ -1,7 +1,5 @@
-import { type INestApplication, Logger, RequestMethod } from '@nestjs/common';
-import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
+import { type INestApplication, Logger } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
-import { DiscoveryModule, DiscoveryService } from '@nestjs/core';
 import { Test } from '@nestjs/testing';
 import { bech32 } from 'bech32';
 import type { AddressInfo, Server } from 'node:net';
@@ -16,7 +14,8 @@ import { GatewayVotes } from 'src/governance/gateway-votes';
 import { GovernanceService } from 'src/governance/governance.service';
 import { canonicalActionId } from 'src/governance/action-id';
 import { GatewayGovernanceUnavailable } from 'src/blockfrost/gateway-governance';
-import { type RouteDefinition, errorAnswer } from './contract';
+import { describeApi, readSpec } from './api.routes';
+import { errorAnswer } from './contract';
 import { PublicGovernanceActionsController } from './governance-actions.controller';
 import {
   getGovernanceAction,
@@ -24,8 +23,6 @@ import {
 } from './governance-actions.routes';
 import { PublicApiController } from './public-api.controller';
 import { configurePublicApi } from './public-api.http';
-import { ROUTE_DEFINITION } from './public-route';
-import { PUBLIC_ROUTES } from './routes';
 import { hasStakeAddress, REMOVED_STAKE_ADDRESS } from './stake-address';
 import { MemoryChainCache, StrictGatewayActions } from './strict-gateway';
 
@@ -177,7 +174,6 @@ describe('governance actions on /v1', () => {
     const chain = fakeGateway(broken, () => rows);
     const testing = await Test.createTestingModule({
       imports: [
-        DiscoveryModule,
         ConfigModule.forRoot({
           ignoreEnvFile: true,
           ignoreEnvVars: true,
@@ -219,8 +215,13 @@ describe('governance actions on /v1', () => {
     vi.restoreAllMocks();
   });
 
-  it('answers every defined route as defined', async () => {
-    for (const { path, output, cacheSeconds } of PUBLIC_ROUTES) {
+  it('answers each route as defined', async () => {
+    for (const { path, output, cacheSeconds } of [
+      listGovernanceActions,
+      getGovernanceAction,
+      describeApi,
+      readSpec,
+    ]) {
       const { status, headers, body } = await get(path.replace('{id}', ID));
       expect([path, status]).toEqual([path, 200]);
       // The same after the schema has picked from it again: nothing extra got out.
@@ -229,32 +230,6 @@ describe('governance actions on /v1', () => {
         `public, max-age=${cacheSeconds}`,
       );
     }
-  });
-
-  it('serves no route without a definition', () => {
-    const served = app
-      .get(DiscoveryService)
-      .getControllers()
-      .flatMap(({ metatype }) => {
-        const { prototype } = metatype as { prototype: Record<string, object> };
-        return Object.getOwnPropertyNames(prototype)
-          .map((name) => prototype[name])
-          .filter((handler) => Reflect.hasMetadata(METHOD_METADATA, handler));
-      });
-    for (const handler of served) {
-      const definition = Reflect.getMetadata(
-        ROUTE_DEFINITION,
-        handler,
-      ) as RouteDefinition;
-      expect(PUBLIC_ROUTES).toContain(definition);
-      expect(Reflect.getMetadata(METHOD_METADATA, handler)).toBe(
-        RequestMethod.GET,
-      );
-      expect(Reflect.getMetadata(PATH_METADATA, handler)).toBe(
-        definition.path.replace('{id}', ':id'),
-      );
-    }
-    expect(served).toHaveLength(PUBLIC_ROUTES.length);
   });
 
   it('lists actions with exact amounts and no stake address', async () => {

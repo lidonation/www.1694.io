@@ -26,9 +26,10 @@ The routes run on the pods of [#900](900-public-api-pods.md).
 | One record | `{ data, freshness }` |
 | A list | `{ data: [], page: { number, size, totalItems, totalPages }, freshness }` |
 | Page input | `page` from 1, `pageSize` 1 to 50, 20 when left out |
-| Freshness | `{ updatedAt, epoch, stale }`. `stale` is true when the data is more than two epochs behind the chain |
+| Freshness | `{ updatedAt, epoch, stale }`. `stale` is true when the data is more than two epochs behind the chain. Data from another source has the time of its last read, and null for the other two |
 | Error | `{ statusCode, message, issues? }`. `issues` names each input that was refused |
-| Amounts | Strings in lovelace. The name ends in `Lovelace` |
+| Amounts | Strings in lovelace. The name ends in `Lovelace`. An amount that can be in another unit is `{ amount, unit }` ([#904](904-public-api-entities-funding.md)) |
+| Replaced record | `307` with the new path in `Location`, on routes that say so |
 | Dates | ISO 8601 in UTC |
 | Null | There is none, or it is not known. The field's description says which |
 
@@ -43,7 +44,8 @@ call, and a pod makes four at a time. The limit can be raised later without brea
 - Authors write stake addresses in their texts and titles. Each is replaced with `[stake address removed]` in
   every answer and error, so the text differs there from the document whose hash is on chain.
 
-Payment addresses (`addr1…`) in an author's text are left as they are.
+Payment addresses (`addr1…`) in the text of a governance action are left as they are. Routes with `hidesContacts`
+replace those and email addresses with a note.
 
 ## Failed reads
 
@@ -75,14 +77,16 @@ Before the first release with a spec there is nothing to compare, so the check p
 
 1. Add the field or the route to a `*.routes.ts` file. A new route also goes in `routes.ts` and gets a
    `@PublicRoute` method.
-2. If it reads a new table, add that table in `database-access.ts`.
+2. If it reads a new table, add that table in `database-access.ts`. When the table also holds something private,
+   list the columns instead.
 3. Run `pnpm openapi` in `backend`, and add a line to `CHANGELOG.md`.
 
 ## Test cases
 
 | Requirement | Test |
 | --- | --- |
-| R1, R2, R3, R5, R6 | `backend/src/public-api/governance-actions.http.spec.ts` |
+| R1 | `backend/src/public-api/public-api.module.spec.ts` |
+| R2, R3, R5, R6 | `backend/src/public-api/governance-actions.http.spec.ts` |
 | R4 | The same file, `stake-address.spec.ts` and `openapi.spec.ts` |
 | R7 | `openapi.spec.ts` and `ci/tests/check-public-api-spec.test.mjs` |
 | R8 | `openapi.spec.ts` |

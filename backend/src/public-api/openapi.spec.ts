@@ -27,6 +27,23 @@ describe('the OpenAPI file of /v1', () => {
     expect(names.filter((name) => /stake|address/i.test(name))).toEqual([]);
   });
 
+  it('has no field for private or personal data', () => {
+    const names = [...text.matchAll(/"(\w+)": \{/g)].map(([, name]) => name);
+    expect(
+      names.filter((name) =>
+        /claim|dispute|comment|reaction|note$|wallet|email|contact|credential|recipient|owner|voter(Id|Name)|draft/i.test(
+          name,
+        ),
+      ),
+    ).toEqual([]);
+  });
+
+  it('says where a replaced record leads', () => {
+    expect(document.paths['/v1/entities/{slug}'].get.responses).toHaveProperty(
+      '307.headers.Location',
+    );
+  });
+
   it.each(PUBLIC_ROUTES.map((route) => [route.path, route] as const))(
     'gives an example of %s that its own schemas accept',
     (_, { params, query, output, example }) => {
