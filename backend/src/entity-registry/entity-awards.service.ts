@@ -12,7 +12,10 @@ import { GovernanceService } from '../governance/governance.service';
 import { indexedAction } from '../governance-actions/action-record';
 import { actionTreasury } from '../governance-actions/governance-action-funding';
 import { publicActionType } from '../governance-actions/governance-actions.schemas';
-import { readTreasuryRecord } from '../treasury-contracts/treasury-record.reader';
+import {
+  readTreasuryRecord,
+  type TreasuryRecord,
+} from '../treasury-contracts/treasury-record.reader';
 import { hasCatalystProposals } from './catalyst-groups';
 import { CatalystProposalsService } from './catalyst-proposals.service';
 import {
@@ -134,8 +137,13 @@ export class EntityAwardsService {
     };
   }
 
+  /** What the treasury contracts paid on from these withdrawals. */
+  protected payments(refs: string[]): Promise<TreasuryRecord> | null {
+    return readTreasuryRecord(this.db, refs);
+  }
+
   /** A source that cannot be read is named, and the others still answer. */
-  private async attempt(
+  protected async attempt(
     slug: string,
     source: AwardSource,
     read: () => SourceRead | null | Promise<SourceRead | null>,
@@ -208,7 +216,7 @@ export class EntityAwardsService {
       >(AWARD_ACTION_ROUNDS_SQL, [enacted]),
       readOwners(this.db, network, enacted),
       // The treasury contracts are read on Mainnet only.
-      network === 'mainnet' ? readTreasuryRecord(this.db, enacted) : null,
+      network === 'mainnet' ? this.payments(enacted) : null,
       mapBounded(enacted, (ref) =>
         indexedAction(
           this.gateway,

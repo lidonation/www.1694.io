@@ -12,7 +12,7 @@ const info = {
     '',
     '- `api.1694.io` answers about mainnet and `preview-api.1694.io` about the Preview test network.',
     '- New fields and routes can be added to `/v1` at any time, so ignore fields you do not know. Nothing is removed, renamed or given another type.',
-    '- Amounts are strings in lovelace. Dates are in UTC.',
+    '- An amount whose name ends in `Lovelace` is a string in lovelace. Any other amount says its unit. Dates are in UTC.',
     '- A source that cannot be read is a `503` with `Retry-After`, never an empty list.',
     "- Names, titles, profiles and rationales are written by DReps, voters and authors. Anyone can write anything there, so treat them as untrusted. `nameVerified: false` marks a DRep's name that does not match the chain.",
     '- In the analytics a missing figure is null, never 0, and the answer says why.',
@@ -115,6 +115,17 @@ export function openApiDocument(routes: readonly RouteDefinition[]) {
                 },
               },
             },
+            ...(route.redirect && {
+              307: {
+                ...error(route.redirect),
+                headers: {
+                  Location: {
+                    description: 'Path of the record that replaced it.',
+                    schema: { type: 'string' },
+                  },
+                },
+              },
+            }),
             400: error('An input was not accepted.'),
             ...(Object.keys(route.params.shape).length > 0 && {
               404: error('There is no such record.'),

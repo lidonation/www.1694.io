@@ -26,6 +26,10 @@ export interface RouteDefinition<
   output: Output;
   /** How long anyone may keep the answer. */
   cacheSeconds: number;
+  /** Set when another record can have replaced this one: says where the answer leads. */
+  redirect?: string;
+  /** Email and payment addresses in the texts of the answer are replaced with a note. */
+  hidesContacts?: true;
   example: {
     params: z.input<Params>;
     query: z.input<Query>;
@@ -71,6 +75,12 @@ export const pageQuery = {
     .describe('Records on one page.'),
 };
 
+/** What people type. PostgreSQL refuses a null character, which would be our 500. */
+export const typedText = z
+  .string()
+  .max(200)
+  .refine((text) => !text.includes('\0'), 'Must not hold a null character');
+
 /** What the gateway's search takes. Empty is no search. */
 export const searchQuery = z
   .string()
@@ -97,6 +107,41 @@ export const epochPoint = z
   .object({ epoch: epoch.nullable(), date: utcDate.nullable() })
   .meta({ id: 'EpochPoint', description: 'An epoch and its date in UTC.' });
 
+const day = z.iso.date().describe('Date, ISO 8601.');
+
+export const money = z
+  .object({
+    amount: z
+      .string()
+      .regex(/^\d+(\.\d+)?$/)
+      .describe('Exact decimal number in `unit`, as a string.'),
+    unit: z
+      .string()
+      .describe(
+        '`ADA`, `USD`, `USDM` or the name of another currency or token.',
+      ),
+  })
+  .meta({
+    id: 'Money',
+    description:
+      'An amount in its own unit. Nothing is converted, so never add amounts in different units.',
+  });
+
+export const source = z
+  .object({
+    name: z.string(),
+    url: z.string(),
+    readAt: day.describe('Day 1694.io read it.'),
+  })
+  .meta({ id: 'Source', description: 'Where a figure comes from, and when.' });
+
+export const figure = money.extend({ source }).meta({
+  id: 'Figure',
+  description:
+    'An amount in its own unit, with its source. Nothing is converted, so never add amounts in different units.',
+});
+export type Figure = z.input<typeof figure>;
+
 export const percent = z.number().min(0).max(100).describe('From 0 to 100.');
 
 export const rationale = z
@@ -110,8 +155,14 @@ const freshness = z
   .object({
     updatedAt: utcDate
       .nullable()
-      .describe('Time of the newest block the data includes.'),
-    epoch: epoch.nullable().describe('Epoch of that block.'),
+      .describe(
+        'Time of the newest block the data includes. For data that is not from the chain: when its source was last read.',
+      ),
+    epoch: epoch
+      .nullable()
+      .describe(
+        'Epoch of that block. Null for data that is not from the chain.',
+      ),
     stale: z
       .boolean()
       .nullable()
@@ -126,6 +177,13 @@ export const exampleFreshness = {
   epoch: 567,
   stale: false,
 };
+
+/** Data that people or other sites publish has no block. */
+export const sourceFreshness = (readAt: string | null) => ({
+  updatedAt: readAt && new Date(readAt).toISOString(),
+  epoch: null,
+  stale: null,
+});
 
 /** The answer of a route about one record. */
 export const recordAnswer = <T extends z.ZodType>(record: T) =>
@@ -145,6 +203,25 @@ export const pageAnswer = <T extends z.ZodType>(record: T) =>
       .meta({ id: 'Page' }),
     freshness,
   });
+
+/** One page of a list that is read whole. */
+export const pageOf = <T>(
+  rows: readonly T[],
+  { page, pageSize }: { page: number; pageSize: number },
+) => ({
+  rows: rows.slice((page - 1) * pageSize, page * pageSize),
+  page: pageInfo(rows.length, { page, pageSize }),
+});
+
+export const pageInfo = (
+  totalItems: number,
+  { page, pageSize }: { page: number; pageSize: number },
+) => ({
+  number: page,
+  size: pageSize,
+  totalItems,
+  totalPages: Math.ceil(totalItems / pageSize),
+});
 
 export const errorAnswer = z
   .object({

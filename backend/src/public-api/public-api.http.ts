@@ -12,6 +12,7 @@ import { GatewayGovernanceUnavailable } from 'src/action-surveys/shared/gateway-
 import { ProviderDeferred } from 'src/blockfrost/request-budget';
 import { OutboundBusyError } from 'src/common/http/shared/outbound-gate';
 import type { ErrorAnswer } from './contract';
+import { RecordReplaced } from './public-route';
 import { hasStakeAddress, withoutStakeAddresses } from './stake-address';
 
 const METHODS = ['GET', 'HEAD', 'OPTIONS'];
@@ -119,6 +120,7 @@ export class PublicApiExceptionFilter implements ExceptionFilter {
       } satisfies ErrorAnswer);
       return;
     }
+    if (error instanceof RecordReplaced) res.location(error.location);
     const { issues } = error.getResponse() as Partial<ErrorAnswer>;
     res.status(status).json(
       withoutStakeAddresses({

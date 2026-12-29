@@ -52,7 +52,8 @@ pooler has the same down alert (`CNPGPoolerDown`) and log export as the app's.
 CloudNativePG creates the login role `public_api` with a password that Helm makes once and keeps, like the
 Redis password. The role owns nothing and inherits nothing.
 
-`backend/src/public-api/database-access.ts` lists the tables it may read. A Job with the owner's credentials
+`backend/src/public-api/database-access.ts` lists the tables it may read, and the columns of tables that also hold
+something private. A Job with the owner's credentials
 runs on each deploy. It waits for the migrations and the role, then removes all access and grants the
 list again in one transaction. A new table stays unreadable until someone adds it to the list. The Job is
 separate from the backend's migrations, so a problem with the role cannot stop the app from starting.
