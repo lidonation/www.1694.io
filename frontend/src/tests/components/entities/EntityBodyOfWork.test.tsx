@@ -361,6 +361,10 @@ test('an entity that is a funding group points to its group page and still shows
   await view({
     ...work,
     groups: [{ slug: 'kijani-fund', name: 'Kijani Fund' }],
+    repositories: work.repositories.map((repository) => ({
+      ...repository,
+      awards: [],
+    })),
     awardsWithoutWork: [],
     sources: { ...work.sources, funding: [] },
   });
@@ -368,6 +372,9 @@ test('an entity that is a funding group points to its group page and still shows
     screen.getByRole('link', { name: 'Go to the group page of Kijani Fund' }),
   ).toBeVisible();
   expect(rows()).toHaveLength(6);
+  // Its awards are elsewhere, so nothing here may read as unfunded.
+  expect(rows()[0]).toHaveTextContent('awards are on its group page');
+  expect(section('work')).not.toHaveTextContent('No funding linked');
 });
 
 test('a failed read can be tried again', async () => {

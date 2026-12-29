@@ -14,7 +14,7 @@ export function WorkSection({
     <section
       aria-labelledby={id}
       data-work-section={name}
-      className="gap-space-4 flex min-w-0 flex-col items-start *:max-w-full"
+      className="gap-space-4 flex min-w-0 flex-col items-start"
     >
       <h2 id={id} className="type-title-md">
         {title}

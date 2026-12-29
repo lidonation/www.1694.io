@@ -5425,6 +5425,7 @@
     },
     "award": {
       "none": "Keine Förderung verknüpft",
+      "onGroupPage": "Die Förderungen dieser Organisation stehen auf ihrer Gruppenseite",
       "noTitle": "Titel noch nicht verfügbar",
       "unread": "Die Angaben zu dieser Förderung konnten wir gerade nicht lesen.",
       "shared": "Mit einer anderen Organisation geteilt, daher in keiner Summe enthalten.",
@@ -5454,7 +5455,7 @@
     },
     "table": {
       "title": "Code und Förderung",
-      "lead": "Jedes Repository mit den verknüpften Förderungen, danach Förderungen ohne verknüpfte Arbeit. Es zählen nur Commits auf dem Hauptbranch öffentlicher Repositorys. Im Wochenstreifen bedeutet ein dunkleres Feld mehr Commits, und ein Punkt steht für eine Version.",
+      "lead": "Jedes Repository mit den verknüpften Förderungen, danach Förderungen ohne verknüpfte Arbeit. Es zählen nur Commits auf dem Hauptbranch öffentlicher Repositorys. Im Wochenstreifen bedeutet eine kräftigere Farbe mehr Commits, und ein Punkt steht für eine Version.",
       "total": "{commits} Commits in 12 Monaten in {count, plural, one {# eigenen Repository} other {# eigenen Repositorys}} der Organisation. Gemeinschaftliche Repositorys zählen nicht mit.",
       "work": "Arbeit",
       "funding": "Förderung",

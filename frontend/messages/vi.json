@@ -5425,6 +5425,7 @@
     },
     "award": {
       "none": "Chưa liên kết tài trợ",
+      "onGroupPage": "Các khoản tài trợ của tổ chức này nằm trên trang nhóm",
       "noTitle": "Chưa có tiêu đề",
       "unread": "Hiện chúng tôi không đọc được chi tiết của khoản tài trợ này.",
       "shared": "Chung với tổ chức khác, nên số tiền không nằm trong tổng nào.",
@@ -5454,7 +5455,7 @@
     },
     "table": {
       "title": "Mã nguồn và tài trợ",
-      "lead": "Từng kho mã cùng các khoản tài trợ liên kết, sau đó là các khoản chưa liên kết công việc. Chỉ tính commit trên nhánh chính của các kho mã công khai. Trong dải tuần, ô đậm hơn nghĩa là nhiều commit hơn và dấu chấm đánh dấu một phiên bản.",
+      "lead": "Từng kho mã cùng các khoản tài trợ liên kết, sau đó là các khoản chưa liên kết công việc. Chỉ tính commit trên nhánh chính của các kho mã công khai. Trong dải tuần, màu rõ hơn nghĩa là nhiều commit hơn và dấu chấm đánh dấu một phiên bản.",
       "total": "{commits} commit trong 12 tháng ở {count, plural, other {# kho mã}} riêng của tổ chức. Không tính các kho mã chung.",
       "work": "Công việc",
       "funding": "Tài trợ",

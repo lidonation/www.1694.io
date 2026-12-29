@@ -5425,6 +5425,7 @@
     },
     "award": {
       "none": "No funding linked",
+      "onGroupPage": "This entity’s awards are on its group page",
       "noTitle": "Title not available yet",
       "unread": "We could not read the details of this award just now.",
       "shared": "Shared with another entity, so the amount is in no total.",
@@ -5454,7 +5455,7 @@
     },
     "table": {
       "title": "Code and funding",
-      "lead": "Each repository with the awards linked to it, then awards with no work linked. Only commits on the main branch of public repositories count. In the weekly strip, a darker cell means more commits and a dot marks a version.",
+      "lead": "Each repository with the awards linked to it, then awards with no work linked. Only commits on the main branch of public repositories count. In the weekly strip, a stronger colour means more commits and a dot marks a version.",
       "total": "{commits} commits in 12 months in {count, plural, one {# repository} other {# repositories}} of the entity’s own. Shared repositories are left out.",
       "work": "Work",
       "funding": "Funding",

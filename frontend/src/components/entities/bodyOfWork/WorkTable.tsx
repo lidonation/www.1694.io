@@ -280,6 +280,8 @@ export function WorkTable({
       : phoneRows;
     setExpanded(true);
   };
+  // The API leaves out a funding group's awards, so its code must not read as unfunded.
+  const onGroupPage = work.groups.length > 0;
   const hasRows = work.repositories.length + work.awardsWithoutWork.length > 0;
   const columns = [
     [t('table.work'), 'w-[26%]'],
@@ -303,23 +305,25 @@ export function WorkTable({
       {hasRows ? (
         <>
           <div className="gap-space-4 flex flex-wrap">
-            <SegmentedControl
-              label={t('filter.label')}
-              value={kind}
-              onValueChange={setKind}
-              options={[
-                {
-                  value: 'all',
-                  label: t('filter.all', { count: rows.length }),
-                },
-                ...workKinds
-                  .filter((value) => counts[value])
-                  .map((value) => ({
-                    value,
-                    label: t(`filter.${value}`, { count: counts[value] }),
-                  })),
-              ]}
-            />
+            {!onGroupPage && (
+              <SegmentedControl
+                label={t('filter.label')}
+                value={kind}
+                onValueChange={setKind}
+                options={[
+                  {
+                    value: 'all',
+                    label: t('filter.all', { count: rows.length }),
+                  },
+                  ...workKinds
+                    .filter((value) => counts[value])
+                    .map((value) => ({
+                      value,
+                      label: t(`filter.${value}`, { count: counts[value] }),
+                    })),
+                ]}
+              />
+            )}
             <SegmentedControl
               label={t('order.label')}
               value={order}
@@ -384,12 +388,18 @@ export function WorkTable({
                       <Work repository={row.repository} awards={row.awards} />
                     </th>
                     <td role="cell" className={wide.cell}>
-                      <WorkAwards
-                        awards={row.awards}
-                        here={row.repository?.name}
-                        source={source}
-                        workOf={workOf}
-                      />
+                      {onGroupPage ? (
+                        <span className="type-body-small text-text-secondary">
+                          {t('award.onGroupPage')}
+                        </span>
+                      ) : (
+                        <WorkAwards
+                          awards={row.awards}
+                          here={row.repository?.name}
+                          source={source}
+                          workOf={workOf}
+                        />
+                      )}
                     </td>
                     <td role="cell" className={wide.cell}>
                       <Activity

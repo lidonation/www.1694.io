@@ -5425,6 +5425,7 @@
     },
     "award": {
       "none": "Hakuna ufadhili uliounganishwa",
+      "onGroupPage": "Ufadhili wa taasisi hii uko kwenye ukurasa wa kikundi chake",
       "noTitle": "Kichwa bado hakipatikani",
       "unread": "Hatukuweza kusoma maelezo ya ufadhili huu kwa sasa.",
       "shared": "Ni wa pamoja na taasisi nyingine, kwa hiyo kiasi hakimo kwenye jumla yoyote.",
@@ -5454,7 +5455,7 @@
     },
     "table": {
       "title": "Msimbo na ufadhili",
-      "lead": "Kila hazina ya msimbo pamoja na ufadhili uliounganishwa nayo, kisha ufadhili usio na kazi iliyounganishwa. Commit za tawi kuu la hazina za umma pekee ndizo zinazohesabiwa. Kwenye ukanda wa wiki, rangi iliyokolea zaidi ina maana ya commit nyingi zaidi, na nukta inaonyesha toleo.",
+      "lead": "Kila hazina ya msimbo pamoja na ufadhili uliounganishwa nayo, kisha ufadhili usio na kazi iliyounganishwa. Commit za tawi kuu la hazina za umma pekee ndizo zinazohesabiwa. Kwenye ukanda wa wiki, rangi yenye nguvu zaidi ina maana ya commit nyingi zaidi, na nukta inaonyesha toleo.",
       "total": "Commit {commits} katika miezi 12 kwenye {count, plural, one {hazina # ya msimbo} other {hazina # za msimbo}} za taasisi yenyewe. Hazina za pamoja hazihesabiwi.",
       "work": "Kazi",
       "funding": "Ufadhili",
