@@ -8502,6 +8502,19 @@
       }
     }
   },
+  "offlinePage": {
+    "title": "无法连接 1694.io",
+    "body": "请检查您的网络连接，然后重试。",
+    "retry": "重试"
+  },
+  "appNotices": {
+    "offlineTitle": "您已离线",
+    "offlineBody": "您看到的内容可能不是最新的，部分功能在重新连接之前无法使用。",
+    "updateTitle": "有新版本可用",
+    "updateBody": "重新加载页面即可使用。",
+    "reload": "重新加载页面",
+    "later": "稍后"
+  },
   "fundingFigures": {
     "requested": "申请额",
     "awarded": "已授予",

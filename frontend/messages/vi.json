@@ -8502,6 +8502,19 @@
       }
     }
   },
+  "offlinePage": {
+    "title": "Không thể kết nối tới 1694.io",
+    "body": "Hãy kiểm tra kết nối internet của bạn rồi thử lại.",
+    "retry": "Thử lại"
+  },
+  "appNotices": {
+    "offlineTitle": "Bạn đang ngoại tuyến",
+    "offlineBody": "Nội dung bạn thấy có thể đã cũ và một số chức năng sẽ không hoạt động cho đến khi bạn kết nối lại.",
+    "updateTitle": "Đã có phiên bản mới",
+    "updateBody": "Tải lại trang để sử dụng.",
+    "reload": "Tải lại trang",
+    "later": "Để sau"
+  },
   "fundingFigures": {
     "requested": "Đã yêu cầu",
     "awarded": "Đã cấp",
