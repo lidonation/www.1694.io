@@ -22,6 +22,13 @@ export interface RouteDefinition<
   output: Output;
   /** How long anyone may keep the answer. */
   cacheSeconds: number;
+  /** A longer time for an answer that will not change any more. */
+  final?: {
+    cacheSeconds: number;
+    /** Completes "or for … seconds once" in the reference. */
+    description: string;
+    when(answer: z.output<Output>): boolean;
+  };
   example: {
     params: z.input<Params>;
     query: z.input<Query>;

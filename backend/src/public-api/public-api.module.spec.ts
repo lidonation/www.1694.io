@@ -14,6 +14,7 @@ import { MemoryHttpCacheStore } from 'src/common/http/shared/http-cache';
 vi.hoisted(() => {
   process.env.CARDANO_API_URL ??= 'https://gateway.test';
   process.env.CARDANO_API_PROJECT_ID ??= 'test';
+  process.env.PUBLIC_API_CLIENT_KEY ??= 'k'.repeat(32);
   process.env.CARDANO_NETWORK ??= 'preview';
   process.env.KOIOS_TREASURY_URL ??= 'https://koios.test/api';
 });
@@ -102,11 +103,13 @@ describe('READABLE_TABLES', () => {
 });
 
 describe('PublicApiModule', () => {
-  it('answers only reads under /v1 and the health checks', () => {
+  it('answers only reads under /v1, health checks and metrics', () => {
     const { routes } = inspect(PublicApiModule);
     expect(routes).toContain('GET /v1');
     expect(
-      routes.filter((route) => !/^GET \/(v1|healthz)(\/|$)/.test(route)),
+      routes.filter(
+        (route) => !/^GET \/(v1|healthz|metrics)(\/|$)/.test(route),
+      ),
     ).toEqual([]);
   });
 
@@ -123,8 +126,9 @@ describe('PublicApiModule', () => {
       expect(modules).not.toContain(name);
   });
 
-  it('leaves /v1 out of the app backend', () => {
-    const { routes } = inspect(AppModule);
+  it('leaves /v1 and its limits out of the app backend', () => {
+    const { modules, routes } = inspect(AppModule);
+    expect(modules).not.toContain('PublicApiGuardsModule');
     expect(routes.length).toBeGreaterThan(50);
     expect(routes.filter((route) => /^\w+ \/v1(\/|$)/.test(route))).toEqual([]);
   });

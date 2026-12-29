@@ -3,7 +3,7 @@
   "info": {
     "title": "1694.io public API",
     "version": "1.0.0",
-    "description": "Read-only data on Cardano governance from [1694.io](https://www.1694.io). No key is needed.\n\n- `api.1694.io` answers about mainnet and `preview-api.1694.io` about the Preview test network.\n- New fields and routes can be added to `/v1` at any time, so ignore fields you do not know. Nothing is removed, renamed or given another type.\n- Amounts are strings in lovelace. Dates are in UTC.\n- A source that cannot be read is a `503` with `Retry-After`, never an empty list.\n- Stake addresses are not accepted and not returned. One inside an author's text is replaced with a note."
+    "description": "Read-only data on Cardano governance from [1694.io](https://www.1694.io). No key is needed.\n\n- `api.1694.io` answers about mainnet and `preview-api.1694.io` about the Preview test network.\n- New fields and routes can be added to `/v1` at any time, so ignore fields you do not know. Nothing is removed, renamed or given another type.\n- Amounts are strings in lovelace. Dates are in UTC.\n- A source that cannot be read is a `503` with `Retry-After`, never an empty list.\n- One IP address may send 20 requests in 10 seconds and 5,000 in 24 hours. An IPv6 network (/64) counts as one address. Over the limit the answer is a `429` with `Retry-After`.\n- Every request that reaches us counts, also when the answer is a `304`. Keep a copy for as long as `Cache-Control` says. An answer with `cf-cache-status: HIT` came from Cloudflare: it did not count, and its `RateLimit` is that of the request that first fetched it.\n- Send the `ETag` back as `If-None-Match`, and the answer is a `304` when nothing changed. A newer `freshness.updatedAt` alone is not a change.\n- Send a `User-Agent` that names your app. Cloudflare refuses some that a script sends by default, such as `Python-urllib`.\n- Stake addresses are not accepted and not returned. One inside an author's text is replaced with a note."
   },
   "servers": [
     {
@@ -120,7 +120,25 @@
             "description": "OK",
             "headers": {
               "Cache-Control": {
-                "description": "Keep the answer for 60 seconds.",
+                "description": "Keep the answer for 60 seconds. `max-age` has the exact time.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "description": "Names this version of the data.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
                 "schema": {
                   "type": "string"
                 }
@@ -186,12 +204,45 @@
               }
             }
           },
+          "304": {
+            "description": "Nothing changed since the `ETag` you sent."
+          },
           "400": {
             "description": "An input was not accepted.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -252,7 +303,25 @@
             "description": "OK",
             "headers": {
               "Cache-Control": {
-                "description": "Keep the answer for 60 seconds.",
+                "description": "Keep the answer for 60 seconds, or for 3,600 once the action is enacted, expired or dropped. `max-age` has the exact time.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "description": "Names this version of the data.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
                 "schema": {
                   "type": "string"
                 }
@@ -354,6 +423,9 @@
               }
             }
           },
+          "304": {
+            "description": "Nothing changed since the `ETag` you sent."
+          },
           "400": {
             "description": "An input was not accepted.",
             "content": {
@@ -370,6 +442,36 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -419,7 +521,25 @@
             "description": "OK",
             "headers": {
               "Cache-Control": {
-                "description": "Keep the answer for 300 seconds.",
+                "description": "Keep the answer for 300 seconds. `max-age` has the exact time.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "description": "Names this version of the data.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
                 "schema": {
                   "type": "string"
                 }
@@ -460,12 +580,45 @@
               }
             }
           },
+          "304": {
+            "description": "Nothing changed since the `ETag` you sent."
+          },
           "400": {
             "description": "An input was not accepted.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }
@@ -515,7 +668,25 @@
             "description": "OK",
             "headers": {
               "Cache-Control": {
-                "description": "Keep the answer for 300 seconds.",
+                "description": "Keep the answer for 300 seconds. `max-age` has the exact time.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "description": "Names this version of the data.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
                 "schema": {
                   "type": "string"
                 }
@@ -569,12 +740,45 @@
               }
             }
           },
+          "304": {
+            "description": "Nothing changed since the `ETag` you sent."
+          },
           "400": {
             "description": "An input was not accepted.",
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
+                "schema": {
+                  "type": "string"
                 }
               }
             }

@@ -8,6 +8,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { BlockfrostModule } from 'src/blockfrost/blockfrost.module';
 import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 
+import { openGuards } from './public-api.fixture';
 import { configurePublicApi } from './public-api.http';
 
 const url = process.env.FUNDING_TEST_DATABASE_URL;
@@ -43,6 +44,7 @@ async function publicApiModule(gatewayUrl: string) {
     DATABASE_NAME: database.pathname.slice(1),
     PUBLIC_API_DATABASE_POOL_SIZE: '1',
     PUBLIC_API_GATEWAY_CONCURRENCY: '1',
+    PUBLIC_API_CLIENT_KEY: 'k'.repeat(32),
   });
   return (await import('./public-api.module.js')).PublicApiModule;
 }
@@ -64,7 +66,11 @@ describe.skipIf(!url)('full ceilings of a public pod (PostgreSQL)', () => {
       controllers: [ProbeController],
     }).compile();
     app = testing.createNestApplication({ bodyParser: false });
-    configurePublicApi(app, { maxRequests: 50, requestTimeoutMs: 10_000 });
+    configurePublicApi(app, {
+      maxRequests: 50,
+      requestTimeoutMs: 10_000,
+      ...openGuards,
+    });
     await app.listen(0, '127.0.0.1');
     origin = `http://127.0.0.1:${((app.getHttpServer() as Server).address() as AddressInfo).port}`;
   });

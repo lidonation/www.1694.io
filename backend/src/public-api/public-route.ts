@@ -5,14 +5,16 @@ import {
   createParamDecorator,
   type ExecutionContext,
   Get,
+  Injectable,
   type NestInterceptor,
   SetMetadata,
   UseInterceptors,
 } from '@nestjs/common';
 import type { Request, Response } from 'express';
-import { map } from 'rxjs';
+import { lastValueFrom, of } from 'rxjs';
 import type { z } from 'zod';
 import { toValidationErrorBody } from 'src/common/validation';
+import { Answers } from './answers';
 import type { ErrorAnswer, RouteDefinition } from './contract';
 import { withoutStakeAddresses } from './stake-address';
 
@@ -24,21 +26,46 @@ const definitionOf = (context: ExecutionContext) =>
     context.getHandler(),
   ) as RouteDefinition;
 
+/** Names in the query that the route does not have. They never change an answer. */
+const hasUnknownQuery = ({ query }: RouteDefinition, request: Request) =>
+  Object.keys(request.query).some((name) => !(name in query.shape));
+
 /** Lets out only what the definition names, and never a stake address. */
-class AnswerInterceptor implements NestInterceptor<unknown, unknown> {
-  intercept(context: ExecutionContext, next: CallHandler<unknown>) {
-    const { output, cacheSeconds } = definitionOf(context);
-    return next.handle().pipe(
-      map((value) => {
-        const answer = withoutStakeAddresses(output.parse(value));
-        // Set last, so no error is ever cached.
-        context
-          .switchToHttp()
-          .getResponse<Response>()
-          .setHeader('Cache-Control', `public, max-age=${cacheSeconds}`);
-        return answer;
-      }),
+@Injectable()
+class AnswerInterceptor implements NestInterceptor<unknown, string> {
+  constructor(private readonly answers: Answers) {}
+
+  async intercept(context: ExecutionContext, next: CallHandler<unknown>) {
+    const definition = definitionOf(context);
+    const http = context.switchToHttp();
+    const request = http.getRequest<Request>();
+    const response = http.getResponse<Response>();
+    const input = {
+      ...accepted(definition.params, request.params, 'param'),
+      ...accepted(definition.query, request.query, 'query'),
+    };
+    response.locals.input = input;
+    const { body, etag, expires } = await this.answers.get(
+      definition,
+      input,
+      async () =>
+        withoutStakeAddresses(
+          definition.output.parse(await lastValueFrom(next.handle())),
+        ),
     );
+    // Any word after a `?` would make one more copy at Cloudflare.
+    const scope = hasUnknownQuery(definition, request) ? 'private' : 'public';
+    const seconds = Math.max(Math.ceil((expires - Date.now()) / 1000), 0);
+    // A script that sends `If-None-Match` gets a `no-cache` added by `fetch`, and
+    // Express would then never answer 304.
+    delete request.headers['cache-control'];
+    // Set last, so no error is ever cached.
+    response.set({
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': `${scope}, max-age=${seconds}`,
+      ETag: etag,
+    });
+    return of(body);
   }
 }
 
@@ -71,12 +98,6 @@ function accepted(
 
 /** The checked input of the route: its path and query values in one object. */
 export const Input = createParamDecorator(
-  (_: unknown, context: ExecutionContext) => {
-    const { params, query } = definitionOf(context);
-    const request = context.switchToHttp().getRequest<Request>();
-    return {
-      ...accepted(params, request.params, 'param'),
-      ...accepted(query, request.query, 'query'),
-    };
-  },
+  (_: unknown, context: ExecutionContext) =>
+    context.switchToHttp().getResponse<Response>().locals.input as object,
 );

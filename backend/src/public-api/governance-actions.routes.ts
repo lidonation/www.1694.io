@@ -210,6 +210,16 @@ export const getGovernanceAction = defineRoute({
   query: noInput,
   output: recordAnswer(record),
   cacheSeconds: 60,
+  final: {
+    cacheSeconds: 60 * 60,
+    description: 'the action is enacted, expired or dropped',
+    // Another document, or none yet, can still turn into the right one.
+    when: ({ data, freshness }) =>
+      ['enacted', 'expired', 'dropped'].includes(data.status) &&
+      data.votes.state === 'final' &&
+      ['verified', 'none'].includes(data.document.state) &&
+      freshness.stale === false,
+  },
   example: {
     params: { id: example.id },
     query: {},
