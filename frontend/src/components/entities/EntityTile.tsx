@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { cx } from '@/components/ui/classes';
 
 const sizes = {
+  chip: 'size-6 type-caption-strong',
   small: 'size-8 type-caption-strong',
   large: 'size-12 type-label',
 };

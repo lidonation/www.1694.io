@@ -414,6 +414,8 @@ export class BlockfrostService {
       method: 'GET',
       compatibility: 'list',
       endpoint: `/metadata/txs/labels/${encodeURIComponent(label)}?page=${page}&count=${count}&order=desc`,
+      // The gateway answers 502 when its provider compresses this list.
+      headers: { 'Accept-Encoding': 'identity' },
       live: true,
     });
     if (!Array.isArray(rows))

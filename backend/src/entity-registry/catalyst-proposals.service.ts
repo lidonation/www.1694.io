@@ -3,17 +3,26 @@ import {
   Injectable,
   Logger,
   NotFoundException,
+  OnApplicationBootstrap,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { firstValueFrom } from 'rxjs';
-import { catalystGroupsFor, catalystProposalIdsFor } from './catalyst-groups';
+import { inBatches } from 'src/common/in-batches';
+import {
+  catalystGroupsFor,
+  catalystProposalIdsFor,
+  catalystSlugs,
+  hasCatalystProposals,
+} from './catalyst-groups';
 import {
   byNewestFund,
   CATALYST_EXPLORER_WEB,
+  catalystFunding,
   summarise,
   toCatalystProposal,
   upstreamPageSchema,
+  type CatalystFunding,
   type CatalystProposals,
   type UpstreamProposal,
 } from './catalyst-proposals.contract';
@@ -22,18 +31,34 @@ const PER_PAGE = 60;
 const MAX_PAGES = 5;
 const TTL_MS = 15 * 60_000;
 const TIMEOUT_MS = 10_000;
+const REFRESH_CONCURRENCY = 6;
+/** How long a directory page waits for amounts it has never read. */
+const FUNDING_WAIT_MS = 2_000;
+/** An entity whose read failed is left alone this long, so an outage is not hammered. */
+const RETRY_MS = 60_000;
 
 type CatalystRows = { rows: UpstreamProposal[]; readAt: string };
 
 /** Reads an entity's Project Catalyst proposals live from Catalyst Explorer; never stored. */
 @Injectable()
-export class CatalystProposalsService {
+export class CatalystProposalsService implements OnApplicationBootstrap {
   private readonly logger = new Logger(CatalystProposalsService.name);
   private readonly baseUrl: string;
   private readonly cache = new Map<
     string,
     { at: number; value: Promise<CatalystRows> }
   >();
+
+  /** The last good read of each entity, which answers while a newer one loads or fails. */
+  private readonly last = new Map<
+    string,
+    { read: CatalystRows; funding: CatalystFunding }
+  >();
+  /** When each entity was last refreshed. */
+  private readonly askedAt = new Map<string, number>();
+
+  /** Settles when every refresh asked for so far has. */
+  private refreshing: Promise<void> = Promise.resolve();
 
   constructor(
     config: ConfigService,
@@ -43,6 +68,53 @@ export class CatalystProposalsService {
       /\/+$/,
       '',
     );
+  }
+
+  /** Reads every entity once at the start, so the first directory page has the amounts. */
+  onApplicationBootstrap() {
+    if (this.baseUrl) void this.refresh(catalystSlugs);
+  }
+
+  /**
+   * What Project Catalyst awarded each entity, in each currency; null when it is not
+   * known yet. Known amounts answer at once and are refreshed behind the answer.
+   * Entities without linked proposals are absent.
+   */
+  async funding(
+    slugs: readonly string[],
+  ): Promise<Map<string, CatalystFunding | null>> {
+    const linked = slugs.filter(hasCatalystProposals);
+    const refresh = this.refresh(linked);
+    if (linked.some((slug) => !this.last.has(slug))) {
+      let timer: NodeJS.Timeout | undefined;
+      const waited = new Promise<void>((resolve) => {
+        timer = setTimeout(resolve, FUNDING_WAIT_MS);
+      });
+      await Promise.race([refresh, waited]);
+      clearTimeout(timer);
+    }
+    return new Map(
+      linked.map((slug) => [slug, this.last.get(slug)?.funding ?? null]),
+    );
+  }
+
+  private refresh(slugs: readonly string[]): Promise<void> {
+    const now = Date.now();
+    const due = slugs.filter((slug) => {
+      const read = this.cache.get(slug);
+      return read
+        ? now - read.at >= TTL_MS
+        : now - (this.askedAt.get(slug) ?? -Infinity) >= RETRY_MS;
+    });
+    for (const slug of due) this.askedAt.set(slug, now);
+    if (due.length) {
+      // `load` keeps what it read and logs its own failure.
+      const refresh = inBatches(due, REFRESH_CONCURRENCY, (slug) =>
+        this.load(slug).catch(() => undefined),
+      );
+      this.refreshing = Promise.all([this.refreshing, refresh]).then(() => {});
+    }
+    return this.refreshing;
   }
 
   async read(slug: string): Promise<CatalystProposals> {
@@ -60,7 +132,14 @@ export class CatalystProposalsService {
   }
 
   /** The rows as Catalyst Explorer gives them, where a missing amount is not yet a 0. */
-  readRows(slug: string): Promise<CatalystRows> {
+  async readRows(slug: string): Promise<CatalystRows> {
+    const last = this.last.get(slug);
+    if (!last) return this.load(slug);
+    void this.refresh([slug]);
+    return last.read;
+  }
+
+  private load(slug: string): Promise<CatalystRows> {
     const groups = catalystGroupsFor(slug);
     const ids = catalystProposalIdsFor(slug);
     if (!groups.length && !ids.length)
@@ -77,7 +156,12 @@ export class CatalystProposalsService {
     ]).then((reads) => {
       // A proposal reached twice, by two groups or a group and its id, is counted once.
       const rows = new Map(reads.flat().map((row) => [row.id, row]));
-      return { rows: [...rows.values()], readAt: new Date().toISOString() };
+      const read = {
+        rows: [...rows.values()],
+        readAt: new Date().toISOString(),
+      };
+      this.last.set(slug, { read, funding: catalystFunding(read.rows) });
+      return read;
     });
     this.cache.set(slug, { at: Date.now(), value });
     // A failed read is not cached, so the next visitor tries again.

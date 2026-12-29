@@ -552,7 +552,11 @@ function Loaded({ profile }: { profile: Profile }) {
               <>
                 <Proposals profile={profile} page={profile.proposals} />
                 <Section name="funds" title={t('funds.title')}>
-                  <EntityFundsFigures funds={profile.funds} entity={stub} />
+                  <EntityFundsFigures
+                    funds={profile.funds}
+                    awards={profile.awardedTotals}
+                    entity={stub}
+                  />
                 </Section>
               </>
             ) : (

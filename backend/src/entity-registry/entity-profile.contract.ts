@@ -5,7 +5,7 @@ import {
   type PublicLinkedWallet,
 } from '../entity-wallet-links/entity-wallet-links.contract';
 import { z } from 'zod';
-import type { EntityFunds } from './entity-funds.contract';
+import type { AwardedTotals, EntityFunds } from './entity-funds.contract';
 import { pageNumber, pageSize } from '../common/validation';
 import type { EntityCatalogue } from './entity-registry.schema';
 import type {
@@ -120,6 +120,8 @@ export type EntityProfile = {
   /** Absent for group-entities. */
   proposals?: EntityPage<EntityProposal>;
   /** Absent for group-entities; reuse #499's single aggregate contract. */
-  funds?: Extract<EntityFunds, { kind: 'figures' }>;
+  funds?: Omit<Extract<EntityFunds, { kind: 'figures' }>, 'awards'>;
+  /** Every program together, Project Catalyst included, as on the directory. Absent for group-entities. */
+  awardedTotals?: AwardedTotals;
 };
 export type EntityRedirect = { slug: string; redirected: true };

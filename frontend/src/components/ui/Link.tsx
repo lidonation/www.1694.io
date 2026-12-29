@@ -37,6 +37,15 @@ export function Link({
       </a>
     );
   }
+  // A place on this page: a plain link, which liquidScroll eases to.
+  if (href.startsWith('#')) {
+    return (
+      <a {...props} href={href} className={className}>
+        {children}
+        {arrow ? <Icon name="arrow-right" size={16} /> : null}
+      </a>
+    );
+  }
   return (
     <LocaleLink {...props} href={href} className={className}>
       {children}

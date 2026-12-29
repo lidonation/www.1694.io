@@ -49,6 +49,34 @@ describe('contributor agreements', () => {
     expect(rows[0].agreement.payments.length).toBeGreaterThan(0);
   });
 
+  it('gives a listed agreement the entity of its company', async () => {
+    const entity = {
+      slug: 'cyber-castellum',
+      name: 'Cyber Castellum',
+      status: 'unclaimed',
+      logo: null,
+      tie: { basis: 'public_record', recordedOn: '2026-12-28' },
+    };
+    const proposalId = 'amaru-2026-security-research';
+    const query = vi.fn().mockResolvedValue([{ proposalId, entity }]);
+    const { data } = await new CycleProposalsService(
+      groups as never,
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      { query } as never,
+      new ConfigService({ CARDANO_NETWORK: 'mainnet' }),
+    ).findAll({ group: 'amaru', cycle: cycle.slug, search: 'castellum' });
+    expect(data).toHaveLength(1);
+    expect(data[0]).toMatchObject({ id: proposalId, entity });
+    expect(query.mock.calls[0][1]).toEqual([
+      'mainnet',
+      ['amaru', `group/amaru/cycle/${cycle.slug}`],
+      [proposalId],
+    ]);
+  });
+
   it('publishes a page for every agreement, with its company and amounts', async () => {
     for (const row of cycle.proposalList.rows.filter((r) => r.agreement))
       expect(await record(row.id)).toMatchObject({

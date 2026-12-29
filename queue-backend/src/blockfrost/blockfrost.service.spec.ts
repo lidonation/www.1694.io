@@ -181,7 +181,14 @@ describe('Cardano gateway routing', () => {
       expect(http.get).toHaveBeenCalledTimes(1);
       expect(http.get).toHaveBeenCalledWith(
         `${gateway}${endpoint}`,
-        expect.objectContaining({ headers: { project_id: 'gateway-key' } }),
+        expect.objectContaining({
+          headers: {
+            project_id: 'gateway-key',
+            ...(method === 'getTransactionsByMetadataLabel' && {
+              'Accept-Encoding': 'identity',
+            }),
+          },
+        }),
       );
     },
   );
@@ -477,4 +484,18 @@ describe('claim lookups stay on their own gateway route', () => {
       );
     },
   );
+});
+
+describe('metadata label reads', () => {
+  it('asks for an uncompressed list, which the gateway can check', async () => {
+    const { service, http } = setup();
+    http.get.mockReturnValue(of({ data: wire([]) }));
+    await service.getTransactionsByMetadataLabel('1694');
+    expect(http.get).toHaveBeenCalledExactlyOnceWith(
+      `${gateway}/metadata/txs/labels/1694?page=1&count=100&order=desc`,
+      expect.objectContaining({
+        headers: expect.objectContaining({ 'Accept-Encoding': 'identity' }),
+      }),
+    );
+  });
 });

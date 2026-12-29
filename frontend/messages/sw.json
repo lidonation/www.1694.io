@@ -4081,7 +4081,7 @@
     "distributionUnknown": "Tarehe ya usambazaji haijaingizwa.",
     "distributionLink": "Muamala wa usambazaji",
     "recipientName": "Jina la mpokeaji",
-    "vendor": "Muuzaji: {vendor}",
+    "vendor": "Muuzaji: <vendor></vendor>",
     "requested": "Kilichoombwa",
     "awarded": "Kilichotolewa kama ruzuku",
     "paid": "Kilicholipwa",
@@ -5168,6 +5168,13 @@
       "copied": "Anwani ya stake imenakiliwa",
       "viewAddress": "Tazama anwani",
       "viewAddressName": "Tazama anwani {address} kwenye {destination}. Inaondoka 1694.io, inafunguka kwenye kichupo kipya"
+    },
+    "awards": {
+      "missing": {
+        "unpublished": "Baadhi ya ruzuku hazina kiasi kilichochapishwa.",
+        "shared": "Haijumuishi ruzuku zinazoshirikiwa na taasisi nyingine.",
+        "catalyst": "Kiasi cha Project Catalyst hakijajumuishwa kwa sasa."
+      }
     }
   },
   "entityDirectory": {
@@ -5186,7 +5193,7 @@
     "allProfiles": "Wasifu wote",
     "nameSort": "Jina: A hadi Z",
     "proposalsSort": "Mapendekezo mengi kwanza",
-    "awardedSort": "Kiasi kikubwa kilichotolewa kwanza",
+    "awardedSort": "Ada nyingi zaidi zilizotolewa kwanza",
     "count": "Mashirika {count, number}",
     "filteredCount": "Mashirika {count, number} kati ya {total, number}",
     "unknownDate": "tarehe haipatikani",
@@ -5295,9 +5302,6 @@
       "milestones": "Hatua zilizokamilika",
       "milestonesValue": "{completed} kati ya {total}",
       "stablecoin": "Imelipwa kwa stablecoin, kwa hiyo maendeleo yanaonyeshwa kama hatua zilizokamilika.",
-      "paidInUsdm": "Kilicholipwa kwa USDM",
-      "paidInUsdmNote": "Kilicholipwa hadi sasa chini ya makubaliano, kwa stablecoin ya dola ya Marekani. Hakijabadilishwa kuwa ada.",
-      "excludesSharedAgreements": "{count, plural, one {Haijumuishi makubaliano # yanayoshirikiwa na taasisi nyingine.} other {Haijumuishi makubaliano # yanayoshirikiwa na taasisi nyingine.}}",
       "reasons": {
         "return-shared-by-cycle": "Urejeshaji ulifanywa kwa mapendekezo kadhaa kwa pamoja, kwa hivyo hauwezi kugawanywa kati yao.",
         "return-shared-by-group": "Urejeshaji ulifanywa kwa kikundi kizima, kwa hivyo hauwezi kugawanywa kati ya mapendekezo yake.",
@@ -5312,7 +5316,9 @@
       "sharedNote": "Miradi hii pia hulipia hatua za wengine. Kila kiasi ni cha mradi mzima, na hakimo katika jumla zilizo hapo juu.",
       "sharedPaid": "Zilizolipwa kwa mradi mzima",
       "sharedLink": "Tazama mradi kwenye Sundae",
-      "sharedLinkOf": "Tazama mradi kwenye Sundae: {project}"
+      "sharedLinkOf": "Tazama mradi kwenye Sundae: {project}",
+      "allPrograms": "Kilichotolewa na programu zote",
+      "allProgramsNote": "Fedha zilizotolewa kwenye hazina, programu za ufadhili nje ya mnyororo na Project Catalyst kwa pamoja. Kila sarafu imejumlishwa peke yake, na hakuna kilichobadilishwa."
     },
     "wallets": {
       "title": "Pochi zilizounganishwa",

@@ -10,14 +10,18 @@ import { useFigureTranslations } from '@/components/budget/useFigureTranslations
 import { useTrackingTranslations } from '@/components/budget/useTrackingTranslations';
 import { DateValue } from '@/components/formatting/Values';
 import { Badge } from '@/components/ui/Badge';
-import { cx } from '@/components/ui/classes';
 import { ExternalLink } from '@/components/ui/ExternalLink';
 import type {
   FigureBySourceProps,
   StubEntity,
 } from '@/components/budget/figures.types';
 import { recordHandoff } from '@/lib/external/recordHandoff';
-import type { EntityFunds, EntityFundsFigure } from '@/lib/entityProfile';
+import type {
+  AwardedTotals,
+  EntityFunds,
+  EntityFundsFigure,
+} from '@/lib/entityProfile';
+import { AwardedAmounts, AwardsMissing } from './AwardedTotals';
 
 type Metric = 'awarded' | 'distributed' | 'returned';
 type EntityFundsTokens = NonNullable<
@@ -189,59 +193,30 @@ function Figure({
 const box =
   'bg-surface-raised border-border-subtle rounded-large p-space-5 gap-space-3 flex min-w-0 flex-col border wrap-anywhere';
 
-/** Paid under USDM agreements: beside the ada totals, never converted to ada or added to them. */
-function PaidInUsdm({
-  payments,
-  name,
-}: {
-  payments: NonNullable<EntityFunds['paidInUsdm']>;
-  name: string;
-}) {
+/** The directory's figure for the entity: every program together, Project Catalyst included. */
+function AllPrograms({ awards }: { awards: AwardedTotals }) {
   const t = useTranslations('entityProfile.funds');
   const id = useId();
   return (
     <section
       aria-labelledby={id}
-      data-entity-figure="paidInUsdm"
+      data-entity-figure="allPrograms"
       className={box}
     >
       <h3 id={id} className="type-label text-text-secondary">
-        {t('paidInUsdm')}
+        {t('allPrograms')}
       </h3>
-      {payments.kind === 'amount' ? (
-        <>
-          <FigureBySource
-            metric={t('paidInUsdm')}
-            groupName={name}
-            groupReports={false}
-            showSource
-            chain={{
-              id: 'agreements',
-              readAt: payments.source.readAt,
-              value: {
-                kind: 'token',
-                ticker: payments.currency,
-                amount: payments.amount,
-              },
-            }}
-            chainLabel={reportNames(payments.source.reports)}
-          />
-          <p className="type-body-small">{t('paidInUsdmNote')}</p>
-          {payments.excludesShared && (
-            <p className="type-body-small text-text-secondary">
-              {t('excludesSharedAgreements', {
-                count: payments.excludesShared,
-              })}
-            </p>
-          )}
-        </>
+      {awards.totals.length > 0 ? (
+        <AwardedAmounts totals={awards.totals} className="type-title-lg" />
       ) : (
         <FigureStub
-          metric={t('paidInUsdm')}
+          metric={t('allPrograms')}
           state="not-attributable"
-          reason={t(`reasons.${payments.reason}`)}
+          reason={t('reasons.shared-between-entities')}
         />
       )}
+      <p className="type-body-small">{t('allProgramsNote')}</p>
+      <AwardsMissing missing={awards.missing} />
     </section>
   );
 }
@@ -249,64 +224,76 @@ function PaidInUsdm({
 /** Awarded, Distributed and Returned, each with where it came from (spec 17 section 10). */
 export function EntityFundsFigures({
   funds,
+  awards,
   entity,
 }: {
   funds: EntityFunds;
+  awards?: AwardedTotals;
   entity: StubEntity;
 }) {
   const t = useTranslations('entityProfile.funds');
   const tracking = useTrackingTranslations();
   const base = useId();
   const { sharedProjects = [], contracts = [], paidInUsdm, onlyUsdm } = funds;
-  const metrics: Metric[] = onlyUsdm
-    ? []
-    : ['awarded', 'distributed', 'returned'];
-  let columns = 'tablet:grid-cols-3';
-  if (paidInUsdm) columns = onlyUsdm ? '' : 'tablet:grid-cols-2';
+  // Agreements in USDM always paid something, so with no total they are all shared.
+  const allPrograms =
+    awards && (awards.totals.length > 0 || paidInUsdm) ? awards : undefined;
+  // With nothing in ada, the total of every program says it all.
+  const metrics: Metric[] =
+    onlyUsdm && allPrograms ? [] : ['awarded', 'distributed', 'returned'];
   return (
     <>
-      <div className={cx('gap-space-4 grid min-w-0', columns)}>
-        {metrics.map((metric) => {
-          const figure = funds[metric];
-          const milestones = figure.kind === 'milestones' ? figure : null;
-          const label = t(milestones ? 'milestones' : metric);
-          const id = `${base}-${metric}`;
-          return (
-            <section
-              key={metric}
-              aria-labelledby={id}
-              data-entity-figure={metric}
-              className={box}
-            >
-              <h3 id={id} className="type-label text-text-secondary">
-                {label}
-              </h3>
-              {milestones ? (
-                <>
-                  <p className="type-title-lg">
-                    {t('milestonesValue', {
-                      completed: milestones.completed,
-                      total: milestones.total,
-                    })}
-                  </p>
-                  <Tokens tokens={milestones.tokens} />
-                  <ReadFromChain readAt={milestones.readAt} />
-                  <p className="type-body-small">{t('stablecoin')}</p>
-                  <CountedOnce count={milestones.countedOnce} />
-                  <ExcludesShared count={milestones.excludesShared} />
-                </>
-              ) : (
-                <Figure
-                  metric={label}
-                  figure={figure as EntityFundsFigure}
-                  entity={entity}
-                />
-              )}
-            </section>
-          );
-        })}
-        {paidInUsdm && <PaidInUsdm payments={paidInUsdm} name={entity.name} />}
-      </div>
+      {allPrograms ? (
+        <AllPrograms awards={allPrograms} />
+      ) : (
+        // The figures below explain themselves, but not that Project Catalyst is unknown.
+        <AwardsMissing
+          missing={awards?.missing?.filter((gap) => gap === 'catalyst')}
+        />
+      )}
+      {metrics.length > 0 && (
+        <div className="gap-space-4 tablet:grid-cols-3 grid min-w-0">
+          {metrics.map((metric) => {
+            const figure = funds[metric];
+            const milestones = figure.kind === 'milestones' ? figure : null;
+            const label = t(milestones ? 'milestones' : metric);
+            const id = `${base}-${metric}`;
+            return (
+              <section
+                key={metric}
+                aria-labelledby={id}
+                data-entity-figure={metric}
+                className={box}
+              >
+                <h3 id={id} className="type-label text-text-secondary">
+                  {label}
+                </h3>
+                {milestones ? (
+                  <>
+                    <p className="type-title-lg">
+                      {t('milestonesValue', {
+                        completed: milestones.completed,
+                        total: milestones.total,
+                      })}
+                    </p>
+                    <Tokens tokens={milestones.tokens} />
+                    <ReadFromChain readAt={milestones.readAt} />
+                    <p className="type-body-small">{t('stablecoin')}</p>
+                    <CountedOnce count={milestones.countedOnce} />
+                    <ExcludesShared count={milestones.excludesShared} />
+                  </>
+                ) : (
+                  <Figure
+                    metric={label}
+                    figure={figure as EntityFundsFigure}
+                    entity={entity}
+                  />
+                )}
+              </section>
+            );
+          })}
+        </div>
+      )}
       {sharedProjects.length > 0 && (
         <SharedProjects projects={sharedProjects} />
       )}

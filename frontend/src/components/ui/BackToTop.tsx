@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type RefObject } from 'react';
 import { useTranslations } from 'next-intl';
-import { stickyTabsHeight } from '@/hooks/useStickyTabs';
+import { liquidScrollTo } from '@/lib/liquidScroll';
 import { IconButton } from './IconButton';
 
 const GAP = 16;
@@ -36,19 +36,8 @@ export function BackToTop({
   const back = () => {
     const node = list.current;
     if (!node) return;
-    const still =
-      document.documentElement.dataset.motion === 'reduce' ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollTo({
-      top:
-        window.scrollY +
-        node.getBoundingClientRect().top -
-        stickyTabsHeight() -
-        inset -
-        GAP,
-      behavior: still ? 'instant' : 'smooth',
-    });
-    node.focus({ preventScroll: true });
+    // The page's scroll padding already clears the section tabs.
+    liquidScrollTo(node, { focus: true, clearance: inset + GAP });
   };
   return (
     <div

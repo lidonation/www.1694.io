@@ -251,3 +251,46 @@ test('a card shows what USDM agreements paid only without an ada amount, in the 
   }
   expect(neither).toHaveTextContent('Not published');
 });
+
+test('a card shows what every program awarded, one line per currency, and names what is left out', async () => {
+  const { container } = render(
+    view({
+      data: {
+        ...response(2),
+        data: [
+          {
+            ...row,
+            slug: 'all',
+            name: 'All programs',
+            awardedTotals: {
+              totals: [
+                { ticker: 'ADA', amount: '1500.5' },
+                { ticker: 'USD', amount: '184000' },
+                { ticker: 'USDM', amount: '791390.75' },
+              ],
+              missing: ['catalyst'],
+            },
+          },
+          {
+            ...row,
+            slug: 'nothing',
+            name: 'No award',
+            awardedTotals: { totals: [], missing: ['unpublished'] },
+          },
+        ],
+      },
+    }),
+  );
+  const [all, nothing] = screen.getAllByRole('article');
+  const lines = [...all.querySelectorAll('[data-awarded-totals] li')].map(
+    (line) => line.textContent,
+  );
+  expect(lines[0]).toMatch(/^₳/);
+  expect(lines.slice(1)).toEqual(['$184,000', '791,390.75 USDM']);
+  expect(all).toHaveTextContent(
+    'Project Catalyst amounts are not included right now.',
+  );
+  expect(nothing).toHaveTextContent('Not published');
+  expect(nothing).toHaveTextContent('Some awards have no published amount.');
+  await expectNoAxeViolations(container);
+});

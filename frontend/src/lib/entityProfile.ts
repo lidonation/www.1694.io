@@ -128,6 +128,13 @@ const milestones = z.object({
   ...projectTotal,
 });
 
+/** Awards of every program, one amount per currency; absent from an older API. */
+export const awardedTotals = z.object({
+  totals: tokens,
+  missing: z.array(z.enum(['unpublished', 'shared', 'catalyst'])).optional(),
+});
+export type AwardedTotals = z.infer<typeof awardedTotals>;
+
 /** Paid under the entity's own USDM agreements; absent from an API older than #884. */
 export const usdmPayments = z.discriminatedUnion('kind', [
   z.object({
@@ -209,6 +216,7 @@ export const entityProfileSchema = z
     readAt: day,
     stale: z.boolean(),
     proposals: page(entityProposalSchema).optional(),
+    awardedTotals: awardedTotals.optional(),
     funds: z
       .object({
         kind: z.literal('figures'),

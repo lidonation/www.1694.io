@@ -1,4 +1,5 @@
 import type {
+  AwardedTotals,
   EntityFigure,
   EntityFunds,
   EntityUsdmPayments,
@@ -23,7 +24,9 @@ export interface EntityListRow {
   governanceActionsCount: number;
   offChainProposalsCount: number;
   awarded: EntityFigure | Extract<EntityFunds, { kind: 'on group page' }>;
-  /** Beside Awarded, and no part of the order. */
+  /** Every program together, Project Catalyst included; the awarded order. Absent for a group. */
+  awardedTotals?: AwardedTotals;
+  /** Beside Awarded. */
   paidInUsdm?: EntityUsdmPayments;
   /** Catalyst Explorer group slug when one is linked; proposals are read live. */
   catalystGroup: string | null;

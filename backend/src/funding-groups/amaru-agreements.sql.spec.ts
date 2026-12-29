@@ -3,7 +3,10 @@ import { randomUUID } from 'node:crypto';
 import { DataSource } from 'typeorm';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import v3 from '../entity-registry/data/public-record-2026-12-21-v3.json';
-import { readProposalEntity } from '../entity-registry/entity-attribution.reader';
+import {
+  readProposalEntities,
+  readProposalEntity,
+} from '../entity-registry/entity-attribution.reader';
 import { seedEntityCatalogueWith } from '../entity-registry/entity-registry.seed';
 import { EntityRegistry1796400000000 } from '../migrations/1796400000000-EntityRegistry';
 import { EntityProfileProvenance1796412000000 } from '../migrations/1796412000000-EntityProfileProvenance';
@@ -119,6 +122,33 @@ describe.skipIf(!url)('Amaru agreements migration', () => {
     });
     expect(await of('amaru-2026-antithesis-legal')).toBeNull();
     expect(await ties()).toBe(22);
+  });
+
+  it('reads the entities of a page of agreements at once, leaving out a shared one', async () => {
+    const ids = [
+      'amaru-2026-security-research',
+      'amaru-2026-networking-rksw-h1',
+      'amaru-2026-antithesis-legal',
+    ];
+    const read = (network: string) =>
+      readProposalEntities(db, network, ['amaru'], ids);
+    const slugs = async () =>
+      [...(await read('mainnet'))].map(([id, entity]) => [id, entity.slug]);
+    expect(Object.fromEntries(await slugs())).toEqual({
+      [ids[0]]: 'cyber-castellum',
+      [ids[1]]: 'rksw',
+    });
+    expect((await read('preview')).size).toBe(0);
+    await db.query(
+      `INSERT INTO entity_proposals(entity_id,network,proposal_source,proposal_id,basis,recorded_on,evidence)
+      VALUES('ent_amaru','mainnet','amaru',$1,'lido_nation','2026-12-29','Fixture')`,
+      [ids[0]],
+    );
+    expect(await slugs()).toEqual([[ids[1], 'rksw']]);
+    await db.query(
+      `DELETE FROM entity_proposals WHERE entity_id='ent_amaru' AND proposal_id=$1`,
+      [ids[0]],
+    );
   });
 
   it('adds the approved logos and keeps a logo that is already published', async () => {

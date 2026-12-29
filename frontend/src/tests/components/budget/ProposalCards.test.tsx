@@ -505,3 +505,36 @@ test('singular proposal figure links go to its profile, not a claim or wallet pa
     screen.queryByRole('link', { name: 'Link a wallet for transparency' }),
   ).toBeNull();
 });
+
+const vendor = {
+  value: 'Cyber Castellum LLC',
+  source: figure(0).source,
+  mark: 'reported',
+  note: 'Named in the payment record.',
+};
+
+test('a vendor with an entity is a chip with its logo that links to its page', async () => {
+  const logo = '/images/funding-groups/cyber-castellum-0.png';
+  const { container } = card({
+    ...row,
+    vendor,
+    entity: {
+      slug: 'cyber-castellum',
+      name: 'Cyber Castellum',
+      status: 'unclaimed',
+      logo: { light: logo, dark: logo, icon: null, permission: 'Approved' },
+      tie: { basis: 'public_record', recordedOn: '2026-12-28' },
+    },
+  });
+  const chip = screen.getByRole('link', { name: 'Cyber Castellum LLC' });
+  expect(chip.getAttribute('href')).toContain('/cyber-castellum');
+  expect(chip.querySelector('img')).toHaveAttribute('src', logo);
+  expect(chip.closest('p')).toHaveTextContent('Vendor: Cyber Castellum LLC');
+  await expectNoAxeViolations(container);
+});
+
+test('a vendor without an entity stays plain text', () => {
+  card({ ...row, vendor, entity: null });
+  expect(screen.getByText('Vendor: Cyber Castellum LLC')).toBeVisible();
+  expect(screen.queryByRole('link', { name: /Cyber Castellum/ })).toBeNull();
+});

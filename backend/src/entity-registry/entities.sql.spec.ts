@@ -27,6 +27,7 @@ import type {
   EntityFunds,
   EntityUsdmPayments,
 } from './entity-funds.contract';
+import type { CatalystProposalsService } from './catalyst-proposals.service';
 import { EntityFundsService } from './entity-funds.service';
 import { EntitiesController } from './entities.controller';
 import { EntitiesService } from './entities.service';
@@ -42,6 +43,9 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
     app: INestApplication,
     service: EntitiesService;
   const epoch = vi.fn(() => Promise.resolve<number | null>(100));
+  const readCatalyst = vi.fn<CatalystProposalsService['funding']>(() =>
+    Promise.resolve(new Map()),
+  );
   const query = vi.fn(
     <T>(sql: string, params?: unknown[]) =>
       runner.query(sql, params) as Promise<T>,
@@ -106,6 +110,7 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
       { query } as unknown as DataSource,
       { getChainEpoch: epoch } as unknown as GovernanceService,
       { read: readFunds } as unknown as EntityFundsService,
+      { funding: readCatalyst } as unknown as CatalystProposalsService,
     );
     app = await createValidationTestApp(EntitiesController, [
       { provide: EntitiesService, useValue: service },
@@ -157,6 +162,7 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
       logo: null,
       governanceActionsCount: 0,
       offChainProposalsCount: 0,
+      awardedTotals: { totals: [] },
       awarded: { kind: 'not published' },
       catalystGroup: null,
       hasCatalystProposals: false,
@@ -393,6 +399,54 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
       'ent-sort-a',
     ]);
   });
+  it('adds Project Catalyst to the awarded totals and their order', async () => {
+    await add('ent_all_a', 'Every Alpha');
+    await add('ent_all_b', 'Every Bravo');
+    const funds = (ada: string): EntityFunds => ({
+      kind: 'figures',
+      awarded: {
+        kind: 'amount',
+        amount: `${ada}000000`,
+        source: { kind: 'on chain', readAt: '2026-12-01' },
+      },
+      awards: { totals: [{ ticker: 'ADA', amount: ada }] },
+      distributed: { kind: 'not published' },
+      returned: { kind: 'not published' },
+    });
+    readFunds.mockResolvedValueOnce(
+      new Map([
+        ['ent_all_a', funds('5')],
+        ['ent_all_b', funds('90')],
+      ]),
+    );
+    readCatalyst.mockResolvedValueOnce(
+      new Map([
+        [
+          'ent-all-a',
+          {
+            totals: [
+              { currency: 'ADA', awarded: 100, received: 0 },
+              { currency: 'USD', awarded: 7, received: 0 },
+            ],
+            unpublished: false,
+          },
+        ],
+      ]),
+    );
+    const { data } = await list({ q: 'Every', sort: 'awarded' });
+    expect(data.map((r) => [r.slug, r.awardedTotals])).toEqual([
+      [
+        'ent-all-a',
+        {
+          totals: [
+            { ticker: 'ADA', amount: '105' },
+            { ticker: 'USD', amount: '7' },
+          ],
+        },
+      ],
+      ['ent-all-b', { totals: [{ ticker: 'ADA', amount: '90' }] }],
+    ]);
+  });
   it('sorts by largest Awarded first, unshown amounts last', async () => {
     await add('ent_sort_a', 'Sort Alpha');
     await add('ent_sort_b', 'Sort Bravo');
@@ -403,6 +457,11 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
         kind: 'amount',
         amount: lovelace,
         source: { kind: 'on chain', readAt: '2026-12-01' },
+      },
+      awards: {
+        totals: [
+          { ticker: 'ADA', amount: String(Number(lovelace) / 1_000_000) },
+        ],
       },
       distributed: { kind: 'not published' },
       returned: { kind: 'not published' },
@@ -448,6 +507,7 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
               amount: '1',
               source: { kind: 'on chain', readAt: '2026-12-01' },
             },
+            awards: { totals: [{ ticker: 'ADA', amount: '0.000001' }] },
             ...figures,
           },
         ],

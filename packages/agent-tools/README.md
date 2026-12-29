@@ -43,7 +43,7 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 | `get_action_votes`        | Who voted on an action, how and why, three votes per page.                                 |
 | `list_budget_proposals`   | Which budget proposals and grants a funding round has, four per page.                      |
 | `get_budget_proposal`     | What a budget proposal asks for, how the DReps voted on it off chain and how far it got.   |
-| `list_entities`           | Who asked for treasury funds, the ada awarded to each and what it was paid in USDM.        |
+| `list_entities`           | Who asked for treasury funds, and what all programs awarded each, per currency.            |
 | `get_entity`              | What one of them was awarded and paid, what for, and its Project Catalyst funding.         |
 | `get_funding_group`       | Which groups run Cardano funding, or one group with the figures of one round.              |
 | `list_surveys`            | Which surveys or GovTool polls there are, and whether their results are final.             |

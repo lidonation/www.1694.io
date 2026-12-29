@@ -1,4 +1,5 @@
 'use client';
+import { liquidScrollTo } from '@/lib/liquidScroll';
 import { useEffect, useRef, useState } from 'react';
 import { useForm, type PathValue } from 'react-hook-form';
 import { useTranslations, useFormatter } from 'next-intl';
@@ -636,9 +637,14 @@ export function NoteComposer({
                     onClick={(event) => {
                       event.preventDefault();
                       if (field === 'postText') setTab('write');
-                      requestAnimationFrame(() =>
-                        document.getElementById(fieldIds[field])?.focus(),
-                      );
+                      requestAnimationFrame(() => {
+                        const input = document.getElementById(fieldIds[field]);
+                        if (input)
+                          liquidScrollTo(input, {
+                            block: 'center',
+                            focus: true,
+                          });
+                      });
                     }}
                   >
                     {String(errors[field]?.message)}
