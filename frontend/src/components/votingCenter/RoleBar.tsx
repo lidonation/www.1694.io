@@ -10,7 +10,7 @@ import { SignalAudience } from './SignalAudience';
 export function RoleBar({ session }: { session: GovernanceSession }) {
   const t = useTranslations('votingCenter.roleAccess');
   return (
-    <div className="base_container py-space-3 flex flex-wrap items-center justify-between gap-3">
+    <div className="base_container py-space-3 gap-space-3 flex flex-wrap items-center justify-between">
       <p className="type-label min-w-0 wrap-anywhere">
         {t('active', { role: t(session.role), credential: session.credential })}
       </p>
@@ -34,7 +34,7 @@ export function ChooseRole({
   const page = useTranslations('governanceSignIn');
   const t = useTranslations('votingCenter.roleAccess');
   return (
-    <div className="base_container py-space-6 grid max-w-[40rem] gap-4">
+    <div className="base_container py-space-6 gap-space-4 grid max-w-[40rem]">
       <h1 className="type-title-xl">{page('title')}</h1>
       {session ? (
         <SignalAudience session={session} />

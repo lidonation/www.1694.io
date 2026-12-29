@@ -24,7 +24,7 @@ function EntryMessage({
 }) {
   const t = useTranslations('claimEntry');
   return (
-    <div className="bg-surface-raised text-text-primary rounded-large flex w-full max-w-lg flex-col gap-4 p-6 wrap-anywhere">
+    <div className="bg-surface-raised text-text-primary rounded-large gap-space-4 p-space-5 flex w-full max-w-lg flex-col wrap-anywhere">
       <h1 className="type-title-sm">{t(`${kind}Title`)}</h1>
       <p
         className="type-body-small text-text-secondary"
@@ -32,7 +32,7 @@ function EntryMessage({
       >
         {t(`${kind}Body`)}
       </p>
-      <div className="flex flex-wrap gap-3">
+      <div className="gap-space-3 flex flex-wrap">
         {onRetry && <Button onClick={onRetry}>{t('retry')}</Button>}
         <Button
           variant="secondary"

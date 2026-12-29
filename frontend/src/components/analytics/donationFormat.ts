@@ -1,23 +1,16 @@
 'use client';
 
-import { useMemo } from 'react';
-import { useLocale } from 'next-intl';
+import { useMoneyText } from '@/components/formatting/Values';
 import { lovelaceAdaValue } from '@/lib/valueFormatters';
 
 /** Whole ada, as the Donations table and the naming dialogs show amounts. */
-export function useWholeAda() {
-  const locale = useLocale();
-  const whole = useMemo(
-    () => new Intl.NumberFormat(locale, { maximumFractionDigits: 0 }),
-    [locale],
-  );
-  return (lovelace: string) => {
-    const ada = lovelaceAdaValue(lovelace);
-    // Intl formats decimal strings exactly, without an intermediate Number.
-    return ada === null
-      ? '—'
-      : `₳\u00a0${whole.format(ada as unknown as number)}`;
-  };
+export const wholeAda = (lovelace: string) =>
+  ({ lovelace, context: 'whole' }) as const;
+
+/** The same amount as text, for accessible names. */
+export function useWholeAdaText() {
+  const text = useMoneyText();
+  return (lovelace: string) => text(lovelaceAdaValue(lovelace), 'whole');
 }
 
 export const shortHash = (value: string) =>

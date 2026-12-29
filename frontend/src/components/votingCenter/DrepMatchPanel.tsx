@@ -43,9 +43,9 @@ export function DrepMatchPanel({
   return (
     <section
       aria-labelledby={heading}
-      className="lg:sticky-rail rounded-large border-border-subtle bg-surface-raised grid min-w-0 content-start gap-4 border p-4 wrap-anywhere sm:p-6"
+      className="lg:sticky-rail rounded-large border-border-subtle bg-surface-raised gap-space-4 p-space-4 sm:p-space-5 grid min-w-0 content-start border wrap-anywhere"
     >
-      <h2 id={heading} className="type-title-m">
+      <h2 id={heading} className="type-title-md">
         {t('title')}
       </h2>
       <p className="text-text-secondary">{t('rule')}</p>
@@ -68,17 +68,17 @@ export function DrepMatchPanel({
       ) : query.data.length === 0 ? (
         <p role="status">{t('tooFew', { count: closedAnswers })}</p>
       ) : (
-        <ol role="list" className="grid gap-3">
+        <ol role="list" className="gap-space-3 grid">
           {query.data.map(({ view, given_name, match }) => {
             const name = given_name || view;
             const isCurrent = current?.view === view;
             return (
               <li
                 key={view}
-                className="rounded-medium bg-surface-sunken flex flex-wrap items-center justify-between gap-3 p-3"
+                className="rounded-medium bg-surface-sunken gap-space-3 p-space-3 flex flex-wrap items-center justify-between"
               >
                 <div className="min-w-0">
-                  <h3 className="type-title-s">{name}</h3>
+                  <h3 className="type-title-sm">{name}</h3>
                   <p>{scoreText(match)}</p>
                 </div>
                 {isCurrent ? (

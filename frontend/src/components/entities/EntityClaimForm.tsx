@@ -327,7 +327,7 @@ export function EntityClaimForm({
                   required={!domain}
                   rows={5}
                   maxLength={5000}
-                  className={`${inputBase} rounded-medium h-auto min-h-32 px-3 py-2`}
+                  className={`${inputBase} rounded-medium px-space-3 py-space-2 h-auto min-h-32`}
                 />
                 <FieldDescription>
                   {t(domain ? 'noteHint' : 'noDomain')}

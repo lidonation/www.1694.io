@@ -6,6 +6,7 @@ import {
 } from '../entity-wallet-links/entity-wallet-links.contract';
 import { z } from 'zod';
 import type { AwardedTotals, EntityFunds } from './entity-funds.contract';
+import type { ProposalFunding } from '../actions-proposals/proposal-funding';
 import { pageNumber, pageSize } from '../common/validation';
 import type { EntityCatalogue } from './entity-registry.schema';
 import type {
@@ -66,6 +67,7 @@ export type EntityProposal = {
   group: { slug: string; name: string };
   cycle: { slug: string; label: string };
   status: { key: string; label: string };
+  funding: ProposalFunding;
 };
 /** Only exact public templates are published. Free-form audit messages are never a public API. */
 export const publicEntityChanges = [

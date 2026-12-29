@@ -115,7 +115,7 @@ function DeleteConfirmation({
   if (failed) actionLabel = 'retry';
   if (pending) actionLabel = 'deleting';
   const actionClass = cx(
-    'type-action rounded-pill inline-flex min-h-11 items-center justify-center px-5',
+    'type-label rounded-pill inline-flex min-h-11 items-center justify-center px-space-5',
     focusRing,
   );
   return (
@@ -140,7 +140,7 @@ function DeleteConfirmation({
               title,
             })}
             className={cx(
-              'type-action text-status-danger inline-flex min-h-11 items-center underline',
+              'type-label text-status-danger inline-flex min-h-11 items-center underline',
               focusRing,
             )}
           >
@@ -156,9 +156,9 @@ function DeleteConfirmation({
             ? trigger.current
             : (fallbackFocus?.() ?? null)
         }
-        className="rounded-large border-border-subtle bg-surface-raised text-text-primary wide:max-w-130 fixed inset-0 m-auto grid h-fit max-h-[calc(100dvh-24px)] w-[calc(100%-32px)] max-w-120 grid-rows-[auto_minmax(0,1fr)_auto] gap-4 border p-6"
+        className="rounded-large border-border-subtle bg-surface-raised text-text-primary wide:max-w-130 gap-space-4 p-space-5 fixed inset-0 m-auto grid h-fit max-h-[calc(100dvh-24px)] w-[calc(100%-32px)] max-w-120 grid-rows-[auto_minmax(0,1fr)_auto] border"
       >
-        <header className="flex items-start justify-between gap-4">
+        <header className="gap-space-4 flex items-start justify-between">
           <DialogTitle className="type-title-sm">
             {t(failed ? 'failedTitle' : 'title')}
           </DialogTitle>
@@ -177,7 +177,7 @@ function DeleteConfirmation({
             }
           />
         </header>
-        <div className="min-w-0 space-y-4 overflow-y-auto overscroll-contain">
+        <div className="space-y-space-4 min-w-0 overflow-y-auto overscroll-contain">
           <p className="type-label wrap-anywhere" translate="no">
             {title}
           </p>
@@ -194,7 +194,7 @@ function DeleteConfirmation({
             {pending ? t('deleting') : null}
           </output>
         </div>
-        <div className="flex flex-col gap-3 md:flex-row md:justify-end">
+        <div className="gap-space-3 flex flex-col md:flex-row md:justify-end">
           <Button
             onClick={remove}
             disabled={pending}

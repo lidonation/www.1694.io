@@ -66,7 +66,7 @@ export function ActionModal({
       <ModalContents>
         <Typography
           variant="h4"
-          className="mb-6 text-center text-sm font-medium"
+          className="mb-space-5 text-center text-sm font-medium"
         >
           {title}
         </Typography>
@@ -82,7 +82,7 @@ export function ActionModal({
           }}
         >
           {children}
-          <Box className="flex justify-center gap-4">
+          <Box className="gap-space-4 flex justify-center">
             {actionButtons.map((button, index) => (
               <Button
                 key={index}

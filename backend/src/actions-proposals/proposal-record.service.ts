@@ -27,6 +27,7 @@ import {
   rowDistribution,
   trackedRef,
 } from '../treasury-contracts/action-distribution';
+import { requestedFigure } from './proposal-funding';
 import { readTreasuryRecord } from '../treasury-contracts/treasury-record.reader';
 
 const missing = (reason: string) => ({
@@ -194,15 +195,10 @@ export class ProposalRecordService {
       ...new Map(sources.map((s) => [JSON.stringify(s), s])).values(),
     ];
     let vendor: unknown = row.vendor;
-    let requested = row.requested;
     if (row.kind === 'award' && !row.memberRequest && !row.agreement) {
       vendor = {
         availability: 'not published',
         reason: 'The recipient name is not published.',
-      };
-      requested = {
-        availability: 'not published',
-        reason: 'The recipient amount asked for is not published.',
       };
     }
     return {
@@ -238,7 +234,7 @@ export class ProposalRecordService {
       }),
       vendor,
       administrator: detail?.administrator ?? null,
-      requested,
+      requested: requestedFigure(row),
       awarded: row.awarded,
       paid: live?.paid ?? row.paid,
       poll: row.poll ? { proposalId: row.poll.proposalId } : null,

@@ -136,14 +136,14 @@ function ResultsRead({
   const count = fellBack ? 'credential' : requested;
   if (blocked)
     return (
-      <div className="space-y-6">
+      <div className="space-y-space-5">
         <StatePanel title={t(blocked)}>{null}</StatePanel>
         {questions}
       </div>
     );
   if (result.data?.data === null && !result.isError)
     return (
-      <div className="space-y-6">
+      <div className="space-y-space-5">
         <StatePanel title={t('unsupported')}>{null}</StatePanel>
         {questions}
       </div>
@@ -187,7 +187,7 @@ function ResultsRead({
     if (!used.length) return null;
     const [{ measure, epoch, live }] = used;
     return (
-      <aside className="type-body-small text-text-secondary space-y-1">
+      <aside className="type-body-small text-text-secondary space-y-space-1">
         <p>
           {t('weightingBanner', { measure: t(measure), epoch })}{' '}
           {t(live ? 'liveSnapshot' : 'finalSnapshot')}
@@ -207,7 +207,7 @@ function ResultsRead({
 
   function sealedResults() {
     return (
-      <div className="space-y-3">
+      <div className="space-y-space-3">
         <StatePanel
           title={t(
             reveal === 'opening'
@@ -231,7 +231,7 @@ function ResultsRead({
             : t('sealedDetails')}
         </StatePanel>
         {data && (
-          <ul className="space-y-1">
+          <ul className="space-y-space-1">
             {roleIds.map((role) => (
               <li key={role}>
                 {roleName(role)} ·{' '}
@@ -360,7 +360,7 @@ function ResultsRead({
             <section
               key={role}
               aria-label={name}
-              className="border-border-subtle space-y-2 not-first:border-t not-first:pt-4"
+              className="border-border-subtle space-y-space-2 not-first:pt-space-4 not-first:border-t"
             >
               <RoleHeading className="type-label">{name}</RoleHeading>
               {note && <p>{note}</p>}
@@ -404,7 +404,7 @@ function ResultsRead({
 
   const excludedAtClose = data?.exclusion_counts.role_lost_at_end_epoch ?? 0;
   return (
-    <div className="min-w-0 space-y-4">
+    <div className="space-y-space-4 min-w-0">
       {result.isError && (
         <StatePanel
           title={t('gatewayUnavailable')}

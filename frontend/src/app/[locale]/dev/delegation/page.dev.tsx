@@ -22,7 +22,7 @@ export default function DelegationGallery() {
   return (
     <section
       data-delegation-ready={ready}
-      className="bg-surface-page text-text-primary min-h-screen p-6"
+      className="bg-surface-page text-text-primary p-space-5 min-h-screen"
     >
       <h1>Delegation verification fixture</h1>
       {['confirm', 'deposit', 'retired', 'signer'].map((value) => (

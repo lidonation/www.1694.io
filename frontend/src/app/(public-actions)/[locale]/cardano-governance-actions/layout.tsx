@@ -5,6 +5,7 @@ export default routeMessagesLayout([
   'catalystProposals',
   'cycleSummary',
   'entityParts',
+  'fundingFigures',
   'governanceActionCards',
   'governanceActionDetail',
   'governanceActionList',

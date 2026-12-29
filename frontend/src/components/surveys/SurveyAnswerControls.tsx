@@ -40,7 +40,7 @@ function OptionsPage({
     <>
       {renderPage ? renderPage(page) : page.map((index) => children?.(index))}
       {count > pageSize && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="gap-space-2 flex flex-wrap items-center">
           <Button
             type="button"
             variant="secondary"
@@ -120,7 +120,7 @@ function Ranking({
     return (
       <span
         aria-hidden="true"
-        className="text-text-secondary grid size-11 shrink-0 cursor-grab touch-none place-items-center text-xl select-none"
+        className="text-text-secondary type-title-md grid size-11 shrink-0 cursor-grab touch-none place-items-center select-none"
         {...handleProps(option)}
       >
         ⠿
@@ -132,11 +132,11 @@ function Ranking({
     ranked.has(index) ? [] : [index],
   );
   return (
-    <div data-ranking-root ref={list} className="grid gap-3">
+    <div data-ranking-root ref={list} className="gap-space-3 grid">
       <h4 className="type-label">{t('yourRanking')}</h4>
       {preview}
       <ol
-        className="relative grid gap-2 motion-safe:transition-[padding-bottom] motion-safe:duration-200"
+        className="gap-space-2 relative grid motion-safe:transition-[padding-bottom] motion-safe:duration-200"
         style={{ paddingBottom: extraSpace }}
         data-ranking
       >
@@ -147,14 +147,14 @@ function Ranking({
             data-rank-item={option}
             key={option}
             style={rowStyle(option)}
-            className={`bg-surface-sunken border-border-subtle flex flex-wrap items-center rounded-lg border p-1 ${preview ? 'motion-safe:transition-transform motion-safe:duration-200' : ''}`}
+            className={`bg-surface-sunken border-border-subtle p-space-1 rounded-medium flex flex-wrap items-center border ${preview ? 'motion-safe:transition-transform motion-safe:duration-200' : ''}`}
           >
             {handle(option)}
-            <span className="text-action-primary me-3 font-semibold">
+            <span className="text-action-primary me-space-3 font-semibold">
               {position + 1}
             </span>
             <span className="min-w-32 flex-1">{labels[option]}</span>
-            <div className="flex flex-wrap gap-1">
+            <div className="gap-space-1 flex flex-wrap">
               <Button
                 type="button"
                 variant="text"
@@ -208,11 +208,11 @@ function Ranking({
                   key={option}
                   data-rank-item={option}
                   style={rowStyle(option)}
-                  className="border-border-subtle hover:border-action-primary mb-2 flex items-center rounded-lg border"
+                  className="border-border-subtle hover:border-action-primary mb-space-2 rounded-medium flex items-center border"
                 >
                   {handle(option)}
                   {/* Long options wrap beside the handle instead of running off a phone. */}
-                  <div className="min-w-0 flex-1 [&_button]:h-auto [&_button]:min-h-10 [&_button]:py-2 [&_button]:wrap-anywhere [&_button]:whitespace-normal">
+                  <div className="[&_button]:py-space-2 min-w-0 flex-1 [&_button]:h-auto [&_button]:min-h-10 [&_button]:wrap-anywhere [&_button]:whitespace-normal">
                     <Button
                       type="button"
                       variant="text"
@@ -338,7 +338,7 @@ export function SurveyAnswerControls({
         return remainder === zero && lower > min ? lower - increment : lower;
       }
       return (
-        <div className="flex flex-wrap items-start gap-2">
+        <div className="gap-space-2 flex flex-wrap items-start">
           <SurveySlider
             label={label}
             min={min}
@@ -384,7 +384,7 @@ export function SurveyAnswerControls({
       const total = pointTotal(values);
       const left = rule.budget - total;
       return (
-        <div className="grid gap-2">
+        <div className="gap-space-2 grid">
           <OptionsPage count={BigInt(rule.count)}>
             {(position) => {
               const index = Number(position);
@@ -393,7 +393,7 @@ export function SurveyAnswerControls({
               return (
                 <div
                   key={index}
-                  className="border-border-subtle rounded-lg border p-3"
+                  className="border-border-subtle p-space-3 rounded-medium border"
                 >
                   <Field
                     label={labels[index]}
@@ -433,14 +433,14 @@ export function SurveyAnswerControls({
     case 6: {
       const { min, max, step } = rule.scale;
       return (
-        <div className="grid gap-3">
+        <div className="gap-space-3 grid">
           <OptionsPage count={BigInt(rule.count)}>
             {(position) => {
               const index = Number(position);
               return (
                 <div
                   key={index}
-                  className="border-border-subtle rounded-lg border p-3"
+                  className="border-border-subtle p-space-3 rounded-medium border"
                 >
                   <OptionsPage
                     count={(max - min) / step + one}

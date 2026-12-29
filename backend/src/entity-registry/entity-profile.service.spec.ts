@@ -366,6 +366,11 @@ describe('EntityProfileService off-chain proposals', () => {
               id: MCP,
               title: 'Cardano MCP by Lido Nation & 2 Lovelaces',
               reachedSteps: ['phase-3'],
+              kind: 'proposal',
+              action: null,
+              requested: { availability: 'reported', value: 250000 },
+              awarded: { availability: 'measured', value: 0 },
+              paid: { availability: 'not imported', reason: 'No payment.' },
               upstream: {
                 moduleId: MCP,
                 ekklesiaId: '6a1512d73ea9a75799cf8efe',
@@ -406,6 +411,11 @@ describe('EntityProfileService off-chain proposals', () => {
           group: { slug: 'intersect', name: 'Intersect' },
           cycle: { slug: 'cardano-budget-2026', label: 'Cardano budget 2026' },
           status: { key: 'phase-3', label: 'DRep signalling' },
+          funding: {
+            requested: { value: 250000, currency: 'ADA' },
+            awarded: { value: 0, currency: 'ADA' },
+            distributed: { availability: 'not imported' },
+          },
         },
       ],
     });

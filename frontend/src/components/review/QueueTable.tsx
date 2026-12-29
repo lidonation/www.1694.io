@@ -103,7 +103,7 @@ export function QueueTable<Row>({
       key: first.key,
       header: first.header,
       cell: (row) => (
-        <div className="flex flex-col gap-0.5">
+        <div className="gap-space-1 flex flex-col">
           {link(row)}
           {first.cell(row)}
         </div>
@@ -120,9 +120,9 @@ export function QueueTable<Row>({
       tableFrom={tableFrom}
       getRowClassName={() => 'relative bg-surface-raised'}
       renderCard={(row) => (
-        <dl className="flex flex-col gap-3">
+        <dl className="gap-space-3 flex flex-col">
           {table.map((column) => (
-            <div key={column.key} className="flex min-w-0 flex-col gap-0.5">
+            <div key={column.key} className="gap-space-1 flex min-w-0 flex-col">
               <dt className="type-caption-strong text-text-secondary">
                 {column.header}
               </dt>
@@ -149,7 +149,7 @@ export function Pages({
 }) {
   if (page === 1 && !next) return null;
   return (
-    <nav aria-label="Pages" className="flex gap-3">
+    <nav aria-label="Pages" className="gap-space-3 flex">
       <Button
         variant="secondary"
         disabled={page === 1}

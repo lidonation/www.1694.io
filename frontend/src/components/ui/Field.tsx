@@ -23,10 +23,13 @@ export function Field({
     <UiField
       disabled={disabled}
       invalid={error ? true : undefined}
-      className="flex flex-col gap-1.5"
+      className="gap-space-2 flex flex-col"
     >
       <FieldLabel className="type-label text-text-primary">{label}</FieldLabel>
-      <Input {...props} className={cx(inputBase, 'rounded-medium px-3')} />
+      <Input
+        {...props}
+        className={cx(inputBase, 'rounded-medium px-space-3')}
+      />
       {error ? (
         <FieldError match className="type-body-small text-status-danger">
           {error}

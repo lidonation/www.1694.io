@@ -1,11 +1,8 @@
 'use client';
 import { drepLinkPath } from '@/lib/profileTabs';
 import { lovelaceAdaValue } from '@/lib/valueFormatters';
-import {
-  DateValue,
-  TimeOfDay,
-  AdaAmount,
-} from '@/components/formatting/Values';
+import { Money } from '@/components/formatting/Money';
+import { DateValue, TimeOfDay } from '@/components/formatting/Values';
 import { ExplorerLink } from '@/components/ui/ExternalLink';
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
@@ -107,14 +104,13 @@ const DrepDelegatorCard = ({ item }: { item: DelegationData }) => {
     Number(total_stake) > 0 ? lovelaceAdaValue(total_stake) : null;
 
   return (
-    <div className="flex w-full flex-col gap-2 text-center">
+    <div className="gap-space-2 flex w-full flex-col text-center">
       {stakeAda !== null && (
-        <div className="flex flex-col items-center gap-0.5">
+        <div className="gap-space-1 flex flex-col items-center">
           <p
             className={`text-sm font-bold ${isLeaving ? 'text-red-500' : 'text-green-600'}`}
           >
-            {isLeaving ? '-' : '+'}
-            <AdaAmount value={stakeAda} />
+            <Money value={stakeAda} sign={isLeaving ? '−' : '+'} />
           </p>
           <p className="text-[10px] font-medium tracking-wide text-gray-400 uppercase">
             Voting Power

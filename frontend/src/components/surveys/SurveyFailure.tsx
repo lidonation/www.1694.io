@@ -12,7 +12,7 @@ import { sectionTrail } from '@/lib/pageTrails';
 export function SurveyFrame({ children }: { children: ReactNode }) {
   const t = useTranslations('surveyDetail');
   return (
-    <div className="pt-space-6 pb-space-9 mx-auto max-w-6xl min-w-0 px-4 has-data-survey-editing:max-w-5xl md:px-8">
+    <div className="pt-space-6 pb-space-9 px-space-4 md:px-space-6 mx-auto max-w-6xl min-w-0 has-data-survey-editing:max-w-5xl">
       <BreadcrumbRow>
         <Breadcrumbs items={sectionTrail(t('home'), t('survey'))} />
       </BreadcrumbRow>

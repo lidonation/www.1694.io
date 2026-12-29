@@ -32,7 +32,7 @@ function Body() {
   const detail = detailFromEnvelope(envelope)!;
   return (
     <div
-      className="bg-surface-page text-text-primary mx-auto max-w-4xl p-4 md:p-8"
+      className="bg-surface-page text-text-primary p-space-4 md:p-space-6 mx-auto max-w-4xl"
       data-comments-fixture
     >
       <h1 className="type-title-xl mb-space-6">Proposal comments</h1>

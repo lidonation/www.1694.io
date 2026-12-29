@@ -13,7 +13,7 @@ const id = bech32.encode(
 export default function HandleLayoutFixture() {
   return (
     <NextIntlClientProvider locale="en" timeZone="UTC" messages={messages}>
-      <div className="max-w-[30rem] p-4">
+      <div className="p-space-4 max-w-[30rem]">
         <NoteListCard
           note={noteCard(1)}
           href="/note"

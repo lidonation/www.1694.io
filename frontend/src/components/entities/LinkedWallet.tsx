@@ -111,7 +111,7 @@ export function LinkedWallet({
       </p>
       {shared && (
         <p className="type-body-small gap-space-2 flex items-start">
-          <span className="inline-flex pt-0.5">
+          <span className="pt-space-1 inline-flex">
             <Icon name="info" size={16} />
           </span>
           {shared}

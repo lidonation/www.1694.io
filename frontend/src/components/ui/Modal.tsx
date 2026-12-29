@@ -58,7 +58,7 @@ export function Modal({
   const editor = size === 'rationale' || size === 'full';
   const titleClass = cx(
     editor ? 'type-title-lg outline-none' : 'type-title-sm',
-    'pt-3',
+    'pt-space-3',
   );
   useEffect(() => {
     if (!focusTitle || open === false) return;
@@ -102,9 +102,9 @@ export function Modal({
           size === 'rationale' && '[&_button]:min-h-11 [&_button]:min-w-11',
         )}
       >
-        <div className="flex items-start justify-between gap-4 ps-6 pe-3 pt-3">
+        <div className="gap-space-4 ps-space-5 pe-space-3 pt-space-3 flex items-start justify-between">
           {titleAccessory ? (
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="gap-space-2 flex flex-wrap items-center">
               <DialogTitle
                 ref={titleRef}
                 tabIndex={focusTitle ? -1 : undefined}
@@ -112,7 +112,7 @@ export function Modal({
               >
                 {title}
               </DialogTitle>
-              <div className="pt-3">{titleAccessory}</div>
+              <div className="pt-space-3">{titleAccessory}</div>
             </div>
           ) : (
             <DialogTitle
@@ -131,8 +131,8 @@ export function Modal({
           ref={bodyRef}
           tabIndex={editor ? 0 : undefined}
           className={cx(
-            'min-w-0 overflow-y-auto overscroll-contain px-6 pt-3 [@media(max-height:30rem)]:overflow-visible',
-            size === 'full' ? 'md:px-8' : 'type-body-small',
+            'px-space-5 pt-space-3 min-w-0 overflow-y-auto overscroll-contain [@media(max-height:30rem)]:overflow-visible',
+            size === 'full' ? 'md:px-space-6' : 'type-body-small',
             editor &&
               'ui-focus:outline-2 ui-focus:outline-offset-[-2px] ui-focus:outline-focus-ring',
           )}
@@ -142,7 +142,7 @@ export function Modal({
         {actions ? (
           <div
             className={cx(
-              'flex gap-3 px-6 pt-8 pb-5',
+              'gap-space-3 px-space-5 pt-space-6 pb-space-5 flex',
               size === 'wallet' ||
                 size === 'preferences' ||
                 size === 'rationale'
@@ -153,7 +153,7 @@ export function Modal({
             {actions}
           </div>
         ) : (
-          <div className="pb-6" />
+          <div className="pb-space-5" />
         )}
       </DialogContent>
     </Dialog>

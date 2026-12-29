@@ -52,7 +52,7 @@ function AwaitingIndex() {
     return () => window.clearInterval(timer);
   }, [refresh]);
   return (
-    <div className="space-y-2">
+    <div className="space-y-space-2">
       <Alert kind="info" title={t('confirmed')}>
         {t('indexing')}
       </Alert>
@@ -206,7 +206,7 @@ export function SurveyCancellation({
   if (outcome && wallet) {
     return (
       <div
-        className="my-4 space-y-3"
+        className="my-space-4 space-y-space-3"
         ref={finalRef}
         tabIndex={-1}
         aria-label={t('progress')}
@@ -227,17 +227,17 @@ export function SurveyCancellation({
   }
   if (sent)
     return (
-      <div className="my-4 space-y-3">
+      <div className="my-space-4 space-y-space-3">
         {sent.landed ? <AwaitingIndex /> : <p>{t('submitted')}</p>}
         <Button variant="secondary" href={transactionPath(sent.hash)}>
           {tracker('open')}
         </Button>
       </div>
     );
-  if (!mayCancel) return <p className="mb-4">{t('closed')}</p>;
+  if (!mayCancel) return <p className="mb-space-4">{t('closed')}</p>;
 
   return (
-    <div ref={actionRef} className="mb-4">
+    <div ref={actionRef} className="mb-space-4">
       <Modal
         open={open}
         onOpenChange={changeOpen}
@@ -274,7 +274,7 @@ export function SurveyCancellation({
           </>
         }
       >
-        <div className="space-y-3">
+        <div className="space-y-space-3">
           <p>
             {survey.answers_received === undefined
               ? t('effectUnknown')
@@ -288,7 +288,7 @@ export function SurveyCancellation({
           </p>
           <p>{t('payer')}</p>
           {!wallet && (
-            <div className="space-y-2">
+            <div className="space-y-space-2">
               <p>{t(wallets.length ? 'chooseWallet' : 'noWallet')}</p>
               {wallets.map(([id, extension]) => (
                 <Button

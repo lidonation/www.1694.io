@@ -36,7 +36,7 @@ function LinkedAction({
               ? 'bindingOpen'
               : 'bindingClosed';
   return (
-    <li className="space-y-1">
+    <li className="space-y-space-1">
       <Link
         href={`/cardano-governance-actions/${id}`}
         className="text-text-link wrap-anywhere underline"
@@ -67,11 +67,14 @@ export function SurveyLinkedActions({
   );
   if (!ids.size) return null;
   return (
-    <section aria-labelledby={heading} className="mb-6 min-w-0 space-y-3">
+    <section
+      aria-labelledby={heading}
+      className="mb-space-5 space-y-space-3 min-w-0"
+    >
       <h2 id={heading} className="type-title-sm">
         {t('linkedTo')}
       </h2>
-      <ul className="space-y-3">
+      <ul className="space-y-space-3">
         {[...ids].map((id) => (
           <LinkedAction key={id} id={id} canAnswer={canAnswer} />
         ))}

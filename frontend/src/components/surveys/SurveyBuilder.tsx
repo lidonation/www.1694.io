@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useFormatter, useNow, useTranslations } from 'next-intl';
+import { Money } from '@/components/formatting/Money';
 import type { GovernanceSession } from '@/auth/governanceSession';
 import { VotingFeeChoice } from '@/components/governance/VotingFeeChoice';
 import { openWalletMenu } from '@/components/roles/roleMenu';
@@ -22,7 +23,6 @@ import {
   type FeeChoice,
   type FeeSelection,
 } from '@/lib/cardano/votingCenterFees';
-import { lovelaceAsAda } from '@/lib/votingCenter';
 import {
   byteLength,
   closeSettings,
@@ -146,7 +146,7 @@ export function SurveyBuilder({ draftHash }: { draftHash?: string }) {
   const t = useTranslations('surveyBuilder');
   const session = useGovernanceSession();
   return (
-    <div className="space-y-5 py-6 pb-12">
+    <div className="space-y-space-5 py-space-5 pb-space-7">
       <Button href={surveyList} variant="text">
         {t('backToSurveys')}
       </Button>
@@ -443,7 +443,7 @@ function Wizard({
     );
 
   const funding = (
-    <div className="space-y-2">
+    <div className="space-y-space-2">
       {!wallet && (
         <Button
           type="button"
@@ -478,10 +478,10 @@ function Wizard({
   );
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5">
-      <div className="bg-surface-base border-border-subtle sticky top-0 z-10 space-y-2 border-b py-3">
+    <div className="space-y-space-5 mx-auto max-w-4xl">
+      <div className="bg-surface-base border-border-subtle space-y-space-2 py-space-3 sticky top-0 z-10 border-b">
         <nav aria-label={t('progress')}>
-          <ol className="flex flex-wrap gap-x-4 gap-y-1">
+          <ol className="gap-x-space-4 gap-y-space-1 flex flex-wrap">
             {steps.map((name, index) => (
               <li
                 key={name}
@@ -524,7 +524,7 @@ function Wizard({
         )}
       </div>
       <form
-        className="space-y-5"
+        className="space-y-space-5"
         noValidate
         method="post"
         onSubmit={(event) => {
@@ -552,7 +552,7 @@ function Wizard({
                 byteLength(title) > MAX_TEXT_BYTES ? t('textLimit') : undefined
               }
             />
-            <label className="grid gap-1" htmlFor="survey-description">
+            <label className="gap-space-1 grid" htmlFor="survey-description">
               {t('description')}
             </label>
             <textarea
@@ -565,7 +565,7 @@ function Wizard({
               rows={5}
               value={description}
               onChange={(event) => setDescription(event.currentTarget.value)}
-              className="rounded-medium border-border-control bg-surface-raised w-full border p-3"
+              className="rounded-medium border-border-control bg-surface-raised p-space-3 w-full border"
             />
             <p id="survey-description-size">
               {t('pieces', {
@@ -577,7 +577,7 @@ function Wizard({
           </>
         )}
         {step === 1 && (
-          <fieldset className="space-y-2">
+          <fieldset className="space-y-space-2">
             <legend>{t('atLeastOneRole')}</legend>
             {roleIds.map((id) => (
               <div key={id}>
@@ -593,7 +593,7 @@ function Wizard({
                     )
                   }
                 />
-                <p className="text-text-secondary ms-7">
+                <p className="text-text-secondary ms-space-6">
                   {t(`roleProof.${id}`)}
                 </p>
               </div>
@@ -602,7 +602,7 @@ function Wizard({
         )}
         {step === 2 && (
           <>
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="gap-space-3 flex flex-wrap items-center">
               <SelectButton
                 label={t('chooseType')}
                 value={String(type)}
@@ -771,7 +771,7 @@ function Wizard({
               }}
               presentation={{ status: 'unavailable' }}
             />
-            <dl className="space-y-2">
+            <dl className="space-y-space-2">
               <div>
                 <dt className="type-label">{t('owner')}</dt>
                 <dd>
@@ -795,7 +795,7 @@ function Wizard({
               <div>
                 <dt className="type-label">{t('creatorFee')}</dt>
                 <dd>
-                  {feeLovelace ? `${lovelaceAsAda(feeLovelace)} ADA` : '—'}
+                  <Money lovelace={feeLovelace || null} context="signing" />
                 </dd>
               </div>
             </dl>
@@ -822,7 +822,7 @@ function Wizard({
             )}
           </>
         )}
-        <div className="flex flex-wrap gap-3">
+        <div className="gap-space-3 flex flex-wrap">
           {step > 0 && (
             <Button
               type="button"

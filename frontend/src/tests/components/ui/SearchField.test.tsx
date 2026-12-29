@@ -26,7 +26,7 @@ describe('SearchField', () => {
       'ui-focus:outline-offset-2',
       'ui-focus:outline-focus-ring',
     );
-    expect(input).not.toHaveClass('rounded-medium', 'px-3');
+    expect(input).not.toHaveClass('rounded-medium', 'px-space-3');
     expect(container.querySelector('svg')).toHaveAttribute(
       'aria-hidden',
       'true',

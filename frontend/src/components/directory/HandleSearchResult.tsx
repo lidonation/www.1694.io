@@ -68,21 +68,21 @@ function FoundCard({
       <section
         aria-live="polite"
         aria-label={t('resultLabel', { handle: display })}
-        className="border-border-subtle bg-surface-raised rounded-lg border p-5"
+        className="border-border-subtle bg-surface-raised p-space-5 rounded-medium border"
       >
         <h3 className="type-title-sm">{t('drepTitle', { handle: display })}</h3>
-        <p className="type-body-small text-text-secondary mt-1">
+        <p className="type-body-small text-text-secondary mt-space-1">
           {t('drepBody')}
         </p>
         {isDRepLoading ? (
-          <div className="mt-3">
+          <div className="mt-space-3">
             <LoadingPlaceholder label={t('resolving')}>
               <Skeleton className="h-[26px] w-64 max-w-full" />
             </LoadingPlaceholder>
           </div>
         ) : (
-          <div className="mt-3 flex min-w-0 flex-col gap-2">
-            <div className="type-body-strong flex min-w-0 items-center gap-2">
+          <div className="mt-space-3 gap-space-2 flex min-w-0 flex-col">
+            <div className="type-body-strong gap-space-2 flex min-w-0 items-center">
               {name ? (
                 <Link
                   href={drepLinkPath(resolution.drepId!)}
@@ -113,23 +113,23 @@ function FoundCard({
     <section
       aria-live="polite"
       aria-label={t('resultLabel', { handle: display })}
-      className="border-border-subtle bg-surface-raised rounded-lg border p-5"
+      className="border-border-subtle bg-surface-raised p-space-5 rounded-medium border"
     >
       <h3 className="type-title-sm">
         {t('addressTitle', { handle: display })}
       </h3>
-      <p className="type-body-small text-text-secondary mt-1">
+      <p className="type-body-small text-text-secondary mt-space-1">
         {t('addressBody')}
       </p>
       {resolution.holderType === 'script' && (
-        <div className="mt-3">
+        <div className="mt-space-3">
           <Alert kind="warning" title={t('scriptTitle')}>
             {t('scriptBody', { handle: display })}
           </Alert>
         </div>
       )}
-      <div className="mt-3 flex min-w-0 flex-col gap-2">
-        <div className="flex min-w-0 items-center gap-2">
+      <div className="mt-space-3 gap-space-2 flex min-w-0 flex-col">
+        <div className="gap-space-2 flex min-w-0 items-center">
           {chip && <StableHandleSlot handle={chip} compact />}
           <VoterAddressLink address={resolution.holder} />
         </div>
@@ -206,7 +206,7 @@ function HandleLookup({ query }: { query: string }) {
   }
 
   return (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="gap-space-3 flex min-w-0 flex-col">
       <div role="alert">
         <Alert kind="danger" title={t('unavailableTitle')}>
           {t('unavailableBody')}

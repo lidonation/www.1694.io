@@ -145,10 +145,10 @@ export function CardanoSignerSignIn({
       if (!controller.signal.aborted) setBusy(false);
     }
   }
-  const textareaClass = `${inputBase} h-auto min-h-24 rounded-medium p-3 font-mono text-sm`;
+  const textareaClass = `${inputBase} h-auto min-h-24 rounded-medium p-space-3 type-mono`;
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-2">
+    <div className="gap-space-4 flex flex-col">
+      <div className="gap-space-2 flex flex-wrap items-center">
         <Badge kind="info">{t('badge')}</Badge>
         <NetworkLabel
           network={CONFIGURED_NETWORK_ID === 1 ? 'mainnet' : 'preview'}
@@ -178,9 +178,7 @@ export function CardanoSignerSignIn({
         </>
       ) : (
         <>
-          <p className="font-mono text-sm wrap-anywhere">
-            {challenge.stakeAddress}
-          </p>
+          <p className="type-mono wrap-anywhere">{challenge.stakeAddress}</p>
           <p className="type-body-small text-text-secondary">{t('expires')}</p>
           <Alert kind="info" title={t('localTitle')}>
             {t('localDescription')}

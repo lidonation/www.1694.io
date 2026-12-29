@@ -52,7 +52,7 @@ export function ReferenceLabels({
     <ul
       data-reference-labels=""
       aria-label={t('labels')}
-      className="m-0 flex min-w-0 list-none flex-wrap items-center gap-2 p-0"
+      className="gap-space-2 m-0 flex min-w-0 list-none flex-wrap items-center p-0"
     >
       {showVote && (
         <li className="inline-flex min-w-0">

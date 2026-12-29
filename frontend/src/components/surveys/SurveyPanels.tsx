@@ -146,7 +146,7 @@ function SurveyOptions({
   const end = Math.min(start + pageSize, count);
   return (
     <>
-      <ol start={start + 1} className="mt-3 list-decimal ps-6">
+      <ol start={start + 1} className="mt-space-3 ps-space-5 list-decimal">
         {Array.from({ length: end - start }, (_, position) => {
           const index = start + position;
           return (
@@ -159,7 +159,7 @@ function SurveyOptions({
         })}
       </ol>
       {count > pageSize && (
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div className="mt-space-3 gap-space-2 flex flex-wrap items-center">
           <Button
             variant="secondary"
             disabled={start === 0}
@@ -207,7 +207,7 @@ export function SurveyQuestions({
 }) {
   const t = useTranslations('surveyDetail');
   return (
-    <ol className="grid list-none gap-4">
+    <ol className="gap-space-4 grid list-none">
       {survey.questions.map((question) => {
         const number = question.question_index + 1;
         const numbered = t('questionNumber', { number });
@@ -215,9 +215,9 @@ export function SurveyQuestions({
         return (
           <li
             key={question.question_index}
-            className="border-border-subtle bg-surface-raised rounded-lg border p-5 wrap-anywhere"
+            className="border-border-subtle bg-surface-raised p-space-5 rounded-medium border wrap-anywhere"
           >
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="gap-space-2 flex flex-wrap items-center">
               <h3 className="type-title-sm">
                 {prompt ? (
                   <>
@@ -231,7 +231,7 @@ export function SurveyQuestions({
                 <Badge kind="neutral">{t('required')}</Badge>
               )}
             </div>
-            <p className="text-text-secondary mt-2">
+            <p className="text-text-secondary mt-space-2">
               <QuestionRule question={question} />
             </p>
             <QuestionOptions
@@ -259,8 +259,8 @@ export function SurveyDefinition({
   const t = useTranslations('surveyDetail');
   const cbor = survey.raw_payload?.payload_cbor ?? survey.payload_cbor;
   return (
-    <div className="grid min-w-0 gap-4 wrap-anywhere">
-      <dl className="grid gap-3">
+    <div className="gap-space-4 grid min-w-0 wrap-anywhere">
+      <dl className="gap-space-3 grid">
         <div>
           <dt className="text-text-secondary">{t('version')}</dt>
           <dd>{survey.spec_version ?? t('unknown')}</dd>
@@ -296,7 +296,7 @@ export function SurveyDefinition({
       {children}
       {survey.spec_version === 5 && survey.questions.length > 0 && (
         <details>
-          <summary className="type-label text-action-primary cursor-pointer py-2">
+          <summary className="type-label text-action-primary py-space-2 cursor-pointer">
             {t('methods')}
           </summary>
           <ul>
@@ -312,18 +312,18 @@ export function SurveyDefinition({
         </details>
       )}
       <details>
-        <summary className="type-label text-action-primary cursor-pointer py-2">
+        <summary className="type-label text-action-primary py-space-2 cursor-pointer">
           {t('json')}
         </summary>
-        <pre className="bg-surface-sunken p-3 wrap-anywhere whitespace-pre-wrap">
+        <pre className="bg-surface-sunken p-space-3 wrap-anywhere whitespace-pre-wrap">
           {definition ? JSON.stringify(definition, null, 2) : t('unknown')}
         </pre>
       </details>
       <details>
-        <summary className="type-label text-action-primary cursor-pointer py-2">
+        <summary className="type-label text-action-primary py-space-2 cursor-pointer">
           {t('cbor')}
         </summary>
-        <p className="bg-surface-sunken p-3 font-mono wrap-anywhere">
+        <p className="bg-surface-sunken p-space-3 font-mono wrap-anywhere">
           {cbor ?? t('unknown')}
         </p>
       </details>

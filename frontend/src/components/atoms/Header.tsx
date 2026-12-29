@@ -34,9 +34,9 @@ import { ExploreMenu } from '@/components/layout/ExploreMenu';
 import { headerDestinations as routes } from '@/components/layout/header.types';
 
 const rowClass =
-  'type-body text-text-primary hover:bg-state-hover ui-focus:outline-focus-ring data-highlighted:bg-state-hover flex min-h-11 items-center justify-between gap-4 rounded-small px-4 py-2 no-underline ui-focus:outline-2 ui-focus:-outline-offset-2';
+  'type-body text-text-primary hover:bg-state-hover ui-focus:outline-focus-ring data-highlighted:bg-state-hover flex min-h-11 items-center justify-between gap-space-4 rounded-small px-space-4 py-space-2 no-underline ui-focus:outline-2 ui-focus:-outline-offset-2';
 const popupClass =
-  'border-border-control bg-surface-raised rounded-medium z-50 w-55 max-w-[calc(100vw-2rem)] border p-2 shadow-lg';
+  'border-border-control bg-surface-raised rounded-medium z-50 w-55 max-w-[calc(100vw-2rem)] border p-space-2 shadow-lg';
 
 const subscribe = () => () => {};
 const clientReady = () => true;
@@ -128,7 +128,7 @@ const Header = () => {
           <TooltipContent
             side="bottom"
             sideOffset={8}
-            className="bg-surface-raised border-border-control type-caption rounded-small border px-2 py-1"
+            className="bg-surface-raised border-border-control type-caption rounded-small px-space-2 py-space-1 border"
           >
             {label}
           </TooltipContent>
@@ -140,7 +140,9 @@ const Header = () => {
           className={popupClass}
           aria-label={t('language')}
         >
-          <p className="type-caption text-text-secondary px-4 py-2">{label}</p>
+          <p className="type-caption text-text-secondary px-space-4 py-space-2">
+            {label}
+          </p>
           <MenuRadioGroup value={locale} onValueChange={changeLanguage}>
             {options.map((item) => (
               <MenuRadioItem
@@ -170,17 +172,17 @@ const Header = () => {
       <div className="shell-container header-bar">
         <Link
           href="/"
-          className="header-logo inline-flex items-center gap-1"
+          className="header-logo gap-space-1 inline-flex items-center"
           aria-label={`1694.io ${t('beta')}`}
         >
           <Logo size={24} />
-          <span className="header-logo-badge type-caption border-border-control text-text-secondary rounded-small border px-1.5 py-0.5">
+          <span className="header-logo-badge type-caption border-border-control text-text-secondary rounded-small px-space-2 py-space-1 border">
             {t('beta')}
           </span>
         </Link>
         <div className="header-navigation">
           <NavigationMenu aria-label={t('navigation')} openOnHover={false}>
-            <NavigationMenuList className="flex items-center gap-6">
+            <NavigationMenuList className="gap-space-5 flex items-center">
               {navLink('dreps')}
               {proposalsMenu()}
               {navLink('analytics')}

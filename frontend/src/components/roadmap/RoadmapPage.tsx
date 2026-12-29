@@ -106,7 +106,7 @@ function Figures({ data, today }: { data: ActivityPage; today: string }) {
   const dates = (changes: ActivityPage['changes']) =>
     changes.map(({ on }) => on);
   return (
-    <div className="space-y-4">
+    <div className="space-y-space-4">
       <SegmentedControl
         label={t('period')}
         value={period}
@@ -119,7 +119,10 @@ function Figures({ data, today }: { data: ActivityPage; today: string }) {
               : t('days', { count: Number(value) }),
         }))}
       />
-      <dl aria-live="polite" className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <dl
+        aria-live="polite"
+        className="gap-space-4 grid grid-cols-2 xl:grid-cols-4"
+      >
         {cards.map(([key, count, note]) => (
           <div key={key} className={raisedPanel}>
             <dt className="type-body-small text-text-secondary">{t(key)}</dt>
@@ -142,8 +145,8 @@ function Figures({ data, today }: { data: ActivityPage; today: string }) {
           span={span}
         />
       )}
-      <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-        <div className="min-w-0 space-y-4">
+      <div className="gap-space-4 grid grid-cols-1 items-start lg:grid-cols-2">
+        <div className="space-y-space-4 min-w-0">
           <Panel title={t('whatsNew')} lead={span}>
             <SegmentedControl
               label={t('changeKind')}
@@ -173,7 +176,7 @@ function Figures({ data, today }: { data: ActivityPage; today: string }) {
           </Panel>
           <Panel title={t('milestones')}>
             {data.milestones.length ? (
-              <ul className="space-y-4">
+              <ul className="space-y-space-4">
                 {data.milestones.map(({ title, url, open, closed }) => {
                   const total = open + closed;
                   const progress = t('milestoneProgress', {
@@ -181,8 +184,8 @@ function Figures({ data, today }: { data: ActivityPage; today: string }) {
                     total: format.number(total),
                   });
                   return (
-                    <li key={url} className="space-y-1.5">
-                      <div className="flex flex-wrap justify-between gap-x-4">
+                    <li key={url} className="space-y-space-2">
+                      <div className="gap-x-space-4 flex flex-wrap justify-between">
                         <ProjectLink url={url} title={title} />
                         <span className="type-body-small text-text-secondary">
                           {progress}
@@ -190,10 +193,10 @@ function Figures({ data, today }: { data: ActivityPage; today: string }) {
                       </div>
                       <div
                         aria-hidden="true"
-                        className="bg-surface-sunken h-2 overflow-hidden rounded-full"
+                        className="bg-surface-sunken rounded-pill h-2 overflow-hidden"
                       >
                         <div
-                          className="bg-data-1 h-full rounded-full"
+                          className="bg-data-1 rounded-pill h-full"
                           style={{
                             width: `${total ? (closed / total) * 100 : 0}%`,
                           }}
@@ -208,7 +211,7 @@ function Figures({ data, today }: { data: ActivityPage; today: string }) {
             )}
           </Panel>
         </div>
-        <div className="min-w-0 space-y-4">
+        <div className="space-y-space-4 min-w-0">
           <OpenWork work={data.work} />
           <Panel title={t('flow')} lead={`${t('flowLead')} · ${span}`}>
             <ActivityChart
@@ -237,7 +240,7 @@ function Figures({ data, today }: { data: ActivityPage; today: string }) {
                 {figures.checks.slice(0, 5).map(({ url, on, passed }) => (
                   <li
                     key={url}
-                    className="border-border-subtle flex flex-wrap justify-between gap-2 border-t py-2.5"
+                    className="border-border-subtle gap-space-2 py-space-3 flex flex-wrap justify-between border-t"
                   >
                     <Link href={url} external>
                       {day(on)}
@@ -279,13 +282,13 @@ export function RoadmapPage() {
   const { data, isPending, refetch } = useActivityPage();
   const latest = data?.data.releases[0];
   return (
-    <div className="space-y-8 py-10">
-      <div className="flex flex-wrap items-center justify-between gap-6">
-        <div className="space-y-3">
+    <div className="space-y-space-6 py-space-7">
+      <div className="gap-space-5 flex flex-wrap items-center justify-between">
+        <div className="space-y-space-3">
           <h1 className="type-title-xl">{t('title')}</h1>
           <p className="type-body-large text-text-secondary">{t('lead')}</p>
           {latest && (
-            <p className="flex flex-wrap items-center gap-2">
+            <p className="gap-space-2 flex flex-wrap items-center">
               <Badge kind="info">{t('latestRelease')}</Badge>
               <span>
                 {t.rich('releasedOn', {

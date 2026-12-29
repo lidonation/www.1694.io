@@ -57,7 +57,7 @@ const noop = () => {};
 
 function Block({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-4">
+    <section className="gap-space-4 flex flex-col">
       <h3 className="type-title-sm">{title}</h3>
       {children}
     </section>
@@ -110,7 +110,7 @@ export function NavigationGallery({ theme }: { theme: string }) {
   return (
     <>
       <Block title="Tabs">
-        <div className="flex flex-wrap gap-x-12 gap-y-6">
+        <div className="gap-x-space-7 gap-y-space-5 flex flex-wrap">
           <Tabs
             label="Sign-in method"
             tabs={[
@@ -131,7 +131,7 @@ export function NavigationGallery({ theme }: { theme: string }) {
         </div>
       </Block>
       <Block title="Breadcrumbs">
-        <div className="flex flex-col gap-3">
+        <div className="gap-space-3 flex flex-col">
           <Breadcrumbs
             label={`Breadcrumb 1, ${theme}`}
             items={[{ label: 'Home', href: '/' }, { label: 'DReps' }]}
@@ -159,7 +159,7 @@ export function NavigationGallery({ theme }: { theme: string }) {
         </div>
       </Block>
       <Block title="Menu">
-        <div className="flex flex-wrap gap-6">
+        <div className="gap-space-5 flex flex-wrap">
           <Menu trigger="Sort" items={sorts} selected="power" onSelect={noop} />
           <Menu trigger="Learn" items={learn} />
           <Menu
@@ -172,7 +172,7 @@ export function NavigationGallery({ theme }: { theme: string }) {
         </div>
       </Block>
       <Block title="Pagination">
-        <div className="flex flex-col gap-4">
+        <div className="gap-space-4 flex flex-col">
           <Pagination
             label={`Pagination, page 2, ${theme}`}
             pageCount={12}
@@ -212,13 +212,13 @@ export function NavigationGallery({ theme }: { theme: string }) {
             Your voting power moves to this DRep. Your ada stays in your wallet
             and you can change this at any time.
           </p>
-          <p className="type-caption-strong text-text-secondary mt-4">
+          <p className="type-caption-strong text-text-secondary mt-space-4">
             DRep ID
           </p>
           <p className="type-mono-small break-all">
             drep1y2x7w0qk4m8c5v9d3n6t0p2r7s5f8h1j4l6z9a3e2u0k9qf4
           </p>
-          <p className="text-text-secondary mt-4">
+          <p className="text-text-secondary mt-space-4">
             Your wallet shows the network fee before you sign.
           </p>
         </Modal>

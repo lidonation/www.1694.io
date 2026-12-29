@@ -1,30 +1,17 @@
 'use client';
 import type { ReactNode } from 'react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { Link as ChainIcon } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { ExplorerLink } from '@/components/ui/ExternalLink';
 import { Table } from '@/components/ui/Table';
-import { AdaAmount, DateValue } from '@/components/formatting/Values';
+import { Money } from '@/components/formatting/Money';
+import { DateValue } from '@/components/formatting/Values';
 import { agreementProgress, type Agreement } from '@/lib/agreement';
-import { Usd } from './MemberRequest';
 
 /** An agreement is priced in ada or in US dollars; a dollar price is paid in the USDM token. */
-function Money({
-  value,
-  currency,
-  token = false,
-}: {
-  value: number;
-  currency: Agreement['currency'];
-  token?: boolean;
-}) {
-  const format = useFormatter();
-  if (currency === 'ADA') return <AdaAmount value={value} />;
-  if (token)
-    return <>{format.number(value, { maximumFractionDigits: 2 })} USDM</>;
-  return <Usd value={value} />;
-}
+const priceCurrency = (currency: Agreement['currency']) =>
+  currency === 'ADA' ? 'ADA' : 'USD';
 
 export function AgreementState({ agreement }: { agreement: Agreement }) {
   const t = useTranslations('agreements');
@@ -46,7 +33,7 @@ export function AgreementOnChain({ agreement }: { agreement: Agreement }) {
         aria-hidden="true"
         data-chain-icon="linked"
         size={16}
-        className="mt-1 shrink-0"
+        className="mt-space-1 shrink-0"
       />
       <span>
         {t.rich('onChain', {
@@ -67,12 +54,15 @@ export function AgreementFigures({ agreement }: { agreement: Agreement }) {
       agreement.total === null ? (
         t('noTotal')
       ) : (
-        <Money value={agreement.total} currency={agreement.currency} />
+        <Money
+          value={agreement.total}
+          currency={priceCurrency(agreement.currency)}
+        />
       ),
     ],
     [
       t('paid'),
-      <Money key="paid" value={paid} currency={agreement.currency} token />,
+      <Money key="paid" value={paid} currency={agreement.currency} />,
     ],
     [t('scope'), agreement.scope],
   ];
@@ -147,7 +137,7 @@ export function AgreementDetails({ agreement }: { agreement: Agreement }) {
               header: t('amount'),
               align: 'end',
               cell: (payment) => (
-                <Money value={payment.amount} currency={currency} token />
+                <Money value={payment.amount} currency={currency} />
               ),
             },
           ]}
@@ -182,7 +172,10 @@ export function AgreementDetails({ agreement }: { agreement: Agreement }) {
                 header: t('amount'),
                 align: 'end',
                 cell: (milestone) => (
-                  <Money value={milestone.amount} currency={currency} />
+                  <Money
+                    value={milestone.amount}
+                    currency={priceCurrency(currency)}
+                  />
                 ),
               },
             ]}

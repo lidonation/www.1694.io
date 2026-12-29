@@ -42,7 +42,7 @@ export function HomeLearning() {
                     {t('longRead')}
                   </p>
                 ) : null}
-                <p className="type-label text-action-primary pt-space-4 mt-auto inline-flex items-center gap-1 underline underline-offset-4">
+                <p className="type-label text-action-primary pt-space-4 gap-space-1 mt-auto inline-flex items-center underline underline-offset-4">
                   {t('read')}
                   <Icon name="arrow-right" size={16} />
                 </p>
@@ -64,7 +64,7 @@ export function HomeLearning() {
             {t('takePartBody')}
           </p>
         </div>
-        <div className="flex min-w-0 flex-wrap gap-2">
+        <div className="gap-space-2 flex min-w-0 flex-wrap">
           <Button variant="secondary" href="/dreps/register">
             {registration('title')}
           </Button>

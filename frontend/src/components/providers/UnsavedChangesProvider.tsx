@@ -228,20 +228,20 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
                 editor.current?.isConnected ? editor.current : null
               }
               className={cx(
-                'rounded-large border-border-subtle bg-surface-raised text-text-primary fixed inset-0 m-auto h-fit max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-120 overflow-y-auto border p-6',
+                'rounded-large border-border-subtle bg-surface-raised text-text-primary p-space-5 fixed inset-0 m-auto h-fit max-h-[calc(100dvh-32px)] w-[calc(100%-32px)] max-w-120 overflow-y-auto border',
                 noteDraft && 'wide:max-w-130',
               )}
             >
               <AlertDialogTitle className="type-title-sm">
                 {noteTitle ?? t('title')}
               </AlertDialogTitle>
-              <AlertDialogDescription className="type-body mt-3">
+              <AlertDialogDescription className="type-body mt-space-3">
                 {noteDraft
                   ? nt(noteLeaveMessage(noteDraft.edit, noteDraft.saved))
                   : t(descriptionKey)}
               </AlertDialogDescription>
               {noteDraft && !noteDraft.saved && (
-                <div className="mt-3 space-y-3">
+                <div className="mt-space-3 space-y-space-3">
                   <Button
                     type="button"
                     variant="secondary"
@@ -266,12 +266,12 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
                       aria-label={nt('copyLabel')}
                       readOnly
                       value={noteDraft.copy()}
-                      className="border-border-subtle min-h-32 w-full rounded border p-3"
+                      className="border-border-subtle p-space-3 rounded-small min-h-32 w-full border"
                     />
                   )}
                 </div>
               )}
-              <div className="mt-5 flex flex-wrap gap-3">
+              <div className="mt-space-5 gap-space-3 flex flex-wrap">
                 <AlertDialogClose
                   render={<Button>{noteKeep ?? t('keepEditing')}</Button>}
                 />

@@ -1,7 +1,8 @@
 'use client';
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Radio, RadioGroup, RadioIndicator } from '@ui-sdk/react/radio';
+import { Money } from '@/components/formatting/Money';
 import { Icon } from '@/components/ui/Icon';
 import { useLocale, useTranslations } from 'next-intl';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
@@ -9,7 +10,6 @@ import {
   getDRepPopulation,
   type Cohort,
 } from '@/services/requests/getDRepPopulation';
-import { lovelaceToAda } from './DRepAnalyticsContent';
 import { drepCohorts, type DRepPopulationMode } from './drepAnalytics.types';
 
 const groups = ['active', 'registered'] as const;
@@ -29,7 +29,7 @@ export function DRepPopulationControl({
         {t('label')}
       </span>
       <RadioGroup
-        className="bg-surface-sunken border-border-subtle rounded-pill flex max-w-full border p-1"
+        className="bg-surface-sunken border-border-subtle rounded-pill p-space-1 flex max-w-full border"
         aria-labelledby={labelId}
         value={mode}
         onValueChange={(value) => {
@@ -41,7 +41,7 @@ export function DRepPopulationControl({
           <Radio
             key={key}
             value={key}
-            className="type-label text-text-secondary hover:text-text-primary data-checked:bg-action-primary data-checked:text-action-on-primary focus-visible:outline-focus-ring flex min-h-12 cursor-pointer items-center gap-1 rounded-full px-2 focus-visible:outline-2 focus-visible:outline-offset-2 sm:px-3"
+            className="type-label text-text-secondary hover:text-text-primary data-checked:bg-action-primary data-checked:text-action-on-primary focus-visible:outline-focus-ring gap-space-1 px-space-2 sm:px-space-3 rounded-pill flex min-h-12 cursor-pointer items-center focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             <span className="relative inline-flex size-4" aria-hidden="true">
               <RadioIndicator className="absolute inset-0">
@@ -98,10 +98,8 @@ export function DRepPopulation({
           style: 'percent',
           maximumFractionDigits: 2,
         });
-  const formatter = new Intl.NumberFormat(locale, { maximumFractionDigits: 6 });
-  const ada = (n: string | null) =>
-    n === null ? '—' : `₳${formatter.format(lovelaceToAda(n) as `${number}`)}`;
-  const rows: [string, (c: Cohort) => string][] = [
+  const ada = (n: string | null) => <Money lovelace={n} context="plain" />;
+  const rows: [string, (c: Cohort) => ReactNode][] = [
     ['DReps', (c) => count(c.count)],
     [t('dreps.population.stake'), (c) => ada(c.delegatedLovelace)],
     [t('dreps.population.mean'), (c) => ada(c.meanLovelace)],
@@ -122,7 +120,7 @@ export function DRepPopulation({
   return (
     <section className="mt-space-6 text-text-primary">
       <div className="gap-space-3 flex flex-wrap items-center justify-between">
-        <h2 className="type-title-large">{title}</h2>
+        <h2 className="type-title-lg">{title}</h2>
         {showModeControl && (data || controlled) && (
           <DRepPopulationControl mode={mode} onChange={setMode} />
         )}
@@ -160,14 +158,16 @@ export function DRepPopulation({
             <tbody>
               {indexedColumns.map((key) => (
                 <tr key={key} className="border-t border-current/10">
-                  <th className="py-2 text-start font-normal" scope="row">
+                  <th className="py-space-2 text-start font-normal" scope="row">
                     {t(
                       key === 'active'
                         ? 'dreps.population.activeInDistribution'
                         : 'dreps.population.registeredAtEpochStart',
                     )}
                   </th>
-                  <td className="ps-3 text-end">{count(indexedValues[key])}</td>
+                  <td className="ps-space-3 text-end">
+                    {count(indexedValues[key])}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -215,33 +215,39 @@ export function DRepPopulation({
             return (
               <div key={key} className="mt-space-4">
                 <h3 className="type-label">{t(`dreps.${key}`)}</h3>
-                <dl className="bg-surface-raised border-border-subtle rounded-medium shell:grid-cols-4 my-3 grid grid-cols-2 gap-4 border p-5">
-                  {[
-                    ['DReps', count(c.count)],
+                <dl className="bg-surface-raised border-border-subtle rounded-medium shell:grid-cols-4 my-space-3 gap-space-4 p-space-5 grid grid-cols-2 border">
+                  {(
                     [
-                      t('dreps.population.stake'),
-                      `₳${Number(lovelaceToAda(c.delegatedLovelace)).toLocaleString(locale, { notation: 'compact', maximumFractionDigits: 2 })}`,
-                    ],
-                    [
-                      t('dreps.population.addresses'),
-                      count(c.delegatingAddresses),
-                    ],
-                    [t('dreps.population.voted'), pct(c.everVotedPercent)],
-                  ].map(([label, value]) => (
+                      ['DReps', count(c.count)],
+                      [
+                        t('dreps.population.stake'),
+                        <Money
+                          key="stake"
+                          lovelace={c.delegatedLovelace}
+                          context="headline"
+                        />,
+                      ],
+                      [
+                        t('dreps.population.addresses'),
+                        count(c.delegatingAddresses),
+                      ],
+                      [t('dreps.population.voted'), pct(c.everVotedPercent)],
+                    ] satisfies [string, ReactNode][]
+                  ).map(([label, value]) => (
                     <div key={label}>
                       <dt className="type-caption text-text-secondary">
                         {label}
                       </dt>
                       <dd
-                        className={`type-title-large font-bold tabular-nums ${tone}`}
+                        className={`type-title-lg font-bold tabular-nums ${tone}`}
                       >
                         {value}
                       </dd>
                     </div>
                   ))}
                 </dl>
-                <div className="shell:grid-cols-3 grid gap-3">
-                  <div className="bg-surface-raised border-border-subtle rounded-medium flex items-center justify-evenly gap-3 border p-4">
+                <div className="shell:grid-cols-3 gap-space-3 grid">
+                  <div className="bg-surface-raised border-border-subtle rounded-medium gap-space-3 p-space-4 flex items-center justify-evenly border">
                     <svg
                       className={`size-28 ${tone}`}
                       viewBox="0 0 120 120"
@@ -288,12 +294,12 @@ export function DRepPopulation({
                       </p>
                     </div>
                   </div>
-                  <div className="bg-surface-raised border-border-subtle rounded-medium border p-4">
+                  <div className="bg-surface-raised border-border-subtle rounded-medium p-space-4 border">
                     <h4 className="type-label">{t('dreps.concentration')}</h4>
                     {([10, 25, 50, 100] as const).map((n) => {
                       const value = c.concentration?.[`top${n}`];
                       return (
-                        <div key={n} className="type-caption mt-2">
+                        <div key={n} className="type-caption mt-space-2">
                           <div className="flex justify-between">
                             <span>{t('dreps.population.top', { n })}</span>
                             {pct(value)}
@@ -320,7 +326,7 @@ export function DRepPopulation({
                       );
                     })}
                   </div>
-                  <dl className="bg-surface-raised border-border-subtle rounded-medium flex flex-col justify-center gap-3 border p-4">
+                  <dl className="bg-surface-raised border-border-subtle rounded-medium gap-space-3 p-space-4 flex flex-col justify-center border">
                     {(
                       [
                         ['mean', c.meanLovelace],
@@ -341,8 +347,8 @@ export function DRepPopulation({
               </div>
             );
           })}
-          <details className="mt-3">
-            <summary className="type-label cursor-pointer py-3">
+          <details className="mt-space-3">
+            <summary className="type-label py-space-3 cursor-pointer">
               {t('keyFigures')}
             </summary>
             <div
@@ -358,11 +364,11 @@ export function DRepPopulation({
                 <caption className="sr-only">{title}</caption>
                 <thead>
                   <tr>
-                    <th scope="col" className="py-2 text-start">
+                    <th scope="col" className="py-space-2 text-start">
                       {t('keyFigures')}
                     </th>
                     {columns.map((key) => (
-                      <th key={key} scope="col" className="ps-3 text-end">
+                      <th key={key} scope="col" className="ps-space-3 text-end">
                         {t(`dreps.${key}`)}
                       </th>
                     ))}
@@ -371,12 +377,15 @@ export function DRepPopulation({
                 <tbody>
                   {rows.map(([label, render]) => (
                     <tr key={label} className="border-t border-current/10">
-                      <th className="py-2 text-start font-normal" scope="row">
+                      <th
+                        className="py-space-2 text-start font-normal"
+                        scope="row"
+                      >
                         {label}
                       </th>
                       {columns.map((key) => (
                         <td
-                          className="ps-3 text-end whitespace-nowrap"
+                          className="ps-space-3 text-end whitespace-nowrap"
                           key={key}
                         >
                           {render(data.populations[key])}

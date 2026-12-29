@@ -22,7 +22,7 @@ export function OngoingWorkstreams({
     <section
       lang="en"
       aria-labelledby={WORKSTREAMS_ID}
-      className="mt-10 flex min-w-0 flex-col gap-6 wrap-anywhere"
+      className="mt-space-7 gap-space-5 flex min-w-0 flex-col wrap-anywhere"
     >
       <h2
         id={WORKSTREAMS_ID}
@@ -41,7 +41,7 @@ export function OngoingWorkstreams({
       {content.sections.map((section) => (
         <section
           key={section.heading}
-          className="flex min-w-0 flex-col gap-3"
+          className="gap-space-3 flex min-w-0 flex-col"
           aria-label={section.heading}
         >
           <h3 className="type-title-sm text-text-primary">{section.heading}</h3>
@@ -58,12 +58,12 @@ export function OngoingWorkstreams({
                 carrier?.name ??
                 (typeof item.group === 'object' ? item.group.name : item.group);
               return (
-                <li key={item.workstream} className="p-4 md:p-5">
+                <li key={item.workstream} className="p-space-4 md:p-space-5">
                   <article
                     aria-label={item.workstream}
-                    className="flex min-w-0 flex-col items-start gap-2"
+                    className="gap-space-2 flex min-w-0 flex-col items-start"
                   >
-                    <header className="flex min-w-0 flex-col items-start gap-2">
+                    <header className="gap-space-2 flex min-w-0 flex-col items-start">
                       <Badge kind={statusKinds[item.status] as StatusKind}>
                         {item.status}
                       </Badge>
@@ -82,7 +82,7 @@ export function OngoingWorkstreams({
                           alt=""
                           width={24}
                           height={24}
-                          className="me-2 inline-block"
+                          className="me-space-2 inline-block"
                         />
                       ) : null}
                       {carrier?.page ? (
@@ -113,7 +113,7 @@ export function OngoingWorkstreams({
                     ) : null}
                     <ul
                       aria-label={`Sources for ${item.workstream}`}
-                      className="flex min-w-0 flex-col gap-1"
+                      className="gap-space-1 flex min-w-0 flex-col"
                     >
                       {item.source.map((source) => (
                         <li key={source.url}>

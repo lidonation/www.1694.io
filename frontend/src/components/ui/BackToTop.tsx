@@ -42,7 +42,7 @@ export function BackToTop({
   return (
     <div
       data-back-to-top
-      className="fixed end-4 bottom-4 z-20 rounded-full shadow-lg print:hidden"
+      className="rounded-pill fixed end-4 bottom-4 z-20 shadow-lg print:hidden"
     >
       <IconButton
         icon="arrow-up"

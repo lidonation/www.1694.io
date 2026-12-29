@@ -4,9 +4,9 @@ import { Link } from '@/navigation';
 export function DelegatorTabs({ record = false }: { record?: boolean }) {
   const t = useTranslations('votingCenter.record');
   const tab =
-    'type-label rounded-small px-3 py-2 aria-[current=page]:bg-surface-sunken aria-[current=page]:font-semibold aria-[current=page]:underline';
+    'type-label rounded-small px-space-3 py-space-2 aria-[current=page]:bg-surface-sunken aria-[current=page]:font-semibold aria-[current=page]:underline';
   return (
-    <nav aria-label={t('navigation')} className="flex flex-wrap gap-2">
+    <nav aria-label={t('navigation')} className="gap-space-2 flex flex-wrap">
       <Link
         href="/voting-center"
         aria-current={!record ? 'page' : undefined}

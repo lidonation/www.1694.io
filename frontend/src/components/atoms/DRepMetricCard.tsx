@@ -39,7 +39,7 @@ export const AnimatedOdometer = ({
           }}
         />
       ) : (
-        <div className="flex items-center justify-center gap-0.5">
+        <div className="gap-space-1 flex items-center justify-center">
           <AnimatedCounter
             value={shortNumberWithAnnotation(displayValue).numValue}
             format={format}

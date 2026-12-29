@@ -65,10 +65,10 @@ export function PreferencesList({
   }
 
   return (
-    <div className="pb-1">
-      <div className="bg-surface-raised sticky -top-3 z-10 -mt-3 flex flex-col gap-3 pt-3 pb-3">
+    <div className="pb-space-1">
+      <div className="bg-surface-raised -mt-space-3 gap-space-3 pt-space-3 pb-space-3 sticky -top-3 z-10 flex flex-col">
         {alert}
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="gap-space-3 flex flex-wrap items-center">
           <div className="min-w-0 grow basis-full md:basis-0">
             <SearchField
               label={t('search')}
@@ -101,7 +101,7 @@ export function PreferencesList({
         aria-live="polite"
         className={cx(
           'type-body text-text-secondary',
-          shown.length === 0 && 'py-8',
+          shown.length === 0 && 'py-space-6',
         )}
       >
         {shown.length === 0 &&
@@ -122,11 +122,11 @@ export function PreferencesList({
           <section
             key={section.id}
             aria-labelledby={`${baseId}-${section.id}`}
-            className="pt-4"
+            className="pt-space-4"
           >
             <h3
               id={`${baseId}-${section.id}`}
-              className="type-label text-text-secondary pb-2 md:px-3"
+              className="type-label text-text-secondary pb-space-2 md:px-space-3"
             >
               {section.title}
             </h3>
@@ -154,7 +154,7 @@ function Row({ row, id }: { row: PreferenceRow; id: string }) {
           aria-labelledby={`${id}-label ${id}-value`}
           aria-describedby={helpId}
           className={cx(
-            'ui-hover:bg-state-hover rounded-medium grid min-h-14 w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 py-2 text-start md:grid-cols-[15rem_minmax(0,1fr)_auto_auto] md:gap-x-5 md:px-3',
+            'ui-hover:bg-state-hover rounded-medium gap-x-space-3 py-space-2 md:gap-x-space-5 md:px-space-3 grid min-h-14 w-full cursor-pointer grid-cols-[minmax(0,1fr)_auto_auto] items-center text-start md:grid-cols-[15rem_minmax(0,1fr)_auto_auto]',
             focusRing,
           )}
         >
@@ -178,19 +178,19 @@ function Row({ row, id }: { row: PreferenceRow; id: string }) {
           </span>
         </AccordionTrigger>
       </AccordionHeader>
-      <AccordionPanel className="flex flex-col gap-3 pt-1 pb-5 md:px-3">
+      <AccordionPanel className="gap-space-3 pt-space-1 pb-space-5 md:px-space-3 flex flex-col">
         {row.help && (
           <p className="type-body-small text-text-secondary md:hidden">
             {row.help}
           </p>
         )}
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <div className="gap-x-space-5 gap-y-space-3 flex flex-wrap items-center">
           {row.control(helpId)}
           {row.example && (
             <p className="type-body-small text-text-secondary">{row.example}</p>
           )}
           {row.onDefault && (
-            <span className="-ms-5">
+            <span className="-ms-space-5">
               <Button
                 variant="text"
                 onClick={() => {

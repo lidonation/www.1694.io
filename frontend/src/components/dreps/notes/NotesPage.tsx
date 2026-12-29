@@ -40,7 +40,7 @@ import { sectionTrail } from '@/lib/pageTrails';
 import { NoteListCard } from './NoteListCard';
 
 const control = cx(
-  'type-action rounded-pill inline-flex min-h-11 items-center justify-center px-4',
+  'type-label rounded-pill inline-flex min-h-11 items-center justify-center px-space-4',
   outlinedControl,
 );
 
@@ -78,7 +78,7 @@ export function GlobalNotesContent({
     if (failed)
       return (
         <section
-          className="border-border-subtle bg-surface-raised rounded-large flex max-w-[720px] flex-col items-start gap-4 border p-6"
+          className="border-border-subtle bg-surface-raised rounded-large gap-space-4 p-space-5 flex max-w-[720px] flex-col items-start border"
           aria-labelledby="global-notes-error"
         >
           <h2 id="global-notes-error" className="type-title-sm">
@@ -93,7 +93,7 @@ export function GlobalNotesContent({
       return (
         <LoadingPlaceholder label={t('loading')}>
           <Skeleton className="h-5 w-40" />
-          <div className="grid grid-cols-1 gap-6 min-[1536px]:grid-cols-2">
+          <div className="gap-space-5 wide:grid-cols-2 grid grid-cols-1">
             {['first', 'second', 'third'].map((slot) => (
               <PlaceholderPanel key={slot} className="min-h-48" />
             ))}
@@ -102,7 +102,7 @@ export function GlobalNotesContent({
       );
     if (list.notes.length === 0)
       return (
-        <section className="border-border-subtle bg-surface-raised rounded-large max-w-[720px] space-y-3 border p-6">
+        <section className="border-border-subtle bg-surface-raised rounded-large space-y-space-3 p-space-5 max-w-[720px] border">
           <h2 className="type-title-sm">{t('emptyTitle')}</h2>
           <p className="type-body text-text-secondary">{t('emptyBody')}</p>
         </section>
@@ -116,7 +116,7 @@ export function GlobalNotesContent({
         <ol
           data-content-reveal
           role="list"
-          className="grid list-none grid-cols-1 gap-6 min-[1536px]:grid-cols-2"
+          className="gap-space-5 wide:grid-cols-2 grid list-none grid-cols-1"
         >
           {list.notes.map((note) => {
             const id = note.author.voterId;
@@ -153,10 +153,10 @@ export function GlobalNotesContent({
     <div
       data-global-notes
       onClickCapture={paging?.onNavigate}
-      className="text-text-primary py-space-6 flex min-w-0 flex-col gap-6"
+      className="text-text-primary py-space-6 gap-space-5 flex min-w-0 flex-col"
     >
       <nav aria-label={t('breadcrumb')} className="tablet:block hidden">
-        <ol className="type-body-small flex flex-wrap items-center gap-2">
+        <ol className="type-body-small gap-space-2 flex flex-wrap items-center">
           <li>
             <Link
               href={home.href ?? '/'}
@@ -169,8 +169,8 @@ export function GlobalNotesContent({
           <li aria-current="page">{current.label}</li>
         </ol>
       </nav>
-      <div className="mx-auto flex w-full max-w-[852px] min-w-0 flex-col gap-6 min-[1536px]:max-w-[1092px]">
-        <header className="flex min-w-0 flex-col items-start gap-3">
+      <div className="gap-space-5 wide:max-w-[1092px] mx-auto flex w-full max-w-[852px] min-w-0 flex-col">
+        <header className="gap-space-3 flex min-w-0 flex-col items-start">
           <h1 className="type-title-xl">{t('title')}</h1>
           <p className="type-body-large text-text-secondary">{t('lead')}</p>
           <p className="type-body text-text-secondary">

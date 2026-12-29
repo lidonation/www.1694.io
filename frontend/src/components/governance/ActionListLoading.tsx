@@ -10,7 +10,7 @@ export function ActionListLoading({ label }: { label: string }) {
       </p>
       <div aria-hidden="true" aria-busy="true">
         <div className="rounded-medium border-border-subtle bg-surface-raised hidden overflow-hidden border lg:block">
-          <div className="bg-surface-sunken flex h-10 items-center justify-between gap-5 px-5">
+          <div className="bg-surface-sunken gap-space-5 px-space-5 flex h-10 items-center justify-between">
             {rows.map((row) => (
               <Skeleton key={row} className="h-4 w-20" />
             ))}
@@ -18,9 +18,9 @@ export function ActionListLoading({ label }: { label: string }) {
           {rows.map((row) => (
             <div
               key={row}
-              className="border-border-subtle flex min-h-20 items-center gap-5 border-t px-5"
+              className="border-border-subtle gap-space-5 px-space-5 flex min-h-20 items-center border-t"
             >
-              <div className="grid flex-1 gap-2">
+              <div className="gap-space-2 grid flex-1">
                 <Skeleton className="h-5 w-2/3" />
                 <Skeleton className="h-4 w-1/3" />
               </div>
@@ -30,13 +30,13 @@ export function ActionListLoading({ label }: { label: string }) {
             </div>
           ))}
         </div>
-        <div className="grid gap-3 md:grid-cols-2 lg:hidden">
+        <div className="gap-space-3 grid md:grid-cols-2 lg:hidden">
           {rows.map((row) => (
             <div
               key={row}
-              className="rounded-medium border-border-subtle bg-surface-raised grid min-h-48 content-start gap-3 border p-4"
+              className="rounded-medium border-border-subtle bg-surface-raised gap-space-3 p-space-4 grid min-h-48 content-start border"
             >
-              <div className="flex gap-2">
+              <div className="gap-space-2 flex">
                 <Skeleton className="h-6 w-24" />
                 <Skeleton className="h-6 w-20" />
               </div>

@@ -104,9 +104,9 @@ export function RationaleNotePicker({
         if (!open) onClose();
       }}
       actions={
-        <div className="flex w-full flex-col gap-3">
+        <div className="gap-space-3 flex w-full flex-col">
           {mode === 'notes' && !selected && <p id={hint}>{hintText}</p>}
-          <div className="flex flex-col gap-3 md:flex-row">
+          <div className="gap-space-3 flex flex-col md:flex-row">
             {mode === 'notes' && (
               <Button
                 disabled={!notes.some((note) => String(note.id) === selected)}
@@ -133,7 +133,7 @@ export function RationaleNotePicker({
         </div>
       }
     >
-      <div ref={body} className="flex flex-col gap-4">
+      <div ref={body} className="gap-space-4 flex flex-col">
         <p translate="no" lang="" className="type-body-strong wrap-anywhere">
           {voteContext}
         </p>

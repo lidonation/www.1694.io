@@ -4,7 +4,7 @@ import React from 'react';
 const DRepIntroImgs = () => {
   const { isMobile } = useScreenDimension();
   return (
-    <div className="img_container relative mt-10 mb-5 ml-8 flex shrink-0 items-center justify-center">
+    <div className="img_container mt-space-7 mb-space-5 ml-space-6 relative flex shrink-0 items-center justify-center">
       <div
         id="rainbow"
         className="responsive-img absolute top-20 -left-20 z-20"

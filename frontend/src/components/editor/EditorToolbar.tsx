@@ -54,7 +54,7 @@ const tool = cx(
   focusRing,
 );
 const bar =
-  'border-border-subtle flex min-h-11 flex-wrap items-center gap-x-1 border-b p-1';
+  'border-border-subtle flex min-h-11 flex-wrap items-center gap-x-space-1 border-b p-space-1';
 const panel =
   'rounded-medium border-border-control bg-surface-raised text-text-primary border shadow-lg';
 /** Keeps the text selected while a button is pressed with a mouse or finger. */
@@ -71,7 +71,7 @@ function Glyph({ icon: Shape }: { icon: LucideIcon }) {
 const phone = screenQuery('(width < 48rem)');
 
 function Rule() {
-  return <ToolbarSeparator className="bg-border-subtle mx-1 h-5 w-px" />;
+  return <ToolbarSeparator className="bg-border-subtle mx-space-1 h-5 w-px" />;
 }
 
 export function MarkdownBar({
@@ -85,7 +85,7 @@ export function MarkdownBar({
 }) {
   const t = useTranslations('markdownEditor');
   return (
-    <div className={cx(bar, 'justify-between ps-3')}>
+    <div className={cx(bar, 'ps-space-3 justify-between')}>
       <p role="status" className="type-body-small text-text-secondary">
         {t(unsupported ? 'unsupported' : 'editingMarkdown')}
       </p>
@@ -136,7 +136,7 @@ function LinkForm({ editor, close }: { editor: Editor; close: () => void }) {
     save();
   };
   return (
-    <div className="flex flex-col gap-3">
+    <div className="gap-space-3 flex flex-col">
       {needsText && (
         <Field
           label={t('linkText')}
@@ -160,7 +160,7 @@ function LinkForm({ editor, close }: { editor: Editor; close: () => void }) {
         }}
         onKeyDown={submitOnEnter}
       />
-      <div className="flex flex-wrap gap-2">
+      <div className="gap-space-2 flex flex-wrap">
         <Button type="button" onClick={save}>
           {t('saveLink')}
         </Button>
@@ -290,7 +290,7 @@ export function EditorToolbar({
                 aria-label={t('textStyle', { style: t(styleName) })}
                 className={cx(
                   tool,
-                  'type-label text-text-primary justify-between gap-2 px-2',
+                  'type-label text-text-primary gap-space-2 px-space-2 justify-between',
                 )}
               >
                 {t(styleName)}
@@ -300,7 +300,7 @@ export function EditorToolbar({
                 align="start"
                 sideOffset={4}
                 finalFocus="none"
-                className={cx(panel, 'min-w-48 p-1')}
+                className={cx(panel, 'p-space-1 min-w-48')}
               >
                 <MenuRadioGroup
                   aria-label={t('style')}
@@ -319,7 +319,7 @@ export function EditorToolbar({
                       key={option}
                       value={String(option)}
                       closeOnSelect
-                      className="type-body rounded-small data-highlighted:bg-state-hover data-checked:bg-surface-sunken flex h-11 cursor-pointer items-center px-3 data-checked:font-semibold"
+                      className="type-body rounded-small data-highlighted:bg-state-hover data-checked:bg-surface-sunken px-space-3 flex h-11 cursor-pointer items-center data-checked:font-semibold"
                     >
                       {t(option ? headings[option] : 'text')}
                     </MenuRadioItem>
@@ -351,7 +351,7 @@ export function EditorToolbar({
             align="start"
             sideOffset={4}
             initialFocus="[data-autofocus]"
-            className={cx(panel, 'w-72 max-w-[calc(100vw-2rem)] p-4')}
+            className={cx(panel, 'p-space-4 w-72 max-w-[calc(100vw-2rem)]')}
           >
             <PopoverTitle className="sr-only">{t('link')}</PopoverTitle>
             <LinkForm editor={editor} close={() => setLinking(false)} />
@@ -441,7 +441,7 @@ export function EditorToolbar({
           type="button"
           disabled={blocked}
           onClick={onMarkdown}
-          className={cx(tool, 'type-label ms-auto px-2')}
+          className={cx(tool, 'type-label px-space-2 ms-auto')}
         >
           {t('showMarkdown')}
         </ToolbarButton>
@@ -460,7 +460,7 @@ export function EditorToolbar({
         </div>
       )}
       {state.picture !== null && (
-        <div className="border-border-subtle border-b p-3">
+        <div className="border-border-subtle p-space-3 border-b">
           <Field
             label={t('describeImage')}
             value={state.picture}

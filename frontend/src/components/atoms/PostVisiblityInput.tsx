@@ -4,7 +4,7 @@ const PostVisibilityInput = ({ registerVisibility, errors, isDisabled }) => {
   return (
     <div className="flex flex-col items-start justify-center">
       <p>Set Visibility</p>
-      <div className="flex flex-row flex-wrap items-center gap-3">
+      <div className="gap-space-3 flex flex-row flex-wrap items-center">
         <input
           id="everyone"
           type="radio"

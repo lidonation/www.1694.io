@@ -45,7 +45,7 @@ function DayCommits({ on, count }: { on: string; count: number }) {
     return <p className="text-text-secondary">{t('loadingCommits')}</p>;
   if (count > 0 && !data)
     return (
-      <div className="space-y-3">
+      <div className="space-y-space-3">
         <p>{t('commitsUnavailable')}</p>
         <Button
           type="button"
@@ -58,7 +58,7 @@ function DayCommits({ on, count }: { on: string; count: number }) {
     );
   return (
     // About seven rows show at once. The padding keeps a link's focus ring whole.
-    <div className="-ms-1 max-h-80 overflow-y-auto ps-1 pe-3">
+    <div className="-ms-space-1 ps-space-1 pe-space-3 max-h-80 overflow-y-auto">
       <Rows
         size={Infinity}
         empty={t('noCommitsDay')}
@@ -150,20 +150,20 @@ function Calendar({
   }
 
   return (
-    <fieldset className="min-w-0 space-y-3">
+    <fieldset className="space-y-space-3 min-w-0">
       <legend className="sr-only">{t('pickDay')}</legend>
       <div
         ref={scroller}
         onKeyDown={moveByWeek}
-        className="relative overflow-x-auto pb-2"
+        className="pb-space-2 relative overflow-x-auto"
       >
-        <div className="grid w-max grid-flow-col grid-rows-[1rem_repeat(7,--spacing(5))] gap-1 pe-5">
+        <div className="gap-space-1 pe-space-5 grid w-max grid-flow-col grid-rows-[1rem_repeat(7,--spacing(5))]">
           {Array.from({ length: 7 }, (_, weekday) => (
             <span
               key={weekday}
               aria-hidden="true"
               style={{ gridArea: `${weekday + 2} / 1` }}
-              className="type-caption bg-surface-raised text-text-secondary sticky start-0 z-10 -my-0.5 flex items-center pe-2"
+              className="type-caption bg-surface-raised text-text-secondary -my-space-1 pe-space-2 sticky start-0 z-10 flex items-center"
             >
               {weekday % 2 === 1 &&
                 // 4 January 1970 was a Sunday.
@@ -200,11 +200,11 @@ function Calendar({
       </div>
       <div
         aria-hidden="true"
-        className="type-caption text-text-secondary flex items-center gap-1"
+        className="type-caption text-text-secondary gap-space-1 flex items-center"
       >
         <span>{t('less')}</span>
         {shades.toReversed().map(([fewest, shade]) => (
-          <span key={fewest} className={cx('size-3.5 rounded-sm', shade)} />
+          <span key={fewest} className={cx('rounded-small size-3.5', shade)} />
         ))}
         <span>{t('more')}</span>
       </div>
@@ -255,17 +255,17 @@ export function GitLog({
     >
       <div
         className={cx(
-          'grid grid-cols-1 items-start gap-x-8 gap-y-6',
+          'gap-x-space-6 gap-y-space-5 grid grid-cols-1 items-start',
           period !== 'all' && 'lg:grid-cols-[auto_minmax(0,1fr)]',
         )}
       >
         <Calendar days={days} selected={chosen.on} onSelect={setPicked} />
-        <div className="min-h-60 min-w-0 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-space-3 min-h-60 min-w-0">
+          <div className="gap-space-3 flex flex-wrap items-center justify-between">
             <h3 aria-live="polite" className="type-label">
               {t('dayCommits', { date: day(chosen.on), count: chosen.count })}
             </h3>
-            <div ref={steps} className="flex gap-2">
+            <div ref={steps} className="gap-space-2 flex">
               <Button
                 type="button"
                 variant="secondary"

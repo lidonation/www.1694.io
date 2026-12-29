@@ -25,7 +25,7 @@ export function ActionId({
   if (outcome === 'copied') message = copiedMessage ?? state('copied');
   if (!id) return null;
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-2">
+    <div className="gap-space-2 flex min-w-0 flex-wrap items-center">
       <span className="type-mono min-w-0 wrap-anywhere" translate="no">
         {displayId ?? shortenActionId(id)}
       </span>

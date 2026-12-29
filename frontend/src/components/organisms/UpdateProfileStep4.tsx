@@ -156,7 +156,7 @@ function ProfileReview({ id }: { id: string }) {
   if (!draft.ready || !stored) return <p>{t('loadingDraft')}</p>;
   if (failed)
     return (
-      <div className="w-full max-w-4xl min-w-0 px-4 py-6">
+      <div className="px-space-4 py-space-5 w-full max-w-4xl min-w-0">
         <StatePanel
           headingLevel={1}
           title={t('checkFailed')}
@@ -183,7 +183,7 @@ function ProfileReview({ id }: { id: string }) {
   const issues = profileMetadataIssues(document, limits, CONFIGURED_NETWORK_ID);
   if (issues.length)
     return (
-      <section className="wide:max-w-[48rem] mx-auto flex w-full max-w-4xl flex-col gap-4 p-6">
+      <section className="wide:max-w-[48rem] gap-space-4 p-space-5 mx-auto flex w-full max-w-4xl flex-col">
         <h1 className="type-title-xl">{t('title')}</h1>
         <StatePanel headingLevel={2} title={t('invalidTitle')}>
           <p>{t('invalidBody')}</p>
@@ -251,9 +251,9 @@ function ProfileReview({ id }: { id: string }) {
   return (
     <section
       aria-labelledby="profile-review-title"
-      className="text-text-primary wide:max-w-[47rem] mx-auto flex w-full max-w-4xl min-w-0 flex-col gap-6 px-4 py-6"
+      className="text-text-primary wide:max-w-[47rem] gap-space-5 px-space-4 py-space-5 mx-auto flex w-full max-w-4xl min-w-0 flex-col"
     >
-      <header className="flex min-w-0 flex-col gap-3">
+      <header className="gap-space-3 flex min-w-0 flex-col">
         <h1 id="profile-review-title" className="type-title-xl">
           {t('title')}
         </h1>
@@ -269,7 +269,7 @@ function ProfileReview({ id }: { id: string }) {
       {conflict ? (
         <StatePanel headingLevel={2} title={t('conflictTitle')}>
           <p>{t('conflictBody')}</p>
-          <div className="mt-4 flex flex-wrap gap-3">
+          <div className="mt-space-4 gap-space-3 flex flex-wrap">
             <Button
               variant="secondary"
               onClick={() => void acceptCurrent()}
@@ -286,7 +286,7 @@ function ProfileReview({ id }: { id: string }) {
       {!changed.length && !conflict ? (
         <StatePanel headingLevel={2} title={t('noChanges')}>
           <p>{t('noChangesBody')}</p>
-          <div className="mt-4 flex flex-wrap gap-3">
+          <div className="mt-space-4 gap-space-3 flex flex-wrap">
             <Button href={profileLink} variant="secondary">
               {t('backProfile')}
             </Button>
@@ -302,23 +302,23 @@ function ProfileReview({ id }: { id: string }) {
               <h2 id="profile-changes-title" className="type-title-sm">
                 {t('changesTitle')}
               </h2>
-              <dl className="mt-4 flex min-w-0 flex-col gap-4">
+              <dl className="mt-space-4 gap-space-4 flex min-w-0 flex-col">
                 {changed.map((row) => (
                   <div
                     key={row.key}
-                    className="border-border-subtle bg-surface-sunken min-w-0 rounded-lg border p-4"
+                    className="border-border-subtle bg-surface-sunken p-space-4 rounded-medium min-w-0 border"
                   >
-                    <dt className="type-label mb-3 wrap-anywhere">
+                    <dt className="type-label mb-space-3 wrap-anywhere">
                       {label(row.key)}
                     </dt>
-                    <dd className="grid min-w-0 gap-4 sm:grid-cols-2">
+                    <dd className="gap-space-4 grid min-w-0 sm:grid-cols-2">
                       {!blankReviewValue(row.before) && (
                         <div className="min-w-0">
                           <span className="type-label text-text-secondary">
                             {t('before')}
                           </span>
                           <p
-                            className="mt-1 wrap-anywhere whitespace-pre-wrap"
+                            className="mt-space-1 wrap-anywhere whitespace-pre-wrap"
                             translate="no"
                             lang={sourceLanguage(row.before)}
                           >
@@ -330,7 +330,7 @@ function ProfileReview({ id }: { id: string }) {
                         <span className="type-label text-text-secondary">
                           {t('after')}
                         </span>
-                        <p className="mt-1 wrap-anywhere whitespace-pre-wrap">
+                        <p className="mt-space-1 wrap-anywhere whitespace-pre-wrap">
                           {row.key === 'image' && stored.image ? (
                             t('localPicture')
                           ) : blankReviewValue(row.after) ? (
@@ -351,7 +351,7 @@ function ProfileReview({ id }: { id: string }) {
               </dl>
             </section>
           ) : null}
-          <div className="flex flex-wrap gap-3">
+          <div className="gap-space-3 flex flex-wrap">
             <Button variant="secondary" href={editLink}>
               {t('backEditing')}
             </Button>
@@ -372,17 +372,19 @@ function ProfileReview({ id }: { id: string }) {
           </div>
           <section
             aria-labelledby="publishing-means-title"
-            className="border-border-subtle rounded-lg border p-5"
+            className="border-border-subtle p-space-5 rounded-medium border"
           >
             <h2 id="publishing-means-title" className="type-title-sm">
               {t('meansTitle')}
             </h2>
-            <ul className="mt-3 flex list-inside list-disc flex-col gap-3">
+            <ul className="mt-space-3 gap-space-3 flex list-inside list-disc flex-col">
               <li>{t('public')}</li>
               <li>{t('hosting')}</li>
               <li>{t('transaction')}</li>
             </ul>
-            {stored.image ? <p className="mt-3">{t('pictureNotice')}</p> : null}
+            {stored.image ? (
+              <p className="mt-space-3">{t('pictureNotice')}</p>
+            ) : null}
           </section>
           {!conflict ? (
             <div>

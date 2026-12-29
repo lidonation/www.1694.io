@@ -241,8 +241,8 @@
       "expired": "Báo phí đã hết hạn. Hãy chuẩn bị lại.",
       "preparing": "Đang chuẩn bị phí…",
       "signing": "Đang chờ ví của bạn…",
-      "fee": "Phí mạng (bạn trả): {amount} ADA",
-      "feeSponsored": "Phí mạng (1694.io trả): {amount} ADA",
+      "fee": "Phí mạng (bạn trả): {amount}",
+      "feeSponsored": "Phí mạng (1694.io trả): {amount}",
       "changeFee": "Thay đổi tùy chọn phí",
       "sign": "Ký và gửi câu trả lời",
       "chainConfirmed": "Giao dịch đã được xác nhận trên Cardano",
@@ -3907,7 +3907,7 @@
     "emptyBody": "Phiếu bầu, ghi chú và ủy quyền sẽ xuất hiện ở đây khi được ghi nhận.",
     "clearFilters": "Xóa tất cả bộ lọc",
     "smallDelegations": "{count, plural, other {# ủy quyền nhỏ}}",
-    "underFloor": "Mỗi khoản dưới ₳ {amount, number}",
+    "underFloor": "Mỗi khoản dưới {amount}",
     "gap": "{count, plural, =1 {Không có hoạt động trong kỷ nguyên {first}.} other {Không có hoạt động trong các kỷ nguyên {first} đến {last}.}}",
     "gapFiltered": "{count, plural, =1 {Không có hoạt động phù hợp trong kỷ nguyên {first}.} other {Không có hoạt động phù hợp trong các kỷ nguyên {first} đến {last}.}}",
     "filterLabel": "Bộ lọc Pulse",
@@ -6542,7 +6542,7 @@
       "donate": "Đóng góp cho 1694.io",
       "donation": "Đóng góp (ADA)",
       "donationMinimum": "Nhập ít nhất 2 ADA, tối đa 6 chữ số thập phân.",
-      "estimate": "Phí mạng ước tính: {fee, number} ADA",
+      "estimate": "Phí mạng ước tính: {fee}",
       "preparing": "Đang chuẩn bị giao dịch…",
       "prepare": "Chuẩn bị giao dịch",
       "sign": "Ký và gửi",
@@ -8501,5 +8501,11 @@
         "app": "Ứng dụng AI của bạn thấy toàn bộ cuộc trò chuyện. Chính sách quyền riêng tư của nhà cung cấp ứng dụng áp dụng cho việc đó."
       }
     }
+  },
+  "fundingFigures": {
+    "requested": "Đã yêu cầu",
+    "awarded": "Đã cấp",
+    "distributed": "Đã giải ngân",
+    "notDecided": "Chưa quyết định"
   }
 }

@@ -16,7 +16,7 @@ type MetricValue = FooterMetric<ReactNode>;
 const cardOrder = ['translations', 'sponsorship'] as const;
 type CardKey = (typeof cardOrder)[number];
 const wrappingButton =
-  '[&>button]:h-auto [&>button]:min-h-11 [&>button]:max-w-full [&>button]:py-2 [&>button]:whitespace-normal';
+  '[&>button]:h-auto [&>button]:min-h-11 [&>button]:max-w-full [&>button]:py-space-2 [&>button]:whitespace-normal';
 
 function isUnavailable(metric: MetricValue) {
   return (
@@ -131,11 +131,11 @@ function ContributionCard({
     <article
       className={cx(
         raisedPanel,
-        'flex flex-col gap-4 [overflow-wrap:anywhere]',
+        'gap-space-4 flex flex-col [overflow-wrap:anywhere]',
       )}
     >
       <h3 className="type-title-sm text-text-primary">{title}</h3>
-      <div className="type-body-small space-y-3">
+      <div className="type-body-small space-y-space-3">
         <dl>
           <Metric metric={card.headline} headline />
         </dl>
@@ -143,7 +143,7 @@ function ContributionCard({
         {card.groups?.map(({ label, metrics }) => (
           <div key={label}>
             <h4 className="type-label text-text-primary">{label}</h4>
-            <dl className="mt-1 grid grid-cols-2 gap-x-4 gap-y-1">
+            <dl className="mt-space-1 gap-x-space-4 gap-y-space-1 grid grid-cols-2">
               {metrics.map((metric) => (
                 <Metric
                   key={metric.label}
@@ -155,10 +155,10 @@ function ContributionCard({
           </div>
         ))}
       </div>
-      <div className="mt-auto space-y-2">
+      <div className="space-y-space-2 mt-auto">
         {(sharedCheck || card.onRefresh) && (
           <div className="type-body-small">
-            <div className="flex flex-wrap items-center gap-x-2">
+            <div className="gap-x-space-2 flex flex-wrap items-center">
               {sharedCheck && (
                 <div aria-live="polite">
                   <CheckTime metric={sharedCheck} />
@@ -221,12 +221,12 @@ export function FooterContributionRow({
   return (
     <section
       aria-labelledby={titleId}
-      className="border-border-subtle mt-6 space-y-3 border-t pt-6"
+      className="border-border-subtle mt-space-5 space-y-space-3 pt-space-5 border-t"
     >
       <h2 id={titleId} className="type-title-sm text-text-primary">
         {t('title')}
       </h2>
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[repeat(auto-fit,minmax(0,1fr))]">
+      <div className="gap-space-4 grid grid-cols-1 lg:grid-cols-[repeat(auto-fit,minmax(0,1fr))]">
         {visible.map(({ kind, card }) => (
           <ContributionCard key={kind} kind={kind} card={card} />
         ))}

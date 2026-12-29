@@ -2,12 +2,12 @@
 
 import { useId, useRef, useState, type FormEvent } from 'react';
 import { skipToken, useQuery } from '@tanstack/react-query';
-import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
+import { Money } from '@/components/formatting/Money';
 import { Field } from '@/components/ui/Field';
 import { Button } from '@/components/ui/Button';
 import { focusRing } from '@/components/ui/classes';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
-import { adaValue, lovelaceAdaValue } from '@/lib/valueFormatters';
 import { Link } from '@/navigation';
 import { getTreasuryDRepTurnout } from '@/services/requests/getTreasuryDRepTurnout';
 
@@ -27,7 +27,6 @@ export function TreasuryDRepTurnout() {
   const inputRef = useRef<HTMLInputElement>(null);
   const t = useTranslations('treasuryDRepTurnout');
   const format = useFormatter();
-  const locale = useLocale();
   const [input, setInput] = useState('');
   const [action, setAction] = useState<string | null>(null);
   const [invalid, setInvalid] = useState(false);
@@ -84,7 +83,7 @@ export function TreasuryDRepTurnout() {
   return (
     <section aria-labelledby={`${id}-title`} className="pb-space-9 min-w-0">
       <div className="p-space-5 gap-space-5 bg-surface-raised border-border-subtle rounded-medium flex min-w-0 flex-col border">
-        <header className="flex min-w-0 flex-col gap-2">
+        <header className="gap-space-2 flex min-w-0 flex-col">
           <h2 id={`${id}-title`} className="type-title-md text-text-primary">
             {t('title')}
           </h2>
@@ -93,9 +92,9 @@ export function TreasuryDRepTurnout() {
         <form
           onSubmit={lookup}
           aria-labelledby={`${id}-title`}
-          className="flex min-w-0 flex-col gap-2"
+          className="gap-space-2 flex min-w-0 flex-col"
         >
-          <div className="flex min-w-0 flex-wrap items-end gap-3">
+          <div className="gap-space-3 flex min-w-0 flex-wrap items-end">
             <div className="min-w-0 flex-[1_1_16rem]">
               <Field
                 ref={inputRef}
@@ -132,8 +131,8 @@ export function TreasuryDRepTurnout() {
           {status}
         </p>
         {result ? (
-          <div className="flex min-w-0 flex-col gap-4">
-            <div className="border-border-subtle flex flex-wrap items-baseline justify-between gap-3 border-t pt-4">
+          <div className="gap-space-4 flex min-w-0 flex-col">
+            <div className="border-border-subtle gap-space-3 pt-space-4 flex flex-wrap items-baseline justify-between border-t">
               <div>
                 <p className="type-label text-text-secondary">{t('share')}</p>
                 <p className="type-title-xl text-text-primary tabular-nums">
@@ -157,10 +156,10 @@ export function TreasuryDRepTurnout() {
                 <caption className="sr-only">{t('table')}</caption>
                 <thead className="type-label text-text-secondary">
                   <tr>
-                    <th scope="col" className="py-2 text-start">
+                    <th scope="col" className="py-space-2 text-start">
                       {t('category')}
                     </th>
-                    <th scope="col" className="py-2 text-end">
+                    <th scope="col" className="py-space-2 text-end">
                       {t('power')}
                     </th>
                   </tr>
@@ -170,19 +169,16 @@ export function TreasuryDRepTurnout() {
                     <tr key={key} className="border-border-subtle border-t">
                       <th
                         scope="row"
-                        className="py-2 pe-2 text-start font-normal wrap-anywhere"
+                        className="py-space-2 pe-space-2 text-start font-normal wrap-anywhere"
                       >
                         {t(label)}
                       </th>
-                      <td className="w-px py-2 text-end font-mono whitespace-nowrap tabular-nums">
-                        {result[key] === null
-                          ? t('missing')
-                          : adaValue(
-                              lovelaceAdaValue(result[key]),
-                              locale,
-                              'full',
-                              'signing',
-                            )}
+                      <td className="py-space-2 w-px text-end font-mono whitespace-nowrap tabular-nums">
+                        {result[key] === null ? (
+                          t('missing')
+                        ) : (
+                          <Money lovelace={result[key]} context="signing" />
+                        )}
                       </td>
                     </tr>
                   ))}

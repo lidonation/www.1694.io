@@ -21,7 +21,7 @@ export const ENTITY_PROPOSALS_SQL = `WITH tied AS MATERIALIZED (
     ARRAY(SELECT jsonb_build_object('id',row->>'id','title',row->>'title',
       'group',jsonb_build_object('slug',g.slug,'name',g.record->>'name'),
       'cycle',jsonb_build_object('slug',c.slug,'label',c.record->>'label'),
-      'steps',c.record->'steps','reachedSteps',row->'reachedSteps','readAt',c.record->'proposalList'->>'readAt')
+      'steps',c.record->'steps','reachedSteps',row->'reachedSteps','readAt',c.record->'proposalList'->>'readAt','row',row-'detail')
       FROM funding_cycles c JOIN funding_groups g ON g.slug=c.group_slug,
         jsonb_array_elements(COALESCE(c.record->'proposalList'->'rows','[]'::jsonb)) row
       WHERE c.group_slug=ep.proposal_source AND (row->>'id'=ep.proposal_id OR COALESCE(row->'detail'->'legacyIds','[]'::jsonb) ? ep.proposal_id)) AS matches

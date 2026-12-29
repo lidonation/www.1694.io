@@ -15,7 +15,7 @@ import { useDrepBudgetBallots } from '@/hooks/useDrepBudgetBallots';
 import { BudgetBallotProposals } from './BudgetBallotProposals';
 
 const card =
-  'border-border-subtle bg-surface-raised rounded-large flex flex-col gap-3 border p-5';
+  'border-border-subtle bg-surface-raised rounded-large flex flex-col gap-space-3 border p-space-5';
 
 /** Off-chain Ekklesia ballots as rows of the Votes list, one per ballot. */
 export function BudgetBallotRows({ drepId }: { drepId: string }) {
@@ -71,7 +71,7 @@ export function BudgetBallotRows({ drepId }: { drepId: string }) {
           })}
         </p>
       )}
-      <Collapsible className="flex flex-col gap-2">
+      <Collapsible className="gap-space-2 flex flex-col">
         <CollapsibleTrigger
           className={cx(
             'type-body-small min-h-11 self-start underline',

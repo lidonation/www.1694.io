@@ -99,11 +99,11 @@ const GovernanceExplorer = () => {
 
   return (
     <div className="w-full">
-      <div className="grid grid-cols-1 gap-6 py-8 md:grid-cols-2 lg:grid-cols-3">
+      <div className="gap-space-5 py-space-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3">
         {data.map((item, index) => (
           <div
             key={index}
-            className={`group relative overflow-hidden rounded-2xl border bg-white p-6 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${
+            className={`group p-space-5 rounded-large relative overflow-hidden border bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-xl ${
               hoveredIndex === index
                 ? 'border-primary-500 ring-primary-100 ring-2'
                 : 'border-zinc-200'
@@ -112,20 +112,20 @@ const GovernanceExplorer = () => {
             onMouseLeave={() => setHoveredIndex(null)}
           >
             {/* Action Number & Icon */}
-            <div className="mb-4 flex items-center justify-between">
-              <span className="bg-primary-50 text-primary-600 flex h-8 w-8 items-center justify-center rounded-full text-sm font-bold">
+            <div className="mb-space-4 flex items-center justify-between">
+              <span className="bg-primary-50 text-primary-600 rounded-pill flex h-8 w-8 items-center justify-center text-sm font-bold">
                 {index + 1}
               </span>
               <HistoryEduOutlined className="group-hover:text-primary-400 text-zinc-300 transition-colors" />
             </div>
 
             {/* Action Title */}
-            <h3 className="mb-2 min-h-[3rem] text-lg leading-tight font-bold text-zinc-900">
+            <h3 className="mb-space-2 min-h-[3rem] text-lg leading-tight font-bold text-zinc-900">
               {item.actions}
             </h3>
 
             {/* Ratifiers Visualization */}
-            <div className="mt-6 flex items-center gap-3 border-t border-zinc-50 pt-4">
+            <div className="mt-space-5 gap-space-3 pt-space-4 flex items-center border-t border-zinc-50">
               <RatifierBadge
                 label="CC"
                 term="Constitutional Committee"
@@ -148,7 +148,7 @@ const GovernanceExplorer = () => {
 
             {/* Tooltip Content (Optional overlay) */}
             <div
-              className={`mt-4 text-xs text-zinc-500 transition-opacity duration-300 ${hoveredIndex === index ? 'opacity-100' : 'opacity-0'}`}
+              className={`mt-space-4 text-xs text-zinc-500 transition-opacity duration-300 ${hoveredIndex === index ? 'opacity-100' : 'opacity-0'}`}
             >
               {item.description}
             </div>
@@ -169,18 +169,18 @@ interface RatifierBadgeProps {
 const RatifierBadge = ({ label, term, info, icon }: RatifierBadgeProps) => {
   return (
     <div
-      className={`flex flex-1 flex-col items-center rounded-lg p-2 transition-all ${
+      className={`p-space-2 rounded-medium flex flex-1 flex-col items-center transition-all ${
         info.required
           ? 'border border-violet-100 bg-violet-50 text-violet-700'
           : 'border border-transparent bg-zinc-50 text-zinc-400'
       }`}
     >
       <TermTooltip term={term}>
-        <span className="mb-1 text-[10px] font-bold tracking-wider uppercase">
+        <span className="mb-space-1 text-[10px] font-bold tracking-wider uppercase">
           {label}
         </span>
       </TermTooltip>
-      <div className="flex items-center gap-1 font-mono text-sm leading-none">
+      <div className="gap-space-1 flex items-center font-mono text-sm leading-none">
         {info.required ? (
           <>
             <span className="font-bold italic underline decoration-dotted">

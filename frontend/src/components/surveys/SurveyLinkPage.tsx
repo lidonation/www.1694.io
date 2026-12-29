@@ -18,7 +18,7 @@ export function SurveyLinkPage({
   const { isAuthenticated, isAuthenticating, requestSignIn, serverSession } =
     useAuth();
   return (
-    <div className="mx-auto max-w-3xl min-w-0 space-y-6 py-6 pb-12">
+    <div className="space-y-space-5 py-space-5 pb-space-7 mx-auto max-w-3xl min-w-0">
       <Button href="/cardano-governance-surveys" variant="text">
         {builder('backToSurveys')}
       </Button>

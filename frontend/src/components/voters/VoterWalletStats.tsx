@@ -1,5 +1,6 @@
 'use client';
-import { AdaAmount, DateValue } from '@/components/formatting/Values';
+import { Money } from '@/components/formatting/Money';
+import { DateValue } from '@/components/formatting/Values';
 import { useTranslations } from 'next-intl';
 import type { VoterData } from '../../../types/api';
 import { isNeverDelegated } from './voterPresentation';
@@ -20,7 +21,7 @@ export default function VoterWalletStats({
   let stakeValue = <>{t('unavailable')}</>;
   let sinceValue = <>{t('unavailable')}</>;
   if (typeof amount === 'number' && Number.isFinite(amount)) {
-    stakeValue = <AdaAmount value={amount} context="headline" />;
+    stakeValue = <Money value={amount} context="headline" />;
   }
   if (never) sinceValue = <>—</>;
   else if (voterData.current_delegation.source === 'not_applicable')
@@ -28,22 +29,24 @@ export default function VoterWalletStats({
   else if (knownEpoch) sinceValue = <>{t('epoch', { epoch: epoch! })}</>;
   return (
     <dl
-      className="grid grid-cols-1 gap-6 sm:grid-cols-2"
+      className="gap-space-5 grid grid-cols-1 sm:grid-cols-2"
       aria-label={t('figures')}
     >
       <div className="min-w-0">
         <dt className="type-body-small text-text-secondary">
           {t('liveStake')}
         </dt>
-        <dd className="type-mono-large text-text-primary mt-1 wrap-anywhere">
+        <dd className="type-mono-large text-text-primary mt-space-1 wrap-anywhere">
           {stakeValue}
         </dd>
       </div>
       <div className="min-w-0">
         <dt className="type-body-small text-text-secondary">{t('since')}</dt>
-        <dd className="type-mono-large text-text-primary mt-1">{sinceValue}</dd>
+        <dd className="type-mono-large text-text-primary mt-space-1">
+          {sinceValue}
+        </dd>
         {!never && voterData.current_delegation.source !== 'not_applicable' && (
-          <dd className="type-caption text-text-secondary mt-1 space-y-1">
+          <dd className="type-caption text-text-secondary mt-space-1 space-y-space-1">
             {date && knownEpoch ? (
               <p>
                 <DateValue value={date} epoch={epoch} />

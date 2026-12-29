@@ -50,11 +50,11 @@ export default function CipReader({
       source={
         document ? (
           <aside
-            className="cip-source flex flex-col gap-4"
+            className="cip-source gap-space-4 flex flex-col"
             data-cip-source
             aria-label={t('source')}
           >
-            <div className="flex flex-wrap gap-2">
+            <div className="gap-space-2 flex flex-wrap">
               <Badge kind="neutral">{t('sourceBadge')}</Badge>
               <Badge
                 kind={document.status === 'Active' ? 'success' : 'neutral'}
@@ -137,11 +137,11 @@ export default function CipReader({
         </LoadingPlaceholder>
       ) : null}
       {state.kind === 'error' ? (
-        <div className="flex flex-col items-start gap-4">
+        <div className="gap-space-4 flex flex-col items-start">
           <Alert kind="danger" title={t('errorTitle')}>
             {t('errorReason')}
           </Alert>
-          <div className="flex flex-wrap gap-3">
+          <div className="gap-space-3 flex flex-wrap">
             <CipRetryButton label={t('retry')} />
             <Button href={CIP_SOURCE} external variant="secondary">
               {t('github')}
@@ -152,7 +152,7 @@ export default function CipReader({
       {state.kind === 'ready' ? (
         <>
           {state.stale ? (
-            <div className="mb-6">
+            <div className="mb-space-5">
               <Alert kind="warning" title={t('savedTitle')}>
                 {t('savedReason')}
               </Alert>

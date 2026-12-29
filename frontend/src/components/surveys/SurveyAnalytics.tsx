@@ -10,11 +10,11 @@ import {
 
 export function Metrics({ items }: { items: [string, string][] }) {
   return (
-    <dl className="grid grid-cols-3 gap-3 wrap-anywhere tabular-nums">
+    <dl className="gap-space-3 grid grid-cols-3 wrap-anywhere tabular-nums">
       {items.map(([label, value]) => (
         <div key={label}>
           <dt className="type-body-small text-text-secondary">{label}</dt>
-          <dd className="type-title-sm mt-1">{value}</dd>
+          <dd className="type-title-sm mt-space-1">{value}</dd>
         </div>
       ))}
     </dl>
@@ -74,8 +74,8 @@ export function QuestionAnalytics({
     Object.assign({}, ...choices.map((c) => c.counts)),
   );
   return (
-    <div className="bg-surface-sunken rounded-medium space-y-4 p-4">
-      <div className="flex items-center gap-4">
+    <div className="bg-surface-sunken rounded-medium space-y-space-4 p-space-4">
+      <div className="gap-space-4 flex items-center">
         <svg
           aria-hidden="true"
           viewBox="0 0 40 40"
@@ -111,7 +111,7 @@ export function QuestionAnalytics({
         </div>
       </div>
       {choices.length > 0 && ids.length > 0 && ids.length <= 5 && (
-        <figure className="space-y-3">
+        <figure className="space-y-space-3">
           <figcaption className="type-label">
             {t('mix')} ·{' '}
             {choices[0].tag === 3 ? t('firstPreferences') : t('choices')} ·{' '}
@@ -131,8 +131,8 @@ export function QuestionAnalytics({
               return segment;
             });
             return (
-              <div key={role} className="type-body-small space-y-1.5">
-                <div className="flex justify-between gap-2">
+              <div key={role} className="type-body-small space-y-space-2">
+                <div className="gap-space-2 flex justify-between">
                   <strong>{name}</strong>
                   {t('answered', { n: total })}
                 </div>
@@ -140,7 +140,7 @@ export function QuestionAnalytics({
                   aria-hidden="true"
                   viewBox="0 0 100 10"
                   preserveAspectRatio="none"
-                  className="block h-5 w-full rounded-sm"
+                  className="rounded-small block h-5 w-full"
                 >
                   {segments.map((s) => (
                     <rect
@@ -152,11 +152,11 @@ export function QuestionAnalytics({
                     />
                   ))}
                 </svg>
-                <ul className="flex flex-wrap gap-x-4 gap-y-1 tabular-nums">
+                <ul className="gap-x-space-4 gap-y-space-1 flex flex-wrap tabular-nums">
                   {segments.map((s) => (
                     <li
                       key={s.id}
-                      className="flex min-w-0 items-center gap-1.5 wrap-anywhere"
+                      className="gap-space-2 flex min-w-0 items-center wrap-anywhere"
                     >
                       <svg aria-hidden="true" className="size-2.5 shrink-0">
                         <rect width="100%" height="100%" fill={s.color} />
@@ -173,7 +173,7 @@ export function QuestionAnalytics({
         </figure>
       )}
       {boxes.length > 0 && (
-        <figure className="space-y-3">
+        <figure className="space-y-space-3">
           <figcaption className="type-label">
             {t('spread')} · {t('credential')}
           </figcaption>
@@ -187,7 +187,7 @@ export function QuestionAnalytics({
                 key={role}
                 className="type-body-small wrap-anywhere tabular-nums"
               >
-                <div className="flex flex-wrap justify-between gap-2">
+                <div className="gap-space-2 flex flex-wrap justify-between">
                   <strong>{name}</strong>
                   <span>
                     {t('median')} {labels[2]}

@@ -73,7 +73,7 @@ function VoteDate({ reference }: { reference: GovernanceReference }) {
   // Nobody casts an automatic option's vote, so it has no date to be missing.
   if (isCountedVote(reference.vote)) return null;
   return (
-    <span className="type-caption-strong text-status-warning inline-flex items-center gap-1">
+    <span className="type-caption-strong text-status-warning gap-space-1 inline-flex items-center">
       <Icon name="triangle-alert" size={16} />
       {t('dateUnknown')}
     </span>
@@ -132,7 +132,7 @@ export function GovernanceReferenceCard({
       aria-labelledby={mandate ? labelId : titleId}
       data-muted={muted || undefined}
       className={cx(
-        'governance-reference reference-card-container border-border-subtle bg-surface-raised rounded-large data-muted:bg-surface-sunken flex min-w-0 scroll-mt-24 flex-col gap-4 border p-4 md:p-6',
+        'governance-reference reference-card-container border-border-subtle bg-surface-raised rounded-large data-muted:bg-surface-sunken gap-space-4 p-space-4 md:p-space-5 flex min-w-0 scroll-mt-24 flex-col border',
         focusRing,
       )}
     >
@@ -144,7 +144,7 @@ export function GovernanceReferenceCard({
       <div
         className={cx(
           !mandate && 'reference-full-layout',
-          'flex min-w-0 flex-col gap-4',
+          'gap-space-4 flex min-w-0 flex-col',
         )}
         style={
           mandate
@@ -154,11 +154,11 @@ export function GovernanceReferenceCard({
               }
         }
       >
-        <div className="reference-top flex min-w-0 flex-wrap items-center justify-between gap-2">
+        <div className="reference-top gap-space-2 flex min-w-0 flex-wrap items-center justify-between">
           <ReferenceLabels reference={reference} showVote={!mandate} />
           {!mandate && <VoteDate reference={reference} />}
         </div>
-        <div className="reference-left reference-title flex min-w-0 flex-col gap-2">
+        <div className="reference-left reference-title gap-space-2 flex min-w-0 flex-col">
           <Title
             id={titleId}
             className="type-title-sm wrap-anywhere"
@@ -184,7 +184,7 @@ export function GovernanceReferenceCard({
         {!mandate?.hideActionLinks && (
           <div
             data-reference-links=""
-            className="reference-left flex min-w-0 flex-wrap items-center gap-x-6 gap-y-2 empty:hidden"
+            className="reference-left gap-x-space-5 gap-y-space-2 flex min-w-0 flex-wrap items-center empty:hidden"
           >
             <ReferenceLinks
               reference={reference}

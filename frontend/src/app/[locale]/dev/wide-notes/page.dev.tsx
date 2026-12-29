@@ -79,8 +79,13 @@ function FixtureBody() {
         profileNotes,
       }}
     >
-      <div data-wide-fixture className="text-text-primary min-h-screen py-6">
-        {mode !== 'note' && <h1 className="type-title-xl mb-6">{heading}</h1>}
+      <div
+        data-wide-fixture
+        className="text-text-primary py-space-5 min-h-screen"
+      >
+        {mode !== 'note' && (
+          <h1 className="type-title-xl mb-space-5">{heading}</h1>
+        )}
         {content}
       </div>
     </NextIntlClientProvider>

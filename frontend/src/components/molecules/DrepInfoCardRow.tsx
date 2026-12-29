@@ -19,7 +19,7 @@ const DrepInfoCardRow = () => {
   const currentDelegation = useGetAdaHolderCurrentDelegationQuery(stakeKey);
 
   return (
-    <div className="grid grid-cols-1 items-center justify-center gap-4 text-zinc-100 sm:grid-cols-2 xl:grid-cols-4">
+    <div className="gap-space-4 grid grid-cols-1 items-center justify-center text-zinc-100 sm:grid-cols-2 xl:grid-cols-4">
       <DrepInfoCard
         img={'/img/regImg.png'}
         title={'Registration'}

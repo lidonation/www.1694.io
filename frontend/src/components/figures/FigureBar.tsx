@@ -14,11 +14,11 @@ export function FigureBar({
 }) {
   const format = useFormatter();
   return (
-    <div className="type-caption grid grid-cols-[5rem_minmax(0,1fr)_auto] items-center gap-2">
+    <div className="type-caption gap-space-2 grid grid-cols-[5rem_minmax(0,1fr)_auto] items-center">
       <span>{label}</span>
       <span
         aria-hidden="true"
-        className="bg-surface-sunken h-2 overflow-hidden rounded-full"
+        className="bg-surface-sunken rounded-pill h-2 overflow-hidden"
       >
         <span
           className={cx('block h-full', tone ?? 'bg-action-primary')}

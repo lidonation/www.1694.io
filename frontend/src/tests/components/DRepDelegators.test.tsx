@@ -129,9 +129,7 @@ test('reads newest first by default and renders the loaded delegators with the s
       'Amounts come from the epoch 593 stake snapshot. A delegation made after it shows ₳0 until the next snapshot.',
     ),
   ).toBeInTheDocument();
-  expect(
-    within(table).getByRole('img', { name: '₳\u00a04,218,402.11' }),
-  ).toBeInTheDocument();
+  expect(within(table).getByText('₳ 4,218,402.11')).toBeInTheDocument();
   expect(within(table).getByText('23 epochs')).toBeInTheDocument();
   expect(within(table).getByText('1 epoch')).toBeInTheDocument();
   expect(within(table).getByText('0 epochs')).toBeInTheDocument();
@@ -346,7 +344,7 @@ test('a future epoch never becomes a negative duration', () => {
   view();
   expect(screen.queryByText(/-1 epochs|Invalid Date|NaN/)).toBeNull();
   expect(screen.getAllByText('Not available').length).toBeGreaterThan(0);
-  expect(screen.getAllByRole('img', { name: '₳\u00a00.00' })).toHaveLength(2);
+  expect(screen.getAllByText('₳ 0.00')).toHaveLength(2);
 });
 
 test('formats amounts, epochs and plural messages with the active German locale', async () => {
@@ -358,9 +356,7 @@ test('formats amounts, epochs and plural messages with the active German locale'
     </NextIntlClientProvider>,
   );
   const table = screen.getByRole('table');
-  expect(
-    within(table).getByRole('img', { name: '₳\u00a04.218.402,11' }),
-  ).toBeInTheDocument();
+  expect(within(table).getByText('₳ 4.218.402,11')).toBeInTheDocument();
   expect(within(table).getByText('23 Epochen')).toBeInTheDocument();
   expect(within(table).getByText('1 Epoche')).toBeInTheDocument();
   expect(within(table).getByText('0 Epochen')).toBeInTheDocument();
@@ -379,9 +375,7 @@ test('every locale gives the card start and duration labels distinct text', asyn
 test('preserves the exact decimal string in voting power', () => {
   query.rows[0].votingPower = '45000000000.123456';
   view();
-  expect(
-    screen.getAllByRole('img', { name: '₳\u00a045,000,000,000.123456' }),
-  ).toHaveLength(2);
+  expect(screen.getAllByText('₳ 45,000,000,000.123456')).toHaveLength(2);
 });
 
 test('the wide share column is not sortable and Epoch has its own duration cell', () => {

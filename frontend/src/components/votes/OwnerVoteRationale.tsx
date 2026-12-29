@@ -59,7 +59,7 @@ export function VotesOwnerBand({ drepId }: { drepId: string }) {
   const t = useTranslations('homePanels');
   if (!isOwner) return null;
   return (
-    <div className="border-border-subtle bg-surface-sunken rounded-large flex flex-wrap items-center justify-between gap-3 border p-4">
+    <div className="border-border-subtle bg-surface-sunken rounded-large gap-space-3 p-space-4 flex flex-wrap items-center justify-between border">
       <p className="type-body-strong">{t('takePart')}</p>
       <Button variant="secondary" href="/voting-center">
         {t('openVotingCenter')}
@@ -717,24 +717,24 @@ export function RationaleDialog({
         if (!next) close();
       }}
       actions={
-        <div className="flex w-full flex-col gap-3">
+        <div className="gap-space-3 flex w-full flex-col">
           {stage === 'review' && requiresAcknowledgement && !acknowledged && (
             <p id={hint}>{n('ackHint')}</p>
           )}
-          <div className="flex flex-col gap-3 md:flex-row">
+          <div className="gap-space-3 flex flex-col md:flex-row">
             {renderActions()}
           </div>
         </div>
       }
     >
       <div
-        className="flex min-w-0 flex-col gap-4 wrap-anywhere"
+        className="gap-space-4 flex min-w-0 flex-col wrap-anywhere"
         data-rationale-stage={stage}
       >
         <p className="type-label text-text-secondary">
           {t('fee')} · {CONFIGURED_NETWORK_NAME}
         </p>
-        <div className="border-border-subtle bg-surface-sunken rounded-medium flex min-w-0 flex-col gap-2 border p-4">
+        <div className="border-border-subtle bg-surface-sunken rounded-medium gap-space-2 p-space-4 flex min-w-0 flex-col border">
           <p className="type-label">{votes(voteLabel)}</p>
           <p translate="no" lang="" className="type-body-strong">
             {vote.proposal?.title ?? vote.gov_action_proposal_id}
@@ -761,7 +761,7 @@ export function RationaleDialog({
         {stage === 'review' && (
           <>
             {source && <p>{n('fromNote', { title: source.title })}</p>}
-            <blockquote className="border-border-control bg-surface-sunken border-s-4 p-4">
+            <blockquote className="border-border-control bg-surface-sunken p-space-4 border-s-4">
               <div
                 className={!expanded && text.length > 900 ? 'line-clamp-6' : ''}
               >
@@ -800,7 +800,7 @@ export function RationaleDialog({
                 )}
               </>
             )}
-            <div className="bg-status-warning-bg text-text-primary rounded-medium p-4">
+            <div className="bg-status-warning-bg text-text-primary rounded-medium p-space-4">
               <p className="type-body-strong">{t('permanent')}</p>
               <p>{t('resend')}</p>
             </div>

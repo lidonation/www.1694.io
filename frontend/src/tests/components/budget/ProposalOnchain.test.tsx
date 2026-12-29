@@ -243,9 +243,11 @@ test('stablecoin progress uses actual milestone rows and no ada bar', () => {
   expect(screen.getByText('3 of 12 milestones completed')).toBeInTheDocument();
   expect(container.querySelector('[data-bar-part]')).toBeNull();
   const amounts = [...container.querySelectorAll('ol li')].map(
-    ({ textContent }) => /100\.25 USDM|₳\s100\.25/.exec(textContent!)?.[0],
+    ({ textContent }) => /100\.25\sUSDM|₳\s100\.25/.exec(textContent!)?.[0],
   );
-  expect(amounts.filter((amount) => amount === '100.25 USDM')).toHaveLength(11);
+  expect(
+    amounts.filter((amount) => amount === '100.25\u00a0USDM'),
+  ).toHaveLength(11);
   expect(amounts.at(-1)).toMatch(/^₳/);
   expect(screen.getByText('Replaced')).toBeInTheDocument();
 });

@@ -68,18 +68,18 @@ export function ChartDataTable<T>({
       className="min-w-0"
     >
       {blocks ? (
-        <ul aria-label={caption} className="space-y-3">
+        <ul aria-label={caption} className="space-y-space-3">
           {visibleRows.map((row, index) => (
             <li
               key={rowKey(row)}
               {...focusTarget(index)}
-              className="border-border-subtle rounded-medium border p-3"
+              className="border-border-subtle rounded-medium p-space-3 border"
             >
-              <dl className="space-y-2">
+              <dl className="space-y-space-2">
                 {columns.map((column) => (
                   <div
                     key={column.key}
-                    className="flex flex-wrap justify-between gap-x-3 gap-y-1"
+                    className="gap-x-space-3 gap-y-space-1 flex flex-wrap justify-between"
                   >
                     <dt className="type-caption-strong text-text-secondary wrap-anywhere">
                       {column.header}
@@ -109,7 +109,7 @@ export function ChartDataTable<T>({
                     key={column.key}
                     scope="col"
                     className={cx(
-                      'type-caption-strong text-text-secondary p-2 align-top wrap-anywhere',
+                      'type-caption-strong text-text-secondary p-space-2 align-top wrap-anywhere',
                       column.align === 'end' ? 'text-end' : 'text-start',
                     )}
                   >
@@ -131,7 +131,7 @@ export function ChartDataTable<T>({
                         key={column.key}
                         scope="row"
                         className={cx(
-                          'type-body-small p-2 text-start font-normal wrap-anywhere',
+                          'type-body-small p-space-2 text-start font-normal wrap-anywhere',
                           valueClass(column),
                         )}
                       >
@@ -141,7 +141,7 @@ export function ChartDataTable<T>({
                       <td
                         key={column.key}
                         className={cx(
-                          'type-body-small p-2 align-top wrap-anywhere',
+                          'type-body-small p-space-2 align-top wrap-anywhere',
                           valueClass(column),
                         )}
                       >
@@ -156,7 +156,7 @@ export function ChartDataTable<T>({
         </div>
       )}
       {collapsed ? (
-        <div className="mt-3">
+        <div className="mt-space-3">
           <Button variant="secondary" onClick={() => setExpanded(true)}>
             {collapsed.showAllLabel}
           </Button>

@@ -1,6 +1,5 @@
 'use client';
-import { lovelaceAdaValue } from '@/lib/valueFormatters';
-import { AdaAmount, useAdaFormatter } from '@/components/formatting/Values';
+import { Money } from '@/components/formatting/Money';
 import { useRef, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { InfoBubble } from '@/components/ui/InfoBubble';
@@ -20,7 +19,6 @@ export function ProfileTreasury({
 }) {
   const t = useTranslations('profilePublic');
   const locale = useLocale();
-  const formatAda = useAdaFormatter();
   const card = useRef<HTMLElement>(null);
   const totals = treasury?.reason === null ? treasury.totals : null;
   const valid =
@@ -47,9 +45,7 @@ export function ProfileTreasury({
     style: 'percent',
     maximumFractionDigits: 2,
   });
-  const money = (amount: bigint) => (
-    <AdaAmount value={lovelaceAdaValue(amount)} />
-  );
+  const money = (amount: bigint) => <Money lovelace={amount} />;
   let content: ReactNode;
   if (!valid)
     content = (
@@ -62,7 +58,10 @@ export function ProfileTreasury({
     content = (
       <>
         {sum > BigInt(0) && (
-          <div aria-hidden="true" className="relative mx-auto mb-4 size-40">
+          <div
+            aria-hidden="true"
+            className="mb-space-4 relative mx-auto size-40"
+          >
             <svg
               viewBox="0 0 100 100"
               className="size-full -rotate-90"
@@ -90,11 +89,11 @@ export function ProfileTreasury({
               })}
             </svg>
             <span className="type-caption absolute inset-6 flex items-center justify-center text-center">
-              {formatAda(lovelaceAdaValue(sum), 'headline')}
+              <Money lovelace={sum} context="headline" tooltip={false} />
             </span>
           </div>
         )}
-        <dl className="flex flex-col gap-4">
+        <dl className="gap-space-4 flex flex-col">
           <div>
             <dt className="type-label">{t('totalPassed')}</dt>
             <dd>
@@ -119,9 +118,9 @@ export function ProfileTreasury({
   return (
     <section
       ref={card}
-      className="bg-surface-raised border-border-subtle tablet:p-6 min-w-0 rounded-xl border p-5 wrap-anywhere"
+      className="bg-surface-raised border-border-subtle tablet:p-space-5 p-space-5 rounded-large min-w-0 border wrap-anywhere"
     >
-      <div className="mb-4 flex items-start justify-between gap-3">
+      <div className="mb-space-4 gap-space-3 flex items-start justify-between">
         <h3 className="type-title-md">{t('treasury')}</h3>
         <InfoBubble
           cardRef={card}

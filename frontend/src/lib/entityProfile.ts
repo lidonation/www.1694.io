@@ -49,6 +49,13 @@ export const entityActionSchema = z.object({
   basis: z.enum(['action_metadata', 'public_record', 'lido_nation']),
   recordedOn: day,
 });
+const fundingAmountSchema = z.union([
+  z.object({
+    value: z.number().finite().nonnegative(),
+    currency: z.enum(['ADA', 'USDM']),
+  }),
+  z.object({ availability: z.enum(['not published', 'not imported']) }),
+]);
 export const entityProposalSchema = z.object({
   id: z.string().min(1),
   title: z.string(),
@@ -59,6 +66,14 @@ export const entityProposalSchema = z.object({
     label: z.string(),
     interfaceLabel: z.enum(['funded', 'not-funded']).optional(),
   }),
+  /** Absent from an API older than this page. */
+  funding: z
+    .object({
+      requested: fundingAmountSchema,
+      awarded: fundingAmountSchema,
+      distributed: fundingAmountSchema,
+    })
+    .optional(),
 });
 
 const reportedSource = z.object({

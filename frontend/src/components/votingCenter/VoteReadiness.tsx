@@ -13,13 +13,13 @@ export function VoteReadiness({ vote, rationale }: Readiness) {
   const done = Number(Boolean(vote)) + Number(rationale);
   const segment = (complete: boolean) =>
     cx(
-      'h-1.5 rounded-full',
+      'h-1.5 rounded-pill',
       complete
         ? 'bg-status-success'
         : 'bg-surface-sunken shadow-[inset_0_0_0_1px_var(--border-subtle)]',
     );
   return (
-    <span className="border-border-subtle -mx-4 mt-1 flex flex-col gap-1.5 border-t px-4 pt-2.5">
+    <span className="border-border-subtle -mx-space-4 mt-space-1 gap-space-2 px-space-4 pt-space-3 flex flex-col border-t">
       <span className="sr-only">
         {t('readiness.summary', {
           step: t(`readiness.${step}`),
@@ -27,8 +27,8 @@ export function VoteReadiness({ vote, rationale }: Readiness) {
           rationale: t(rationale ? 'readiness.added' : 'readiness.missing'),
         })}
       </span>
-      <span aria-hidden="true" className="flex flex-col gap-1.5">
-        <span className="type-caption flex justify-between gap-2">
+      <span aria-hidden="true" className="gap-space-2 flex flex-col">
+        <span className="type-caption gap-space-2 flex justify-between">
           <span
             className={cx(
               'font-semibold',
@@ -41,11 +41,11 @@ export function VoteReadiness({ vote, rationale }: Readiness) {
             {t('readiness.progress', { done, total: 2 })}
           </span>
         </span>
-        <span className="grid grid-cols-2 gap-1">
+        <span className="gap-space-1 grid grid-cols-2">
           <span className={segment(Boolean(vote))} />
           <span className={segment(rationale)} />
         </span>
-        <span className="type-caption text-text-secondary grid grid-cols-2 gap-1">
+        <span className="type-caption text-text-secondary gap-space-1 grid grid-cols-2">
           <span>
             {vote
               ? t('readiness.yourVoteChoice', { choice: t(`choice.${vote}`) })

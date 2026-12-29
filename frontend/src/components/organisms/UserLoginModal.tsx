@@ -306,11 +306,11 @@ export function UserLoginModal({
     return t('verifyingDescription');
   }
   const rememberMeControl = (
-    <label className="type-body-small flex cursor-pointer items-start gap-3">
+    <label className="type-body-small gap-space-3 flex cursor-pointer items-start">
       <Checkbox
         checked={keepSignedIn}
         onCheckedChange={(next) => setKeepSignedIn(next === true)}
-        className={`border-border-control data-checked:bg-action-primary data-checked:text-action-on-primary mt-0.5 flex size-5 shrink-0 items-center justify-center rounded border ${focusRing}`}
+        className={`border-border-control data-checked:bg-action-primary data-checked:text-action-on-primary rounded-small mt-0.5 flex size-5 shrink-0 items-center justify-center border ${focusRing}`}
       >
         <CheckboxIndicator>
           <Icon name="check" size={16} />
@@ -381,9 +381,9 @@ export function UserLoginModal({
               value: 'browser',
               label: t('browserTab'),
               content: wallets.length ? (
-                <div className="flex flex-col gap-4">
+                <div className="gap-space-4 flex flex-col">
                   <p>{t('chooseDescription')}</p>
-                  <div className="flex flex-col gap-2">
+                  <div className="gap-space-2 flex flex-col">
                     {wallets.map((wallet) => (
                       <WalletRow
                         key={wallet.id}
@@ -398,10 +398,10 @@ export function UserLoginModal({
                   </p>
                 </div>
               ) : (
-                <div className="flex flex-col gap-4">
+                <div className="gap-space-4 flex flex-col">
                   <h3 className="type-body-strong">{t('noWalletTitle')}</h3>
                   <p>{t('noWalletDescription')}</p>
-                  <div className="flex flex-col gap-3 md:flex-row">
+                  <div className="gap-space-3 flex flex-col md:flex-row">
                     <Button onClick={() => window.location.reload()}>
                       {t('reload')}
                     </Button>
@@ -420,7 +420,7 @@ export function UserLoginModal({
               label: t('fileTab'),
               content:
                 tab === 'cardano-signer' && selectedRole && !accountOnlyFile ? (
-                  <div className="flex flex-col gap-4">
+                  <div className="gap-space-4 flex flex-col">
                     <Button
                       onClick={() => {
                         close();
@@ -446,7 +446,7 @@ export function UserLoginModal({
                     {claimEntry && rememberMeControl}
                   </div>
                 ) : tab === 'cardano-signer' ? (
-                  <div className="flex flex-col gap-4">
+                  <div className="gap-space-4 flex flex-col">
                     <CardanoSignerSignIn
                       rememberMe={keepSignedIn}
                       onSignedIn={(stakeAddress) => {
@@ -465,7 +465,7 @@ export function UserLoginModal({
     if (busy)
       return (
         <>
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="gap-space-2 flex flex-wrap items-center">
             <Badge kind={state === 'connecting' ? 'neutral' : 'info'}>
               {t(state === 'connecting' ? 'connection' : 'signature')}
             </Badge>
@@ -515,18 +515,18 @@ export function UserLoginModal({
               },
             )}
           </Alert>
-          <div className="flex gap-6">
+          <div className="gap-space-5 flex">
             <div>
-              <p className="type-caption text-text-secondary mb-1">
+              <p className="type-caption text-text-secondary mb-space-1">
                 {t('thisSite')}
               </p>
               <NetworkLabel network={network} />
             </div>
             <div>
-              <p className="type-caption text-text-secondary mb-1">
+              <p className="type-caption text-text-secondary mb-space-1">
                 {t('yourWallet')}
               </p>
-              <span className="type-caption-strong border-status-warning bg-status-warning-bg text-status-warning inline-flex rounded-full border px-2 py-0.5">
+              <span className="type-caption-strong border-status-warning bg-status-warning-bg text-status-warning px-space-2 py-space-1 rounded-pill inline-flex border">
                 {walletNetworkName}
               </span>
             </div>
@@ -580,11 +580,11 @@ export function UserLoginModal({
           {title}
         </span>
         <div
-          className="flex flex-col gap-4"
+          className="gap-space-4 flex flex-col"
           data-testid="login-modal"
           data-state={state}
         >
-          {linkStake && <p className="mb-4">{claimText('linkStake')}</p>}
+          {linkStake && <p className="mb-space-4">{claimText('linkStake')}</p>}
           {renderBody()}
         </div>
       </Modal>

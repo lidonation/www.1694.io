@@ -11,6 +11,7 @@ import messages from '../../../messages/en.json';
 import { DrepRegistration } from '@/components/dreps/DrepRegistration';
 import { findReceipt } from '@/lib/transactions/receipts';
 import { renderUi } from './ui/helpers';
+import { wholeText } from '@/tests/utils/wholeText';
 
 const { hash, ...mocks } = vi.hoisted(() => ({
   hash: 'ab'.repeat(32),
@@ -97,7 +98,7 @@ async function next() {
 async function reachReview(publish = false) {
   renderUi(<DrepRegistration />);
   await next();
-  await screen.findByText('Refundable deposit: ₳ 713');
+  await screen.findByText(wholeText('Refundable deposit: ₳ 713'));
   await next();
   fireEvent.click(
     await screen.findByRole('button', {
@@ -172,7 +173,7 @@ test('publishes the selected profile before review and never submits a declined 
 test('keeps unsent profile fields when moving back through the wizard', async () => {
   renderUi(<DrepRegistration />);
   await next();
-  await screen.findByText('Refundable deposit: ₳ 713');
+  await screen.findByText(wholeText('Refundable deposit: ₳ 713'));
   await next();
   fireEvent.change(screen.getByRole('textbox', { name: 'Profile draft' }), {
     target: { value: 'My draft' },
@@ -188,7 +189,7 @@ test('keeps unsent profile fields when moving back through the wizard', async ()
   fireEvent.click(screen.getByRole('button', { name: 'Back' }));
   fireEvent.click(screen.getByRole('button', { name: 'Back' }));
   await next();
-  await screen.findByText('Refundable deposit: ₳ 713');
+  await screen.findByText(wholeText('Refundable deposit: ₳ 713'));
   await next();
   expect(screen.getByRole('textbox', { name: 'Profile draft' })).toHaveValue(
     'My draft',
@@ -199,7 +200,7 @@ test('keeps unsent profile fields when moving back through the wizard', async ()
 test('restarts eligibility when the wallet API is replaced for the same address', async () => {
   const view = renderUi(<DrepRegistration />);
   await next();
-  await screen.findByText('Refundable deposit: ₳ 713');
+  await screen.findByText(wholeText('Refundable deposit: ₳ 713'));
   await next();
   fireEvent.click(screen.getByRole('button', { name: 'Skip profile' }));
   await screen.findByRole('button', { name: 'Sign and submit' });
@@ -244,7 +245,7 @@ test('never submits a stale signature after the wallet API is replaced', async (
   );
   const view = renderUi(<DrepRegistration />);
   await next();
-  await screen.findByText('Refundable deposit: ₳ 713');
+  await screen.findByText(wholeText('Refundable deposit: ₳ 713'));
   await next();
   fireEvent.click(screen.getByRole('button', { name: 'Skip profile' }));
   fireEvent.click(

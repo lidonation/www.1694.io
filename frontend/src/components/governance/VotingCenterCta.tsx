@@ -55,7 +55,7 @@ export function VotingCenterCard({
     }).format(bodies.map((body) => names(body)));
     return (
       <div
-        className="border-border-subtle bg-surface-sunken rounded-large grid gap-2 border p-4"
+        className="border-border-subtle bg-surface-sunken rounded-large gap-space-2 p-space-4 grid border"
         data-voting-center-notice
       >
         <p className="type-body-strong">
@@ -69,7 +69,7 @@ export function VotingCenterCard({
   }
   return (
     <div
-      className="border-border-subtle bg-surface-sunken rounded-large flex flex-wrap items-center justify-between gap-3 border p-4"
+      className="border-border-subtle bg-surface-sunken rounded-large gap-space-3 p-space-4 flex flex-wrap items-center justify-between border"
       data-voting-center-cta
     >
       <p className="type-body-strong">

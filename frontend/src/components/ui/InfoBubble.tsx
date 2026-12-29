@@ -84,7 +84,7 @@ export function InfoBubble({
         ref={trigger}
         aria-label={label}
         className={cx(
-          "text-text-secondary ui-hover:text-action-primary relative inline-flex size-6 shrink-0 cursor-pointer items-center justify-center rounded before:absolute before:-inset-2.5 before:content-['']",
+          "text-text-secondary ui-hover:text-action-primary rounded-small relative inline-flex size-6 shrink-0 cursor-pointer items-center justify-center before:absolute before:-inset-2.5 before:content-['']",
           focusRing,
         )}
       >
@@ -99,7 +99,7 @@ export function InfoBubble({
         finalFocus={restoreFocus ? 'trigger' : 'none'}
         style={geometry}
         className={cx(
-          'border-border-control bg-surface-raised text-text-primary z-50 m-0 flex max-h-[calc(100dvh-32px)] w-[min(var(--info-card-width),calc(100vw-32px))] flex-col gap-3 overflow-y-auto rounded-lg border p-4 wrap-anywhere md:w-80 md:max-w-[calc(100vw-32px)]',
+          'border-border-control bg-surface-raised text-text-primary gap-space-3 p-space-4 rounded-medium z-50 m-0 flex max-h-[calc(100dvh-32px)] w-[min(var(--info-card-width),calc(100vw-32px))] flex-col overflow-y-auto border wrap-anywhere md:w-80 md:max-w-[calc(100vw-32px)]',
           focusRing,
         )}
       >
@@ -109,7 +109,7 @@ export function InfoBubble({
         </PopoverDescription>
         <PopoverClose
           className={cx(
-            'type-label text-action-primary rounded-pill ui-hover:bg-surface-sunken inline-flex min-h-10 cursor-pointer items-center self-start px-5',
+            'type-label text-action-primary rounded-pill ui-hover:bg-surface-sunken px-space-5 inline-flex min-h-10 cursor-pointer items-center self-start',
             focusRing,
           )}
         >

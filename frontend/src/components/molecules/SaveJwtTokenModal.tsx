@@ -70,7 +70,7 @@ const SaveJwtModal: React.FC<SaveJwtModalProps> = ({
         </>
       }
     >
-      <div className="flex flex-col gap-4">
+      <div className="gap-space-4 flex flex-col">
         <div>
           <Badge kind="info">{t('heldBy1694')}</Badge>
         </div>

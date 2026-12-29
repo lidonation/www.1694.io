@@ -286,7 +286,7 @@ test('a card shows what every program awarded, one line per currency, and names 
     (line) => line.textContent,
   );
   expect(lines[0]).toMatch(/^₳/);
-  expect(lines.slice(1)).toEqual(['$184,000', '791,390.75 USDM']);
+  expect(lines.slice(1)).toEqual(['$184,000', '791,390.75\u00a0USDM']);
   expect(all).toHaveTextContent(
     'Project Catalyst amounts are not included right now.',
   );

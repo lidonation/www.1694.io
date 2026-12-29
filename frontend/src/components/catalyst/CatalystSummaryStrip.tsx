@@ -35,10 +35,10 @@ export function CatalystSummaryStrip({
     <b className="font-mono font-semibold">{chunks}</b>
   );
   const strip =
-    'rounded-medium type-body-small flex items-center justify-between gap-2 bg-(--cx-tint) px-3 py-2.5 text-(--cx-ink)';
+    'rounded-medium type-body-small flex items-center justify-between gap-space-2 bg-(--cx-tint) px-space-3 py-space-3 text-(--cx-ink)';
   const content = (
     <>
-      <span className="flex min-w-0 flex-col gap-0.5">
+      <span className="gap-space-1 flex min-w-0 flex-col">
         <span>
           {t.rich('summary', {
             total: summary.total,

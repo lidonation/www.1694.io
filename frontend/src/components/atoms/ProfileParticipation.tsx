@@ -43,7 +43,7 @@ export function ProfileParticipation({
   if (failed) return <p>{t('failedParticipation')}</p>;
   if (data?.reason === 'history_unverified')
     return (
-      <div className="flex min-w-0 flex-col gap-1">
+      <div className="gap-space-1 flex min-w-0 flex-col">
         <p className="type-title-sm">{t('checkingHistory')}</p>
         <p className="type-caption text-text-secondary">
           {t('historyUnverified')}
@@ -68,7 +68,7 @@ export function ProfileParticipation({
     total: number.format(data.total_actions),
   };
   return (
-    <div className="flex min-w-0 flex-col gap-1">
+    <div className="gap-space-1 flex min-w-0 flex-col">
       {!scorecard && (
         <p className="type-caption text-text-secondary">{t('window')}</p>
       )}

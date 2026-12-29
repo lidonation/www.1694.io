@@ -25,7 +25,7 @@ function PublishConfirmation({ noteId }: { noteId: string }) {
   let title = sharing === 'myself' ? 'savedTitle' : 'publishedTitle';
   if (saved) title = 'changesSaved';
   return (
-    <div className="wide:max-w-180 py-4">
+    <div className="wide:max-w-180 py-space-4">
       <Alert kind="success" title={t(title)}>
         {saved
           ? t('changesSavedBody')

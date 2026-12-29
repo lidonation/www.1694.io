@@ -3,13 +3,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { Money } from '@/components/formatting/Money';
 import { SiteNotFound } from '@/app/[locale]/not-found';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
 import { headerDestinations } from '@/components/layout/header.types';
 import {
-  adaAmount,
   enactedOn,
   matchLine,
   matchWrites,
@@ -67,7 +67,9 @@ export function MatchesList() {
         {
           key: 'amount',
           header: 'Amount',
-          cell: (item) => adaAmount(item.amountLovelace),
+          cell: (item) => (
+            <Money lovelace={item.amountLovelace} context="plain" />
+          ),
         },
         { key: 'enacted', header: 'Enacted', cell: enactedOn },
         {
@@ -502,9 +504,9 @@ function MatchPage({
           {rows.map((row, index) => (
             <fieldset
               key={row.key}
-              className="gap-space-3 border-border-subtle rounded-medium flex min-w-0 flex-col border p-3"
+              className="gap-space-3 border-border-subtle rounded-medium p-space-3 flex min-w-0 flex-col border"
             >
-              <legend className="type-label px-1">
+              <legend className="type-label px-space-1">
                 {`${noun === 'contract' ? 'Contract' : 'Project'} ${index + 1}`}
               </legend>
               {choice === 'project' ? (
@@ -580,7 +582,12 @@ function MatchPage({
       <ItemLayout
         title={title}
         state={state}
-        meta={`${adaAmount(item.amountLovelace)} · Enacted ${enactedOn(item)}`}
+        meta={
+          <>
+            <Money lovelace={item.amountLovelace} context="plain" /> · Enacted{' '}
+            {enactedOn(item)}
+          </>
+        }
         notice={pageNotice}
         noticeRef={pageNoticeRef}
         reading={
@@ -603,7 +610,8 @@ function MatchPage({
                         ? 'Paid to'
                         : `Paid to, ${index + 1} of ${item.withdrawals.length}`,
                       <span key={w.address}>
-                        {`${adaAmount(w.amountLovelace)} to ${w.isScript ? 'a contract' : 'an ordinary wallet'}, `}
+                        <Money lovelace={w.amountLovelace} context="plain" />{' '}
+                        {`to ${w.isScript ? 'a contract' : 'an ordinary wallet'}, `}
                         <span translate="no">{w.address}</span>
                       </span>,
                     ],
@@ -654,7 +662,7 @@ function MatchPage({
               <ReadingSection title="History">
                 <ol className="gap-space-3 flex flex-col">
                   {item.history.map((entry) => (
-                    <li key={entry.id} className="flex flex-col gap-1">
+                    <li key={entry.id} className="gap-space-1 flex flex-col">
                       <p className="type-body">
                         {`${shortDateTime(entry.changedAt)}: from `}
                         <span translate="no">{matchLine(entry.before)}</span>
@@ -716,7 +724,7 @@ function Matches({
       {rows.map((row) => (
         <li
           key={`${row.instanceId}/${row.projectId}`}
-          className="flex min-w-0 flex-col items-start gap-1"
+          className="gap-space-1 flex min-w-0 flex-col items-start"
         >
           <Badge kind="neutral">{trackingLabels[row.tracking]}</Badge>
           {row.projectId ? (

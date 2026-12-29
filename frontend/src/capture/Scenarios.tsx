@@ -238,7 +238,7 @@ export function CaptureScenarios({ scenario }: { scenario: string }) {
   } else throw new Error('Unknown Weblate fixture scenario');
   return (
     <section
-      className="flex min-w-0 flex-col gap-6 py-6"
+      className="gap-space-5 py-space-5 flex min-w-0 flex-col"
       data-weblate-scenario={scenario}
     >
       <h1 className="type-title-lg">Running component fixture: {scenario}</h1>

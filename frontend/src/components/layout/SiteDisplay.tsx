@@ -81,7 +81,7 @@ export function SiteNotice() {
       className="border-border-subtle bg-surface-raised text-text-primary border-b"
       lang={notice.language}
     >
-      <Container className="type-body-small py-3">
+      <Container className="type-body-small py-space-3">
         <p className="[overflow-wrap:anywhere]">
           {notice.message}
           {notice.link && (

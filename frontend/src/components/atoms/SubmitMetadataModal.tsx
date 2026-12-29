@@ -229,8 +229,8 @@ const LegacySubmitMetadataModal = ({
   };
 
   const renderSelfHostContent = () => (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-row items-center justify-between gap-2">
+    <div className="gap-space-4 flex flex-col">
+      <div className="gap-space-2 flex flex-row items-center justify-between">
         <p>Download your metadata</p>
         <Button handleClick={downloadJsonFile}>
           <Image
@@ -241,22 +241,22 @@ const LegacySubmitMetadataModal = ({
           />
         </Button>
       </div>
-      <div className="flex flex-col gap-2">
-        <p className="text-sm">
+      <div className="gap-space-2 flex flex-col">
+        <p className="type-body-small">
           Host it on a platform of your choice, preferrably long term storage
           like IPFS, then paste the URL here:
         </p>
-        <div className="flex items-center gap-2">
-          <div className="flex w-[80%] flex-col gap-1">
+        <div className="gap-space-2 flex items-center">
+          <div className="gap-space-1 flex w-[80%] flex-col">
             <input
               type="text"
               value={metadataUrl}
               onChange={(e) => setMetadataUrl(e.target.value)}
               placeholder="Metadata URL"
-              className="w-full rounded border p-2"
+              className="p-space-2 rounded-small w-full border"
             />
             {isValidatingSubmission && (
-              <div className="mt-2 w-full">
+              <div className="mt-space-2 w-full">
                 <CircularProgress size={20} />
               </div>
             )}
@@ -270,14 +270,18 @@ const LegacySubmitMetadataModal = ({
   );
 
   const renderHostForMeOnIPFSContent = () => (
-    <div className="flex flex-col gap-4">
+    <div className="gap-space-4 flex flex-col">
       <p>
         This is the final step. We&apos;ll host the metadata for you in IPFS.
       </p>
       <Button handleClick={onSubmit}>
         {' '}
         {isSubmittingToIPFS ? (
-          <CircularProgress size={20} color="inherit" className="text-white" />
+          <CircularProgress
+            size={20}
+            color="inherit"
+            className="text-action-on-primary"
+          />
         ) : (
           'Submit'
         )}
@@ -302,7 +306,7 @@ const LegacySubmitMetadataModal = ({
   );
 
   const modalContent = (
-    <div className="flex flex-col gap-4">{renderHostingChoices()}</div>
+    <div className="gap-space-4 flex flex-col">{renderHostingChoices()}</div>
   );
 
   return (

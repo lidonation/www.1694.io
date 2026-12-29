@@ -241,8 +241,8 @@
       "expired": "Das Gebührenangebot ist abgelaufen. Ermittle die Gebühr erneut.",
       "preparing": "Gebühr wird ermittelt…",
       "signing": "Warte auf deine Wallet…",
-      "fee": "Netzwerkgebühr (von dir bezahlt): {amount} ADA",
-      "feeSponsored": "Netzwerkgebühr (1694.io zahlt): {amount} ADA",
+      "fee": "Netzwerkgebühr (von dir bezahlt): {amount}",
+      "feeSponsored": "Netzwerkgebühr (1694.io zahlt): {amount}",
       "changeFee": "Gebührenoptionen ändern",
       "sign": "Antwort signieren und senden",
       "chainConfirmed": "Transaktion auf Cardano bestätigt",
@@ -3907,7 +3907,7 @@
     "emptyBody": "Abstimmungen, Notizen und Delegationen erscheinen hier, sobald sie erfasst sind.",
     "clearFilters": "Alle Filter löschen",
     "smallDelegations": "{count, plural, one {# kleine Delegation} other {# kleine Delegationen}}",
-    "underFloor": "Jeweils unter ₳ {amount, number}",
+    "underFloor": "Jeweils unter {amount}",
     "gap": "{count, plural, one {Keine Aktivität in Epoche {first}.} other {Keine Aktivität in den Epochen {first} bis {last}.}}",
     "gapFiltered": "{count, plural, one {Keine passende Aktivität in Epoche {first}.} other {Keine passende Aktivität in den Epochen {first} bis {last}.}}",
     "filterLabel": "Pulse-Filter",
@@ -6542,7 +6542,7 @@
       "donate": "An 1694.io spenden",
       "donation": "Spende (ADA)",
       "donationMinimum": "Gib mindestens 2 ADA mit bis zu 6 Nachkommastellen ein.",
-      "estimate": "Geschätzte Netzwerkgebühr: {fee, number} ADA",
+      "estimate": "Geschätzte Netzwerkgebühr: {fee}",
       "preparing": "Transaktion wird vorbereitet …",
       "prepare": "Transaktion vorbereiten",
       "sign": "Signieren und senden",
@@ -8501,5 +8501,11 @@
         "app": "Ihre KI-App sieht Ihr gesamtes Gespräch. Dafür gilt die Datenschutzerklärung ihres Anbieters."
       }
     }
+  },
+  "fundingFigures": {
+    "requested": "Beantragt",
+    "awarded": "Bewilligt",
+    "distributed": "Ausgezahlt",
+    "notDecided": "Noch nicht entschieden"
   }
 }

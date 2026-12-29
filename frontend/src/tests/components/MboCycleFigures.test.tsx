@@ -19,6 +19,7 @@ import fixture from '../../../cypress/fixtures/mbo-groups.json';
 import { headingViolations } from '../../../cypress/support/headingHierarchy';
 import { detail, detailSelecting } from './mboDetailFixtures';
 import { expectNoAxeViolations, renderUi } from './ui/helpers';
+import { wholeText } from '@/tests/utils/wholeText';
 
 const nav = vi.hoisted(() => ({
   search: '',
@@ -159,7 +160,9 @@ for (const theme of ['light', 'dark']) {
     }));
     renderGroup(lump.group, lump.cycle, theme);
     expect(
-      await within(section()).findByText('The two differ by ₳ 1.00.'),
+      await within(section()).findByText(
+        wholeText('The two differ by ₳ 1.00.'),
+      ),
     ).toBeVisible();
     expect(within(section()).getByText(unpublished.reason)).toBeVisible();
     const show = within(aside()).getByRole('button', {
@@ -169,7 +172,7 @@ for (const theme of ['light', 'dark']) {
     fireEvent.click(show);
     expect(show).toHaveAttribute('aria-expanded', 'true');
     expect(
-      within(aside()).getByText('The two differ by ₳ 1.00.'),
+      within(aside()).getByText(wholeText('The two differ by ₳ 1.00.')),
     ).toBeVisible();
     expect(within(aside()).getByText(returns.value.scanned)).toBeVisible();
     expect(

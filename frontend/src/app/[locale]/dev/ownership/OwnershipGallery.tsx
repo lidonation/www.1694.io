@@ -22,7 +22,10 @@ export function OwnershipGallery() {
   const [open, setOpen] = useState(false);
   const [retries, setRetries] = useState(0);
   return (
-    <div ref={galleryRef} className="mx-auto flex max-w-3xl flex-col gap-6 p-4">
+    <div
+      ref={galleryRef}
+      className="gap-space-5 p-space-4 mx-auto flex max-w-3xl flex-col"
+    >
       <h1 className="type-title-lg">Ownership states</h1>
       {states.map((state) => (
         <OwnershipBand

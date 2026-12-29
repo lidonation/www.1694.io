@@ -309,7 +309,7 @@ function ChooseAction({
           ))}
         </ul>
       )}
-      <div className="border-border-subtle border-t pt-4">
+      <div className="border-border-subtle pt-space-4 border-t">
         <Button variant="secondary" onClick={onTie}>
           {t('unlisted')}
         </Button>
@@ -660,7 +660,7 @@ export function EntityWalletsContent({
                 maxLength={1000}
                 required
                 disabled={pending}
-                className={`${inputBase} rounded-medium min-h-28 w-full px-3 py-2`}
+                className={`${inputBase} rounded-medium px-space-3 py-space-2 min-h-28 w-full`}
               />
               <FieldDescription className="type-body-small text-text-secondary">
                 {t('reasonHelp')}

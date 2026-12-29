@@ -24,13 +24,13 @@ const DrepInfoCard = ({
   disabled,
 }: DrepInfoCardProps) => {
   return (
-    <div className="flex h-full w-full flex-1 flex-col items-start rounded-lg bg-blue-800 p-5 shadow-lg">
-      <img src={img} alt={title} width={'60px'} className="mb-3" />
-      <p className="mb-3 text-lg font-extrabold">{title}</p>
+    <div className="p-space-5 rounded-medium flex h-full w-full flex-1 flex-col items-start bg-blue-800 shadow-lg">
+      <img src={img} alt={title} width={'60px'} className="mb-space-3" />
+      <p className="mb-space-3 text-lg font-extrabold">{title}</p>
       <p className="text-sm font-extralight">{description}</p>
 
       {!!action && (
-        <div className="mt-auto pt-4">
+        <div className="pt-space-4 mt-auto">
           <Button
             sx={{ width: 'fit-content' }}
             variant="contained"

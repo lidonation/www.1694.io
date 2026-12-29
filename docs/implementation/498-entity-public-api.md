@@ -6,7 +6,7 @@ Target: `release/2.0.0`. The #499 funds dependency is included from MR !863, hea
 
 - `GET /entities/:slug`: public identity, first three governance action ties, first three proposal ties, real entity funds, empty linked wallets and group/DRep pairings.
 - `GET /entities/:slug/governance-actions`: action ties, newest tie date first, stable action-reference tie-breaker.
-- `GET /entities/:slug/proposals`: proposals, newest tie date first, source and proposal-id tie-breakers. Group-entities return 404 here; their profile omits `proposals` and `funds` entirely.
+- `GET /entities/:slug/proposals`: proposals, newest tie date first, source and proposal-id tie-breakers. Group-entities return 404 here; their profile omits `proposals` and `funds` entirely. Each proposal has `funding` with `requested`, `awarded` and `distributed`, here and in the profile preview: `{value, currency}` in `ADA` or `USDM`, or `{availability}` (`not published` or `not imported`) when there is no amount. A missing amount is never zero.
 - `GET /entities/:slug/record`: safe public entries, newest timestamp then descending numeric id. No raw audit text is serialized.
 
 Pages use `{data,totalItems,currentPage,itemsPerPage,totalPages}` and accept `page` (default 1) and `pageSize` (default 24, maximum 100). A profile preview uses page size 3. Bad known parameters are 400; unknown keys are stripped by the shared validation convention. Out-of-range pages retain the total and return an empty array.

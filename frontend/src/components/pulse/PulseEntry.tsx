@@ -57,14 +57,14 @@ export function PulseEntry({
           aria-labelledby={titleId}
           aria-posinset={position}
           aria-setsize={count}
-          className="grid min-w-0 gap-3 py-4 md:grid-cols-[7.5rem_minmax(0,1fr)]"
+          className="gap-space-3 py-space-4 grid min-w-0 md:grid-cols-[7.5rem_minmax(0,1fr)]"
         >
           <div className="type-caption text-text-secondary">{dayLabel}</div>
           <div
             data-pulse-group-rail=""
-            className="type-body-small bg-surface-sunken border-border-control rounded-large min-w-0 border-s-2 p-4"
+            className="type-body-small bg-surface-sunken border-border-control rounded-large p-space-4 min-w-0 border-s-2"
           >
-            <p className="type-caption text-text-secondary mb-2">
+            <p className="type-caption text-text-secondary mb-space-2">
               {t('delegationsOrigin')}
             </p>
             <TimelineDelegationBundle

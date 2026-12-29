@@ -50,7 +50,7 @@ export function CopyHash({
     }
   }
   return (
-    <div className="flex flex-wrap items-center gap-x-2">
+    <div className="gap-x-space-2 flex flex-wrap items-center">
       <Button variant="secondary" aria-label={label} onClick={copy}>
         {t('copy')}
       </Button>

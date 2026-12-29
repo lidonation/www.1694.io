@@ -70,9 +70,7 @@ describe('Public profile (#305)', () => {
           cy.contains('dt', 'Total passed')
             .next('dd')
             .should('contain.text', '4 withdrawals')
-            .find('[role="img"]')
-            .invoke('attr', 'aria-label')
-            .should('eq', '₳\u00a010.00');
+            .and('contain.text', '₳\u00a010.00');
         });
         cy.document().should((doc) =>
           expect(doc.documentElement.scrollWidth).to.be.at.most(width),

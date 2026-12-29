@@ -1,5 +1,6 @@
 'use client';
-import { AdaAmount, DateValue } from '@/components/formatting/Values';
+import { Money } from '@/components/formatting/Money';
+import { DateValue } from '@/components/formatting/Values';
 import {
   Box,
   Typography,
@@ -126,7 +127,7 @@ function ProposalCard({ proposal }: { proposal: any }) {
               </span>
             </Tooltip>
           </Box>
-          <Box className="mb-2 flex w-full items-center justify-between">
+          <Box className="mb-space-2 flex w-full items-center justify-between">
             <Box>
               <Typography
                 component="p"
@@ -139,7 +140,7 @@ function ProposalCard({ proposal }: { proposal: any }) {
                 {proposal?.budgetCat || 'Unspecified'}
               </Typography>
             </Box>
-            <Box className="mr-2 flex justify-end">
+            <Box className="mr-space-2 flex justify-end">
               {poll?.data?.[0]?.id && wallet?.dRepId && (
                 <ProposalVotesBadge
                   pollId={poll.data[0].id}
@@ -175,7 +176,7 @@ function ProposalCard({ proposal }: { proposal: any }) {
               color="text.darkPurple"
               data-testid="budget-requested-amount"
             >
-              <AdaAmount value={budgetRequested} />
+              <Money value={budgetRequested} />
             </Typography>
           </Box>
 
@@ -206,15 +207,15 @@ function ProposalCard({ proposal }: { proposal: any }) {
             {!proposalMetrics ||
             typeof proposalMetrics === 'undefined' ||
             !proposalMetrics?.proposals ? (
-              <Box className="rounded-lg border border-gray-100 p-0">
+              <Box className="rounded-medium border border-gray-100 p-0">
                 <Typography
                   component="p"
-                  className="rounded-t-lg bg-gray-100 p-1"
+                  className="p-space-1 rounded-t-medium bg-gray-100"
                   variant="subtitle2"
                 >
                   Catalyst Participation
                 </Typography>
-                <Box className="flex flex-col items-center justify-center gap-1 divide-y divide-gray-100 px-1 py-4">
+                <Box className="gap-space-1 px-space-1 py-space-4 flex flex-col items-center justify-center divide-y divide-gray-100">
                   <Typography
                     component="p"
                     variant="subtitle2"
@@ -225,25 +226,25 @@ function ProposalCard({ proposal }: { proposal: any }) {
                 </Box>
               </Box>
             ) : (
-              <Box className="rounded-lg border border-gray-100 p-0">
+              <Box className="rounded-medium border border-gray-100 p-0">
                 <Typography
                   component="p"
-                  className="rounded-t-lg bg-gray-100 p-1"
+                  className="p-space-1 rounded-t-medium bg-gray-100"
                   variant="subtitle2"
                   sx={{ fontWeight: 'semi-bold' }}
                 >
                   Catalyst Participation:
                 </Typography>
-                <Box className="flex flex-col gap-1 divide-y divide-gray-100 px-1 py-0.5">
+                <Box className="gap-space-1 px-space-1 py-space-1 flex flex-col divide-y divide-gray-100">
                   <Box className="flex flex-row items-center justify-between">
-                    <div className="inline-flex flex-nowrap gap-0.5 text-xs">
+                    <div className="gap-space-1 inline-flex flex-nowrap text-xs">
                       <span className="font-lg font-bold">Funded</span>
                       <span>/</span>
                       <span>Total Proposals</span>
                     </div>
                     <Typography
                       component="span"
-                      className="inline-flex flex-nowrap gap-0.5"
+                      className="gap-space-1 inline-flex flex-nowrap"
                     >
                       <span className="font-semibold">
                         {proposalMetrics.funded_proposals}
@@ -253,14 +254,14 @@ function ProposalCard({ proposal }: { proposal: any }) {
                     </Typography>
                   </Box>
                   <Box className="flex flex-row items-center justify-between">
-                    <div className="inline-flex flex-nowrap gap-0.5 text-xs">
+                    <div className="gap-space-1 inline-flex flex-nowrap text-xs">
                       <span className="font-lg font-bold">Completed</span>
                       <span>/</span>
                       <span>Outstanding Proposals</span>
                     </div>
                     <Typography
                       component="span"
-                      className="inline-flex flex-nowrap gap-0.5"
+                      className="gap-space-1 inline-flex flex-nowrap"
                     >
                       <span className="font-semibold">
                         {proposalMetrics.completed_proposals}
@@ -270,7 +271,7 @@ function ProposalCard({ proposal }: { proposal: any }) {
                     </Typography>
                   </Box>
                   <Box className="flex flex-row items-center justify-between">
-                    <div className="flex w-full items-center justify-center px-2 py-3 text-xs">
+                    <div className="px-space-2 py-space-3 flex w-full items-center justify-center text-xs">
                       <a
                         target="_blank"
                         className="text-primary-400 inline-flex text-center font-bold"

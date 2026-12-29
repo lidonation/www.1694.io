@@ -8,7 +8,7 @@ export function Skeleton({ className }: SkeletonProps) {
     <div
       aria-hidden="true"
       data-skeleton=""
-      className={cx('bg-border-subtle rounded', className)}
+      className={cx('bg-border-subtle rounded-small', className)}
     />
   );
 }
@@ -18,11 +18,11 @@ export function LoadingPlaceholder({
   children,
 }: LoadingPlaceholderProps) {
   return (
-    <div className="flex min-w-0 flex-col gap-4">
+    <div className="gap-space-4 flex min-w-0 flex-col">
       <p role="status" className="type-body-small text-text-secondary">
         {label}
       </p>
-      <div aria-hidden="true" className="flex flex-col gap-4">
+      <div aria-hidden="true" className="gap-space-4 flex flex-col">
         {children}
       </div>
     </div>

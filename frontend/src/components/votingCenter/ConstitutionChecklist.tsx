@@ -167,7 +167,7 @@ export function ConstitutionChecklist({
   return (
     <section
       aria-labelledby={titleId}
-      className={cx(raisedPanel, 'flex flex-col gap-4')}
+      className={cx(raisedPanel, 'gap-space-4 flex flex-col')}
     >
       <h2 id={titleId} className="type-title-md">
         {t('title')}
@@ -178,7 +178,7 @@ export function ConstitutionChecklist({
           epoch: data.inForceFromEpoch,
         })}
       </p>
-      <dl className="type-caption flex flex-col gap-1">
+      <dl className="type-caption gap-space-1 flex flex-col">
         <div>
           <dt className="sr-only">{t('title')}</dt>
           <dd>{t('version', { version: data.version })}</dd>
@@ -193,7 +193,7 @@ export function ConstitutionChecklist({
       </div>
       {history.isPending && <p role="status">{t('loading')}</p>}
       {history.isError && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="gap-space-2 flex flex-wrap items-center">
           <p role="status">{t('failed')}</p>
           <Button
             type="button"
@@ -215,9 +215,9 @@ export function ConstitutionChecklist({
       {groups
         .filter((group) => group.items.length > 0)
         .map((group) => (
-          <div key={group.title} className="flex flex-col gap-2">
+          <div key={group.title} className="gap-space-2 flex flex-col">
             <h3 className="type-title-sm">{t(group.title)}</h3>
-            <ul className="flex flex-col gap-3">
+            <ul className="gap-space-3 flex flex-col">
               {group.items.map((item) => {
                 const answer = value.answers[item.id] ?? emptyAnswer;
                 const question = t(`questions.${item.message}`);
@@ -226,10 +226,10 @@ export function ConstitutionChecklist({
                 return (
                   <li
                     key={item.id}
-                    className="border-border-subtle rounded-medium flex min-w-0 flex-col gap-2 border p-3"
+                    className="border-border-subtle rounded-medium gap-space-2 p-space-3 flex min-w-0 flex-col border"
                   >
                     <p className="type-body-strong">{question}</p>
-                    <div className="flex flex-wrap gap-2">
+                    <div className="gap-space-2 flex flex-wrap">
                       {item.citations.map((citation) => {
                         const label = citationLabel(t, citation);
                         const link = citationLink(citation);
@@ -272,7 +272,7 @@ export function ConstitutionChecklist({
                           onValueChange={(marks) =>
                             update(item, { mark: marks[0] ?? null })
                           }
-                          className="flex flex-wrap gap-2"
+                          className="gap-space-2 flex flex-wrap"
                         >
                           {checklistMarks.map((mark) => (
                             <Toggle
@@ -280,10 +280,10 @@ export function ConstitutionChecklist({
                               value={mark}
                               className={cx(
                                 outlinedControl,
-                                'type-label rounded-small data-pressed:border-action-primary data-pressed:bg-action-primary data-pressed:text-action-on-primary min-h-11 px-3',
+                                'type-label rounded-small data-pressed:border-action-primary data-pressed:bg-action-primary data-pressed:text-action-on-primary px-space-3 min-h-11',
                               )}
                             >
-                              <span className="inline-flex items-center gap-1">
+                              <span className="gap-space-1 inline-flex items-center">
                                 {answer.mark === mark && (
                                   <Icon name="check" size={16} />
                                 )}
@@ -295,7 +295,7 @@ export function ConstitutionChecklist({
                         <Field
                           invalid={invalid}
                           disabled={pending}
-                          className="flex flex-col gap-1"
+                          className="gap-space-1 flex flex-col"
                         >
                           <FieldLabel className="type-label">
                             {t('comment')}
@@ -309,7 +309,7 @@ export function ConstitutionChecklist({
                             rows={2}
                             className={cx(
                               inputBase,
-                              'rounded-small h-auto resize-y p-2',
+                              'rounded-small p-space-2 h-auto resize-y',
                             )}
                           />
                           <FieldDescription className="type-caption">
@@ -334,7 +334,7 @@ export function ConstitutionChecklist({
           </div>
         ))}
       {!closed && (
-        <div className="flex flex-col items-start gap-2">
+        <div className="gap-space-2 flex flex-col items-start">
           <Checkbox
             label={t('include')}
             checked={value.include}

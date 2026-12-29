@@ -165,11 +165,11 @@ function NoteVoteChooser({
         if (!next) onClose();
       }}
       actions={
-        <div className="flex w-full flex-col gap-3">
+        <div className="gap-space-3 flex w-full flex-col">
           {!selected && rows.length > 0 && (
             <p id={hint}>{t('chooseVoteHint')}</p>
           )}
-          <div className="flex flex-col gap-3 md:flex-row">
+          <div className="gap-space-3 flex flex-col md:flex-row">
             {(loading || failed || rows.length > 0) && (
               <Button
                 disabled={loading || failed || !selected || storageFailed}
@@ -210,7 +210,7 @@ function NoteVoteChooser({
         </div>
       }
     >
-      <div className="flex flex-col gap-4">
+      <div className="gap-space-4 flex flex-col">
         <p translate="no" lang="" className="type-body-strong wrap-anywhere">
           {title}
         </p>

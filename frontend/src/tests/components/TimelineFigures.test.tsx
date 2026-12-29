@@ -12,8 +12,13 @@ import {
   TimelineFiguresLayout,
   TimelineFiguresPanel,
 } from '@/components/molecules/TimelineFiguresLayout';
+import { lovelaceAdaValue } from '@/lib/valueFormatters';
+vi.mock('@/components/formatting/Money', () => ({
+  Money: ({ lovelace }: { lovelace: string }) => (
+    <span>{lovelaceAdaValue(lovelace)}</span>
+  ),
+}));
 vi.mock('@/components/formatting/Values', () => ({
-  AdaAmount: ({ value }: { value: string }) => <span>{value}</span>,
   DateValue: ({ value }: { value: string }) => <span>{value}</span>,
 }));
 vi.mock('@/components/ui/Button', async () => {

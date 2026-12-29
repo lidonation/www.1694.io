@@ -106,7 +106,7 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
 
   const editHref = PATHS.editDrepProfileFor(drep?.view || voterId);
   const ownerContent = (
-    <div ref={ownerControls} className="flex min-w-0 flex-col gap-4">
+    <div ref={ownerControls} className="gap-space-4 flex min-w-0 flex-col">
       <OwnershipBand
         {...ownership}
         drepId={drep?.view || voterId}
@@ -157,7 +157,7 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
       isDelegated={isDelegated}
       claimAction={
         claim.canClaim ? (
-          <div className="flex min-w-0 flex-col items-start gap-2 lg:items-end lg:text-end">
+          <div className="gap-space-2 flex min-w-0 flex-col items-start lg:items-end lg:text-end">
             <Button
               data-profile-claim=""
               type="button"

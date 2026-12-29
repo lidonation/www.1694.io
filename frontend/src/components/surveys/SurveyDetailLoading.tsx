@@ -10,7 +10,7 @@ export function SurveyDetailLoading() {
   const t = useTranslations('surveyDetail');
   return (
     <div
-      className="pt-space-6 pb-space-9 mx-auto max-w-6xl min-w-0 px-4 md:px-8"
+      className="pt-space-6 pb-space-9 px-space-4 md:px-space-6 mx-auto max-w-6xl min-w-0"
       data-survey-detail-loading=""
       aria-busy="true"
     >
@@ -19,18 +19,18 @@ export function SurveyDetailLoading() {
       </BreadcrumbRow>
       <div className="mt-space-8">
         <h1 className="type-title-xl text-text-primary">{t('survey')}</h1>
-        <p className="type-body-small text-text-secondary mt-3">
+        <p className="type-body-small text-text-secondary mt-space-3">
           {t('loading')}
         </p>
         <div
           aria-hidden="true"
-          className="mt-6 grid min-h-96 content-start gap-x-12 gap-y-8 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start"
+          className="mt-space-5 gap-x-space-7 gap-y-space-6 grid min-h-96 content-start lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start"
         >
           <Skeleton className="h-56 w-full lg:col-span-2" />
           <Skeleton className="h-36 w-full" />
-          <div className="grid min-w-0 gap-4">
+          <div className="gap-space-4 grid min-w-0">
             {['close', 'roles', 'access'].map((fact) => (
-              <div key={fact} className="grid min-w-0 gap-3">
+              <div key={fact} className="gap-space-3 grid min-w-0">
                 <Skeleton className="h-4 w-2/3" />
                 <Skeleton className="h-5 w-full" />
               </div>

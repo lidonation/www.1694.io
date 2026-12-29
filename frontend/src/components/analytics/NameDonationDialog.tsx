@@ -10,6 +10,7 @@ import {
   Checkbox as UiCheckbox,
   CheckboxIndicator,
 } from '@ui-sdk/react/checkbox';
+import { Money, moneyValues } from '@/components/formatting/Money';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { Badge } from '@/components/ui/Badge';
@@ -49,7 +50,12 @@ import {
 import type { SignedProof } from '@/components/signing/signing.types';
 import { DialogSection } from './DialogSection';
 import { DonorLine } from './DonorLine';
-import { shortAddress, shortHash, useWholeAda } from './donationFormat';
+import {
+  shortAddress,
+  shortHash,
+  useWholeAdaText,
+  wholeAda,
+} from './donationFormat';
 import type { TreasuryDonation, TreasuryDonorWallet } from './treasury.types';
 
 type Outcome =
@@ -86,7 +92,7 @@ function Notice({ title, children }: { title?: string; children: ReactNode }) {
   return (
     <div
       className={cx(
-        'rounded-medium grid gap-1 border px-4 py-3',
+        'rounded-medium gap-space-1 px-space-4 py-space-3 grid border',
         statusClasses.danger,
       )}
     >
@@ -107,7 +113,7 @@ export function NameDonationDialog({
   const s = useTranslations('signedMessage');
   const line = useTranslations('donorLine');
   const locale = useLocale();
-  const ada = useWholeAda();
+  const adaText = useWholeAdaText();
   const client = useQueryClient();
   const { isAuthenticated, accountInfo, walletApi, requestSignIn } = useAuth();
   const { disconnectWallet } = useWallet();
@@ -157,9 +163,9 @@ export function NameDonationDialog({
     amount: string;
     date: string;
   }) =>
-    t('donationSummary', {
+    t.rich('donationSummary', {
       transaction: shortHash(donation.transaction),
-      amount: ada(donation.amount),
+      ...moneyValues({ amount: wholeAda(donation.amount) }),
       date: longDateValue(donation.date, locale) ?? line('dateUnknown'),
     });
   const rowSummary = summary({
@@ -186,7 +192,7 @@ export function NameDonationDialog({
     },
   });
   const preview = (wallet: TreasuryDonorWallet) => (
-    <div className="grid gap-1">
+    <div className="gap-space-1 grid">
       <DonorLine wallet={wallet} preview />
       <p className="type-caption text-text-secondary">{t('notWhy')}</p>
     </div>
@@ -326,7 +332,7 @@ export function NameDonationDialog({
   if (current.kind === 'signIn') {
     title = t('signInTitle');
     body = (
-      <div className="grid gap-4">
+      <div className="gap-space-4 grid">
         <p>{t('signInBody')}</p>
         <DialogSection label={t('donation')}>
           <p className="type-mono-small wrap-anywhere">{rowSummary}</p>
@@ -377,7 +383,7 @@ export function NameDonationDialog({
     if (reason === 'didNotPay') {
       title = t('didNotPayTitle');
       body = (
-        <div className="grid gap-4">
+        <div className="gap-space-4 grid">
           <p>{t('didNotPayBody')}</p>
           <DialogSection label={t('signedInAs')}>
             <p
@@ -390,7 +396,7 @@ export function NameDonationDialog({
           </DialogSection>
           {row.wallets.length > 0 && (
             <DialogSection label={t('paidFrom')}>
-              <ul className="grid gap-1">
+              <ul className="gap-space-1 grid">
                 {row.wallets.map((wallet) => (
                   <li
                     key={wallet.stakeAddress ?? wallet.address}
@@ -433,7 +439,7 @@ export function NameDonationDialog({
           ?.address ?? address;
       title = t(reason === 'script' ? 'scriptTitle' : 'noStakeTitle');
       body = (
-        <div className="grid gap-4">
+        <div className="gap-space-4 grid">
           <p>{t(reason === 'script' ? 'scriptBody' : 'noStakeBody')}</p>
           <DialogSection label={t('address')}>
             <p
@@ -452,11 +458,11 @@ export function NameDonationDialog({
     title = t('noNameTitle');
     const drep = accountInfo?.dRepInfo?.dRepIdBech32;
     body = (
-      <div className="grid gap-4">
+      <div className="gap-space-4 grid">
         <p>{t('noNameBody')}</p>
-        <ul className="grid gap-3">
+        <ul className="gap-space-3 grid">
           {drep ? (
-            <li className="grid gap-1 ps-4">
+            <li className="gap-space-1 ps-space-4 grid">
               <Button
                 variant="text"
                 onClick={() => {
@@ -471,7 +477,7 @@ export function NameDonationDialog({
               </span>
             </li>
           ) : null}
-          <li className="grid gap-1 ps-4">
+          <li className="gap-space-1 ps-space-4 grid">
             <Link href={entityDirectoryPath}>{t('findEntity')}</Link>
             <span className="type-caption text-text-secondary">
               {t('findEntityHint')}
@@ -487,8 +493,8 @@ export function NameDonationDialog({
     const selectable = (donation: MyDonation) =>
       donation.reference === row.reference || !donation.name;
     body = (
-      <div className="grid gap-6">
-        <FieldSet className="grid min-w-0 gap-2">
+      <div className="gap-space-5 grid">
+        <FieldSet className="gap-space-2 grid min-w-0">
           <FieldLegend
             id={nameLabel}
             className="type-caption text-text-secondary"
@@ -501,21 +507,21 @@ export function NameDonationDialog({
             onValueChange={(value) => {
               if (typeof value === 'string') setChosen(value);
             }}
-            className="grid gap-2"
+            className="gap-space-2 grid"
           >
             {choices.map((choice) => (
               <label
                 key={choiceKey(choice)}
-                className="rounded-medium border-border-control has-data-checked:border-action-primary has-data-checked:bg-surface-sunken flex min-h-16 cursor-pointer items-center gap-3 border px-4 py-2 has-data-checked:border-2"
+                className="rounded-medium border-border-control has-data-checked:border-action-primary has-data-checked:bg-surface-sunken gap-space-3 px-space-4 py-space-2 flex min-h-16 cursor-pointer items-center border has-data-checked:border-2"
               >
                 <Radio
                   value={choiceKey(choice)}
                   className={cx(
-                    'border-border-control bg-surface-raised data-checked:border-action-primary flex size-6 shrink-0 items-center justify-center rounded-full border',
+                    'border-border-control bg-surface-raised data-checked:border-action-primary rounded-pill flex size-6 shrink-0 items-center justify-center border',
                     focusRing,
                   )}
                 >
-                  <RadioIndicator className="bg-action-primary size-3 rounded-full" />
+                  <RadioIndicator className="bg-action-primary rounded-pill size-3" />
                 </Radio>
                 <span className="grid min-w-0">
                   <span className="type-body-strong wrap-anywhere">
@@ -533,7 +539,7 @@ export function NameDonationDialog({
             ))}
           </RadioGroup>
         </FieldSet>
-        <FieldSet className="grid min-w-0 gap-2">
+        <FieldSet className="gap-space-2 grid min-w-0">
           <FieldLegend className="type-caption text-text-secondary">
             {t('donationsLabel')}
           </FieldLegend>
@@ -551,10 +557,10 @@ export function NameDonationDialog({
               const date =
                 longDateValue(donation.date, locale) ?? line('dateUnknown');
               return (
-                <li key={donation.reference} className="py-3">
+                <li key={donation.reference} className="py-space-3">
                   <label
                     className={cx(
-                      'grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-start gap-x-3',
+                      'gap-x-space-3 grid grid-cols-[1.5rem_minmax(0,1fr)_auto] items-start',
                       enabled ? 'cursor-pointer' : 'cursor-not-allowed',
                     )}
                   >
@@ -563,7 +569,7 @@ export function NameDonationDialog({
                       disabled={!enabled}
                       aria-label={t('donationName', {
                         transaction: donation.transaction,
-                        amount: ada(donation.amount),
+                        amount: adaText(donation.amount),
                         date,
                       })}
                       onCheckedChange={(next) =>
@@ -584,7 +590,7 @@ export function NameDonationDialog({
                         <Icon name="check" size={16} />
                       </CheckboxIndicator>
                     </UiCheckbox>
-                    <span className="grid min-w-0 gap-0.5">
+                    <span className="gap-space-1 grid min-w-0">
                       <span
                         className={cx(
                           'type-mono-small',
@@ -609,7 +615,7 @@ export function NameDonationDialog({
                       ) : null}
                     </span>
                     <span className="type-body-small tabular-nums">
-                      {ada(donation.amount)}
+                      <Money {...wholeAda(donation.amount)} tooltip={false} />
                     </span>
                   </label>
                 </li>
@@ -624,12 +630,12 @@ export function NameDonationDialog({
         ) : null}
         <section
           className={cx(
-            'rounded-medium grid gap-2 border px-4 py-3',
+            'rounded-medium gap-space-2 px-space-4 py-space-3 grid border',
             statusClasses.info,
           )}
         >
           <h3 className="type-label text-text-primary">{t('beforeTitle')}</h3>
-          <ul className="type-body-small text-text-primary grid list-disc gap-2 ps-5">
+          <ul className="type-body-small text-text-primary gap-space-2 ps-space-5 grid list-disc">
             <li>{t('beforeChoice')}</li>
             <li>{t('beforePublic')}</li>
             <li>{t('beforeRemove')}</li>
@@ -663,7 +669,7 @@ export function NameDonationDialog({
     else if (replaced.name)
       existing = previewWallet(replaced.name, replaced.provedAt ?? '');
     body = (
-      <div className="grid gap-4">
+      <div className="gap-space-4 grid">
         <p>{t('alreadyBody')}</p>
         {existing ? (
           <PreviewPanel label={t('shownNow')}>{preview(existing)}</PreviewPanel>
@@ -686,7 +692,7 @@ export function NameDonationDialog({
     const waiting = current.kind === 'waiting';
     title = t(waiting ? 'waitingTitle' : 'signTitle');
     body = (
-      <div className="grid gap-4">
+      <div className="gap-space-4 grid">
         <SignedMessage
           challenge={current.challenge}
           intro={t(waiting ? 'waitingIntro' : 'signIntro')}
@@ -747,7 +753,7 @@ export function NameDonationDialog({
         ? (mine.data?.find((d) => d.reference === current.donations[0]) ?? null)
         : null;
     body = (
-      <div className="grid gap-4">
+      <div className="gap-space-4 grid">
         <div>
           <Badge kind="success">{t('namedBadge')}</Badge>
         </div>
@@ -815,7 +821,7 @@ export function NameDonationDialog({
         </Notice>
       );
     body = (
-      <div className="grid gap-4">
+      <div className="gap-space-4 grid">
         {badges}
         {detail}
       </div>
@@ -845,7 +851,7 @@ export function NameDonationDialog({
       }}
       actions={actions}
     >
-      <div className="grid min-w-0 gap-4 pb-1">
+      <div className="gap-space-4 pb-space-1 grid min-w-0">
         {body}
         <p role="status" aria-live="polite" className="sr-only">
           {announce ?? ''}

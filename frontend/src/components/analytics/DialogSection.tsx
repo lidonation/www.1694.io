@@ -9,7 +9,7 @@ export function DialogSection({
   children: ReactNode;
 }) {
   return (
-    <section className="grid gap-1">
+    <section className="gap-space-1 grid">
       <h3 className="type-caption text-text-secondary">{label}</h3>
       <div className="min-w-0">{children}</div>
     </section>

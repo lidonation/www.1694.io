@@ -1,17 +1,16 @@
 'use client';
 import { useId, useRef, type ReactNode } from 'react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
-import { AdaAmount, useAdaFormatter } from '@/components/formatting/Values';
+import { Money } from '@/components/formatting/Money';
 import { InfoBubble } from '@/components/ui/InfoBubble';
 import { Skeleton } from '@/components/ui/LoadingPlaceholder';
-import { lovelaceAdaValue } from '@/lib/valueFormatters';
 import {
   IMPACT_ACTION_TYPES,
   type ImpactAggregates,
 } from '../../../types/voter-impact';
 
 export const impactCard =
-  'bg-surface-raised border-border-subtle rounded-large min-w-0 border p-5 wrap-anywhere';
+  'bg-surface-raised border-border-subtle rounded-large min-w-0 border p-space-5 wrap-anywhere';
 const parts = ['yes', 'no', 'abstain', 'noVote'] as const;
 const fills = [
   'bg-status-success',
@@ -42,14 +41,14 @@ export function ImpactTypeCard({
       aria-busy={busy || undefined}
       className={`${impactCard} impact-types`}
     >
-      <h3 id={id} className="type-title-sm mb-3">
+      <h3 id={id} className="type-title-sm mb-space-3">
         {t('types')}
       </h3>
       {busy ? (
         <Skeleton className="h-72 w-full" />
       ) : (
         <>
-          <p className="type-caption text-text-secondary mb-4">
+          <p className="type-caption text-text-secondary mb-space-4">
             {t('totalsDefinition')}
           </p>
           {totals === null ? (
@@ -70,7 +69,7 @@ export function ImpactTypeCard({
                   <div
                     key={type}
                     role="row"
-                    className="impact-type-row border-border-subtle border-t py-3"
+                    className="impact-type-row border-border-subtle py-space-3 border-t"
                   >
                     <span role="rowheader" className="type-label">
                       {labels(`type.${type}`)}
@@ -78,7 +77,7 @@ export function ImpactTypeCard({
                     <div role="cell" className="min-w-0">
                       <div
                         aria-hidden="true"
-                        className="bg-surface-sunken mb-2 flex h-2 overflow-hidden rounded-full"
+                        className="bg-surface-sunken mb-space-2 rounded-pill flex h-2 overflow-hidden"
                       >
                         {parts.map(
                           (part, index) =>
@@ -91,11 +90,11 @@ export function ImpactTypeCard({
                             ),
                         )}
                       </div>
-                      <dl className="type-caption flex flex-wrap gap-x-4 gap-y-1">
+                      <dl className="type-caption gap-x-space-4 gap-y-space-1 flex flex-wrap">
                         {parts.map((part, index) => (
                           <div
                             key={part}
-                            className="inline-flex items-center gap-1"
+                            className="gap-space-1 inline-flex items-center"
                           >
                             <span
                               aria-hidden="true"
@@ -133,7 +132,6 @@ export function ImpactTreasuryCard({
 }) {
   const t = useTranslations('impact');
   const locale = useLocale();
-  const formatAda = useAdaFormatter();
   const card = useRef<HTMLElement>(null);
   const id = useId();
   const keys = ['yes', 'no', 'abstainedOrNoVote'] as const;
@@ -164,7 +162,10 @@ export function ImpactTreasuryCard({
     content = (
       <>
         {amount > BigInt(0) && (
-          <div className="relative mx-auto mb-4 size-36" aria-hidden="true">
+          <div
+            className="mb-space-4 relative mx-auto size-36"
+            aria-hidden="true"
+          >
             <svg
               viewBox="0 0 100 100"
               aria-hidden="true"
@@ -191,22 +192,26 @@ export function ImpactTreasuryCard({
               ))}
             </svg>
             <span className="type-caption absolute inset-6 flex items-center justify-center text-center">
-              {formatAda(lovelaceAdaValue(totals.total.lovelace), 'headline')}
+              <Money
+                lovelace={totals.total.lovelace}
+                context="headline"
+                tooltip={false}
+              />
             </span>
           </div>
         )}
-        <dl className="flex flex-col gap-4">
+        <dl className="gap-space-4 flex flex-col">
           <div>
             <dt className="type-label">{t('totalPassed')}</dt>
             <dd>
-              <AdaAmount value={lovelaceAdaValue(totals.total.lovelace)} />
+              <Money lovelace={totals.total.lovelace} />
             </dd>
           </div>
           {keys.map((key) => (
             <div key={key}>
               <dt className="type-label">{t(`treasuryParts.${key}`)}</dt>
               <dd>
-                <AdaAmount value={lovelaceAdaValue(totals[key].lovelace)} />
+                <Money lovelace={totals[key].lovelace} />
               </dd>
               <dd className="type-caption text-text-secondary">
                 {t('withdrawals', { count: totals[key].count })} ·{' '}
@@ -224,7 +229,7 @@ export function ImpactTreasuryCard({
       aria-busy={busy || undefined}
       className={impactCard}
     >
-      <div className="mb-4 flex items-end justify-between gap-3">
+      <div className="mb-space-4 gap-space-3 flex items-end justify-between">
         <h3 id={id} className="type-title-sm">
           {t('treasury')}
         </h3>

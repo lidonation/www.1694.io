@@ -41,7 +41,7 @@ export function StakeholderViewCta({
     );
   return (
     <div
-      className="border-border-subtle bg-surface-sunken rounded-large p-space-6 grid justify-items-center gap-3 text-center"
+      className="border-border-subtle bg-surface-sunken rounded-large p-space-6 gap-space-3 grid justify-items-center text-center"
       data-share-view
     >
       <p className="type-title-md">{t('beFirst')}</p>

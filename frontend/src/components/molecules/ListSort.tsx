@@ -91,7 +91,7 @@ export default function ListSort({ tableType, sortOptions }: ListSortProps) {
         >
           <img
             src="/svgs/arrows-sort.svg"
-            className="mt-1 h-5 w-5"
+            className="mt-space-1 h-5 w-5"
             alt="Arrows Sort"
           />
         </IconButton>
@@ -123,11 +123,11 @@ export default function ListSort({ tableType, sortOptions }: ListSortProps) {
           horizontal: 'center',
         }}
       >
-        <Box className="bg-extra_gray px-6 py-4">
+        <Box className="bg-extra_gray px-space-5 py-space-4">
           <p className="text-sm font-semibold">Sort {tableType} by:</p>
           <Box className="flex flex-col">
             {sortOptions.map((category, index) => (
-              <Box key={index} className="mt-2">
+              <Box key={index} className="mt-space-2">
                 <FormControl>
                   <span className="text-xs font-semibold">
                     {category.category}

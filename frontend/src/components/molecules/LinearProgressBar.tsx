@@ -63,11 +63,11 @@ const LinearProgressBar = ({
           }}
         />
 
-        <Box className="absolute inset-0 flex items-center justify-between px-4">
-          <p className="flex items-center gap-3 text-sm font-semibold text-black">
+        <Box className="px-space-4 absolute inset-0 flex items-center justify-between">
+          <p className="gap-space-3 flex items-center text-sm font-semibold text-black">
             {primaryLabel}: {primaryValue} ({primaryPercentage}%)
           </p>
-          <p className="flex items-center gap-3 text-sm font-semibold text-black">
+          <p className="gap-space-3 flex items-center text-sm font-semibold text-black">
             {secondaryLabel}: {secondaryValue} ({secondaryPercentage}%)
           </p>
         </Box>

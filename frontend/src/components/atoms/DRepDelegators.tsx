@@ -1,5 +1,5 @@
 'use client';
-import { AdaAmount } from '@/components/formatting/Values';
+import { Money } from '@/components/formatting/Money';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useFormatter, useTranslations, useLocale } from 'next-intl';
 import { useRef, useState } from 'react';
@@ -36,7 +36,7 @@ function DelegatorIdentity({
   const { ref, result } = useVisibleAdaHandle(address, { pageKey });
   return (
     <div ref={ref} className="@container min-w-0">
-      <div className="flex min-w-0 flex-col items-start @min-[22rem]:flex-row @min-[22rem]:items-center @min-[22rem]:gap-2">
+      <div className="@min-[22rem]:gap-space-2 flex min-w-0 flex-col items-start @min-[22rem]:flex-row @min-[22rem]:items-center">
         <StableHandleSlot
           handle={parseDisplayHandle(result?.handle)}
           className="w-auto max-w-36 empty:hidden"
@@ -123,7 +123,7 @@ function DelegatorsList({
     isEpoch(row.delegationEpoch)
       ? t('epoch', { epoch: format.number(row.delegationEpoch) })
       : unavailable;
-  const amount = (row: Delegator) => <AdaAmount value={row.votingPower} />;
+  const amount = (row: Delegator) => <Money value={row.votingPower} />;
   const identity = (row: Delegator) => (
     <DelegatorIdentity
       address={row.stakeAddress}
@@ -201,7 +201,7 @@ function DelegatorsList({
     if (!lastLoadedPage) return null;
     if (delegators.isStaleCursor)
       return (
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="gap-space-3 flex flex-wrap items-center">
           <p role="status" className="type-body-small">
             {t('staleCursor')}
           </p>
@@ -219,7 +219,7 @@ function DelegatorsList({
       );
     if (delegators.isNextPageError)
       return (
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="gap-space-3 flex flex-wrap items-center">
           <p role="status" className="type-body-small">
             {t('nextFailed')}
           </p>
@@ -257,7 +257,7 @@ function DelegatorsList({
         <div
           aria-busy="true"
           aria-label={t('loading')}
-          className="flex flex-col gap-3"
+          className="gap-space-3 flex flex-col"
         >
           {Array.from({ length: 8 }, (_, index) => (
             <Skeleton key={index} className="h-28 w-full md:h-14" />
@@ -300,9 +300,9 @@ function DelegatorsList({
             if (key === 'epoch') navigate(order === 'asc' ? 'desc' : 'asc');
           }}
           renderCard={(row) => (
-            <div className="flex min-w-0 flex-col gap-3">
+            <div className="gap-space-3 flex min-w-0 flex-col">
               {identity(row)}
-              <dl className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] gap-x-3 gap-y-2">
+              <dl className="gap-x-space-3 gap-y-space-2 grid min-w-0 grid-cols-[auto_minmax(0,1fr)]">
                 <dt className="type-caption text-text-secondary">
                   {t('amount')}
                 </dt>
@@ -329,10 +329,10 @@ function DelegatorsList({
   return (
     <section
       aria-label={t('title')}
-      className="text-text-primary flex min-w-0 flex-col gap-6"
+      className="text-text-primary gap-space-5 flex min-w-0 flex-col"
     >
       <h2 className="sr-only">{t('title')}</h2>
-      <div className="flex flex-wrap items-center justify-between gap-4">
+      <div className="gap-space-4 flex flex-wrap items-center justify-between">
         <p role="status" aria-atomic="true" className="type-body-strong">
           {countText}
         </p>

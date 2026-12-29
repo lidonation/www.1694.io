@@ -1,5 +1,6 @@
 'use client';
 import { useId, type ReactNode } from 'react';
+import { Money } from '@/components/formatting/Money';
 import { ExternalLink } from '@/components/ui/ExternalLink';
 import { cx, raisedPanel } from '@/components/ui/classes';
 import { usePreferences } from '@/hooks/usePreferences';
@@ -13,11 +14,7 @@ import {
   type GroupContracts,
   type LinkedContract,
 } from '@/lib/treasuryTracking';
-import {
-  AssetAmount,
-  TrackingReading,
-  TrackingUnavailable,
-} from './TreasuryTracking';
+import { TrackingReading, TrackingUnavailable } from './TreasuryTracking';
 import { useTrackingTranslations } from './useTrackingTranslations';
 
 type Flow = (typeof contractFlows)[number];
@@ -44,13 +41,14 @@ function Amounts({
   return (
     <dd className="flex min-w-0 flex-col">
       {ada && (ada[flow] !== '0' || !shown.length) && (
-        <AssetAmount asset="ADA" amount={unitAmount(ada[flow], ada.decimals)} />
+        <Money value={unitAmount(ada[flow], ada.decimals)} context="signing" />
       )}
       {shown.map(({ unit, ticker, decimals, [flow]: amount }) => (
-        <AssetAmount
+        <Money
           key={unit}
-          asset={ticker}
-          amount={unitAmount(amount, decimals)}
+          currency={ticker}
+          value={unitAmount(amount, decimals)}
+          context="signing"
         />
       ))}
       {unknown > 0 && (
@@ -176,9 +174,9 @@ export function TreasuryContractRows({
                 {uncollected !== null && uncollected !== '0' && (
                   <p className="type-body-small">
                     {t('uncollected')}:{' '}
-                    <AssetAmount
-                      asset="ADA"
-                      amount={unitAmount(uncollected, 6)}
+                    <Money
+                      value={unitAmount(uncollected, 6)}
+                      context="signing"
                     />
                   </p>
                 )}
@@ -219,9 +217,10 @@ function Total({ total }: { total: NonNullable<GroupContracts['total']> }) {
           <ul>
             {within.map(({ unit, ticker, decimals, movedWithin }) => (
               <li key={unit}>
-                <AssetAmount
-                  asset={ticker}
-                  amount={unitAmount(movedWithin, decimals)}
+                <Money
+                  currency={ticker}
+                  value={unitAmount(movedWithin, decimals)}
+                  context="signing"
                 />
               </li>
             ))}

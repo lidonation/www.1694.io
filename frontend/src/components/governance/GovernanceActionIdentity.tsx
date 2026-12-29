@@ -1,8 +1,9 @@
 'use client';
+import { Money } from '@/components/formatting/Money';
 import { AddressHandleIdentity } from '@/components/molecules/AddressHandleIdentity';
-import { useTranslations, useLocale } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useRouter } from '@/navigation';
-import { useTransition } from 'react';
+import { useTransition, type ReactNode } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
@@ -10,7 +11,6 @@ import { Alert } from '@/components/ui/Alert';
 import { ExplorerLink } from '@/components/ui/ExternalLink';
 import { actionAnchorLink } from '@/lib/governanceActionAnchor';
 import UserMarkdown from '@/components/atoms/UserMarkdown';
-import { adaValue, lovelaceAdaValue } from '@/lib/valueFormatters';
 import type { GovernanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
 import {
   ActionCard,
@@ -34,7 +34,6 @@ export function ActionIdentity({
 }) {
   const t = useActionCardTranslations();
   const ref = useTranslations('governanceReference');
-  const locale = useLocale();
   const { anchor, identity } = record;
   const anchorBadge = {
     match: 'success',
@@ -46,6 +45,7 @@ export function ActionIdentity({
     key: IdentityKey,
     value: string | null,
     copy: string | null,
+    display: ReactNode,
   ) => {
     if (value === null)
       return (
@@ -63,16 +63,21 @@ export function ActionIdentity({
     return (
       <ActionCopyValue
         value={copy ?? value}
-        displayValue={value}
+        displayValue={display}
         label={t(key)}
       />
     );
   };
-  const row = (key: IdentityKey, value: string | null, copy = value) => (
+  const row = (
+    key: IdentityKey,
+    value: string | null,
+    copy = value,
+    display: ReactNode = value,
+  ) => (
     <div className="gap-space-2 flex min-w-0 flex-col" key={key}>
       <dt className="type-caption-strong">{t(key)}</dt>
       <dd className="gap-space-2 m-0 flex min-w-0 flex-col">
-        {renderValue(key, value, copy)}
+        {renderValue(key, value, copy, display)}
         {key === 'anchorHash' && (
           <div>
             <Badge kind={anchorBadge[anchor.state ?? 'unchecked']}>
@@ -110,15 +115,9 @@ export function ActionIdentity({
         {row('anchorHash', anchor.hash)}
         {row(
           'deposit',
-          identity.depositLovelace === null
-            ? null
-            : adaValue(
-                lovelaceAdaValue(identity.depositLovelace),
-                locale,
-                'full',
-                'signing',
-              ),
           identity.depositLovelace,
+          identity.depositLovelace,
+          <Money lovelace={identity.depositLovelace} context="signing" />,
         )}
         {row('returnAddress', identity.depositReturnAddress)}
       </dl>

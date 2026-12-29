@@ -82,7 +82,7 @@ describe('Field', () => {
     expect(screen.getByRole('textbox', { name: 'Title' })).toHaveClass(
       'h-10',
       'rounded-medium',
-      'px-3',
+      'px-space-3',
       'border-border-control',
       'placeholder:text-text-secondary',
       'ui-focus:outline-2',

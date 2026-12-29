@@ -510,17 +510,17 @@ export function RationaleDraftPage({
       className={
         wide
           ? cx(
-              'grid min-w-0 items-start gap-8 pb-6',
+              'gap-space-6 pb-space-5 grid min-w-0 items-start',
               (action.signals || writingInDialog) &&
                 'lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)]',
               writingInDialog &&
                 'lg:[@media(min-height:42rem)]:h-full lg:[@media(min-height:42rem)]:items-stretch lg:[@media(min-height:42rem)]:pb-0',
             )
-          : 'grid min-w-0 items-start gap-8 xl:grid-cols-[minmax(0,45rem)_minmax(0,23rem)] xl:justify-between'
+          : 'gap-space-6 grid min-w-0 items-start xl:grid-cols-[minmax(0,45rem)_minmax(0,23rem)] xl:justify-between'
       }
     >
-      <section className="flex min-h-0 min-w-0 flex-col gap-5">
-        <header className="flex shrink-0 flex-col gap-2">
+      <section className="gap-space-5 flex min-h-0 min-w-0 flex-col">
+        <header className="gap-space-2 flex shrink-0 flex-col">
           <Heading
             ref={heading}
             tabIndex={-1}
@@ -543,14 +543,14 @@ export function RationaleDraftPage({
             className={cx(
               'flex min-w-0 flex-col',
               wide
-                ? 'min-h-0 gap-4 lg:[@media(min-height:42rem)]:flex-1'
-                : 'gap-3',
+                ? 'gap-space-4 min-h-0 lg:[@media(min-height:42rem)]:flex-1'
+                : 'gap-space-3',
             )}
           >
             <div
               className={
                 wide
-                  ? 'flex min-w-0 shrink-0 flex-col gap-3 lg:[@media(min-height:42rem)]:max-h-[50dvh] lg:[@media(min-height:42rem)]:overflow-y-auto'
+                  ? 'gap-space-3 flex min-w-0 shrink-0 flex-col lg:[@media(min-height:42rem)]:max-h-[50dvh] lg:[@media(min-height:42rem)]:overflow-y-auto'
                   : 'contents'
               }
             >
@@ -571,7 +571,7 @@ export function RationaleDraftPage({
                   }}
                 />
               </fieldset>
-              <div className="type-caption text-text-secondary flex flex-wrap justify-between gap-2">
+              <div className="type-caption text-text-secondary gap-space-2 flex flex-wrap justify-between">
                 <p role="status">
                   {t(
                     storageMessage(
@@ -604,7 +604,7 @@ export function RationaleDraftPage({
                     : t(problem)}
                 </p>
               )}
-              <div className="flex flex-wrap gap-3">
+              <div className="gap-space-3 flex flex-wrap">
                 <Button type="submit" pending={pending}>
                   {t('review')}
                 </Button>
@@ -652,11 +652,15 @@ export function RationaleDraftPage({
         )}
         {stage === 'review' && file && prepared && (
           <>
-            <blockquote className="border-border-control bg-surface-sunken min-w-0 border-s-4 p-4">
+            <blockquote className="border-border-control bg-surface-sunken p-space-4 min-w-0 border-s-4">
               <RationalePreview text={prepared.text} />
             </blockquote>
-            <div className={wide ? 'flex min-w-0 flex-col gap-5' : 'contents'}>
-              <dl className="flex flex-col gap-2">
+            <div
+              className={
+                wide ? 'gap-space-5 flex min-w-0 flex-col' : 'contents'
+              }
+            >
+              <dl className="gap-space-2 flex flex-col">
                 <div>
                   <dt className="type-caption-strong">{t('file')}</dt>
                   <dd>
@@ -674,7 +678,7 @@ export function RationaleDraftPage({
                 {t('permanence')}
               </Alert>
               {draft.privateSource && (
-                <div className="flex flex-col gap-2">
+                <div className="gap-space-2 flex flex-col">
                   <p id={ackId}>{t('privateCopy')}</p>
                   <Checkbox
                     label={n('ack')}
@@ -694,7 +698,7 @@ export function RationaleDraftPage({
                   closed
                 />
               )}
-              <div className="flex flex-wrap gap-3">
+              <div className="gap-space-3 flex flex-wrap">
                 <Button
                   pending={pending}
                   pendingLabel={t('publishing')}
@@ -730,7 +734,7 @@ export function RationaleDraftPage({
         {stage === 'published' && draft.publication && (
           <>
             <p role="status">{t('published')}</p>
-            <dl className="flex flex-col gap-2">
+            <dl className="gap-space-2 flex flex-col">
               <div>
                 <dt className="type-caption-strong">{t('address')}</dt>
                 <dd className="type-mono break-all">{draft.publication.url}</dd>
@@ -743,7 +747,7 @@ export function RationaleDraftPage({
               </div>
             </dl>
             {saved === false && <p role="alert">{t('notSaved')}</p>}
-            <div className="flex flex-wrap gap-3">
+            <div className="gap-space-3 flex flex-wrap">
               {back()}
               <Button variant="secondary" onClick={() => setStage('write')}>
                 {t('edit')}
@@ -755,7 +759,7 @@ export function RationaleDraftPage({
       {(action.signals || writingTools) && (
         <div
           className={cx(
-            'flex min-w-0 flex-col gap-4',
+            'gap-space-4 flex min-w-0 flex-col',
             writingInDialog
               ? 'min-h-0 lg:[@media(min-height:42rem)]:overflow-y-auto'
               : wide
@@ -766,7 +770,7 @@ export function RationaleDraftPage({
           {action.signals && (
             <section
               aria-label={t('signals')}
-              className="border-border-subtle bg-surface-raised rounded-large flex flex-col gap-3 border p-5"
+              className="border-border-subtle bg-surface-raised rounded-large gap-space-3 p-space-5 flex flex-col border"
             >
               <BallotChoiceControls
                 credential={scope.credential}
@@ -782,7 +786,7 @@ export function RationaleDraftPage({
               {action.signals.count ? (
                 <>
                   <p>{t('signalCount', { count: action.signals.count })}</p>
-                  <dl className="grid grid-cols-3 gap-3">
+                  <dl className="gap-space-3 grid grid-cols-3">
                     {(['yes', 'no', 'abstain'] as const).map((choice) => (
                       <div key={choice}>
                         <dt>{v(`choice.${choice}`)}</dt>

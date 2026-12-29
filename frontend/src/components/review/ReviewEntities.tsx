@@ -72,7 +72,7 @@ export function ReviewEntitiesList({ mergeFrom }: { mergeFrom?: string } = {}) {
     <>
       <form
         role="search"
-        className="flex flex-wrap items-end gap-3"
+        className="gap-space-3 flex flex-wrap items-end"
         onSubmit={(event) => {
           event.preventDefault();
           setSearch(input.trim());
@@ -223,7 +223,7 @@ export function ReviewEntityPage({ slug }: { slug: string }) {
   return (
     <>
       <ReviewCrumbs section="entities" item={detail.entity.name} />
-      <header className="flex flex-col items-start gap-2">
+      <header className="gap-space-2 flex flex-col items-start">
         <h1
           ref={headingRef}
           tabIndex={-1}
@@ -285,7 +285,7 @@ export function ReviewEntityPage({ slug }: { slug: string }) {
           {detail.endedLinks.map((row) => (
             <article
               key={row.id}
-              className="border-border-subtle flex flex-col gap-2 border-b py-3"
+              className="border-border-subtle gap-space-2 py-space-3 flex flex-col border-b"
             >
               <p className="type-body-strong break-all" translate="no">
                 {row.stakeAddress}
@@ -312,7 +312,7 @@ export function ReviewEntityPage({ slug }: { slug: string }) {
         {detail.managers.map((row) => (
           <article
             key={row.claimId}
-            className="border-border-subtle flex flex-wrap items-start justify-between gap-3 border-b py-3"
+            className="border-border-subtle gap-space-3 py-space-3 flex flex-wrap items-start justify-between border-b"
           >
             <div className="min-w-0">
               <p className="type-body-strong" translate="no">
@@ -353,7 +353,7 @@ export function ReviewEntityPage({ slug }: { slug: string }) {
         {detail.actions.map((row) => (
           <article
             key={row.ref}
-            className="border-border-subtle flex flex-wrap items-start justify-between gap-3 border-b py-3"
+            className="border-border-subtle gap-space-3 py-space-3 flex flex-wrap items-start justify-between border-b"
           >
             <div className="min-w-0">
               <Link href={actionHref(row.id)}>
@@ -382,7 +382,7 @@ export function ReviewEntityPage({ slug }: { slug: string }) {
           {detail.untiedActions.map((row) => (
             <article
               key={row.ref}
-              className="border-border-subtle flex flex-col gap-2 border-b py-3"
+              className="border-border-subtle gap-space-2 py-space-3 flex flex-col border-b"
             >
               <Link href={actionHref(row.id)}>
                 <span translate="no">{row.title || row.id}</span>
@@ -407,9 +407,9 @@ export function ReviewEntityPage({ slug }: { slug: string }) {
         {detail.dreps.map((row) => (
           <article
             key={row.id}
-            className="border-border-subtle flex flex-wrap items-start justify-between gap-3 border-b py-3"
+            className="border-border-subtle gap-space-3 py-space-3 flex flex-wrap items-start justify-between border-b"
           >
-            <div className="flex min-w-0 flex-1 flex-col gap-1 break-all">
+            <div className="gap-space-1 flex min-w-0 flex-1 flex-col break-all">
               <Link href={drepLinkPath(row.id)}>
                 <span translate="no">{row.id}</span>
               </Link>
@@ -589,7 +589,7 @@ function EntityDecision({
         </>
       }
     >
-      <div className="flex flex-col gap-4 py-2">
+      <div className="gap-space-4 py-space-2 flex flex-col">
         {last && (
           <Alert kind="warning" title="This is the only manager">
             The profile becomes Not claimed. Its wallet links stay listed until

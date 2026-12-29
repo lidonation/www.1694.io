@@ -23,11 +23,11 @@ export function SurveyFold({
     >
       <summary
         className={cx(
-          'flex cursor-pointer list-none items-baseline gap-4 py-4 [&::-webkit-details-marker]:hidden',
+          'gap-space-4 py-space-4 flex cursor-pointer list-none items-baseline [&::-webkit-details-marker]:hidden',
           focusRing,
         )}
       >
-        <span className="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-3 gap-y-1">
+        <span className="gap-x-space-3 gap-y-space-1 flex min-w-0 flex-1 flex-wrap items-baseline">
           <h2 className="type-title-sm">{title}</h2>
           {note && (
             <span className="type-body-small text-text-secondary">{note}</span>
@@ -38,7 +38,7 @@ export function SurveyFold({
           <span className="hidden group-open:inline">−</span>
         </span>
       </summary>
-      <div className="space-y-4 pb-6">{children}</div>
+      <div className="space-y-space-4 pb-space-5">{children}</div>
     </details>
   );
 }

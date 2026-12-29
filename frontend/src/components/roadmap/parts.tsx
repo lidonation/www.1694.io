@@ -26,11 +26,13 @@ export function Panel({
   const { box, content } = useSmoothHeight<HTMLElement, HTMLDivElement>();
   return (
     <section ref={box} className={raisedPanel}>
-      <div ref={content} className="space-y-4">
+      <div ref={content} className="space-y-space-4">
         <div>
           <h2 className="type-title-md">{title}</h2>
           {lead && (
-            <p className="type-body-small text-text-secondary mt-1">{lead}</p>
+            <p className="type-body-small text-text-secondary mt-space-1">
+              {lead}
+            </p>
           )}
         </div>
         {children}
@@ -74,7 +76,7 @@ export function Rows({
         {rows.slice(0, shown).map(({ url, title, hash, end }, index) => (
           <li
             key={`${url}-${index}`}
-            className="border-border-subtle flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t py-2.5 [overflow-wrap:anywhere]"
+            className="border-border-subtle gap-x-space-4 gap-y-space-1 py-space-3 flex flex-wrap items-center justify-between border-t [overflow-wrap:anywhere]"
           >
             {hash && (
               <Link href={url} external>

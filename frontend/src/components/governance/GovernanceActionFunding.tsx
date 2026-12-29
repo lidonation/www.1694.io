@@ -1,4 +1,5 @@
 'use client';
+import { Money, moneyValues } from '@/components/formatting/Money';
 import { AddressHandleIdentity } from '@/components/molecules/AddressHandleIdentity';
 import { AttributedEntityLine } from '@/components/entities/AttributedEntityLine';
 import type { EntityAttribution } from '@/lib/entityAttribution';
@@ -12,6 +13,10 @@ import { ExternalLink } from '@/components/ui/ExternalLink';
 import { entityPath } from '@/lib/entityRoutes';
 import { recordHandoff } from '@/lib/external/recordHandoff';
 import { FigureBySource } from '@/components/budget/FigureBySource';
+import {
+  FundingFigures,
+  type FundingFigure,
+} from '@/components/budget/FundingFigures';
 import { FigureStub } from '@/components/budget/FigureStub';
 import { BudgetBar } from '@/components/budget/BudgetBar';
 import {
@@ -23,16 +28,13 @@ import {
 } from '@/components/budget/TreasuryTracking';
 import { milestonesStartOpen, trackingProblem } from '@/lib/treasuryTracking';
 import { useSummaryTranslations } from '@/components/budget/useSummaryTranslations';
-import {
-  adaValue,
-  lovelaceAdaValue,
-  longDateValue,
-} from '@/lib/valueFormatters';
+import { longDateValue } from '@/lib/valueFormatters';
 import type { BudgetFigureValue } from '@/components/budget/figures.types';
 import type {
   ActionCards,
   ActionFigure,
 } from '@/services/requests/governanceActionCards.contract';
+import type { GovernanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
 import {
   ActionCard,
   ActionCopyValue,
@@ -47,12 +49,7 @@ const partKeys = ['paid', 'scheduled', 'paused', 'cancelled'] as const;
 const partsOf = (parts: Record<(typeof partKeys)[number], number>) =>
   partKeys.map((key) => ({ key, value: adaLovelace(parts[key]) }));
 export function ActionAmount({ value }: { value: string }) {
-  const locale = useLocale();
-  return (
-    <span className="type-title-md wrap-anywhere">
-      {adaValue(lovelaceAdaValue(value), locale, 'full', 'signing')}
-    </span>
-  );
+  return <Money lovelace={value} variant="figure" context="signing" />;
 }
 type LimitShare = NonNullable<
   NonNullable<ActionCards['treasury']>['netChangeLimit']
@@ -112,14 +109,11 @@ function LimitShareRing({
       <div className="gap-space-1 flex min-w-0 flex-1 basis-40 flex-col">
         {children}
         <p className="type-body-small">
-          {t('limitShare', {
+          {t.rich('limitShare', {
             percent,
-            limit: adaValue(
-              lovelaceAdaValue(limit.amountLovelace),
-              locale,
-              'short',
-              'headline',
-            ),
+            ...moneyValues({
+              limit: { lovelace: limit.amountLovelace, context: 'headline' },
+            }),
           })}
         </p>
         <p className="type-caption text-text-secondary">
@@ -160,7 +154,7 @@ function SourceFigure({
   const raw = adaLovelace(figure.value);
   const value: BudgetFigureValue =
     raw === null
-      ? { kind: 'quote', text: `${figure.value} ADA` }
+      ? { kind: 'token', ticker: 'ADA', amount: String(figure.value) }
       : { kind: 'ada', lovelace: raw };
   const s = {
     id: 'record',
@@ -260,6 +254,52 @@ function TrackedProjects({
         </p>
       ))}
     </div>
+  );
+}
+/** Requested, awarded and distributed at the head of a treasury withdrawal. */
+export function ActionFundingFigures({
+  record: { status, treasury },
+}: {
+  record: Pick<GovernanceActionDetailRecord, 'status' | 'treasury'>;
+}) {
+  if (!treasury) return null;
+  const { withdrawals, awarded, distributed } = treasury;
+  const requested: FundingFigure =
+    treasury.withdrawalsAvailability === 'not published'
+      ? { missing: 'not-published' }
+      : {
+          lovelace: withdrawals.reduce(
+            (sum, { amountLovelace }) => sum + BigInt(amountLovelace),
+            BigInt(0),
+          ),
+        };
+  let granted: FundingFigure = { lovelace: 0 };
+  let paid: FundingFigure = { lovelace: 0 };
+  if (status === 'voting' || status === 'ratified')
+    granted = paid = { missing: 'not-decided' };
+  else if (status === 'enacted') {
+    granted =
+      'amountLovelace' in awarded
+        ? { lovelace: awarded.amountLovelace }
+        : { missing: 'not-published' };
+    // Where the chain is read, a missing figure is never the organisation's to publish.
+    if (distributed && 'value' in distributed)
+      paid = { value: distributed.value };
+    else if (treasury.distribution?.basis) paid = { missing: 'not-available' };
+    else
+      paid = {
+        missing:
+          distributed?.availability === 'not imported'
+            ? 'not-imported'
+            : 'not-published',
+      };
+  }
+  return (
+    <FundingFigures
+      requested={requested}
+      awarded={granted}
+      distributed={paid}
+    />
   );
 }
 export function ActionTreasury({

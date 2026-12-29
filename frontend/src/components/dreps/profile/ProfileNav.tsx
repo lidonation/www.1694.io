@@ -33,16 +33,16 @@ export function ProfileNav({
       ref={bar}
       aria-label={t('sections')}
       data-profile-nav=""
-      className="bg-surface-page tablet:pb-0 sticky top-0 z-20 py-2"
+      className="bg-surface-page tablet:pb-0 py-space-2 sticky top-0 z-20"
     >
-      <ul className="border-border-subtle tablet:flex hidden max-w-full gap-7 border-b">
+      <ul className="border-border-subtle tablet:flex gap-space-6 hidden max-w-full border-b">
         {tabs.map((tab) => (
           <li key={tab.value} className="flex">
             <Link
               href={tab.href}
               aria-current={tab.value === current ? 'page' : undefined}
               className={cx(
-                'type-label text-text-secondary relative block shrink-0 pt-1 pb-2.5 font-normal whitespace-nowrap no-underline',
+                'type-label text-text-secondary pt-space-1 pb-space-3 relative block shrink-0 font-normal whitespace-nowrap no-underline',
                 'after:absolute after:inset-x-0 after:bottom-0 after:h-0.75',
                 'ui-hover:text-text-primary aria-[current=page]:text-text-primary aria-[current=page]:after:bg-action-primary aria-[current=page]:font-semibold',
                 focusRing,

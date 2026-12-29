@@ -33,7 +33,7 @@ function HandleSlot({
       {handle ? (
         <ADAHandleChip handle={handle} size={stake ? 'inline' : 'label'} />
       ) : (
-        <span aria-hidden="true" className="invisible size-full rounded-full" />
+        <span aria-hidden="true" className="rounded-pill invisible size-full" />
       )}
     </span>
   );
@@ -57,7 +57,7 @@ export function ActivityDRepIdentity({
   const unnamed = !name?.trim();
   return (
     <div ref={ref} className="min-w-0">
-      <div className="grid h-[26px] min-w-0 grid-cols-[minmax(0,max-content)_minmax(0,12rem)] items-center gap-x-2">
+      <div className="gap-x-space-2 grid h-[26px] min-w-0 grid-cols-[minmax(0,max-content)_minmax(0,12rem)] items-center">
         {unnamed ? (
           <div className="col-span-2 grid min-w-0 [contain:inline-size]">
             <HandleSlot
@@ -112,7 +112,7 @@ export function ActivityStakeIdentity({
     <div
       ref={ref}
       data-stake-handle={handle ? 'found' : 'none'}
-      className="flex min-h-5 min-w-0 items-center gap-x-2"
+      className="gap-x-space-2 flex min-h-5 min-w-0 items-center"
     >
       {handle && (
         <span className="flex h-5 max-w-[min(11rem,45%)] min-w-0 shrink items-center">

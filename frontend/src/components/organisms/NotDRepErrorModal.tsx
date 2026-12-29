@@ -39,7 +39,7 @@ export function NotDRepErrorModal({
         </>
       }
     >
-      <div className="flex flex-col gap-4 pb-1">
+      <div className="gap-space-4 pb-space-1 flex flex-col">
         <div>
           <NetworkLabel network={network} />
         </div>

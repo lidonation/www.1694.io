@@ -62,15 +62,15 @@ function getTypeConfig(actionType: string | null | undefined) {
 }
 
 const SkeletonLoader = () => (
-  <div className="flex animate-pulse flex-col gap-3 rounded-xl border border-gray-100 bg-white p-4 shadow-sm">
-    <div className="h-4 w-2/3 rounded bg-gray-200" />
-    <div className="h-3 w-1/3 rounded bg-gray-200" />
-    <div className="h-3 w-1/2 rounded bg-gray-200" />
+  <div className="gap-space-3 p-space-4 rounded-large flex animate-pulse flex-col border border-gray-100 bg-white shadow-sm">
+    <div className="rounded-small h-4 w-2/3 bg-gray-200" />
+    <div className="rounded-small h-3 w-1/3 bg-gray-200" />
+    <div className="rounded-small h-3 w-1/2 bg-gray-200" />
   </div>
 );
 
 const NotFoundState = () => (
-  <div className="flex flex-col gap-2 rounded-xl border border-red-200 bg-white p-4">
+  <div className="gap-space-2 p-space-4 rounded-large flex flex-col border border-red-200 bg-white">
     <p className="text-sm font-medium text-red-500">Proposal not found</p>
   </div>
 );
@@ -119,18 +119,18 @@ const DrepGovActionSubmitCard = ({
   const date = cardData?.blockTime || cardData?.prop_inception_time;
 
   return (
-    <div className="flex w-full flex-col gap-3 rounded-xl border border-gray-100 bg-white p-4 shadow-sm">
+    <div className="gap-space-3 p-space-4 rounded-large flex w-full flex-col border border-gray-100 bg-white shadow-sm">
       {/* Header: type chip + date */}
       <div className="flex items-center justify-between">
         {typeCfg ? (
           <span
-            className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] font-medium ${typeCfg.cls}`}
+            className={`gap-space-2 px-space-3 py-space-1 rounded-pill inline-flex items-center text-[10px] font-medium ${typeCfg.cls}`}
           >
             <img src={typeCfg.icon} className="h-3 w-3" alt="" />
             {typeCfg.label}
           </span>
         ) : (
-          <span className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-1 text-[10px] font-medium text-gray-600">
+          <span className="px-space-3 py-space-1 rounded-pill inline-flex items-center bg-gray-100 text-[10px] font-medium text-gray-600">
             Governance Action
           </span>
         )}

@@ -13,7 +13,7 @@ export function TimelineSkeleton({ label }: { label?: string }) {
       <div aria-hidden="true" aria-busy="true">
         <div
           data-epoch-skeleton
-          className="border-border-subtle flex min-h-16 items-center gap-4 border-b"
+          className="border-border-subtle gap-space-4 flex min-h-16 items-center border-b"
         >
           <Skeleton className="h-5 w-24" />
           <Skeleton className="h-4 w-36" />
@@ -22,10 +22,10 @@ export function TimelineSkeleton({ label }: { label?: string }) {
           <div
             key={row}
             data-activity-skeleton
-            className="grid min-w-0 gap-3 py-4 md:grid-cols-[7.5rem_minmax(0,1fr)]"
+            className="gap-space-3 py-space-4 grid min-w-0 md:grid-cols-[7.5rem_minmax(0,1fr)]"
           >
             <Skeleton className="h-4 w-20" />
-            <div className="border-border-control flex min-h-24 flex-col gap-3 border-s-2 ps-5">
+            <div className="border-border-control gap-space-3 ps-space-5 flex min-h-24 flex-col border-s-2">
               <Skeleton className="h-4 w-24" />
               <Skeleton className="h-5 w-2/3" />
               <Skeleton className="h-4 w-4/5" />
@@ -41,7 +41,7 @@ export function TimelineSkeleton({ label }: { label?: string }) {
 export function PlaceholderPanel({ className }: { className?: string }) {
   return (
     <div
-      className={`border-border-subtle bg-surface-raised rounded-large p-space-5 flex min-w-0 flex-col gap-3 border ${className ?? ''}`}
+      className={`border-border-subtle bg-surface-raised rounded-large p-space-5 gap-space-3 flex min-w-0 flex-col border ${className ?? ''}`}
     >
       <Skeleton className="h-5 w-2/3" />
       <Skeleton className="h-4 w-full" />
@@ -61,16 +61,16 @@ export function ProposalGridSkeleton() {
         <div
           key={slot}
           data-proposal-skeleton
-          className="border-border-subtle bg-surface-raised rounded-large p-space-5 flex min-h-80 flex-col gap-4 border"
+          className="border-border-subtle bg-surface-raised rounded-large p-space-5 gap-space-4 flex min-h-80 flex-col border"
         >
-          <div className="flex gap-2">
+          <div className="gap-space-2 flex">
             <Skeleton className="h-6 w-20" />
             <Skeleton className="h-6 w-24" />
           </div>
           <Skeleton className="h-6 w-4/5" />
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-4 w-2/3" />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="gap-space-3 grid grid-cols-2">
             <Skeleton className="h-10" />
             <Skeleton className="h-10" />
           </div>
@@ -116,17 +116,17 @@ export function RouteSkeleton({
         className="gap-space-5 flex min-w-0 flex-col"
       >
         <Skeleton className="h-5 w-40" />
-        <div className="flex min-w-0 items-center gap-4">
+        <div className="gap-space-4 flex min-w-0 items-center">
           {shape === 'profile' && (
-            <Skeleton className="size-16 shrink-0 rounded-full" />
+            <Skeleton className="rounded-pill size-16 shrink-0" />
           )}
-          <div className="flex min-w-0 flex-1 flex-col gap-3">
+          <div className="gap-space-3 flex min-w-0 flex-1 flex-col">
             <Skeleton className="h-10 w-80 max-w-full" />
             <Skeleton className="h-5 w-2/3" />
           </div>
         </div>
         {shape !== 'notes' && (
-          <div className="border-border-subtle flex flex-wrap gap-3 border-b pb-3">
+          <div className="border-border-subtle gap-space-3 pb-space-3 flex flex-wrap border-b">
             {previewRows.map((row) => (
               <Skeleton key={row} className="rounded-pill h-10 w-24" />
             ))}
@@ -135,7 +135,7 @@ export function RouteSkeleton({
         {(shape === 'profile' ||
           shape === 'voter' ||
           shape === 'analytics') && (
-          <div className="grid gap-3 sm:grid-cols-3">
+          <div className="gap-space-3 grid sm:grid-cols-3">
             {previewRows.map((row) => (
               <PlaceholderPanel key={row} />
             ))}
@@ -154,16 +154,16 @@ export function RouteSkeleton({
             <div data-loading-slot="main">
               <TimelineSkeleton />
             </div>
-            <div data-loading-slot="aside" className="grid gap-3">
+            <div data-loading-slot="aside" className="gap-space-3 grid">
               {previewRows.map((row) => (
                 <PlaceholderPanel key={row} />
               ))}
             </div>
           </div>
         ) : shape === 'form' ? (
-          <div className="grid max-w-2xl gap-5">
+          <div className="gap-space-5 grid max-w-2xl">
             {previewRows.map((row) => (
-              <div key={row} className="grid gap-2">
+              <div key={row} className="gap-space-2 grid">
                 <Skeleton className="h-4 w-32" />
                 <Skeleton className="h-11" />
               </div>

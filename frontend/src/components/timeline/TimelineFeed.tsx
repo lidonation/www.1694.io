@@ -60,7 +60,7 @@ const categoryLabels = {
 } as const;
 type Direction = 'older' | 'newer';
 const control = cx(
-  'type-label min-h-11 cursor-pointer rounded-pill px-3',
+  'type-label min-h-11 cursor-pointer rounded-pill px-space-3',
   outlinedControl,
 );
 
@@ -451,7 +451,7 @@ function TimelineFeedSession({
       <div
         ref={direction === 'older' ? statusOlder : statusNewer}
         tabIndex={-1}
-        className="type-body-small text-text-secondary outline-focus-ring flex min-h-11 flex-wrap items-center gap-3 py-3"
+        className="type-body-small text-text-secondary outline-focus-ring gap-space-3 py-space-3 flex min-h-11 flex-wrap items-center"
       >
         {content}
       </div>
@@ -493,9 +493,9 @@ function TimelineFeedSession({
       return (
         <LoadingPlaceholder label={t('listLoading')}>
           {[0, 1, 2].map((key) => (
-            <div key={key} className="space-y-3 py-4">
+            <div key={key} className="space-y-space-3 py-space-4">
               <Skeleton className="h-5 w-32" />
-              <div className="border-border-subtle rounded-large space-y-3 border p-5">
+              <div className="border-border-subtle rounded-large space-y-space-3 p-space-5 border">
                 <Skeleton className="h-4 w-2/3" />
                 <Skeleton className="h-4 w-full" />
                 <Skeleton className="h-4 w-1/2" />
@@ -545,7 +545,7 @@ function TimelineFeedSession({
           <p
             key={epoch.epochNo}
             data-timeline-epoch={epoch.epochNo}
-            className="type-caption text-text-secondary border-border-subtle border-b py-4"
+            className="type-caption text-text-secondary border-border-subtle py-space-4 border-b"
           >
             {t(epoch.emptyThrough === undefined ? 'emptyEpoch' : 'emptyRun', {
               epoch: epoch.epochNo,
@@ -581,7 +581,7 @@ function TimelineFeedSession({
       className="text-text-primary min-w-0 [overflow-anchor:none]"
     >
       {hasList && position ? (
-        <div className="mb-4 flex flex-wrap items-center gap-3">
+        <div className="mb-space-4 gap-space-3 flex flex-wrap items-center">
           <UiButton
             className={cx('min-h-11 underline', focusRing)}
             onClick={latest}
@@ -605,7 +605,7 @@ function TimelineFeedSession({
       <div
         className={
           hasList
-            ? 'wide:gap-12 grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18.75rem]'
+            ? 'wide:gap-space-7 gap-space-5 grid min-w-0 items-start lg:grid-cols-[minmax(0,1fr)_18.75rem]'
             : 'min-w-0'
         }
       >
@@ -615,7 +615,7 @@ function TimelineFeedSession({
           opening.requested &&
           opening.resolved &&
           opening.requested !== opening.resolved ? (
-            <p className="bg-status-info-bg text-status-info mb-4 rounded p-3">
+            <p className="bg-status-info-bg text-status-info mb-space-4 p-space-3 rounded-small">
               {t(fallbackKey, {
                 requested: opening.requested,
                 resolved: opening.resolved,
@@ -623,7 +623,7 @@ function TimelineFeedSession({
             </p>
           ) : null}
           {stale && (
-            <div className="mb-4">
+            <div className="mb-space-4">
               <Alert kind="warning" title={t('staleTitle')}>
                 {t('staleHelp')}{' '}
                 {figuresSource?.updatedAt ? (
@@ -649,14 +649,14 @@ function TimelineFeedSession({
             </div>
           )}
           {missingDetails && (
-            <div className="mb-4">
+            <div className="mb-space-4">
               <Alert kind="warning" title={t('detailsTitle')}>
                 {t('detailsHelp')}
               </Alert>
             </div>
           )}
           {failedSources.map((source) => (
-            <div key={source} className="mb-4">
+            <div key={source} className="mb-space-4">
               <Alert
                 kind="warning"
                 title={t('sourceFailed', { source: sourceName(source) })}
@@ -673,39 +673,39 @@ function TimelineFeedSession({
             </div>
           ))}
           {ready && pendingSources.length ? (
-            <p className="type-caption text-text-secondary mb-4">
+            <p className="type-caption text-text-secondary mb-space-4">
               {t('sourceLoading', { source: sourceName(pendingSources[0]) })}
             </p>
           ) : null}
           {delegationsUnavailable ? (
-            <p className="type-body-small text-text-secondary mb-4">
+            <p className="type-body-small text-text-secondary mb-space-4">
               {t('delegationsUnavailable')}
             </p>
           ) : null}
           {delegationGap?.state === 'behind' ? (
-            <p className="type-body-small text-text-secondary mb-4">
+            <p className="type-body-small text-text-secondary mb-space-4">
               {t('delegationsBehind', { epoch: delegationGap.throughEpoch })}
             </p>
           ) : null}
           {delegationGap?.state === 'partial' ||
           (delegationGap?.state === 'behind' &&
             delegationGap.fromEpoch !== undefined) ? (
-            <p className="type-body-small text-text-secondary mb-4">
+            <p className="type-body-small text-text-secondary mb-space-4">
               {t('delegationsPartial', { epoch: delegationGap.fromEpoch })}
             </p>
           ) : null}
           {ready && page.completeness?.budgetBallots === 'unavailable' ? (
-            <p className="type-body-small text-text-secondary mb-4">
+            <p className="type-body-small text-text-secondary mb-space-4">
               {t('budgetBallotsUnavailable')}
             </p>
           ) : null}
           {ready && page.completeness?.pollResponses === 'unavailable' ? (
-            <p className="type-body-small text-text-secondary mb-4">
+            <p className="type-body-small text-text-secondary mb-space-4">
               {t('pollResponsesUnavailable')}
             </p>
           ) : null}
           {query.isRefetchError && page && (
-            <div className="mb-4">
+            <div className="mb-space-4">
               <Alert kind="warning" title={t('listError')}>
                 {t('refreshHelp')}{' '}
                 <UiButton
@@ -734,7 +734,7 @@ function TimelineFeedSession({
           {endStatus('older')}
           {ready && page?.hasActivity && page.matchingEventCount !== 0 && (
             <>
-              <p className="type-caption text-text-secondary py-3">
+              <p className="type-caption text-text-secondary py-space-3">
                 {t('range', {
                   first,
                   last,
@@ -742,7 +742,7 @@ function TimelineFeedSession({
                 })}
               </p>
               {!query.hasNextPage ? (
-                <p className="type-body-small border-border-subtle border-t py-4">
+                <p className="type-body-small border-border-subtle py-space-4 border-t">
                   {startText}
                 </p>
               ) : null}

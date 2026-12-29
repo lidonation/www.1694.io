@@ -36,7 +36,7 @@ import { useAccountBoundSession, votingCenterKey } from './useVotingCenter';
 type Period = RecordData['periods'][number];
 const drepName = (period: Period) => period.name ?? period.drep;
 const card =
-  'rounded-large border border-border-subtle bg-surface-raised p-4 sm:p-6';
+  'rounded-large border border-border-subtle bg-surface-raised p-space-4 sm:p-space-5';
 
 function Alignment({ period }: { period: Period }) {
   const t = useTranslations('votingCenter.record');
@@ -76,16 +76,19 @@ export function RecordContents({ data }: { data: RecordData }) {
   }
   return (
     <>
-      <section className={`${card} grid gap-4 break-words`}>
-        <h2 className="type-title-m">{t('alignment', { drep: nowName })}</h2>
-        <p className="type-title-s">
+      <section className={`${card} gap-space-4 grid break-words`}>
+        <h2 className="type-title-md">{t('alignment', { drep: nowName })}</h2>
+        <p className="type-title-sm">
           <Alignment period={current} />
         </p>
-        <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <dl className="gap-space-3 grid grid-cols-2 md:grid-cols-4">
           {recordStatuses.map((status) => (
-            <div key={status} className="rounded-medium bg-surface-sunken p-3">
+            <div
+              key={status}
+              className="rounded-medium bg-surface-sunken p-space-3"
+            >
               <dt>{t(`status.${status}`, { drep: nowName })}</dt>
-              <dd className="type-title-s">
+              <dd className="type-title-sm">
                 {format.number(current.counts[status])}
               </dd>
             </div>
@@ -93,7 +96,7 @@ export function RecordContents({ data }: { data: RecordData }) {
         </dl>
         <p>{t('rule')}</p>
         {earlier.length > 0 && (
-          <ul className="list-disc ps-5">
+          <ul className="ps-space-5 list-disc">
             {earlier.map((p) => (
               <li key={p.id}>
                 {t('earlier', {
@@ -111,8 +114,8 @@ export function RecordContents({ data }: { data: RecordData }) {
       {data.actions.length === 0 ? (
         <p>{t('empty')}</p>
       ) : (
-        <section className="grid gap-4">
-          <h2 className="type-title-m">{t('answers')}</h2>
+        <section className="gap-space-4 grid">
+          <h2 className="type-title-md">{t('answers')}</h2>
           <div className="justify-self-start">
             <SelectButton
               label={t('filter')}
@@ -140,8 +143,8 @@ export function RecordContents({ data }: { data: RecordData }) {
             if (!actions) return null;
             const drep = drepName(period);
             return (
-              <section key={period.id} className="grid gap-3 break-words">
-                <h3 className="type-title-s">
+              <section key={period.id} className="gap-space-3 grid break-words">
+                <h3 className="type-title-sm">
                   {period.toEpoch === null
                     ? t('since', { drep, from: period.fromEpoch })
                     : t('period', {
@@ -150,15 +153,18 @@ export function RecordContents({ data }: { data: RecordData }) {
                         to: period.toEpoch,
                       })}
                 </h3>
-                <ul role="list" className="grid gap-3">
+                <ul role="list" className="gap-space-3 grid">
                   {actions.map((action) => {
                     const anchor = ipfsRationaleUrl.safeParse(action.rationale);
                     const rationale = anchor.success
                       ? rationaleFileUrl(anchor.data)
                       : null;
                     return (
-                      <li key={action.action} className={`${card} grid gap-2`}>
-                        <h4 className="type-title-s">
+                      <li
+                        key={action.action}
+                        className={`${card} gap-space-2 grid`}
+                      >
+                        <h4 className="type-title-sm">
                           {action.title ?? center('review.untitled')}
                         </h4>
                         {action.type && (
@@ -242,7 +248,7 @@ export function RecordContents({ data }: { data: RecordData }) {
 function RecordSignIn() {
   const t = useTranslations('votingCenter.record');
   return (
-    <div className="grid justify-items-start gap-3">
+    <div className="gap-space-3 grid justify-items-start">
       <p>{t('signIn')}</p>
       <Button onClick={() => openWalletMenu('roles')}>{t('signInLink')}</Button>
     </div>
@@ -291,7 +297,7 @@ export function DelegatorRecord() {
     retry: false,
   });
   return (
-    <div className="base_container py-space-6 grid gap-5">
+    <div className="base_container py-space-6 gap-space-5 grid">
       <VotingCenterCrumbs current={t('title')} />
       <h1 className="type-title-xl">{t('title')}</h1>
       {(!session.data || identity) && <DelegatorTabs record />}
@@ -317,7 +323,7 @@ export function DelegatorRecord() {
         <RecordState error={record.error} retry={() => void record.refetch()} />
       ) : record.data && identity ? (
         <>
-          <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="gap-space-3 flex flex-wrap items-center justify-between">
             <p className="break-all">
               {t('signedIn', { address: identity.credential })}
             </p>
@@ -339,8 +345,8 @@ export function DelegatorRecord() {
               {center('disconnect')}
             </Button>
           </div>
-          <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_432px]">
-            <div className="grid min-w-0 gap-5">
+          <div className="gap-space-5 grid items-start lg:grid-cols-[minmax(0,1fr)_432px]">
+            <div className="gap-space-5 grid min-w-0">
               <RecordContents key={identity.credential} data={record.data} />
             </div>
             <DrepMatchPanel
@@ -386,7 +392,7 @@ function Replies({ credential }: { credential: string }) {
     gcTime: 0,
   });
   return (
-    <section className="flex w-full max-w-3xl min-w-0 flex-col items-start gap-4">
+    <section className="gap-space-4 flex w-full max-w-3xl min-w-0 flex-col items-start">
       <h2 className="type-title-md">{t('recordReplies')}</h2>
       {query.isFetching && <p role="status">{t('loading')}</p>}
       {query.isError && !query.isFetching && (
@@ -403,13 +409,13 @@ function Replies({ credential }: { credential: string }) {
         <>
           {!query.data.replies.length && <p>{t('emptyRecord')}</p>}
           {query.data.replies.length > 0 && (
-            <ul className="grid w-full gap-3">
+            <ul className="gap-space-3 grid w-full">
               {query.data.replies.map((reply) => {
                 const id = canonicalGovernanceActionId(reply.action);
                 return (
                   <li
                     key={reply.id}
-                    className="border-border-subtle bg-surface-raised rounded-large flex min-w-0 flex-col gap-3 border p-4 wrap-anywhere"
+                    className="border-border-subtle bg-surface-raised rounded-large gap-space-3 p-space-4 flex min-w-0 flex-col border wrap-anywhere"
                   >
                     <h3 className="type-title-sm">
                       {id ? (
@@ -429,7 +435,7 @@ function Replies({ credential }: { credential: string }) {
             </ul>
           )}
           {(page > 1 || query.data.hasMore) && (
-            <div className="flex flex-wrap gap-2">
+            <div className="gap-space-2 flex flex-wrap">
               <Button
                 variant="secondary"
                 disabled={page === 1}

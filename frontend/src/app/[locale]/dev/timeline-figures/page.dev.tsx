@@ -13,7 +13,7 @@ export default function TimelineFiguresVerification() {
   return (
     <div
       data-list-ready={ready}
-      className="bg-surface-page text-text-primary mx-auto max-w-6xl space-y-4 p-4"
+      className="bg-surface-page text-text-primary space-y-space-4 p-space-4 mx-auto max-w-6xl"
     >
       <h1 className="type-title-md">Timeline figures verification</h1>
       <nav aria-label="Profile tabs">
@@ -42,7 +42,7 @@ export default function TimelineFiguresVerification() {
               {list.epochs.map((epoch) => (
                 <li
                   key={epoch.epochNo}
-                  className="border-border-subtle mb-4 rounded-md border p-4"
+                  className="border-border-subtle mb-space-4 p-space-4 rounded-medium border"
                 >
                   Epoch {epoch.epochNo}
                   <ul>

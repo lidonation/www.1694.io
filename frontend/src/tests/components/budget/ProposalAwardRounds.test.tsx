@@ -5,6 +5,7 @@ import axios from '@/services/axiosInstance';
 import { ProposalAwardRounds } from '@/components/budget/ProposalAwardRounds';
 import { lump } from '../../fixtures/cycleSummary';
 import { expectNoAxeViolations, renderUi } from '../ui/helpers';
+import { wholeText } from '@/tests/utils/wholeText';
 vi.mock('@/services/axiosInstance', () => ({ default: { get: vi.fn() } }));
 beforeEach(() => {
   vi.mocked(axios.get).mockImplementation(async (path) => ({
@@ -40,9 +41,9 @@ function view() {
 }
 test('canonical round summaries retain per-source figures, differences and a complete-only chain sum', async () => {
   const { container } = view();
-  expect(await screen.findAllByText('The two differ by ₳ 1.00.')).toHaveLength(
-    2,
-  );
+  expect(
+    await screen.findAllByText(wholeText('The two differ by ₳ 1.00.')),
+  ).toHaveLength(2);
   const both = screen.getByText('Both rounds').parentElement!;
   expect(within(both).getByText('₳ 11,082,672.00')).toBeInTheDocument();
   expect(
@@ -57,7 +58,7 @@ test('an unavailable round never becomes a zero or a partial both-round total', 
     return { data: lump };
   });
   view();
-  await screen.findByText('The two differ by ₳ 1.00.');
+  await screen.findByText(wholeText('The two differ by ₳ 1.00.'));
   const both = screen.getByText('Both rounds').parentElement!;
   expect(within(both).getByText('Not imported yet')).toBeInTheDocument();
   expect(within(both).queryByText('₳ 5,541,336.00')).not.toBeInTheDocument();

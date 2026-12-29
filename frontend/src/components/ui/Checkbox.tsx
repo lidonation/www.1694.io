@@ -21,7 +21,7 @@ export function Checkbox({
   return (
     <label
       data-slot="label"
-      className="type-body text-text-primary has-data-disabled:text-text-secondary inline-flex min-h-10 cursor-pointer items-center gap-2 has-data-disabled:cursor-not-allowed"
+      className="type-body text-text-primary has-data-disabled:text-text-secondary gap-space-2 inline-flex min-h-10 cursor-pointer items-center has-data-disabled:cursor-not-allowed"
     >
       <UiCheckbox
         checked={checked}

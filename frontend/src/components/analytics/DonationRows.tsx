@@ -3,12 +3,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Button as UiButton } from '@ui-sdk/react/button';
+import { Money } from '@/components/formatting/Money';
 import { Table } from '@/components/ui/Table';
 import { Button } from '@/components/ui/Button';
 import { ExplorerLink } from '@/components/ui/ExternalLink';
 import { cx, focusRing } from '@/components/ui/classes';
 import { longDateValue } from '@/lib/valueFormatters';
-import { shortAddress, useWholeAda } from './donationFormat';
+import { shortAddress, wholeAda } from './donationFormat';
 import { DonorLine } from './DonorLine';
 import { useTreasuryTranslations } from './useTreasuryTranslations';
 import type { DonationRowsProps } from './donor.types';
@@ -36,8 +37,7 @@ export function DonationRows({ rows, onName, onClaim }: DonationRowsProps) {
       if (link === document.activeElement) break;
     }
   }, [all]);
-  const wholeAda = useWholeAda();
-  const amount = (row: TreasuryDonation) => wholeAda(row.amount);
+  const amount = (row: TreasuryDonation) => <Money {...wholeAda(row.amount)} />;
   const paidFrom = (row: TreasuryDonation) => {
     if (row.kind === 'deposit_not_returned')
       return <DonorLine depositKind={row.depositKind} />;
@@ -48,7 +48,7 @@ export function DonationRows({ rows, onName, onClaim }: DonationRowsProps) {
             {row.wallets.map((wallet) => (
               <li
                 key={wallet.stakeAddress ?? wallet.address}
-                className="py-3 first:pt-0 last:pb-0"
+                className="py-space-3 first:pt-0 last:pb-0"
               >
                 <DonorLine
                   wallet={wallet}
@@ -69,7 +69,7 @@ export function DonationRows({ rows, onName, onClaim }: DonationRowsProps) {
         ) ? (
           <UiButton
             className={cx(
-              'type-label text-action-primary rounded-small ui-hover:text-action-primary-hover mt-3 cursor-pointer text-start underline underline-offset-4',
+              'type-label text-action-primary rounded-small ui-hover:text-action-primary-hover mt-space-3 cursor-pointer text-start underline underline-offset-4',
               focusRing,
             )}
             onClick={() => onClaim(row)}
@@ -87,24 +87,24 @@ export function DonationRows({ rows, onName, onClaim }: DonationRowsProps) {
     />
   );
   if (!rows.length)
-    return <p className="type-body-small mt-4">{t('noDonations')}</p>;
+    return <p className="type-body-small mt-space-4">{t('noDonations')}</p>;
   return (
-    <div ref={table} className="mt-4 grid min-w-0 gap-3">
+    <div ref={table} className="mt-space-4 gap-space-3 grid min-w-0">
       <Table
         caption={t('donations')}
         density="compact"
         rows={all ? rows : rows.slice(0, PREVIEW_ROWS)}
         getRowKey={(row) => row.reference}
         renderCard={(row) => (
-          <div className="grid min-w-0 gap-3">
-            <div className="flex min-w-0 items-start justify-between gap-3">
+          <div className="gap-space-3 grid min-w-0">
+            <div className="gap-space-3 flex min-w-0 items-start justify-between">
               {transaction(row)}
               <span className="type-body-small shrink-0 text-end tabular-nums">
                 {amount(row)}
               </span>
             </div>
             <dl>
-              <dt className="type-caption-strong text-text-secondary mb-2">
+              <dt className="type-caption-strong text-text-secondary mb-space-2">
                 {donor('paidFrom')}
               </dt>
               <dd>{paidFrom(row)}</dd>
@@ -160,7 +160,7 @@ function DonationTransaction({
   return (
     <div
       data-first-revealed={firstRevealed || undefined}
-      className="grid min-w-0 gap-1"
+      className="gap-space-1 grid min-w-0"
     >
       <ExplorerLink kind="transaction" id={row.transaction} label={shortened}>
         <span className="type-mono-small wrap-anywhere" translate="no">

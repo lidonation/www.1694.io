@@ -32,7 +32,7 @@
   .reference-full-layout:has(> .reference-tally:not(:empty)) {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 440px;
-    column-gap: 48px;
+    column-gap: var(--spacing-space-7);
     align-items: start;
   }
   .reference-full-layout > .reference-top {
@@ -51,7 +51,7 @@
   .timeline-note-layout:has(> .timeline-note-excerpt) {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 24px;
+    column-gap: var(--spacing-space-5);
     align-items: start;
   }
   .reference-compact-layout > .reference-top {

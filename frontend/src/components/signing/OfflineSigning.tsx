@@ -18,7 +18,7 @@ function Step({
   children: React.ReactNode;
 }) {
   return (
-    <li className="grid grid-cols-[1.5rem_minmax(0,1fr)] gap-x-3 gap-y-2">
+    <li className="gap-x-space-3 gap-y-space-2 grid grid-cols-[1.5rem_minmax(0,1fr)]">
       <span aria-hidden className="type-label text-text-secondary">
         {number}
       </span>
@@ -61,10 +61,10 @@ export function OfflineSigning({
     setTimeout(() => URL.revokeObjectURL(url), 0);
   };
   return (
-    <div className="grid min-w-0 gap-4">
+    <div className="gap-space-4 grid min-w-0">
       <SigningBadges networkId={challenge.networkId} />
       <p>{intro ?? t('offlineIntro')}</p>
-      <ol className="grid gap-5">
+      <ol className="gap-space-5 grid">
         <Step
           number={1}
           title={t(
@@ -84,7 +84,7 @@ export function OfflineSigning({
           />
         </Step>
       </ol>
-      <div className="grid justify-items-start gap-2">
+      <div className="gap-space-2 grid justify-items-start">
         <p className="type-caption text-text-secondary">
           {t('offlineTransfer')}
         </p>

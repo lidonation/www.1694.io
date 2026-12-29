@@ -3,6 +3,7 @@
 import { useId, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocale, useNow, useTranslations } from 'next-intl';
+import { moneyValues } from '@/components/formatting/Money';
 import { ChartCard } from '@/components/charts/ChartCard';
 import {
   ChartTableSwitch,
@@ -122,13 +123,16 @@ export function NetworkDRepVotingPowerHistory() {
           onRetry={() => {
             void query.refetch();
           }}
-          sentence={({ format }) =>
+          sentence={() =>
             latest
-              ? t('latest', {
+              ? t.rich('latest', {
                   epoch: latest.epoch,
-                  amount: format(
-                    lovelaceAdaValue(latest.credentialed_voting_power_lovelace),
-                  ),
+                  ...moneyValues({
+                    amount: {
+                      lovelace: latest.credentialed_voting_power_lovelace,
+                      context: 'signing',
+                    },
+                  }),
                   count: latest.credentialed_drep_count,
                 })
               : t('noSnapshots')

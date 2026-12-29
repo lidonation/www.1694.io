@@ -90,6 +90,8 @@ async function both(topic: Topic, change: Record<string, unknown> = {}) {
   const { container } = renderUi(
     <Figures answer={answer} useContent={useContent} />,
   );
+  for (const tip of container.querySelectorAll('[role="tooltip"]'))
+    tip.remove();
   return {
     outcome,
     result,
@@ -119,7 +121,7 @@ test.each([
   ],
   [
     'dreps',
-    ['243 / 1,045', '4,090,105,710.884432 / ₳ 549.65M less', '53%', '76%'],
+    ['243 / 1,045', '₳ 4.09B / ₳ 549.65M less', '53%', '76%'],
     {
       activeDReps: 243,
       registeredDReps: 1045,

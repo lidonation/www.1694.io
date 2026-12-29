@@ -53,7 +53,7 @@ describe('server poll tally', () => {
     };
     renderUi(<VoteResultsCard group={group} poll={poll} />);
     expect(screen.getByText('1,001')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: /12\.500001/ })).toBeInTheDocument();
+    expect(screen.getByText(/12\.500001/)).toBeInTheDocument();
     expect(screen.getByText(/62\.5000%/)).toBeInTheDocument();
     expect(
       screen.getByText('5 DReps have unknown voting power.'),

@@ -6,6 +6,7 @@ import {
 } from '@/components/governance/GovernanceActionFunding';
 import type { ActionCards } from '@/services/requests/governanceActionCards.contract';
 import { renderUi } from './ui/helpers';
+import { wholeText } from '@/tests/utils/wholeText';
 const missing = {
   availability: 'not published' as const,
   reason: 'No public figure',
@@ -110,7 +111,7 @@ test('an enacted award states its share of the Net Change Limit in words beside 
     <ActionTreasury treasury={r} status="enacted" groupName="Intersect" />,
   );
   expect(
-    screen.getByText(/^24% of the ₳\s500M Net Change Limit$/),
+    screen.getByText(wholeText(/^24% of the ₳\s500M Net Change Limit$/)),
   ).toBeVisible();
   expect(screen.getByText('Epochs 613 to 713')).toBeVisible();
   expect(

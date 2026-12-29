@@ -8,6 +8,10 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
 import { Alert } from '@/components/ui/Alert';
+import {
+  FundingFigures,
+  fundingFigure,
+} from '@/components/budget/FundingFigures';
 import { Badge } from '@/components/ui/Badge';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { entityTrail } from '@/lib/pageTrails';
@@ -333,6 +337,14 @@ function ProposalRow({ proposal }: { proposal: EntityProfileProposal }) {
       >
         {proposal.group.name} · {proposal.cycle.label}
       </p>
+      {proposal.funding && (
+        <FundingFigures
+          variant="inline"
+          requested={fundingFigure(proposal.funding.requested)}
+          awarded={fundingFigure(proposal.funding.awarded)}
+          distributed={fundingFigure(proposal.funding.distributed)}
+        />
+      )}
     </li>
   );
 }
@@ -601,19 +613,19 @@ export function EntityProfile({
         <>
           <h1 className="sr-only">{t('loading')}</h1>
           <LoadingPlaceholder label={t('loading')}>
-            <div className="flex gap-4">
-              <Skeleton className="size-12 shrink-0 rounded-full" />
-              <div className="grid flex-1 gap-2">
+            <div className="gap-space-4 flex">
+              <Skeleton className="rounded-pill size-12 shrink-0" />
+              <div className="gap-space-2 grid flex-1">
                 <Skeleton className="h-10 w-2/3" />
                 <Skeleton className="h-5 w-1/2" />
               </div>
             </div>
             <div className="gap-space-6 shell:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] grid">
-              <div className="grid gap-6">
+              <div className="gap-space-5 grid">
                 <PlaceholderPanel className="min-h-44" />
                 <PlaceholderPanel className="min-h-48" />
               </div>
-              <div className="grid content-start gap-6">
+              <div className="gap-space-5 grid content-start">
                 <PlaceholderPanel className="min-h-36" />
                 <PlaceholderPanel className="min-h-40" />
               </div>
@@ -643,7 +655,7 @@ export function EntityProfile({
         </StatePanel>
       )}
       {!loading && profile && (
-        <div data-content-reveal className="min-w-0">
+        <div data-content-reveal className="gap-space-6 flex min-w-0 flex-col">
           <Loaded profile={profile} />
         </div>
       )}

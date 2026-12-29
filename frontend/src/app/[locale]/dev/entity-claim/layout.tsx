@@ -6,6 +6,7 @@ export default routeMessagesLayout([
   'entityClaim',
   'entityOwnership',
   'entityParts',
+  'fundingFigures',
   'entityProfile',
   'treasuryTracking',
 ]);

@@ -28,9 +28,9 @@ export function NoteDraftStatus({
   const [discarding, setDiscarding] = useState(false);
   const [discardFailed, setDiscardFailed] = useState(false);
   return (
-    <div className="type-body-small text-text-secondary space-y-3">
+    <div className="type-body-small text-text-secondary space-y-space-3">
       {restoredAt && (
-        <div className="space-y-2">
+        <div className="space-y-space-2">
           <p role="status">
             {t.rich(edit ? 'editRestored' : 'restored', {
               date: () => (

@@ -2,7 +2,7 @@ import React from 'react';
 
 const BecomeADrepCard = () => {
   return (
-    <div className="my-8 flex justify-center text-zinc-100">
+    <div className="my-space-6 flex justify-center text-zinc-100">
       <img
         src="/img/becomeDrepImg.png"
         alt="Handholdingcardanocoin"

@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react';
 import { useNow, useTranslations } from 'next-intl';
+import { moneyValues } from '@/components/formatting/Money';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import {
@@ -15,9 +16,7 @@ import { parseRawSignerJSON } from '@/auth/cardanoSigner';
 import { SignerCommand } from '@/components/signing/SignerCommand';
 import { SignerJSONInput } from '@/components/signing/SignerJSONInput';
 import { Link } from '@/components/ui/Link';
-import { useAdaFormatter } from '@/components/formatting/Values';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
-import { lovelaceAsAda } from '@/lib/votingCenter';
 import type {
   SigningActions,
   SigningBatch,
@@ -49,7 +48,7 @@ function PaymentStep({
 }) {
   const payment = useTranslations('votingCenter.rolePayment');
   return (
-    <div className="space-y-2">
+    <div className="space-y-space-2">
       <p>{payment('awaitingWallet')}</p>
       {onSign && (
         <Button variant="secondary" disabled={disabled} onClick={onSign}>
@@ -82,7 +81,7 @@ function OfflinePaymentProof({
   const t = useTranslations('votingCenter.rolePayment');
   if (!/^[0-9a-f]{64}$/i.test(txHash)) return null;
   return (
-    <div className="grid min-w-0 gap-2">
+    <div className="gap-space-2 grid min-w-0">
       <p>{t('offlineInstructions')}</p>
       <SignerCommand
         command={`cardano-signer sign --data-hex ${txHash} --secret-key payment.skey --json`}
@@ -155,11 +154,11 @@ function ProofForm({
       <p className="type-caption text-text-secondary">
         {offlineText('offlineSaveJSON')}
       </p>
-      <details className="flex flex-col gap-3">
+      <details className="gap-space-3 flex flex-col">
         <summary className="type-label cursor-pointer">
           {t('otherMethods')}
         </summary>
-        <div className="mt-3 flex flex-col items-start gap-3">
+        <div className="mt-space-3 gap-space-3 flex flex-col items-start">
           {wallet && (
             <Button
               variant="secondary"
@@ -211,9 +210,9 @@ function ProofForm({
 
 function Command({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex min-w-0 flex-col gap-1">
+    <div className="gap-space-1 flex min-w-0 flex-col">
       <span className="type-label">{label}</span>
-      <code className="bg-surface-sunken rounded-medium p-2 wrap-anywhere">
+      <code className="bg-surface-sunken rounded-medium p-space-2 wrap-anywhere">
         {value}
       </code>
     </div>
@@ -230,7 +229,6 @@ function SigningBatchView({
   const t = useTranslations('votingCenter');
   const s = useTranslations('votingCenter.roleSigning');
   const payment = useTranslations('votingCenter.rolePayment');
-  const ada = useAdaFormatter();
   const now = useNow({ updateInterval: 1000 }).getTime();
   const [verified, setVerified] = useState<ReadonlySet<string>>(new Set());
   const [busy, setBusy] = useState<string>();
@@ -321,7 +319,7 @@ function SigningBatchView({
     if (state === 'awaiting_signature')
       return (
         <>
-          <div className="grid min-w-0 gap-1">
+          <div className="gap-space-1 grid min-w-0">
             <span className="type-label">{s('signCommand')}</span>
             {matchesSignerCommand(tx) ? (
               <SignerCommand command={tx.commands.sign} />
@@ -391,7 +389,7 @@ function SigningBatchView({
             <summary className="type-label cursor-pointer">
               {payment('offline')}
             </summary>
-            <div className="mt-3">{offline}</div>
+            <div className="mt-space-3">{offline}</div>
           </details>
         </>
       );
@@ -400,7 +398,7 @@ function SigningBatchView({
   }
   if (!transactions.length) return <p role="status">{s('empty')}</p>;
   return (
-    <div className="flex w-full min-w-0 flex-col items-start gap-4">
+    <div className="gap-space-4 flex w-full min-w-0 flex-col items-start">
       {batch.reopened && (
         <Alert kind="info" title={s('reopened')}>
           {s('reopenedBody')}
@@ -422,7 +420,7 @@ function SigningBatchView({
       <p role="status">{statusText()}</p>
       <div ref={list} className="w-full min-w-0">
         <Accordion
-          className="flex w-full min-w-0 flex-col gap-3"
+          className="gap-space-3 flex w-full min-w-0 flex-col"
           value={open ? [open] : []}
           onValueChange={([value]) => setChosen(value ?? '')}
         >
@@ -437,10 +435,10 @@ function SigningBatchView({
                   <AccordionHeader render={<h2 />} className="type-title-sm">
                     <AccordionTrigger
                       data-transaction-trigger={tx.txHash}
-                      className="flex min-h-11 w-full items-center gap-3 p-4 text-start focus-visible:outline"
+                      className="gap-space-3 p-space-4 flex min-h-11 w-full items-center text-start focus-visible:outline"
                     >
                       <StepMarker state={markerState(i)} number={i + 1} />
-                      <span className="flex min-w-0 flex-1 flex-col gap-1">
+                      <span className="gap-space-1 flex min-w-0 flex-1 flex-col">
                         <span>
                           {t('ballot.transaction', {
                             index: i + 1,
@@ -455,14 +453,20 @@ function SigningBatchView({
                   </AccordionHeader>
                   <AccordionPanel>
                     {current && (
-                      <div className="flex min-w-0 flex-col gap-4 px-4 pb-4">
+                      <div className="gap-space-4 px-space-4 pb-space-4 flex min-w-0 flex-col">
                         <Command label={s('hash')} value={tx.txHash} />
                         <p>
-                          {s('fee', {
-                            amount: ada(lovelaceAsAda(tx.feeLovelace), 'list'),
-                          })}
+                          {s.rich(
+                            'fee',
+                            moneyValues({
+                              amount: {
+                                lovelace: tx.feeLovelace,
+                                context: 'signing',
+                              },
+                            }),
+                          )}
                         </p>
-                        <ul className="flex flex-col gap-1">
+                        <ul className="gap-space-1 flex flex-col">
                           {tx.votes.map((vote) => {
                             const id = canonicalGovernanceActionId(vote.action);
                             return (
@@ -549,7 +553,7 @@ export function RoleSigning({
 }) {
   const t = useTranslations('votingCenter.roleSigning');
   return (
-    <div className="base_container py-space-6 flex min-w-0 flex-col items-start gap-4">
+    <div className="base_container py-space-6 gap-space-4 flex min-w-0 flex-col items-start">
       <h1 className="type-title-xl">{title ?? t('title')}</h1>
       {load.state === 'loading' && <p role="status">{t('loading')}</p>}
       {load.state === 'locked' && (

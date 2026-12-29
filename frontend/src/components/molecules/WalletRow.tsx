@@ -40,7 +40,7 @@ export function WalletRow({
     <Button
       disabled={disabled}
       onClick={() => onSelect(wallet)}
-      className={`border-border-control bg-surface-raised text-text-primary ui-hover:bg-surface-sunken flex min-h-14 w-full cursor-pointer items-center gap-4 rounded-lg border px-4 py-3 text-start ${focusRing}`}
+      className={`border-border-control bg-surface-raised text-text-primary ui-hover:bg-surface-sunken gap-space-4 px-space-4 py-space-3 rounded-medium flex min-h-14 w-full cursor-pointer items-center border text-start ${focusRing}`}
     >
       <img
         src={wallet.icon}

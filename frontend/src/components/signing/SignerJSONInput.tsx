@@ -52,11 +52,11 @@ export function SignerJSONInput({
     }
   }
   return (
-    <div className="grid min-w-0 gap-2">
+    <div className="gap-space-2 grid min-w-0">
       <Field>
         <FieldLabel>{pasteLabel ?? t('offlinePaste')}</FieldLabel>
         <Textarea
-          className={`${inputBase} rounded-medium h-auto min-h-24 p-3 font-mono text-sm`}
+          className={`${inputBase} rounded-medium p-space-3 type-mono h-auto min-h-24`}
           dir="ltr"
           rows={4}
           value={json}
@@ -72,7 +72,7 @@ export function SignerJSONInput({
           }}
         />
       </Field>
-      <div className="flex flex-wrap gap-2">
+      <div className="gap-space-2 flex flex-wrap">
         <Button
           disabled={busy || reading || !json.trim()}
           onClick={() => {

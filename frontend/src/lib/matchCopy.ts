@@ -4,12 +4,6 @@ import type {
 } from '@/services/requests/treasuryMatches';
 import { shortDate, type Writes } from './reviewCopy';
 
-const ada = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 6 });
-/** Exact, to the last lovelace. */
-export const adaAmount = (lovelace: string) => {
-  const digits = lovelace.padStart(7, '0');
-  return `₳${ada.format(`${digits.slice(0, -6)}.${digits.slice(-6)}` as `${number}`)}`;
-};
 export const withdrawalTitle = (
   item: Pick<TreasuryWithdrawal, 'title' | 'id'>,
 ) => item.title?.trim() || item.id;

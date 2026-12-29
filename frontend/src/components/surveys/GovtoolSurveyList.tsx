@@ -50,7 +50,7 @@ export function GovtoolSurveyRows({ rows }: { rows: GovtoolSurveyRow[] }) {
               </span>
             </div>
             <p className="type-body-small">{poll('question')}</p>
-            <ul className="type-body-small text-text-secondary list-disc ps-5">
+            <ul className="type-body-small text-text-secondary ps-space-5 list-disc">
               <li>{poll('yes')}</li>
               <li>{poll('no')}</li>
             </ul>

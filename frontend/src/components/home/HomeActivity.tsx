@@ -59,7 +59,7 @@ export function HomeActivity({
     >
       {isLoading ? <TimelineSkeleton label={t('loading')} /> : null}
       {!isLoading && isError && !data?.items.length ? (
-        <div className="bg-surface-sunken rounded-large p-5">
+        <div className="bg-surface-sunken rounded-large p-space-5">
           <StatePanel
             variant="page"
             headingLevel={3}

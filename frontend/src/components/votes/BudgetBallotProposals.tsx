@@ -22,11 +22,11 @@ export function BudgetBallotProposals({
 }) {
   const t = useTranslations('ekklesiaResults');
   return (
-    <ul className="flex flex-col gap-2">
+    <ul className="gap-space-2 flex flex-col">
       {proposals.map((proposal) => (
         <li
           key={proposal.id}
-          className="type-body-small flex flex-wrap items-baseline gap-x-3"
+          className="type-body-small gap-x-space-3 flex flex-wrap items-baseline"
         >
           <Link href={`/cardano-governance-proposals/${proposal.id}`}>
             {proposal.title}

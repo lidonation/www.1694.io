@@ -5,8 +5,8 @@ export type FooterMetric<Label extends ReactNode = string> = {
   label: Label;
 } & (
   | { state: 'loading' | 'unavailable' }
-  | { state: 'available'; value: string; observedAt?: string }
-  | { state: 'stale'; value: string; observedAt: string }
+  | { state: 'available'; value: ReactNode; observedAt?: string }
+  | { state: 'stale'; value: ReactNode; observedAt: string }
 );
 
 export type FooterContribution = {

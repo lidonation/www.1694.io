@@ -94,7 +94,7 @@ export function VersionCard({
     result?.textSource ?? (original ? new URL(original).hostname : null);
   return (
     <aside
-      className="cip-source constitution-card rounded-medium border-border-subtle bg-surface-raised flex flex-col gap-4 border p-5 wrap-anywhere"
+      className="cip-source constitution-card rounded-medium border-border-subtle bg-surface-raised gap-space-4 p-space-5 flex flex-col border wrap-anywhere"
       aria-labelledby="constitution-version-title"
     >
       <h2 id="constitution-version-title" className="type-label">
@@ -102,7 +102,7 @@ export function VersionCard({
       </h2>
       <dl className="type-body-small">
         <dt>{t('fVersion')}</dt>
-        <dd className="flex flex-wrap items-center gap-2">
+        <dd className="gap-space-2 flex flex-wrap items-center">
           <span lang="en">{version.name}</span>
           <Badge kind={badge.kind}>{t(badge.key)}</Badge>
         </dd>
@@ -146,7 +146,7 @@ export function VersionCard({
           )}
         </dd>
         <dt>{t('fText')}</dt>
-        <dd className="flex flex-col items-start gap-1">
+        <dd className="gap-space-1 flex flex-col items-start">
           <span>
             {host && result?.text
               ? t(result.textCheck === 'match' ? 'fTextVal' : 'fTextMismatch', {

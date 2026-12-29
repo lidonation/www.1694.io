@@ -75,7 +75,7 @@ const StatusChip = ({ status }: StatusProps) => {
   return (
     <Box
       component="span"
-      className={`rounded-full px-2 py-1 text-center text-xs font-normal text-nowrap ${statusClass}`}
+      className={`px-space-2 py-space-1 rounded-pill text-center text-xs font-normal text-nowrap ${statusClass}`}
     >
       {status}
     </Box>

@@ -178,7 +178,7 @@ function FigureChart({
                   {chart.rows.map((row) => (
                     <li
                       key={row.key}
-                      className="flex flex-wrap justify-between gap-2"
+                      className="gap-space-2 flex flex-wrap justify-between"
                     >
                       <span>{row.label}</span>
                       <span className="tabular-nums">
@@ -218,13 +218,13 @@ function FigureChart({
             <caption className="sr-only">{chart.title}</caption>
             <thead>
               <tr>
-                <th scope="col" className="p-2 text-start">
+                <th scope="col" className="p-space-2 text-start">
                   {t('item')}
                 </th>
-                <th scope="col" className="p-2 text-start">
+                <th scope="col" className="p-space-2 text-start">
                   {t('measure')}
                 </th>
-                <th scope="col" className="p-2 text-end">
+                <th scope="col" className="p-space-2 text-end">
                   {t(chart.amount ? 'amount' : 'count')}
                 </th>
               </tr>
@@ -236,11 +236,11 @@ function FigureChart({
                     key={`${row.key}/${part.key}`}
                     className="border-border-subtle border-t"
                   >
-                    <th scope="row" className="p-2 text-start">
+                    <th scope="row" className="p-space-2 text-start">
                       {row.label}
                     </th>
-                    <td className="p-2">{part.label}</td>
-                    <td className="p-2 text-end tabular-nums">
+                    <td className="p-space-2">{part.label}</td>
+                    <td className="p-space-2 text-end tabular-nums">
                       {format(part.value)}
                     </td>
                   </tr>

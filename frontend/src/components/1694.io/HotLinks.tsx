@@ -106,15 +106,15 @@ const HotLinks = ({ seethrough }: HotLinksProps) => {
 
   return (
     <div
-      className={`my-5 ${seethrough ? 'bg-white/50' : 'bg-white'} w-full overflow-hidden`}
+      className={`my-space-5 ${seethrough ? 'bg-white/50' : 'bg-white'} w-full overflow-hidden`}
     >
-      <div className="flex w-full flex-row flex-wrap items-center justify-center gap-3 p-4 md:p-8">
+      <div className="gap-space-3 p-space-4 md:p-space-6 flex w-full flex-row flex-wrap items-center justify-center">
         {links
           .sort((a, b) => a.title.localeCompare(b.title))
           .map((item) => (
             <div
               key={item.title}
-              className="flex items-center justify-center rounded-2xl bg-blue-100 px-2 py-1"
+              className="px-space-2 py-space-1 rounded-large flex items-center justify-center bg-blue-100"
             >
               <a
                 href={item.link}

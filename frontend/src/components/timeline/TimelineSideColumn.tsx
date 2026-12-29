@@ -39,10 +39,10 @@ export function TimelineSideColumn({
   const renderFigures = () => {
     if (figures.isError)
       return (
-        <div className="type-body-small space-y-3">
+        <div className="type-body-small space-y-space-3">
           <p>{t('figuresError')}</p>
           <UiButton
-            className={cx('rounded-pill min-h-11 px-3', outlinedControl)}
+            className={cx('rounded-pill px-space-3 min-h-11', outlinedControl)}
             onClick={() => void figures.refetch()}
           >
             {t('retry')}
@@ -69,7 +69,7 @@ export function TimelineSideColumn({
     return (
       <>
         <TimelineNumbers summary={figures.data.summary} automatic={automatic} />
-        <p className="type-caption text-text-secondary mt-4">{source}</p>
+        <p className="type-caption text-text-secondary mt-space-4">{source}</p>
         {figures.data.coverage === 'unknown' && (
           <p className="type-caption text-text-secondary">
             {t('figuresCoverage')}
@@ -82,17 +82,17 @@ export function TimelineSideColumn({
     <aside
       ref={column}
       aria-label={t('numbers')}
-      className="flex min-w-0 flex-col gap-4 lg:sticky lg:top-[var(--sticky-aside-top,24px)]"
+      className="gap-space-4 flex min-w-0 flex-col lg:sticky lg:top-[var(--sticky-aside-top,24px)]"
     >
       <Collapsible
         open={open}
         onOpenChange={setOpen}
-        className="border-border-subtle bg-surface-raised rounded-large border p-4"
+        className="border-border-subtle bg-surface-raised rounded-large p-space-4 border"
       >
         <h3 className="type-title-sm">
           <CollapsibleTrigger
             className={cx(
-              'flex min-h-11 w-full items-center justify-between gap-3 text-start',
+              'gap-space-3 flex min-h-11 w-full items-center justify-between text-start',
               focusRing,
             )}
             onKeyDown={toggleOnActivationKey(setOpen)}
@@ -101,7 +101,7 @@ export function TimelineSideColumn({
             <span aria-hidden="true">{open ? '⌃' : '⌄'}</span>
           </CollapsibleTrigger>
         </h3>
-        <CollapsiblePanel className="type-body-small text-text-secondary flex flex-col gap-3 pt-3">
+        <CollapsiblePanel className="type-body-small text-text-secondary gap-space-3 pt-space-3 flex flex-col">
           <p>{t(automatic ? 'automaticReadingChain' : 'readingChain')}</p>
           {!automatic ? <p>{t('readingNotes')}</p> : null}
           <p>{t(automatic ? 'automaticReadingLinks' : 'readingTitles')}</p>
@@ -111,11 +111,11 @@ export function TimelineSideColumn({
         data-timeline-figures=""
         aria-busy={figures.isFetching || undefined}
         className={cx(
-          'border-border-subtle bg-surface-raised rounded-large border p-4',
+          'border-border-subtle bg-surface-raised rounded-large p-space-4 border',
           automatic ? 'min-h-[18rem]' : 'min-h-[48rem]',
         )}
       >
-        <h3 className="type-title-sm mb-4">{t('numbers')}</h3>
+        <h3 className="type-title-sm mb-space-4">{t('numbers')}</h3>
         {renderFigures()}
       </div>
     </aside>

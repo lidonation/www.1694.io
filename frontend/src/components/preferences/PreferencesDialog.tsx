@@ -83,14 +83,16 @@ export function PreferencesDialog({
         </>
       }
     >
-      <p className="type-body-small text-text-secondary pb-4">{t('privacy')}</p>
+      <p className="type-body-small text-text-secondary pb-space-4">
+        {t('privacy')}
+      </p>
       <PreferencesList
         governanceActionsAvailable={governanceActionsAvailable}
         alert={
           store.status === 'not saved' && (
             <div
               role="alert"
-              className={`${statusClasses.warning} rounded-medium border p-3`}
+              className={`${statusClasses.warning} rounded-medium p-space-3 border`}
             >
               <p className="type-body-strong">{t('couldNotSave')}</p>
               <p className="type-body-small">{t('storageReason')}</p>

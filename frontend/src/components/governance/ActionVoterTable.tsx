@@ -2,10 +2,10 @@
 
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
+import { Money } from '@/components/formatting/Money';
 import { Link } from '@/navigation';
 import { Table, type TableColumn } from '@/components/ui/Table';
 import { cx, focusRing } from '@/components/ui/classes';
-import { useAdaFormatter } from '@/components/formatting/Values';
 import { lovelaceAdaValue } from '@/lib/valueFormatters';
 import { shortenDRepId } from '@/lib/drepListIdentity';
 import { drepLinkPath } from '@/lib/profileTabs';
@@ -145,7 +145,6 @@ export function useVoterColumns(
   { voted = true }: { voted?: boolean } = {},
 ): TableColumn<GovernanceActionVote>[] {
   const t = useTranslations('governanceActionVoters');
-  const formatAda = useAdaFormatter();
   const committee = body === 'committee';
   const columns: TableColumn<GovernanceActionVote>[] = [
     {
@@ -173,7 +172,7 @@ export function useVoterColumns(
         return ada === null ? (
           <Unknown label={t('powerUnknown')} />
         ) : (
-          formatAda(ada, 'list')
+          <Money value={ada} />
         );
       },
     });

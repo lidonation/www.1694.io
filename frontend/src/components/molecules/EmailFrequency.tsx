@@ -58,12 +58,12 @@ export function EmailFrequency({
         onValueChange={(next) => void choose(next === 'daily')}
       />
       {(saving ?? daily) && (
-        <p className="type-caption text-text-secondary mt-1">
+        <p className="type-caption text-text-secondary mt-space-1">
           {t('emailFrequencyHelp')}
         </p>
       )}
       {error && (
-        <p role="alert" className="type-caption text-status-danger mt-1">
+        <p role="alert" className="type-caption text-status-danger mt-space-1">
           {error}
         </p>
       )}

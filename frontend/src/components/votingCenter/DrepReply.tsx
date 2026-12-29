@@ -123,7 +123,7 @@ export function DrepReply({
   const mode = dialog?.mode ?? 'post';
   const showError = error && error !== 'failed';
   return (
-    <div className="border-border-subtle flex min-w-0 flex-col items-start gap-3 border-t pt-4">
+    <div className="border-border-subtle gap-space-3 pt-space-4 flex min-w-0 flex-col items-start border-t">
       <h3 ref={heading} tabIndex={-1} className="type-title-sm">
         {t('heading')}
       </h3>
@@ -145,7 +145,7 @@ export function DrepReply({
         <p className="type-body-small">{t('different')}</p>
       )}
       {query.isSuccess && (reply || vote) && (
-        <div className="flex flex-wrap gap-2">
+        <div className="gap-space-2 flex flex-wrap">
           <Button
             variant="secondary"
             onClick={() => open(reply ? 'edit' : 'post')}
@@ -173,7 +173,7 @@ export function DrepReply({
         size="rationale"
       >
         <form
-          className="flex flex-col gap-4"
+          className="gap-space-4 flex flex-col"
           noValidate
           onSubmit={(event) => void submit(event)}
         >
@@ -193,7 +193,7 @@ export function DrepReply({
               )}
               <Field
                 invalid={showError ? true : undefined}
-                className="flex flex-col gap-1.5"
+                className="gap-space-2 flex flex-col"
               >
                 <FieldLabel className="type-label">{t('label')}</FieldLabel>
                 <Textarea
@@ -207,7 +207,7 @@ export function DrepReply({
                     setText(next);
                     setError(undefined);
                   }}
-                  className={`type-body bg-surface-raised border-border-control rounded-medium w-full resize-y border p-3 ${focusRing}`}
+                  className={`type-body bg-surface-raised border-border-control rounded-medium p-space-3 w-full resize-y border ${focusRing}`}
                 />
                 <FieldDescription className="type-caption text-text-secondary">
                   {t('count', { count: text.length, limit: replyLimit })} ·{' '}
@@ -226,7 +226,7 @@ export function DrepReply({
               {t('tryAgain')}
             </Alert>
           )}
-          <div className="flex flex-wrap gap-2">
+          <div className="gap-space-2 flex flex-wrap">
             <Button type="submit" pending={working}>
               {t(mode === 'edit' ? 'save' : mode)}
             </Button>

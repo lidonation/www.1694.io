@@ -89,7 +89,7 @@ function Steps({ cycle }: { cycle: MboProcessCycle }) {
       </p>
       <ol
         aria-labelledby={id}
-        className="type-body gap-space-2 flex list-decimal flex-col ps-6"
+        className="type-body gap-space-2 ps-space-5 flex list-decimal flex-col"
       >
         {cycle.steps.map((step) => (
           <li key={step.key}>

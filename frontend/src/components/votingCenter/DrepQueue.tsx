@@ -1,5 +1,6 @@
 'use client';
 
+import { moneyValues } from '@/components/formatting/Money';
 import { ActionListLoading } from '@/components/governance/ActionListLoading';
 import { useMemo, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
@@ -10,7 +11,6 @@ import { usePreferences } from '@/hooks/usePreferences';
 import { dateValue } from '@/lib/valueFormatters';
 import { CONFIGURED_NETWORK_ID } from '@/constants';
 import type { GovernanceSession } from '@/auth/governanceSession';
-import { useAdaFormatter } from '@/components/formatting/Values';
 import { actionTypeKeys } from '@/components/governance/actionPresentation';
 import { CastVoteCard } from './CastVoteCard';
 import { pendingVotes } from './pendingVotes';
@@ -23,7 +23,6 @@ import { StatePanel } from '@/components/ui/StatePanel';
 import { Alert } from '@/components/ui/Alert';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import {
-  lovelaceAsAda,
   countByFilter,
   matchesFilter,
   orderQueue,
@@ -135,7 +134,6 @@ export function DrepQueue({
   const role = signing?.role ?? 'drep';
   const ballot = useBallot(session.credential, role);
   const types = useTranslations('governanceReference.type');
-  const ada = useAdaFormatter();
   const format = useFormatter();
   const closesIn = useClosesIn();
   const [readFilter, setReadFilter] = useState<StatusFilter>('all');
@@ -206,10 +204,12 @@ export function DrepQueue({
   const drepLead = (d: NonNullable<typeof drep>) => {
     const name = d.name ?? t('unnamed');
     if (d.stakeLovelace === null) return name;
-    const stake = ada(lovelaceAsAda(d.stakeLovelace), 'headline');
+    const stake = moneyValues({
+      stake: { lovelace: d.stakeLovelace, context: 'headline' },
+    });
     return d.delegators === null
-      ? t('leadNoCount', { name, stake })
-      : t('lead', { name, delegators: d.delegators, stake });
+      ? t.rich('leadNoCount', { name, ...stake })
+      : t.rich('lead', { name, delegators: d.delegators, ...stake });
   };
   const renderLead = ({ signals }: QueueAction) => {
     if (signals.tooClose || !signals.lead) return t('tooClose');
@@ -222,7 +222,7 @@ export function DrepQueue({
     if (!row.signals.count)
       return <span className="text-text-secondary">{t('noSignals')}</span>;
     return (
-      <span className="flex flex-col gap-0.5">
+      <span className="gap-space-1 flex flex-col">
         <span className="type-body-strong">
           {total === null
             ? t('signalledCount', { count: row.signals.count })
@@ -263,7 +263,7 @@ export function DrepQueue({
       return <ActionListLoading label={t('loading')} />;
     if (!signing && query.isError)
       return (
-        <div className="flex max-w-[40rem] flex-col items-start gap-4">
+        <div className="gap-space-4 flex max-w-[40rem] flex-col items-start">
           <Alert kind="danger" title={t('failed.title')}>
             {t('failed.body')}
           </Alert>
@@ -291,7 +291,7 @@ export function DrepQueue({
       );
     return (
       <>
-        <div className="grid grid-cols-2 items-end gap-3">
+        <div className="gap-space-3 grid grid-cols-2 items-end">
           <div className="min-w-0">
             <SelectButton
               label={t('statusLabel')}
@@ -365,7 +365,7 @@ export function DrepQueue({
                         ) : (
                           title
                         )}
-                        <span className="type-caption text-text-secondary mt-1 block font-normal">
+                        <span className="type-caption text-text-secondary mt-space-1 block font-normal">
                           {typeLabel(row)}
                         </span>
                       </th>
@@ -421,7 +421,7 @@ export function DrepQueue({
               ),
               footer: (
                 <>
-                  <span className="flex flex-wrap items-center gap-2">
+                  <span className="gap-space-2 flex flex-wrap items-center">
                     <QueueStatusBadge
                       status={row.queueStatus}
                       withLine={false}
@@ -454,7 +454,7 @@ export function DrepQueue({
   if (signing?.detail) return rows[0] ? renderRow(rows[0]) : null;
   if (signing)
     return (
-      <div className="flex min-w-0 flex-col gap-5">
+      <div className="gap-space-5 flex min-w-0 flex-col">
         {drep && role === 'drep' && (
           <p className="type-body text-text-secondary">{drepLead(drep)}</p>
         )}
@@ -468,8 +468,8 @@ export function DrepQueue({
       className="ballot-page base_container py-space-6 gap-space-5 flex min-w-0 flex-col wrap-anywhere"
     >
       <VotingCenterCrumbs />
-      <header className="flex flex-col gap-2">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+      <header className="gap-space-2 flex flex-col">
+        <div className="gap-space-3 flex flex-wrap items-center justify-between">
           <h1 className="type-title-xl">{t('title')}</h1>
           {onCast && <Button onClick={onCast}>{t('read.edit')}</Button>}
           {onRead && (
@@ -487,12 +487,12 @@ export function DrepQueue({
         ) : null}
       </header>
       {onCast ? (
-        <div className="flex min-w-0 flex-col gap-5">
+        <div className="gap-space-5 flex min-w-0 flex-col">
           {renderBody()}
           {(query.isError || (query.isSuccess && !rows.length)) && readFallback}
         </div>
       ) : (
-        <div className="flex min-w-0 flex-col gap-5">
+        <div className="gap-space-5 flex min-w-0 flex-col">
           <Ballot
             credential={session.credential}
             actions={query.data?.actions ?? []}
@@ -502,7 +502,7 @@ export function DrepQueue({
           {renderBody()}
         </div>
       )}
-      <div className="flex flex-wrap gap-2">
+      <div className="gap-space-2 flex flex-wrap">
         {castMode}
         <Button variant="text" onClick={onSignOut}>
           {t('signOut')}

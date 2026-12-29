@@ -145,8 +145,8 @@ export function ProfileRoleSigning({
   else if (batch) load = { state: 'loaded', batch };
 
   return (
-    <section className="flex min-w-0 flex-col gap-4">
-      <div className="base_container flex min-w-0 flex-col gap-2 pt-6">
+    <section className="gap-space-4 flex min-w-0 flex-col">
+      <div className="base_container gap-space-2 pt-space-5 flex min-w-0 flex-col">
         <p>{t('intro')}</p>
         <p className="wrap-anywhere">
           <span className="text-text-secondary">{t('drep')} </span>
@@ -158,7 +158,7 @@ export function ProfileRoleSigning({
         </p>
       </div>
       {needsPayer ? (
-        <div className="base_container flex min-w-0 flex-col items-start gap-3">
+        <div className="base_container gap-space-3 flex min-w-0 flex-col items-start">
           <Alert kind="warning" title={t('payerTitle')}>
             {t('payerBody')}
           </Alert>
@@ -195,7 +195,7 @@ export function ProfileRoleSigning({
           {t('buildFailed')}
         </p>
       )}
-      <div className="base_container pb-6">
+      <div className="base_container pb-space-5">
         <Button variant="secondary" onClick={onCancel}>
           {t('back')}
         </Button>

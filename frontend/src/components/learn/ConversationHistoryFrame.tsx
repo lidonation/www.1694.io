@@ -17,10 +17,10 @@ export function ConversationHistoryFrame({
   const t = useTranslations('cipHistory');
   return (
     <section
-      className="cip-history mt-12 flex min-w-0 flex-col gap-6"
+      className="cip-history mt-space-7 gap-space-5 flex min-w-0 flex-col"
       aria-labelledby={HISTORY_ID}
     >
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="gap-space-3 flex flex-wrap items-center">
         <h2 id={HISTORY_ID} className="type-title-md text-text-primary">
           {t('title')}
         </h2>

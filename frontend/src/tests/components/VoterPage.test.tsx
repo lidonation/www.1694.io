@@ -136,9 +136,9 @@ describe('public voter page', () => {
     ).toHaveClass('sr-only');
     expect(screen.getByText('Live stake')).toBeInTheDocument();
     expect(screen.getByText('Delegating since')).toBeInTheDocument();
-    expect(
-      screen.getByRole('img', { name: '₳\u00a00.00' }).closest('dd'),
-    ).toHaveClass('type-mono-large');
+    expect(screen.getByText('₳ 0').closest('dd')).toHaveClass(
+      'type-mono-large',
+    );
     expect(screen.getAllByText(/Epoch 571/).length).toBeGreaterThan(0);
     expect(screen.queryByText('No name provided')).not.toBeInTheDocument();
     expect(
@@ -283,7 +283,7 @@ describe('public voter page', () => {
       screen.getByText('Could not load delegation history'),
     ).toBeInTheDocument();
     expect(screen.queryByText('Never delegated')).not.toBeInTheDocument();
-    expect(screen.queryByText('₳ 0.00')).not.toBeInTheDocument();
+    expect(screen.queryByText('₳ 0')).not.toBeInTheDocument();
   });
   it('preserves locale in both links and dates, and shares heading/figures with Impact', () => {
     show(data(), {}, 'de', true);

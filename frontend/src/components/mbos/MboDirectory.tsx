@@ -211,7 +211,7 @@ export function MboDirectory({
                   className="rounded-large border-border-subtle bg-surface-raised gap-space-5 p-space-5 flex min-w-0 flex-col border motion-safe:animate-[pulse_2s_ease-in-out_2]"
                 >
                   <div className="gap-space-4 flex items-center">
-                    <Skeleton className="size-12 shrink-0 rounded-full" />
+                    <Skeleton className="rounded-pill size-12 shrink-0" />
                     <Skeleton className="h-5 w-1/2" />
                   </div>
                   <Skeleton className="h-4 w-full" />

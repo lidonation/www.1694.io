@@ -159,7 +159,7 @@ function QueueColumn({
           aria-current={current ? 'page' : undefined}
           aria-label={queueName(q, waiting)}
           className={cx(
-            'type-body text-text-primary rounded-small flex min-h-10 items-center justify-between gap-2 border-s-[3px] px-3 py-2 no-underline',
+            'type-body text-text-primary rounded-small gap-space-2 px-space-3 py-space-2 flex min-h-10 items-center justify-between border-s-[3px] no-underline',
             current
               ? 'bg-surface-raised border-s-action-primary type-body-strong'
               : 'ui-hover:bg-state-hover border-s-transparent',
@@ -178,13 +178,15 @@ function QueueColumn({
     <>
       <nav
         aria-label="Review queues"
-        className="lg:sticky-rail hidden content-start lg:-mx-1 lg:flex lg:flex-col lg:gap-2 lg:p-1"
+        className="lg:sticky-rail lg:-mx-space-1 lg:gap-space-2 lg:p-space-1 hidden content-start lg:flex lg:flex-col"
       >
-        <h2 className="type-label text-text-secondary px-3">Waiting for you</h2>
-        <ul className="flex flex-col gap-1">{reviewQueues.map(link)}</ul>
-        <hr className="border-border-subtle my-2" />
-        <h2 className="type-label text-text-secondary px-3">Look up</h2>
-        <ul className="flex flex-col gap-1">{link('entities')}</ul>
+        <h2 className="type-label text-text-secondary px-space-3">
+          Waiting for you
+        </h2>
+        <ul className="gap-space-1 flex flex-col">{reviewQueues.map(link)}</ul>
+        <hr className="border-border-subtle my-space-2" />
+        <h2 className="type-label text-text-secondary px-space-3">Look up</h2>
+        <ul className="gap-space-1 flex flex-col">{link('entities')}</ul>
       </nav>
       <div className="lg:hidden">
         <SelectButton

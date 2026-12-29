@@ -29,7 +29,7 @@ const CopyToClipboard = ({
 
   return (
     <div
-      className={`clipboard-text flex cursor-pointer gap-1 ${className} ${textToPrecede ? 'flex-row-reverse' : 'flex-row'}`}
+      className={`clipboard-text gap-space-1 flex cursor-pointer ${className} ${textToPrecede ? 'flex-row-reverse' : 'flex-row'}`}
       onClick={handleCopy}
     >
       <p className={`max-w-full break-all ${textStyles || ''}`}>

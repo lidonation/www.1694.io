@@ -206,7 +206,7 @@ export default function ProfileHostingPage() {
   }, [owner, id, locale, router]);
   if (!isAuthenticated || !owner)
     return (
-      <section className="flex flex-col gap-4 p-6">
+      <section className="gap-space-4 p-space-5 flex flex-col">
         <h1 className="type-title-xl">{t('sessionTitle')}</h1>
         <p>{t('sessionBody')}</p>
         <Button onClick={() => requestSignIn()}>{t('signIn')}</Button>
@@ -214,7 +214,7 @@ export default function ProfileHostingPage() {
     );
   if (owner.network !== CONFIGURED_NETWORK_ID)
     return (
-      <section className="p-6">
+      <section className="p-space-5">
         <h1 className="type-title-xl">{t('networkTitle')}</h1>
         <p>{t('networkBody')}</p>
       </section>
@@ -222,7 +222,7 @@ export default function ProfileHostingPage() {
   if (!draft.ready) return <p role="status">{t('opening')}</p>;
   if (!id || !draft.draft)
     return (
-      <section className="p-6">
+      <section className="p-space-5">
         <p role="status">{t('empty')}</p>
         <Button href="/dreps/workflow/profile/update/step1">{t('edit')}</Button>
       </section>
@@ -501,7 +501,7 @@ function HostingSession({
         onContinue={(anchor) => void sign(anchor)}
       />
       {failed ? (
-        <p role="alert" className="type-body text-status-danger px-6">
+        <p role="alert" className="type-body text-status-danger px-space-5">
           {t('signingError')}
         </p>
       ) : null}

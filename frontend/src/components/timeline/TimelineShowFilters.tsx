@@ -25,8 +25,8 @@ export function TimelineShowFilters({
   const id = useId();
   return (
     <div>
-      <fieldset className="mb-4 flex flex-wrap items-center gap-2">
-        <legend className="type-label float-start me-3 py-2">
+      <fieldset className="mb-space-4 gap-space-2 flex flex-wrap items-center">
+        <legend className="type-label me-space-3 py-space-2 float-start">
           {t('show')}
         </legend>
         {TIMELINE_CATEGORIES.map((chip) => (
@@ -44,7 +44,7 @@ export function TimelineShowFilters({
         ))}
       </fieldset>
       {votesOnly ? (
-        <p id={id} className="type-body-small text-text-secondary mb-4">
+        <p id={id} className="type-body-small text-text-secondary mb-space-4">
           {description}
         </p>
       ) : null}

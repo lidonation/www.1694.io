@@ -9,7 +9,7 @@ import { mboPageFrame } from '@/lib/mboRoutes';
 export const mboDetailFrame =
   'gap-space-6 py-space-6 text-text-primary flex min-w-0 flex-col';
 export const mboDetailGrid =
-  'gap-space-6 grid min-w-0 items-start min-[1024px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]';
+  'gap-space-6 grid min-w-0 items-start shell:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]';
 
 function RecoveryBreadcrumbs({ slug, name }: { slug: string; name: string }) {
   const shell = useTranslations('shell');
@@ -36,7 +36,7 @@ export function MboDetailLoading({ slug }: { slug: string }) {
             <span className="sr-only">{t('loadingGroup')}</span>
             <span
               aria-hidden="true"
-              className="bg-border-subtle block h-[1lh] w-72 max-w-full rounded"
+              className="bg-border-subtle rounded-small block h-[1lh] w-72 max-w-full"
             />
           </h1>
           <PlaceholderPanel className="min-h-24" />

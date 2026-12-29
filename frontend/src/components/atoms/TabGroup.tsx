@@ -71,10 +71,10 @@ const TabGroup: React.FC<TabGroupProps> = ({
           href={tab.path}
           prefetch={true}
           scroll={false}
-          className={`px-16 py-4 transition-colors duration-200 focus:outline-none ${
+          className={`px-space-8 py-space-4 transition-colors duration-200 focus:outline-none ${
             activeTab === tab.id
-              ? 'rounded-t-lg border-b-2 border-blue-800 bg-white text-blue-800'
-              : 'rounded-t-lg bg-blue-50 text-gray-500 hover:text-gray-800'
+              ? 'rounded-t-medium border-b-2 border-blue-800 bg-white text-blue-800'
+              : 'rounded-t-medium bg-blue-50 text-gray-500 hover:text-gray-800'
           }`}
           aria-current={activeTab === tab.id ? 'page' : undefined}
         >

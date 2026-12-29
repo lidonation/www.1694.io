@@ -16,7 +16,7 @@ import type { ConstitutionDocument } from '@/services/requests/getConstitutionTe
 import { CopyHash } from './VersionActions';
 
 const card =
-  'rounded-medium border-border-subtle bg-surface-raised flex flex-col gap-3 border p-5';
+  'rounded-medium border-border-subtle bg-surface-raised flex flex-col gap-space-3 border p-space-5';
 
 function GuardCard({
   icon,
@@ -31,13 +31,13 @@ function GuardCard({
 }) {
   return (
     <div className={card}>
-      <h3 className="type-title-sm flex items-center gap-2">
+      <h3 className="type-title-sm gap-space-2 flex items-center">
         <span className={tone}>
           <Icon name={icon} size={20} />
         </span>
         {title}
       </h3>
-      <ul className="type-body-small flex list-disc flex-col gap-2 ps-5">
+      <ul className="type-body-small gap-space-2 ps-space-5 flex list-disc flex-col">
         {children}
       </ul>
     </div>
@@ -62,19 +62,19 @@ export function Guardrails({
   return (
     <section
       aria-labelledby={constitutionGuardrailsId}
-      className="flex flex-col gap-5"
+      className="gap-space-5 flex flex-col"
     >
       <div>
         <h2 id={constitutionGuardrailsId} className="cip-anchor type-title-lg">
           {t('guardHead')}
         </h2>
-        <p className="text-text-secondary mt-2">{t('guardIntro')}</p>
+        <p className="text-text-secondary mt-space-2">{t('guardIntro')}</p>
       </div>
       {hash ? (
         <div className={card}>
           <h3 className="type-title-sm">{t('scriptHead')}</h3>
           <p className="type-body-small">{t('scriptBody')}</p>
-          <div className="flex flex-col items-start gap-2">
+          <div className="gap-space-2 flex flex-col items-start">
             <code lang="en" className="type-mono-small wrap-anywhere">
               {hash}
             </code>
@@ -93,7 +93,7 @@ export function Guardrails({
           ) : null}
         </div>
       ) : null}
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="gap-space-4 grid grid-cols-1 md:grid-cols-2">
         <GuardCard
           icon="circle-check"
           tone="text-status-success"
@@ -108,7 +108,7 @@ export function Guardrails({
           <li>{t('judged3')}</li>
         </GuardCard>
       </div>
-      <div className="constitution-history-links flex flex-wrap items-center gap-x-5">
+      <div className="constitution-history-links gap-x-space-5 flex flex-wrap items-center">
         {appendix ? (
           <Link href={`#${appendix}`}>{t('readAppendix')}</Link>
         ) : null}

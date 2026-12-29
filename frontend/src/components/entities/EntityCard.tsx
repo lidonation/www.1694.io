@@ -2,13 +2,11 @@
 
 import { useId } from 'react';
 import { useFormatter } from 'next-intl';
+import { Money } from '@/components/formatting/Money';
 import { FigureStub } from '@/components/budget/FigureStub';
-import { AssetAmount } from '@/components/budget/TreasuryTracking';
 import { CatalystSummaryStrip } from '@/components/catalyst/CatalystSummaryStrip';
-import { useAdaFormatter } from '@/components/formatting/Values';
 import { Link } from '@/components/ui/Link';
 import { entityPath } from '@/lib/entityRoutes';
-import { lovelaceAdaValue } from '@/lib/valueFormatters';
 import { AwardedAmounts, AwardsMissing } from './AwardedTotals';
 import { EntityStatusBadge } from './EntityStatusBadge';
 import { EntityTile } from './EntityTile';
@@ -23,7 +21,6 @@ function CardFigure({
   missing: EntityCardProps['missing'];
 }) {
   const t = useEntityTranslations();
-  const ada = useAdaFormatter();
   if (figure.kind === 'group')
     return <p className="type-body-small">{t('card.groupFigures')}</p>;
   return (
@@ -32,16 +29,21 @@ function CardFigure({
         {t(figure.kind === 'usdm' ? 'card.paidInUsdm' : 'card.awarded')}
       </p>
       {figure.kind === 'totals' && (
-        <AwardedAmounts totals={figure.totals} className="type-title-md" />
+        <AwardedAmounts totals={figure.totals} variant="figure" />
       )}
       {figure.kind === 'awarded' && (
-        <p className="type-title-md">
-          {ada(lovelaceAdaValue(figure.lovelace), 'list')}
+        <p>
+          <Money lovelace={figure.lovelace} variant="figure" tooltip={false} />
         </p>
       )}
       {figure.kind === 'usdm' && (
-        <p className="type-title-md">
-          <AssetAmount asset="USDM" amount={figure.amount} />
+        <p>
+          <Money
+            value={figure.amount}
+            currency="USDM"
+            variant="figure"
+            context="signing"
+          />
         </p>
       )}
       {figure.kind === 'not-attributable' && (

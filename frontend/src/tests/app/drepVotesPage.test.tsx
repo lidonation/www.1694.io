@@ -180,7 +180,7 @@ test('voting record bar splits closed-action votes in proportion', () => {
     'didNotVote',
   ]);
   expect(segments[0]).toHaveStyle({ flexGrow: '3' });
-  expect(segments[2]).toHaveClass('bg-border-control', 'rounded-full');
+  expect(segments[2]).toHaveClass('bg-border-control', 'rounded-pill');
 });
 test('a vote on an open action is visible but excluded from the closed-action summary', () => {
   nav.params = '';

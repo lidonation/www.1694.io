@@ -47,11 +47,11 @@ const cases: Record<string, MandateActionField> = {
 };
 export default function MandatePage() {
   return (
-    <div className="base_container flex min-w-0 flex-col gap-6 py-6">
+    <div className="base_container gap-space-5 py-space-5 flex min-w-0 flex-col">
       <h1 className="type-title-xl">
         Mandate action verification — invented fixture data
       </h1>
-      <div className="flex flex-wrap gap-3">
+      <div className="gap-space-3 flex flex-wrap">
         {(['1694', 'govtool', 'adastat'] as const).map((view) => (
           <Button
             key={view}
@@ -67,13 +67,13 @@ export default function MandatePage() {
           data-theme={theme}
           data-mandate-theme={theme}
           aria-label={theme}
-          className="bg-surface-page text-text-primary flex min-w-0 flex-col gap-6 p-4"
+          className="bg-surface-page text-text-primary gap-space-5 p-space-4 flex min-w-0 flex-col"
         >
           {Object.entries(cases).map(([name, value]) => (
             <div
               data-mandate-case={name}
               key={name}
-              className="flex min-w-0 flex-col gap-5"
+              className="gap-space-5 flex min-w-0 flex-col"
             >
               <div data-form="compact">
                 <MandateActionCard mandate={value} compact />

@@ -1,5 +1,5 @@
 'use client';
-import { AdaAmount } from '@/components/formatting/Values';
+import { Money } from '@/components/formatting/Money';
 import { useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
@@ -12,7 +12,6 @@ import { QUERY_KEYS } from '@/constants/queryKeys';
 import { dRepPhraseProcessor } from '@/lib/utils';
 import { getDrepMatches } from '@/services/requests/drepMatch';
 import { useMatchScoreText } from '@/components/votingCenter/DrepMatchPanel';
-import { lovelaceAdaValue } from '@/lib/valueFormatters';
 import { Button } from '../ui/Button';
 import { Alert } from '../ui/Alert';
 import { TransactionReviewDialog } from './TransactionReviewDialog';
@@ -119,7 +118,7 @@ export function DelegationConfirmation(props: DelegationConfirmationProps) {
       {!match && (
         <p>{t(currentId ? 'replacing' : 'changes', { name: currentName })}</p>
       )}
-      <dl className="grid min-w-0 gap-2">
+      <dl className="gap-space-2 grid min-w-0">
         <dt className="type-caption text-text-secondary">{t('drepId')}</dt>
         <dd className="font-mono wrap-anywhere">{props.targetId}</dd>
         <dt className="type-caption text-text-secondary">
@@ -139,7 +138,7 @@ export function DelegationConfirmation(props: DelegationConfirmationProps) {
               </p>
             ))}
           {currentId && currentName !== currentId && (
-            <span className="mt-1 block font-mono">{currentId}</span>
+            <span className="mt-space-1 block font-mono">{currentId}</span>
           )}
         </dd>
         {match && (
@@ -155,15 +154,15 @@ export function DelegationConfirmation(props: DelegationConfirmationProps) {
         )}
       </dl>
       {match && (
-        <div className="grid gap-2">
-          <p className="type-title-s">{matchText('changes')}</p>
-          <ul className="list-disc space-y-1 ps-5">
+        <div className="gap-space-2 grid">
+          <p className="type-title-sm">{matchText('changes')}</p>
+          <ul className="space-y-space-1 ps-space-5 list-disc">
             <li>{matchText('power')}</li>
             <li>{matchText('answers')}</li>
             <li>{matchText('notes')}</li>
             <li>{matchText('record')}</li>
           </ul>
-          <p className="type-title-s">{matchText('transaction')}</p>
+          <p className="type-title-sm">{matchText('transaction')}</p>
           <p>{matchText('certificate')}</p>
           {!props.registrationRequired && <p>{matchText('noDeposit')}</p>}
           <p>{matchText('rule')}</p>
@@ -174,8 +173,8 @@ export function DelegationConfirmation(props: DelegationConfirmationProps) {
           kind="info"
           title={t.rich('deposit', {
             amount: () => (
-              <AdaAmount
-                value={lovelaceAdaValue(String(protocol.data.key_deposit))}
+              <Money
+                lovelace={String(protocol.data.key_deposit)}
                 context="signing"
               />
             ),
@@ -213,8 +212,8 @@ export function DelegationConfirmation(props: DelegationConfirmationProps) {
           {t.rich('ownRetirementBody', {
             id: props.ownDrepRetirement.id,
             amount: () => (
-              <AdaAmount
-                value={lovelaceAdaValue(props.ownDrepRetirement!.deposit)}
+              <Money
+                lovelace={props.ownDrepRetirement!.deposit}
                 context="signing"
               />
             ),

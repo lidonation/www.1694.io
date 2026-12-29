@@ -16,7 +16,7 @@ import type { SurveyListRow } from '@/services/requests/surveys.contract';
 import { surveyPath } from '@/components/surveys/surveyRows';
 
 const control =
-  'rounded-medium border border-current px-3 py-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2';
+  'rounded-medium border border-current px-space-3 py-space-2 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2';
 
 export function SurveyCarousel({ rows }: { rows: SurveyListRow[] }) {
   const t = useTranslations('surveySpotlight');
@@ -72,19 +72,19 @@ export function SurveyCarousel({ rows }: { rows: SurveyListRow[] }) {
           {rows.map((row, index) => (
             <CarouselItem
               key={surveyPath(row)}
-              className="min-w-0 shrink-0 basis-full p-1"
+              className="p-space-1 min-w-0 shrink-0 basis-full"
             >
               <strong>
                 {t('title')}
                 {multiple && ` · ${index + 1} / ${rows.length}`}
               </strong>
               <h2
-                className="type-title-lg my-2 line-clamp-2 wrap-anywhere"
+                className="type-title-lg my-space-2 line-clamp-2 wrap-anywhere"
                 dir="auto"
               >
                 {row.title?.trim() || list('untitled')}
               </h2>
-              <div className="type-body-small flex flex-wrap gap-x-4">
+              <div className="type-body-small gap-x-space-4 flex flex-wrap">
                 {row.end_epoch !== null && (
                   <span>{list('closes', { epoch: row.end_epoch })}</span>
                 )}
@@ -98,7 +98,7 @@ export function SurveyCarousel({ rows }: { rows: SurveyListRow[] }) {
                 prefetch={false}
                 href={surveyPath(row)}
                 aria-label={`${t('take')}: ${row.title?.trim() || list('untitled')}`}
-                className="rounded-medium bg-action-on-primary text-action-primary focus-visible:outline-action-on-primary mt-4 inline-flex items-center gap-1 px-4 py-2 font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="rounded-medium bg-action-on-primary text-action-primary focus-visible:outline-action-on-primary mt-space-4 gap-space-1 px-space-4 py-space-2 inline-flex items-center font-semibold hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
               >
                 {t('take')}
                 <Icon name="arrow-right" size={16} />
@@ -108,7 +108,7 @@ export function SurveyCarousel({ rows }: { rows: SurveyListRow[] }) {
         </CarouselContent>
       </CarouselViewport>
       {multiple && (
-        <div className="mt-3 flex flex-wrap gap-2 ps-1">
+        <div className="mt-space-3 gap-space-2 ps-space-1 flex flex-wrap">
           <CarouselPlayToggle className={control}>
             {(state) => (state.playing ? t('pause') : t('play'))}
           </CarouselPlayToggle>

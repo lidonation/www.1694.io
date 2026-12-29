@@ -228,13 +228,13 @@ const NewProfile = () => {
   );
 
   return (
-    <div className="flex w-full flex-col gap-5 p-10">
-      <div className="flex flex-col gap-5">
+    <div className="gap-space-5 p-space-7 flex w-full flex-col">
+      <div className="gap-space-5 flex flex-col">
         <h1 className="text-4xl font-bold text-zinc-800">
           Create Your DRep Campaign
         </h1>
         {dRepIDToClaimBech32 && (
-          <div className="flex flex-row flex-wrap gap-1 lg:flex-nowrap">
+          <div className="gap-space-1 flex flex-row flex-wrap lg:flex-nowrap">
             <CopyToClipboard
               text={dRepIDToClaimBech32}
               textStyles="text-slate-500"

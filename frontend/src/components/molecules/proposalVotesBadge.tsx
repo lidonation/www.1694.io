@@ -20,7 +20,7 @@ export default function ProposalVotesBadge({
 
   if (isPollVoteLoading) {
     return (
-      <Box className="mt-2 flex items-center gap-2">
+      <Box className="mt-space-2 gap-space-2 flex items-center">
         <CircularProgress size={16} />
         <Typography variant="body2" color="text.secondary">
           Checking vote...
@@ -45,7 +45,7 @@ export default function ProposalVotesBadge({
         : null;
 
   return icon ? (
-    <Box className="mt-2 flex flex-col items-center">
+    <Box className="mt-space-2 flex flex-col items-center">
       <Typography variant="subtitle2" sx={{ fontWeight: 'semi-bold' }}>
         Voted
       </Typography>

@@ -5,6 +5,7 @@ export default routeMessagesLayout([
   'catalystProposals',
   'entityOwnership',
   'entityParts',
+  'fundingFigures',
   'entityProfile',
   'entityTies',
   'entityWalletTransaction',

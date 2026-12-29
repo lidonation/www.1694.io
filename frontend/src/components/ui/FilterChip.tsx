@@ -17,7 +17,7 @@ export function FilterChip({ label, onRemove, ...props }: FilterChipProps) {
       aria-label={t('removeFilter', { filter: label })}
       onClick={() => onRemove()}
       className={cx(
-        'type-body-small rounded-pill inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 ps-3 pe-2 data-disabled:cursor-not-allowed',
+        'type-body-small rounded-pill gap-space-2 ps-space-3 pe-space-2 inline-flex h-8 shrink-0 cursor-pointer items-center data-disabled:cursor-not-allowed',
         outlinedControl,
       )}
     >
@@ -51,7 +51,7 @@ export function ToggleFilterChip({
         onPressedChange(value);
       }}
       className={cx(
-        'type-body-small rounded-pill data-pressed:border-action-primary data-pressed:text-action-primary relative inline-flex h-9 items-center gap-2 border px-3 after:absolute after:inset-x-0 after:-inset-y-1 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-pressed:border-2',
+        'type-body-small rounded-pill data-pressed:border-action-primary data-pressed:text-action-primary gap-space-2 px-space-3 relative inline-flex h-9 items-center border after:absolute after:inset-x-0 after:-inset-y-1 aria-disabled:cursor-not-allowed aria-disabled:opacity-50 data-pressed:border-2',
         outlinedControl,
       )}
     >

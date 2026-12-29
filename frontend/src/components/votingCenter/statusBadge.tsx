@@ -24,7 +24,7 @@ export function QueueStatusBadge({
       ? t('status.voted', { choice: t(`choice.${status.vote}`) })
       : t(`status.${status.kind}`);
   return (
-    <span className="flex min-w-0 flex-col items-start gap-1.5">
+    <span className="gap-space-2 flex min-w-0 flex-col items-start">
       <Badge kind={kinds[status.kind]}>{label}</Badge>
       {withLine && status.kind === 'changed' ? (
         <span className="type-caption text-text-secondary">

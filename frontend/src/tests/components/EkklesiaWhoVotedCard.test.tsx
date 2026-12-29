@@ -101,7 +101,9 @@ test('lists Ekklesia voters with profile links, power in ada and no body switch'
       .getAllByRole('link')
       .map((link) => link.getAttribute('href')),
   ).not.toContain(expect.stringContaining('legacy-alias'));
-  expect(within(table).getByText(/681,707,366/)).toBeInTheDocument();
+  expect(
+    within(table).getByRole('img', { name: /681,707,366/ }),
+  ).toBeInTheDocument();
   expect(
     within(card).getByRole('navigation', { name: 'Voter pages' }),
   ).toBeInTheDocument();

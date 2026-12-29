@@ -9,6 +9,7 @@ import { FigureStub } from '@/components/budget/FigureStub';
 import type { FigureBySourceProps } from '@/components/budget/figures.types';
 import messages from '../../../../messages/en.json';
 import { expectNoAxeViolations } from '../ui/helpers';
+import { wholeText } from '@/tests/utils/wholeText';
 
 const preferences = vi.hoisted(() => ({ adaAmounts: 'short', dates: 'date' }));
 vi.mock('@/hooks/usePreferences', () => ({
@@ -58,9 +59,9 @@ describe('source figures', () => {
       "Cardano Builder DAO's own report, read 20 November 2026: 5,541,337 ada",
     );
     expect(within(figures[0]).getByText('₳ 5,541,336.00')).toBeVisible();
-    expect(screen.getByText('The two differ by ₳ 1.00.').tagName).toBe(
-      'STRONG',
-    );
+    expect(
+      screen.getByText(wholeText('The two differ by ₳ 1.00.')).tagName,
+    ).toBe('STRONG');
     expect(figures[0].querySelector('time')?.textContent).toBe(
       '19\u00a0November\u00a02026',
     );
@@ -182,7 +183,9 @@ describe('source figures', () => {
         ]}
       />,
     );
-    expect(screen.getByText('The two differ by ₳ 0.000001.')).toBeVisible();
+    expect(
+      screen.getByText(wholeText('The two differ by ₳ 0.000001.')),
+    ).toBeVisible();
   });
   test('uses the same arrangement for all rows, with a stacking three-card grid', () => {
     const { container } = view(

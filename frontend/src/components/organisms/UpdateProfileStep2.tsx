@@ -175,13 +175,13 @@ const UpdateProfileStep2 = () => {
   };
 
   return (
-    <div className="flex w-full flex-col gap-5 px-10 py-5">
-      <div className="flex flex-col gap-5">
+    <div className="gap-space-5 px-space-7 py-space-5 flex w-full flex-col">
+      <div className="gap-space-5 flex flex-col">
         <Typography variant="h1" className="font-bold text-zinc-800">
           Your Signatures
         </Typography>
         {dRepIDToClaimBech32 && (
-          <div className="flex flex-row flex-wrap gap-1 lg:flex-nowrap">
+          <div className="gap-space-1 flex flex-row flex-wrap lg:flex-nowrap">
             <CopyToClipboard
               text={dRepIDToClaimBech32}
               textStyles="w-full break-words text-slate-500 lg:w-fit"
@@ -199,7 +199,7 @@ const UpdateProfileStep2 = () => {
         <Typography variant="h6">Signatures</Typography>
       </Box>
       <form id="profile_form" onSubmit={handleSubmit(saveProfile, onError)}>
-        <div className="flex flex-col gap-1">
+        <div className="gap-space-1 flex flex-col">
           {!isConnected ? (
             <WalletConnectButton
               test_name={'component'}
@@ -216,9 +216,9 @@ const UpdateProfileStep2 = () => {
                   {/* <LoginButton isHardware={isHardware} /> */}
                 </div>
               ) : (
-                <Box className="flex flex-col gap-3">
+                <Box className="gap-space-3 flex flex-col">
                   {signatures.current.signature && (
-                    <Box className="border-b border-gray-200 pb-2">
+                    <Box className="pb-space-2 border-b border-gray-200">
                       <Typography variant="body2" color="textSecondary">
                         Current Signature:{' '}
                         {convertString(signatures.current.signature, false)}
@@ -229,7 +229,7 @@ const UpdateProfileStep2 = () => {
                     </Box>
                   )}
                   {signatures.verification.signature && (
-                    <Box className="border-b border-gray-200 pb-2">
+                    <Box className="pb-space-2 border-b border-gray-200">
                       <Typography variant="body2" color="textSecondary">
                         Verification Signature:{' '}
                         {convertString(

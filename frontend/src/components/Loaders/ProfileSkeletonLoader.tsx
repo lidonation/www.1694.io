@@ -4,8 +4,8 @@ import { Box, Skeleton } from '@mui/material';
 
 const ProfileSkeletonLoader = () => {
   return (
-    <Box className="flex flex-col gap-8">
-      <Box className="flex flex-col gap-2">
+    <Box className="gap-space-6 flex flex-col">
+      <Box className="gap-space-2 flex flex-col">
         <Skeleton
           animation="wave"
           variant="rounded"
@@ -16,7 +16,7 @@ const ProfileSkeletonLoader = () => {
         <Skeleton animation="wave" variant="rounded" width="100%" height={24} />
       </Box>
 
-      <Box className="flex flex-col gap-2">
+      <Box className="gap-space-2 flex flex-col">
         <Skeleton
           animation="wave"
           variant="rounded"
@@ -27,7 +27,7 @@ const ProfileSkeletonLoader = () => {
         <Skeleton animation="wave" variant="rounded" width="100%" height={24} />
       </Box>
 
-      <Box className="flex flex-col gap-2">
+      <Box className="gap-space-2 flex flex-col">
         <Skeleton
           animation="wave"
           variant="rounded"
@@ -38,7 +38,7 @@ const ProfileSkeletonLoader = () => {
         <Skeleton animation="wave" variant="rounded" width="100%" height={24} />
       </Box>
 
-      <Box className="flex flex-col gap-2">
+      <Box className="gap-space-2 flex flex-col">
         <Skeleton
           animation="wave"
           variant="rounded"
@@ -51,7 +51,7 @@ const ProfileSkeletonLoader = () => {
         <Skeleton animation="wave" variant="rounded" width="100%" height={35} />
       </Box>
 
-      <Box className="flex flex-col gap-2">
+      <Box className="gap-space-2 flex flex-col">
         <Skeleton
           animation="wave"
           variant="rounded"
@@ -64,7 +64,7 @@ const ProfileSkeletonLoader = () => {
         <Skeleton animation="wave" variant="rounded" width="100%" height={35} />
       </Box>
 
-      <Box className="flex flex-col gap-2">
+      <Box className="gap-space-2 flex flex-col">
         <Skeleton
           animation="wave"
           variant="rounded"

@@ -297,12 +297,12 @@ export function SurveyQuestionResult({
           >
             {t(ratings ? 'hideRatings' : 'showRatings')}
           </Button>
-          <div id={ratingsId} hidden={!ratings} className="space-y-5">
+          <div id={ratingsId} hidden={!ratings} className="space-y-space-5">
             {ratings &&
               ids.map((id) => {
                 const item = parsed.options[id];
                 return (
-                  <div key={id} className="space-y-2">
+                  <div key={id} className="space-y-space-2">
                     <OptionHeading className="type-label wrap-anywhere">
                       {label(id)}
                     </OptionHeading>
@@ -327,7 +327,7 @@ export function SurveyQuestionResult({
     }
   }
   return (
-    <div className="space-y-3">
+    <div className="space-y-space-3">
       <p className="type-body-small text-text-secondary">
         {t('answered', { n: question.answered })} ·{' '}
         {t('abstained', { n: question.abstain })}

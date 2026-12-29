@@ -22,8 +22,8 @@ export function TransactionLinks({
   const { link } = useExternalLinks();
   const handoff = link('transaction', hash);
   return (
-    <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1">
-      <span className="flex min-w-0 items-center gap-2">
+    <div className="gap-x-space-4 gap-y-space-1 flex min-w-0 flex-wrap items-center justify-between">
+      <span className="gap-space-2 flex min-w-0 items-center">
         <span aria-hidden="true" className="type-mono wrap-anywhere">
           {short(hash)}
         </span>

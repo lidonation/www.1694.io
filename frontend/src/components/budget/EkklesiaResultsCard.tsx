@@ -16,7 +16,7 @@ const fills = {
   Abstain: 'bg-text-secondary',
 };
 const panel =
-  'border-border-subtle bg-surface-raised rounded-large flex flex-col gap-3 border p-5';
+  'border-border-subtle bg-surface-raised rounded-large flex flex-col gap-space-3 border p-space-5';
 
 export function EkklesiaResultsCard({ proposalId }: { proposalId: string }) {
   const t = useTranslations('ekklesiaResults');
@@ -55,7 +55,7 @@ function YesShareBar({ result }: { result: EkklesiaTally }) {
       ? null
       : Number((yes * BigInt(1_000_000)) / expressed) / 10_000;
   return (
-    <div className="flex flex-col gap-1" data-poll-yes-share="">
+    <div className="gap-space-1 flex flex-col" data-poll-yes-share="">
       <p>
         {share === null
           ? t('yesShareNone')
@@ -66,10 +66,10 @@ function YesShareBar({ result }: { result: EkklesiaTally }) {
               }),
             })}
       </p>
-      <div aria-hidden="true" className="relative py-1">
-        <div className="bg-border-subtle h-2 overflow-hidden rounded-full">
+      <div aria-hidden="true" className="py-space-1 relative">
+        <div className="bg-border-subtle rounded-pill h-2 overflow-hidden">
           <div
-            className="bg-status-success h-full rounded-full"
+            className="bg-status-success rounded-pill h-full"
             style={{ width: `${share ?? 0}%` }}
           />
         </div>
@@ -113,15 +113,15 @@ export function EkklesiaResults({ result }: { result: EkklesiaTally }) {
             })
           : t(result.historicalFinal ? 'historical' : 'provisional')}
       </p>
-      <ul className="flex flex-col gap-3">
+      <ul className="gap-space-3 flex flex-col">
         {result.options.map(({ label, count, votingPower }) => {
           const width =
             total === BigInt(0)
               ? 0
               : Number((BigInt(votingPower) * BigInt(10000)) / total) / 100;
           return (
-            <li key={label} className="flex flex-col gap-1">
-              <div className="type-body-small flex flex-wrap justify-between gap-x-3">
+            <li key={label} className="gap-space-1 flex flex-col">
+              <div className="type-body-small gap-x-space-3 flex flex-wrap justify-between">
                 <span>{t(label)}</span>
                 <span>
                   {t('optionValue', {
@@ -132,10 +132,10 @@ export function EkklesiaResults({ result }: { result: EkklesiaTally }) {
               </div>
               <div
                 aria-hidden="true"
-                className="bg-border-subtle h-2 overflow-hidden rounded-full"
+                className="bg-border-subtle rounded-pill h-2 overflow-hidden"
               >
                 <div
-                  className={`h-full rounded-full ${fills[label]}`}
+                  className={`rounded-pill h-full ${fills[label]}`}
                   style={{ width: `${width}%` }}
                 />
               </div>
@@ -154,7 +154,7 @@ export function EkklesiaResults({ result }: { result: EkklesiaTally }) {
         </p>
       )}
       {result.threshold && (
-        <div className="border-border-subtle type-body-small flex flex-col gap-2 border-t pt-3">
+        <div className="border-border-subtle type-body-small gap-space-2 pt-space-3 flex flex-col border-t">
           <YesShareBar result={result} />
           <p>
             {t('threshold', {

@@ -14,6 +14,7 @@ import { saveRationaleDraft } from '@/lib/votingCenterRationale';
 import { findReceipt, updateTransaction } from '@/lib/transactions/receipts';
 import { HELD_FOR_MS } from '@/lib/transactions/status';
 import en from '../../../../messages/en.json';
+import { wholeText } from '@/tests/utils/wholeText';
 
 const api = vi.hoisted(() => ({
   get: vi.fn(),
@@ -685,11 +686,11 @@ test('walks the batch one decision at a time and discards a reviewed build when 
   expect(step('Transaction fee')).toHaveFocus();
   fireEvent.click(dialog.getByRole('button', { name: 'I’ll pay the fee' }));
   expect(step('Add a donation')).toHaveAttribute('aria-expanded', 'true');
-  fireEvent.click(dialog.getByRole('button', { name: '5 ADA' }));
+  fireEvent.click(dialog.getByRole('button', { name: '₳\u00a05' }));
   expect(step('Wallet')).toHaveAttribute('aria-expanded', 'true');
-  expect(step('Add a donation')).toHaveTextContent('5 ADA');
+  expect(step('Add a donation')).toHaveTextContent('₳ 5');
   fireEvent.click(dialog.getByRole('button', { name: 'Fixture (fixture)' }));
-  const total = await dialog.findByText(/You pay .* in total/);
+  const total = await dialog.findByText(wholeText(/You pay .* in total/));
   expect.soft(total).toHaveTextContent('5.400002');
   expect.soft(dialog.queryAllByText(/0\.200001/)).toHaveLength(2);
   expect(step('Wallet')).toHaveTextContent('Fixture (fixture)');

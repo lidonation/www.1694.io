@@ -1,6 +1,6 @@
 'use client';
 import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
-import { useAdaFormatter } from '@/components/formatting/Values';
+import { moneyValues } from '@/components/formatting/Money';
 import { ChartCard } from '@/components/charts/ChartCard';
 import { ChartDataTable } from '@/components/charts/ChartDataTable';
 import { formatChartValue } from '@/components/charts/chartGeometry';
@@ -64,7 +64,6 @@ export function useDelegationContent(
   const t = useTranslations('analytics.delegation');
   const format = useFormatter();
   const locale = useLocale();
-  const formatAda = useAdaFormatter();
   const now = useNow({ updateInterval: 60_000 }).getTime();
   const count = (v: number | null | undefined) =>
     v === null || v === undefined ? '—' : format.number(v);
@@ -76,8 +75,8 @@ export function useDelegationContent(
           minimumFractionDigits: 1,
           maximumFractionDigits: 1,
         });
-  const money = (v: string | null | undefined) =>
-    v === null || v === undefined ? '—' : formatAda(ada(v), 'headline');
+  const money = (lovelace: string | null | undefined) =>
+    ({ lovelace, context: 'headline' }) as const;
   const last = response?.period.to ?? 0;
   // Key figures read each series at the period's last epoch. When that epoch is
   // only not settled yet (the backend reports no gap before it), they read the
@@ -144,10 +143,13 @@ export function useDelegationContent(
         value: percent(stakedShare),
         detail:
           staked && withDelegation !== null
-            ? t('stakedAmounts', {
-                delegated: money(String(withDelegation)),
-                total: money(staked.total),
-              })
+            ? t.rich(
+                'stakedAmounts',
+                moneyValues({
+                  delegated: money(String(withDelegation)),
+                  total: money(staked.total),
+                }),
+              )
             : undefined,
       },
       {
@@ -161,7 +163,10 @@ export function useDelegationContent(
       {
         label: t('changed'),
         value: count(changes?.addresses),
-        detail: t('moved', { value: money(changes?.lovelace) }),
+        detail: t.rich(
+          'moved',
+          moneyValues({ value: money(changes?.lovelace) }),
+        ),
       },
       {
         label: t('small'),
@@ -316,9 +321,9 @@ export function useDelegationContent(
                   });
                 }
                 case 'changes':
-                  return t('changesSentence', {
+                  return t.rich('changesSentence', {
                     value: count(changes?.addresses),
-                    ada: money(changes?.lovelace),
+                    ...moneyValues({ ada: money(changes?.lovelace) }),
                   });
                 case 'sizes':
                   return t('sizeSentence', {
@@ -445,17 +450,21 @@ export function useDelegationContent(
             common.series = [{ key: 'total', label: t('sizes') }];
             common.unit = 'percent';
             common.chartContent = (
-              <ul className="@container space-y-5">
+              <ul className="space-y-space-5 @container">
                 {shown.map((b) => (
-                  <li data-size-band={b.id} key={b.id} className="space-y-2">
+                  <li
+                    data-size-band={b.id}
+                    key={b.id}
+                    className="space-y-space-2"
+                  >
                     <p className="type-caption-strong">
                       {t(`bandsLong.${b.id}`)}
                     </p>
-                    <div className="grid gap-3 @min-[440px]:grid-cols-2">
+                    <div className="gap-space-3 grid @min-[440px]:grid-cols-2">
                       {(['delegatorShare', 'lovelaceShare'] as const).map(
                         (k) => (
                           <div key={k}>
-                            <p className="type-caption text-text-secondary flex items-start gap-2">
+                            <p className="type-caption text-text-secondary gap-space-2 flex items-start">
                               <svg
                                 aria-hidden="true"
                                 width="16"
@@ -478,8 +487,10 @@ export function useDelegationContent(
                                       value: count(b.addresses),
                                       share: percent(b[k]),
                                     })
-                                  : t('bandAda', {
-                                      value: money(b.lovelace),
+                                  : t.rich('bandAda', {
+                                      ...moneyValues({
+                                        value: money(b.lovelace),
+                                      }),
                                       share: percent(b[k]),
                                     })}
                               </span>
@@ -489,7 +500,7 @@ export function useDelegationContent(
                                 aria-hidden="true"
                                 viewBox="0 0 100 8"
                                 preserveAspectRatio="none"
-                                className="mt-1 h-2 w-full"
+                                className="mt-space-1 h-2 w-full"
                               >
                                 <rect
                                   width="100"
@@ -545,12 +556,12 @@ export function useDelegationContent(
             <>
               <Card {...common} />
               {s?.status === 'partial' ? (
-                <p className="type-caption text-text-secondary mt-2">
+                <p className="type-caption text-text-secondary mt-space-2">
                   {t('partial')}
                 </p>
               ) : null}
               {s && !unavailable && s.onRecordFromEpoch === null ? (
-                <p className="type-caption text-text-secondary mt-2">
+                <p className="type-caption text-text-secondary mt-space-2">
                   {t('unknownCoverage')}
                 </p>
               ) : null}

@@ -11,6 +11,7 @@ import {
 import { useLocale, useTranslations } from 'next-intl';
 import { useDebouncedCallback } from 'use-debounce';
 import { useRouter } from 'next/navigation';
+import { Money } from '@/components/formatting/Money';
 import { Link } from '@/navigation';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -19,8 +20,7 @@ import { SelectButton } from '@/components/ui/SelectButton';
 import { Pagination } from '@/components/ui/Pagination';
 import { Table, type TableColumn } from '@/components/ui/Table';
 import { cx, focusRing } from '@/components/ui/classes';
-import { DateValue, useAdaFormatter } from '@/components/formatting/Values';
-import { lovelaceAdaValue } from '@/lib/valueFormatters';
+import { DateValue } from '@/components/formatting/Values';
 import { headerDestinations } from '@/components/layout/header.types';
 import {
   actionTypes,
@@ -287,7 +287,6 @@ function ActionListResults({
       window.removeEventListener('keydown', stop);
     };
   }, []);
-  const formatAda = useAdaFormatter();
   const results = useRef<HTMLElement>(null);
   const previousState = useRef(observedState);
   useEffect(() => {
@@ -416,9 +415,11 @@ function ActionListResults({
       </span>
     );
   const withdrawal = (row: Action) =>
-    row.type === 'treasury-withdrawal'
-      ? formatAda(lovelaceAdaValue(row.withdrawalTotalLovelace), 'list')
-      : '—';
+    row.type === 'treasury-withdrawal' ? (
+      <Money lovelace={row.withdrawalTotalLovelace} />
+    ) : (
+      '—'
+    );
   const columns: TableColumn<Action>[] = [
     {
       key: 'action',

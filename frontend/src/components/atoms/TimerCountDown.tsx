@@ -27,14 +27,14 @@ function TimerCountDown({ minutes }: TimerCountDownProps) {
   const { minutes: minutesLeft, seconds: secondsLeft } = formatTime(timeLeft);
 
   return (
-    <div className="flex w-full items-start justify-center gap-4">
+    <div className="gap-space-4 flex w-full items-start justify-center">
       <div className="timer w-16">
         <div className="">
           <h3 className="text-primary-300 text-center text-3xl font-bold">
             {minutesLeft}
           </h3>
         </div>
-        <p className="mt-1 w-full text-center text-sm font-normal text-gray-900">
+        <p className="mt-space-1 w-full text-center text-sm font-normal text-gray-900">
           {' '}
           minutes
         </p>
@@ -46,7 +46,7 @@ function TimerCountDown({ minutes }: TimerCountDownProps) {
             {secondsLeft}
           </h3>
         </div>
-        <p className="mt-1 w-full text-center text-sm font-normal text-gray-900">
+        <p className="mt-space-1 w-full text-center text-sm font-normal text-gray-900">
           {' '}
           seconds
         </p>
