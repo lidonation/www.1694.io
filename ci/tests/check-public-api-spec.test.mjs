@@ -70,8 +70,8 @@ const safe = {
   "a new input value": ({ parameter }) => parameter("sort").schema.enum.push("title"),
   "a larger page": ({ parameter }) => (parameter("pageSize").schema.maximum = 100),
   "a new header and error": ({ list }) => {
-    list.responses[200].headers.ETag = { schema: { type: "string" } };
-    list.responses[429] = { description: "Too many requests" };
+    list.responses[200].headers.Deprecation = { schema: { type: "string" } };
+    list.responses[410] = { description: "Gone" };
   },
   "a new route and schema": ({ copy }) => {
     copy.paths["/v1/dreps"] = copy.paths[LIST];
