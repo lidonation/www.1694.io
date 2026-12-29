@@ -20,7 +20,7 @@ const info = {
     '- A source that cannot be read is a `503` with `Retry-After`, never an empty list.',
     `- One IP address may send ${number(burst.requests)} requests in ${burst.seconds} seconds and ${number(day.requests)} in 24 hours. An IPv6 network (/64) counts as one address. Over the limit the answer is a \`429\` with \`Retry-After\`.`,
     '- Every request that reaches us counts, also when the answer is a `304`. Keep a copy for as long as `Cache-Control` says. An answer with `cf-cache-status: HIT` came from Cloudflare: it did not count, and its `RateLimit` is that of the request that first fetched it.',
-    '- Send the `ETag` back as `If-None-Match`, and the answer is a `304` when nothing changed. A newer `freshness.updatedAt` alone is not a change.',
+    '- Send the `ETag` back as `If-None-Match`, and the answer is a `304` when nothing changed. A newer `freshness.updatedAt` alone is not a change, so a copy that a `304` confirmed can keep an older one until the next epoch.',
     '- Send a `User-Agent` that names your app. Cloudflare refuses some that a script sends by default, such as `Python-urllib`.',
     `- Stake addresses are not accepted and not returned. One inside an author's text is replaced with a note.`,
   ].join('\n'),

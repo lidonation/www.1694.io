@@ -28,7 +28,7 @@ const definitionOf = (context: ExecutionContext) =>
 
 /** Names in the query that the route does not have. They never change an answer. */
 const hasUnknownQuery = ({ query }: RouteDefinition, request: Request) =>
-  Object.keys(request.query).some((name) => !(name in query.shape));
+  Object.keys(request.query).some((name) => !Object.hasOwn(query.shape, name));
 
 /** Lets out only what the definition names, and never a stake address. */
 @Injectable()

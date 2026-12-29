@@ -425,15 +425,18 @@ describe('governance actions on /v1', () => {
     expect(headers.get('cache-control')).toBe('public, max-age=60');
   });
 
-  it('answers a query it does not know, but shared caches must not keep it', async () => {
-    const plain = await get('/v1/governance-actions');
-    const { status, headers, body } = await get(
-      '/v1/governance-actions?utm_source=x',
-    );
-    expect(status).toBe(200);
-    expect(body).toEqual(plain.body);
-    expect(headers.get('cache-control')).toMatch(/^private, max-age=/);
-  });
+  it.each(['utm_source', 'constructor'])(
+    'answers ?%s, which it does not know, but shared caches must not keep it',
+    async (name) => {
+      const plain = await get('/v1/governance-actions');
+      const { status, headers, body } = await get(
+        `/v1/governance-actions?${name}=x`,
+      );
+      expect(status).toBe(200);
+      expect(body).toEqual(plain.body);
+      expect(headers.get('cache-control')).toMatch(/^private, max-age=/);
+    },
+  );
 
   it('says so when the gateway has no document for an action', async () => {
     broken.add('anchors 404');

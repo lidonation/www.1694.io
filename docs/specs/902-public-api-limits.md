@@ -53,7 +53,8 @@ about epochs use the same field for closed epochs.
 - Each pod keeps its answers in 16 MiB of memory for that time. `max-age` is the time that is left, so a copy of a
   copy is never older than the table says.
 - Two pods can each read the source once for the same question.
-- The `ETag` leaves out `freshness.updatedAt`. That moves with every block, so nothing would ever be unchanged.
+- The `ETag` leaves out `freshness.updatedAt`. That moves with every block, so nothing would ever be unchanged. The epoch is
+  in it, so a copy that a `304` confirmed has an `updatedAt` from the same epoch.
 - A query parameter the route does not know changes nothing in the answer. Cloudflare must not keep that answer:
   it is `private`.
 - `fetch` adds `Cache-Control: no-cache` when a script sends `If-None-Match`. It is ignored, or no script would
