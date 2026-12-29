@@ -8502,6 +8502,19 @@
       }
     }
   },
+  "offlinePage": {
+    "title": "1694.io ist nicht erreichbar",
+    "body": "Prüfen Sie Ihre Internetverbindung und versuchen Sie es dann erneut.",
+    "retry": "Erneut versuchen"
+  },
+  "appNotices": {
+    "offlineTitle": "Sie sind offline",
+    "offlineBody": "Die angezeigten Inhalte sind möglicherweise veraltet, und einiges funktioniert erst wieder, wenn Sie verbunden sind.",
+    "updateTitle": "Eine neue Version ist verfügbar",
+    "updateBody": "Laden Sie die Seite neu, um sie zu verwenden.",
+    "reload": "Seite neu laden",
+    "later": "Später"
+  },
   "fundingFigures": {
     "requested": "Beantragt",
     "awarded": "Bewilligt",

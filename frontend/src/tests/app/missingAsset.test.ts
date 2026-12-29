@@ -11,7 +11,13 @@ async function missingFileRewrites() {
   const rewrites = await nextConfig.rewrites?.();
   if (!rewrites || Array.isArray(rewrites))
     throw new Error('Rewrites must run after real files');
-  expect(Object.keys(rewrites)).toEqual(['afterFiles']);
+  // Only the service worker is answered before real files (#895).
+  expect(rewrites).toEqual({
+    beforeFiles: [
+      { source: '/push-worker.js', destination: '/api/push-worker' },
+    ],
+    afterFiles: expect.any(Array),
+  });
   return rewrites.afterFiles ?? [];
 }
 
