@@ -289,7 +289,7 @@ Scheduled, Ready to claim, Paused, Paid, Cancelled, Replaced. Paid, Cancelled an
 
 ### Evidence from Sundae
 
-Shown with its date, none published, or could not be read. The last two never hide a figure.
+Shown with its date, none published, or could not be read. The last two never hide a figure. "No evidence is required" is a fourth answer, for a milestone that Sundae marks so.
 
 ## What the API serves
 
@@ -320,6 +320,18 @@ Built in #871. The proposal page and the action page draw the same parts, from [
 - Transactions always open on Mainnet, and Preview adds a Mainnet label.
 - The "As of" date is the day in the time zone its time is given in: UTC, or the reader's own zone when they chose local time.
 - "Not available" for what was returned gives its own reason on the proposal page, where it stands in a separate section.
+
+### Evidence and approvals
+
+Built in #875. Each milestone has one closed part, from [`MilestoneEvidence`](../../frontend/src/components/budget/MilestoneEvidence.tsx). A paused milestone names the reason for the pause in its button.
+
+- It gives the pause reasons, description, acceptance criteria, evidence and approvals, under "From Sundae" and the date of the reading. That is a UTC day, as on the milestone's row.
+- The description is there because many milestones have their criteria in it and an empty criteria field: 131 of 585 on 28 December 2026.
+- An approval shows its date and the signing key, because Sundae names nobody. We do not say whose key it is.
+- "Reason for the pause" belongs to a milestone that the chain says is paused. On any other it is "Reason for an earlier pause".
+- The text is plain text. An address is a link only when it is `https` or IPFS, and IPFS opens through our own gateway. Any other address is left out, and its name stays.
+- The API sends it as `evidence` on each contract of `distribution`, from [`milestone-evidence.ts`](../../backend/src/treasury-contracts/milestone-evidence.ts): null while Sundae has never been read, and no entry for a milestone that Sundae does not list. It has no part in any figure. The addresses in it are not checked.
+- **A text is placed by label and claim date.** Sundae's `number` decides only between milestones that share both. On the reading of 28 December this places all 584 milestones of the 69 projects we track, 11 of them at another position than their number.
 
 `/en/dev/treasury-tracking` shows every page state on a development build.
 
@@ -376,6 +388,8 @@ The rules above were run over all 15 funded instances, up to block 14,366,359 on
 - Removing one movement, `funded` and `cancelled` included, makes that instance, and every total that includes it, unavailable.
 - When the amounts held cannot be read, the stored rows and figures are the same as before the run.
 - Every page state above renders its text, in every supported language. No missing figure renders as zero.
+- Every milestone in a recorded Sundae reading is placed on its own chain position, and none twice.
+- HTML in Sundae's text shows as text, and `javascript:` and `http` addresses are never links.
 - Two Sundae readings report the ₳61,000 on `ER-0004a-25` once. A partial or changed answer keeps the last good reading. No answer changes a chain table, and neither does turning the job off.
 
 ## Left to the builder
