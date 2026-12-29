@@ -247,6 +247,17 @@ describe('Treasury analytics from the Cardano gateway', () => {
     expect(distribution?.flows.status).toBe('complete');
   });
 
+  it('covers withdrawals only as far as the list of proposals goes', async () => {
+    list = { ...list, epoch: 613 };
+    const { distribution } = await read();
+    // The 20 lovelace enacted in epoch 614 are not in it.
+    expect(distribution?.coverage.data).toMatchObject({
+      throughEpoch: 613,
+      enacted: '9007199254741010',
+    });
+    expect(distribution?.flows.status).toBe('complete');
+  });
+
   it('keeps the other parts when the contract tables cannot be read', async () => {
     db.query.mockImplementation((sql: string) =>
       sql.includes('treasury_contract')

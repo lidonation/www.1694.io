@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A daily job reads a year of commits and versions from GitHub for the code that belongs to an organisation in the entity catalogue. It covers public repositories and their default branch, leaves out forks, and keeps the last figures when GitHub cannot be read. Nothing shows on the site yet (#888)
 - A daily job reads the transactions and rank of every app on the cardano.org leaderboard, over 30 and 365 days, and keeps each dated snapshot. The 30-day history since January 2026 is included. Nothing shows on the site yet (#889)
 - One request returns an entity's body of work: its repositories and apps with the awards linked to them, the awards without linked work, the totals of each funding source and the date each source was read. Nothing shows on the site yet (#890)
+- Treasury analytics shows what the treasury contracts received, paid to vendors, sent out directly, returned and still hold, for each epoch, with ada, USDM and USDCx apart and a table of every figure. It says how much of the enacted money these contracts received, and names any contract whose figures are not available (#877)
 
 ### Fixed
 

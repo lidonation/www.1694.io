@@ -174,6 +174,19 @@ describe.skipIf(!url)('treasury contracts over time (#877, Postgres)', () => {
     });
   });
 
+  it('counts only what crosses the edge of a contract', async () => {
+    const before = await assetsOf();
+    const added = await db.query<unknown[]>(
+      `INSERT INTO treasury_contract_movement(network,instance_id,tx_hash,kind,asset,amount,funding_output)
+       SELECT DISTINCT ON (kind) network,instance_id,tx_hash,kind,asset,amount+1,funding_output
+       FROM treasury_contract_movement WHERE kind IN ('funded','cancelled') AND asset='lovelace'
+       ON CONFLICT ON CONSTRAINT treasury_contract_movement_once DO UPDATE SET amount=EXCLUDED.amount
+       RETURNING kind`,
+    );
+    expect(added).toHaveLength(2);
+    expect(await assetsOf()).toEqual(before);
+  });
+
   it('starts at the first movement, stops at the oldest reading, and says so', async () => {
     const { flows: part } = await read(508, 680);
     expect(part).toMatchObject({

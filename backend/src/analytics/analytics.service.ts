@@ -23,6 +23,7 @@ import { MAINNET_NET_CHANGE_LIMIT } from './net-change-limit';
 import { TREASURY_GROUPS_SQL, TREASURY_RECIPIENTS_SQL } from './analytics.sql';
 import { ACTIONS_ON_RECORD_FROM, GatewayTreasury } from './gateway-treasury';
 import {
+  DISTRIBUTION_SOURCE,
   readDistributionRecord,
   treasuryDistribution,
   unreadDistribution,
@@ -60,7 +61,6 @@ type GroupRow = {
 const POTS_SOURCE = 'Cardano gateway / treasury';
 const WITHDRAWAL_SOURCE = 'Cardano gateway / proposals';
 const GROUP_SOURCE = 'curated funding groups / Cardano gateway proposals';
-const DISTRIBUTION_SOURCE = 'Cardano treasury contracts';
 const RECIPIENT_SOURCE =
   'treasury-funded entities (recipient ties) / Cardano gateway proposals';
 const amountCount = (): AmountCount => ({ amount: '0', count: 0 });
@@ -320,6 +320,7 @@ export class AnalyticsService {
               : null,
             from,
             to,
+            proposalTo,
           )
         : unreadDistribution('source_read_failed');
     return {

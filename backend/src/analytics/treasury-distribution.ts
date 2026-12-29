@@ -21,9 +21,23 @@ import type {
   TreasuryDistributionPoint,
 } from './analytics.types';
 
-const FLOWS_SOURCE = 'Cardano treasury contracts';
-const COVERAGE_SOURCE = `${FLOWS_SOURCE} / Cardano gateway proposals`;
+export const DISTRIBUTION_SOURCE = 'Cardano treasury contracts';
+const COVERAGE_SOURCE = `${DISTRIBUTION_SOURCE} / Cardano gateway proposals`;
 const MAINNET_ID = 1;
+
+/** What crosses the edge of a contract (#864, "Balance check"). Other kinds move nothing. */
+const INTO = [
+  'withdrawal',
+  'other_in',
+  'moved_in',
+] as const satisfies readonly FlowKind[];
+const OUT_OF = [
+  'paid',
+  'sent_out',
+  'moved_out',
+  'deposit_out',
+  'returned',
+] as const satisfies readonly FlowKind[];
 
 type Contract = Pick<
   TreasuryContract,
@@ -66,9 +80,9 @@ export async function readDistributionRecord(
          FROM (SELECT ${epochAtSql('t.block_time', '$1')} AS epoch,m.kind,m.asset,sum(m.amount)::text AS total
            FROM treasury_contract_movement m JOIN treasury_transaction t USING(network,instance_id,tx_hash)
            WHERE m.network='mainnet' AND m.asset=ANY($2::text[])
-             AND m.kind NOT IN ('funded','cancelled')
+             AND m.kind=ANY($3::text[])
            GROUP BY 1,m.kind,m.asset) sums),'[]')) AS record`,
-    [calendar, KNOWN_ASSETS],
+    [calendar, KNOWN_ASSETS, [...INTO, ...OUT_OF]],
   );
   return record;
 }
@@ -84,9 +98,6 @@ const flowOfKind = {
   Record<FlowKind, Exclude<keyof TreasuryDistributionPoint, 'epoch' | 'held'>>
 >;
 type Flow = (typeof flowOfKind)[keyof typeof flowOfKind];
-const isIn = (kind: FlowKind) =>
-  kind === 'withdrawal' || kind === 'other_in' || kind === 'moved_in';
-
 function seriesOf(
   movements: DistributionRecord['movements'],
   unit: string,
@@ -108,7 +119,7 @@ function seriesOf(
     };
     for (const { kind, amount } of own.filter((m) => m.epoch === epoch)) {
       const value = BigInt(amount);
-      held += isIn(kind) ? value : -value;
+      held += (INTO as readonly FlowKind[]).includes(kind) ? value : -value;
       // A move between contracts has no figure of its own; both sides cancel in `held`.
       if (kind in flowOfKind)
         flows[flowOfKind[kind as keyof typeof flowOfKind]] += value;
@@ -167,7 +178,7 @@ const unavailablePart = <T>(
 
 export function unreadDistribution(reason: string): TreasuryDistribution {
   return {
-    flows: unavailablePart(FLOWS_SOURCE, reason),
+    flows: unavailablePart(DISTRIBUTION_SOURCE, reason),
     reading: null,
     unavailable: [],
     coverage: unavailablePart(COVERAGE_SOURCE, reason),
@@ -184,6 +195,8 @@ export function treasuryDistribution(
   payouts: readonly EnactedPayout[] | null,
   from: number,
   to: number,
+  /** Earlier than `to` while the list of proposals is behind the chain. */
+  payoutsThrough = to,
 ): TreasuryDistribution {
   const known = contracts.flatMap(({ instanceId, ...contract }) =>
     instanceId ? [{ instanceId, ...contract }] : [],
@@ -205,18 +218,18 @@ export function treasuryDistribution(
         status: 'complete',
         source: {
           name: COVERAGE_SOURCE,
-          latestEpoch: to,
+          latestEpoch: payoutsThrough,
           readAt: null,
           readAtKind: null,
         },
         onRecordFrom: null,
         reasons: [],
-        data: coverageOf(contracts, payouts, to),
+        data: coverageOf(contracts, payouts, payoutsThrough),
       }
     : unavailablePart(COVERAGE_SOURCE, 'withdrawals_unavailable');
   if (unavailable.length)
     return {
-      flows: unavailablePart(FLOWS_SOURCE, 'contracts_unavailable'),
+      flows: unavailablePart(DISTRIBUTION_SOURCE, 'contracts_unavailable'),
       reading,
       unavailable,
       coverage,
@@ -239,7 +252,7 @@ export function treasuryDistribution(
     flows: {
       status: reasons.length ? 'partial' : 'complete',
       source: {
-        name: FLOWS_SOURCE,
+        name: DISTRIBUTION_SOURCE,
         latestEpoch: readEpoch,
         readAt: reading.readAt,
         readAtKind: 'successful_sync',
