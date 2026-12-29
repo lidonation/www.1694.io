@@ -92,6 +92,9 @@ import { EntityReviewAudit1796421000000 } from '../src/migrations/1796421000000-
 import { EntityWalletLinks1796424000000 } from '../src/migrations/1796424000000-EntityWalletLinks';
 import { EntityTieRoles1797001008000 } from '../src/migrations/1797001008000-EntityTieRoles';
 import { BudgetUpstreamStorage1797001009000 } from '../src/migrations/1797001009000-BudgetUpstreamStorage';
+import { EntityWorkRecords1798452000000 } from '../src/migrations/1798452000000-EntityWorkRecords';
+import { GithubRepositories1798509600000 } from '../src/migrations/1798509600000-GithubRepositories';
+import { AppLeaderboard1798570800000 } from '../src/migrations/1798570800000-AppLeaderboard';
 import type {
   EntityProfile,
   EntityPage,
@@ -127,6 +130,9 @@ beforeAll(async () => {
     await migration.up(r);
     await new EntityTieRoles1797001008000().up(r);
     await new BudgetUpstreamStorage1797001009000().up(r);
+    await new EntityWorkRecords1798452000000().up(r);
+    await new GithubRepositories1798509600000().up(r);
+    await new AppLeaderboard1798570800000().up(r);
     await r.commitTransaction();
   } catch (e) {
     await r.rollbackTransaction();
@@ -378,6 +384,7 @@ it('R9 unknown slugs remain 404 after a successful read; retired slugs point to 
     '/governance-actions',
     '/proposals',
     '/awards',
+    '/body-of-work',
   ]) {
     await get(`missing${suffix}`).expect(404);
     const res = await get(`old-solo${suffix}`).expect(200);
@@ -390,6 +397,23 @@ it('#887 lists no award for an ordinary proposal, and points a group to its page
   expect(solo.body).toEqual({ kind: 'awards', awards: [], sources: [] });
   const group = await get('intersect/awards').expect(200);
   expect(group.body).toEqual({ kind: 'on group page', groups: ['intersect'] });
+});
+it('#890 answers with empty groups, and points a funding group to its page', async () => {
+  const solo = await get('solo/body-of-work').expect(200);
+  expect(solo.headers['cache-control']).toBe('no-store');
+  expect(solo.body).toEqual({
+    groups: [],
+    repositories: [],
+    awardsWithoutWork: [],
+    apps: [],
+    commits: null,
+    sources: { funding: [], github: null, leaderboard: null },
+  });
+  const group = await get('intersect/body-of-work').expect(200);
+  expect(group.body).toMatchObject({
+    groups: [{ slug: 'intersect', name: 'Intersect' }],
+    awardsWithoutWork: [],
+  });
 });
 it('R2 empty actions are an observed empty list, not another entity', async () => {
   const r = await get('empty').expect(200);
