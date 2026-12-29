@@ -16,7 +16,7 @@ adding a decision. A decline must not expose claimant details via public Records
 
 `backend/src/auth/entity-reviewers.json` is versioned configuration bundled in the
 backend image by the TypeScript JSON import. It contains the two mainnet addresses
-approved in the ticket. Preview and preprod are empty, denying all access until
+approved in the ticket and a third approved on 30 December 2026. Preview and preprod are empty, denying all access until
 test-wallet-only addresses are reviewed, committed, built and deployed. There is
 no manager-writable table, admin endpoint, JWT reviewer flag or cached permission.
 Removing an address in a deployed revision denies its still-valid session on its

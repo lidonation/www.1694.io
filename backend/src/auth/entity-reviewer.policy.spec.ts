@@ -18,8 +18,12 @@ const policy = (network: string, lists?: EntityReviewerLists) =>
     lists,
   );
 
-it('ships the two named mainnet reviewers, no test-network reviewers, and canonicalizes sign-in spellings', () => {
-  expect(deploymentReviewers.mainnet).toHaveLength(2);
+it('ships the three named mainnet reviewers, no test-network reviewers, and canonicalizes sign-in spellings', () => {
+  expect([...deploymentReviewers.mainnet].sort()).toEqual([
+    'stake1u8rgnacfn6lfsd46ky4y5z3h6n7espfukj0dh74yvtcutfsnu8vpy',
+    'stake1u9et844esfayckmnr7wv3ushuh75l2ytp6x935s42yavr8qzuj4sj',
+    'stake1u9lj53gy6v0fx6lqvjzeuuq2fkwlr4stnsdgkf56vm6cw5qtfdmv3',
+  ]);
   expect(deploymentReviewers.preview).toEqual([]);
   expect(deploymentReviewers.preprod).toEqual([]);
   for (const address of deploymentReviewers.mainnet) {
