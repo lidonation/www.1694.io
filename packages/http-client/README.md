@@ -11,5 +11,6 @@ The apps' `build`, `start`, `test` and `lint` scripts run the sync first (`pnpm 
 - Edit files here, never under `*/src/common/http/shared/`, which are overwritten.
 - Code here may import only packages that both apps depend on.
 - Each app supplies its own per-upstream cache TTLs through `HttpClientModule.forRoot({ upstreamTtls })` (`src/common/http/upstream-ttls.ts` in each app).
+- `forRoot` also takes a `store`, to keep answers somewhere other than the shared Redis, and a `gate`, to cap how many calls run at the same time. The public API uses both (`backend/src/public-api/public-api.module.ts`).
 - `http-client.spec.ts` runs in both apps' test suites, against each app's dependencies.
 - In CI, a change here runs both apps' tests and, on `dev` and `main`, rebuilds and deploys both images.

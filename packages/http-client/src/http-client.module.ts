@@ -14,6 +14,7 @@ import {
   RedisHttpCacheStore,
 } from './http-cache';
 import type { HttpCacheSettings } from './http-cache-policy';
+import type { OutboundGate } from './outbound-gate';
 import {
   HTTP_CACHE_SETTINGS,
   HTTP_CACHE_STORE,
@@ -30,11 +31,15 @@ export interface HttpClientModuleOptions {
    * upstream). HTTP_CACHE_TTLS overrides them at runtime.
    */
   upstreamTtls: Readonly<Record<string, number>>;
+  /** Where answers are kept. The shared Redis unless given. */
+  store?: (config: ConfigService) => HttpCacheStore;
+  /** Caps the calls this process makes at the same time. No cap unless given. */
+  gate?: (config: ConfigService) => OutboundGate;
 }
 
 /**
  * Registers the app's single outbound HTTP client: one axios instance with
- * shared defaults and the Redis response cache. Global, so feature modules
+ * shared defaults and the response cache. Global, so feature modules
  * must not import HttpModule themselves (a bare import gets a separate axios
  * with no timeout and no cache). Import it once, through forRoot().
  */
@@ -46,10 +51,7 @@ export interface HttpClientModuleOptions {
       maxRedirects: HTTP_DEFAULT_MAX_REDIRECTS,
     }),
   ],
-  providers: [
-    { provide: HTTP_CACHE_STORE, useClass: RedisHttpCacheStore },
-    HttpClient,
-  ],
+  providers: [HttpClient],
   exports: [HttpModule, HttpClient, HTTP_CACHE_STORE, HTTP_CACHE_SETTINGS],
 })
 export class HttpClientModule implements OnModuleInit, OnModuleDestroy {
@@ -60,8 +62,16 @@ export class HttpClientModule implements OnModuleInit, OnModuleDestroy {
         {
           provide: HTTP_CACHE_SETTINGS,
           inject: [ConfigService],
+          useFactory: (config: ConfigService) => ({
+            ...httpCacheSettings(config, options.upstreamTtls),
+            gate: options.gate?.(config),
+          }),
+        },
+        {
+          provide: HTTP_CACHE_STORE,
+          inject: [ConfigService],
           useFactory: (config: ConfigService) =>
-            httpCacheSettings(config, options.upstreamTtls),
+            options.store?.(config) ?? new RedisHttpCacheStore(config),
         },
       ],
     };

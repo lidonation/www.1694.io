@@ -51,6 +51,15 @@ spec:
   hostnames:
     - {{ .Values.gateway.api | quote }}
   rules:
+{{- if (.Values.publicApi | default dict).enabled }}
+    # Other people's apps: their own pods, never the app's backend (#900).
+    - matches:
+        - path: {type: PathPrefix, value: /v1}
+      filters: {{- include "www-1694.gateway.securityHeaders" . | nindent 8 }}
+      backendRefs:
+        - name: "{{ $.Chart.Name }}-public-api-service"
+          port: 80
+{{- end }}
     - matches:
         - path: {type: PathPrefix, value: /}
       filters: {{- include "www-1694.gateway.securityHeaders" . | nindent 8 }}
