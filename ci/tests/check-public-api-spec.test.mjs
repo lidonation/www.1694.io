@@ -74,8 +74,8 @@ const safe = {
     list.responses[429] = { description: "Too many requests" };
   },
   "a new route and schema": ({ copy }) => {
-    copy.paths["/v1/dreps"] = copy.paths[LIST];
-    copy.components.schemas.DRep = { type: "object" };
+    copy.paths["/v1/new-route"] = copy.paths[LIST];
+    copy.components.schemas.NewRecord = { type: "object" };
   },
   "new words and order": ({ copy, action, list }) => {
     action.description = "Other words";

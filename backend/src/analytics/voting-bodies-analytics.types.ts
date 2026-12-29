@@ -12,6 +12,8 @@ export interface BodyActionPoint {
   abstain: number | null;
   turnout: number | null;
   threshold: number | null;
+  /** Set when `threshold` is the default for display and not from the chain. */
+  thresholdIsDefault?: true;
   denominator: 'epoch_snapshot' | 'current' | 'seats' | 'unavailable';
   reasons: string[];
 }
@@ -34,6 +36,8 @@ export interface CommitteePoint {
   seated: number | null;
   minimumSize: number | null;
   threshold: number | null;
+  /** Set when `threshold` is the default for display and not from the chain. */
+  thresholdIsDefault?: true;
   members: { coldCredential: string; termEnd: number; name?: string }[] | null;
   reasons: string[];
 }

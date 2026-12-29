@@ -1,43 +1,27 @@
-import { type INestApplication, Logger, RequestMethod } from '@nestjs/common';
-import { METHOD_METADATA, PATH_METADATA } from '@nestjs/common/constants';
-import { ConfigModule } from '@nestjs/config';
-import { DiscoveryModule, DiscoveryService } from '@nestjs/core';
-import { Test } from '@nestjs/testing';
-import { bech32 } from 'bech32';
-import type { AddressInfo, Server } from 'node:net';
-import { getDataSourceToken } from '@nestjs/typeorm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
-import { MetadataFetcher } from 'src/drep/metadata-fetcher';
+import type { MockInstance } from 'vitest';
 import { GovernanceActionsService } from 'src/governance-actions/governance-actions.service';
-import type { GatewayAction } from 'src/governance/gateway-actions';
-import { CHAIN_CACHE, GatewayActions } from 'src/governance/gateway-actions';
-import { GatewayVotes } from 'src/governance/gateway-votes';
-import { GovernanceService } from 'src/governance/governance.service';
 import { canonicalActionId } from 'src/governance/action-id';
-import { GatewayGovernanceUnavailable } from 'src/blockfrost/gateway-governance';
-import { type RouteDefinition, errorAnswer } from './contract';
-import { PublicGovernanceActionsController } from './governance-actions.controller';
+import type { GatewayAction } from 'src/governance/gateway-actions';
+import { GatewayVotes } from 'src/governance/gateway-votes';
+import { ProposalVotesService } from 'src/proposals/proposal-votes.service';
+import {
+  FRESHNESS,
+  gatewayPage,
+  type PublicApi,
+  servePublicApi,
+  STAKE,
+  STAKE_HEX,
+} from '../../test/helpers/public-api';
+import { errorAnswer } from './contract';
 import {
   getGovernanceAction,
   listGovernanceActions,
 } from './governance-actions.routes';
-import { PublicApiController } from './public-api.controller';
-import { configurePublicApi } from './public-api.http';
-import { ROUTE_DEFINITION } from './public-route';
-import { PUBLIC_ROUTES } from './routes';
-import { hasStakeAddress, REMOVED_STAKE_ADDRESS } from './stake-address';
-import { MemoryChainCache, StrictGatewayActions } from './strict-gateway';
+import { REMOVED_STAKE_ADDRESS } from './stake-address';
 
-const STAKE_HEX = `e0${'ab'.repeat(28)}`;
-const STAKE = bech32.encode(
-  'stake_test',
-  bech32.toWords(Buffer.from(STAKE_HEX, 'hex')),
-  128,
-);
 const TX = 'c'.repeat(64);
 const ID = canonicalActionId(`${TX}#0`);
-const UPDATED = '2026-12-28T10:00:00.000Z';
 
 const action = {
   id: ID,
@@ -86,6 +70,24 @@ const tally = {
   notVoted: { drep: { count: 7, lovelace: '300' } },
 };
 
+/** How each voter voted; the gateway keeps one row for each. */
+const voter = (n: number, more: object = {}) => ({
+  voter_role: 'drep',
+  voter: `drep1voter${n}`,
+  voter_has_script: false,
+  vote: 'yes',
+  block_time: '2026-12-20T10:00:00Z',
+  epoch: 92,
+  tx_hash: 'e'.repeat(64),
+  anchor_url: null as string | null,
+  anchor_hash: null as string | null,
+  voting_power: '9007199254740993',
+  power_epoch: 95,
+  replaced: null as object | null,
+  name: `Voter ${n}`,
+  ticker: null as string | null,
+  ...more,
+});
 /** Nine committee ballots, one of them from a member without a seat. */
 const committee = {
   ...tally.tallies[0],
@@ -104,181 +106,63 @@ const committee = {
   seatedAbstain: 1,
 };
 
-type Body = { data?: unknown; issues?: unknown };
-
-/** The gateway as `/v1` sees it: `broken` names the reads that fail. */
-function fakeGateway(broken: Set<string>, rows: () => GatewayAction[]) {
-  const envelope = (data: unknown, more = {}) => ({
-    source: 'dbsync',
-    epoch: 100,
-    updated_at: UPDATED,
-    data,
-    next_cursor: null,
-    ...more,
-  });
-  const check = (read: string) => {
-    if (broken.has(`${read} 404`))
-      throw new GatewayGovernanceUnavailable(read, 404);
-    if (broken.has(read)) throw new Error('socket hang up');
-  };
-  return {
-    readGatewayGovernance: vi.fn(
-      async (route: string, query: Record<string, string | number> = {}) => {
-        await Promise.resolve();
-        check(route.split('/')[0]);
-        if (route === 'tip')
-          return envelope({
-            epoch_seconds: 86_400,
-            epoch_start_time: 1_798_416_000,
-          });
-        if (route.startsWith('anchors/'))
-          return envelope([
-            {
-              url: action.anchor_url,
-              json_metadata: {
-                body: {
-                  title: `Pay ${STAKE}`,
-                  abstract: `The account is ${STAKE_HEX}.`,
-                  motivation: 'Why',
-                  rationale: 'Because',
-                },
-              },
-            },
-          ]);
-        if (query.ids !== undefined) return envelope(rows());
-        return envelope(rows(), {
-          pagination: {
-            page: query.page,
-            limit: query.limit,
-            total: rows().length,
-            total_pages: Math.ceil(rows().length / Number(query.limit)),
-          },
-          next_cursor: undefined,
-        });
-      },
-    ),
-    getProposal: vi.fn(async () => {
-      await Promise.resolve();
-      check('proposal detail');
-      return { governance_description: null };
-    }),
-    getProposalWithdrawals: vi.fn(async () => {
-      await Promise.resolve();
-      check('withdrawals');
-      return [
-        { stake_address: STAKE, amount: '9007199254740993' },
-        { stake_address: STAKE, amount: '7' },
-      ];
-    }),
-  };
-}
-
 describe('governance actions on /v1', () => {
-  const broken = new Set<string>();
   let rows: GatewayAction[];
-  let app: INestApplication;
-  let origin: string;
-  const tallies = vi.fn();
-
-  const get = async (path: string) => {
-    const response = await fetch(origin + path);
-    const text = await response.text();
-    expect(hasStakeAddress(text)).toBe(false);
-    return {
-      status: response.status,
-      headers: response.headers,
-      body: JSON.parse(text) as Body,
-    };
-  };
+  let voters: ReturnType<typeof voter>[];
+  let api: PublicApi;
+  let broken: Set<string>;
+  let tallies: MockInstance;
+  const get = (path: string) => api.get(path);
 
   beforeEach(async () => {
-    vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
-    vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => {});
-    broken.clear();
     rows = [action];
-    tallies.mockResolvedValue(new Map([[ID, tally]]));
-    const chain = fakeGateway(broken, () => rows);
-    const testing = await Test.createTestingModule({
-      imports: [
-        DiscoveryModule,
-        ConfigModule.forRoot({
-          ignoreEnvFile: true,
-          ignoreEnvVars: true,
-          load: [() => ({ CARDANO_NETWORK: 'preview' })],
-        }),
+    voters = [voter(1), voter(2, { vote: 'no' }), voter(3)];
+    api = await servePublicApi({
+      proposals: (route, query) => {
+        if (route.endsWith('/voters')) {
+          const list = voters.filter(
+            ({ voter_role, vote }) =>
+              voter_role === query.role && (!query.vote || vote === query.vote),
+          );
+          const count = (choice: string) =>
+            list.filter(({ vote }) => vote === choice).length;
+          return {
+            ...gatewayPage(list, query),
+            counts: {
+              yes: count('yes'),
+              no: count('no'),
+              abstain: count('abstain'),
+            },
+          };
+        }
+        return query.ids === undefined ? gatewayPage(rows, query) : rows;
+      },
+      anchors: () => [
+        {
+          url: action.anchor_url,
+          json_metadata: {
+            body: {
+              title: `Pay ${STAKE}`,
+              abstract: `The account is ${STAKE_HEX}.`,
+              motivation: 'Why',
+              rationale: 'Because',
+            },
+          },
+        },
       ],
-      controllers: [PublicApiController, PublicGovernanceActionsController],
-      providers: [
-        GovernanceActionsService,
-        { provide: GatewayVotes, useValue: { tallies } },
-        {
-          provide: GatewayActions,
-          useFactory: () =>
-            new StrictGatewayActions(
-              chain as unknown as BlockfrostService,
-              new MemoryChainCache(1_000_000),
-              {} as MetadataFetcher,
-            ),
-        },
-        {
-          provide: GovernanceService,
-          useValue: { getChainEpoch: () => Promise.resolve(100) },
-        },
-        { provide: CHAIN_CACHE, useValue: new MemoryChainCache(1_000_000) },
-        {
-          provide: getDataSourceToken(),
-          useValue: { query: () => Promise.resolve([]) },
-        },
+      description: () => ({ governance_description: null }),
+      withdrawals: () => [
+        { stake_address: STAKE, amount: '9007199254740993' },
+        { stake_address: STAKE, amount: '7' },
       ],
-    }).compile();
-    app = testing.createNestApplication({ bodyParser: false });
-    configurePublicApi(app, { maxRequests: 10, requestTimeoutMs: 5000 });
-    await app.listen(0, '127.0.0.1');
-    origin = `http://127.0.0.1:${((app.getHttpServer() as Server).address() as AddressInfo).port}`;
+    });
+    broken = api.broken;
+    tallies = vi
+      .spyOn(api.app.get(GatewayVotes), 'tallies')
+      .mockResolvedValue(new Map([[ID, tally]]) as never);
   });
 
-  afterEach(async () => {
-    await app.close();
-    vi.restoreAllMocks();
-  });
-
-  it('answers every defined route as defined', async () => {
-    for (const { path, output, cacheSeconds } of PUBLIC_ROUTES) {
-      const { status, headers, body } = await get(path.replace('{id}', ID));
-      expect([path, status]).toEqual([path, 200]);
-      // The same after the schema has picked from it again: nothing extra got out.
-      expect(output.parse(body)).toEqual(body);
-      expect(headers.get('cache-control')).toBe(
-        `public, max-age=${cacheSeconds}`,
-      );
-    }
-  });
-
-  it('serves no route without a definition', () => {
-    const served = app
-      .get(DiscoveryService)
-      .getControllers()
-      .flatMap(({ metatype }) => {
-        const { prototype } = metatype as { prototype: Record<string, object> };
-        return Object.getOwnPropertyNames(prototype)
-          .map((name) => prototype[name])
-          .filter((handler) => Reflect.hasMetadata(METHOD_METADATA, handler));
-      });
-    for (const handler of served) {
-      const definition = Reflect.getMetadata(
-        ROUTE_DEFINITION,
-        handler,
-      ) as RouteDefinition;
-      expect(PUBLIC_ROUTES).toContain(definition);
-      expect(Reflect.getMetadata(METHOD_METADATA, handler)).toBe(
-        RequestMethod.GET,
-      );
-      expect(Reflect.getMetadata(PATH_METADATA, handler)).toBe(
-        definition.path.replace('{id}', ':id'),
-      );
-    }
-    expect(served).toHaveLength(PUBLIC_ROUTES.length);
-  });
+  afterEach(() => api.close());
 
   it('lists actions with exact amounts and no stake address', async () => {
     const { body } = await get('/v1/governance-actions?pageSize=5');
@@ -297,7 +181,7 @@ describe('governance actions on /v1', () => {
         },
       ],
       page: { number: 1, size: 5, totalItems: 1, totalPages: 1 },
-      freshness: { updatedAt: UPDATED, epoch: 100, stale: false },
+      freshness: FRESHNESS,
     });
   });
 
@@ -387,7 +271,7 @@ describe('governance actions on /v1', () => {
 
   it('answers 503 when the parameters an action changes cannot be read', async () => {
     rows = [{ ...action, governance_type: 'parameter_change' }];
-    broken.add('proposal detail');
+    broken.add('description');
     expect((await get(`/v1/governance-actions/${ID}`)).status).toBe(503);
     broken.clear();
     expect((await get(`/v1/governance-actions/${ID}`)).status).toBe(200);
@@ -489,7 +373,7 @@ describe('governance actions on /v1', () => {
   });
 
   it('drops a field that its schema does not name', async () => {
-    const service = app.get(GovernanceActionsService);
+    const service = api.app.get(GovernanceActionsService);
     const page = await service.list(listGovernanceActions.query.parse({}));
     vi.spyOn(service, 'list').mockResolvedValue({
       ...page,
@@ -507,5 +391,103 @@ describe('governance actions on /v1', () => {
         data: { ...example.data, depositReturnAddress: STAKE },
       }),
     ).toEqual(example);
+  });
+
+  it('lists each voter once, page by page', async () => {
+    const path = `/v1/governance-actions/${ID}/votes?pageSize=2`;
+    const pages = [await get(`${path}&page=1`), await get(`${path}&page=2`)];
+    const ids = pages.flatMap(({ body }) =>
+      (body.data as { voterId: string }[]).map(({ voterId }) => voterId),
+    );
+    expect(ids).toEqual(voters.map(({ voter }) => voter));
+    expect(pages[0].body).toMatchObject({
+      page: { number: 1, size: 2, totalItems: 3, totalPages: 2 },
+      freshness: FRESHNESS,
+    });
+    const past = await get(`${path}&page=3`);
+    expect([past.status, past.body.data]).toEqual([200, []]);
+  });
+
+  it('gives a vote with its power, rationale and the vote it replaced', async () => {
+    voters = [
+      voter(1, {
+        vote: 'abstain',
+        anchor_url: 'https://example.org/why.jsonld',
+        anchor_hash: 'f'.repeat(64),
+        replaced: { vote: 'no', epoch: 91 },
+      }),
+      voter(2, { voting_power: null, name: null }),
+    ];
+    const { body } = await get(`/v1/governance-actions/${ID}/votes`);
+    expect(body.data).toEqual([
+      {
+        voterId: 'drep1voter1',
+        name: 'Voter 1',
+        ticker: null,
+        vote: 'abstain',
+        votingPowerLovelace: '9007199254740993',
+        voted: { epoch: 92, date: '2026-12-20T10:00:00.000Z' },
+        txHash: 'e'.repeat(64),
+        rationale: {
+          url: 'https://example.org/why.jsonld',
+          hash: 'f'.repeat(64),
+        },
+        replaced: { vote: 'no', epoch: 91 },
+      },
+      expect.objectContaining({
+        name: null,
+        votingPowerLovelace: null,
+        rationale: null,
+        replaced: null,
+      }),
+    ]);
+  });
+
+  it('filters by body and vote', async () => {
+    voters.push(voter(4, { voter_role: 'spo', ticker: 'POOL' }));
+    const path = `/v1/governance-actions/${ID}/votes`;
+    const pools = await get(`${path}?body=spo`);
+    expect(pools.body.data).toMatchObject([{ ticker: 'POOL' }]);
+    const no = await get(`${path}?vote=no`);
+    expect(no.body.data).toMatchObject([
+      { voterId: 'drep1voter2', vote: 'no' },
+    ]);
+  });
+
+  it('lists a committee member who did not vote, but no unreadable committee', async () => {
+    const path = `/v1/governance-actions/${ID}/votes?body=committee`;
+    expect((await get(path)).status).toBe(503);
+
+    const list = vi.spyOn(api.app.get(ProposalVotesService), 'list');
+    list.mockResolvedValue({
+      committeeState: 'available',
+      meta: { totalItems: 1, totalPages: 1 },
+      items: [
+        {
+          voterId: 'cc_cold1member',
+          name: null,
+          ticker: null,
+          vote: null,
+          votingPowerLovelace: null,
+          epoch: null,
+          date: null,
+          txHash: null,
+          rationale: null,
+          replacedVote: null,
+        },
+      ],
+    } as never);
+    expect((await get(path)).body.data).toEqual([
+      expect.objectContaining({ vote: 'did-not-vote', voted: null }),
+    ]);
+  });
+
+  it('answers 404 for the votes on an unknown action and 503 when they cannot be read', async () => {
+    const path = `/v1/governance-actions/${ID}/votes`;
+    broken.add(`proposals/${TX}`);
+    expect((await get(path)).status).toBe(503);
+    broken.clear();
+    rows = [];
+    expect((await get(path)).status).toBe(404);
   });
 });

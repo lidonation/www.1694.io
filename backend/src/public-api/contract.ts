@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import {
+  isSearchText,
+  MAX_SEARCH_LENGTH,
+} from '../governance/gateway-governance-search';
 
 /**
  * One `/v1` route. The same definition serves the route (`PublicRoute`) and
@@ -67,6 +71,16 @@ export const pageQuery = {
     .describe('Records on one page.'),
 };
 
+/** What the gateway's search takes. Empty is no search. */
+export const searchQuery = z
+  .string()
+  .trim()
+  .max(MAX_SEARCH_LENGTH, { abort: true })
+  .refine((q) => !q || isSearchText(q), {
+    message: 'Use at least two letters or numbers',
+  })
+  .default('');
+
 export const count = z.int().min(0);
 export const epoch = count.describe('Cardano epoch number.');
 export const lovelace = z
@@ -78,6 +92,19 @@ export const lovelace = z
 export const utcDate = z.iso
   .datetime()
   .describe('Date and time in UTC, ISO 8601.');
+
+export const epochPoint = z
+  .object({ epoch: epoch.nullable(), date: utcDate.nullable() })
+  .meta({ id: 'EpochPoint', description: 'An epoch and its date in UTC.' });
+
+export const percent = z.number().min(0).max(100).describe('From 0 to 100.');
+
+export const rationale = z
+  .object({ url: z.string(), hash: z.string().nullable() })
+  .nullable()
+  .describe(
+    'Where the voter says it explains the vote, and the hash on chain. 1694.io has not checked the document. Null when there is none.',
+  );
 
 const freshness = z
   .object({
@@ -93,6 +120,12 @@ const freshness = z
       ),
   })
   .meta({ id: 'Freshness', description: 'How fresh the data is.' });
+
+export const exampleFreshness = {
+  updatedAt: '2025-06-24T09:30:00.000Z',
+  epoch: 567,
+  stale: false,
+};
 
 /** The answer of a route about one record. */
 export const recordAnswer = <T extends z.ZodType>(record: T) =>
