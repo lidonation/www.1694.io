@@ -5,6 +5,7 @@ import { CardanoMeshProvider } from './providers/cardanoMeshProvider';
 import { CardanoSignerProvider } from './providers/cardanoSignerProvider';
 import { deleteItemFromIndexedDB } from '@/lib/indexedDb';
 import { clearLegacyProfileDrafts } from '@/lib/profileDraft';
+import { removeExpiredTextDrafts } from '@/lib/textDraft';
 import { LOGIN_FILE_LS_KEY } from '@/lib/localStorage';
 import { LOGIN_TOKEN_1694 } from '@/constants/storage';
 
@@ -27,6 +28,7 @@ export function initializeAuthentication() {
   // Retired reusable login files must not stay in the browser.
   void deleteItemFromIndexedDB(LOGIN_FILE_LS_KEY).catch(() => undefined);
   void clearLegacyProfileDrafts();
+  void removeExpiredTextDrafts();
 
   authService.registerProvider(
     ExtendedAuthMethod.HOT_WALLET,

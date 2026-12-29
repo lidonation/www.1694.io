@@ -16,6 +16,7 @@ import { MarkdownEditor } from '@/components/editor/MarkdownEditor';
 import type { MarkdownEditorHandle } from '@/components/editor/MarkdownEditor.types';
 import UserMarkdown from '@/components/atoms/UserMarkdown';
 import { useAccountDraftKey } from '@/hooks/useAccountDraftKey';
+import { useTextDraft } from '@/hooks/useTextDraft';
 import {
   addNoteResponse,
   InteractionError,
@@ -36,7 +37,7 @@ export function ResponseComposer(props: Props) {
     <ResponseDraft
       key={`${sessionGeneration()}:${draftKey ?? scope}`}
       {...props}
-      draftKey={draftKey}
+      draftId={scope}
     />
   );
 }
@@ -46,8 +47,8 @@ function ResponseDraft({
   replyTo,
   onSent,
   onCancel,
-  draftKey,
-}: Props & { draftKey: string | null }) {
+  draftId,
+}: Props & { draftId: string }) {
   const t = useTranslations('noteResponses');
   const { isAuthenticated, accountInfo } = useAuth();
   const signedIn = isAuthenticated && sessionGeneration() !== null;
@@ -55,19 +56,11 @@ function ResponseDraft({
     signedIn ? accountInfo?.stakeKeyBech32 : null,
   );
   const handle = signedIn ? parseDisplayHandle(ownHandle?.handle) : null;
-  const [text, setText] = useState(() => {
-    try {
-      return draftKey && typeof window !== 'undefined'
-        ? (sessionStorage.getItem(draftKey) ?? '')
-        : '';
-    } catch {
-      return '';
-    }
-  });
+  const draft = useTextDraft(draftId);
+  const { text, uploads } = draft;
   const [preview, setPreview] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<'sendFailed' | 'tooLong' | null>(null);
-  const [uploads, setUploads] = useState<UploadReceipt[]>([]);
   const busy = useRef(false);
   const alive = useRef(true);
   const box = useRef<MarkdownEditorHandle>(null);
@@ -78,17 +71,9 @@ function ResponseDraft({
       alive.current = false;
     };
   }, []);
-  const change = (value: string) => {
-    setText(value);
-    try {
-      if (draftKey) sessionStorage.setItem(draftKey, value);
-    } catch {
-      /* Keep the live draft when storage is unavailable. */
-    }
-  };
   const insertImage = (receipt: UploadReceipt) => {
     box.current?.insertImage(receipt.url);
-    setUploads((previous) => [...previous, receipt]);
+    draft.addUpload(receipt);
   };
   const send = async (clearImageFeedback: () => void) => {
     if (busy.current || !text.trim()) return;
@@ -101,15 +86,9 @@ function ResponseDraft({
         replyTo ? 'comment' : 'note',
         text,
       );
-      try {
-        if (draftKey) sessionStorage.removeItem(draftKey);
-      } catch {
-        /* Successful sends must not depend on device storage. */
-      }
+      draft.clear(text);
       if (alive.current) {
-        setText('');
         setPreview(false);
-        setUploads([]);
         clearImageFeedback();
         onSent();
       }
@@ -164,7 +143,7 @@ function ResponseDraft({
                   reader="site"
                   compact
                   value={text}
-                  onValueChange={change}
+                  onValueChange={draft.setText}
                   fieldDescription={hintId}
                   aria-describedby={descriptionId}
                   disabled={pending}

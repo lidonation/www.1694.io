@@ -1,5 +1,5 @@
 'use client';
-import { useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Field, FieldLabel, FieldDescription } from '@ui-sdk/react/field';
 import { FileInputDropzone } from '@ui-sdk/react/file-input';
@@ -32,17 +32,8 @@ export interface CommentActions {
   upload: UploadComposerImage;
   onPublish: (source: string, parentId?: string) => Promise<ProposalComment>;
   onSignIn: (signal: AbortSignal) => Promise<void>;
-  /** Names the draft kept in this tab; nothing is kept without it. */
+  /** Names the draft kept on this device; nothing is kept without it. */
   draftScope?: string;
-}
-/** The preview checks each receipt before it shows a picture. */
-function readReceipts(kept: string): UploadReceipt[] {
-  try {
-    const receipts: unknown = JSON.parse(kept || '[]');
-    return Array.isArray(receipts) ? receipts : [];
-  } catch {
-    return [];
-  }
 }
 const networkLabel = {
   mainnet: 'mainnet',
@@ -65,11 +56,11 @@ export function ProposalCommentComposer({
 }) {
   const t = useCommentTranslations();
   const shared = useTranslations('noteResponses');
-  const thread = draftScope && `${draftScope}:${parentId ?? 'root'}`;
-  const [text, setText] = useTextDraft(thread);
-  // Kept with the draft, so its pictures still show in the preview.
-  const [receipts, setReceipts] = useTextDraft(thread && `${thread}:pictures`);
-  const uploads = useMemo(() => readReceipts(receipts), [receipts]);
+  const draft = useTextDraft(
+    draftScope && `${draftScope}:${parentId ?? 'root'}`,
+  );
+  // The preview checks each receipt before it shows a picture.
+  const { text, uploads } = draft;
   const [preview, setPreview] = useState(false);
   const [pending, setPending] = useState(false);
   const [signing, setSigning] = useState(false);
@@ -92,7 +83,7 @@ export function ProposalCommentComposer({
   }, []);
   const insert = (receipt: UploadReceipt) => {
     box.current?.insertImage(receipt.url);
-    setReceipts(JSON.stringify([...uploads, receipt]));
+    draft.addUpload(receipt);
   };
   const canPublish =
     viewer.canComment &&
@@ -130,9 +121,8 @@ export function ProposalCommentComposer({
     setError(null);
     try {
       const comment = await onPublish(text, parentId);
+      draft.clear(text);
       if (mounted.current) {
-        setText('');
-        setReceipts('');
         setPreview(false);
         clearFeedback();
         setPublished(true);
@@ -184,7 +174,7 @@ export function ProposalCommentComposer({
                 name="comment_text"
                 value={text}
                 onValueChange={(value) => {
-                  setText(value);
+                  draft.setText(value);
                   if (error === 'tooLong' || error === 'blank') setError(null);
                   setPublished(false);
                 }}
