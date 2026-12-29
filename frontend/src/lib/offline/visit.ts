@@ -1,7 +1,7 @@
 const AFTER_MS = 1500;
 
 /** The build files this tab has loaded, including those loaded on demand. */
-const loadedFiles = () =>
+export const loadedFiles = () =>
   performance
     .getEntriesByType('resource')
     .map(({ name }) => name)

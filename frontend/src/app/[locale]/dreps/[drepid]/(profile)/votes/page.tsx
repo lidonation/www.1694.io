@@ -27,7 +27,9 @@ export default async function VotesPage({ params, searchParams }: Props) {
   const opening = await getPublicVotes(drepid, readVotesState(query));
   return (
     <>
-      {!opening.failed && <OfflineCopy key={query.toString()} />}
+      {!opening.failed && (
+        <OfflineCopy key={query.toString()} missing={opening.incomplete} />
+      )}
       <ProfileTabJsonLd
         params={params}
         tab="votes"

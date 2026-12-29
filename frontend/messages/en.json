@@ -8519,7 +8519,8 @@
   "offlinePage": {
     "title": "1694.io cannot be reached",
     "body": "Check your internet connection, then try again.",
-    "retry": "Try again"
+    "retry": "Try again",
+    "saved": "See what you saved for offline"
   },
   "appNotices": {
     "offlineTitle": "You are offline",
@@ -8536,6 +8537,41 @@
     "savedUpdate": "Update",
     "savedUpdateFailed": "Still no connection. Try again later.",
     "needsConnection": "Needs a connection"
+  },
+  "savedItems": {
+    "title": "Saved for offline",
+    "intro": "Proposals and DReps you chose to keep on this device. You can read them without a connection.",
+    "save": "Save for offline",
+    "savingStart": "Saving…",
+    "saving": "Saving {done} of {total}…",
+    "saveAgain": "Save again",
+    "tryAgain": "Try again",
+    "savedAt": "Saved for offline at {time}",
+    "missing": "Some vote rationales could not be read from their authors’ websites, so they are not in this copy.",
+    "gone": "The copy is no longer on this device. The site may have been updated, the copy may have been too old, or your browser may have deleted it.",
+    "seeAll": "See everything you saved",
+    "update": "Update",
+    "updateItem": "Update {title}",
+    "remove": "Remove",
+    "removeItem": "Remove {title}",
+    "removed": "Removed from this device.",
+    "removeFailed": "This could not be removed. Try again.",
+    "proposal": "Proposal",
+    "drep": "DRep",
+    "failed": "Part of this page could not be saved, so it is not ready to read offline. Check your connection and try again.",
+    "earlierKept": "The earlier copy is still here.",
+    "full": "There is not enough space on this device. Remove saved pages or free up space, then try again.",
+    "blocked": "Your browser does not let this site keep pages. Private windows and some privacy settings prevent it.",
+    "release": "A new version of the site is available. Reload the page and accept the new version, then save again.",
+    "blockedTitle": "Nothing can be saved here",
+    "emptyTitle": "Nothing saved yet",
+    "emptyBody": "Open a proposal or a DRep and choose “Save for offline”.",
+    "clearedTitle": "Your browser deleted your saved pages",
+    "clearedBody": "Browsers can do this when space runs low. Open a proposal or a DRep to save it again.",
+    "removeAll": "Remove everything",
+    "removeAllTitle": "Remove all saved pages?",
+    "removeAllBody": "This deletes every page kept on this device, including pages you only visited. Your drafts stay.",
+    "cancel": "Cancel"
   },
   "fundingFigures": {
     "requested": "Requested",

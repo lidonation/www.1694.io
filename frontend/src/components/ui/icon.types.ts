@@ -14,6 +14,7 @@ export type IconName =
   | 'arrow-up-right'
   | 'check'
   | 'copy'
+  | 'download'
   | 'chevron-down'
   | 'chevron-left'
   | 'chevron-right'

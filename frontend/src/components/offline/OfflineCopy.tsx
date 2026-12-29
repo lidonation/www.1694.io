@@ -12,12 +12,15 @@ export function OfflineCopy({
   final = false,
   deadline,
   stale = false,
+  missing = false,
 }: {
   /** Nothing on the page can change any more, so it keeps as long as text. */
   final?: boolean;
   /** Figures are hidden from this time on, because the vote has closed. */
   deadline?: string | null;
   stale?: boolean;
+  /** Something on the page could not be read from another site. */
+  missing?: boolean;
 }) {
   useEffect(() => {
     savedPageShown(stale);
@@ -28,6 +31,7 @@ export function OfflineCopy({
       hidden
       data-offline-copy={final ? 'final' : 'open'}
       data-offline-deadline={deadline ?? undefined}
+      data-offline-missing={missing ? '' : undefined}
     />
   );
 }

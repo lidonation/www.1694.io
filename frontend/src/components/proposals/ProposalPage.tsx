@@ -208,7 +208,10 @@ export function ProposalPage({
           ))}
         </ol>
       </nav>
-      <Link href={list}>{t('back')}</Link>
+      <div className="gap-space-3 flex flex-wrap items-start justify-between">
+        <Link href={list}>{t('back')}</Link>
+        {slots.save}
+      </div>
       {loading && (
         <>
           <h1 className="sr-only">{t('loading')}</h1>

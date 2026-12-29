@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { createContext, useCallback, useRef, type ReactNode } from 'react';
 import type { ProfileOverviewChrome } from '@/components/profiles/DRepProfile';
 import UnknownDRep from '@/app/[locale]/dreps/[drepid]/not-found';
+import { SaveForOffline } from '@/components/offline/SaveForOffline';
 import { Alert } from '@/components/ui/Alert';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { BreadcrumbNoticeFrame } from '@/components/ui/BreadcrumbRow';
@@ -172,18 +173,28 @@ export function ProfileFrame({
       }
     >
       <div className="gap-space-3 flex min-w-0 flex-col items-start">
-        <Link
-          href={directory.href}
-          onClick={directory.onClick}
-          data-profile-back=""
-          className={cx(
-            'type-label text-action-primary rounded-small ui-hover:underline gap-space-1 inline-flex items-center underline-offset-4',
-            focusRing,
+        <div className="gap-space-3 flex w-full flex-wrap items-start justify-between">
+          <Link
+            href={directory.href}
+            onClick={directory.onClick}
+            data-profile-back=""
+            className={cx(
+              'type-label text-action-primary rounded-small ui-hover:underline gap-space-1 inline-flex items-center underline-offset-4',
+              focusRing,
+            )}
+          >
+            <Icon name="chevron-left" size={16} />
+            {t('back')}
+          </Link>
+          {dRep && (
+            <SaveForOffline
+              key={drepId}
+              kind="drep"
+              id={drepId}
+              title={trailHandle ?? name}
+            />
           )}
-        >
-          <Icon name="chevron-left" size={16} />
-          {t('back')}
-        </Link>
+        </div>
         {!overview && !dRep && heading}
       </div>
       {overview ? (
