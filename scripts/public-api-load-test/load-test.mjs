@@ -21,6 +21,7 @@ export const PASS_MARK = {
 export const VALID_RUN = {
   sentShare: 0.95,
   shedShare: 0.01,
+  answeredShare: 0.01,
   limitedShare: 0.01,
   generatorDelayMs: 50,
 };
@@ -111,14 +112,19 @@ export function summarize(samples) {
 const percent = (share) => `${(share * 100).toFixed(2)}%`;
 const check = (name, ok, detail) => ({
   name,
-  result: ok === null ? 'NOT MEASURED' : ok ? 'PASS' : 'FAIL',
+  result: ok ? 'PASS' : 'FAIL',
+  detail,
+});
+const notMeasured = (name, detail) => ({
+  name,
+  result: 'NOT MEASURED',
   detail,
 });
 
 /** The site against its own normal, for one group of paths. */
 export function siteChecks(group, before, during) {
   if (!before.requests || !during.requests)
-    return [check(`site ${group}`, null, 'no samples')];
+    return [notMeasured(`site ${group}`, 'no samples')];
   const most =
     before.p95 +
     Math.max(before.p95 * PASS_MARK.slowerShare, PASS_MARK.slowerMs);
@@ -143,45 +149,42 @@ export function platformChecks({
   redis,
   gatewayErrors,
 }) {
-  const known = (...values) => values.every(Number.isFinite);
   const growth = redis.during / redis.before - 1;
+  const moreErrors = gatewayErrors.during - gatewayErrors.before;
+  const atMost = (name, value, most, detail) =>
+    Number.isFinite(value)
+      ? check(name, value <= most, `${detail}, at most ${percent(most)}`)
+      : notMeasured(name, 'no value');
   return [
-    check(
+    atMost(
       'database connections',
-      known(connections) ? connections <= PASS_MARK.connectionShare : null,
-      known(connections)
-        ? `${percent(connections)} of max_connections at the peak, at most ${percent(PASS_MARK.connectionShare)}`
-        : 'no value',
+      connections,
+      PASS_MARK.connectionShare,
+      `${percent(connections)} of max_connections at the peak`,
     ),
-    check(
+    atMost(
       "clients of the app's pooler",
-      known(poolerClients) ? poolerClients <= PASS_MARK.connectionShare : null,
-      known(poolerClients)
-        ? `${percent(poolerClients)} of max_client_conn at the peak, at most ${percent(PASS_MARK.connectionShare)}`
-        : 'no value',
+      poolerClients,
+      PASS_MARK.connectionShare,
+      `${percent(poolerClients)} of max_client_conn at the peak`,
     ),
-    check(
+    atMost(
       "the app's Redis memory",
-      known(growth) ? growth <= PASS_MARK.redisGrowth : null,
-      known(growth)
-        ? `${percent(growth)} more at the peak, at most ${percent(PASS_MARK.redisGrowth)}`
-        : 'no value',
+      growth,
+      PASS_MARK.redisGrowth,
+      `${percent(growth)} more at the peak`,
     ),
-    check(
+    atMost(
       'Cardano gateway errors',
-      known(gatewayErrors.before, gatewayErrors.during)
-        ? gatewayErrors.during - gatewayErrors.before <=
-            PASS_MARK.gatewayErrorShare
-        : null,
-      known(gatewayErrors.before, gatewayErrors.during)
-        ? `${percent(gatewayErrors.before)} before, ${percent(gatewayErrors.during)} during`
-        : 'no value',
+      moreErrors,
+      PASS_MARK.gatewayErrorShare,
+      `${percent(gatewayErrors.before)} before, ${percent(gatewayErrors.during)} during, a rise of ${percent(moreErrors)}`,
     ),
   ];
 }
 
 /** Whether this was the load it claims to be. Without that the site's figures prove nothing. */
-export function runChecks({ planned, codes, siteBefore, delayMs }) {
+export function runChecks({ rate, sentRate, codes, siteBefore, delayMs }) {
   const sent = Object.values(codes).reduce((sum, n) => sum + n, 0);
   const share = (...wanted) =>
     wanted.reduce((sum, code) => sum + (codes[code] ?? 0), 0) /
@@ -189,8 +192,8 @@ export function runChecks({ planned, codes, siteBefore, delayMs }) {
   return [
     check(
       'load sent',
-      sent >= planned * VALID_RUN.sentShare,
-      `${sent} of ${planned} requests`,
+      sentRate >= rate * VALID_RUN.sentShare,
+      `${sent} requests, ${Math.round(sentRate)} a second of ${rate}`,
     ),
     check(
       '/v1 was overloaded',
@@ -202,7 +205,11 @@ export function runChecks({ planned, codes, siteBefore, delayMs }) {
       share(429) < VALID_RUN.limitedShare,
       `${percent(share(429))} got a 429`,
     ),
-    check('/v1 was on', share(404) < 0.5, `${percent(share(404))} got a 404`),
+    check(
+      '/v1 was on',
+      share(404) < 0.5 && share(200) >= VALID_RUN.answeredShare,
+      `${percent(share(200))} got a 200, ${percent(share(404))} a 404`,
+    ),
     check(
       'the site was healthy before',
       siteBefore.requests > 0 && siteBefore.errorShare < PASS_MARK.errorShare,
@@ -241,7 +248,10 @@ async function request(url, headers) {
   return { status, ms: performance.now() - started };
 }
 
-/** Starts requests at a fixed rate, however long the answers take, and waits for the last one. */
+/**
+ * Starts requests at a fixed rate, however long the answers take, and waits for the last
+ * one. Gives the rate it reached.
+ */
 export async function atRate(rate, seconds, start) {
   const total = Math.round(rate * seconds);
   const running = new Set();
@@ -259,7 +269,9 @@ export async function atRate(rate, seconds, start) {
     }
     await sleep(5);
   }
+  const reached = total / Math.max((performance.now() - began) / 1000, seconds);
   await Promise.all(running);
+  return reached;
 }
 
 async function measureSite(origins, rate, seconds) {
@@ -411,7 +423,7 @@ export async function run(options, print = console.log) {
   const delay = monitorEventLoopDelay();
   delay.enable();
   const during = { start: now() };
-  const [siteDuring] = await Promise.all([
+  const [siteDuring, sentRate] = await Promise.all([
     measureSite(origins, siteRate, seconds),
     atRate(rate, seconds, async (n, second) => {
       const { status } = await request(api + loadPath(n, records), {
@@ -434,7 +446,8 @@ export async function run(options, print = console.log) {
 
   const every = (samples) => summarize([...samples.pages, ...samples.api]);
   const runResult = runChecks({
-    planned: Math.round(rate * seconds),
+    rate,
+    sentRate,
     codes,
     siteBefore: every(siteBefore),
     delayMs: delay.percentile(99) / 1e6,

@@ -35,8 +35,8 @@ until a run on Preview passes. The steps are in the [runbook](../runbooks/public
 | The app's Redis memory | At most 10% more than before |
 | Cardano gateway errors | A share at most 0.5 points higher than before |
 
-A run counts only when it was an overload: at least 95% of the load was sent, at least 1% of it was refused or timed
-out, under 1% met the client limit, `/v1` was on, the site was healthy before, and the generator itself kept up.
+A run counts only when it was an overload: the load reached at least 95% of its rate, at least 1% of it was refused or
+timed out and at least 1% got a `200`, under 1% met the client limit, `/v1` was on, the site was healthy before, and the generator itself kept up.
 Otherwise the result is "no verdict".
 
 ## Room in the gateway

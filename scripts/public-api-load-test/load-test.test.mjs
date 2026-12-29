@@ -157,8 +157,8 @@ test('a figure that Prometheus did not give is never a pass', () => {
 
 test('a run without an overload gives no verdict, and a slow site always fails', () => {
   const siteBefore = { requests: 100, errorShare: 0 };
-  const of = (codes) =>
-    runChecks({ planned: 1000, codes, siteBefore, delayMs: 5 });
+  const of = (codes, sentRate = 300) =>
+    runChecks({ rate: 300, sentRate, codes, siteBefore, delayMs: 5 });
   const [pass, fail, unknown] = ['PASS', 'FAIL', 'NOT MEASURED'].map(
     (result) => ({ result }),
   );
@@ -166,10 +166,11 @@ test('a run without an overload gives no verdict, and a slow site always fails',
   assert.equal(exitCode(of({ 200: 500, 503: 500 }), [pass, unknown]), 2);
   assert.equal(exitCode(of({ 200: 1000 }), [pass]), 2, 'never overloaded');
   assert.equal(
-    exitCode(of({ 200: 300, 503: 300 }), [pass]),
+    exitCode(of({ 200: 500, 503: 500 }, 200), [pass]),
     2,
-    'too few were sent',
+    'sent too slowly',
   );
+  assert.equal(exitCode(of({ 0: 1000 }), [pass]), 2, 'no pod answered');
   assert.equal(
     exitCode(of({ 429: 500, 503: 500 }), [pass]),
     2,
