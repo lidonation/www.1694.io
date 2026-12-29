@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+### Added
+
+- The public API answers with governance actions: `GET /v1/governance-actions` lists and searches them, and `GET /v1/governance-actions/{id}` gives one with its votes and the text its author wrote. `GET /v1/openapi.json` describes every route. It is not switched on yet (#901)
+
 ## [v2.57.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.57.0) 2026-12-29
 
 ### Added

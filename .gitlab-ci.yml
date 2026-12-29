@@ -984,6 +984,9 @@ test_cardano_quota:
     - pnpm --dir queue-backend install --frozen-lockfile --ignore-scripts
     - node --test ci/tests/browser-runner.test.mjs
     - node --test --test-concurrency=6 ci/tests/scheduler-migration.test.mjs
+    # What /v1 promises its users (#901). The backend tests below fail when the spec is out of date.
+    - node --test ci/tests/check-public-api-spec.test.mjs
+    - node ci/check-public-api-spec.mjs
     - pnpm --dir backend test --maxWorkers=6
     # The feedback suite sends through the queue's mail code (#812), so its shared copies come first.
     - pnpm --dir queue-backend shared
