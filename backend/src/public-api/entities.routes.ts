@@ -16,6 +16,7 @@ import {
   pageQuery,
   recordAnswer,
   sourceFreshness,
+  typedText,
 } from './contract';
 
 const TAG = 'Entities';
@@ -179,7 +180,7 @@ export const listEntities = defineRoute({
   params: noInput,
   query: z.object({
     ...pageQuery,
-    q: z.string().max(200).default('').describe('Words to find in the name.'),
+    q: typedText.default('').describe('Words to find in the name.'),
     kind: z.enum(KINDS).optional().describe('Only entities of this kind.'),
   }),
   output: pageAnswer(entitySummary),

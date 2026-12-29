@@ -93,7 +93,7 @@ export class PublicEntities {
              'logo',(SELECT value FROM entity_details l WHERE l.entity_id=p.id AND l.field='logo'))
            ORDER BY lower(p.name),p.slug) FROM paged p),'[]') AS rows`,
       [
-        `%${escapeLikePattern(query.q)}%`,
+        `%${escapeLikePattern(query.q.trim())}%`,
         query.kind ?? null,
         query.pageSize,
         (query.page - 1) * query.pageSize,

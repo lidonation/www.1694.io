@@ -9,6 +9,7 @@ import {
   pageQuery,
   recordAnswer,
   sourceFreshness,
+  typedText,
   utcDate,
 } from './contract';
 
@@ -198,9 +199,7 @@ export const listBudgetProposals = defineRoute({
     group: slug.describe('Funding group, such as `intersect`.'),
     cycle: slug.describe('Cycle of that group, such as `cardano-budget-2026`.'),
     ...pageQuery,
-    q: z
-      .string()
-      .max(200)
+    q: typedText
       .default('')
       .describe('Words to find in the title or the name of the proposer.'),
   }),
@@ -226,11 +225,7 @@ export const getBudgetProposal = defineRoute({
   description:
     'One proposal, award or grant: what it asked for and was awarded, its text, and the result of its poll. Voters, comments and reactions are not included.',
   params: z.object({
-    id: z
-      .string()
-      .min(1)
-      .max(200)
-      .describe('ID from the list. Write `#` as `%23`.'),
+    id: typedText.min(1).describe('ID from the list. Write `#` as `%23`.'),
   }),
   query: noInput,
   output: recordAnswer(record),

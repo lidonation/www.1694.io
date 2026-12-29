@@ -71,6 +71,12 @@ export const pageQuery = {
     .describe('Records on one page.'),
 };
 
+/** What people type. PostgreSQL refuses a null character, which would be our 500. */
+export const typedText = z
+  .string()
+  .max(200)
+  .refine((text) => !text.includes('\0'), 'Must not hold a null character');
+
 export const count = z.int().min(0);
 export const epoch = count.describe('Cardano epoch number.');
 export const lovelace = z

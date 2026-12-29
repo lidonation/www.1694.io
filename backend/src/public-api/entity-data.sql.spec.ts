@@ -147,6 +147,8 @@ describe.skipIf(!url)('entities, funding, treasury and surveys on /v1', () => {
   let admin: DataSource;
   let owner: DataSource;
   let reader: DataSource;
+  /** Actions the record names that no withdrawal was enacted for. */
+  let notEnacted: string[] = [];
   let app: INestApplication;
   let origin: string;
 
@@ -199,13 +201,18 @@ describe.skipIf(!url)('entities, funding, treasury and surveys on /v1', () => {
     ...actionReads(() => {
       check('actions');
       return Promise.resolve({
-        actions: [...paid.keys()].map((ref) =>
-          chainAction(ref, {
-            governance_type: 'treasury_withdrawals',
-            ratified_epoch: 579,
-            enacted_epoch: 580,
-          }),
-        ),
+        actions: [
+          ...[...paid.keys()].map((ref) =>
+            chainAction(ref, {
+              governance_type: 'treasury_withdrawals',
+              ratified_epoch: 579,
+              enacted_epoch: 580,
+            }),
+          ),
+          ...notEnacted.map((ref) =>
+            chainAction(ref, { governance_type: 'treasury_withdrawals' }),
+          ),
+        ],
         updatedAt: READ_AT,
         epoch: EPOCH,
       });
@@ -341,6 +348,12 @@ describe.skipIf(!url)('entities, funding, treasury and surveys on /v1', () => {
     await owner.query(
       'ALTER TABLE budget_upstream_proposal ENABLE TRIGGER USER',
     );
+    notEnacted = (
+      await owner.query<{ ref: string }[]>(
+        `SELECT action_ref AS ref FROM entity_governance_actions
+         UNION SELECT action_id FROM funding_cycle_actions`,
+      )
+    ).flatMap(({ ref }) => (paid.has(ref) ? [] : [ref]));
     expect(await grantReadAccess(owner, role)).toBe(true);
     reader = await new DataSource({
       type: 'postgres',
@@ -411,7 +424,7 @@ describe.skipIf(!url)('entities, funding, treasury and surveys on /v1', () => {
       expect(new Set(seen).size).toBe(seen.length);
       expect(seen).not.toContain('old-entry');
 
-      const { data } = await read(listEntities, '/v1/entities?q=TXPIPE');
+      const { data } = await read(listEntities, '/v1/entities?q=%20TXPIPE%20');
       expect(data).toMatchObject([
         {
           slug: 'txpipe',
@@ -527,6 +540,50 @@ describe.skipIf(!url)('entities, funding, treasury and surveys on /v1', () => {
   });
 
   describe('funding groups and budget proposals', () => {
+    it('says the same about a proposal under its entity as on its own', async () => {
+      const slugs = await owner.query<{ slug: string }[]>(
+        `SELECT DISTINCT e.slug FROM entities e JOIN entity_proposals p ON p.entity_id=e.id
+         WHERE p.network='mainnet' AND NOT EXISTS (SELECT 1 FROM entity_groups g WHERE g.entity_id=e.id)`,
+      );
+      const listed = new Map<string, unknown>();
+      const groups = await read(listFundingGroups, '/v1/funding-groups');
+      for (const { slug: group, cycles } of groups.data)
+        for (const { slug: cycle } of cycles)
+          for (let page = 1, pages = 1; page <= pages; page++) {
+            const answer = await read(
+              listBudgetProposals,
+              `/v1/budget-proposals?group=${group}&cycle=${cycle}&pageSize=50&page=${page}`,
+            );
+            pages = answer.page.totalPages;
+            for (const row of answer.data)
+              listed.set(`${group}/${cycle}/${row.id}`, row);
+          }
+      const polls = new Set<string>();
+      for (const { slug } of slugs)
+        for (const proposal of (await entity(slug)).proposals) {
+          const { group, cycle, id, poll } = proposal;
+          const own = listed.get(`${group.slug}/${cycle.slug}/${id}`);
+          // A proposal two entities share names neither in the list.
+          expect({ ...proposal, entity: null }).toEqual({
+            ...(own as object),
+            entity: null,
+          });
+          expect(proposal.entity.slug).toBe(slug);
+          if (poll && proposal.governanceActionId) polls.add(poll.state);
+        }
+      // Funded proposals keep the poll they won, which their stored row lacks.
+      expect(polls.size).toBeGreaterThan(0);
+    }, 180_000);
+
+    it('refuses a null character instead of failing', async () => {
+      for (const path of [
+        '/v1/entities?q=%00',
+        '/v1/budget-proposals/%00',
+        '/v1/budget-proposals?group=intersect&cycle=cardano-budget-2026&q=%00',
+      ])
+        expect([path, (await get(path)).status]).toEqual([path, 400]);
+    });
+
     it('lists every group, cycle and proposal as defined', async () => {
       const groups = await read(listFundingGroups, '/v1/funding-groups');
       expect(groups.data.map(({ slug }) => slug)).toContain('intersect');
