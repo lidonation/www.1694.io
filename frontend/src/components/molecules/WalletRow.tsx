@@ -1,6 +1,7 @@
 'use client';
 
 import { Button } from '@ui-sdk/react/button';
+import { useActionsBlocked } from '@/lib/offline/savedView';
 import { focusRing } from '../ui/classes';
 
 export interface GovernanceWallet {
@@ -36,9 +37,11 @@ export function WalletRow({
   onSelect: (wallet: GovernanceWallet) => void;
   disabled?: boolean;
 }) {
+  // Signing in and signing both need an answer from the server.
+  const blocked = useActionsBlocked();
   return (
     <Button
-      disabled={disabled}
+      disabled={disabled || blocked}
       onClick={() => onSelect(wallet)}
       className={`border-border-control bg-surface-raised text-text-primary ui-hover:bg-surface-sunken gap-space-4 px-space-4 py-space-3 rounded-medium flex min-h-14 w-full cursor-pointer items-center border text-start ${focusRing}`}
     >

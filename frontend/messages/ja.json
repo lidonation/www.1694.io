@@ -8513,7 +8513,15 @@
     "updateTitle": "新しいバージョンがあります",
     "updateBody": "使用するにはページを再読み込みしてください。",
     "reload": "ページを再読み込み",
-    "later": "後で"
+    "later": "後で",
+    "savedTitle": "{time} に保存",
+    "savedBody": "この端末に保存されたコピーを表示しています。",
+    "savedOld": "内容が古くなっている可能性があります。",
+    "savedHidden": "投票数や金額などの数値は古いため表示できません。接続すると更新されます。",
+    "savedStale": "一部の数値は保存した時点ですでに最新ではありませんでした。",
+    "savedUpdate": "更新",
+    "savedUpdateFailed": "まだ接続できません。後でもう一度お試しください。",
+    "needsConnection": "接続が必要です"
   },
   "fundingFigures": {
     "requested": "申請額",

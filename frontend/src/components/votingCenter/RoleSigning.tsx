@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useNow, useTranslations } from 'next-intl';
 import { moneyValues } from '@/components/formatting/Money';
 import { Alert } from '@/components/ui/Alert';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 import {
   Accordion,
@@ -51,9 +52,9 @@ function PaymentStep({
     <div className="space-y-space-2">
       <p>{payment('awaitingWallet')}</p>
       {onSign && (
-        <Button variant="secondary" disabled={disabled} onClick={onSign}>
+        <OnlineButton variant="secondary" disabled={disabled} onClick={onSign}>
           {payment('sign')}
-        </Button>
+        </OnlineButton>
       )}
       {!onSign && (
         <>
@@ -188,7 +189,7 @@ function ProofForm({
             disabled={disabled}
             onChange={(event) => setFile(event.target.files?.[0])}
           />
-          <Button
+          <OnlineButton
             variant="secondary"
             disabled={disabled || !file}
             onClick={() => {
@@ -201,7 +202,7 @@ function ProofForm({
             }}
           >
             {t('verifyWitness')}
-          </Button>
+          </OnlineButton>
         </div>
       </details>
     </>
@@ -514,7 +515,7 @@ function SigningBatchView({
         </Accordion>
       </div>
       {!allSent && !sent && (
-        <Button
+        <OnlineButton
           pending={busy === 'send'}
           pendingLabel={s('sending')}
           disabled={!allReady || sendFailed || Boolean(busy)}
@@ -529,7 +530,7 @@ function SigningBatchView({
           }}
         >
           {s('send')}
-        </Button>
+        </OnlineButton>
       )}
       {busy === 'send' && <p>{s('sendingHelp')}</p>}
       {error?.target === 'send' && (

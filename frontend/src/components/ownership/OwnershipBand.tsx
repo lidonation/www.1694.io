@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl';
 import { PATHS } from '@/constants/paths';
 import { Alert } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 import {
   LoadingPlaceholder,
@@ -96,19 +97,19 @@ function DRepOwnershipBand({
           </p>
           {state === 'visitor' && !hideClaim && (
             <div>
-              <Button onClick={onSignIn}>{t('signIn')}</Button>
+              <OnlineButton onClick={onSignIn}>{t('signIn')}</OnlineButton>
             </div>
           )}
           {state === 'owner-unclaimed' && !hideClaim && (
             <div>
-              <Button onClick={onSignIn}>{t('claim')}</Button>
+              <OnlineButton onClick={onSignIn}>{t('claim')}</OnlineButton>
             </div>
           )}
           {state === 'not-owner' && offerOfflineClaim && (
             <div>
-              <Button variant="secondary" onClick={onSignIn}>
+              <OnlineButton variant="secondary" onClick={onSignIn}>
                 {t('proveDrepOffline')}
-              </Button>
+              </OnlineButton>
             </div>
           )}
           {owner && settingsHref && (

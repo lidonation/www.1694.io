@@ -20,6 +20,7 @@ import {
 import { Textarea } from '@ui-sdk/react/textarea';
 import { Alert } from '@/components/ui/Alert';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { Field } from '@/components/ui/Field';
@@ -465,14 +466,14 @@ function DetailsForm({
           .map((field) => textField(field))}
       </Group>
       <div className="gap-space-3 flex flex-col items-stretch sm:flex-row sm:flex-wrap sm:items-center">
-        <Button
+        <OnlineButton
           type="submit"
           pending={pending}
           pendingLabel={t('saving')}
           data-agent-confirm={t('save')}
         >
           {t('save')}
-        </Button>
+        </OnlineButton>
         {!pending ? (
           <Button
             variant="secondary"

@@ -9,6 +9,7 @@ import { useVisibleAdaHandle } from '@/hooks/useVisibleAdaHandle';
 import { parseDisplayHandle } from '@/components/ui/ADAHandleChip';
 import { ComposerImageUpload } from '@/components/molecules/ComposerImageUpload';
 import { uploadNoteResponseImage } from '@/services/requests/uploadNoteResponseImage';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 import { cx } from '@/components/ui/classes';
 import { MarkdownEditor } from '@/components/editor/MarkdownEditor';
@@ -198,7 +199,7 @@ function ResponseDraft({
             {error ? t(error) : null}
           </div>
           <div className="gap-space-3 flex min-w-0 flex-wrap items-center">
-            <Button
+            <OnlineButton
               type="submit"
               disabled={!text.trim() || uploading}
               pending={pending}
@@ -206,7 +207,7 @@ function ResponseDraft({
               data-agent-confirm={t('send')}
             >
               {t(error ? 'retry' : 'send')}
-            </Button>
+            </OnlineButton>
             <div
               className={cx(
                 'gap-x-space-1 flex min-w-0 flex-wrap items-center',

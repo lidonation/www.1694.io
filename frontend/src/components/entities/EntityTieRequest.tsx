@@ -6,6 +6,7 @@ import { Field as UiField, FieldLabel, FieldError } from '@ui-sdk/react/field';
 import { Textarea } from '@ui-sdk/react/textarea';
 import { Modal } from '@/components/ui/Modal';
 import { Field } from '@/components/ui/Field';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
 import { inputBase } from '@/components/ui/classes';
@@ -128,14 +129,14 @@ export function EntityTieRequest({
           <Button onClick={onClose}>{t('done')}</Button>
         ) : (
           <>
-            <Button
+            <OnlineButton
               type="submit"
               form="entity-tie-request"
               pending={pending}
               pendingLabel={t('sending')}
             >
               {t('send')}
-            </Button>
+            </OnlineButton>
             <Button variant="secondary" disabled={pending} onClick={onClose}>
               {t('cancel')}
             </Button>

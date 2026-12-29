@@ -1,3 +1,4 @@
+import { OfflineCopy } from '@/components/offline/OfflineCopy';
 import { ProfileTabJsonLd } from '@/components/dreps/profile/ProfileTabJsonLd';
 import { VotesTab } from '@/components/votes/VotesTab';
 import { canonicalVotes } from '@/lib/drepVoteStructuredData';
@@ -26,6 +27,7 @@ export default async function VotesPage({ params, searchParams }: Props) {
   const opening = await getPublicVotes(drepid, readVotesState(query));
   return (
     <>
+      {!opening.failed && <OfflineCopy key={query.toString()} />}
       <ProfileTabJsonLd
         params={params}
         tab="votes"

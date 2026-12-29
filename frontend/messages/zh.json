@@ -8513,7 +8513,15 @@
     "updateTitle": "有新版本可用",
     "updateBody": "重新加载页面即可使用。",
     "reload": "重新加载页面",
-    "later": "稍后"
+    "later": "稍后",
+    "savedTitle": "保存于 {time}",
+    "savedBody": "您正在阅读保存在此设备上的副本。",
+    "savedOld": "内容可能已过时。",
+    "savedHidden": "投票、金额等数据太旧，无法显示。请连接网络以更新。",
+    "savedStale": "部分数据在保存时就已不是最新。",
+    "savedUpdate": "更新",
+    "savedUpdateFailed": "仍无法连接。请稍后重试。",
+    "needsConnection": "需要网络连接"
   },
   "fundingFigures": {
     "requested": "申请额",

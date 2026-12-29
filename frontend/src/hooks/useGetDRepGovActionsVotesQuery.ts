@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 import { QUERY_KEYS } from '@/constants/queryKeys';
 import { getDRepGovActionsVotes } from '@/services/requests/getDRepGovActionsVotes';
+import { savedPageTime } from '@/lib/offline/savedView';
 import { drepLookupId } from '@/lib/drepLookupId';
 import {
   DREP_VOTES_PAGE_SIZE,
@@ -36,6 +37,7 @@ export const useGetDRepGovActionsVotesQuery = (
       );
     },
     initialData: options.initialData,
+    initialDataUpdatedAt: savedPageTime,
     placeholderData: (previous, old) =>
       old?.queryKey[1] === voterId ? previous : undefined,
     enabled: !!voterId && options.enabled !== false,

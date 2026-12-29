@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Field, FieldDescription, FieldLabel } from '@ui-sdk/react/field';
 import { Input } from '@ui-sdk/react/input';
-import { Button } from '@/components/ui/Button';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 
 /** Asks where to send the confirmation link; nothing is connected until it is opened. */
 export function EmailAddressForm({
@@ -39,14 +39,14 @@ export function EmailAddressForm({
             autoComplete="email"
             className="border-border-control bg-surface-raised text-text-primary rounded-medium type-body-small px-space-3 min-h-10 min-w-48 flex-1 border focus-visible:outline-2 focus-visible:outline-offset-2"
           />
-          <Button
+          <OnlineButton
             type="submit"
             variant="primary"
             disabled={busy || !address.trim()}
             aria-busy={busy || undefined}
           >
             {t('emailSendLink')}
-          </Button>
+          </OnlineButton>
         </div>
         <FieldDescription className="type-caption text-text-secondary mt-space-2">
           {t('emailAddressHint')}

@@ -1,11 +1,9 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
-import { once } from 'node:events';
-import { cpSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { createServer } from 'node:net';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import { withNativeChrome } from './native-chrome.mjs';
+import { offlineSite } from './offline-site.mjs';
 
 // Runs an existing production build (`pnpm build`) with real service workers:
 // the offline page, the offline banner, and an update between two releases (#895).
@@ -14,42 +12,7 @@ const copyOf = (locale) =>
   JSON.parse(readFileSync(`messages/${locale}.json`, 'utf8'));
 const json = JSON.stringify;
 
-const probe = createServer().listen(0, '127.0.0.1');
-await once(probe, 'listening');
-const { port } = probe.address();
-await new Promise((resolve) => probe.close(resolve));
-const base = `http://127.0.0.1:${port}`;
-cpSync('public', '.next/standalone/public', { recursive: true });
-cpSync('.next/static', '.next/standalone/.next/static', { recursive: true });
-
-let server;
-async function start(build) {
-  server = spawn(process.execPath, ['.next/standalone/server.js'], {
-    env: {
-      ...process.env,
-      NODE_ENV: 'production',
-      HOSTNAME: '127.0.0.1',
-      PORT: String(port),
-      NEXT_PUBLIC_RELEASE_VERSION: 'v1.0.0',
-      NEXT_PUBLIC_BUILD_NUMBER: build,
-    },
-    stdio: ['ignore', 'ignore', 'inherit'],
-  });
-  for (let attempt = 0; attempt < 240; attempt++) {
-    assert.equal(server.exitCode, null, 'Production server exited');
-    const response = await fetch(`${base}/en/sitemap`).catch(() => null);
-    await response?.body?.cancel();
-    if (response?.ok) return;
-    await delay(250);
-  }
-  assert.fail('Production server did not become ready');
-}
-async function stop() {
-  if (!server || server.exitCode !== null || server.signalCode) return;
-  const exited = once(server, 'exit');
-  server.kill('SIGKILL');
-  await exited;
-}
+const { base, start, stop } = await offlineSite();
 
 try {
   await start('1');
@@ -91,8 +54,8 @@ try {
     const heading = (text) =>
       wait(`document.querySelector('h1')?.textContent === ${json(text)}`, text);
     const notice = `document.querySelector('.shell-dock [role="status"]')`;
-    const shows = (text) =>
-      wait(`${notice}?.textContent.includes(${json(text)})`, text);
+    const shows = (text, seconds) =>
+      wait(`${notice}?.textContent.includes(${json(text)})`, text, seconds);
     // Marks the document too, so a later reload can be told apart.
     const press = (label) =>
       wait(
@@ -135,7 +98,7 @@ try {
       [],
     );
     const bytes = await settle(
-      `caches.keys().then((names) => caches.open(names[0])).then(async (c) => { let total = 0; for (const r of await c.keys()) total += (await (await c.match(r)).blob()).size; return total; })`,
+      `caches.keys().then((names) => caches.open(names.find((name) => name.startsWith('1694-static-')))).then(async (c) => { let total = 0; for (const r of await c.keys()) total += (await (await c.match(r)).blob()).size; return total; })`,
     );
     console.log(`PASS keeps only static files: ${kept.length}, ${bytes} bytes`);
 
@@ -185,7 +148,8 @@ try {
     await evaluate(`document.getElementById('retry').click()`);
     await wait(`document.querySelector('[data-site-header]')`, 'No retry');
     const update = copyOf('de').appNotices;
-    await shows(update.updateTitle);
+    // Chrome installs a new worker when it has time, which a busy machine delays.
+    await shows(update.updateTitle, 60);
     const caches = `caches.keys().then((names) => names.join())`;
     const before = await settle(caches);
     await shoot('update-desktop');

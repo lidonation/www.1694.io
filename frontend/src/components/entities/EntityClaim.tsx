@@ -7,6 +7,7 @@ import { useEntityOwnership } from '@/hooks/useEntityOwnership';
 import { readClaim } from '@/services/requests/entityClaims';
 import { type OwnClaim } from '@/lib/entityClaim';
 import { entityPath } from '@/lib/entityRoutes';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
 import { EntityClaimForm } from './EntityClaimForm';
@@ -75,7 +76,9 @@ function EntityClaimSession({
     return (
       <>
         <p className="type-body">{t('signInBody')}</p>
-        <Button onClick={() => requestSignIn()}>{t('signIn')}</Button>
+        <OnlineButton onClick={() => requestSignIn()}>
+          {t('signIn')}
+        </OnlineButton>
       </>
     );
   if (access.state === 'checking') return <p>{t('checking')}</p>;

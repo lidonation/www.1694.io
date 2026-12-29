@@ -54,7 +54,7 @@ Each page is allowed in all six languages. The path must match exactly.
 - **`200` does not prove that the page loaded.** [`proxy.js`](../../frontend/src/proxy.js) answers `404` and `503` only for whole documents. An in-app visit (RSC) skips that check, so an error or "not found" page can arrive as `200`. Save a page only when its main content was found, and never replace a good copy with a failed one.
 - **A prefetch is not a visit.** Next.js loads linked pages in advance, often only in part. Refuse any request with `Next-Router-Prefetch`, or with `prefetch` in `Purpose` or `Sec-Purpose`. Otherwise pages nobody opened would push out the 50 visited ones.
 - These pages are the same for everyone. The server renders them without reading cookies, and #897 must keep it that way.
-- **Known limit:** links to a DRep across the site open the Timeline tab ([`drepLinkPath`](../../frontend/src/lib/profileTabs.ts)), which is not saved. A DRep can be read offline only after the Profile or Votes tab was opened.
+- Links to a DRep across the site open the Timeline tab ([`drepLinkPath`](../../frontend/src/lib/profileTabs.ts)), which is not saved. Visiting any tab of a DRep therefore also saves its Profile tab, and an unsaved tab opens Profile offline ([#897](897-visited-pages-offline.md)).
 
 **Refused, and why**
 

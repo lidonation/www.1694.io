@@ -112,6 +112,7 @@ export function ProfileFrame({
   const trailHandle = replaceName && handle ? handle.full : undefined;
   const heading = (
     <h1
+      data-offline-text=""
       ref={headingRef}
       className={cx(
         'type-title-xl max-w-full min-w-0 wrap-anywhere',

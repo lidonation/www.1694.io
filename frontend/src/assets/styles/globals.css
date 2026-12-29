@@ -3,6 +3,7 @@
 @import 'tailwindcss';
 @import './tokens.css';
 @import './typography.css';
+@import './offline.css';
 
 /* `data-preview` draws one state on /dev/components to compare with the boards. */
 @custom-variant ui-hover {

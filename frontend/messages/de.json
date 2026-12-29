@@ -8513,7 +8513,15 @@
     "updateTitle": "Eine neue Version ist verfügbar",
     "updateBody": "Laden Sie die Seite neu, um sie zu verwenden.",
     "reload": "Seite neu laden",
-    "later": "Später"
+    "later": "Später",
+    "savedTitle": "Gespeichert am {time}",
+    "savedBody": "Sie lesen eine Kopie, die auf diesem Gerät liegt.",
+    "savedOld": "Sie ist möglicherweise veraltet.",
+    "savedHidden": "Stimmen, Beträge und andere Zahlen sind zu alt, um sie anzuzeigen. Stellen Sie eine Verbindung her, um sie zu aktualisieren.",
+    "savedStale": "Einige Zahlen waren beim Speichern bereits veraltet.",
+    "savedUpdate": "Aktualisieren",
+    "savedUpdateFailed": "Noch keine Verbindung. Versuchen Sie es später erneut.",
+    "needsConnection": "Benötigt eine Verbindung"
   },
   "fundingFigures": {
     "requested": "Beantragt",

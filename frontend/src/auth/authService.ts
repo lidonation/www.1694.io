@@ -1,3 +1,4 @@
+import { isAxiosError } from 'axios';
 import { setDraftOwner } from '@/lib/accountDrafts';
 import { clearLegacyGovtoolStorage } from './govtoolStorage';
 import { CONFIGURED_NETWORK_ID } from '@/constants';
@@ -21,6 +22,24 @@ import { signerErrorCode } from './cardanoSigner';
 import { userLogin } from '@/services/requests/userLogin';
 import { getAuthSession, logoutSession } from '@/services/requests/authSession';
 import { drepKeyHash } from '@/lib/cardano/address';
+import { isSignOutPending, setSignOutPending } from '@/lib/offline/store';
+import { rememberAccount } from '@/lib/offline/wipe';
+
+/** A refused cookie has no session left to end. */
+async function sendSignOut() {
+  try {
+    await logoutSession();
+  } catch (error) {
+    if (!isAxiosError(error) || error.response?.status !== 401) throw error;
+  }
+}
+
+/** One sign-in or sign-out at a time across tabs, so neither undoes the other. */
+function withSessionLock<T>(operation: () => Promise<T>): Promise<T> {
+  return typeof navigator !== 'undefined' && navigator.locks
+    ? navigator.locks.request('1694.session', operation)
+    : operation();
+}
 
 function applyLinkedDrep(account: AccountInfo, id: string) {
   const hash = drepKeyHash(id);
@@ -131,6 +150,12 @@ export class AuthenticationService {
     );
     await session.check();
     return session;
+  }
+
+  /** Pages saved under another account are wiped. Not waited for. */
+  private rememberAccount({ accountInfo }: AuthResult) {
+    if (accountInfo?.stakeKeyBech32)
+      void rememberAccount(accountInfo.stakeKeyBech32, CONFIGURED_NETWORK_ID);
   }
 
   private activateSession(
@@ -274,6 +299,7 @@ export class AuthenticationService {
         CONFIGURED_NETWORK_ID,
       );
       this.setActiveProvider(providerName);
+      this.rememberAccount(result);
       return {
         ...result,
         session: loginRes.response.session,
@@ -305,7 +331,13 @@ export class AuthenticationService {
       const response = await this.mutateSession(async () => {
         if (attempt !== this.authenticationAttempt)
           throw new Error('Authentication cancelled');
-        return userLogin(loginDto);
+        return withSessionLock(async () => {
+          const session = await userLogin(loginDto);
+          // The new session replaced the old one: an earlier sign-out that never
+          // reached the server must not end it.
+          await setSignOutPending(false).catch(() => undefined);
+          return session;
+        });
       });
       return {
         success: true,
@@ -331,10 +363,49 @@ export class AuthenticationService {
     return this.walletApi;
   }
 
+  /**
+   * Sends a sign-out that could not reach the server (#897). Until the server
+   * confirms it, its cookie is still valid and no session may be restored.
+   * False while it is still waiting.
+   */
+  async finishSignOut(): Promise<boolean> {
+    try {
+      if (!(await isSignOutPending())) return true;
+    } catch {
+      return true;
+    }
+    try {
+      await this.mutateSession(() =>
+        withSessionLock(async () => {
+          if (!(await isSignOutPending())) return;
+          await sendSignOut();
+          await setSignOutPending(false);
+        }),
+      );
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  /** Another tab signed out or changed account: end here without the server. */
+  endLocally() {
+    ++this.authenticationAttempt;
+    const provider = this.getActiveProvider();
+    this.unwatchBrowserRole();
+    this.releaseLocally(this.authenticationAttempt);
+    setDraftOwner(null, CONFIGURED_NETWORK_ID);
+    void Promise.resolve(provider?.disconnect()).catch(() => undefined);
+  }
+
   async reconnect(): Promise<AuthResult> {
     const attempt = ++this.authenticationAttempt;
     try {
       await this.sessionMutation;
+      if (!(await this.finishSignOut())) {
+        this.releaseLocally(attempt);
+        return { success: false };
+      }
       const serverSession = await getAuthSession();
       if (attempt !== this.authenticationAttempt) return { success: false };
       if (!serverSession) {
@@ -401,6 +472,7 @@ export class AuthenticationService {
         CONFIGURED_NETWORK_ID,
       );
       this.setActiveProvider(lastProvider);
+      this.rememberAccount(result);
       return { ...result, session: serverSession, walletApi: this.walletApi };
     } catch {
       // A failed session read or wallet hiccup is not a sign-out.
@@ -459,7 +531,18 @@ export class AuthenticationService {
     setDraftOwner(null, CONFIGURED_NETWORK_ID);
     removeItemFromLocalStorage(ACTIVE_PROVIDER_LS_KEY);
     clearLegacyGovtoolStorage();
-    const logout = this.mutateSession(logoutSession);
+    // Remembered beside the request, so a reload cannot restore the session when
+    // it does not arrive. Again in its turn: a sign-in before it may clear it.
+    const remember = () => setSignOutPending(true).catch(() => undefined);
+    const early = remember();
+    const logout = this.mutateSession(() =>
+      withSessionLock(async () => {
+        const remembered = Promise.all([early, remember()]);
+        await sendSignOut();
+        await remembered;
+        await setSignOutPending(false).catch(() => undefined);
+      }),
+    );
     await Promise.all([logout, provider?.disconnect()]);
   }
 }

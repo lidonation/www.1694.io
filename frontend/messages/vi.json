@@ -8513,7 +8513,15 @@
     "updateTitle": "Đã có phiên bản mới",
     "updateBody": "Tải lại trang để sử dụng.",
     "reload": "Tải lại trang",
-    "later": "Để sau"
+    "later": "Để sau",
+    "savedTitle": "Đã lưu lúc {time}",
+    "savedBody": "Bạn đang đọc bản sao được lưu trên thiết bị này.",
+    "savedOld": "Nội dung có thể đã cũ.",
+    "savedHidden": "Phiếu bầu, số tiền và các số liệu khác đã quá cũ để hiển thị. Hãy kết nối để cập nhật.",
+    "savedStale": "Một số số liệu đã cũ ngay từ khi được lưu.",
+    "savedUpdate": "Cập nhật",
+    "savedUpdateFailed": "Vẫn chưa có kết nối. Hãy thử lại sau.",
+    "needsConnection": "Cần có kết nối"
   },
   "fundingFigures": {
     "requested": "Đã yêu cầu",

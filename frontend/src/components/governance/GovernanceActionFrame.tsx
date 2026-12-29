@@ -51,6 +51,7 @@ export function GovernanceActionFrame(props: Props) {
       </BreadcrumbRow>
       {beforeTitle}
       <h1
+        data-offline-text=""
         className={cx(
           'type-title-xl break-words',
           beforeTitle ? 'mt-space-4' : 'mt-space-8',

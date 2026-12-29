@@ -13,7 +13,7 @@ async function serve(settings: Record<string, string> = {}) {
 beforeEach(() => vi.stubEnv('NEXT_PUBLIC_RELEASE_VERSION', undefined));
 afterEach(() => vi.unstubAllEnvs());
 
-test('serves a script that no cache may keep, with both marks filled in', async () => {
+test('serves a script that no cache may keep, with every mark filled in', async () => {
   const { response, text } = await serve();
   expect(response.headers.get('Content-Type')).toContain('text/javascript');
   expect(response.headers.get('Cache-Control')).toBe('no-store');
