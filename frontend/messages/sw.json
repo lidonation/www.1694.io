@@ -8526,7 +8526,15 @@
     "updateTitle": "Toleo jipya linapatikana",
     "updateBody": "Pakia ukurasa upya ili ulitumie.",
     "reload": "Pakia ukurasa upya",
-    "later": "Baadaye"
+    "later": "Baadaye",
+    "savedTitle": "Ilihifadhiwa {time}",
+    "savedBody": "Unasoma nakala iliyohifadhiwa kwenye kifaa hiki.",
+    "savedOld": "Huenda imepitwa na wakati.",
+    "savedHidden": "Kura, kiasi cha fedha na takwimu nyingine ni za zamani mno kuonyeshwa. Unganisha mtandao ili kuzisasisha.",
+    "savedStale": "Baadhi ya takwimu zilikuwa tayari zimepitwa na wakati zilipohifadhiwa.",
+    "savedUpdate": "Sasisha",
+    "savedUpdateFailed": "Bado hakuna muunganisho. Jaribu tena baadaye.",
+    "needsConnection": "Inahitaji muunganisho"
   },
   "fundingFigures": {
     "requested": "Kilichoombwa",

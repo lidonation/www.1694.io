@@ -140,7 +140,7 @@ export function ActionAbstract({
   const link = actionAnchorLink(anchor.url);
   const unreachable = anchor.state === 'unreachable';
   return (
-    <ActionCard title={t(unreachable ? 'unloaded' : 'asks')}>
+    <ActionCard isText title={t(unreachable ? 'unloaded' : 'asks')}>
       {unreachable ? (
         <>
           <p className="type-body-small text-text-secondary">

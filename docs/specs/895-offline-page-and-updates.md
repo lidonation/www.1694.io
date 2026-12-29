@@ -1,7 +1,7 @@
 # Offline page, static files, offline banner and update prompt (#895)
 
 Part of the "Progressive web app" milestone. Extends the service worker from
-[web push notifications](769-web-push-notifications.md). Reopening visited pages offline is #897.
+[web push notifications](769-web-push-notifications.md). Reopening visited pages offline is [#897](897-visited-pages-offline.md), which adds a separate cache for the public pages it lists. R4 below still holds for everything else.
 
 ## Requirements
 

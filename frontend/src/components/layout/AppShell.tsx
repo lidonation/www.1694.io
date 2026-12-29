@@ -4,6 +4,7 @@ import { SiteNotice } from './SiteDisplay';
 import { ShellFooter, ShellHeader } from './shellParts';
 import { ReportProvider } from '@/components/reports/ReportProvider';
 import { ActionPageNavigation } from '@/components/governance/ActionPageNavigation';
+import { SavedCopyNotice } from '@/components/offline/SavedCopyNotice';
 import { Container } from './Container';
 import { RouteCloud } from './RouteCloud';
 import { RecentVisitTracker } from '@/components/search/RecentVisitTracker';
@@ -32,6 +33,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <ShellHeader />
         </Suspense>
         <SiteNotice />
+        <SavedCopyNotice />
         <ReportProvider>
           <main
             id="content"

@@ -1,3 +1,4 @@
+import { OfflineCopy, OfflineGone } from '@/components/offline/OfflineCopy';
 import { Suspense } from 'react';
 import { DeferredWhoVotedCard } from '@/components/governance/WhoVotedCard';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
@@ -121,6 +122,21 @@ export default async function Page({ params }: Props) {
           trail: actionTrail({ kind: 'action', labels, actionTitle }),
         })}
       />
+      {result.kind === 'ok' && (
+        <OfflineCopy
+          final={
+            result.data.stale !== true &&
+            ['enacted', 'expired', 'dropped'].includes(result.data.status)
+          }
+          deadline={
+            result.data.status === 'voting'
+              ? result.data.lifecycle.votingDeadline?.date
+              : undefined
+          }
+          stale={result.data.stale === true}
+        />
+      )}
+      {result.kind === 'not-found' && <OfflineGone />}
       <GovernanceActionPageRead
         key={canonical}
         id={id}

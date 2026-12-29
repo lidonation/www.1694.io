@@ -13,6 +13,7 @@ import { useTranslations } from 'next-intl';
 import { Money, moneyValues } from '@/components/formatting/Money';
 import { readGovernanceIdentity } from '@/auth/governanceSession';
 import { Alert } from '@/components/ui/Alert';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 import {
   Accordion,
@@ -449,12 +450,12 @@ export function DrepVoteDialog({
       </Button>
     ) : (
       draft && (
-        <Button
+        <OnlineButton
           disabled={!review.data || !!busy || !validDonation || !walletId}
           onClick={() => void run()}
         >
           {t(`vote.${buttonLabel}`)}
-        </Button>
+        </OnlineButton>
       )
     );
   }
@@ -554,12 +555,12 @@ export function DrepVoteDialog({
             >
               {t('vote.skipReason')}
             </Button>
-            <Button
+            <OnlineButton
               disabled={!text.trim() || reasonTooLong || publishing}
               onClick={() => void publish()}
             >
               {t(publishing ? 'rationale.publishing' : 'rationale.publish')}
-            </Button>
+            </OnlineButton>
           </div>
           {uploadProblem && (
             <Alert kind="danger" title={t(`rationale.${uploadProblem}`)}>

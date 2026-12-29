@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/Button';
 import { cx, focusRing } from '@/components/ui/classes';
 import { Link } from '@/navigation';
 import { useExternalLinks } from '@/hooks/useExternalLinks';
+import { OnlinePart } from '@/components/offline/OnlineOnly';
 import { ActionSurveys } from '@/components/surveys/ActionSurveys';
 import { useExternalLinkName } from '@/components/ui/ExternalLink';
 import { handleCopyText } from '@/lib/utils';
@@ -59,6 +60,8 @@ export function GovernanceActionDetail({
 }) {
   const t = useTranslations('governanceActionDetail');
   const reference = useTranslations('governanceReference');
+  const surveys = useTranslations('surveyLinks');
+  const sentiment = useTranslations('votingCenter');
   const locale = useLocale();
   const { governance } = useExternalLinks();
   const headLinks = governance(record.id, { currentActionId: record.id });
@@ -117,7 +120,7 @@ export function GovernanceActionDetail({
       <div className="gap-space-3 mb-space-8 flex min-w-0 flex-col items-start">
         <ActionId id={record.id} />
         <ActionFundingFigures record={record} />
-        <p className="type-body text-text-secondary">
+        <p data-offline-text="" className="type-body text-text-secondary">
           {t('submitted', {
             epoch: record.submissionEpoch ?? 'none',
             date: submissionDate,
@@ -172,17 +175,24 @@ export function GovernanceActionDetail({
           {record.status === 'voting' && <VotingCenterCta record={record} />}
           <GovernanceActionSteps record={record} />
           <ActionVotes record={record} />
-          <ActionSurveys
-            action={record.id}
-            title={record.title}
-            voting={record.status === 'voting' && record.stale !== true}
-            expiry={
-              record.expirationEpoch ??
-              record.lifecycle.votingDeadline?.epoch ??
-              null
-            }
-          />
-          <PublicSentiment id={record.id} voting={record.status === 'voting'} />
+          <OnlinePart title={surveys('surveys')}>
+            <ActionSurveys
+              action={record.id}
+              title={record.title}
+              voting={record.status === 'voting' && record.stale !== true}
+              expiry={
+                record.expirationEpoch ??
+                record.lifecycle.votingDeadline?.epoch ??
+                null
+              }
+            />
+          </OnlinePart>
+          <OnlinePart title={sentiment('actionSentiment.network')}>
+            <PublicSentiment
+              id={record.id}
+              voting={record.status === 'voting'}
+            />
+          </OnlinePart>
           {whoVoted}
           {record.type === 'treasury-withdrawal' && (
             <ActionTreasury

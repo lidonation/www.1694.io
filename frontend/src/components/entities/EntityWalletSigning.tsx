@@ -7,6 +7,7 @@ import { walletMessageSigner } from '@/auth/walletMessageSigner';
 import { parseSignerJSON, signerCommand } from '@/auth/cardanoSigner';
 import { SignerJSONInput } from '@/components/signing/SignerJSONInput';
 import { SignerCommand } from '@/components/signing/SignerCommand';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 import { SignedMessageDialog } from '@/components/ui/SignedMessageDialog';
 import type { SignedMessageState } from '@/components/ui/signedMessage.types';
@@ -255,9 +256,11 @@ export function EntityWalletSigning({
         state !== 'saving' && (
           <>
             {reviewing && signData && (
-              <Button onClick={() => void submit('signed_message', signData)}>
+              <OnlineButton
+                onClick={() => void submit('signed_message', signData)}
+              >
                 {t('sign')}
-              </Button>
+              </OnlineButton>
             )}
             {reviewing && (
               <Button

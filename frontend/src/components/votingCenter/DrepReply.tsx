@@ -11,6 +11,7 @@ import { Textarea } from '@ui-sdk/react/textarea';
 import { useTranslations } from 'next-intl';
 import { useRef, useState, type FormEvent } from 'react';
 import { Alert } from '@/components/ui/Alert';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { focusRing } from '@/components/ui/classes';
@@ -227,9 +228,9 @@ export function DrepReply({
             </Alert>
           )}
           <div className="gap-space-2 flex flex-wrap">
-            <Button type="submit" pending={working}>
+            <OnlineButton type="submit" pending={working}>
               {t(mode === 'edit' ? 'save' : mode)}
-            </Button>
+            </OnlineButton>
             <Button
               type="button"
               variant="secondary"

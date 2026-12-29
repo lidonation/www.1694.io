@@ -59,7 +59,11 @@ export function ProfileDetails({
   const source = publicMetadataUrl(sourceUrl);
   return (
     <div className="wide:grid-cols-[minmax(0,41rem)_minmax(0,45rem)] wide:justify-between gap-space-5 lg:gap-space-7 grid min-w-0 items-start lg:grid-cols-[minmax(0,31fr)_minmax(0,17fr)]">
-      <div data-profile-statements="" className="max-w-[42.5rem] min-w-0">
+      <div
+        data-offline-text=""
+        data-profile-statements=""
+        className="max-w-[42.5rem] min-w-0"
+      >
         <ProfileStatements state={state} onRetry={onRetry} />
       </div>
       <div

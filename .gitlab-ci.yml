@@ -135,6 +135,7 @@ cache:
         - backend/src/activity/activity.types.ts
         - backend/src/common/drep-votes.types.ts
         - backend/src/common/drep-timeline.contract.ts
+        - backend/src/common/offline-allowlist.contract.ts
         - packages/action-surveys/src/transaction-attribution.contract.ts
         - backend/src/attachment/upload-contract.ts
         - backend/src/interactions/source-ceiling.ts
@@ -239,6 +240,7 @@ cache:
         - backend/src/activity/activity.types.ts
         - backend/src/common/drep-votes.types.ts
         - backend/src/common/drep-timeline.contract.ts
+        - backend/src/common/offline-allowlist.contract.ts
         - packages/action-surveys/src/transaction-attribution.contract.ts
         - backend/src/attachment/upload-contract.ts
         - backend/src/interactions/source-ceiling.ts

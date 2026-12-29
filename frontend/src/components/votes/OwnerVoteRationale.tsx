@@ -14,6 +14,7 @@ import { useAuth } from '@/context/authContext';
 import { useWallet } from '@/context/globalContext';
 import { useProfileOwnership } from '@/hooks/useProfileOwnership';
 import { Modal } from '@/components/ui/Modal';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 import { useOpenTransaction } from '@/hooks/useOpenTransaction';
 import { transactionPath } from '@/lib/transactions/receipts';
@@ -661,7 +662,9 @@ export function RationaleDialog({
       case 'session':
         return (
           <>
-            <Button onClick={() => auth.requestSignIn()}>{h('signIn')}</Button>
+            <OnlineButton onClick={() => auth.requestSignIn()}>
+              {h('signIn')}
+            </OnlineButton>
             <Button
               variant="secondary"
               disabled={!auth.isAuthenticated}

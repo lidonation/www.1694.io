@@ -43,12 +43,18 @@ export function ProposalDecision({
       ? { status: 'failed', retry: () => tally.refetch() }
       : { status: 'ready', tally: tally.data };
   }
+  const isFinal =
+    Boolean(upstream) ||
+    (poll.status === 'ready' && poll.tally.state === 'final');
   return (
-    <DecisionCard
-      group={group}
-      figures={record?.roundReportedFigures}
-      poll={poll}
-      showResponses={enabled && search?.get('view') === 'responses'}
-    />
+    // A final result stays readable in an old saved copy; a live one does not.
+    <div data-offline-text={isFinal ? '' : undefined}>
+      <DecisionCard
+        group={group}
+        figures={record?.roundReportedFigures}
+        poll={poll}
+        showResponses={enabled && search?.get('view') === 'responses'}
+      />
+    </div>
   );
 }

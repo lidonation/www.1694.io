@@ -8526,7 +8526,15 @@
     "updateTitle": "A new version is available",
     "updateBody": "Reload the page to use it.",
     "reload": "Reload page",
-    "later": "Later"
+    "later": "Later",
+    "savedTitle": "Saved at {time}",
+    "savedBody": "You are reading a copy kept on this device.",
+    "savedOld": "This may be out of date.",
+    "savedHidden": "Votes, amounts and other figures are too old to show. Connect to update them.",
+    "savedStale": "Some figures were already behind when this was saved.",
+    "savedUpdate": "Update",
+    "savedUpdateFailed": "Still no connection. Try again later.",
+    "needsConnection": "Needs a connection"
   },
   "fundingFigures": {
     "requested": "Requested",

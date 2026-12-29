@@ -7,7 +7,7 @@ import type { SingleDRep } from '../../../types/api';
 import { votingOptionLabel } from '@/lib/drepDisplay';
 import { ProfileTabSection } from '@/components/dreps/profile/ProfileTabSection';
 import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import {
   LoadingPlaceholder,
   Skeleton,
@@ -189,14 +189,14 @@ export function DRepProfile({
           {claimAction ??
             (!isDelegated && (
               <div className="tablet:items-start gap-space-2 flex min-w-0 flex-col lg:items-end lg:text-end">
-                <Button
+                <OnlineButton
                   data-profile-delegate=""
                   pending={delegating}
                   pendingLabel={t('preparing')}
                   onClick={onDelegate}
                 >
                   {t('delegate')}
-                </Button>
+                </OnlineButton>
                 <p className="type-caption text-text-secondary">
                   {publicText('delegationExplanation')}
                 </p>

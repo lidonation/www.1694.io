@@ -51,7 +51,8 @@ beforeEach(() => {
   };
   const filled = source
     .replace('__WORKER_VERSION__', 'v2')
-    .replace('__OFFLINE_PAGE__', 'the offline page');
+    .replace('__OFFLINE_PAGE__', 'the offline page')
+    .replace("'__OFFLINE_RULES__'", '{"pages":[],"standIn":"^$"}');
   new Function('self', 'caches', 'fetch', filled)(scope, caches, network);
 });
 

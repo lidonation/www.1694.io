@@ -7,6 +7,7 @@ import { useWallet } from '@/context/globalContext';
 import { useProfileOwnership } from '@/hooks/useProfileOwnership';
 import { useGetVoterClaimedProfilesQuery } from '@/hooks/useGetVoterClaimedProfilesQuery';
 import { StatePanel } from '@/components/ui/StatePanel';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 
 export function ProfileEditAccess({ children }: { children: ReactNode }) {
@@ -44,7 +45,9 @@ export function ProfileEditAccess({ children }: { children: ReactNode }) {
     return (
       <StatePanel headingLevel={1} title={t('signInTitle')}>
         <p>{t('signInBody')}</p>
-        <Button onClick={() => requestSignIn()}>{t('signIn')}</Button>
+        <OnlineButton onClick={() => requestSignIn()}>
+          {t('signIn')}
+        </OnlineButton>
       </StatePanel>
     );
   if (!selected) {

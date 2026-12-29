@@ -11,6 +11,7 @@ import { RationalePreview } from '@/components/governance/VoteRationale';
 import { RationaleNotePicker } from '@/components/votes/RationaleNotePicker';
 import { RationaleTextEditor } from '@/components/votes/RationaleTextEditor';
 import { Alert } from '@/components/ui/Alert';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { cx } from '@/components/ui/classes';
@@ -605,9 +606,9 @@ export function RationaleDraftPage({
                 </p>
               )}
               <div className="gap-space-3 flex flex-wrap">
-                <Button type="submit" pending={pending}>
+                <OnlineButton type="submit" pending={pending}>
                   {t('review')}
-                </Button>
+                </OnlineButton>
                 {!scope.role && (
                   <Button
                     type="button"
