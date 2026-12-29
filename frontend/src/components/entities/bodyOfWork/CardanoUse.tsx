@@ -75,7 +75,7 @@ function Trend({ app, name }: { app: WorkApp; name: string }) {
   const title = t('trend');
   return (
     <div className="gap-space-2 flex min-w-0 flex-col">
-      <h4 className="type-label">{title}</h4>
+      <p className="type-label">{title}</p>
       <TrendLine trend={app.trend} highest={Math.max(1, peak.transactions)} />
       <p className="type-body-small text-text-secondary">
         {t('trendText', {
@@ -173,7 +173,7 @@ function AppCard({
       )}
       {app.awards.length > 0 && (
         <div className="gap-space-2 flex flex-col">
-          <h4 className="type-label">{t('awards')}</h4>
+          <p className="type-label">{t('awards')}</p>
           <WorkAwards awards={app.awards} here={name} workOf={workOf} />
         </div>
       )}

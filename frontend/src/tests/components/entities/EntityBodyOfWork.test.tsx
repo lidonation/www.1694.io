@@ -102,6 +102,8 @@ test('the tab sits between Profile and Record, and the page passes axe', async (
     'Code and funding',
     'Where this comes from',
   ]);
+  // The site's own pages stop at h3.
+  expect(container.querySelector('h4, h5, h6')).toBeNull();
   await expectNoAxeViolations(container);
 }, 20_000);
 
