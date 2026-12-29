@@ -7,6 +7,8 @@ import {
   Get,
   Injectable,
   type NestInterceptor,
+  HttpException,
+  HttpStatus,
   SetMetadata,
   UseInterceptors,
 } from '@nestjs/common';
@@ -16,6 +18,7 @@ import type { z } from 'zod';
 import { toValidationErrorBody } from 'src/common/validation';
 import { Answers } from './answers';
 import type { ErrorAnswer, RouteDefinition } from './contract';
+import { withoutContacts } from './contacts';
 import { withoutStakeAddresses } from './stake-address';
 
 export const ROUTE_DEFINITION = 'public-api:route';
@@ -48,10 +51,12 @@ class AnswerInterceptor implements NestInterceptor<unknown, string> {
     const { body, etag, expires } = await this.answers.get(
       definition,
       input,
-      async () =>
-        withoutStakeAddresses(
+      async () => {
+        const picked = withoutStakeAddresses(
           definition.output.parse(await lastValueFrom(next.handle())),
-        ),
+        );
+        return definition.hidesContacts ? withoutContacts(picked) : picked;
+      },
     );
     // Any word after a `?` would make one more copy at Cloudflare.
     const scope = hasUnknownQuery(definition, request) ? 'private' : 'public';
@@ -76,6 +81,21 @@ export const PublicRoute = (definition: RouteDefinition) =>
     Get(definition.path.replace(/\{(\w+)\}/g, ':$1')),
     UseInterceptors(AnswerInterceptor),
   );
+
+/** An input that is well formed but names nothing. */
+export const unknownInput = (path: string, message: string) =>
+  new BadRequestException({
+    statusCode: 400,
+    message,
+    issues: [{ location: 'query', path, message }],
+  } satisfies ErrorAnswer);
+
+/** The record at this path was replaced. `location` is a path under `/v1`. */
+export class RecordReplaced extends HttpException {
+  constructor(readonly location: `/v1/${string}`) {
+    super('Another record replaced this one', HttpStatus.TEMPORARY_REDIRECT);
+  }
+}
 
 function accepted(
   schema: z.ZodObject,

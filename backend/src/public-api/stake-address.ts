@@ -13,16 +13,21 @@ const removeFrom = (text: string) =>
 
 export const hasStakeAddress = (text: string) => removeFrom(text) !== text;
 
-/** The same value with every stake address in its texts replaced. */
-export function withoutStakeAddresses<T>(value: T): T {
-  if (typeof value === 'string') return removeFrom(value) as T;
-  if (Array.isArray(value)) return value.map(withoutStakeAddresses) as T;
+/** The same value with `change` made to each of its texts. */
+export function mapTexts<T>(value: T, change: (text: string) => string): T {
+  if (typeof value === 'string') return change(value) as T;
+  if (Array.isArray(value))
+    return value.map((entry: unknown) => mapTexts(entry, change)) as T;
   if (value !== null && typeof value === 'object')
     return Object.fromEntries(
       Object.entries(value).map(([key, entry]) => [
         key,
-        withoutStakeAddresses<unknown>(entry),
+        mapTexts<unknown>(entry, change),
       ]),
     ) as T;
   return value;
 }
+
+/** The same value with every stake address in its texts replaced. */
+export const withoutStakeAddresses = <T>(value: T): T =>
+  mapTexts(value, removeFrom);

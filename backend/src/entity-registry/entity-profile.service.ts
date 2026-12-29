@@ -8,7 +8,6 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, type EntityManager } from 'typeorm';
-import { z } from 'zod';
 import { catalystGroupsFor, hasCatalystProposals } from './catalyst-groups';
 import type { AwardItem, EntityFunds } from './entity-funds.contract';
 import { awardedTotals, awardItems } from './entity-totals';
@@ -26,10 +25,6 @@ import { GatewayActions } from '../governance/gateway-actions';
 import { GovernanceService } from '../governance/governance.service';
 import { FundingGroupsService } from '../funding-groups/funding-groups.service';
 import { SyncedProposalsReader } from '../actions-proposals/synced-proposals.reader';
-import {
-  proposalListSchema,
-  type ProposalListRow,
-} from '../actions-proposals/proposal-list.contract';
 import { proposalFunding } from '../actions-proposals/proposal-funding';
 import {
   rowDistribution,
@@ -37,10 +32,10 @@ import {
 } from '../treasury-contracts/action-distribution';
 import { readTreasuryRecord } from '../treasury-contracts/treasury-record.reader';
 import {
-  ENTITY_ACTIONS_SQL,
-  ENTITY_PROPOSALS_SQL,
-  ENTITY_RECORD_SQL,
-} from './entity-profile.sql';
+  EntityProposalsReader,
+  type ProposalTies,
+} from './entity-proposals.reader';
+import { ENTITY_ACTIONS_SQL, ENTITY_RECORD_SQL } from './entity-profile.sql';
 import {
   entityPage,
   publicEntityChanges,
@@ -66,33 +61,12 @@ type ActionTie = Pick<
   EntityAction,
   'id' | 'basis' | 'role' | 'shared' | 'recordedOn'
 >;
-type ProposalTies = {
-  total: string;
-  data: Array<{ source: string; id: string; matches: unknown[] }>;
-};
 type Detail = {
   field: string;
   value: unknown;
   source: 'public_record' | 'entity';
   recorded_on: string;
 };
-const proposalMatch = z.object({
-  id: z.string().min(1),
-  title: z.string().min(1),
-  group: z.object({ slug: z.string(), name: z.string() }),
-  cycle: z.object({ slug: z.string(), label: z.string() }),
-  steps: z
-    .array(
-      z.object({ key: z.string(), label: z.string(), position: z.number() }),
-    )
-    .min(1),
-  reachedSteps: z.array(z.string()).min(1),
-  readAt: z.iso.date(),
-  // Stored lists are validated on import and synced rows on projection.
-  row: z.custom<ProposalListRow>(
-    (row) => typeof row === 'object' && row !== null,
-  ),
-});
 const preview = { page: 1, pageSize: 3 };
 // Editorial snapshots have no ledger epoch; use a conservative month as their maximum age.
 const EDITORIAL_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
@@ -100,6 +74,7 @@ const EDITORIAL_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 @Injectable()
 export class EntityProfileService {
   private readonly logger = new Logger(EntityProfileService.name);
+  private readonly proposalRows: EntityProposalsReader;
 
   constructor(
     @InjectDataSource() private readonly db: DataSource,
@@ -107,10 +82,16 @@ export class EntityProfileService {
     private readonly governance: GovernanceService,
     private readonly funds: EntityFundsService,
     private readonly gateway: GatewayActions,
-    @Optional() private readonly fundingGroups?: FundingGroupsService,
-    @Optional() private readonly upstream?: SyncedProposalsReader,
+    @Optional() fundingGroups?: FundingGroupsService,
+    @Optional() upstream?: SyncedProposalsReader,
     @Optional() private readonly catalyst?: CatalystProposalsService,
-  ) {}
+  ) {
+    this.proposalRows = new EntityProposalsReader(
+      config,
+      fundingGroups,
+      upstream,
+    );
+  }
 
   private network() {
     return entityNetwork(this.config);
@@ -161,126 +142,16 @@ export class EntityProfileService {
     return entityPage(data, Number(row.total), q);
   }
 
-  private async proposalTies(m: EntityManager, id: string, q: EntityPageQuery) {
-    const [ties] = await m.query<ProposalTies[]>(ENTITY_PROPOSALS_SQL, [
-      id,
-      this.network(),
-      q.pageSize,
-      (q.page - 1) * q.pageSize,
-    ]);
-    return ties;
-  }
-
-  /**
-   * Call it after the transaction: upstream reads take their own connection, and a
-   * transaction that waits for a second one can lock up the whole pool.
-   */
-  private async proposalPage(result: ProposalTies, q: EntityPageQuery) {
-    // One read per cycle for the page, however many of its ties resolve upstream.
-    const cycles = new Map<
-      string,
-      ReturnType<EntityProfileService['syncedCycle']>
-    >();
-    const resolved = await Promise.all(
-      result.data.map(async (row) =>
-        row.matches.length
-          ? row.matches
-          : [await this.syncedMatch(row.source, row.id, cycles)].filter(
-              Boolean,
-            ),
-      ),
-    );
-    const proposals = resolved.map((matches) => {
-      if (matches.length !== 1)
-        throw new ServiceUnavailableException(
-          'An entity proposal tie is missing or ambiguous.',
-        );
-      const parsed = proposalMatch.safeParse(matches[0]);
-      if (!parsed.success)
-        throw new ServiceUnavailableException(
-          'An entity proposal snapshot is invalid.',
-        );
-      const p = parsed.data;
-      if (p.reachedSteps.some((key) => !p.steps.some((s) => s.key === key)))
-        throw new ServiceUnavailableException(
-          'An entity proposal step is unknown.',
-        );
-      return p;
-    });
+  private async proposalPage(ties: ProposalTies, q: EntityPageQuery) {
+    const proposals = await this.proposalRows.rows(ties);
     // One read for the page, so a distributed amount matches the proposal's own page.
     const refs = proposals.flatMap(({ row }) => trackedRef(row) ?? []);
     const record = refs.length ? await readTreasuryRecord(this.db, refs) : null;
-    const data = proposals.map((p): EntityProposal => {
-      const status = p.steps
-        .filter((s) => p.reachedSteps.includes(s.key))
-        .sort((a, b) => b.position - a.position)[0];
-      return {
-        id: p.id,
-        title: p.title,
-        group: p.group,
-        cycle: p.cycle,
-        status: { key: status.key, label: status.label },
-        funding: proposalFunding(
-          p.row,
-          record && rowDistribution(p.row, record),
-        ),
-      };
-    });
-    return entityPage(data, Number(result.total), q);
-  }
-
-  /** A budget proposal that was submitted but never stored in its cycle, as the proposal page projects it. */
-  private async syncedMatch(
-    group: string,
-    id: string,
-    cycles: Map<string, ReturnType<EntityProfileService['syncedCycle']>>,
-  ) {
-    if (!this.fundingGroups || !this.upstream) return null;
-    const memberships = await this.upstream.memberships(id);
-    if (memberships.length !== 1 || memberships[0].group_slug !== group)
-      return null;
-    const key = `${group}/${memberships[0].slug}`;
-    if (!cycles.has(key))
-      cycles.set(key, this.syncedCycle(group, memberships[0].slug));
-    const { funding, cycle, rows, source } = await cycles.get(key);
-    const found = rows.filter(
-      (r) =>
-        r.id === id ||
-        r.upstream?.moduleId === id ||
-        r.upstream?.ekklesiaId === id,
-    );
-    if (found.length !== 1) return null;
-    const readAt = source?.last_success_at ?? source?.frozen_at;
-    return {
-      id: found[0].id,
-      title: found[0].title,
-      group: { slug: funding.slug, name: funding.name },
-      cycle: { slug: cycle.slug, label: cycle.label },
-      steps: cycle.steps,
-      reachedSteps: found[0].reachedSteps,
-      readAt: readAt?.toISOString().slice(0, 10),
-      row: found[0],
-    };
-  }
-
-  private async syncedCycle(group: string, slug: string) {
-    const { group: funding, cycle } = await this.fundingGroups.findCycle(
-      group,
-      slug,
-    );
-    const stored = cycle.proposalList
-      ? proposalListSchema.safeParse(cycle.proposalList)
-      : null;
-    if (stored && !stored.success)
-      throw new ServiceUnavailableException(
-        'The cycle proposal snapshot is invalid.',
-      );
-    const { rows, source } = await this.upstream.read(
-      group,
-      cycle,
-      stored?.data.rows ?? [],
-    );
-    return { funding, cycle, rows, source };
+    const data = proposals.map(({ row, ...proposal }): EntityProposal => ({
+      ...proposal,
+      funding: proposalFunding(row, record && rowDistribution(row, record)),
+    }));
+    return entityPage(data, Number(ties.total), q);
   }
 
   private async groups(m: EntityManager, id: string) {
@@ -382,7 +253,7 @@ export class EntityProfileService {
     );
     const ties = groups.length
       ? null
-      : await this.proposalTies(m, e.id, preview);
+      : await this.proposalRows.ties(m, e.id, preview);
     const [{ read_at }] = await m.query<Array<{ read_at: Date }>>(
       'SELECT transaction_timestamp() AS read_at',
     );
@@ -519,7 +390,7 @@ export class EntityProfileService {
       if (e.slug !== slug) return { slug: e.slug, redirected: true };
       if ((await this.groups(m, e.id)).length)
         throw new NotFoundException('Proposals are on the group page');
-      return this.proposalTies(m, e.id, q);
+      return this.proposalRows.ties(m, e.id, q);
     });
     return 'redirected' in found ? found : this.proposalPage(found, q);
   }

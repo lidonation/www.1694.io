@@ -35,26 +35,27 @@ export const treasuryPotKey = (epoch: number) =>
 export const treasuryPotTtl = (pot: GatewayPot) =>
   pot.epoch <= pot.tipEpoch - 2 ? undefined : TREASURY_CURRENT_TTL;
 
-export async function fetchTreasuryPot(
+/** The pots of each epoch from `from` to `to`, oldest first. The gateway gives at most 100. */
+export async function fetchTreasuryPots(
   chain: GovernanceReader,
-  epoch: number,
-): Promise<GatewayPot> {
+  from: number,
+  to: number,
+): Promise<GatewayPot[]> {
   const envelope = await chain.readGatewayGovernance<unknown>('treasury', {
-    from: epoch,
-    to: epoch,
+    from,
+    to,
   });
   const rows = z.array(rowSchema).parse(envelope.data);
   if (
-    rows.length !== 1 ||
-    rows[0].epoch !== epoch ||
-    epoch > envelope.epoch ||
+    rows.length !== to - from + 1 ||
+    rows.some(({ epoch }, i) => epoch !== from + i) ||
+    to > envelope.epoch ||
     !Number.isFinite(Date.parse(envelope.updated_at))
   ) {
     throw new Error('Treasury snapshot unavailable for requested epoch');
   }
-  const row = rows[0];
-  return {
-    epoch,
+  return rows.map((row) => ({
+    epoch: row.epoch,
     treasury: row.treasury,
     reserves: row.reserves,
     fees: row.fees,
@@ -63,5 +64,13 @@ export async function fetchTreasuryPot(
     depositsProposal: row.deposits_proposal,
     updatedAt: envelope.updated_at,
     tipEpoch: envelope.epoch,
-  };
+  }));
+}
+
+export async function fetchTreasuryPot(
+  chain: GovernanceReader,
+  epoch: number,
+): Promise<GatewayPot> {
+  const [pot] = await fetchTreasuryPots(chain, epoch, epoch);
+  return pot;
 }

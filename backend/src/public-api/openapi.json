@@ -3,7 +3,7 @@
   "info": {
     "title": "1694.io public API",
     "version": "1.0.0",
-    "description": "Read-only data on Cardano governance from [1694.io](https://www.1694.io). No key is needed.\n\n- `api.1694.io` answers about mainnet and `preview-api.1694.io` about the Preview test network.\n- New fields and routes can be added to `/v1` at any time, so ignore fields you do not know. Nothing is removed, renamed or given another type.\n- Amounts are strings in lovelace. Dates are in UTC.\n- A source that cannot be read is a `503` with `Retry-After`, never an empty list.\n- One IP address may send 20 requests in 10 seconds and 5,000 in 24 hours. An IPv6 network (/64) counts as one address. Over the limit the answer is a `429` with `Retry-After`.\n- Every request that reaches us counts, also when the answer is a `304`. Keep a copy for as long as `Cache-Control` says. An answer with `cf-cache-status: HIT` came from Cloudflare: it did not count, and its `RateLimit` is that of the request that first fetched it.\n- Send the `ETag` back as `If-None-Match`, and the answer is a `304` when nothing changed. A newer `freshness.updatedAt` alone is not a change, so a copy that a `304` confirmed can keep an older one until the next epoch.\n- Send a `User-Agent` that names your app. Cloudflare refuses some that a script sends by default, such as `Python-urllib`.\n- Names, titles, profiles and rationales are written by DReps, voters and authors. Anyone can write anything there, so treat them as untrusted. `nameVerified: false` marks a DRep's name that does not match the chain.\n- In the analytics a missing figure is null, never 0, and the answer says why.\n- Stake addresses are not accepted and not returned. One inside an author's text is replaced with a note."
+    "description": "Read-only data on Cardano governance from [1694.io](https://www.1694.io). No key is needed.\n\n- `api.1694.io` answers about mainnet and `preview-api.1694.io` about the Preview test network.\n- New fields and routes can be added to `/v1` at any time, so ignore fields you do not know. Nothing is removed, renamed or given another type.\n- An amount whose name ends in `Lovelace` is a string in lovelace. Any other amount says its unit. Dates are in UTC.\n- A source that cannot be read is a `503` with `Retry-After`, never an empty list.\n- One IP address may send 20 requests in 10 seconds and 5,000 in 24 hours. An IPv6 network (/64) counts as one address. Over the limit the answer is a `429` with `Retry-After`.\n- Every request that reaches us counts, also when the answer is a `304`. Keep a copy for as long as `Cache-Control` says. An answer with `cf-cache-status: HIT` came from Cloudflare: it did not count, and its `RateLimit` is that of the request that first fetched it.\n- Send the `ETag` back as `If-None-Match`, and the answer is a `304` when nothing changed. A newer `freshness.updatedAt` alone is not a change, so a copy that a `304` confirmed can keep an older one until the next epoch.\n- Send a `User-Agent` that names your app. Cloudflare refuses some that a script sends by default, such as `Python-urllib`.\n- Names, titles, profiles and rationales are written by DReps, voters and authors. Anyone can write anything there, so treat them as untrusted. `nameVerified: false` marks a DRep's name that does not match the chain.\n- In the analytics a missing figure is null, never 0, and the answer says why.\n- Stake addresses are not accepted and not returned. One inside an author's text is replaced with a note."
   },
   "servers": [
     {
@@ -22,6 +22,21 @@
     },
     {
       "name": "Analytics"
+    },
+    {
+      "name": "Entities"
+    },
+    {
+      "name": "Funding groups"
+    },
+    {
+      "name": "Budget proposals"
+    },
+    {
+      "name": "Treasury"
+    },
+    {
+      "name": "Surveys"
     },
     {
       "name": "API"
@@ -5284,6 +5299,2074 @@
         }
       }
     },
+    "/v1/entities": {
+      "get": {
+        "operationId": "listEntities",
+        "tags": [
+          "Entities"
+        ],
+        "summary": "List entities",
+        "description": "Organisations, projects and people that asked for or received public funding on Cardano, by name.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number. The first page is 1.",
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "Records on one page.",
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Words to find in the name.",
+            "schema": {
+              "default": "",
+              "type": "string",
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "description": "Only entities of this kind.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "organisation",
+                "company",
+                "open_source_project",
+                "dao",
+                "member_based_organisation",
+                "community_group",
+                "person"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "description": "Keep the answer for 300 seconds. `max-age` has the exact time.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "description": "Names this version of the data.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EntitySummary"
+                      },
+                      "description": "Empty when nothing matches."
+                    },
+                    "page": {
+                      "$ref": "#/components/schemas/Page"
+                    },
+                    "freshness": {
+                      "$ref": "#/components/schemas/Freshness"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "page",
+                    "freshness"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "slug": "example-labs",
+                      "name": "Example Labs",
+                      "kind": "company",
+                      "logo": {
+                        "lightUrl": "https://www.1694.io/images/funding-groups/example-labs-0.svg",
+                        "darkUrl": "https://www.1694.io/images/funding-groups/example-labs-1.svg",
+                        "iconUrl": null
+                      },
+                      "url": "https://www.1694.io/cardano-treasury-funded-entities/example-labs"
+                    }
+                  ],
+                  "page": {
+                    "number": 1,
+                    "size": 20,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  },
+                  "freshness": {
+                    "updatedAt": "2026-12-28T00:00:00.000Z",
+                    "epoch": null,
+                    "stale": null
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Nothing changed since the `ETag` you sent."
+          },
+          "400": {
+            "description": "An input was not accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The API is busy or a source cannot be read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/entities/{slug}": {
+      "get": {
+        "operationId": "getEntity",
+        "tags": [
+          "Entities"
+        ],
+        "summary": "Get one entity",
+        "description": "One entity with everything it was awarded and the proposals linked to it. Each amount keeps its own unit.",
+        "parameters": [
+          {
+            "name": "slug",
+            "in": "path",
+            "required": true,
+            "description": "Slug from the list, or an earlier one.",
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "description": "Keep the answer for 300 seconds. `max-age` has the exact time.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "description": "Names this version of the data.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Entity"
+                    },
+                    "freshness": {
+                      "$ref": "#/components/schemas/Freshness"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "freshness"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "slug": "example-labs",
+                    "name": "Example Labs",
+                    "kind": "company",
+                    "logo": {
+                      "lightUrl": "https://www.1694.io/images/funding-groups/example-labs-0.svg",
+                      "darkUrl": "https://www.1694.io/images/funding-groups/example-labs-1.svg",
+                      "iconUrl": null
+                    },
+                    "url": "https://www.1694.io/cardano-treasury-funded-entities/example-labs",
+                    "description": "Builds open source tools for Cardano.",
+                    "links": {
+                      "website": "https://example.org",
+                      "x": null,
+                      "github": "https://github.com/example-labs",
+                      "cardanoForum": null
+                    },
+                    "fundingGroups": [],
+                    "awards": [
+                      {
+                        "program": "cardano-treasury",
+                        "id": "0000000000000000000000000000000000000000000000000000000000000000#0",
+                        "title": "Fund open source tooling",
+                        "status": "enacted",
+                        "date": "2026-07-23",
+                        "meaning": "withdrawn",
+                        "amount": {
+                          "amount": "540750",
+                          "unit": "ADA",
+                          "source": {
+                            "name": "Cardano blockchain",
+                            "url": "https://www.1694.io/cardano-governance-actions/gov_action1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq2803ez",
+                            "readAt": "2026-12-28"
+                          }
+                        },
+                        "shared": false,
+                        "round": {
+                          "label": "Cardano Budget 2026",
+                          "group": "intersect",
+                          "cycle": "cardano-budget-2026"
+                        },
+                        "governanceActionId": "gov_action1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq2803ez",
+                        "budgetProposalId": null
+                      }
+                    ],
+                    "totals": [
+                      {
+                        "program": "cardano-treasury",
+                        "readAt": "2026-12-28",
+                        "awards": 1,
+                        "totals": [
+                          {
+                            "meaning": "withdrawn",
+                            "amount": "540750",
+                            "unit": "ADA"
+                          }
+                        ],
+                        "notPublished": 0,
+                        "shared": 0
+                      }
+                    ],
+                    "notIncluded": [],
+                    "proposals": [
+                      {
+                        "id": "69fd1b97e1ab5d003a0cab6f",
+                        "kind": "proposal",
+                        "title": "Maintain open source tooling",
+                        "proposer": "Example Labs",
+                        "entity": {
+                          "slug": "example-labs",
+                          "name": "Example Labs",
+                          "url": "https://www.1694.io/cardano-treasury-funded-entities/example-labs"
+                        },
+                        "group": {
+                          "slug": "intersect",
+                          "name": "Intersect"
+                        },
+                        "cycle": {
+                          "slug": "cardano-budget-2026",
+                          "label": "Cardano Budget 2026"
+                        },
+                        "status": {
+                          "key": "phase-3",
+                          "label": "Phase 3: Selection & Voting"
+                        },
+                        "requested": {
+                          "amount": "3006828",
+                          "unit": "ADA",
+                          "source": {
+                            "name": "Intersect proposal module",
+                            "url": "https://example.org/proposals/1",
+                            "readAt": "2026-06-19"
+                          }
+                        },
+                        "awarded": null,
+                        "paid": null,
+                        "governanceActionId": null,
+                        "url": "https://www.1694.io/cardano-governance-proposals/69fd1b97e1ab5d003a0cab6f",
+                        "poll": {
+                          "voters": "dreps",
+                          "state": "certified",
+                          "responses": 97,
+                          "yesPercent": 22.5
+                        }
+                      }
+                    ]
+                  },
+                  "freshness": {
+                    "updatedAt": "2025-06-24T09:30:00.000Z",
+                    "epoch": 567,
+                    "stale": false
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Nothing changed since the `ETag` you sent."
+          },
+          "307": {
+            "description": "The entity was merged into another one, or has a new slug.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Location": {
+                "description": "Path of the record that replaced it.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "An input was not accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The API is busy or a source cannot be read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/funding-groups": {
+      "get": {
+        "operationId": "listFundingGroups",
+        "tags": [
+          "Funding groups"
+        ],
+        "summary": "List funding groups",
+        "description": "Groups that decide on public funding on Cardano, or received it for others, with their funding cycles.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number. The first page is 1.",
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "Records on one page.",
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "description": "Keep the answer for 300 seconds. `max-age` has the exact time.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "description": "Names this version of the data.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/FundingGroupSummary"
+                      },
+                      "description": "Empty when nothing matches."
+                    },
+                    "page": {
+                      "$ref": "#/components/schemas/Page"
+                    },
+                    "freshness": {
+                      "$ref": "#/components/schemas/Freshness"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "page",
+                    "freshness"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "slug": "intersect",
+                      "name": "Intersect",
+                      "kind": "Member-based organisation",
+                      "fundingModel": "per-proposal",
+                      "description": "Runs the yearly Cardano budget process.",
+                      "website": "https://www.intersectmbo.org",
+                      "entity": "intersect",
+                      "url": "https://www.1694.io/cardano-mbos-groups/intersect",
+                      "cycles": [
+                        {
+                          "slug": "cardano-budget-2026",
+                          "label": "Cardano Budget 2026",
+                          "round": "vote",
+                          "state": "closed",
+                          "startDate": "2026-04-16",
+                          "endDate": "2026-06-12",
+                          "url": "https://www.1694.io/cardano-governance-proposals?group=intersect&cycle=cardano-budget-2026"
+                        }
+                      ]
+                    }
+                  ],
+                  "page": {
+                    "number": 1,
+                    "size": 20,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  },
+                  "freshness": {
+                    "updatedAt": "2026-11-19T00:00:00.000Z",
+                    "epoch": null,
+                    "stale": null
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Nothing changed since the `ETag` you sent."
+          },
+          "400": {
+            "description": "An input was not accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The API is busy or a source cannot be read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/funding-groups/{group}": {
+      "get": {
+        "operationId": "getFundingGroup",
+        "tags": [
+          "Funding groups"
+        ],
+        "summary": "Get one funding group",
+        "description": "One funding group: how it decides, and the steps, dates and governance actions of each of its cycles.",
+        "parameters": [
+          {
+            "name": "group",
+            "in": "path",
+            "required": true,
+            "description": "Slug from the list.",
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "description": "Keep the answer for 300 seconds. `max-age` has the exact time.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "description": "Names this version of the data.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/FundingGroup"
+                    },
+                    "freshness": {
+                      "$ref": "#/components/schemas/Freshness"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "freshness"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "slug": "intersect",
+                    "name": "Intersect",
+                    "kind": "Member-based organisation",
+                    "fundingModel": "per-proposal",
+                    "description": "Runs the yearly Cardano budget process.",
+                    "website": "https://www.intersectmbo.org",
+                    "entity": "intersect",
+                    "url": "https://www.1694.io/cardano-mbos-groups/intersect",
+                    "process": {
+                      "title": "DRep poll",
+                      "how": "DReps vote on each proposal off chain.",
+                      "passed": "At least 67% Yes by voting power."
+                    },
+                    "cycles": [
+                      {
+                        "slug": "cardano-budget-2026",
+                        "label": "Cardano Budget 2026",
+                        "round": "vote",
+                        "state": "closed",
+                        "startDate": "2026-04-16",
+                        "endDate": "2026-06-12",
+                        "url": "https://www.1694.io/cardano-governance-proposals?group=intersect&cycle=cardano-budget-2026",
+                        "dateMeaning": "Submission opens, and the DRep poll closes.",
+                        "steps": [
+                          {
+                            "key": "phase-3",
+                            "label": "Phase 3: Selection & Voting",
+                            "detail": "DReps vote on every proposal."
+                          }
+                        ],
+                        "pollThreshold": {
+                          "percent": 67,
+                          "comparison": "gte"
+                        },
+                        "governanceActionIds": [
+                          "gov_action1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq2803ez"
+                        ],
+                        "sources": [
+                          {
+                            "name": "Budget process",
+                            "url": "https://example.org/process",
+                            "readAt": "2026-11-19"
+                          }
+                        ]
+                      }
+                    ],
+                    "sources": [
+                      {
+                        "name": "Budget process",
+                        "url": "https://example.org/process",
+                        "readAt": "2026-11-19"
+                      }
+                    ]
+                  },
+                  "freshness": {
+                    "updatedAt": "2026-11-19T00:00:00.000Z",
+                    "epoch": null,
+                    "stale": null
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Nothing changed since the `ETag` you sent."
+          },
+          "400": {
+            "description": "An input was not accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The API is busy or a source cannot be read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/budget-proposals": {
+      "get": {
+        "operationId": "listBudgetProposals",
+        "tags": [
+          "Budget proposals"
+        ],
+        "summary": "List the proposals of a funding cycle",
+        "description": "Every proposal, award and grant in one cycle of a funding group, the last updated first. `/v1/funding-groups` lists the groups and their cycles.",
+        "parameters": [
+          {
+            "name": "group",
+            "in": "query",
+            "required": true,
+            "description": "Funding group, such as `intersect`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+            }
+          },
+          {
+            "name": "cycle",
+            "in": "query",
+            "required": true,
+            "description": "Cycle of that group, such as `cardano-budget-2026`.",
+            "schema": {
+              "type": "string",
+              "maxLength": 120,
+              "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number. The first page is 1.",
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "Records on one page.",
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Words to find in the title or the name of the proposer.",
+            "schema": {
+              "default": "",
+              "type": "string",
+              "maxLength": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "description": "Keep the answer for 300 seconds. `max-age` has the exact time.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "description": "Names this version of the data.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/BudgetProposalSummary"
+                      },
+                      "description": "Empty when nothing matches."
+                    },
+                    "page": {
+                      "$ref": "#/components/schemas/Page"
+                    },
+                    "freshness": {
+                      "$ref": "#/components/schemas/Freshness"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "page",
+                    "freshness"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "69fd1b97e1ab5d003a0cab6f",
+                      "kind": "proposal",
+                      "title": "Maintain open source tooling",
+                      "proposer": "Example Labs",
+                      "entity": {
+                        "slug": "example-labs",
+                        "name": "Example Labs",
+                        "url": "https://www.1694.io/cardano-treasury-funded-entities/example-labs"
+                      },
+                      "group": {
+                        "slug": "intersect",
+                        "name": "Intersect"
+                      },
+                      "cycle": {
+                        "slug": "cardano-budget-2026",
+                        "label": "Cardano Budget 2026"
+                      },
+                      "status": {
+                        "key": "phase-3",
+                        "label": "Phase 3: Selection & Voting"
+                      },
+                      "requested": {
+                        "amount": "3006828",
+                        "unit": "ADA",
+                        "source": {
+                          "name": "Intersect proposal module",
+                          "url": "https://example.org/proposals/1",
+                          "readAt": "2026-06-19"
+                        }
+                      },
+                      "awarded": null,
+                      "paid": null,
+                      "governanceActionId": null,
+                      "url": "https://www.1694.io/cardano-governance-proposals/69fd1b97e1ab5d003a0cab6f",
+                      "poll": {
+                        "voters": "dreps",
+                        "state": "certified",
+                        "responses": 97,
+                        "yesPercent": 22.5
+                      }
+                    }
+                  ],
+                  "page": {
+                    "number": 1,
+                    "size": 20,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  },
+                  "freshness": {
+                    "updatedAt": "2026-06-19T15:47:55.000Z",
+                    "epoch": null,
+                    "stale": null
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Nothing changed since the `ETag` you sent."
+          },
+          "400": {
+            "description": "An input was not accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The API is busy or a source cannot be read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/budget-proposals/{id}": {
+      "get": {
+        "operationId": "getBudgetProposal",
+        "tags": [
+          "Budget proposals"
+        ],
+        "summary": "Get one budget proposal",
+        "description": "One proposal, award or grant: what it asked for and was awarded, its text, and the result of its poll. Voters, comments and reactions are not included.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "ID from the list. Write `#` as `%23`.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "description": "Keep the answer for 300 seconds. `max-age` has the exact time.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "description": "Names this version of the data.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/BudgetProposal"
+                    },
+                    "freshness": {
+                      "$ref": "#/components/schemas/Freshness"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "freshness"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "id": "69fd1b97e1ab5d003a0cab6f",
+                    "kind": "proposal",
+                    "title": "Maintain open source tooling",
+                    "proposer": "Example Labs",
+                    "entity": {
+                      "slug": "example-labs",
+                      "name": "Example Labs",
+                      "url": "https://www.1694.io/cardano-treasury-funded-entities/example-labs"
+                    },
+                    "group": {
+                      "slug": "intersect",
+                      "name": "Intersect"
+                    },
+                    "cycle": {
+                      "slug": "cardano-budget-2026",
+                      "label": "Cardano Budget 2026"
+                    },
+                    "status": {
+                      "key": "phase-3",
+                      "label": "Phase 3: Selection & Voting"
+                    },
+                    "requested": {
+                      "amount": "3006828",
+                      "unit": "ADA",
+                      "source": {
+                        "name": "Intersect proposal module",
+                        "url": "https://example.org/proposals/1",
+                        "readAt": "2026-06-19"
+                      }
+                    },
+                    "awarded": null,
+                    "paid": null,
+                    "governanceActionId": null,
+                    "url": "https://www.1694.io/cardano-governance-proposals/69fd1b97e1ab5d003a0cab6f",
+                    "summary": "Pays for two years of maintenance.",
+                    "rationale": "Many projects depend on these tools.",
+                    "poll": {
+                      "voters": "dreps",
+                      "state": "certified",
+                      "responses": 97,
+                      "yesPercent": 22.5,
+                      "certifiedAt": "2026-06-19T15:47:55.674Z",
+                      "options": [
+                        {
+                          "option": "yes",
+                          "responses": 34,
+                          "votingPowerLovelace": "844525852293306"
+                        },
+                        {
+                          "option": "no",
+                          "responses": 40,
+                          "votingPowerLovelace": "2908361638335810"
+                        },
+                        {
+                          "option": "abstain",
+                          "responses": 23,
+                          "votingPowerLovelace": "1110650035033554"
+                        }
+                      ],
+                      "threshold": {
+                        "percent": 67,
+                        "comparison": "gte",
+                        "met": false
+                      }
+                    }
+                  },
+                  "freshness": {
+                    "updatedAt": "2026-06-19T15:47:55.000Z",
+                    "epoch": null,
+                    "stale": null
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Nothing changed since the `ETag` you sent."
+          },
+          "400": {
+            "description": "An input was not accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The API is busy or a source cannot be read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/treasury": {
+      "get": {
+        "operationId": "listTreasuryTotals",
+        "tags": [
+          "Treasury"
+        ],
+        "summary": "List treasury totals by epoch",
+        "description": "What the treasury and the other pots of the ledger held at the start of each epoch, the newest epoch first. Read from the Cardano blockchain.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number. The first page is 1.",
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "Records on one page.",
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": false,
+            "description": "First epoch. The first on record when left out.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": false,
+            "description": "Last epoch. The current one when left out.",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 1000000
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "description": "Keep the answer for 300 seconds. `max-age` has the exact time.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "description": "Names this version of the data.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TreasuryTotals"
+                      },
+                      "description": "Empty when nothing matches."
+                    },
+                    "page": {
+                      "$ref": "#/components/schemas/Page"
+                    },
+                    "freshness": {
+                      "$ref": "#/components/schemas/Freshness"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "page",
+                    "freshness"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "epoch": 567,
+                      "startedAt": "2025-06-22T21:44:51.000Z",
+                      "treasuryLovelace": "1652701177062556",
+                      "reservesLovelace": "6698238053792185",
+                      "feesLovelace": "65522546433",
+                      "depositsLovelace": "5286200000000"
+                    }
+                  ],
+                  "page": {
+                    "number": 1,
+                    "size": 20,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  },
+                  "freshness": {
+                    "updatedAt": "2025-06-24T09:30:00.000Z",
+                    "epoch": 567,
+                    "stale": false
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Nothing changed since the `ETag` you sent."
+          },
+          "400": {
+            "description": "An input was not accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The API is busy or a source cannot be read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/surveys": {
+      "get": {
+        "operationId": "listSurveys",
+        "tags": [
+          "Surveys"
+        ],
+        "summary": "List surveys",
+        "description": "Valid CIP-179 surveys on chain, the newest first. A survey that breaks the rules of CIP-179, or follows an older version, is left out.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number. The first page is 1.",
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "Records on one page.",
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Only surveys with this status.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "closed",
+                "sealed",
+                "cancelled"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "description": "Keep the answer for 60 seconds. `max-age` has the exact time.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "description": "Names this version of the data.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SurveySummary"
+                      },
+                      "description": "Empty when nothing matches."
+                    },
+                    "page": {
+                      "$ref": "#/components/schemas/Page"
+                    },
+                    "freshness": {
+                      "$ref": "#/components/schemas/Freshness"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "page",
+                    "freshness"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "0000000000000000000000000000000000000000000000000000000000000000#0",
+                      "title": "Minimum fees",
+                      "description": "Asks about the minimum fees of stake pools.",
+                      "status": "closed",
+                      "submitted": {
+                        "epoch": 555,
+                        "date": "2025-04-23T21:44:51.000Z"
+                      },
+                      "closes": {
+                        "epoch": 560,
+                        "date": "2025-05-23T21:44:51.000Z"
+                      },
+                      "roles": [
+                        "drep",
+                        "spo"
+                      ],
+                      "sealedAnswers": false,
+                      "answersReceived": 18,
+                      "document": null,
+                      "governanceActionIds": [],
+                      "url": "https://www.1694.io/cardano-governance-surveys/0000000000000000000000000000000000000000000000000000000000000000/0"
+                    }
+                  ],
+                  "page": {
+                    "number": 1,
+                    "size": 20,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  },
+                  "freshness": {
+                    "updatedAt": "2025-06-24T09:30:00.000Z",
+                    "epoch": 567,
+                    "stale": false
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Nothing changed since the `ETag` you sent."
+          },
+          "400": {
+            "description": "An input was not accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The API is busy or a source cannot be read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/surveys/{id}": {
+      "get": {
+        "operationId": "getSurvey",
+        "tags": [
+          "Surveys"
+        ],
+        "summary": "Get one survey",
+        "description": "One survey: its questions and, once it is closed and counted, the result for each role.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Transaction hash followed by `%23` and the index. The index is 0 when it is left out.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{64}(#(0|[1-9][0-9]{0,4}))?$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "description": "Keep the answer for 60 seconds. `max-age` has the exact time.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "description": "Names this version of the data.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Survey"
+                    },
+                    "freshness": {
+                      "$ref": "#/components/schemas/Freshness"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "freshness"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "id": "0000000000000000000000000000000000000000000000000000000000000000#0",
+                    "title": "Minimum fees",
+                    "description": "Asks about the minimum fees of stake pools.",
+                    "status": "closed",
+                    "submitted": {
+                      "epoch": 555,
+                      "date": "2025-04-23T21:44:51.000Z"
+                    },
+                    "closes": {
+                      "epoch": 560,
+                      "date": "2025-05-23T21:44:51.000Z"
+                    },
+                    "roles": [
+                      "drep",
+                      "spo"
+                    ],
+                    "sealedAnswers": false,
+                    "answersReceived": 18,
+                    "document": null,
+                    "governanceActionIds": [],
+                    "url": "https://www.1694.io/cardano-governance-surveys/0000000000000000000000000000000000000000000000000000000000000000/0",
+                    "questions": [
+                      {
+                        "index": 0,
+                        "type": "single-choice",
+                        "required": false,
+                        "prompt": "Should the minimum fee change?",
+                        "options": [
+                          "Yes",
+                          "No"
+                        ],
+                        "levels": null,
+                        "range": null
+                      }
+                    ],
+                    "resultState": "final",
+                    "result": {
+                      "answersCounted": 8,
+                      "roles": [
+                        {
+                          "role": "drep",
+                          "answers": 8,
+                          "questions": [
+                            {
+                              "question": 0,
+                              "answers": 7,
+                              "abstained": 1,
+                              "options": [
+                                {
+                                  "option": 0,
+                                  "answers": 4,
+                                  "ranked": null,
+                                  "points": null,
+                                  "mean": null,
+                                  "medianLevel": null
+                                },
+                                {
+                                  "option": 1,
+                                  "answers": 3,
+                                  "ranked": null,
+                                  "points": null,
+                                  "mean": null,
+                                  "medianLevel": null
+                                }
+                              ],
+                              "noneSelected": null,
+                              "numbers": null
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  },
+                  "freshness": {
+                    "updatedAt": "2025-06-24T09:30:00.000Z",
+                    "epoch": 567,
+                    "stale": false
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Nothing changed since the `ETag` you sent."
+          },
+          "400": {
+            "description": "An input was not accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The API is busy or a source cannot be read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1": {
       "get": {
         "operationId": "describeApi",
@@ -5725,6 +7808,35 @@
           "replaced"
         ]
       },
+      "AwardTotal": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "description": "Exact decimal number in `unit`, as a string."
+          },
+          "unit": {
+            "type": "string",
+            "description": "`ADA`, `USD`, `USDM` or the name of another currency or token."
+          },
+          "meaning": {
+            "type": "string",
+            "enum": [
+              "withdrawn",
+              "awarded",
+              "paid",
+              "received"
+            ],
+            "description": "What the amount is. `withdrawn`: left the treasury for it. `awarded`: promised to it. `paid`: paid out to it so far. `received`: reached it."
+          }
+        },
+        "required": [
+          "amount",
+          "unit",
+          "meaning"
+        ]
+      },
       "BodyVotes": {
         "type": "object",
         "properties": {
@@ -5840,6 +7952,276 @@
           "didNotVoteLovelace",
           "yesPercent",
           "thresholdPercent"
+        ]
+      },
+      "BudgetProposal": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "description": "`proposal`: asked for money. `award`: was paid by the group. `grant`: awarded by a committee. `programme`: run by the group itself. More can be added."
+          },
+          "title": {
+            "type": "string"
+          },
+          "proposer": {
+            "description": "Name of who asked or was paid, as the source gives it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "entity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityLink"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The entity on 1694.io behind it. Null when none is linked, or more than one. Among the proposals of one entity: that entity."
+          },
+          "group": {
+            "$ref": "#/components/schemas/FundingGroupLink"
+          },
+          "cycle": {
+            "$ref": "#/components/schemas/FundingCycleLink"
+          },
+          "status": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string",
+                "description": "In English."
+              }
+            },
+            "required": [
+              "key",
+              "label"
+            ],
+            "description": "The last step of its cycle that it reached, or `withdrawn`."
+          },
+          "requested": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Figure"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it asked for. Null when that is not published."
+          },
+          "awarded": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Figure"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it was awarded. Null when nothing was, or the amount is not published."
+          },
+          "paid": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Figure"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What was paid out so far. Null when it is not published, and for a treasury withdrawal: its payments are not in this API yet."
+          },
+          "governanceActionId": {
+            "description": "CIP-129 ID of the governance action that carries it on chain.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "description": "Its page on 1694.io."
+          },
+          "summary": {
+            "description": "The proposer's or the group's own words, often in Markdown.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "rationale": {
+            "description": "As `summary`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "poll": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Poll"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The off-chain poll on it, without the voters. Null when there was none, or no result is published."
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "proposer",
+          "entity",
+          "group",
+          "cycle",
+          "status",
+          "requested",
+          "awarded",
+          "paid",
+          "governanceActionId",
+          "url",
+          "summary",
+          "rationale",
+          "poll"
+        ]
+      },
+      "BudgetProposalSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "description": "`proposal`: asked for money. `award`: was paid by the group. `grant`: awarded by a committee. `programme`: run by the group itself. More can be added."
+          },
+          "title": {
+            "type": "string"
+          },
+          "proposer": {
+            "description": "Name of who asked or was paid, as the source gives it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "entity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityLink"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The entity on 1694.io behind it. Null when none is linked, or more than one. Among the proposals of one entity: that entity."
+          },
+          "group": {
+            "$ref": "#/components/schemas/FundingGroupLink"
+          },
+          "cycle": {
+            "$ref": "#/components/schemas/FundingCycleLink"
+          },
+          "status": {
+            "type": "object",
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string",
+                "description": "In English."
+              }
+            },
+            "required": [
+              "key",
+              "label"
+            ],
+            "description": "The last step of its cycle that it reached, or `withdrawn`."
+          },
+          "requested": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Figure"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it asked for. Null when that is not published."
+          },
+          "awarded": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Figure"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What it was awarded. Null when nothing was, or the amount is not published."
+          },
+          "paid": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Figure"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "What was paid out so far. Null when it is not published, and for a treasury withdrawal: its payments are not in this API yet."
+          },
+          "governanceActionId": {
+            "description": "CIP-129 ID of the governance action that carries it on chain.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "description": "Its page on 1694.io."
+          },
+          "poll": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PollSummary"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The off-chain poll on it. Null when there was none, or no result is published."
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "title",
+          "proposer",
+          "entity",
+          "group",
+          "cycle",
+          "status",
+          "requested",
+          "awarded",
+          "paid",
+          "governanceActionId",
+          "url",
+          "poll"
         ]
       },
       "Constitution": {
@@ -6533,6 +8915,317 @@
           "rationale"
         ]
       },
+      "Entity": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "Name of the entity in its address."
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "description": "A value of the `kind` filter. More can be added."
+          },
+          "logo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Logo"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "You may show it next to the name of the entity, unaltered. Null when none is published."
+          },
+          "url": {
+            "type": "string",
+            "description": "Its page on 1694.io."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "links": {
+            "type": "object",
+            "properties": {
+              "website": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "x": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "github": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "cardanoForum": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "website",
+              "x",
+              "github",
+              "cardanoForum"
+            ]
+          },
+          "fundingGroups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FundingGroupLink"
+            },
+            "description": "Funding groups this entity runs. The money of such an entity is on its groups, so `awards`, `totals` and `proposals` are null."
+          },
+          "awards": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EntityAward"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Everything it was funded for, the newest first."
+          },
+          "totals": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ProgramTotals"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Awards added up by program, never across units."
+          },
+          "notIncluded": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "program": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string",
+                  "description": "Where to find these awards."
+                }
+              },
+              "required": [
+                "program",
+                "url"
+              ]
+            },
+            "description": "Programs that also funded it, whose awards are in no list or total here: `project-catalyst`, for now."
+          },
+          "proposals": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/BudgetProposalSummary"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Off-chain proposals linked to it, funded or not."
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "kind",
+          "logo",
+          "url",
+          "description",
+          "links",
+          "fundingGroups",
+          "awards",
+          "totals",
+          "notIncluded",
+          "proposals"
+        ]
+      },
+      "EntityAward": {
+        "type": "object",
+        "properties": {
+          "program": {
+            "type": "string",
+            "description": "`cardano-treasury`: a treasury withdrawal enacted on chain. `intersect-grants`, `alphagrowth`, `cardano-builder-dao`, `amaru`: a round of that group. More can be added."
+          },
+          "id": {
+            "type": "string",
+            "description": "Unique within its program."
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "description": "`enacted`, `paid`, or the state of a grant: `awarded`, `in-progress`, `complete`, `closed`, `unknown`. More can be added."
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date",
+                "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Day it was enacted, or last paid. Null when that is not published."
+          },
+          "meaning": {
+            "type": "string",
+            "enum": [
+              "withdrawn",
+              "awarded",
+              "paid",
+              "received"
+            ],
+            "description": "What the amount is. `withdrawn`: left the treasury for it. `awarded`: promised to it. `paid`: paid out to it so far. `received`: reached it."
+          },
+          "amount": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Figure"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when it is not published."
+          },
+          "shared": {
+            "type": "boolean",
+            "description": "True when another entity received it too. The amount is for all of them, so it is in no total."
+          },
+          "round": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/FundingRound"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null for a withdrawal outside any funding round."
+          },
+          "governanceActionId": {
+            "description": "CIP-129 ID, for a treasury withdrawal.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "budgetProposalId": {
+            "description": "For an award of a funding group.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "program",
+          "id",
+          "title",
+          "status",
+          "date",
+          "meaning",
+          "amount",
+          "shared",
+          "round",
+          "governanceActionId",
+          "budgetProposalId"
+        ]
+      },
+      "EntityLink": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "url"
+        ]
+      },
+      "EntitySummary": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "description": "Name of the entity in its address."
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "description": "A value of the `kind` filter. More can be added."
+          },
+          "logo": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Logo"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "You may show it next to the name of the entity, unaltered. Null when none is published."
+          },
+          "url": {
+            "type": "string",
+            "description": "Its page on 1694.io."
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "kind",
+          "logo",
+          "url"
+        ]
+      },
       "EpochPoint": {
         "type": "object",
         "properties": {
@@ -6611,6 +9304,29 @@
         ],
         "description": "Every error has this shape."
       },
+      "Figure": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "description": "Exact decimal number in `unit`, as a string."
+          },
+          "unit": {
+            "type": "string",
+            "description": "`ADA`, `USD`, `USDM` or the name of another currency or token."
+          },
+          "source": {
+            "$ref": "#/components/schemas/Source"
+          }
+        },
+        "required": [
+          "amount",
+          "unit",
+          "source"
+        ],
+        "description": "An amount in its own unit, with its source. Nothing is converted, so never add amounts in different units."
+      },
       "Freshness": {
         "type": "object",
         "properties": {
@@ -6625,7 +9341,7 @@
                 "type": "null"
               }
             ],
-            "description": "Time of the newest block the data includes."
+            "description": "Time of the newest block the data includes. For data that is not from the chain: when its source was last read."
           },
           "epoch": {
             "anyOf": [
@@ -6638,7 +9354,7 @@
                 "type": "null"
               }
             ],
-            "description": "Epoch of that block."
+            "description": "Epoch of that block. Null for data that is not from the chain."
           },
           "stale": {
             "description": "True when the data is more than two epochs behind the chain. Null when that cannot be told.",
@@ -6654,6 +9370,378 @@
           "stale"
         ],
         "description": "How fresh the data is."
+      },
+      "FundingCycle": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "round": {
+            "type": "string",
+            "description": "`vote`: the group or the DReps vote on proposals. `grant`: a committee decides. More can be added."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "not-started",
+              "open",
+              "closed",
+              "ongoing"
+            ]
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "url": {
+            "type": "string",
+            "description": "Its page on 1694.io."
+          },
+          "dateMeaning": {
+            "type": "string",
+            "description": "What the two dates mark."
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "detail": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "key",
+                "label",
+                "detail"
+              ]
+            },
+            "description": "In order. The status of a proposal is one of these."
+          },
+          "pollThreshold": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "percent": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "comparison": {
+                    "type": "string",
+                    "enum": [
+                      "gt",
+                      "gte"
+                    ]
+                  }
+                },
+                "required": [
+                  "percent",
+                  "comparison"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Share of Yes a proposal needs in the poll, if any."
+          },
+          "governanceActionIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "CIP-129 IDs of the actions that belong to it."
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            }
+          }
+        },
+        "required": [
+          "slug",
+          "label",
+          "round",
+          "state",
+          "startDate",
+          "endDate",
+          "url",
+          "dateMeaning",
+          "steps",
+          "pollThreshold",
+          "governanceActionIds",
+          "sources"
+        ]
+      },
+      "FundingCycleLink": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "label"
+        ]
+      },
+      "FundingCycleSummary": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "round": {
+            "type": "string",
+            "description": "`vote`: the group or the DReps vote on proposals. `grant`: a committee decides. More can be added."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "not-started",
+              "open",
+              "closed",
+              "ongoing"
+            ]
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "endDate": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
+          },
+          "url": {
+            "type": "string",
+            "description": "Its page on 1694.io."
+          }
+        },
+        "required": [
+          "slug",
+          "label",
+          "round",
+          "state",
+          "startDate",
+          "endDate",
+          "url"
+        ]
+      },
+      "FundingGroup": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "description": "In English, such as `Member-based organisation`."
+          },
+          "fundingModel": {
+            "type": "string",
+            "enum": [
+              "per-proposal",
+              "lump-sum",
+              "not-applicable"
+            ],
+            "description": "`per-proposal`: the treasury pays for each proposal. `lump-sum`: the treasury pays the group, which funds others. `not-applicable`: it runs no funding process."
+          },
+          "description": {
+            "type": "string"
+          },
+          "website": {
+            "type": "string"
+          },
+          "entity": {
+            "description": "Slug of the entity that runs it. Null when none is linked.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "description": "Its page on 1694.io."
+          },
+          "process": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "title": {
+                    "type": "string"
+                  },
+                  "how": {
+                    "type": "string",
+                    "description": "How it decides, in English."
+                  },
+                  "passed": {
+                    "type": "string",
+                    "description": "What a proposal needs to pass."
+                  }
+                },
+                "required": [
+                  "title",
+                  "how",
+                  "passed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "How it decides what to fund. Null when it funds nobody."
+          },
+          "cycles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FundingCycle"
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Source"
+            }
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "kind",
+          "fundingModel",
+          "description",
+          "website",
+          "entity",
+          "url",
+          "process",
+          "cycles",
+          "sources"
+        ]
+      },
+      "FundingGroupLink": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name"
+        ]
+      },
+      "FundingGroupSummary": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "description": "In English, such as `Member-based organisation`."
+          },
+          "fundingModel": {
+            "type": "string",
+            "enum": [
+              "per-proposal",
+              "lump-sum",
+              "not-applicable"
+            ],
+            "description": "`per-proposal`: the treasury pays for each proposal. `lump-sum`: the treasury pays the group, which funds others. `not-applicable`: it runs no funding process."
+          },
+          "description": {
+            "type": "string"
+          },
+          "website": {
+            "type": "string"
+          },
+          "entity": {
+            "description": "Slug of the entity that runs it. Null when none is linked.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "description": "Its page on 1694.io."
+          },
+          "cycles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FundingCycleSummary"
+            }
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "kind",
+          "fundingModel",
+          "description",
+          "website",
+          "entity",
+          "url",
+          "cycles"
+        ]
+      },
+      "FundingRound": {
+        "type": "object",
+        "properties": {
+          "label": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string",
+            "description": "Slug of the funding group."
+          },
+          "cycle": {
+            "type": "string",
+            "description": "Slug of its cycle."
+          }
+        },
+        "required": [
+          "label",
+          "group",
+          "cycle"
+        ]
       },
       "GovernanceAction": {
         "type": "object",
@@ -7001,6 +10089,31 @@
           "statusSince"
         ]
       },
+      "Logo": {
+        "type": "object",
+        "properties": {
+          "lightUrl": {
+            "type": "string",
+            "description": "For a light background."
+          },
+          "darkUrl": {
+            "type": "string",
+            "description": "For a dark background."
+          },
+          "iconUrl": {
+            "description": "Square version.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "lightUrl",
+          "darkUrl",
+          "iconUrl"
+        ]
+      },
       "Page": {
         "type": "object",
         "properties": {
@@ -7026,6 +10139,882 @@
           "size",
           "totalItems",
           "totalPages"
+        ]
+      },
+      "Poll": {
+        "type": "object",
+        "properties": {
+          "voters": {
+            "type": "string",
+            "enum": [
+              "dreps",
+              "members"
+            ],
+            "description": "Who voted: DReps, or the members of the group."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "live",
+              "final",
+              "certified"
+            ],
+            "description": "`final`: voting is over. `certified`: the organiser also certified the result."
+          },
+          "responses": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many voted, abstentions included."
+          },
+          "yesPercent": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Yes as a share of Yes and No, from 0 to 100: by voting power for DReps, by votes for members. Null when nobody chose either."
+          },
+          "certifiedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "description": "Date and time in UTC, ISO 8601."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "option": {
+                  "type": "string",
+                  "enum": [
+                    "yes",
+                    "no",
+                    "abstain"
+                  ]
+                },
+                "responses": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "votingPowerLovelace": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^\\d+$",
+                      "description": "Lovelace, as a string so no digit is lost. 1 ada is 1,000,000 lovelace."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "DRep voting power behind it, in lovelace. Null for a vote by members."
+                }
+              },
+              "required": [
+                "option",
+                "responses",
+                "votingPowerLovelace"
+              ]
+            },
+            "description": "Empty when only the share of Yes is published."
+          },
+          "threshold": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "percent": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 100
+                  },
+                  "comparison": {
+                    "type": "string",
+                    "enum": [
+                      "gt",
+                      "gte"
+                    ],
+                    "description": "`gt`: more than `percent`. `gte`: at least that."
+                  },
+                  "met": {
+                    "description": "Null when it is not known.",
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
+                  }
+                },
+                "required": [
+                  "percent",
+                  "comparison",
+                  "met"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The `yesPercent` it needed. Null when none is published."
+          }
+        },
+        "required": [
+          "voters",
+          "state",
+          "responses",
+          "yesPercent",
+          "certifiedAt",
+          "options",
+          "threshold"
+        ]
+      },
+      "PollSummary": {
+        "type": "object",
+        "properties": {
+          "voters": {
+            "type": "string",
+            "enum": [
+              "dreps",
+              "members"
+            ],
+            "description": "Who voted: DReps, or the members of the group."
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "live",
+              "final",
+              "certified"
+            ],
+            "description": "`final`: voting is over. `certified`: the organiser also certified the result."
+          },
+          "responses": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many voted, abstentions included."
+          },
+          "yesPercent": {
+            "anyOf": [
+              {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Yes as a share of Yes and No, from 0 to 100: by voting power for DReps, by votes for members. Null when nobody chose either."
+          }
+        },
+        "required": [
+          "voters",
+          "state",
+          "responses",
+          "yesPercent"
+        ]
+      },
+      "ProgramTotals": {
+        "type": "object",
+        "properties": {
+          "program": {
+            "type": "string",
+            "description": "`cardano-treasury`: a treasury withdrawal enacted on chain. `intersect-grants`, `alphagrowth`, `cardano-builder-dao`, `amaru`: a round of that group. More can be added."
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "description": "Day the oldest of its figures was read."
+          },
+          "awards": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "totals": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AwardTotal"
+            },
+            "description": "One total for each unit and meaning."
+          },
+          "notPublished": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Awards without an amount, in no total."
+          },
+          "shared": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Awards another entity received too, in no total."
+          }
+        },
+        "required": [
+          "program",
+          "readAt",
+          "awards",
+          "totals",
+          "notPublished",
+          "shared"
+        ]
+      },
+      "Source": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "readAt": {
+            "type": "string",
+            "format": "date",
+            "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+            "description": "Day 1694.io read it."
+          }
+        },
+        "required": [
+          "name",
+          "url",
+          "readAt"
+        ],
+        "description": "Where a figure comes from, and when."
+      },
+      "Survey": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The transaction hash, `#` and the index in that transaction."
+          },
+          "title": {
+            "description": "Null when the text is in `document` only.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "description": "As `title`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "closed",
+              "sealed",
+              "cancelled"
+            ],
+            "description": "`sealed`: closed, and the encrypted answers are not opened yet."
+          },
+          "submitted": {
+            "description": "The epoch it was put on chain.",
+            "$ref": "#/components/schemas/EpochPoint"
+          },
+          "closes": {
+            "description": "The last epoch to answer in, and when that epoch ends.",
+            "$ref": "#/components/schemas/EpochPoint"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "drep",
+                "spo",
+                "committee",
+                "stakeholder",
+                "keyholder"
+              ],
+              "description": "`spo`: stake pool operator. `committee`: the constitutional committee. `stakeholder`: anyone who stakes. `keyholder`: anyone with a payment key."
+            },
+            "description": "Who may answer."
+          },
+          "sealedAnswers": {
+            "type": "boolean",
+            "description": "True when answers are encrypted until the survey closes."
+          },
+          "answersReceived": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "document": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SurveyDocument"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the author keeps the text of the survey, when it is not on chain. This API does not read it."
+          },
+          "governanceActionIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "CIP-129 IDs of the governance actions it is about."
+          },
+          "url": {
+            "type": "string",
+            "description": "Its page on 1694.io."
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SurveyQuestion"
+            }
+          },
+          "resultState": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "sealed",
+              "final",
+              "none"
+            ],
+            "description": "`pending`: still open or being counted. `sealed`: the answers are still encrypted. `final`: the numbers will not change. `none`: it was cancelled."
+          },
+          "result": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SurveyResult"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Totals for each role. Every answer counts once, whatever stake is behind it. Null until `resultState` is `final`. Single answers, and who gave them, are not in this API."
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "status",
+          "submitted",
+          "closes",
+          "roles",
+          "sealedAnswers",
+          "answersReceived",
+          "document",
+          "governanceActionIds",
+          "url",
+          "questions",
+          "resultState",
+          "result"
+        ]
+      },
+      "SurveyDocument": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "hash": {
+            "type": "string",
+            "description": "Blake2b-256 of the document, from the chain."
+          }
+        },
+        "required": [
+          "url",
+          "hash"
+        ]
+      },
+      "SurveyNumbers": {
+        "type": "object",
+        "properties": {
+          "lowest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "A number, as a string so no digit is lost."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lowerQuartile": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "A number, as a string so no digit is lost."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "median": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "A number, as a string so no digit is lost."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "upperQuartile": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "A number, as a string so no digit is lost."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "highest": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "A number, as a string so no digit is lost."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "lowest",
+          "lowerQuartile",
+          "median",
+          "upperQuartile",
+          "highest"
+        ]
+      },
+      "SurveyOptionResult": {
+        "type": "object",
+        "properties": {
+          "option": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Position in `options` of the question, from 0."
+          },
+          "answers": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many chose it, ranked it first, gave it points, or rated it."
+          },
+          "ranked": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a ranking: how many ranked it."
+          },
+          "points": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "A number, as a string so no digit is lost."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For points: all points together, as a string."
+          },
+          "mean": {
+            "description": "For a rating in numbers.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "medianLevel": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "A number, as a string so no digit is lost."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a rating in named levels: the position of the level."
+          }
+        },
+        "required": [
+          "option",
+          "answers",
+          "ranked",
+          "points",
+          "mean",
+          "medianLevel"
+        ]
+      },
+      "SurveyQuestion": {
+        "type": "object",
+        "properties": {
+          "index": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "text",
+              "single-choice",
+              "multiple-choice",
+              "ranking",
+              "number",
+              "points",
+              "rating"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "prompt": {
+            "description": "As `title`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "options": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when the question has none, or they are in `document`."
+          },
+          "levels": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a rating in named levels: their names, by position from 0."
+          },
+          "range": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SurveyRange"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a number, or a rating in numbers: what is allowed."
+          }
+        },
+        "required": [
+          "index",
+          "type",
+          "required",
+          "prompt",
+          "options",
+          "levels",
+          "range"
+        ]
+      },
+      "SurveyQuestionResult": {
+        "type": "object",
+        "properties": {
+          "question": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "`index` of the question."
+          },
+          "answers": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "abstained": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SurveyOptionResult"
+            },
+            "description": "Options that got an answer. Empty for a text or a number."
+          },
+          "noneSelected": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For multiple choice: how many chose none of the options."
+          },
+          "numbers": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SurveyNumbers"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "For a number."
+          }
+        },
+        "required": [
+          "question",
+          "answers",
+          "abstained",
+          "options",
+          "noneSelected",
+          "numbers"
+        ]
+      },
+      "SurveyRange": {
+        "type": "object",
+        "properties": {
+          "lowest": {
+            "type": "string",
+            "description": "A number, as a string so no digit is lost."
+          },
+          "highest": {
+            "type": "string",
+            "description": "A number, as a string so no digit is lost."
+          }
+        },
+        "required": [
+          "lowest",
+          "highest"
+        ]
+      },
+      "SurveyResult": {
+        "type": "object",
+        "properties": {
+          "answersCounted": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Answers left after replaced and invalid ones."
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SurveyRoleResult"
+            }
+          }
+        },
+        "required": [
+          "answersCounted",
+          "roles"
+        ]
+      },
+      "SurveyRoleResult": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "drep",
+              "spo",
+              "committee",
+              "stakeholder",
+              "keyholder"
+            ],
+            "description": "`spo`: stake pool operator. `committee`: the constitutional committee. `stakeholder`: anyone who stakes. `keyholder`: anyone with a payment key."
+          },
+          "answers": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "questions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SurveyQuestionResult"
+            }
+          }
+        },
+        "required": [
+          "role",
+          "answers",
+          "questions"
+        ]
+      },
+      "SurveySummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The transaction hash, `#` and the index in that transaction."
+          },
+          "title": {
+            "description": "Null when the text is in `document` only.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "description": "As `title`.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "closed",
+              "sealed",
+              "cancelled"
+            ],
+            "description": "`sealed`: closed, and the encrypted answers are not opened yet."
+          },
+          "submitted": {
+            "description": "The epoch it was put on chain.",
+            "$ref": "#/components/schemas/EpochPoint"
+          },
+          "closes": {
+            "description": "The last epoch to answer in, and when that epoch ends.",
+            "$ref": "#/components/schemas/EpochPoint"
+          },
+          "roles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "drep",
+                "spo",
+                "committee",
+                "stakeholder",
+                "keyholder"
+              ],
+              "description": "`spo`: stake pool operator. `committee`: the constitutional committee. `stakeholder`: anyone who stakes. `keyholder`: anyone with a payment key."
+            },
+            "description": "Who may answer."
+          },
+          "sealedAnswers": {
+            "type": "boolean",
+            "description": "True when answers are encrypted until the survey closes."
+          },
+          "answersReceived": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "document": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SurveyDocument"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Where the author keeps the text of the survey, when it is not on chain. This API does not read it."
+          },
+          "governanceActionIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "CIP-129 IDs of the governance actions it is about."
+          },
+          "url": {
+            "type": "string",
+            "description": "Its page on 1694.io."
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "status",
+          "submitted",
+          "closes",
+          "roles",
+          "sealedAnswers",
+          "answersReceived",
+          "document",
+          "governanceActionIds",
+          "url"
+        ]
+      },
+      "TreasuryTotals": {
+        "type": "object",
+        "properties": {
+          "epoch": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Cardano epoch number."
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the epoch started, in UTC."
+          },
+          "treasuryLovelace": {
+            "type": "string",
+            "pattern": "^\\d+$",
+            "description": "Held by the treasury, in lovelace."
+          },
+          "reservesLovelace": {
+            "type": "string",
+            "pattern": "^\\d+$",
+            "description": "Ada not yet in circulation, in lovelace."
+          },
+          "feesLovelace": {
+            "type": "string",
+            "pattern": "^\\d+$",
+            "description": "Fees collected and not yet shared out, in lovelace."
+          },
+          "depositsLovelace": {
+            "type": "string",
+            "pattern": "^\\d+$",
+            "description": "Deposits held for registrations and governance actions, in lovelace."
+          }
+        },
+        "required": [
+          "epoch",
+          "startedAt",
+          "treasuryLovelace",
+          "reservesLovelace",
+          "feesLovelace",
+          "depositsLovelace"
         ]
       }
     }

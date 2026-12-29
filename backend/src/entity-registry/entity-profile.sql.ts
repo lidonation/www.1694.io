@@ -13,7 +13,7 @@ export const ENTITY_ACTIONS_SQL = `WITH tied AS MATERIALIZED (
 // A tie must resolve to exactly one curated proposal; ambiguity is an import error, not a random match.
 // A tie with no stored match is resolved by the service against the synced budget proposals.
 export const ENTITY_PROPOSALS_SQL = `WITH tied AS MATERIALIZED (
-  SELECT * FROM entity_proposals WHERE entity_id=$1 AND network=$2
+  SELECT proposal_source,proposal_id,recorded_on FROM entity_proposals WHERE entity_id=$1 AND network=$2
 ), paged AS (
   SELECT * FROM tied ORDER BY recorded_on DESC,proposal_source,proposal_id LIMIT $3 OFFSET $4
 ), resolved AS (

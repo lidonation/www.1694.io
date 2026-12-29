@@ -12,9 +12,12 @@ import { RequestBudget } from '../../src/blockfrost/request-budget';
 import { ConstitutionLedgerService } from '../../src/constitution/constitution-ledger.service';
 import { MetadataFetcher } from '../../src/drep/metadata-fetcher';
 import { resetProfileMetricsCache } from '../../src/governance/profile-metrics';
-import { Answers } from '../../src/public-api/answers';
 import { PublicApiController } from '../../src/public-api/public-api.controller';
-import { openGuards } from '../../src/public-api/public-api.fixture';
+import {
+  AnswersModule,
+  forgetAnswers,
+  openGuards,
+} from '../../src/public-api/public-api.fixture';
 import { configurePublicApi } from '../../src/public-api/public-api.http';
 import { PublicDataModule } from '../../src/public-api/public-data.module';
 import { PUBLIC_ROUTES } from '../../src/public-api/routes';
@@ -147,14 +150,15 @@ export async function servePublicApi(answers: GatewayAnswers) {
 
   @Global()
   @Module({
-    providers: [{ provide: getDataSourceToken(), useValue: db }, Answers],
-    exports: [getDataSourceToken(), Answers],
+    providers: [{ provide: getDataSourceToken(), useValue: db }],
+    exports: [getDataSourceToken()],
   })
-  class SharedModule {}
+  class DatabaseModule {}
 
   const testing = await Test.createTestingModule({
     imports: [
-      SharedModule,
+      DatabaseModule,
+      AnswersModule,
       DiscoveryModule,
       ConfigModule.forRoot({
         isGlobal: true,
@@ -247,7 +251,7 @@ export async function servePublicApi(answers: GatewayAnswers) {
     },
     /** Drops the kept answers, so the next request reads its source again. */
     forget() {
-      Object.assign(app.get(Answers), new Answers());
+      forgetAnswers(app);
       asked.clear();
     },
     async close() {

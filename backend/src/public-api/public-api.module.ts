@@ -27,6 +27,7 @@ import {
   publicApiLimiter,
 } from './limiter';
 import { PublicApiSwitch } from './live-switch';
+import { PublicEntityDataModule } from './entity-data.module';
 import { PublicDataModule } from './public-data.module';
 import { PublicApiController } from './public-api.controller';
 import { publicApiLimit, validatePublicApiEnv } from './public-api.settings';
@@ -121,6 +122,7 @@ export const publicApiGuards = (app: INestApplicationContext) => {
     HealthzModule,
     PublicApiGuardsModule,
     PublicDataModule,
+    PublicEntityDataModule,
   ],
   controllers: [PublicApiController],
 })

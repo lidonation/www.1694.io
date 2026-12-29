@@ -16,7 +16,7 @@ const info = {
     '',
     '- `api.1694.io` answers about mainnet and `preview-api.1694.io` about the Preview test network.',
     '- New fields and routes can be added to `/v1` at any time, so ignore fields you do not know. Nothing is removed, renamed or given another type.',
-    '- Amounts are strings in lovelace. Dates are in UTC.',
+    '- An amount whose name ends in `Lovelace` is a string in lovelace. Any other amount says its unit. Dates are in UTC.',
     '- A source that cannot be read is a `503` with `Retry-After`, never an empty list.',
     `- One IP address may send ${number(burst.requests)} requests in ${burst.seconds} seconds and ${number(day.requests)} in 24 hours. An IPv6 network (/64) counts as one address. Over the limit the answer is a \`429\` with \`Retry-After\`.`,
     '- Every request that reaches us counts, also when the answer is a `304`. Keep a copy for as long as `Cache-Control` says. An answer with `cf-cache-status: HIT` came from Cloudflare: it did not count, and its `RateLimit` is that of the request that first fetched it.',
@@ -155,6 +155,17 @@ export function openApiDocument(routes: readonly RouteDefinition[]) {
             304: {
               description: 'Nothing changed since the `ETag` you sent.',
             },
+            ...(route.redirect && {
+              307: {
+                ...error(route.redirect),
+                headers: {
+                  Location: {
+                    description: 'Path of the record that replaced it.',
+                    schema: { type: 'string' },
+                  },
+                },
+              },
+            }),
             400: error('An input was not accepted.'),
             ...(Object.keys(route.params.shape).length > 0 && {
               404: error('There is no such record.'),

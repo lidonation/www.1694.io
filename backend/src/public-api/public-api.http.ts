@@ -15,6 +15,7 @@ import type { ClientLimiter, ClientUse } from 'src/common/client-limiter';
 import { placeOf } from 'src/common/error-place';
 import type { ErrorAnswer } from './contract';
 import { rateLimitHeaders } from './limiter';
+import { RecordReplaced } from './public-route';
 import { hasStakeAddress, withoutStakeAddresses } from './stake-address';
 import type { PublicApiUsage } from './usage';
 
@@ -120,6 +121,7 @@ export class PublicApiExceptionFilter implements ExceptionFilter {
       } satisfies ErrorAnswer);
       return;
     }
+    if (error instanceof RecordReplaced) res.location(error.location);
     const { issues } = error.getResponse() as Partial<ErrorAnswer>;
     res.status(status).json(
       withoutStakeAddresses({
