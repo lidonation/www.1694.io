@@ -1,0 +1,53 @@
+{
+  "version": "orion-fund-2026-12-29",
+  "entities": [
+    {
+      "id": "ent_draper_dragon",
+      "slug": "draper-dragon",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Draper Dragon",
+          "source": "public_record",
+          "recordedOn": "2026-12-29",
+          "evidence": "Read on 2026-12-29 at https://www.draperdragon.com/."
+        },
+        {
+          "field": "description",
+          "value": "Draper Dragon is an early-stage venture capital firm. It runs the Orion Fund, an investment fund for companies that build on Cardano, which the treasury backed with a first tranche of 50 million ada. 1694.io shows the record and does not run the process.",
+          "source": "public_record",
+          "recordedOn": "2026-12-29",
+          "evidence": "https://www.draperdragon.com/ describes the firm and lists the Orion Fund as its Cardano ecosystem fund; the amount is that of the enacted governance action. Read on 2026-12-29."
+        },
+        {
+          "field": "website",
+          "value": "https://www.draperdragon.com",
+          "source": "public_record",
+          "recordedOn": "2026-12-29",
+          "evidence": "The firm’s own website, which lists the Orion Fund among its funds. Read on 2026-12-29."
+        },
+        {
+          "field": "x",
+          "value": "https://x.com/draperdragon",
+          "source": "public_record",
+          "recordedOn": "2026-12-29",
+          "evidence": "Linked from https://www.draperdragon.com/ on 2026-12-29."
+        }
+      ],
+      "actions": [
+        {
+          "network": "mainnet",
+          "actionRef": "8807e3cee3be5647742c329c1dea242f0c1c29b8ad050e15169e3b0302fcbfd6#0",
+          "basis": "public_record",
+          "recordedOn": "2026-12-29",
+          "evidence": "The proposal asks for the first tranche of the Draper Dragon Orion Fund, L.P., \"managed by Draper Dragon Orion GP, LLC\". The fund’s FAQ names Draper Dragon as the general partner and Arouet Holdings as the limited partner that holds the treasury’s share: https://forum.cardano.org/t/cardano-x-draper-dragon-orion-fund-faq/153797. Read on 2026-12-29.",
+          "role": "recipient"
+        }
+      ],
+      "proposals": [],
+      "groups": [],
+      "dreps": []
+    }
+  ]
+}
