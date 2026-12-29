@@ -114,6 +114,10 @@ class PublicApiChart(unittest.TestCase):
             env = environment_of(app)
             # Without the limit every chain read is off, so a missing key must stop the pod.
             self.assertNotIn('optional', env['CARDANO_DAILY_LIMIT']['valueFrom']['secretKeyRef'])
+            # The app's switches for committee reads: /v1 gives no votes without them (#901).
+            for key in ('COMMITTEE_SNAPSHOT_NETWORK', 'COMMITTEE_EPOCH_SEMANTICS'):
+                self.assertEqual(env[key]['valueFrom']['secretKeyRef'], {
+                    'name': 'www-1694-backend-secrets', 'key': key, 'optional': True})
             for key, value in {
                 'PUBLIC_API_MAX_REQUESTS': '50',
                 'PUBLIC_API_REQUEST_TIMEOUT_MS': '10000',
@@ -141,7 +145,8 @@ class PublicApiChart(unittest.TestCase):
                 secrets = {key for key, entry in env.items() if 'valueFrom' in entry}
                 self.assertLessEqual(secrets, {
                     'DATABASE_USERNAME', 'DATABASE_PASSWORD', 'DATABASE_NAME',
-                    'CARDANO_API_PROJECT_ID', 'CARDANO_DAILY_LIMIT'})
+                    'CARDANO_API_PROJECT_ID', 'CARDANO_DAILY_LIMIT',
+                    'COMMITTEE_SNAPSHOT_NETWORK', 'COMMITTEE_EPOCH_SEMANTICS'})
 
     def test_pods_wait_for_the_schema_and_never_migrate(self):
         for docs in self.on():

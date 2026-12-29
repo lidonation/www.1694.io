@@ -50,6 +50,15 @@ spec:
                 secretKeyRef:
                   name: "{{ $.Chart.Name }}-backend-secrets"
                   key: CARDANO_DAILY_LIMIT
+            {{- /* As in the app: without them a committee cannot be read, and an action's votes answer 503. */}}
+            {{- range list "COMMITTEE_SNAPSHOT_NETWORK" "COMMITTEE_EPOCH_SEMANTICS" }}
+            - name: {{ . }}
+              valueFrom:
+                secretKeyRef:
+                  name: "{{ $.Chart.Name }}-backend-secrets"
+                  key: {{ . }}
+                  optional: true
+            {{- end }}
             {{- include "www-1694.publicApi.databaseEnv" . | nindent 12 }}
             {{- with .Values.publicApi.limits }}
             - name: PUBLIC_API_MAX_REQUESTS

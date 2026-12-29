@@ -1,4 +1,8 @@
-import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import type { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { ProviderDeferred } from 'src/blockfrost/request-budget';
 import { MemoryHttpCacheStore } from 'src/common/http/shared/http-cache';
@@ -13,8 +17,13 @@ import { gatewayFailureReason } from 'src/governance/gateway-failure';
 import { GatewayGovernanceUnavailable } from 'src/blockfrost/gateway-governance';
 import { cachedChainEpoch } from 'src/governance/profile-metrics';
 
-const unavailable = (what: string) =>
-  new ServiceUnavailableException(`${what} unavailable`);
+const logger = new Logger('PublicApi');
+
+/** The caller only learns that a source failed; the log says which one and why. */
+export function unavailable(what: string, error?: unknown) {
+  logger.warn(`${what} unavailable (${gatewayFailureReason(error)})`);
+  return new ServiceUnavailableException(`${what} unavailable`);
+}
 
 /** A failed read is a 503 with a `Retry-After`, whatever the gateway answered. */
 async function orUnavailable<T>(what: string, read: Promise<T>): Promise<T> {
@@ -26,14 +35,14 @@ async function orUnavailable<T>(what: string, read: Promise<T>): Promise<T> {
       error instanceof ServiceUnavailableException
     )
       throw error;
-    throw unavailable(`${what} (${gatewayFailureReason(error)})`);
+    throw unavailable(what, error);
   }
 }
 
 /**
  * The site shows an action without its title, amount or dates when one of them
- * cannot be read. `/v1` cannot: other people store its answers, so there a null
- * always means "there is none" and never "we could not read it".
+ * cannot be read. `/v1` answers 503 then: other people store its answers, and a
+ * null there must not mean that our read failed.
  */
 @Injectable()
 export class StrictGatewayActions extends GatewayActions {
@@ -66,8 +75,9 @@ export class StrictGatewayActions extends GatewayActions {
 /** The one thing the action readers ask of `GovernanceService`. */
 export const strictChainEpoch = (chain: BlockfrostService) => ({
   async getChainEpoch(): Promise<number> {
-    const epoch = await cachedChainEpoch(chain);
-    if (epoch === null) throw unavailable('Chain epoch');
+    let failure: unknown;
+    const epoch = await cachedChainEpoch(chain, (error) => (failure = error));
+    if (epoch === null) throw unavailable('Chain epoch', failure);
     return epoch;
   },
 });

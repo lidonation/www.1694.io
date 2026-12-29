@@ -1,4 +1,4 @@
-import { Controller, ServiceUnavailableException } from '@nestjs/common';
+import { Controller } from '@nestjs/common';
 import {
   actionFacts,
   epochPoint,
@@ -16,6 +16,13 @@ import {
   listGovernanceActions,
 } from './governance-actions.routes';
 import { Input, PublicRoute } from './public-route';
+import { unavailable } from './strict-gateway';
+
+/** Set on a tally when the committee or the epoch's rules could not be read. */
+const UNREAD = [
+  'committee_membership_unavailable',
+  'protocol_version_unavailable',
+];
 
 @Controller()
 export class PublicGovernanceActionsController {
@@ -63,7 +70,13 @@ export class PublicGovernanceActionsController {
       includeUnavailable: true,
     });
     const tally = tallies.get(action.id);
-    if (!tally) throw new ServiceUnavailableException('Votes unavailable');
+    if (
+      !tally ||
+      tally.tallies.some(({ availability }) =>
+        availability.some((reason) => UNREAD.includes(reason)),
+      )
+    )
+      throw unavailable('Votes');
     const { lifecycle, votes, anchor, ...facts } = actionFacts(found, tally);
     return {
       data: {
@@ -101,7 +114,7 @@ function withdrawalOf({
   withdrawalTotalLovelace,
 }: GovernanceActionListRow): string | null {
   if (type === 'treasury-withdrawal' && withdrawalTotalLovelace === null)
-    throw new ServiceUnavailableException('Withdrawals unavailable');
+    throw unavailable('Withdrawal total');
   return withdrawalTotalLovelace;
 }
 

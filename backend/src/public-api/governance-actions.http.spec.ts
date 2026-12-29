@@ -75,6 +75,7 @@ const tally = {
       seatedYes: null,
       seatedNo: null,
       seatedAbstain: null,
+      availability: [] as string[],
     },
   ],
   votingBodies: ['drep'],
@@ -354,8 +355,16 @@ describe('governance actions on /v1', () => {
     });
   });
 
-  it('answers 503 when the votes cannot be read', async () => {
-    tallies.mockResolvedValue(new Map([[ID, null]]));
+  it.each([
+    ['at all', null],
+    ['with the committee', 'committee_membership_unavailable'],
+    ['with their thresholds', 'protocol_version_unavailable'],
+  ])('answers 503 when the votes cannot be read %s', async (_, reason) => {
+    const read = reason && {
+      ...tally,
+      tallies: [{ ...tally.tallies[0], availability: [reason] }],
+    };
+    tallies.mockResolvedValue(new Map([[ID, read]]));
     expect((await get(`/v1/governance-actions/${ID}`)).status).toBe(503);
   });
 

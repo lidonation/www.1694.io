@@ -50,6 +50,10 @@ Payment addresses (`addr1…`) in an author's text are left as they are.
 The site shows an action without its title, amount or votes when one of them cannot be read. `/v1` answers `503`
 instead, because other people store its answers. `strict-gateway.ts` holds this difference.
 
+The votes of an action need the committee, so the pods get the app's `COMMITTEE_SNAPSHOT_NETWORK` and
+`COMMITTEE_EPOCH_SEMANTICS`. While those are unset, `GET /v1/governance-actions/{id}` answers `503`. The log
+names each source that failed and why.
+
 These pods cannot reach IPFS. The site tries IPFS for a document the gateway has not read; here such a document
 has the state `unavailable` and the title is null.
 
