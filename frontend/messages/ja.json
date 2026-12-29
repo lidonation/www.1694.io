@@ -5168,6 +5168,13 @@
       "copied": "ステークアドレスをコピーしました",
       "viewAddress": "アドレスを見る",
       "viewAddressName": "アドレスを見る：{address}（{destination}）。1694.io を離れ、新しいタブで開きます"
+    },
+    "awards": {
+      "missing": {
+        "unpublished": "金額が公開されていない採択があります。",
+        "shared": "他の主体と共有されている採択を除きます。",
+        "catalyst": "現在、Project Catalyst の金額は含まれていません。"
+      }
     }
   },
   "entityDirectory": {
@@ -5186,7 +5193,7 @@
     "allProfiles": "すべてのプロフィール",
     "nameSort": "名前：AからZ",
     "proposalsSort": "提案数の多い順",
-    "awardedSort": "授与額の多い順",
+    "awardedSort": "採択された ada の多い順",
     "count": "{count, number}件のエンティティ",
     "filteredCount": "全{total, number}件中{count, number}件のエンティティ",
     "unknownDate": "日付不明",
@@ -5295,9 +5302,6 @@
       "milestones": "完了したマイルストーン",
       "milestonesValue": "{total} 件中 {completed} 件",
       "stablecoin": "ステーブルコインで支払われているため、進捗は完了したマイルストーンの数で示します。",
-      "paidInUsdm": "USDMでの支払額",
-      "paidInUsdmNote": "契約に基づくこれまでの支払額です。米ドルのステーブルコインで支払われ、ADAには換算していません。",
-      "excludesSharedAgreements": "{count, plural, other {他の主体と共有されている#件の契約を除きます。}}",
       "reasons": {
         "return-shared-by-cycle": "返還は複数の提案についてまとめて行われたため、提案ごとに分けられません。",
         "return-shared-by-group": "返還はグループ全体として行われたため、その提案ごとに分けられません。",
@@ -5312,7 +5316,9 @@
       "sharedNote": "これらのプロジェクトは、ほかの主体のアクションの支払いも兼ねています。金額はプロジェクト全体のもので、上の合計には含まれません。",
       "sharedPaid": "プロジェクト全体への支払額",
       "sharedLink": "Sundaeでプロジェクトを見る",
-      "sharedLinkOf": "Sundaeでプロジェクトを見る：{project}"
+      "sharedLinkOf": "Sundaeでプロジェクトを見る：{project}",
+      "allPrograms": "全プログラムの採択額",
+      "allProgramsNote": "トレジャリー引き出し、オフチェーンの資金プログラム、Project Catalyst の合計です。通貨ごとに集計し、換算はしていません。"
     },
     "wallets": {
       "title": "連携ウォレット",

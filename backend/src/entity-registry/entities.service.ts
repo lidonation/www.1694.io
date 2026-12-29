@@ -5,6 +5,8 @@ import { escapeLikePattern } from 'src/common/like-pattern';
 import { GovernanceService } from 'src/governance/governance.service';
 import { actionFreshness } from 'src/governance-actions/governance-action-freshness';
 import type { EntityFunds } from './entity-funds.contract';
+import { awardedTotals, byAwarded } from './entity-totals';
+import { CatalystProposalsService } from './catalyst-proposals.service';
 import { EntityFundsService } from './entity-funds.service';
 import { catalystGroupsFor, hasCatalystProposals } from './catalyst-groups';
 import { publicEntityLogoSchema } from './entity-registry.schema';
@@ -24,6 +26,7 @@ type StoredRow = Omit<
   | 'logo'
   | 'logoAllowed'
   | 'awarded'
+  | 'awardedTotals'
   | 'paidInUsdm'
   | 'catalystGroup'
   | 'hasCatalystProposals'
@@ -32,35 +35,13 @@ type StoredRow = Omit<
   rawLogo: unknown;
 };
 
-/** Lovelace awarded, or -1 when no amount is shown (on a group page, unpublished, shared). */
-function awardedLovelace(funds: EntityFunds | undefined): bigint {
-  if (!funds || funds.kind !== 'figures') return -1n;
-  const awarded = funds.awarded;
-  return awarded.kind === 'amount' || awarded.kind === 'zero'
-    ? BigInt(awarded.amount)
-    : -1n;
-}
-
-/** Largest Awarded first; equal amounts keep the name order the query returned. */
-export function byAwarded<T extends { id: string }>(
-  rows: T[],
-  figures: Map<string, EntityFunds>,
-): T[] {
-  return rows
-    .map((row) => ({ row, amount: awardedLovelace(figures.get(row.id)) }))
-    .sort((a, b) => {
-      if (a.amount === b.amount) return 0;
-      return a.amount > b.amount ? -1 : 1;
-    })
-    .map(({ row }) => row);
-}
-
 @Injectable()
 export class EntitiesService {
   constructor(
     @InjectDataSource('default') private readonly db: DataSource,
     private readonly governance: GovernanceService,
     private readonly funds: EntityFundsService,
+    private readonly catalyst: CatalystProposalsService,
   ) {}
 
   async list(query: EntitiesQuery): Promise<EntitiesPage> {
@@ -83,12 +64,21 @@ export class EntitiesService {
         query.sort,
       ]),
     ]);
-    const figures = page.data.length
-      ? await this.funds.read(page.data.map((row) => row.id))
-      : new Map<string, EntityFunds>();
+    const [figures, catalyst] = page.data.length
+      ? await Promise.all([
+          this.funds.read(page.data.map((row) => row.id)),
+          this.catalyst.funding(page.data.map((row) => row.slug)),
+        ])
+      : [new Map<string, EntityFunds>(), new Map<string, never>()];
+    const awards = new Map(
+      page.data.map((row) => [
+        row.id,
+        awardedTotals(figures.get(row.id), catalyst.get(row.slug)),
+      ]),
+    );
     const rows =
       query.sort === 'awarded'
-        ? byAwarded(page.data, figures).slice(
+        ? byAwarded(page.data, figures, awards).slice(
             (query.page - 1) * ENTITIES_PAGE_SIZE,
             query.page * ENTITIES_PAGE_SIZE,
           )
@@ -105,6 +95,7 @@ export class EntitiesService {
         const parsed = rawLogo
           ? publicEntityLogoSchema.safeParse(rawLogo)
           : null;
+        const totals = awards.get(id);
         const logo = parsed?.success
           ? {
               light: parsed.data.light,
@@ -118,6 +109,7 @@ export class EntitiesService {
           logoAllowed: logo !== null,
           logo,
           awarded: funds.kind === 'figures' ? funds.awarded : funds,
+          ...(totals ? { awardedTotals: totals } : {}),
           ...(funds.kind === 'figures' && funds.paidInUsdm
             ? { paidInUsdm: funds.paidInUsdm }
             : {}),

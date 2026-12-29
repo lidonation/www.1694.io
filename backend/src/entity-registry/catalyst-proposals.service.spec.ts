@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import type { HttpService } from '@nestjs/axios';
-import { of, throwError } from 'rxjs';
+import { NEVER, of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   completionOf,
@@ -18,6 +18,7 @@ import {
   catalystGroups,
   catalystProposalIdsFor,
   catalystProposalLinks,
+  catalystSlugs,
   hasCatalystProposals,
 } from './catalyst-groups';
 import catalogue from './data/public-record-2026-12-21-v3.json';
@@ -319,6 +320,86 @@ describe('CatalystProposalsService', () => {
       open: 1,
       didNotFinish: 0,
       funding: [{ currency: 'ADA', awarded: 200000, received: 140000 }],
+    });
+  });
+
+  describe('funding', () => {
+    const page = [{ data: [row()], next_page_url: null, total: 1 }];
+    const ada = {
+      totals: [{ currency: 'ADA', awarded: 100000, received: 100000 }],
+      unpublished: false,
+    };
+
+    it('answers for linked entities only, and shares one read between callers', async () => {
+      const { service, get } = setup(page);
+      const [first, second] = await Promise.all([
+        service.funding(['txpipe', 'intersect']),
+        service.funding(['txpipe']),
+      ]);
+      expect([...first]).toEqual([['txpipe', ada]]);
+      expect([...second]).toEqual([['txpipe', ada]]);
+      const reads = get.mock.calls.length;
+      await service.funding(['txpipe']);
+      expect(get).toHaveBeenCalledTimes(reads);
+    });
+
+    it('says when a funded proposal has no amount or an unknown currency, and never adds it', async () => {
+      for (const gap of [{ amount_requested: null }, { currency: 'USDC' }]) {
+        const { service } = setup([
+          {
+            data: [row(), row({ id: 'gap', ...gap })],
+            next_page_url: null,
+            total: 2,
+          },
+        ]);
+        expect((await service.funding(['txpipe'])).get('txpipe')).toEqual({
+          ...ada,
+          unpublished: true,
+        });
+      }
+    });
+
+    it('answers at once with the last amounts while newer ones load or fail', async () => {
+      const { service, get } = setup(page);
+      await service.funding(['txpipe']);
+      const reads = get.mock.calls.length;
+      get.mockReturnValue(throwError(() => new Error('down')));
+      vi.advanceTimersByTime(15 * 60_000);
+      expect((await service.funding(['txpipe'])).get('txpipe')).toEqual(ada);
+      await vi.advanceTimersByTimeAsync(0);
+      const failed = get.mock.calls.length;
+      expect(failed).toBeGreaterThan(reads);
+      // A failed read is not asked for again on every page.
+      expect((await service.funding(['txpipe'])).get('txpipe')).toEqual(ada);
+      expect(get).toHaveBeenCalledTimes(failed);
+      vi.advanceTimersByTime(60_000);
+      await service.funding(['txpipe']);
+      expect(get.mock.calls.length).toBeGreaterThan(failed);
+    });
+
+    it('gives a profile the last read at once, with its date, while a newer one loads', async () => {
+      const { service, get } = setup(page);
+      const first = await service.read('txpipe');
+      get.mockReturnValue(NEVER);
+      vi.advanceTimersByTime(15 * 60_000);
+      expect(await service.read('txpipe')).toEqual(first);
+    });
+
+    it('waits two seconds at most for amounts it has never read', async () => {
+      const { service, get } = setup(page);
+      get.mockReturnValue(NEVER);
+      const answer = service.funding(['txpipe']);
+      await vi.advanceTimersByTimeAsync(2_000);
+      expect((await answer).get('txpipe')).toBeNull();
+    });
+
+    it('reads every linked entity at the start', async () => {
+      const { service } = setup(page);
+      service.onApplicationBootstrap();
+      await vi.advanceTimersByTimeAsync(0);
+      const known = await service.funding(catalystSlugs);
+      expect(known.size).toBe(catalystSlugs.length);
+      expect([...known.values()]).not.toContain(null);
     });
   });
 

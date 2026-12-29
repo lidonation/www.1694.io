@@ -20,7 +20,7 @@ import { TREASURY_RECIPIENTS_SQL } from '../analytics/analytics.sql';
 import type { GatewayAction } from 'src/governance/gateway-actions';
 import { actionDistribution } from '../treasury-contracts/action-distribution';
 import { readTreasuryRecord } from '../treasury-contracts/treasury-record.reader';
-import { readEntityFunds } from './entity-funds.service';
+import { EntityFundsService, readEntityFunds } from './entity-funds.service';
 import { readActionEntity } from './entity-attribution.reader';
 
 const databaseUrl =
@@ -305,6 +305,7 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
     );
     expect((await read(['ent_mix', 'ent_unknown'])).get('ent_mix')).toEqual({
       kind: 'figures',
+      awards: { totals: [{ ticker: 'ADA', amount: '250' }] },
       awarded: {
         kind: 'amount',
         amount: '250000000',
@@ -417,6 +418,7 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
     await tieProposal('ent_action', await groupOf('ent_action'), 'p-carried');
     expect((await read(['ent_action'])).get('ent_action')).toEqual({
       kind: 'figures',
+      awards: { totals: [{ ticker: 'ADA', amount: '5000' }] },
       awarded: {
         kind: 'amount',
         amount: '5000000000',
@@ -448,6 +450,7 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
     const funds = await read(['ent_first', 'ent_solo']);
     expect(funds.get('ent_first')).toEqual({
       kind: 'figures',
+      awards: { totals: [], missing: ['shared'] },
       awarded: shared,
       distributed: shared,
       returned: shared,
@@ -727,6 +730,62 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
     expect(await cached()).toEqual(first);
     expect(gateway.byIds).not.toHaveBeenCalled();
     expect(gateway.withdrawals).not.toHaveBeenCalled();
+  });
+
+  it('answers from a read of 5 to 60 minutes ago and reads it again behind the answer', async () => {
+    await entity('ent_stale');
+    await tieAction('ent_stale', enacted);
+    const service = new EntityFundsService(
+      db,
+      { getChainEpoch: () => Promise.resolve(600) } as never,
+      gateway as never,
+    );
+    const awarded = async () =>
+      (await service.read(['ent_stale'], 'mainnet')).get('ent_stale');
+    const first = await awarded();
+    const now = vi.spyOn(Date, 'now');
+    try {
+      const start = Date.now();
+      gateway.byIds.mockClear();
+      gateway.byIds.mockRejectedValueOnce(new Error('down'));
+      now.mockReturnValue(start + 6 * 60_000);
+      // The gateway being down does not reach the visitor.
+      expect(await awarded()).toEqual(first);
+      await vi.waitFor(() => expect(gateway.byIds).toHaveBeenCalledTimes(1));
+      now.mockReturnValue(start + 61 * 60_000);
+      gateway.byIds.mockRejectedValueOnce(
+        new ServiceUnavailableException('Governance actions are unavailable.'),
+      );
+      await expect(awarded()).rejects.toBeInstanceOf(
+        ServiceUnavailableException,
+      );
+    } finally {
+      now.mockRestore();
+    }
+  });
+
+  it('reads one row for each tie, not the whole list of its round', async () => {
+    const id = 'ent_narrow';
+    await entity(id);
+    await tieProposal(id, await groupOf(id), 'p-voted');
+    const query = vi.spyOn(db, 'query');
+    await read([id]);
+    const at = query.mock.calls.findIndex(([sql]) =>
+      sql.includes('FROM entity_proposals p'),
+    );
+    const [tie] = (await query.mock.results[at].value) as {
+      rows: { id: string }[];
+    }[];
+    query.mockRestore();
+    expect(tie.rows.map((row) => row.id)).toEqual(['p-voted']);
+
+    // A list of a group with no tie here is never opened, so a broken one cannot fail the read.
+    const other = await groupOf('ent_other_group');
+    await db.query(
+      `UPDATE funding_cycles SET record='{"proposalList":{"rows":null}}' WHERE group_slug=$1`,
+      [other],
+    );
+    await expect(read([id])).resolves.toBeDefined();
   });
 
   it('a proposal carried by a tied non-treasury action keeps its own figures', async () => {

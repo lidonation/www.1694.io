@@ -90,10 +90,27 @@ export type EntityUsdmPayments =
     }
   | { kind: 'not attributable'; reason: 'shared-between-entities' };
 
+/** Why the totals over every program leave something out. */
+export const AWARDS_GAPS = ['unpublished', 'shared', 'catalyst'] as const;
+export type AwardsGap = (typeof AWARDS_GAPS)[number];
+
+/** Awards of several programs, one amount per currency. Nothing is converted. */
+export type AwardedTotals = {
+  /** Only what is above zero. */
+  totals: TokenAmount[];
+  /** Absent when every known award is counted. */
+  missing?: AwardsGap[];
+};
+
 export type EntityFunds =
   | {
       kind: 'figures';
       awarded: EntityFigure;
+      /**
+       * Treasury withdrawals and off-chain programs together, in each currency. Unlike
+       * `awarded`, a part without a published amount is named, and the others still count.
+       */
+      awards?: AwardedTotals;
       distributed: EntityFigure | EntityMilestones;
       returned: EntityFigure;
       sharedProjects?: EntitySharedProject[];

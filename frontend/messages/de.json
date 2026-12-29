@@ -5168,6 +5168,13 @@
       "copied": "Stake-Adresse kopiert",
       "viewAddress": "Adresse ansehen",
       "viewAddressName": "Adresse ansehen: {address} auf {destination}. Verlässt 1694.io, öffnet in einem neuen Tab"
+    },
+    "awards": {
+      "missing": {
+        "unpublished": "Für einige Bewilligungen ist kein Betrag veröffentlicht.",
+        "shared": "Ohne Bewilligungen, die mit einer anderen Einrichtung geteilt werden.",
+        "catalyst": "Beträge von Project Catalyst sind derzeit nicht enthalten."
+      }
     }
   },
   "entityDirectory": {
@@ -5186,7 +5193,7 @@
     "allProfiles": "Alle Profile",
     "nameSort": "Name: A bis Z",
     "proposalsSort": "Meiste Vorschläge zuerst",
-    "awardedSort": "Höchster bewilligter Betrag zuerst",
+    "awardedSort": "Meiste bewilligte Ada zuerst",
     "count": "{count, number} Organisationen",
     "filteredCount": "{count, number} von {total, number} Organisationen",
     "unknownDate": "Datum nicht verfügbar",
@@ -5295,9 +5302,6 @@
       "milestones": "Abgeschlossene Meilensteine",
       "milestonesValue": "{completed} von {total}",
       "stablecoin": "In einem Stablecoin bezahlt, daher wird der Fortschritt in abgeschlossenen Meilensteinen angezeigt.",
-      "paidInUsdm": "In USDM bezahlt",
-      "paidInUsdmNote": "Bisher im Rahmen von Vereinbarungen bezahlt, in einem US-Dollar-Stablecoin. Der Betrag wird nicht in Ada umgerechnet.",
-      "excludesSharedAgreements": "{count, plural, one {Ohne # Vereinbarung, die mit einer anderen Einrichtung geteilt wird.} other {Ohne # Vereinbarungen, die mit anderen Einrichtungen geteilt werden.}}",
       "reasons": {
         "return-shared-by-cycle": "Die Rückgabe erfolgte für mehrere Vorschläge zugleich und lässt sich daher nicht auf sie aufteilen.",
         "return-shared-by-group": "Die Rückgabe erfolgte für die ganze Gruppe und lässt sich daher nicht auf ihre Vorschläge aufteilen.",
@@ -5312,7 +5316,9 @@
       "sharedNote": "Diese Projekte bezahlen auch für Aktionen anderer. Jeder Betrag gilt für das ganze Projekt und ist in den Summen oben nicht enthalten.",
       "sharedPaid": "An das ganze Projekt bezahlt",
       "sharedLink": "Projekt bei Sundae ansehen",
-      "sharedLinkOf": "Projekt bei Sundae ansehen: {project}"
+      "sharedLinkOf": "Projekt bei Sundae ansehen: {project}",
+      "allPrograms": "Von allen Programmen bewilligt",
+      "allProgramsNote": "Treasury-Auszahlungen, Off-Chain-Förderprogramme und Project Catalyst zusammen. Jede Währung wird für sich summiert, nichts wird umgerechnet."
     },
     "wallets": {
       "title": "Verknüpfte Wallets",

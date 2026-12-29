@@ -110,6 +110,7 @@ describe('entityFunds: one entity per kind, for each figure', () => {
   it('an entity with nothing tied publishes nothing, never 0', () => {
     expect(entityFunds([])).toEqual({
       kind: 'figures',
+      awards: { totals: [] },
       awarded: { kind: 'not published' },
       distributed: { kind: 'not published' },
       returned: { kind: 'not published' },
@@ -454,6 +455,7 @@ describe('entityFunds: agreements paid in USDM (#884)', () => {
       {
         kind: 'figures',
         ...nothingInAda,
+        awards: { totals: [{ ticker: 'USDM', amount: '64968.05' }] },
         paidInUsdm: {
           kind: 'amount',
           currency: 'USDM',
@@ -474,6 +476,12 @@ describe('entityFunds: agreements paid in USDM (#884)', () => {
     const both = funds([own([7])], ada);
     expect(both).toEqual({
       ...figures(entityFunds(ada)),
+      awards: {
+        totals: [
+          { ticker: 'ADA', amount: '100' },
+          { ticker: 'USDM', amount: '7' },
+        ],
+      },
       paidInUsdm: expect.objectContaining({ amount: '7' }) as unknown,
     });
     expect(both.awarded).toMatchObject({ amount: '100000000' });
