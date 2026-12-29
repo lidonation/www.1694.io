@@ -11,10 +11,11 @@ import { ConfigService } from '@nestjs/config';
 import { createMcpHandler } from '@modelcontextprotocol/server';
 import type { Request as HttpRequest, Response as HttpResponse } from 'express';
 import type Redis from 'ioredis';
+import type { ClientLimiter } from '../common/client-limiter';
 import { siteOrigin } from '../common/site-origin';
 import { RequireRuntimeSetting } from '../runtime-config/runtime-setting.guard';
 import { recordMcpCall } from '../upkeep/shared/mcp/mcp-usage';
-import { MCP_REDIS, McpLimiter } from './mcp-limiter';
+import { MCP_LIMITER, MCP_REDIS } from './mcp-limiter';
 import { createMcpServer } from './mcp-server';
 
 /** All the server gets to see: never a cookie or an authorization header. */
@@ -66,7 +67,7 @@ export class McpController {
 
   constructor(
     private readonly config: ConfigService,
-    private readonly limiter: McpLimiter,
+    @Inject(MCP_LIMITER) private readonly limiter: ClientLimiter,
     @Inject(MCP_REDIS) private readonly redis: Redis,
   ) {}
 
@@ -74,7 +75,7 @@ export class McpController {
   async answer(@Req() req: HttpRequest, @Res() res: HttpResponse) {
     let wait: number;
     try {
-      wait = await this.limiter.wait(req);
+      ({ wait } = await this.limiter.count(req));
       this.limitFailed = false;
     } catch (error) {
       if (!this.limitFailed)
