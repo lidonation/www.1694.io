@@ -10,6 +10,8 @@ import { BudgetSnapshotWorker } from './budget-snapshots/budget-snapshot.worker'
 import { Module } from '@nestjs/common';
 import { SitemapWorker } from './sitemap/sitemap.worker';
 import { ProjectActivityWorker } from './project-activity/project-activity.worker';
+import { GithubActivityStore } from './github-activity/github-activity.store';
+import { GithubActivityWorker } from './github-activity/github-activity.worker';
 import { HttpClientModule } from './common/http/shared/http-client.module';
 import { UPSTREAM_TTLS } from './common/http/upstream-ttls';
 import { BullModule } from '@nestjs/bullmq';
@@ -101,6 +103,8 @@ import {
     BudgetSnapshotWorker,
     SitemapWorker,
     ProjectActivityWorker,
+    GithubActivityStore,
+    GithubActivityWorker,
     WalletLinkProofWorker,
     BudgetUpstreamSyncStore,
     CertifiedFreezeStore,
