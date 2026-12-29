@@ -275,6 +275,7 @@ export const PUBLIC_RECORD_LOGO_ENTITIES = [
   'ent_xray_network',
   // Approved 2026-12-28 with the Amaru contributors.
   'ent_antithesis',
+  'ent_draper_dragon',
   'ent_cyber_castellum',
   'ent_open_the_lead',
 ];

@@ -5271,6 +5271,7 @@
         "lido_nation": "Được một người tại Lido Nation gắn với tổ chức này · {date}"
       },
       "titleUnavailable": "Chưa có tiêu đề",
+      "requested": "Yêu cầu: {amount}",
       "view": "Xem hành động",
       "viewName": "Xem hành động: {title}",
       "all": "Tất cả {count} hành động quản trị",

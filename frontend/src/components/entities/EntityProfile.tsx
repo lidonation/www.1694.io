@@ -7,6 +7,7 @@ import { PlaceholderPanel } from '@/components/ui/ShapedLoader';
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
+import { moneyValues } from '@/components/formatting/Money';
 import { Alert } from '@/components/ui/Alert';
 import {
   FundingFigures,
@@ -246,6 +247,19 @@ function ActionRow({ action }: { action: EntityProfileAction }) {
         >
           {title}
         </h3>
+        {action.withdrawalTotalLovelace && (
+          <p className="type-body">
+            {t.rich(
+              'actions.requested',
+              moneyValues({
+                amount: {
+                  lovelace: action.withdrawalTotalLovelace,
+                  context: 'plain',
+                },
+              }),
+            )}
+          </p>
+        )}
         <ActionId id={action.id} />
         <p className="type-caption text-text-secondary">
           {t(`actions.basis.${action.basis}`, { date })}

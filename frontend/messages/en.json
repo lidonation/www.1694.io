@@ -5271,6 +5271,7 @@
         "lido_nation": "Tied to this entity by a person at Lido Nation · {date}"
       },
       "titleUnavailable": "Title not available yet",
+      "requested": "Requested: {amount}",
       "view": "View the action",
       "viewName": "View the action: {title}",
       "all": "All {count} governance actions",

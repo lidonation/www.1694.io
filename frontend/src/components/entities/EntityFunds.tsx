@@ -193,7 +193,7 @@ function Figure({
 }
 
 const box =
-  'bg-surface-raised border-border-subtle rounded-large p-space-5 gap-space-3 flex min-w-0 flex-col border wrap-anywhere';
+  'bg-surface-raised border-border-subtle rounded-large p-space-5 gap-space-3 flex min-w-0 flex-col border wrap-anywhere [&_[data-money]]:wrap-normal';
 
 /** Project Catalyst and other currencies are only in the total of every program. */
 const isAdaAward = (item: AwardItem) =>
@@ -256,14 +256,13 @@ export function EntityFundsFigures({
   // Agreements in USDM always paid something, so with no total they are all shared.
   const allPrograms =
     awards && (awards.totals.length > 0 || paidInUsdm) ? awards : undefined;
-  // A missing ada total is explained by the total of every program, where there is one.
-  const adaItems =
-    funds.awarded.kind === 'amount' || !allPrograms
-      ? awardItems.filter(isAdaAward)
-      : [];
-  // With nothing in ada, the total of every program says it all.
-  const metrics: Metric[] =
-    onlyUsdm && allPrograms ? [] : ['awarded', 'distributed', 'returned'];
+  const adaItems = awardItems.filter(isAdaAward);
+  // The total of every program is the awarded figure; with nothing in ada, it says it all.
+  const metrics: Metric[] = allPrograms
+    ? onlyUsdm
+      ? []
+      : ['distributed', 'returned']
+    : ['awarded', 'distributed', 'returned'];
   return (
     <>
       {allPrograms ? (
@@ -279,7 +278,7 @@ export function EntityFundsFigures({
         />
       )}
       {metrics.length > 0 && (
-        <div className="gap-space-4 tablet:grid-cols-3 grid min-w-0">
+        <div className="gap-space-4 grid min-w-0 grid-cols-[repeat(auto-fit,minmax(min(100%,18rem),1fr))]">
           {metrics.map((metric) => {
             const figure = funds[metric];
             const milestones = figure.kind === 'milestones' ? figure : null;

@@ -58,6 +58,8 @@ export type EntityAction = {
   type: GovernanceActionType | null;
   status: GovernanceActionStatus | null;
   title: string | null;
+  /** What a treasury withdrawal asks for; null for other actions, or when it cannot be read. */
+  withdrawalTotalLovelace: string | null;
   basis: 'action_metadata' | 'public_record' | 'lido_nation';
   /** Whether the entity receives the withdrawal or administers it for others. */
   role: 'recipient' | 'administrator';

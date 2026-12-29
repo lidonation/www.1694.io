@@ -5271,6 +5271,7 @@
         "lido_nation": "Lido Nation の担当者によりこのエンティティに関連付け · {date}"
       },
       "titleUnavailable": "タイトルはまだありません",
+      "requested": "申請額：{amount}",
       "view": "アクションを見る",
       "viewName": "アクションを見る：{title}",
       "all": "ガバナンスアクション全 {count} 件",

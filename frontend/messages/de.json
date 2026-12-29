@@ -5271,6 +5271,7 @@
         "lido_nation": "Von einer Person bei Lido Nation mit dieser Organisation verbunden · {date}"
       },
       "titleUnavailable": "Titel noch nicht verfügbar",
+      "requested": "Beantragt: {amount}",
       "view": "Aktion ansehen",
       "viewName": "Aktion ansehen: {title}",
       "all": "Alle {count} Governance-Aktionen",

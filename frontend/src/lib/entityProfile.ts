@@ -46,6 +46,8 @@ export const entityActionSchema = z.object({
   type: z.enum(actionTypes).nullable(),
   status: z.enum(actionStatuses).nullable(),
   title: z.string().nullable(),
+  /** Absent from an older API. */
+  withdrawalTotalLovelace: z.string().regex(/^\d+$/).nullish(),
   basis: z.enum(['action_metadata', 'public_record', 'lido_nation']),
   recordedOn: day,
 });

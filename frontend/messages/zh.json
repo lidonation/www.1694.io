@@ -5271,6 +5271,7 @@
         "lido_nation": "由 Lido Nation 的工作人员与此实体关联 · {date}"
       },
       "titleUnavailable": "标题暂不可用",
+      "requested": "申请金额：{amount}",
       "view": "查看该行动",
       "viewName": "查看该行动：{title}",
       "all": "全部 {count} 项治理行动",
