@@ -140,7 +140,7 @@ function GovToolUserNameModal({
         id={formId}
         onSubmit={handleSubmit}
         noValidate
-        className="flex flex-col gap-4"
+        className="gap-space-4 flex flex-col"
       >
         <div>
           <Badge kind="info">{t('savedOnGovTool')}</Badge>

@@ -33,7 +33,7 @@ interface PresentedBandProps {
 }
 
 const bandClass =
-  'border-border-subtle bg-surface-raised text-text-primary rounded-large flex min-w-0 flex-col gap-4 border p-6 wrap-anywhere';
+  'border-border-subtle bg-surface-raised text-text-primary rounded-large flex min-w-0 flex-col gap-space-4 border p-space-5 wrap-anywhere';
 
 export function OwnershipBand(props: DRepBandProps | PresentedBandProps) {
   if ('presentation' in props) {
@@ -42,7 +42,7 @@ export function OwnershipBand(props: DRepBandProps | PresentedBandProps) {
       <div data-ownership-state={props.state} className={bandClass}>
         <h2 className="type-title-sm">{title}</h2>
         <div className="type-body-small text-text-secondary">{body}</div>
-        {actions && <div className="flex flex-wrap gap-3">{actions}</div>}
+        {actions && <div className="gap-space-3 flex flex-wrap">{actions}</div>}
       </div>
     );
   }
@@ -119,7 +119,7 @@ function DRepOwnershipBand({
             </div>
           )}
           {state === 'owner-claimed' && (
-            <div className="flex flex-wrap gap-3">
+            <div className="gap-space-3 flex flex-wrap">
               <Button href={editHref} onClick={onEdit}>
                 {t('edit')}
               </Button>

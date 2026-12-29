@@ -24,11 +24,8 @@ import type { SiteWideDelegationSummary } from './delegationBundle.types';
 import { Button as UiButton } from '@ui-sdk/react/button';
 import type { DelegationTarget } from '../../../../backend/src/common/drep-timeline.contract';
 import type { TimelineApiEntry } from '../../../types/drep-timeline';
-import {
-  AdaAmount,
-  DateValue,
-  TimeOfDay,
-} from '@/components/formatting/Values';
+import { Money, moneyValues } from '@/components/formatting/Money';
+import { DateValue, TimeOfDay } from '@/components/formatting/Values';
 import { GovernanceReferenceCompact } from '@/components/governance/GovernanceReferenceCompact';
 import { ExplorerLink } from '@/components/ui/ExternalLink';
 import { Link } from '@/components/ui/Link';
@@ -172,8 +169,7 @@ function DelegationBody({
   )
     context = (
       <p>
-        {t('now')}{' '}
-        <AdaAmount value={lovelaceAdaValue(entry.stakeAfterLovelace)} />
+        {t('now')} <Money lovelace={entry.stakeAfterLovelace} />
       </p>
     );
   if (!changed)
@@ -208,7 +204,7 @@ function DelegationBody({
     );
   }
   return (
-    <div className="type-body-small flex min-w-0 flex-col gap-2 wrap-anywhere">
+    <div className="type-body-small gap-space-2 flex min-w-0 flex-col wrap-anywhere">
       {!compact ? (
         <h4 id={headingId} className="type-label">
           {t(title)}
@@ -320,7 +316,7 @@ export function TimelineDelegationBundle({
       onOpenChange={(open) =>
         open ? setVisible(BUNDLE_PAGE_SIZE) : collapse()
       }
-      className="type-body-small flex min-w-0 flex-col gap-2"
+      className="type-body-small gap-space-2 flex min-w-0 flex-col"
     >
       <h4 id={siteWide?.titleId} className="type-label">
         {siteWide
@@ -328,8 +324,15 @@ export function TimelineDelegationBundle({
           : t('bundle', { count })}
       </h4>
       {siteWide ? (
-        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-          <p>{pulse('underFloor', { amount: HOME_DELEGATION_MIN_ADA })}</p>
+        <div className="gap-x-space-3 gap-y-space-1 flex flex-wrap items-baseline">
+          <p>
+            {pulse.rich(
+              'underFloor',
+              moneyValues({
+                amount: { value: HOME_DELEGATION_MIN_ADA, context: 'plain' },
+              }),
+            )}
+          </p>
           <p>
             <SignedAdaAmount lovelace={entry.total_stake} />
           </p>
@@ -363,7 +366,7 @@ export function TimelineDelegationBundle({
       <CollapsiblePanel
         keepMounted
         render={<ul ref={list} />}
-        className="border-border-subtle divide-border-subtle flex flex-col divide-y border-s ps-4"
+        className="border-border-subtle divide-border-subtle ps-space-4 flex flex-col divide-y border-s"
       >
         {siteWide
           ? (visible > 0 ? group.items : []).map((member) => {
@@ -371,7 +374,7 @@ export function TimelineDelegationBundle({
               return (
                 <li
                   key={member.id}
-                  className="flex min-w-0 flex-col gap-2 py-3 wrap-anywhere"
+                  className="gap-space-2 py-space-3 flex min-w-0 flex-col wrap-anywhere"
                 >
                   {automaticName ? (
                     <>
@@ -395,7 +398,7 @@ export function TimelineDelegationBundle({
               );
             })
           : members.slice(0, visible).map((member) => (
-              <li key={member.id} className="py-3">
+              <li key={member.id} className="py-space-3">
                 <p className="type-caption text-text-secondary">
                   <span aria-hidden="true">{memberArrow(member)}</span>
                   {t(memberLabel(member))}
@@ -423,7 +426,7 @@ export function TimelineDelegationBundle({
         </div>
       ) : null}
       {visible > 0 && (
-        <div className="flex flex-wrap gap-3">
+        <div className="gap-space-3 flex flex-wrap">
           {moreControl}
           <UiButton
             className={cx('min-h-11 underline', focusRing)}
@@ -520,11 +523,11 @@ export function TimelineEntry({
       const donationTitle = pulse('treasuryDonation');
       const amount = lovelaceAdaValue(entry.donationLovelace);
       return (
-        <div className="flex flex-col gap-2">
+        <div className="gap-space-2 flex flex-col">
           <h4 id={articleProps ? headingId : undefined} className="type-label">
             {donationTitle}
           </h4>
-          {amount !== null ? <AdaAmount value={amount} /> : null}
+          {amount !== null ? <Money value={amount} /> : null}
           {entry.txHash ? (
             <span className="inline-flex min-h-11 items-center">
               <ExplorerLink
@@ -562,7 +565,7 @@ export function TimelineEntry({
         );
       return (
         <div className="reference-card-container min-w-0">
-          <div className="timeline-note-layout flex min-w-0 flex-col gap-2">
+          <div className="timeline-note-layout gap-space-2 flex min-w-0 flex-col">
             {audience}
             <h4
               id={articleProps ? headingId : undefined}
@@ -582,7 +585,7 @@ export function TimelineEntry({
               </p>
             ) : null}
             {drepId ? (
-              <span className="reference-left inline-flex min-h-11 flex-wrap items-center gap-3">
+              <span className="reference-left gap-space-3 inline-flex min-h-11 flex-wrap items-center">
                 <Link
                   href={`${profileTabPath(drepId, 'notes')}/${encodeURIComponent(timelineNoteId(typeof entry.noteId === 'string' ? entry.noteId : entry.id))}`}
                   aria-label={
@@ -619,7 +622,7 @@ export function TimelineEntry({
         />
       );
     return (
-      <div className="flex flex-col gap-2">
+      <div className="gap-space-2 flex flex-col">
         <h4 className="type-label">{profileTitle}</h4>
         {!claim && entry.txHash && (
           <span className="inline-flex min-h-11 items-center">
@@ -642,7 +645,7 @@ export function TimelineEntry({
       data-entry-id={entry.id}
       data-timeline-arrival={arrival}
       className={cx(
-        'grid min-w-0 gap-3 py-4 md:grid-cols-[7.5rem_minmax(0,1fr)]',
+        'gap-space-3 py-space-4 grid min-w-0 md:grid-cols-[7.5rem_minmax(0,1fr)]',
         showAllTimes && 'relative',
       )}
     >
@@ -666,19 +669,19 @@ export function TimelineEntry({
       </div>
       <div
         data-timeline-rail={type ?? ''}
-        className="relative min-w-0 border-s-2 ps-5 before:absolute before:-start-1.5 before:top-1.5 before:size-2.5 before:rounded-full"
+        className="ps-space-5 before:rounded-pill relative min-w-0 border-s-2 before:absolute before:-start-1.5 before:top-1.5 before:size-2.5"
       >
         <div
           className={cx(
             'min-w-0',
             note &&
-              'bg-status-info-bg border-status-info rounded-small border-s-4 p-4',
+              'bg-status-info-bg border-status-info rounded-small p-space-4 border-s-4',
           )}
         >
           <p
             className={cx(
-              'type-caption-strong text-text-secondary mb-2 flex flex-wrap items-center gap-x-3 gap-y-1',
-              showAllTimes && 'md:pe-24',
+              'type-caption-strong text-text-secondary mb-space-2 gap-x-space-3 gap-y-space-1 flex flex-wrap items-center',
+              showAllTimes && 'md:pe-space-9',
             )}
           >
             {donation ? pulse('treasuryDonationOrigin') : origin}
@@ -687,7 +690,7 @@ export function TimelineEntry({
             ) : null}
           </p>
           {drep && !automaticName ? (
-            <div className="mb-2">
+            <div className="mb-space-2">
               <ActivityDRepIdentity
                 id={drep.id}
                 name={drep.name}
@@ -697,7 +700,7 @@ export function TimelineEntry({
               />
             </div>
           ) : drep ? (
-            <p className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <p className="mb-space-2 gap-x-space-3 gap-y-space-1 flex flex-wrap items-center">
               <Link
                 href={drepLinkPath(drep.id)}
                 aria-label={t('viewDrep', { name: drepName, id: drep.id })}

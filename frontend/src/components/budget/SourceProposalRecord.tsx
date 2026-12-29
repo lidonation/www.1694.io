@@ -1,6 +1,6 @@
 'use client';
 import { z } from 'zod';
-import { AdaAmount } from '@/components/formatting/Values';
+import { Money } from '@/components/formatting/Money';
 import { Link } from '@/components/ui/Link';
 import { Badge } from '@/components/ui/Badge';
 import { headerDestinations } from '@/components/layout/header.types';
@@ -74,7 +74,7 @@ export function SourceProposalRecord({
               <dt className="type-label text-text-secondary">{t(metric)}</dt>
               <dd className="type-body">
                 {'value' in value ? (
-                  <AdaAmount value={value.value} />
+                  <Money value={value.value} />
                 ) : (
                   <FigureStub
                     metric={t(metric)}

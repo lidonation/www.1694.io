@@ -3,7 +3,7 @@ import React from 'react';
 function HomeIcon() {
   return (
     <svg
-      className="me-2.5 h-3 w-3"
+      className="me-space-3 h-3 w-3"
       aria-hidden="true"
       xmlns="http://www.w3.org/2000/svg"
       fill="currentColor"

@@ -61,6 +61,10 @@ test('queued alerts show one at a time, the next after the current closes', asyn
   );
   act(() => screen.getByText('first').click());
   expect(await screen.findByText('Saved')).toBeTruthy();
+  // White text is unreadable on the light status colours of the dark theme.
+  expect(screen.getByTestId('alert-success').style.color).toBe(
+    'var(--action-on-primary)',
+  );
   act(() => screen.getByText('second').click());
   // A new alert closes the active one; once it has exited, the next shows.
   expect(await screen.findByText('Failed', {}, { timeout: 3000 })).toBeTruthy();

@@ -60,10 +60,11 @@ export function NotificationSnackbar({
           minWidth: isMobile ? '90%' : '30vw',
           backgroundColor:
             message.severity === 'success'
-              ? '#62BC52'
+              ? 'var(--status-success)'
               : message.severity === 'error'
-                ? '#FF3333'
-                : '#DEA029',
+                ? 'var(--status-danger)'
+                : 'var(--status-warning)',
+          color: 'var(--action-on-primary)',
         }}
       >
         {message.message}

@@ -7,7 +7,7 @@ import { stateLook } from './stateLook';
 import './transactions.css';
 
 const tile =
-  'type-body-small relative flex min-w-0 flex-col justify-between rounded-medium border p-3 leading-tight wrap-anywhere';
+  'type-body-small relative flex min-w-0 flex-col justify-between rounded-medium border p-space-3 leading-tight wrap-anywhere';
 // Every tile after the first is joined to the one before it.
 const link =
   "before:bg-border-control before:absolute before:top-1/2 before:right-full before:h-0.5 before:w-3.5 before:content-[''] md:before:w-5.5";
@@ -63,7 +63,7 @@ export function ChainTrack({
   return (
     <div
       aria-hidden="true"
-      className="flex h-28 items-stretch gap-3.5 overflow-hidden md:h-31 md:gap-5.5"
+      className="gap-space-4 md:gap-space-5 flex h-28 items-stretch overflow-hidden md:h-31"
     >
       {earlier}
       {block ? (
@@ -96,7 +96,7 @@ export function ChainTrack({
           <span
             className={cx(
               look.fill,
-              'type-label text-action-on-primary rounded-small max-w-[calc(100%-1.5rem)] px-2.5 py-1',
+              'type-label text-action-on-primary rounded-small px-space-3 py-space-1 max-w-[calc(100%-1.5rem)]',
             )}
           >
             {chip}

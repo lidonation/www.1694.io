@@ -1,6 +1,7 @@
 'use client';
 
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { moneyValues } from '@/components/formatting/Money';
 import { ChartCard } from '@/components/charts/ChartCard';
 import type {
   ChartCardProps,
@@ -9,7 +10,6 @@ import type {
 } from '@/components/charts/chart.types';
 import { shortAda, formatCount } from '@/components/metrics/GovernanceFigures';
 import { Link } from '@/navigation';
-import { useAdaFormatter } from '@/components/formatting/Values';
 import { externalUrl } from '@/lib/external/urls';
 import { analyticsCalendar, epochBoundary } from '@/lib/analyticsEpochs';
 import type { DRepPopulationSnapshot } from '@/services/requests/getDRepPopulation';
@@ -55,7 +55,6 @@ export function useDRepAnalyticsContent(
   const directory = useTranslations('directory');
   const home = useTranslations('homeOpening');
   const format = useFormatter();
-  const formatAda = useAdaFormatter();
   // Read figures at the period the API served: it clamps a future end to the
   // chain epoch and answers a rejected period with its default horizon.
   const shown = response?.period ?? period;
@@ -223,9 +222,9 @@ export function useDRepAnalyticsContent(
       lastUpdatedEpoch?: number;
     }) =>
       disabledMessage ? (
-        <div className="p-space-5 rounded-lg border">
+        <div className="p-space-5 rounded-medium border">
           <h3 className="type-title-sm text-text-primary">{props.title}</h3>
-          <p className="type-body-small text-text-secondary mt-2">
+          <p className="type-body-small text-text-secondary mt-space-2">
             {disabledMessage}
           </p>
         </div>
@@ -250,12 +249,12 @@ export function useDRepAnalyticsContent(
             }
           />
           {series?.status === 'partial' ? (
-            <p className="type-caption text-text-secondary mt-2">
+            <p className="type-caption text-text-secondary mt-space-2">
               {t('partial')}
             </p>
           ) : null}
           {series && series.onRecordFromEpoch === null ? (
-            <p className="type-caption text-text-secondary mt-2">
+            <p className="type-caption text-text-secondary mt-space-2">
               {t('unknownCoverage')}
             </p>
           ) : null}
@@ -662,8 +661,10 @@ export function useDRepAnalyticsContent(
         label: powerTitle,
         detail:
           powerDelta !== undefined && shown
-            ? t(powerDelta >= 0 ? 'powerIncrease' : 'powerDecrease', {
-                value: formatAda(Math.abs(powerDelta), 'headline'),
+            ? t.rich(powerDelta >= 0 ? 'powerIncrease' : 'powerDecrease', {
+                ...moneyValues({
+                  value: { value: Math.abs(powerDelta), context: 'headline' },
+                }),
                 epoch: shown.from,
               })
             : undefined,
@@ -702,7 +703,7 @@ export function useDRepAnalyticsContent(
               ...chart,
               render: (selection: Parameters<typeof chart.render>[0]) => (
                 <>
-                  <p className="type-caption text-text-secondary mb-2">
+                  <p className="type-caption text-text-secondary mb-space-2">
                     {t('networkHistory')}
                   </p>
                   {chart.render(selection)}

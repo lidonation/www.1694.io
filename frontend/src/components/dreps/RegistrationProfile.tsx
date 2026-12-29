@@ -116,7 +116,7 @@ export function RegistrationProfile({
         <UiField
           key={field}
           invalid={errors[field] ? true : undefined}
-          className="flex flex-col gap-1.5"
+          className="gap-space-2 flex flex-col"
         >
           <FieldLabel className="type-label text-text-primary">
             {m(field)}

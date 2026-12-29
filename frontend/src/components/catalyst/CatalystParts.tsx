@@ -2,6 +2,7 @@
 
 import type { ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
+import { Money, moneyValues } from '@/components/formatting/Money';
 import { badgeClass } from '@/components/ui/Badge';
 import { cx } from '@/components/ui/classes';
 import { Icon } from '@/components/ui/Icon';
@@ -62,7 +63,7 @@ export function FundingBadge({
     >
       <span
         aria-hidden="true"
-        className="size-[7px] shrink-0 rounded-full bg-current"
+        className="rounded-pill size-[7px] shrink-0 bg-current"
       />
       {t(`fundingStatus.${status}`)}
     </span>
@@ -75,7 +76,7 @@ export function CompletionBadge({ proposal }: { proposal: CatalystProposal }) {
   const label = t(`completion.${completion}`);
   const mark: Record<CatalystProposal['completion'], ReactNode> = {
     completed: <Icon name="check" size={16} />,
-    open: <span className="size-[7px] rounded-full bg-current" />,
+    open: <span className="rounded-pill size-[7px] bg-current" />,
     'did-not-finish': <Icon name="x" size={16} />,
     'not-started': null,
   };
@@ -106,27 +107,13 @@ export function CompletionBadge({ proposal }: { proposal: CatalystProposal }) {
   );
 }
 
-function useCatalystMoney() {
-  const format = useFormatter();
-  return (value: number, currency: CatalystProposal['currency']) => {
-    if (currency === 'USD')
-      return format.number(value, {
-        style: 'currency',
-        currency: 'USD',
-        maximumFractionDigits: 0,
-      });
-    const number = format.number(value, { maximumFractionDigits: 0 });
-    return currency === 'USDM' ? `${number} USDM` : `₳${number}`;
-  };
-}
-
 export function CatalystAmount({ proposal }: { proposal: CatalystProposal }) {
   const t = useCatalystTranslations();
-  const formatMoney = useCatalystMoney();
-  const money = (value: number) => formatMoney(value, proposal.currency);
+  const money = (value: number) =>
+    ({ value, currency: proposal.currency, context: 'whole' }) as const;
   const caption =
     proposal.completion === 'did-not-finish' && proposal.paid !== null
-      ? t('paidOf', { amount: money(proposal.amount) })
+      ? t.rich('paidOf', moneyValues({ amount: money(proposal.amount) }))
       : t(proposal.fundingStatus === 'funded' ? 'awarded' : 'requested');
   const shown =
     proposal.completion === 'did-not-finish' && proposal.paid !== null
@@ -134,7 +121,8 @@ export function CatalystAmount({ proposal }: { proposal: CatalystProposal }) {
       : proposal.amount;
   return (
     <span className="type-mono-small text-end whitespace-nowrap tabular-nums">
-      {money(shown)}
+      {/* The whole tile is a link, which cannot hold another tab stop. */}
+      <Money {...money(shown)} tooltip={false} />
       <span className="type-caption text-text-secondary block font-sans">
         {caption}
       </span>
@@ -154,7 +142,9 @@ export function CompletionCounts({
     <b className="font-mono font-semibold">{chunks}</b>
   );
   return (
-    <span className={cx('flex flex-wrap gap-x-3.5 gap-y-1', className)}>
+    <span
+      className={cx('gap-x-space-4 gap-y-space-1 flex flex-wrap', className)}
+    >
       <span className="text-status-success">
         <span aria-hidden="true">✓ </span>
         {t.rich('completedCount', { count: summary.completed, b })}
@@ -180,7 +170,6 @@ export function FundingTotals({
 }) {
   const t = useCatalystTranslations();
   const format = useFormatter();
-  const money = useCatalystMoney();
   if (summary.funding.length === 0) return null;
   const b = (chunks: ReactNode) => (
     <b className="text-text-primary font-mono font-semibold">{chunks}</b>
@@ -189,32 +178,44 @@ export function FundingTotals({
     <div
       data-catalyst-funding
       className={cx(
-        'type-caption text-text-secondary flex flex-col gap-2.5',
+        'type-caption text-text-secondary gap-space-3 flex flex-col',
         className,
       )}
     >
       <p className="type-caption-strong text-text-primary">
         {t('fundingTitle', { count: summary.funded })}
       </p>
-      <ul className="flex flex-col gap-3">
+      <ul className="gap-space-3 flex flex-col">
         {summary.funding.map((total) => {
           const share = total.awarded > 0 ? total.received / total.awarded : 0;
           return (
             <li
               key={total.currency}
               data-currency={total.currency}
-              className="flex flex-col gap-1.5"
+              className="gap-space-2 flex flex-col"
             >
-              <span className="flex flex-wrap justify-between gap-x-4 gap-y-1">
+              <span className="gap-x-space-4 gap-y-space-1 flex flex-wrap justify-between">
                 <span>
                   {t.rich('awardedTotal', {
-                    amount: money(total.awarded, total.currency),
+                    ...moneyValues({
+                      amount: {
+                        value: total.awarded,
+                        currency: total.currency,
+                        context: 'whole',
+                      },
+                    }),
                     b,
                   })}
                 </span>
                 <span>
                   {t.rich('receivedTotal', {
-                    amount: money(total.received, total.currency),
+                    ...moneyValues({
+                      amount: {
+                        value: total.received,
+                        currency: total.currency,
+                        context: 'whole',
+                      },
+                    }),
                     share: format.number(share, {
                       style: 'percent',
                       maximumFractionDigits: 0,

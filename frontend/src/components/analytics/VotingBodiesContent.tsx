@@ -227,13 +227,13 @@ export function useVotingBodiesContent(
                   </p>
                 );
               return (
-                <div className="space-y-2">
+                <div className="space-y-space-2">
                   <p className="type-body-small">{shares(p)}</p>
                   {p.yes !== null && p.no !== null && p.abstain !== null ? (
                     <div
                       data-share-bar
                       aria-hidden="true"
-                      className="flex h-2 overflow-hidden rounded-full"
+                      className="rounded-pill flex h-2 overflow-hidden"
                     >
                       {[p.yes, p.no, p.abstain].map((value, i) => (
                         <span
@@ -297,8 +297,8 @@ export function useVotingBodiesContent(
               />
             );
             const grid = (
-              <div data-voting-grid className="space-y-5">
-                <div className="hidden grid-cols-[minmax(0,1fr)_repeat(3,minmax(0,1fr))] gap-4 min-[64rem]:grid">
+              <div data-voting-grid className="space-y-space-5">
+                <div className="gap-space-4 shell:grid hidden grid-cols-[minmax(0,1fr)_repeat(3,minmax(0,1fr))]">
                   <span />
                   {bodies.map((b) => (
                     <div key={b} className="type-label">
@@ -313,26 +313,26 @@ export function useVotingBodiesContent(
                   <div
                     key={type}
                     data-voting-type={type}
-                    className="border-border-subtle grid gap-4 border-t pt-4 min-[64rem]:grid-cols-4"
+                    className="border-border-subtle gap-space-4 pt-space-4 shell:grid-cols-4 grid border-t"
                   >
                     <div>
                       <h4 className="type-label">{title(type)}</h4>
-                      <p className="type-caption text-text-secondary mt-2">
+                      <p className="type-caption text-text-secondary mt-space-2">
                         {t('typeClosed', { count: closed(type) })}
                       </p>
                     </div>
                     {!closed(type) ? (
-                      <p className="type-body-small text-text-secondary min-[64rem]:col-span-3">
+                      <p className="type-body-small text-text-secondary shell:col-span-3">
                         {t('noClosed')}
                       </p>
                     ) : (
-                      <div className="grid gap-4 md:grid-cols-3 min-[64rem]:col-span-3">
+                      <div className="gap-space-4 shell:col-span-3 grid md:grid-cols-3">
                         {bodies.map((body) => (
                           <div key={body} className="min-w-0">
-                            <h5 className="type-label min-[64rem]:sr-only">
+                            <h5 className="type-label shell:sr-only">
                               {t(`${body}Heading`)}
                             </h5>
-                            <p className="type-caption text-text-secondary mb-2 min-[64rem]:sr-only">
+                            <p className="type-caption text-text-secondary mb-space-2 shell:sr-only">
                               {t(
                                 body === 'committee' ? 'membersUnit' : 'power',
                               )}
@@ -365,9 +365,9 @@ export function useVotingBodiesContent(
                 }
                 stale={stale}
                 beforeChart={
-                  <div className="type-caption text-text-secondary mb-3 flex flex-wrap gap-4">
+                  <div className="type-caption text-text-secondary mb-space-3 gap-space-4 flex flex-wrap">
                     {(['yes', 'no', 'abstain'] as const).map((v, i) => (
-                      <span key={v} className="flex items-center gap-1">
+                      <span key={v} className="gap-space-1 flex items-center">
                         <svg
                           width="16"
                           height="16"
@@ -408,13 +408,13 @@ export function useVotingBodiesContent(
                 }
                 beforeChart={
                   stale ? (
-                    <p className="type-caption text-status-warning mb-3">
+                    <p className="type-caption text-status-warning mb-space-3">
                       {t('lastUpdate', { epoch: end })}
                     </p>
                   ) : undefined
                 }
                 chartContent={
-                  <div className="grid gap-3">
+                  <div className="gap-space-3 grid">
                     {bodies.map((body) => {
                       const selected = points.filter((p) => p.body === body);
                       const mean = bodyAverage(points, body);
@@ -455,10 +455,10 @@ export function useVotingBodiesContent(
                   </div>
                 }
                 tableContent={
-                  <div className="space-y-5">
+                  <div className="space-y-space-5">
                     {bodies.map((body) => (
                       <div key={body}>
-                        <h4 className="type-label mb-3">
+                        <h4 className="type-label mb-space-3">
                           {t(`${body}Heading`)}
                         </h4>
                         <ChartDataTable
@@ -495,12 +495,12 @@ export function useVotingBodiesContent(
                 }
               >
                 {s?.status === 'partial' ? (
-                  <p className="type-caption text-text-secondary mt-3">
+                  <p className="type-caption text-text-secondary mt-space-3">
                     {t('missing')}
                   </p>
                 ) : null}
                 {points.some((p) => p.denominator === 'current') ? (
-                  <p className="type-caption text-text-secondary mt-3">
+                  <p className="type-caption text-text-secondary mt-space-3">
                     {t('currentDenominator')}
                   </p>
                 ) : null}
@@ -538,7 +538,7 @@ export function useVotingBodiesContent(
                 stale={stale}
                 beforeChart={
                   current ? (
-                    <div className="my-3 space-y-3">
+                    <div className="my-space-3 space-y-space-3">
                       <p className="type-title-sm">
                         {current.seated === null
                           ? t('seatedUnknown')
@@ -587,7 +587,10 @@ export function useVotingBodiesContent(
           const list = members?.length ? (
             <ul className="divide-border-subtle divide-y">
               {members.map((m) => (
-                <li key={m.coldCredential} className="space-y-2 py-4">
+                <li
+                  key={m.coldCredential}
+                  className="space-y-space-2 py-space-4"
+                >
                   {m.name ? (
                     <p className="type-label wrap-anywhere">{m.name}</p>
                   ) : null}
@@ -596,7 +599,7 @@ export function useVotingBodiesContent(
                     copyLabel={t('copy', { credential: m.coldCredential })}
                     copiedMessage={t('copied')}
                   />
-                  <div className="type-body-small text-text-secondary flex flex-col gap-1">
+                  <div className="type-body-small text-text-secondary gap-space-1 flex flex-col">
                     <p>{t('termEnd', { epoch: count(m.termEnd) })}</p>
                     <time
                       dateTime={epochBoundary(

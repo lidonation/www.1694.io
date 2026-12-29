@@ -106,8 +106,8 @@ export function ReactionButtons({
     if (intent?.kind === 'note-reaction') void change(intent.reaction, true);
   });
   return (
-    <div className="space-y-2">
-      <div className="flex flex-wrap gap-2">
+    <div className="space-y-space-2">
+      <div className="gap-space-2 flex flex-wrap">
         {(onlyLike ? (['like'] as const) : noteReactionKinds).map((kind) => (
           <Toggle
             key={kind}
@@ -132,7 +132,7 @@ export function ReactionButtons({
               void change(kind, pressed);
             }}
             className={cx(
-              'type-label border-border-control bg-surface-raised text-text-primary rounded-pill ui-hover:bg-surface-sunken data-pressed:border-action-primary data-pressed:bg-action-primary/15 data-pressed:ring-action-primary inline-flex min-h-11 shrink-0 items-center gap-2 border px-4 data-disabled:cursor-progress data-pressed:ring-1',
+              'type-label border-border-control bg-surface-raised text-text-primary rounded-pill ui-hover:bg-surface-sunken data-pressed:border-action-primary data-pressed:bg-action-primary/15 data-pressed:ring-action-primary gap-space-2 px-space-4 inline-flex min-h-11 shrink-0 items-center border data-disabled:cursor-progress data-pressed:ring-1',
               focusRing,
             )}
           >
@@ -166,7 +166,7 @@ export function NoteReactions({ noteId }: { noteId: number }) {
   }, [noteId, attempt]);
   if (failed)
     return (
-      <div className="space-y-2">
+      <div className="space-y-space-2">
         <p>{t('reactionsFailed')}</p>
         <Button
           variant="secondary"

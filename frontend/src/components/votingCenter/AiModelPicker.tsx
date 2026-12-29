@@ -60,7 +60,7 @@ export function AiModelPicker({
       onValueChange={(value) => onChange(value === DEFAULT ? null : value)}
       disabled={disabled}
     >
-      <div className="flex min-w-0 flex-col gap-1.5">
+      <div className="gap-space-2 flex min-w-0 flex-col">
         <ComboboxLabel className="type-label">{t('modelLabel')}</ComboboxLabel>
         <p id={hint} className="type-caption text-text-secondary">
           {t('modelHint')}
@@ -69,7 +69,7 @@ export function AiModelPicker({
           <ComboboxInput
             className={cx(
               inputBase,
-              'rounded-medium min-h-11 w-full ps-3 pe-12',
+              'rounded-medium ps-space-3 pe-space-7 min-h-11 w-full',
             )}
             aria-describedby={hint}
             placeholder={t('modelSearch')}
@@ -90,8 +90,8 @@ export function AiModelPicker({
           </ComboboxTrigger>
         </div>
       </div>
-      <ComboboxContent className="bg-surface-raised border-border-control text-text-primary rounded-medium max-h-72 [width:var(--anchor-width)] max-w-[calc(100vw-2rem)] min-w-0 overflow-auto overscroll-contain border p-1.5 shadow-lg">
-        <ComboboxEmpty className="type-body-small text-text-secondary hidden px-3 py-4 data-empty:block">
+      <ComboboxContent className="bg-surface-raised border-border-control text-text-primary rounded-medium p-space-2 max-h-72 [width:var(--anchor-width)] max-w-[calc(100vw-2rem)] min-w-0 overflow-auto overscroll-contain border shadow-lg">
+        <ComboboxEmpty className="type-body-small text-text-secondary px-space-3 py-space-4 hidden data-empty:block">
           {t('modelEmpty')}
         </ComboboxEmpty>
         <ComboboxList>
@@ -101,7 +101,7 @@ export function AiModelPicker({
               value={option.id}
               label={option.name}
               keywords={[option.detail]}
-              className="type-body-small rounded-small data-highlighted:bg-surface-sunken flex min-h-12 cursor-pointer items-center justify-between gap-2 px-3 py-2"
+              className="type-body-small rounded-small data-highlighted:bg-surface-sunken gap-space-2 px-space-3 py-space-2 flex min-h-12 cursor-pointer items-center justify-between"
             >
               <span className="min-w-0">
                 <span className="block font-medium break-words">

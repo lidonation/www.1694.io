@@ -57,7 +57,7 @@ export function ReportButton({ fullWidth }: { fullWidth?: boolean }) {
   const t = useTranslations('footer.contribution.feedback');
   const open = useContext(ReportContext);
   return (
-    <div className="[&>button]:h-auto [&>button]:min-h-11 [&>button]:max-w-full [&>button]:py-2 [&>button]:whitespace-normal">
+    <div className="[&>button]:py-space-2 [&>button]:h-auto [&>button]:min-h-11 [&>button]:max-w-full [&>button]:whitespace-normal">
       <Button
         type="button"
         aria-haspopup="dialog"

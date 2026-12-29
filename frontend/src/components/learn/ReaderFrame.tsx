@@ -26,7 +26,7 @@ export function ReaderFrame({
 }) {
   return (
     <div className={cx('cip-reader', className)}>
-      <div className="cip-head flex flex-col gap-4">
+      <div className="cip-head gap-space-4 flex flex-col">
         <Breadcrumbs items={breadcrumbs} />
         <h1 className="type-title-xl text-text-primary">{title}</h1>
         <p className="type-body-large text-text-secondary" lang={leadLang}>

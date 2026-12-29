@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
+import { Money, moneyValues } from '@/components/formatting/Money';
 import { readGovernanceIdentity } from '@/auth/governanceSession';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -469,7 +470,7 @@ export function DrepVoteDialog({
   const steps: {
     id: Step;
     label: string;
-    summary: string;
+    summary: ReactNode;
     content: ReactNode;
   }[] = [
     {
@@ -477,7 +478,7 @@ export function DrepVoteDialog({
       label: t('review.yourChoice'),
       summary: choiceLabel,
       content: (
-        <div className="flex flex-wrap gap-2">
+        <div className="gap-space-2 flex flex-wrap">
           {(['yes', 'no', 'abstain'] as const).map((v) => (
             <Button
               type="button"
@@ -517,7 +518,7 @@ export function DrepVoteDialog({
               </Button>
             </>
           )}
-          <UiField className="grid gap-2">
+          <UiField className="gap-space-2 grid">
             <FieldLabel>{t('vote.why')}</FieldLabel>
             <MarkdownEditor
               label={t('vote.why')}
@@ -542,7 +543,7 @@ export function DrepVoteDialog({
           <p className="type-body-small text-text-secondary">
             {t('rationale.permanence')}
           </p>
-          <div className="flex flex-wrap gap-3">
+          <div className="gap-space-3 flex flex-wrap">
             <Button
               type="button"
               variant="secondary"
@@ -655,10 +656,14 @@ export function DrepVoteDialog({
           {
             id: 'gift' as const,
             label: t('vote.donate'),
-            summary: donate ? `${donation} ADA` : skip,
+            summary: donate ? (
+              <Money value={donation} context="plain" tooltip={false} />
+            ) : (
+              skip
+            ),
             content: (
               <>
-                <div className="flex flex-wrap gap-2">
+                <div className="gap-space-2 flex flex-wrap">
                   <Button
                     type="button"
                     variant="secondary"
@@ -679,7 +684,9 @@ export function DrepVoteDialog({
                         setDonate(true);
                         advance('wallet');
                       }}
-                    >{`${v} ADA`}</Button>
+                    >
+                      <Money value={v} context="plain" tooltip={false} />
+                    </Button>
                   ))}
                 </div>
                 <Field
@@ -709,7 +716,7 @@ export function DrepVoteDialog({
       content: (
         <>
           {mode === 'sponsored' ? (
-            <div className="flex flex-col items-start gap-2">
+            <div className="gap-space-2 flex flex-col items-start">
               <p>
                 {t(
                   signerSession
@@ -733,7 +740,7 @@ export function DrepVoteDialog({
           ) : (
             <p>{t(`vote.${busy ? 'preparing' : 'prepare'}`)}</p>
           )}
-          <div className="flex flex-wrap gap-2">
+          <div className="gap-space-2 flex flex-wrap">
             {wallets.map(([id, w]) => (
               <Button
                 type="button"
@@ -831,7 +838,7 @@ export function DrepVoteDialog({
           }}
         />
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="gap-space-3 flex flex-col">
           <p className="type-label wrap-anywhere">{title}</p>
           <p className="text-text-secondary type-body-small">
             {t('vote.public')}
@@ -862,11 +869,11 @@ export function DrepVoteDialog({
                           if (node) triggers.current.set(id, node);
                           else triggers.current.delete(id);
                         }}
-                        className="flex w-full items-center gap-3 py-4 text-start font-semibold focus-visible:outline"
+                        className="gap-space-3 py-space-4 flex w-full items-center text-start font-semibold focus-visible:outline"
                       >
                         <span
                           aria-hidden="true"
-                          className={`grid size-8 shrink-0 place-items-center rounded-full ${completed ? 'bg-status-success-bg text-status-success' : current === id ? 'bg-action-primary text-action-on-primary' : 'bg-surface-sunken'}`}
+                          className={`rounded-pill grid size-8 shrink-0 place-items-center ${completed ? 'bg-status-success-bg text-status-success' : current === id ? 'bg-action-primary text-action-on-primary' : 'bg-surface-sunken'}`}
                         >
                           {completed ? '✓' : index + 1}
                         </span>
@@ -874,13 +881,13 @@ export function DrepVoteDialog({
                           {label}
                         </span>
                         {completed && (
-                          <span className="text-text-secondary max-w-[43%] text-end text-sm font-normal wrap-anywhere">
+                          <span className="text-text-secondary type-body-small max-w-[43%] text-end wrap-anywhere">
                             {summary}
                           </span>
                         )}
                         <span
                           aria-hidden="true"
-                          className={`me-1 size-2 shrink-0 border-r-2 border-b-2 ${current === id ? 'rotate-225' : 'rotate-45'}`}
+                          className={`me-space-1 size-2 shrink-0 border-r-2 border-b-2 ${current === id ? 'rotate-225' : 'rotate-45'}`}
                         />
                       </AccordionTrigger>
                     </AccordionHeader>
@@ -888,7 +895,7 @@ export function DrepVoteDialog({
                       {current === id && (
                         <fieldset
                           disabled={!!busy || publishing}
-                          className="flex min-w-0 flex-col gap-4 pt-2 pb-5"
+                          className="gap-space-4 pt-space-2 pb-space-5 flex min-w-0 flex-col"
                         >
                           {content}
                         </fieldset>
@@ -901,9 +908,12 @@ export function DrepVoteDialog({
           )}
           {draft && (
             <p role="status">
-              {t('vote.estimate', {
-                fee: Number(draft.feeLovelace) / 1_000_000,
-              })}
+              {t.rich(
+                'vote.estimate',
+                moneyValues({
+                  fee: { lovelace: draft.feeLovelace, context: 'plain' },
+                }),
+              )}
             </p>
           )}
           {busy === 'sign' && <p role="status">{t('vote.walletPrompt')}</p>}

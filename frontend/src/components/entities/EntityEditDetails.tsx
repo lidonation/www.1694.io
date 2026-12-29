@@ -288,7 +288,7 @@ function DetailsForm({
   const status = (field: EntityDetailField, state: DetailState): ReactNode => {
     if (state.pending)
       return (
-        <span className="flex flex-col gap-1" data-detail-waiting={field}>
+        <span className="gap-space-1 flex flex-col" data-detail-waiting={field}>
           <span className="type-body-small text-status-warning font-semibold">
             {t('waitingSince', { date: date(state.pending.submittedAt) })}
           </span>
@@ -299,7 +299,10 @@ function DetailsForm({
       );
     if (state.declined?.decidedAt)
       return (
-        <span className="flex flex-col gap-1" data-detail-declined={field}>
+        <span
+          className="gap-space-1 flex flex-col"
+          data-detail-declined={field}
+        >
           <span className="type-body-small text-text-secondary">
             {t('declined', { date: date(state.declined.decidedAt) })}
           </span>
@@ -332,7 +335,7 @@ function DetailsForm({
 
   const errorCount = Object.keys(errors).length;
   const textField = (field: Exclude<EntityTextField, 'description'>) => (
-    <div key={field} className="flex flex-col gap-2">
+    <div key={field} className="gap-space-2 flex flex-col">
       <Field
         label={t(`fields.${field}`)}
         name={field}
@@ -503,7 +506,7 @@ function Group({
       className="gap-space-5 flex flex-col"
       data-entity-edit-group={id}
     >
-      <div className="flex flex-col gap-1">
+      <div className="gap-space-1 flex flex-col">
         <h2 id={heading} className="type-title-md">
           {title}
         </h2>
@@ -539,7 +542,7 @@ function Description({
       name="description"
       invalid={error ? true : undefined}
       disabled={disabled}
-      className="flex flex-col gap-1.5"
+      className="gap-space-2 flex flex-col"
     >
       <FieldLabel className="type-label text-text-primary">
         {t('fields.description')}
@@ -550,9 +553,9 @@ function Description({
         value={value}
         translate="no"
         onValueChange={onChange}
-        className={`${inputBase} rounded-medium h-auto min-h-32 resize-y px-3 py-2`}
+        className={`${inputBase} rounded-medium px-space-3 py-space-2 h-auto min-h-32 resize-y`}
       />
-      <FieldDescription className="type-body-small text-text-secondary flex flex-wrap justify-between gap-2">
+      <FieldDescription className="type-body-small text-text-secondary gap-space-2 flex flex-wrap justify-between">
         <span>{t('descriptionHint', { max })}</span>
         <span
           aria-hidden="true"
@@ -614,7 +617,7 @@ function LogoField({
     <div
       role="group"
       aria-labelledby={label}
-      className="flex flex-col gap-2"
+      className="gap-space-2 flex flex-col"
       data-invalid={error ? '' : undefined}
     >
       <span id={label} className="type-label text-text-primary">

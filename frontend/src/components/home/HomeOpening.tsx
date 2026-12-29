@@ -75,7 +75,10 @@ function OutlookPanel({
         {t('outlook')}
       </h2>
       {loading ? (
-        <p role="status" className="type-body-small text-text-secondary mb-3">
+        <p
+          role="status"
+          className="type-body-small text-text-secondary mb-space-3"
+        >
           {t('loading')}
         </p>
       ) : null}
@@ -104,14 +107,14 @@ function OutlookPanel({
           </dl>
           {typeof data?.treasury?.epoch === 'number' &&
           data.treasury.epoch !== data.epoch ? (
-            <p className="type-caption text-text-secondary mt-1">
+            <p className="type-caption text-text-secondary mt-space-1">
               {t('treasuryEpoch', { epoch: data.treasury.epoch })}
             </p>
           ) : null}
         </div>
       </div>
       {error ? (
-        <div className="my-3 flex flex-col items-start gap-3">
+        <div className="my-space-3 gap-space-3 flex flex-col items-start">
           <Alert kind="danger" title={t('error')}>
             {t('errorDescription')}
           </Alert>
@@ -122,7 +125,7 @@ function OutlookPanel({
           />
         </div>
       ) : null}
-      <div className="mt-space-4 flex flex-col items-start gap-2">
+      <div className="mt-space-4 gap-space-2 flex flex-col items-start">
         <MetricsSource
           metrics={data}
           loading={loading}
@@ -134,7 +137,7 @@ function OutlookPanel({
             {t('staleDescription')}
           </p>
         ) : null}
-        <div className="mt-space-3 flex flex-wrap items-center gap-3">
+        <div className="mt-space-3 gap-space-3 flex flex-wrap items-center">
           {stale && !error ? (
             <RefetchButton
               label={t('checkAgain')}
@@ -202,7 +205,7 @@ export function HomeOpening({ outlook }: { outlook: ReactNode }) {
         <div role="search" className="mt-space-5 w-full max-w-[560px] min-w-0">
           <GlobalSearch />
         </div>
-        <div className="mt-space-4 gap-x-space-6 flex flex-wrap gap-y-3">
+        <div className="mt-space-4 gap-x-space-6 gap-y-space-3 flex flex-wrap">
           <Link href={routes.dreps}>{t('browse')}</Link>
           <Link href={routes.aboutDreps}>{t('about')}</Link>
         </div>

@@ -49,7 +49,7 @@ import { resolvePulseFilters } from '@/services/requests/pulseSelections';
 import './pulse.css';
 import { prefersReducedMotion } from '@/lib/motion';
 const control = cx(
-  'type-label min-h-11 cursor-pointer rounded-pill px-3',
+  'type-label min-h-11 cursor-pointer rounded-pill px-space-3',
   outlinedControl,
   focusRing,
 );
@@ -64,7 +64,7 @@ function replaceAt(cursor: string | undefined) {
 function Reading({ disclosure = false }: { disclosure?: boolean }) {
   const t = useTranslations('pulse');
   const body = (
-    <div className="type-body-small text-text-secondary flex flex-col gap-3">
+    <div className="type-body-small text-text-secondary gap-space-3 flex flex-col">
       <p>
         {t('readingChain')} {t('readingDonations')}
       </p>
@@ -89,7 +89,7 @@ function Reading({ disclosure = false }: { disclosure?: boolean }) {
     </Collapsible>
   ) : (
     <>
-      <h2 className="type-title-sm mb-3">{t('reading')}</h2>
+      <h2 className="type-title-sm mb-space-3">{t('reading')}</h2>
       {body}
     </>
   );
@@ -562,7 +562,7 @@ function PulseSession({
     >
       <BreadcrumbRow
         notices={
-          <p className="type-caption text-text-secondary flex flex-wrap items-center gap-2">
+          <p className="type-caption text-text-secondary gap-space-2 flex flex-wrap items-center">
             {t('source')} <NetworkLabel network={CONFIGURED_NETWORK} />
             {s.updatedAt ? (
               <>
@@ -590,9 +590,9 @@ function PulseSession({
       {controls}
       <div
         ref={bar}
-        className="pulse-bar border-border-subtle bg-surface-page sticky top-0 z-30 flex flex-wrap items-center gap-4 border-b py-2"
+        className="pulse-bar border-border-subtle bg-surface-page gap-space-4 py-space-2 sticky top-0 z-30 flex flex-wrap items-center border-b"
       >
-        <p className="type-label flex min-h-11 items-center gap-2">
+        <p className="type-label gap-space-2 flex min-h-11 items-center">
           {liveState === 'live' ? (
             <LiveIndicator>{t('live')}</LiveIndicator>
           ) : (
@@ -635,7 +635,7 @@ function PulseSession({
           {t('skip')}
         </Button>
       </div>
-      <div className="mt-space-4 grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_18.75rem]">
+      <div className="mt-space-4 gap-space-6 grid min-w-0 items-start lg:grid-cols-[minmax(0,1fr)_18.75rem]">
         <aside
           ref={side}
           className="pulse-side min-w-0 lg:col-start-2 lg:row-start-1"
@@ -650,7 +650,7 @@ function PulseSession({
                   now - Date.parse(figures.figures.sourceUpdatedAt) > 60_000))
             }
           />
-          <div className="border-border-subtle bg-surface-raised rounded-large mt-4 border p-4">
+          <div className="border-border-subtle bg-surface-raised rounded-large mt-space-4 p-space-4 border">
             <div className="lg:hidden">
               <Reading disclosure />
             </div>
@@ -664,7 +664,7 @@ function PulseSession({
             {t('activity')}
           </h2>
           {stale ? (
-            <p className="type-body-small text-status-warning mb-3">
+            <p className="type-body-small text-status-warning mb-space-3">
               {t('stale')}{' '}
               {s.updatedAt ? (
                 <DateValue value={new Date(s.updatedAt).toISOString()} />
@@ -675,7 +675,7 @@ function PulseSession({
             </p>
           ) : null}
           {s.page?.relocated ? (
-            <p className="type-body-small bg-surface-sunken mb-3 p-3">
+            <p className="type-body-small bg-surface-sunken mb-space-3 p-space-3">
               {t('relocated')}
             </p>
           ) : null}
@@ -683,20 +683,20 @@ function PulseSession({
             <TimelineSkeleton label={t('loading')} />
           ) : null}
           {s.error ? (
-            <div className="bg-surface-sunken rounded-large p-5">
+            <div className="bg-surface-sunken rounded-large p-space-5">
               <h3 className="type-title-sm">{t('error')}</h3>
-              <p className="type-body-small my-3">{t('errorBody')}</p>
+              <p className="type-body-small my-space-3">{t('errorBody')}</p>
               <Button className={control} onClick={retryOpening}>
                 {t('retry')}
               </Button>
             </div>
           ) : null}
           {!s.loading && !s.error && !s.items.length ? (
-            <div className="bg-surface-sunken rounded-large p-5">
+            <div className="bg-surface-sunken rounded-large p-space-5">
               <h3 className="type-title-sm">
                 {t(filtered ? 'noMatches' : 'empty')}
               </h3>
-              <p className="type-body-small my-3">
+              <p className="type-body-small my-space-3">
                 {t(filtered ? 'noMatchesBody' : 'emptyBody')}
               </p>
               {filtered ? (
@@ -769,7 +769,7 @@ function PulseSession({
                     ))}
                   </TimelineEpochGroup>
                   {epoch !== null && next != null && epoch - next > 1 ? (
-                    <p className="type-body-small text-text-secondary border-border-subtle border-y py-4">
+                    <p className="type-body-small text-text-secondary border-border-subtle py-space-4 border-y">
                       {t(filtered ? 'gapFiltered' : 'gap', {
                         first: next + 1,
                         last: epoch - 1,

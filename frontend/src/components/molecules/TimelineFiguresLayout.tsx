@@ -6,8 +6,8 @@ import {
   CollapsibleTrigger,
 } from '@ui-sdk/react/collapsible';
 import { Button } from '@/components/ui/Button';
-import { AdaAmount, DateValue } from '@/components/formatting/Values';
-import { lovelaceAdaValue } from '@/lib/valueFormatters';
+import { Money } from '@/components/formatting/Money';
+import { DateValue } from '@/components/formatting/Values';
 import { focusRing } from '@/components/ui/classes';
 import { toggleOnActivationKey } from '@/components/ui/collapsibleKeys';
 import { useGetDRepTimelineFiguresQuery } from '@/hooks/useGetDRepTimelineFiguresQuery';
@@ -35,17 +35,17 @@ export function TimelineFiguresPanel({
   return (
     <section
       aria-label="Activity in numbers"
-      className="rounded-medium border-border-subtle bg-surface-raised text-text-primary border p-4"
+      className="rounded-medium border-border-subtle bg-surface-raised text-text-primary p-space-4 border"
     >
       <h3 className="type-heading-sm">Activity in numbers</h3>
       <div
-        className="min-h-[30rem] pt-3"
+        className="pt-space-3 min-h-[30rem]"
         aria-live="polite"
         aria-busy={pending || undefined}
       >
         {pending && <p className="text-text-secondary">Loading figures…</p>}
         {!pending && error && (
-          <div className="space-y-3">
+          <div className="space-y-space-3">
             <p>The figures could not be loaded.</p>
             <Button variant="secondary" onClick={retry}>
               Try again
@@ -53,7 +53,7 @@ export function TimelineFiguresPanel({
           </div>
         )}
         {!pending && !error && data && (
-          <div className="space-y-4 text-sm">
+          <div className="space-y-space-4 type-body-small">
             <p className="text-text-secondary">
               From this DRep&apos;s on-chain record. Notes are not counted.
             </p>
@@ -67,7 +67,7 @@ export function TimelineFiguresPanel({
                 </section>
                 <section aria-label="Votes by epoch">
                   <h4 className="font-semibold">Votes by epoch</h4>
-                  <ol className="grid grid-cols-6 gap-1 text-center tabular-nums">
+                  <ol className="gap-space-1 grid grid-cols-6 text-center tabular-nums">
                     {votes.byEpoch.map((row) => (
                       <li key={row.epoch}>
                         <span className="block font-semibold">{row.count}</span>
@@ -100,15 +100,13 @@ export function TimelineFiguresPanel({
                   ) : (
                     <>
                       <span>{positive && '+'}</span>
-                      <AdaAmount
-                        value={lovelaceAdaValue(changes.netLovelace)}
-                      />
+                      <Money lovelace={changes.netLovelace} />
                     </>
                   )}
                 </p>
               </section>
             )}
-            <div className="border-border-subtle text-text-secondary border-t pt-3">
+            <div className="border-border-subtle text-text-secondary pt-space-3 border-t">
               <p>
                 Figure coverage is not verified. The list and figures can
                 reflect different source revisions.
@@ -159,14 +157,14 @@ export function TimelineFiguresLayout({
     <div
       className={
         showSidebar
-          ? 'grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18.75rem]'
+          ? 'gap-space-5 grid min-w-0 items-start lg:grid-cols-[minmax(0,1fr)_18.75rem]'
           : 'min-w-0'
       }
     >
       <div className="min-w-0">{children}</div>
       {showSidebar && (
         <aside
-          className="lg:sticky-rail min-w-0 space-y-4"
+          className="lg:sticky-rail space-y-space-4 min-w-0"
           aria-label="Timeline guide and figures"
         >
           <ReadingTimeline key={String(id)} />
@@ -194,11 +192,11 @@ function ReadingTimeline() {
     >
       <CollapsibleTrigger
         onKeyDown={toggleOnActivationKey(setOpen)}
-        className={`rounded-medium flex min-h-11 w-full items-center justify-between gap-2 px-4 py-3 text-left font-semibold ${focusRing}`}
+        className={`rounded-medium gap-space-2 px-space-4 py-space-3 flex min-h-11 w-full items-center justify-between text-left font-semibold ${focusRing}`}
       >
         Reading this timeline <span aria-hidden="true">⌄</span>
       </CollapsibleTrigger>
-      <CollapsiblePanel className="text-text-secondary space-y-2 px-4 pb-4 text-sm">
+      <CollapsiblePanel className="text-text-secondary space-y-space-2 px-space-4 pb-space-4 type-body-small">
         <p>
           Votes, delegations and on-chain profile updates are Cardano records.
         </p>

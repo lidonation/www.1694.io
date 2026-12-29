@@ -28,7 +28,7 @@ import { responseStatus } from '@/services/requests/votingCenter';
 
 const card = 'border-border-subtle bg-surface-raised rounded-large border';
 const cell =
-  'border-border-subtle border-b px-1.5 py-2.5 text-center tablet:px-3';
+  'border-border-subtle border-b px-space-2 py-space-3 text-center tablet:px-space-3';
 const tile =
   'rounded-small type-caption-strong flex size-6 items-center justify-center text-white';
 
@@ -107,17 +107,17 @@ export function NotificationPreferenceGrid({
 
   return (
     <section className={card} aria-labelledby="notification-preferences">
-      <div className="border-border-subtle border-b px-[18px] py-3.5">
+      <div className="border-border-subtle px-space-4 py-space-4 border-b">
         <h2 id="notification-preferences" className="type-title-sm">
           {t('title')}
         </h2>
       </div>
       {query.isPending ? (
-        <p role="status" className="type-body-small px-[18px] py-4">
+        <p role="status" className="type-body-small px-space-4 py-space-4">
           {t('loading')}
         </p>
       ) : query.isError ? (
-        <div className="px-[18px] py-4">
+        <div className="px-space-4 py-space-4">
           <p role="alert" className="type-body-small">
             {t('loadError')}
           </p>
@@ -140,7 +140,7 @@ export function NotificationPreferenceGrid({
                 scope="col"
                 className={cx(
                   cell,
-                  'type-caption text-text-secondary pl-[18px] text-start align-bottom font-normal',
+                  'type-caption text-text-secondary pl-space-4 text-start align-bottom font-normal',
                 )}
               >
                 {t('when')}
@@ -156,7 +156,7 @@ export function NotificationPreferenceGrid({
                   )}
                 >
                   <span
-                    className="flex flex-col items-center gap-1"
+                    className="gap-space-1 flex flex-col items-center"
                     title={compact ? channelName(channel) : undefined}
                   >
                     <span
@@ -177,7 +177,7 @@ export function NotificationPreferenceGrid({
                       <span
                         className={cx(
                           compact && 'max-tablet:sr-only',
-                          'rounded-pill bg-status-warning-bg text-status-warning type-caption-strong border-status-warning border px-2 py-0.5',
+                          'rounded-pill bg-status-warning-bg text-status-warning type-caption-strong border-status-warning px-space-2 py-space-1 border',
                         )}
                       >
                         {t('relink')}
@@ -193,7 +193,7 @@ export function NotificationPreferenceGrid({
               <tr key={row.event}>
                 <th
                   scope="row"
-                  className={cx(cell, 'pl-[18px] text-start font-normal')}
+                  className={cx(cell, 'pl-space-4 text-start font-normal')}
                 >
                   {t(`event.${row.event}`)}
                 </th>
@@ -242,7 +242,7 @@ export function NotificationPreferenceGrid({
                             void change(row, channel, next === true)
                           }
                           className={cx(
-                            'border-border-control bg-surface-raised inline-flex size-[22px] items-center justify-center rounded-[5px] border-[1.5px] align-middle',
+                            'border-border-control bg-surface-raised rounded-small inline-flex size-[22px] items-center justify-center border-[1.5px] align-middle',
                             'data-checked:border-action-primary data-checked:bg-action-primary data-checked:text-action-on-primary',
                             alwaysOn
                               ? 'cursor-default data-disabled:opacity-60'
@@ -264,14 +264,14 @@ export function NotificationPreferenceGrid({
         </table>
       )}
       {!query.isPending && !query.isError && linked.length === 0 && (
-        <p className="type-body-small text-text-secondary border-border-subtle border-t px-[18px] py-3">
+        <p className="type-body-small text-text-secondary border-border-subtle px-space-4 py-space-3 border-t">
           {t('connectHint')}
         </p>
       )}
       {error && (
         <p
           role="alert"
-          className="type-caption text-status-danger border-border-subtle border-t px-[18px] py-3"
+          className="type-caption text-status-danger border-border-subtle px-space-4 py-space-3 border-t"
         >
           {error}
         </p>

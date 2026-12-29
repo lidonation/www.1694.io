@@ -39,7 +39,7 @@ import { reviewKey, useReviewSession } from './useReview';
 
 const quantity = (n: number, label: string) =>
   `${n} ${label}${n === 1 ? '' : 's'}`;
-const grid = 'grid min-w-0 gap-4 md:grid-cols-2';
+const grid = 'grid min-w-0 gap-space-4 md:grid-cols-2';
 
 export function ReviewEntityMerge({
   slug,
@@ -92,7 +92,7 @@ export function ReviewEntityMerge({
   return (
     <>
       <ReviewCrumbs section="entities" item="Merge entries" />
-      <header className="flex flex-col gap-2">
+      <header className="gap-space-2 flex flex-col">
         <h1 className="type-title-xl">Merge two entries</h1>
         <p>
           For one organisation listed twice. One entry stays; the other’s
@@ -170,22 +170,22 @@ function MergeChoice({
       <article
         key={entry.entity.id}
         className={cx(
-          'border-border-subtle bg-surface-raised rounded-medium flex min-w-0 flex-col gap-2 border p-5 wrap-anywhere',
+          'border-border-subtle bg-surface-raised rounded-medium gap-space-2 p-space-5 flex min-w-0 flex-col border wrap-anywhere',
           keep && 'border-action-primary',
         )}
       >
         {result ? (
           <h2 className="type-body-strong">{name}</h2>
         ) : (
-          <label className="type-body-strong flex min-h-11 cursor-pointer items-center gap-3">
+          <label className="type-body-strong gap-space-3 flex min-h-11 cursor-pointer items-center">
             <Radio
               value={entry.entity.slug}
               className={cx(
-                'border-border-control bg-surface-raised data-checked:border-action-primary flex size-5 shrink-0 items-center justify-center rounded-full border',
+                'border-border-control bg-surface-raised data-checked:border-action-primary rounded-pill flex size-5 shrink-0 items-center justify-center border',
                 focusRing,
               )}
             >
-              <RadioIndicator className="bg-action-primary size-2.5 rounded-full" />
+              <RadioIndicator className="bg-action-primary rounded-pill size-2.5" />
             </Radio>
             {name}
           </label>
@@ -216,7 +216,7 @@ function MergeChoice({
         <div className={grid}>{boxes}</div>
       ) : (
         <fieldset className="min-w-0">
-          <legend className="type-label pb-2">Which entry stays?</legend>
+          <legend className="type-label pb-space-2">Which entry stays?</legend>
           <RadioGroup
             aria-label="Which entry stays?"
             value={selected}
@@ -230,9 +230,9 @@ function MergeChoice({
           </RadioGroup>
         </fieldset>
       )}
-      <section aria-label="What happens" className="flex flex-col gap-3">
+      <section aria-label="What happens" className="gap-space-3 flex flex-col">
         <h2 className="type-title-sm">What happens</h2>
-        <ul className="flex list-disc flex-col gap-2 ps-6">
+        <ul className="gap-space-2 ps-space-5 flex list-disc flex-col">
           <li>
             <span translate="no">{entityPath(goes.entity.slug)}</span> redirects
             to <span translate="no">{entityPath(stays.entity.slug)}</span> for
@@ -264,7 +264,7 @@ function MergeChoice({
           {comparison.blockers.length > 0 && (
             <Blockers blockers={comparison.blockers} />
           )}
-          <div className="flex flex-wrap gap-3">
+          <div className="gap-space-3 flex flex-wrap">
             <Button
               ref={trigger}
               disabled={comparison.blockers.length > 0}
@@ -322,7 +322,7 @@ function EntryFacts({ entry }: { entry: MergeEntry }) {
       {(actions.length > 0 || proposals.length > 0) && (
         <ul
           aria-label="Actions and proposals"
-          className="type-body-small list-disc ps-5"
+          className="type-body-small ps-space-5 list-disc"
         >
           {actions.map((action) => (
             <li key={action.ref}>
@@ -347,7 +347,7 @@ function EntryFacts({ entry }: { entry: MergeEntry }) {
       {linksInForce.length > 0 && (
         <ul
           aria-label="Links in force"
-          className="type-body-small list-disc ps-5"
+          className="type-body-small ps-space-5 list-disc"
         >
           {linksInForce.map((link) => (
             <li key={link.id}>
@@ -373,7 +373,7 @@ function Blockers({ blockers }: { blockers: MergeBlocker[] }) {
         These entries cannot be merged until the following conflicts are
         resolved.
       </Alert>
-      <ul className="list-disc ps-5">
+      <ul className="ps-space-5 list-disc">
         {blockers.map((blocker) =>
           blocker.kind === 'claims' ? (
             <li key={`claims:${blocker.claimIds.join(':')}`}>
@@ -471,7 +471,7 @@ function ConfirmMerge({
         </>
       }
     >
-      <div className="flex flex-col gap-4 py-2 wrap-anywhere">
+      <div className="gap-space-4 py-space-2 flex flex-col wrap-anywhere">
         <p>
           <span translate="no">{remove.name}</span> goes; its address redirects
           to <span translate="no">{keep.name}</span>.{' '}

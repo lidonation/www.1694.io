@@ -241,8 +241,8 @@
       "expired": "手续费报价已过期。请重新准备。",
       "preparing": "正在准备手续费…",
       "signing": "正在等待钱包…",
-      "fee": "网络手续费（由你支付）：{amount} ADA",
-      "feeSponsored": "网络手续费（由 1694.io 支付）：{amount} ADA",
+      "fee": "网络手续费（由你支付）：{amount}",
+      "feeSponsored": "网络手续费（由 1694.io 支付）：{amount}",
       "changeFee": "更改手续费选项",
       "sign": "签名并提交答案",
       "chainConfirmed": "交易已在 Cardano 上确认",
@@ -3907,7 +3907,7 @@
     "emptyBody": "投票、笔记和委托将在记录后显示于此。",
     "clearFilters": "清除所有筛选",
     "smallDelegations": "{count, plural, other {# 笔小额委托}}",
-    "underFloor": "每笔低于 ₳ {amount, number}",
+    "underFloor": "每笔低于 {amount}",
     "gap": "{count, plural, =1 {纪元 {first} 没有动态。} other {纪元 {first} 至 {last} 没有动态。}}",
     "gapFiltered": "{count, plural, =1 {纪元 {first} 没有符合条件的动态。} other {纪元 {first} 至 {last} 没有符合条件的动态。}}",
     "filterLabel": "Pulse 筛选",
@@ -6542,7 +6542,7 @@
       "donate": "向 1694.io 捐赠",
       "donation": "捐赠金额（ADA）",
       "donationMinimum": "请输入至少 2 ADA，最多保留 6 位小数。",
-      "estimate": "预计网络手续费：{fee, number} ADA",
+      "estimate": "预计网络手续费：{fee}",
       "preparing": "正在准备交易…",
       "prepare": "准备交易",
       "sign": "签名并提交",
@@ -8501,5 +8501,11 @@
         "app": "你的 AI 应用可以看到你的全部对话，这适用其开发商的隐私政策。"
       }
     }
+  },
+  "fundingFigures": {
+    "requested": "申请额",
+    "awarded": "已授予",
+    "distributed": "已发放",
+    "notDecided": "尚未决定"
   }
 }

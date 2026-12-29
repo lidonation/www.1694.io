@@ -17,7 +17,7 @@ export function useReviewMenu(signedIn: boolean) {
 export function ReviewMenuText({ waiting }: { waiting: number }) {
   return (
     <span lang="en" className="flex w-full min-w-0 flex-col">
-      <span className="flex items-center justify-between gap-3">
+      <span className="gap-space-3 flex items-center justify-between">
         <span>{menuCopy.item}</span>{' '}
         <span className="type-caption-strong text-text-secondary">
           {menuCopy.waiting(waiting)}

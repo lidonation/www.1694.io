@@ -55,13 +55,13 @@ function Fact({
   return (
     <div className={`min-w-0 ${className}`}>
       <dt className="type-label text-text-secondary">{label}</dt>
-      <dd className="mt-1 wrap-anywhere">{children}</dd>
+      <dd className="mt-space-1 wrap-anywhere">{children}</dd>
     </div>
   );
 }
 
-const factValue = 'block text-lg';
-const factNote = 'text-text-secondary text-sm';
+const factValue = 'block type-body-large';
+const factNote = 'text-text-secondary type-body-small';
 
 // Instructions stay on the page. Only a very long description moves its rest under Read more.
 export function splitDescription(description?: string | null) {
@@ -199,7 +199,9 @@ function AvailableSurvey({
       );
     } else if (pastEnd || session.data) {
       cancellationAction = (
-        <p className="mb-4">{cancelText(pastEnd ? 'closed' : 'notOwner')}</p>
+        <p className="mb-space-4">
+          {cancelText(pastEnd ? 'closed' : 'notOwner')}
+        </p>
       );
     }
   }
@@ -238,8 +240,8 @@ function AvailableSurvey({
       aria-label={t('facts')}
       className={
         editing
-          ? 'border-border-subtle bg-surface-raised rounded-medium grid grid-cols-2 gap-4 border p-4 md:grid-cols-3 md:gap-6 md:p-6'
-          : 'grid gap-4'
+          ? 'border-border-subtle bg-surface-raised rounded-medium gap-space-4 p-space-4 md:gap-space-5 md:p-space-5 grid grid-cols-2 border md:grid-cols-3'
+          : 'gap-space-4 grid'
       }
     >
       <Fact label={t('closes')}>
@@ -259,7 +261,7 @@ function AvailableSurvey({
       </Fact>
       <Fact
         label={t('who')}
-        className={editing ? 'border-border-subtle border-s ps-4' : ''}
+        className={editing ? 'border-border-subtle ps-space-4 border-s' : ''}
       >
         <strong className={factValue}>
           {survey.eligible_roles?.length
@@ -284,7 +286,7 @@ function AvailableSurvey({
         label={t('access')}
         className={
           editing
-            ? 'border-border-subtle col-span-2 border-t pt-4 md:col-span-1 md:border-s md:border-t-0 md:ps-4 md:pt-0'
+            ? 'border-border-subtle pt-space-4 md:ps-space-4 col-span-2 border-t md:col-span-1 md:border-s md:border-t-0 md:pt-0'
             : ''
         }
       >
@@ -301,12 +303,12 @@ function AvailableSurvey({
     <>
       <header
         className={cx(
-          'mt-space-8 grid gap-x-12 gap-y-5',
+          'mt-space-8 gap-x-space-7 gap-y-space-5 grid',
           open && 'lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-end',
         )}
       >
         <div className="min-w-0">
-          <div className="text-text-secondary flex flex-wrap items-center gap-x-3 gap-y-1">
+          <div className="text-text-secondary gap-x-space-3 gap-y-space-1 flex flex-wrap items-center">
             <Badge
               kind={
                 open
@@ -325,16 +327,16 @@ function AvailableSurvey({
               </span>
             )}
           </div>
-          <h1 className="type-title-xl mt-3 text-balance wrap-anywhere">
+          <h1 className="type-title-xl mt-space-3 text-balance wrap-anywhere">
             {title || <em>{t('untitled')}</em>}
           </h1>
           {intro && (
-            <p className="text-text-secondary mt-3 max-w-[72ch] wrap-anywhere whitespace-pre-wrap">
+            <p className="text-text-secondary mt-space-3 max-w-[72ch] wrap-anywhere whitespace-pre-wrap">
               {intro}
             </p>
           )}
           {more && (
-            <div className="[&_summary]:text-action-primary [&_summary]:type-label mt-2 [&_summary]:cursor-pointer [&_summary]:py-2">
+            <div className="[&_summary]:text-action-primary [&_summary]:type-label mt-space-2 [&_summary]:py-space-2 [&_summary]:cursor-pointer">
               <details className="open:w-full">
                 <summary>{t('more')}</summary>
                 <p className="max-w-[72ch] wrap-anywhere whitespace-pre-wrap">
@@ -344,7 +346,7 @@ function AvailableSurvey({
             </div>
           )}
           {actionId && (
-            <p className="mt-3">
+            <p className="mt-space-3">
               <Link href={`/cardano-governance-actions/${actionId}`} arrow>
                 {t('readAction')}
               </Link>
@@ -383,7 +385,7 @@ function AvailableSurvey({
             )}
             {/* Signed out, we cannot tell a DRep, who answers with their vote. */}
             {stakeholderHere && forVoters && !session.isPending && !role && (
-              <div className="mt-3">
+              <div className="mt-space-3">
                 <Button
                   variant="text"
                   href={`/voting-center/actions/${actionId}`}
@@ -397,7 +399,7 @@ function AvailableSurvey({
       </header>
       <div
         data-survey-editing={editing || undefined}
-        className="space-y-space-7 mt-6 min-w-0"
+        className="space-y-space-7 mt-space-5 min-w-0"
       >
         {editing && (
           <>
@@ -503,7 +505,7 @@ function AvailableSurvey({
             const question = questionAt(index);
             return (
               question && (
-                <div className="flex flex-wrap items-center gap-2">
+                <div className="gap-space-2 flex flex-wrap items-center">
                   <QuestionRule question={question} />
                   {question.required && (
                     <Badge kind="neutral">{t('required')}</Badge>
@@ -535,14 +537,17 @@ function AvailableSurvey({
         />
         <div
           className={cx(
-            'grid min-w-0 gap-x-12 gap-y-8',
+            'gap-x-space-7 gap-y-space-6 grid min-w-0',
             !editing &&
               interpretable &&
               'lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start',
           )}
         >
           {interpretable && (
-            <section id="survey-responses" className="scroll-mt-24 space-y-4">
+            <section
+              id="survey-responses"
+              className="space-y-space-4 scroll-mt-24"
+            >
               <SurveyResponses
                 // A new answer starts again from the first page with no filters, where its receipt is watched.
                 key={`${ref}:${state === 'cancelled'}:${receipt?.hash}`}
@@ -557,7 +562,7 @@ function AvailableSurvey({
             </section>
           )}
           {!editing && (
-            <section className="min-w-0 space-y-4">
+            <section className="space-y-space-4 min-w-0">
               <h2 className="type-title-md flex min-h-10 items-center">
                 {t('about')}
               </h2>
@@ -585,7 +590,7 @@ function AvailableSurvey({
             </div>
             {!ownsSurvey && cancellationAction}
             {interpretable && survey.valid && (
-              <div className="mb-6 [&_a]:h-auto [&_a]:min-h-10 [&_a]:max-w-full [&_a]:py-2 [&_a]:whitespace-normal">
+              <div className="mb-space-5 [&_a]:py-space-2 [&_a]:h-auto [&_a]:min-h-10 [&_a]:max-w-full [&_a]:whitespace-normal">
                 <Button
                   href={`/cardano-governance-surveys/link?tx=${survey.tx_hash}&index=${survey.survey_index}`}
                   variant="text"

@@ -76,9 +76,9 @@ function ResponseRow({
     <article
       data-response-id={response.id}
       data-reply={reply || undefined}
-      className={`border-border-subtle min-w-0 space-y-3 border-t py-4 ${reply ? 'ms-4 border-s ps-4' : ''}`}
+      className={`border-border-subtle space-y-space-3 py-space-4 min-w-0 border-t ${reply ? 'ms-space-4 ps-space-4 border-s' : ''}`}
     >
-      <header className="flex min-w-0 flex-wrap items-center gap-2">
+      <header className="gap-space-2 flex min-w-0 flex-wrap items-center">
         {name && (
           <span className="type-label wrap-anywhere" translate="no">
             {name}
@@ -116,7 +116,7 @@ function ResponseRow({
       <div className="type-body-small" translate="no">
         <UserMarkdown source={response.content} uploads={response.uploads} />
       </div>
-      <div className="flex flex-wrap items-start gap-2">
+      <div className="gap-space-2 flex flex-wrap items-start">
         <ReactionButtons
           noteId={noteId}
           parentId={response.id}
@@ -287,7 +287,7 @@ export function NoteConversation({ noteId }: { noteId: number }) {
   };
   const displayed = page ? flatten(page.comments).length : 0;
   return (
-    <section aria-labelledby={headingId} className="min-w-0 space-y-5">
+    <section aria-labelledby={headingId} className="space-y-space-5 min-w-0">
       <NoteReactions noteId={noteId} />
       {!signedIn && (
         <p className="type-body-small text-text-secondary">
@@ -307,7 +307,7 @@ export function NoteConversation({ noteId }: { noteId: number }) {
       </p>
       {pending && !page && <p role="status">{t('loading')}</p>}
       {failed && (
-        <div className="space-y-3">
+        <div className="space-y-space-3">
           <p>{t('loadFailed')}</p>
           <Button
             variant="secondary"

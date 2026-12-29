@@ -21,6 +21,7 @@ export default routeMessagesLayout([
   'proposalDetail',
   'proposalFrame',
   'proposalGroups',
+  'fundingFigures',
   'proposalOnchain',
   'proposalToolbar',
   'treasuryTracking',

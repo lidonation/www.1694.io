@@ -151,7 +151,7 @@ export function ProposalGroupCard({
       <div className="type-body-small gap-space-2 flex flex-wrap items-center">
         <Popover>
           <PopoverTrigger
-            className={`type-caption-strong rounded-small border-border-control bg-surface-sunken text-text-primary min-h-10 cursor-pointer border px-3 py-2 ${focusRing}`}
+            className={`type-caption-strong rounded-small border-border-control bg-surface-sunken text-text-primary px-space-3 py-space-2 min-h-10 cursor-pointer border ${focusRing}`}
           >
             {t('sources')}
           </PopoverTrigger>
@@ -178,7 +178,7 @@ export function ProposalGroupCard({
               })}
             </ul>
             <PopoverClose
-              className={`type-label rounded-small min-h-10 cursor-pointer px-3 ${focusRing}`}
+              className={`type-label rounded-small px-space-3 min-h-10 cursor-pointer ${focusRing}`}
             >
               {t('closeSources')}
             </PopoverClose>

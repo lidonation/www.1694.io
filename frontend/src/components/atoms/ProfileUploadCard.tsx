@@ -71,7 +71,7 @@ const ProfileUploadCard = ({
     setIsOverlay(false);
   };
   return (
-    <div className="relative flex min-h-48 flex-col items-center justify-center gap-1 rounded-lg border-2 border-zinc-100 bg-violet-50 px-6 py-4 text-center">
+    <div className="gap-space-1 px-space-5 py-space-4 rounded-medium relative flex min-h-48 flex-col items-center justify-center border-2 border-zinc-100 bg-violet-50 text-center">
       <div
         className="transparent absolute top-0 left-0 h-full w-full"
         onDragOver={preventDefault}
@@ -82,10 +82,14 @@ const ProfileUploadCard = ({
       ></div>
 
       {!preview ? (
-        <img src="/svgs/user-circle-filled.svg" alt="upload" className="mb-4" />
+        <img
+          src="/svgs/user-circle-filled.svg"
+          alt="upload"
+          className="mb-space-4"
+        />
       ) : (
         <div
-          className="relative mb-4 flex aspect-video w-40 items-center justify-center"
+          className="mb-space-4 relative flex aspect-video w-40 items-center justify-center"
           onMouseEnter={() => setIsOverlay(true)}
           onMouseLeave={() => setIsOverlay(false)}
         >
@@ -102,7 +106,7 @@ const ProfileUploadCard = ({
           </div>
         </div>
       )}
-      <p className="mb-4 text-[11px] font-medium text-slate-500">
+      <p className="mb-space-4 text-[11px] font-medium text-slate-500">
         {!preview
           ? 'Drag and drop your photo or'
           : 'Hover on the image to remove it'}

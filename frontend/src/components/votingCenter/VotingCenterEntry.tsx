@@ -35,7 +35,7 @@ function LiveActions() {
   if (query.isPending) return <p role="status">{t('loading')}</p>;
   if (query.isError)
     return (
-      <div className="space-y-2">
+      <div className="space-y-space-2">
         <p role="alert">{t('failed.title')}</p>
         <Button variant="secondary" onClick={() => void query.refetch()}>
           {t('failed.retry')}
@@ -80,7 +80,7 @@ function LiveActions() {
                       {row.title ||
                         `${reference('titleUnavailable')} · ${row.id.slice(-10)}`}
                     </Link>
-                    <span className="type-caption text-text-secondary mt-1 block font-normal">
+                    <span className="type-caption text-text-secondary mt-space-1 block font-normal">
                       {reference(`type.${actionTypeKeys[row.type]}`)}
                     </span>
                   </th>
@@ -113,7 +113,7 @@ function LiveActions() {
         <p>{page === 1 ? t('empty.title') : t('read.empty')}</p>
       )}
       {(page > 1 || totalPages > 1) && (
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="gap-space-3 flex flex-wrap items-center">
           <Button
             variant="secondary"
             disabled={page === 1}
@@ -215,9 +215,9 @@ function EntryMode({
     <>
       {roleBar}
       {/* Keep the footer out of the first viewport even with no action rows. */}
-      <section className="base_container py-space-6 grid min-h-svh min-w-0 content-start gap-4">
+      <section className="base_container py-space-6 gap-space-4 grid min-h-svh min-w-0 content-start">
         <VotingCenterCrumbs />
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="gap-space-3 flex flex-wrap items-center justify-between">
           <h1 className="type-title-xl">{title}</h1>
           <Button
             disabled={pending}

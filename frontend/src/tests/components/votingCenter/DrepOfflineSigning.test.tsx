@@ -179,7 +179,7 @@ async function batchToWallet(donate = false) {
     }),
   );
   if (donate)
-    fireEvent.click(await dialog.findByRole('button', { name: '2 ADA' }));
+    fireEvent.click(await dialog.findByRole('button', { name: '₳\u00a02' }));
   else
     fireEvent.click(await dialog.findByRole('button', { name: 'No donation' }));
   return dialog;

@@ -266,12 +266,12 @@ function RoleSignInModal({
     });
 
   const keepControl = (
-    <label className="type-body-small flex cursor-pointer items-start gap-3">
+    <label className="type-body-small gap-space-3 flex cursor-pointer items-start">
       <Checkbox
         checked={keepSignedIn}
         disabled={pending}
         onCheckedChange={(next) => setKeepSignedIn(next === true)}
-        className={`border-border-control data-checked:bg-action-primary data-checked:text-action-on-primary mt-0.5 flex size-5 shrink-0 items-center justify-center rounded border ${focusRing}`}
+        className={`border-border-control data-checked:bg-action-primary data-checked:text-action-on-primary rounded-small mt-0.5 flex size-5 shrink-0 items-center justify-center border ${focusRing}`}
       >
         <CheckboxIndicator>
           <Icon name="check" size={16} />
@@ -329,7 +329,7 @@ function RoleSignInModal({
       return (
         <form
           id="role-credential-form"
-          className="flex flex-col gap-4"
+          className="gap-space-4 flex flex-col"
           onSubmit={(event) => {
             event.preventDefault();
             if (walletRole) {
@@ -362,7 +362,7 @@ function RoleSignInModal({
         </form>
       );
     return (
-      <div className="grid min-w-0 gap-4">
+      <div className="gap-space-4 grid min-w-0">
         <p>{t('command')}</p>
         <SignerCommand
           command={`cardano-signer sign --json --data-hex ${roleChallenge.dataHex} --secret-key ${role === 'spo' ? 'cold.skey' : 'cc-hot.skey'}`}
@@ -460,7 +460,7 @@ function RoleSignInModal({
       actions={actions()}
     >
       <div
-        className="flex flex-col gap-4"
+        className="gap-space-4 flex flex-col"
         data-testid="role-sign-in"
         data-role={role}
       >

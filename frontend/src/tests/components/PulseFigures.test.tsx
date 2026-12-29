@@ -32,10 +32,8 @@ test('labels the whole-epoch section, reuses hidden bars with readable choices/c
     'All activity. Filters do not change these figures.',
   ])
     expect(within(section).getByText(word)).toBeVisible();
-  expect(section.querySelectorAll('[aria-hidden="true"]')).toHaveLength(4);
-  expect(
-    within(section).getByRole('img', { name: /4,000,003,047.64/ }),
-  ).toBeVisible();
+  expect(section.querySelectorAll('[aria-hidden="true"]')).toHaveLength(3);
+  expect(within(section).getByText(/4,000,003,047.64/)).toBeVisible();
   expect(section.closest('[aria-live]')).toBeNull();
   await expectNoAxeViolations(container);
 });

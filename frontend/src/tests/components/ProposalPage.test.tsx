@@ -332,7 +332,7 @@ test('a committee grant shows what was awarded, not the terms of a proposal', ()
     screen.getByText(name, { selector: 'dt' }).nextElementSibling;
   expect(figure('Awarded')).toHaveTextContent('70,000');
   expect(figure('Requested')).not.toHaveTextContent(/\d/);
-  expect(figure('Paid')).not.toHaveTextContent(/\d/);
+  expect(figure('Distributed')).not.toHaveTextContent(/\d/);
   expect(
     screen.queryByText('Contract type', { selector: 'dt' }),
   ).not.toBeInTheDocument();

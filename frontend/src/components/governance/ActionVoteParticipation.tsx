@@ -7,8 +7,8 @@ import {
   SliderThumb,
   SliderIndicator,
 } from '@ui-sdk/react/slider';
+import { Money } from '@/components/formatting/Money';
 import { Button } from '@/components/ui/Button';
-import { useAdaFormatter } from '@/components/formatting/Values';
 import { lovelaceAdaValue } from '@/lib/valueFormatters';
 import type { GovernanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
 import type { ActionTurnout } from '@/services/requests/actionTurnout.contract';
@@ -136,7 +136,6 @@ function Ballots({
   const choice = useTranslations('votesTab');
   const vote = useTranslations('governanceReference.vote');
   const { number } = useFormatter();
-  const ada = useAdaFormatter();
   const items = [
     [choice('yes'), row.yes, row.yesStakeLovelace, 'bg-status-success'],
     [t('explicitNo'), row.no, row.noStakeLovelace, 'bg-status-danger'],
@@ -188,7 +187,7 @@ function Ballots({
           <div
             aria-hidden="true"
             data-ballot-chart=""
-            className="bg-surface-sunken flex h-3 overflow-hidden rounded-full"
+            className="bg-surface-sunken rounded-pill flex h-3 overflow-hidden"
           >
             {items.map(([label, , , tone], index) => {
               const weight = available[index];
@@ -218,7 +217,7 @@ function Ballots({
         </div>
       )}
       <dl
-        className="type-caption grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2 gap-y-1"
+        className="type-caption gap-x-space-2 gap-y-space-1 grid grid-cols-[auto_minmax(0,1fr)] items-baseline"
         data-vote-ballots=""
       >
         {items.map(([label, count, stake, tone], index) => {
@@ -226,23 +225,29 @@ function Ballots({
           const weight = available[index];
           return (
             <div key={label} className="contents">
-              <dt className="text-text-secondary flex items-center gap-1.5">
+              <dt className="text-text-secondary gap-space-2 flex items-center">
                 <span
                   aria-hidden="true"
-                  className={`size-2 shrink-0 rounded-full ${tone}`}
+                  className={`rounded-pill size-2 shrink-0 ${tone}`}
                 />
                 {label}
               </dt>
               <dd className="m-0 text-end wrap-anywhere">
-                {row.body === 'committee'
-                  ? count === null
-                    ? '—'
-                    : number(count)
-                  : amount === null
-                    ? count === null
-                      ? '—'
-                      : number(count)
-                    : ada(amount, 'list')}
+                {row.body === 'committee' ? (
+                  count === null ? (
+                    '—'
+                  ) : (
+                    number(count)
+                  )
+                ) : amount === null ? (
+                  count === null ? (
+                    '—'
+                  ) : (
+                    number(count)
+                  )
+                ) : (
+                  <Money value={amount} />
+                )}
                 {total > BigInt(0) && weight !== null && (
                   <>
                     {' '}
@@ -303,11 +308,11 @@ function YesSupport({ tally }: { tally?: BodyTally }) {
       {observed && (
         <div
           aria-hidden="true"
-          className="bg-surface-sunken relative flex h-3 rounded-full"
+          className="bg-surface-sunken rounded-pill relative flex h-3"
           data-vote-support=""
         >
           <span
-            className="bg-status-success rounded-s-full"
+            className="bg-status-success rounded-s-pill"
             style={{ width: `${yes}%` }}
           />
           <span
@@ -315,7 +320,7 @@ function YesSupport({ tally }: { tally?: BodyTally }) {
             style={{ width: `${explicit}%` }}
           />
           <span
-            className="bg-status-danger/30 rounded-e-full"
+            className="bg-status-danger/30 rounded-e-pill"
             style={{ width: `${no - explicit}%` }}
           />
           {threshold !== null && (
@@ -462,12 +467,12 @@ export function ActionVoteParticipation({
               setPicked(epoch - points[0].epoch);
             }}
           >
-            <SliderControl className="flex h-8 items-center px-2">
-              <SliderTrack className="bg-border-control relative h-1.5 w-full rounded-full">
-                <SliderIndicator className="bg-action-primary absolute h-full rounded-full" />
+            <SliderControl className="px-space-2 flex h-8 items-center">
+              <SliderTrack className="bg-border-control rounded-pill relative h-1.5 w-full">
+                <SliderIndicator className="bg-action-primary rounded-pill absolute h-full" />
                 <SliderThumb
                   aria-label={t('participation.chooseEpoch')}
-                  className="bg-action-primary size-4 rounded-full has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2"
+                  className="bg-action-primary rounded-pill size-4 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2"
                 />
               </SliderTrack>
             </SliderControl>

@@ -597,21 +597,21 @@ export function NoteComposer({
       <p className="type-body text-text-secondary">{t('previewEmpty')}</p>
     );
   const preview = (
-    <div className="space-y-3">
+    <div className="space-y-space-3">
       {!wide && previewCaption}
       {previewBody}
       {wide && previewCaption}
     </div>
   );
   return (
-    <div className="wide:grid-cols-[45rem_35rem] grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,720px)_minmax(240px,300px)] lg:justify-between">
+    <div className="wide:grid-cols-[45rem_35rem] gap-space-6 grid min-w-0 items-start lg:grid-cols-[minmax(0,720px)_minmax(240px,300px)] lg:justify-between">
       <form
         noValidate
         onSubmit={(event) => {
           event.preventDefault();
           void publish();
         }}
-        className="min-w-0 space-y-6"
+        className="space-y-space-5 min-w-0"
         data-draft-ready={draft.ready}
         aria-label={t(edit ? 'editHeading' : 'heading')}
       >
@@ -621,14 +621,14 @@ export function NoteComposer({
             tabIndex={-1}
             role="alert"
             className={cx(
-              'border-status-danger rounded-large border p-4',
+              'border-status-danger rounded-large p-space-4 border',
               focusRing,
             )}
           >
             <h2 className="type-title-sm">
               {t('summary', { count: errorFields.length })}
             </h2>
-            <ul className="list-disc ps-5">
+            <ul className="ps-space-5 list-disc">
               {errorFields.map((field) => (
                 <li key={field}>
                   <a
@@ -663,7 +663,7 @@ export function NoteComposer({
             })}
           </p>
         )}
-        <fieldset disabled={locked} className="min-w-0 space-y-6">
+        <fieldset disabled={locked} className="space-y-space-5 min-w-0">
           <legend className="sr-only">{t('heading')}</legend>
           <Field disabled={locked}>
             <FieldLabel className="type-label">{t('title')}</FieldLabel>
@@ -679,19 +679,19 @@ export function NoteComposer({
               aria-invalid={!!errors.postTitle}
               aria-describedby={`title-hint ${errors.postTitle ? 'note-title-error' : ''}`}
               placeholder={t('titlePlaceholder')}
-              className={cx(inputBase, 'rounded-medium px-3')}
+              className={cx(inputBase, 'rounded-medium px-space-3')}
               data-testid="post-title-input"
             />
             <div
               id="title-hint"
-              className="type-caption text-text-secondary flex justify-between gap-2"
+              className="type-caption text-text-secondary gap-space-2 flex justify-between"
             >
               <span>{t('titleHint')}</span>
               <span>{t('titleCount', { count: values.postTitle.length })}</span>
             </div>
             {errorLine('postTitle')}
           </Field>
-          <section className="space-y-2" aria-labelledby="note-label">
+          <section className="space-y-space-2" aria-labelledby="note-label">
             <h2 id="note-label" className="type-label">
               {t('note')}
             </h2>
@@ -725,7 +725,10 @@ export function NoteComposer({
               {t('noteHint')}
             </p>
           </section>
-          <section className="space-y-3" aria-labelledby="attachments-label">
+          <section
+            className="space-y-space-3"
+            aria-labelledby="attachments-label"
+          >
             <h2 id="attachments-label" className="type-label">
               {t('attachments')}
             </h2>
@@ -747,7 +750,7 @@ export function NoteComposer({
                 id={fieldIds.uploads}
                 aria-describedby={`file-hint ${errors.uploads ? 'note-files-error' : ''}`}
                 className={cx(
-                  'type-label border-border-control text-action-primary rounded-pill min-h-11 border px-5',
+                  'type-label border-border-control text-action-primary rounded-pill px-space-5 min-h-11 border',
                   focusRing,
                 )}
               >
@@ -760,11 +763,11 @@ export function NoteComposer({
                 limit: UPLOAD_MAX_BYTES / 1_000_000,
               })}
             </p>
-            <ul className="space-y-3">
+            <ul className="space-y-space-3">
               {values.uploads.map((file) => (
                 <li
                   key={file.id}
-                  className="border-border-subtle flex min-w-0 flex-wrap items-center justify-between gap-3 rounded border p-3"
+                  className="border-border-subtle gap-space-3 p-space-3 rounded-small flex min-w-0 flex-wrap items-center justify-between border"
                 >
                   <div className="min-w-0 flex-1 wrap-anywhere">
                     <p translate="no">{file.name}</p>
@@ -795,7 +798,7 @@ export function NoteComposer({
               {jobs.map((job) => (
                 <li
                   key={job.id}
-                  className="border-border-subtle space-y-2 rounded border p-3 wrap-anywhere"
+                  className="border-border-subtle space-y-space-2 p-space-3 rounded-small border wrap-anywhere"
                 >
                   {job.error ? (
                     <p role="alert" className="text-status-danger">
@@ -816,7 +819,7 @@ export function NoteComposer({
                       />
                     </>
                   )}
-                  <div className="flex flex-wrap gap-2">
+                  <div className="gap-space-2 flex flex-wrap">
                     {job.error && !fileProblem(job.file) && (
                       <Button
                         variant="text"
@@ -851,11 +854,11 @@ export function NoteComposer({
             >
               {t('addLink')}
             </Button>
-            <ul className="space-y-2">
+            <ul className="space-y-space-2">
               {values.links.map((link, index) => (
                 <li
                   key={`${link.url}:${index}`}
-                  className="border-border-subtle flex min-w-0 flex-wrap justify-between gap-3 rounded border p-3"
+                  className="border-border-subtle gap-space-3 p-space-3 rounded-small flex min-w-0 flex-wrap justify-between border"
                 >
                   <div className="min-w-0 flex-1 wrap-anywhere">
                     <p translate="no">{link.text}</p>
@@ -902,11 +905,11 @@ export function NoteComposer({
               }}
               aria-invalid={!!errors.postTag}
               aria-describedby={`tag-hint ${errors.postTag ? 'note-tags-error' : ''}`}
-              className={cx(inputBase, 'rounded-medium px-3')}
+              className={cx(inputBase, 'rounded-medium px-space-3')}
             />
             <FieldDescription id="tag-hint">{t('tagHint')}</FieldDescription>
             {errorLine('postTag')}
-            <ul className="flex flex-wrap gap-2">
+            <ul className="gap-space-2 flex flex-wrap">
               {values.postTag.map((tag) => (
                 <li key={tag}>
                   <Button
@@ -934,7 +937,7 @@ export function NoteComposer({
             ref={sharingChoice}
             id={fieldIds.postVisibility}
             tabIndex={-1}
-            className="space-y-3"
+            className="space-y-space-3"
           >
             <RadioGroup
               name="postVisibility"
@@ -954,7 +957,7 @@ export function NoteComposer({
             </p>
             {edit?.visibility === 'delegators' &&
               values.postVisibility === 'everyone' && (
-                <p className="border-status-warning type-body-small rounded border p-3">
+                <p className="border-status-warning type-body-small p-space-3 rounded-small border">
                   {t('widenWarning', { count: responseCount(edit.comments) })}
                 </p>
               )}
@@ -970,7 +973,7 @@ export function NoteComposer({
         {conflict && (
           <div
             role="alert"
-            className="border-status-warning space-y-3 rounded border p-4"
+            className="border-status-warning space-y-space-3 p-space-4 rounded-small border"
           >
             <p>{t('conflict')}</p>
             <Link href={noteHref}>{t('currentVersion')}</Link>
@@ -979,7 +982,7 @@ export function NoteComposer({
         {failed && (
           <div
             role="alert"
-            className="border-status-danger space-y-3 rounded border p-4"
+            className="border-status-danger space-y-space-3 p-space-4 rounded-small border"
           >
             <p>{t(failureMessage)}</p>
             {!edit && failed === 'uncertain' && pending.current && (
@@ -1009,7 +1012,7 @@ export function NoteComposer({
             return true;
           }}
         />
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="gap-space-3 flex flex-wrap items-center">
           <Button
             type="submit"
             pending={busy}
@@ -1038,13 +1041,13 @@ export function NoteComposer({
           {busy ? t(edit ? 'savingLine' : 'publishingLine') : null}
         </p>
       </form>
-      <div className="lg:sticky-rail min-w-0 space-y-6">
+      <div className="lg:sticky-rail space-y-space-5 min-w-0">
         {wide && (
           <section
             aria-labelledby="note-wide-preview"
             aria-busy={busy}
             inert={locked}
-            className="min-w-0 space-y-4 wrap-anywhere"
+            className="space-y-space-4 min-w-0 wrap-anywhere"
           >
             <h2 id="note-wide-preview" className="type-title-sm">
               {t('preview')}
@@ -1054,12 +1057,12 @@ export function NoteComposer({
         )}
         <aside
           aria-labelledby="before-publish"
-          className="border-border-subtle bg-surface-raised rounded-large space-y-4 border p-5"
+          className="border-border-subtle bg-surface-raised rounded-large space-y-space-4 p-space-5 border"
         >
           <h2 id="before-publish" className="type-title-sm">
             {t(edit ? 'beforeSave' : 'before')}
           </h2>
-          <ul className="type-body-small text-text-secondary space-y-4">
+          <ul className="type-body-small text-text-secondary space-y-space-4">
             {(
               [
                 'beforeChain',
@@ -1100,14 +1103,14 @@ export function NoteComposer({
         }}
         finalFocus={() => linkTrigger.current}
       >
-        <div className="space-y-3">
+        <div className="space-y-space-3">
           <Field disabled={locked}>
             <FieldLabel>{t('linkText')}</FieldLabel>
             <Input
               id={fieldIds.links}
               value={linkText}
               onValueChange={setLinkText}
-              className={cx(inputBase, 'rounded-medium px-3')}
+              className={cx(inputBase, 'rounded-medium px-space-3')}
             />
           </Field>
           <Field disabled={locked}>
@@ -1121,10 +1124,10 @@ export function NoteComposer({
               spellCheck={false}
               aria-invalid={!!errors.links}
               aria-describedby={errors.links ? 'note-links-error' : undefined}
-              className={cx(inputBase, 'rounded-medium px-3')}
+              className={cx(inputBase, 'rounded-medium px-space-3')}
             />
           </Field>
-          <div className="flex flex-wrap gap-2">
+          <div className="gap-space-2 flex flex-wrap">
             <Button type="button" variant="secondary" onClick={addLink}>
               {t('useLink')}
             </Button>

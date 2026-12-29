@@ -19,7 +19,7 @@ export function VendorChip({
       href={entityPath(entity.slug)}
       data-vendor-chip
       className={cx(
-        'type-label rounded-medium inline-flex min-h-8 max-w-full items-center gap-1.5 py-0.5 ps-1 pe-2.5 align-middle',
+        'type-label rounded-medium gap-space-2 py-space-1 ps-space-1 pe-space-3 inline-flex min-h-8 max-w-full items-center align-middle',
         outlinedControl,
       )}
     >

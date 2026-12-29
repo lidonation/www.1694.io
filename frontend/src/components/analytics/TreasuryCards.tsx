@@ -1,6 +1,7 @@
 'use client';
 import { useRef, type ReactNode } from 'react';
-import { useFormatter, useLocale } from 'next-intl';
+import { useFormatter } from 'next-intl';
+import { Money, moneyValues } from '@/components/formatting/Money';
 import { ChartCard } from '@/components/charts/ChartCard';
 import type {
   ChartKind,
@@ -17,7 +18,6 @@ import { ExternalLink } from '@/components/ui/ExternalLink';
 import { Link } from '@/components/ui/Link';
 import { entityPath } from '@/lib/entityRoutes';
 import { recordHandoff } from '@/lib/external/recordHandoff';
-import { adaValue, lovelaceAdaValue } from '@/lib/valueFormatters';
 import type { AnalyticsContent, AnalyticsView } from './analytics.types';
 import type {
   AnalyticsPart,
@@ -58,16 +58,8 @@ const DEFINITIONS = [
 ] as const;
 
 /** Lovelace as ada; `full` is the exact signing format used in tables and lists. */
-function useTreasuryMoney() {
-  const locale = useLocale();
-  return (value: string | null, full = false) =>
-    adaValue(
-      lovelaceAdaValue(value),
-      locale,
-      full ? 'full' : 'short',
-      full ? 'signing' : 'headline',
-    );
-}
+const money = (lovelace: string | null, full = false) =>
+  ({ lovelace, context: full ? 'signing' : 'headline' }) as const;
 
 /** Omits the "on record from" clause when the series start is unknown. */
 export function sourceLine(part: Part, t: T) {
@@ -86,7 +78,6 @@ export function useTreasuryContent(
   retry: () => void,
 ): AnalyticsContent {
   const t = useTreasuryTranslations();
-  const money = useTreasuryMoney();
   const figures = data ? treasuryFigures(data) : null;
   const observedSeries =
     data?.donations.status === 'partial'
@@ -103,13 +94,16 @@ export function useTreasuryContent(
     figures: [
       {
         label: t('keyBalance'),
-        value: money(figures?.balance ?? null),
-        detail: money(figures?.change ?? null),
+        value: <Money {...money(figures?.balance ?? null)} />,
+        detail: <Money {...money(figures?.change ?? null)} />,
       },
-      { label: t('keyChange'), value: money(figures?.change ?? null) },
+      {
+        label: t('keyChange'),
+        value: <Money {...money(figures?.change ?? null)} />,
+      },
       {
         label: t('keyWithdrawn'),
-        value: money(figures?.withdrawn ?? null),
+        value: <Money {...money(figures?.withdrawn ?? null)} />,
         detail:
           figures?.count === null || figures?.count === undefined
             ? undefined
@@ -117,7 +111,7 @@ export function useTreasuryContent(
       },
       {
         label: t(observed !== null ? 'keyDonationsObserved' : 'keyDonated'),
-        value: money(observed ?? figures?.donated ?? null),
+        value: <Money {...money(observed ?? figures?.donated ?? null)} />,
       },
     ],
     definitions,
@@ -148,7 +142,6 @@ export function TreasuryCard({
 }) {
   const t = useTreasuryTranslations();
   const format = useFormatter();
-  const money = useTreasuryMoney();
   const pots = data.pots.data ?? [];
   const last = pots.find((p) => p.epoch === data.period.to);
   const figures = treasuryFigures(data);
@@ -181,7 +174,7 @@ export function TreasuryCard({
     kind: ChartKind,
     points: ChartRow[],
     keys: ChartSeries[],
-    sentence: string,
+    sentence: ReactNode,
     children?: ReactNode,
     {
       embedded = false,
@@ -239,11 +232,13 @@ export function TreasuryCard({
       'line',
       rows(pots, ['balance']),
       [series('balance', t('balance'))],
-      t('balanceSentence', {
-        amount: money(figures.balance),
+      t.rich('balanceSentence', {
         epoch: data.period.to,
         from: data.period.from,
-        change: money(figures.change),
+        ...moneyValues({
+          amount: money(figures.balance),
+          change: money(figures.change),
+        }),
       }),
     );
   if (id === 'reserves')
@@ -252,9 +247,9 @@ export function TreasuryCard({
       'line',
       rows(pots, ['reserves']),
       [series('reserves', t('reserves'))],
-      t('reservesSentence', {
-        amount: money(last?.reserves ?? null),
+      t.rich('reservesSentence', {
         epoch: data.period.to,
+        ...moneyValues({ amount: money(last?.reserves ?? null) }),
       }),
     );
   if (id === 'deposits')
@@ -267,17 +262,19 @@ export function TreasuryCard({
         series('depositsDrep', t('drep')),
         series('depositsProposal', t('proposal')),
       ],
-      t('depositsSentence', {
-        amount: money(
-          last
-            ? lovelaceTotal([
-                last.depositsStake,
-                last.depositsDrep,
-                last.depositsProposal,
-              ])
-            : null,
-        ),
+      t.rich('depositsSentence', {
         epoch: data.period.to,
+        ...moneyValues({
+          amount: money(
+            last
+              ? lovelaceTotal([
+                  last.depositsStake,
+                  last.depositsDrep,
+                  last.depositsProposal,
+                ])
+              : null,
+          ),
+        }),
       }),
     );
   if (id === 'flow') {
@@ -292,23 +289,25 @@ export function TreasuryCard({
         series('fromFees', t('fromFees'), true),
         series('donations', t('donationSeries')),
       ],
-      t('flowSentence', {
-        income: money(
-          data.income.status === 'complete'
-            ? lovelaceTotal(
-                income.flatMap((p) => [
-                  p.fromReserves,
-                  p.fromFees,
-                  p.donations,
-                ]),
-              )
-            : null,
-        ),
-        paid: money(
-          data.out.status === 'complete'
-            ? lovelaceTotal(out.map((p) => p.paid))
-            : null,
-        ),
+      t.rich('flowSentence', {
+        ...moneyValues({
+          income: money(
+            data.income.status === 'complete'
+              ? lovelaceTotal(
+                  income.flatMap((p) => [
+                    p.fromReserves,
+                    p.fromFees,
+                    p.donations,
+                  ]),
+                )
+              : null,
+          ),
+          paid: money(
+            data.out.status === 'complete'
+              ? lovelaceTotal(out.map((p) => p.paid))
+              : null,
+          ),
+        }),
       }),
       <>
         {plot(
@@ -328,7 +327,9 @@ export function TreasuryCard({
                   (key) => ({
                     key,
                     header: t(key),
-                    cell: (p: (typeof out)[number]) => money(p[key], true),
+                    cell: (p: (typeof out)[number]) => (
+                      <Money {...money(p[key], true)} />
+                    ),
                   }),
                 ),
               ]}
@@ -346,7 +347,7 @@ export function TreasuryCard({
               {
                 key: 'amount',
                 header: t('potTransfers'),
-                cell: (p) => money(p.potTransfers, true),
+                cell: (p) => <Money {...money(p.potTransfers, true)} />,
               },
             ]}
             rows={income.filter((p) => p.potTransfers !== '0')}
@@ -363,10 +364,12 @@ export function TreasuryCard({
       'bars',
       rows(wd?.series ?? [], ['amount']),
       [series('amount', t('enactedEpoch'))],
-      t('withdrawalsSentence', {
+      t.rich('withdrawalsSentence', {
         count: figures.count ?? '—',
-        amount: money(figures.withdrawn),
-        running: money(wd?.series.at(-1)?.runningTotal ?? null),
+        ...moneyValues({
+          amount: money(figures.withdrawn),
+          running: money(wd?.series.at(-1)?.runningTotal ?? null),
+        }),
       }),
       plot(
         data.withdrawals,
@@ -392,7 +395,9 @@ export function TreasuryCard({
       [series('amount', t('donationSeries'))],
       data.donations.status === 'partial'
         ? t('donationsObservedSentence')
-        : t('donationsSentence', { amount: money(figures.donated) }),
+        : t.rich('donationsSentence', {
+            ...moneyValues({ amount: money(figures.donated) }),
+          }),
       view === 'table' && data.donations.data ? (
         <DonationNaming rows={data.donations.data.rows} />
       ) : null,
@@ -417,10 +422,12 @@ export function TreasuryCard({
         retry={retry}
         sentence={
           wd
-            ? t('requestedSentence', {
-                requested: money(wd.requested.amount),
-                enacted: money(wd.enacted.amount),
-                expired: money(wd.expired.amount),
+            ? t.rich('requestedSentence', {
+                ...moneyValues({
+                  requested: money(wd.requested.amount),
+                  enacted: money(wd.enacted.amount),
+                  expired: money(wd.expired.amount),
+                }),
               })
             : ''
         }
@@ -428,7 +435,7 @@ export function TreasuryCard({
         {wd ? (
           <>
             <div
-              className="my-5 flex h-5 overflow-hidden rounded"
+              className="my-space-5 rounded-small flex h-5 overflow-hidden"
               aria-hidden="true"
             >
               {[wd.enacted, wd.inVoting, wd.expired, wd.other].map((p, i) => (
@@ -445,11 +452,12 @@ export function TreasuryCard({
               {items.map(([label, p]) => (
                 <div
                   key={label}
-                  className="type-body-small flex flex-wrap justify-between gap-2 py-3"
+                  className="type-body-small gap-space-2 py-space-3 flex flex-wrap justify-between"
                 >
                   <dt>{t(label as 'enacted')}</dt>
-                  <dd className="font-mono">
-                    {money(p.amount, true)} · {p.count} {t('actions')}
+                  <dd>
+                    <Money {...money(p.amount, true)} /> · {p.count}{' '}
+                    {t('actions')}
                   </dd>
                 </div>
               ))}
@@ -480,18 +488,22 @@ export function TreasuryCard({
         retry={retry}
         sentence={
           limit && progress
-            ? t('limitSentence', {
-                withdrawn: money(limit.withdrawn),
-                limit: money(limit.amount),
+            ? t.rich('limitSentence', {
                 passed: progress.passed,
                 epochs: progress.span,
+                ...moneyValues({
+                  withdrawn: money(limit.withdrawn),
+                  limit: money(limit.amount),
+                }),
               })
             : ''
         }
       >
         {limit && progress ? (
-          <div className="gap-space-4 my-4 grid">
-            <p className="type-title-xl">{money(limit.withdrawn)}</p>
+          <div className="gap-space-4 my-space-4 grid">
+            <p>
+              <Money {...money(limit.withdrawn)} variant="figure" />
+            </p>
             <RatioBar label={t('withdrawnSoFar')} ratio={progress.withdrawn} />
             <RatioBar label={t('epochsPassed')} ratio={progress.epochs} />
             <dl>
@@ -509,10 +521,12 @@ export function TreasuryCard({
               ).map(([label, amount]) => (
                 <div
                   key={label}
-                  className="type-body-small flex flex-wrap justify-between gap-2 py-2"
+                  className="type-body-small gap-space-2 py-space-2 flex flex-wrap justify-between"
                 >
                   <dt>{t(label)}</dt>
-                  <dd className="font-mono">{money(amount, true)}</dd>
+                  <dd>
+                    <Money {...money(amount, true)} />
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -583,23 +597,27 @@ export function TreasuryCard({
       retry={retry}
       sentence={
         group
-          ? t('groupsSentence', {
-              linked: money(linked),
-              total: money(group.total),
+          ? t.rich('groupsSentence', {
+              ...moneyValues({
+                linked: money(linked),
+                total: money(group.total),
+              }),
             })
           : ''
       }
     >
-      <ul className="my-4 grid gap-5">
+      <ul className="my-space-4 gap-space-5 grid">
         {groups.map((g) => (
-          <li key={g.slug || g.name} className="grid gap-2">
-            <div className="type-body-small flex flex-wrap justify-between gap-2">
+          <li key={g.slug || g.name} className="gap-space-2 grid">
+            <div className="type-body-small gap-space-2 flex flex-wrap justify-between">
               {g.slug ? (
                 <Link href={entityPath(g.slug)}>{g.name}</Link>
               ) : (
                 <span>{g.name}</span>
               )}
-              <span className="font-mono">{money(g.amount, true)}</span>
+              <span>
+                <Money {...money(g.amount, true)} />
+              </span>
             </div>
             <RatioBar
               label={g.name}
@@ -639,7 +657,7 @@ function RatioBar({
             className="sr-only"
           />
           <div
-            className="bg-surface-sunken border-border-control h-3 overflow-hidden rounded border"
+            className="bg-surface-sunken border-border-control rounded-small h-3 overflow-hidden border"
             aria-hidden="true"
           >
             <div
@@ -654,7 +672,7 @@ function RatioBar({
 }
 function PartNotice({ part, t }: { part: Part; t: T }) {
   return part.status === 'partial' ? (
-    <p className="type-body-small text-status-warning mt-3">
+    <p className="type-body-small text-status-warning mt-space-3">
       {t('partial', { reasons: part.reasons.join(' · ') })}
     </p>
   ) : null;
@@ -673,7 +691,7 @@ function FigureCard({
   unit: string;
   definition: string;
   part: Part;
-  sentence: string;
+  sentence: ReactNode;
   children: ReactNode;
   curated?: boolean;
   retry: () => void;
@@ -684,9 +702,9 @@ function FigureCard({
     <div
       ref={ref}
       data-chart-card
-      className="bg-surface-raised border-border-subtle rounded-medium text-text-primary min-w-0 border p-4 md:p-5"
+      className="bg-surface-raised border-border-subtle rounded-medium text-text-primary p-space-4 md:p-space-5 min-w-0 border"
     >
-      <div className="flex min-h-11 items-center justify-between gap-4">
+      <div className="gap-space-4 flex min-h-11 items-center justify-between">
         <h3 className="type-title-sm min-w-0 wrap-anywhere">{title}</h3>
         <InfoBubble title={title} label={t('about', { title })} cardRef={ref}>
           {definition}{' '}
@@ -700,7 +718,7 @@ function FigureCard({
       </div>
       <p className="type-caption text-text-secondary">{unit}</p>
       {curated ? (
-        <div className="mt-2">
+        <div className="mt-space-2">
           <Badge kind="neutral" outlined mark="ring">
             {t('curated')}
           </Badge>
@@ -716,11 +734,11 @@ function FigureCard({
       ) : (
         <>
           {children}
-          <p className="type-body-small mt-3">{sentence}</p>
+          <p className="type-body-small mt-space-3">{sentence}</p>
         </>
       )}
       <PartNotice part={part} t={t} />
-      <p className="type-caption text-text-secondary border-border-subtle mt-4 border-t pt-3 wrap-anywhere">
+      <p className="type-caption text-text-secondary border-border-subtle mt-space-4 pt-space-3 border-t wrap-anywhere">
         {sourceLine(part, t)}
       </p>
     </div>

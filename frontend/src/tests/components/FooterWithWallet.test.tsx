@@ -85,9 +85,7 @@ test('shows the precise balance before opening Donate and copies only the visibl
   });
   const footer = setup();
   const view = render(footer('preview'));
-  expect(
-    await screen.findByText('900,719,925,474,099.300001 ADA'),
-  ).toBeVisible();
+  expect(await screen.findByText('₳ 900,719,925,474,099.300001')).toBeVisible();
   expect(screen.getByText('Current balance · Cardano Preview')).toBeVisible();
   expect(screen.getByText('17')).toBeVisible();
   expect(screen.getAllByText('Unavailable')).toHaveLength(1);
@@ -116,16 +114,14 @@ test('does not turn a failed refresh into zero or offer an unverified destinatio
   );
   vi.stubGlobal('fetch', request);
   render(setup()('preview'));
-  expect(
-    await screen.findByText('900,719,925,474,099.300001 ADA'),
-  ).toBeVisible();
+  expect(await screen.findByText('₳ 900,719,925,474,099.300001')).toBeVisible();
   fireEvent.click(
     screen.getByRole('button', { name: 'Retry: Sponsorship wallet' }),
   );
   expect(
     await screen.findByText('Refresh failed. Please try again.'),
   ).toBeVisible();
-  expect(screen.getByText('900,719,925,474,099.300001 ADA')).toBeVisible();
+  expect(screen.getByText('₳ 900,719,925,474,099.300001')).toBeVisible();
   const dialog = donate();
   expect(
     dialog.getByText(

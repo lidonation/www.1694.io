@@ -36,7 +36,7 @@ export default function FooterContributionsPage() {
     <div
       ref={fixture}
       data-theme="dark"
-      className="bg-surface-sunken text-text-secondary p-4"
+      className="bg-surface-sunken text-text-secondary p-space-4"
       data-footer-fixture
     >
       <p>Sample data</p>

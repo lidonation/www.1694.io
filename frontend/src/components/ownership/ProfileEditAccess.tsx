@@ -72,7 +72,7 @@ export function ProfileEditAccess({ children }: { children: ReactNode }) {
         {!isClaimedProfilesLoading && !fetchError && !ids.length && (
           <p>{t('profilesEmpty')}</p>
         )}
-        <ul className="mt-4 flex min-w-0 flex-col gap-3">
+        <ul className="mt-space-4 gap-space-3 flex min-w-0 flex-col">
           {ids.map((id) => (
             <li className="break-all" key={id}>
               <Button

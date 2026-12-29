@@ -54,7 +54,7 @@ describe('profile API consumers', () => {
   it('shows a known zero balance and distinguishes unknown', () => {
     const data = voter();
     const { rerender } = renderUi(<VoterWalletStats voterData={data} />);
-    expect(screen.getByText('₳ 0.00')).toBeInTheDocument();
+    expect(screen.getByText('₳ 0')).toBeInTheDocument();
     rerender(
       <NextIntlClientProvider locale="en" messages={messages}>
         <VoterWalletStats
@@ -70,7 +70,7 @@ describe('profile API consumers', () => {
         />
       </NextIntlClientProvider>,
     );
-    expect(screen.queryByText('₳ 0.00')).not.toBeInTheDocument();
+    expect(screen.queryByText('₳ 0')).not.toBeInTheDocument();
     expect(screen.getAllByText('Not available').length).toBeGreaterThan(0);
   });
   it('does not call a DRep identity undelegated when delegation does not apply', () => {

@@ -129,7 +129,7 @@ export function ReviewDRepLink({
       <form
         ref={form}
         noValidate
-        className="flex flex-col gap-4 py-2"
+        className="gap-space-4 py-space-2 flex flex-col"
         onSubmit={(event) => {
           event.preventDefault();
           void save();

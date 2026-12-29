@@ -23,13 +23,13 @@ function GovActionLoader() {
           variant="rectangular"
           width={60}
           height={20}
-          className="rounded-xl"
+          className="rounded-large"
         />
         <Skeleton
           variant="rectangular"
           width={80}
           height={20}
-          className="rounded-xl"
+          className="rounded-large"
         />
       </Grid>
 
@@ -41,7 +41,7 @@ function GovActionLoader() {
         variant="rectangular"
         width="100%"
         height={25}
-        className="rounded-xl"
+        className="rounded-large"
       />
 
       <Skeleton variant="text" width="80%" height={20} />

@@ -87,14 +87,17 @@ const MORE = 'more:';
 const CLEAR = 'clear-recent';
 
 const itemClass =
-  'flex cursor-pointer items-center gap-3 rounded-medium px-3 py-2 text-text-primary data-highlighted:bg-surface-raised';
+  'flex cursor-pointer items-center gap-space-3 rounded-medium px-space-3 py-space-2 text-text-primary data-highlighted:bg-surface-raised';
 
 /** Placeholder rows, as tall (min-h-14) as the results they stand for. */
 function LoadingHits({ rows = GLOBAL_SEARCH_PER_GROUP }: { rows?: number }) {
   return (
     <div aria-hidden="true">
       {Array.from({ length: rows }, (_, row) => (
-        <div key={row} className="flex min-h-14 items-center gap-3 px-3 py-2">
+        <div
+          key={row}
+          className="gap-space-3 px-space-3 py-space-2 flex min-h-14 items-center"
+        >
           <Skeleton className="size-8 shrink-0" />
           <Skeleton className="h-3 w-1/2" />
         </div>
@@ -103,7 +106,8 @@ function LoadingHits({ rows = GLOBAL_SEARCH_PER_GROUP }: { rows?: number }) {
   );
 }
 
-const labelClass = 'type-label text-text-secondary px-3 pt-space-4 pb-space-2';
+const labelClass =
+  'type-label text-text-secondary px-space-3 pt-space-4 pb-space-2';
 
 function useGlobalResults(query: string) {
   const [result, setResult] = useState<{ query: string; groups: GroupState[] }>(
@@ -214,7 +218,7 @@ export function GlobalSearch({
       ) : (
         <DialogTrigger
           className={cx(
-            'border-border-strong bg-surface-raised text-text-secondary rounded-pill flex min-h-12 w-full min-w-0 cursor-text items-center gap-3 border py-1 ps-3 pe-4 text-start',
+            'border-border-strong bg-surface-raised text-text-secondary rounded-pill gap-space-3 py-space-1 ps-space-3 pe-space-4 flex min-h-12 w-full min-w-0 cursor-text items-center border text-start',
             focusRing,
             className,
           )}
@@ -250,7 +254,7 @@ export function GlobalSearch({
           className="flex min-h-0 flex-1 flex-col"
         >
           <div className="border-border-subtle border-b">
-            <div className="px-space-4 py-space-3 mx-auto flex w-full max-w-[760px] items-center gap-3">
+            <div className="px-space-4 py-space-3 gap-space-3 mx-auto flex w-full max-w-[760px] items-center">
               <span className="text-text-secondary flex">
                 <Icon name="search" size={20} />
               </span>
@@ -263,7 +267,7 @@ export function GlobalSearch({
               <DialogClose
                 aria-label={t('close')}
                 className={cx(
-                  'text-text-secondary hover:bg-surface-sunken flex size-10 shrink-0 items-center justify-center rounded-full',
+                  'text-text-secondary hover:bg-surface-sunken rounded-pill flex size-10 shrink-0 items-center justify-center',
                   focusRing,
                 )}
               >
@@ -326,13 +330,13 @@ export function GlobalSearch({
                         <CommandGroupLabel className={labelClass}>
                           {kindLabel(group.kind)}
                           {group.status !== 'error' && group.scope ? (
-                            <span className="ms-2 font-normal">
+                            <span className="ms-space-2 font-normal">
                               {group.scope}
                             </span>
                           ) : null}
                           {group.status === 'ok' &&
                           typeof group.total === 'number' ? (
-                            <span className="ms-2 font-normal">
+                            <span className="ms-space-2 font-normal">
                               {group.total}
                             </span>
                           ) : null}
@@ -344,7 +348,7 @@ export function GlobalSearch({
                           </>
                         ) : null}
                         {group.status === 'error' ? (
-                          <p className="type-body-small text-text-secondary px-3 py-2">
+                          <p className="type-body-small text-text-secondary px-space-3 py-space-2">
                             {t('groupError')}
                           </p>
                         ) : null}

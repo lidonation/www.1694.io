@@ -9,8 +9,8 @@ import { useAuth } from '@/context/authContext';
 const DRepIntro = () => {
   const { requestSignIn } = useAuth();
   return (
-    <div className="base_container flex flex-col-reverse items-center py-24 lg:flex-row">
-      <div className="flex flex-col gap-3">
+    <div className="base_container py-space-9 flex flex-col-reverse items-center lg:flex-row">
+      <div className="gap-space-3 flex flex-col">
         <DRepIntroText />
 
         <Button

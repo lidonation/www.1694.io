@@ -72,7 +72,7 @@ export function GroupCardIdentity({
         ) : (
           <span
             data-logo-placeholder
-            className="bg-surface-sunken border-border-subtle size-10 rounded border"
+            className="bg-surface-sunken border-border-subtle rounded-small size-10 border"
           />
         )}
       </span>

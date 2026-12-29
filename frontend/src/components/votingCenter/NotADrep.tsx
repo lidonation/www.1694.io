@@ -18,7 +18,7 @@ export function NotADrep({ signedIn }: { signedIn: boolean }) {
           { label: t('title'), href: '/voting-center' },
         ]}
       />
-      <div className="flex max-w-[40rem] flex-col gap-4">
+      <div className="gap-space-4 flex max-w-[40rem] flex-col">
         <StatePanel
           headingLevel={1}
           variant="page"

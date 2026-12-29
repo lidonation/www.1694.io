@@ -79,7 +79,11 @@ const ProposalSort: React.FC<ProposalSortProps> = ({
         onClick={() => setShowSort((prev) => !prev)}
         aria-label="Sort"
       >
-        <img src="/svgs/arrows-sort.svg" className="mt-1 h-5 w-5" alt="Sort" />
+        <img
+          src="/svgs/arrows-sort.svg"
+          className="mt-space-1 h-5 w-5"
+          alt="Sort"
+        />
         {hasActiveSort && <DotIndicator />}
       </IconButton>
 

@@ -49,7 +49,7 @@ test('can retry a failed request and switch cohorts on the same capture without 
   expect(scrollRegion).toHaveAttribute('tabindex', '0');
   expect(table.parentElement).toBe(scrollRegion);
   expect(screen.getAllByRole('columnheader')).toHaveLength(2);
-  expect(within(table).getAllByText('₳9,007,199,254.740993')).toHaveLength(3);
+  expect(within(table).getAllByText('₳ 9,007,199,254.740993')).toHaveLength(3);
   fireEvent.click(screen.getByRole('radio', { name: 'Registered' }));
   expect(screen.getByText('1 (50%)')).toBeInTheDocument();
   expect(get).toHaveBeenCalledTimes(2);

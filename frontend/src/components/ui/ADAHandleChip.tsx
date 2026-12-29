@@ -46,7 +46,7 @@ export function ADAHandleChip({ handle, size = 'inline' }: ADAHandleChipProps) {
       translate="no"
       title={handle.full}
       className={cx(
-        'border-border-subtle bg-surface-sunken text-text-primary inline-flex max-w-full min-w-0 items-center rounded-full border px-1.5 whitespace-nowrap',
+        'border-border-subtle bg-surface-sunken text-text-primary px-space-2 rounded-pill inline-flex max-w-full min-w-0 items-center border whitespace-nowrap',
         size === 'inline' ? 'type-mono-small h-5' : 'type-mono h-[26px]',
       )}
     >

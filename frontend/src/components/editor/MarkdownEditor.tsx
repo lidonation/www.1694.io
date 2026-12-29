@@ -221,7 +221,7 @@ export function MarkdownEditor({
             onValueChange={(next) => onValueChange(next)}
             data-editor-text=""
             className={cx(
-              'type-body text-text-primary w-full min-w-0 resize-y bg-transparent p-3 outline-none',
+              'type-body text-text-primary p-space-3 w-full min-w-0 resize-y bg-transparent outline-none',
               'data-disabled:bg-surface-sunken data-disabled:text-text-secondary data-disabled:cursor-not-allowed',
               loaded && 'type-mono',
               minHeight,

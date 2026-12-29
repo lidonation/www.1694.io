@@ -45,10 +45,7 @@
   border-color: var(--border-control);
 }
 .home-take-part {
-  background: #e6ebf7;
-}
-[data-theme='dark'] .home-take-part {
-  background: #001a57;
+  background: var(--surface-sunken);
 }
 @container (min-width: 40rem) {
   .home-learn-cards {

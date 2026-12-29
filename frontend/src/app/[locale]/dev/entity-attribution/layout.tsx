@@ -4,5 +4,6 @@ import { proposalDetailNamespaces } from '@/i18n/clientMessages';
 export default routeMessagesLayout([
   ...proposalDetailNamespaces,
   'cycleSummary',
+  'fundingFigures',
   'governanceActionCards',
 ]);

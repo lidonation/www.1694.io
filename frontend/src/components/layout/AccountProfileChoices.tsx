@@ -15,7 +15,7 @@ import { renderJsonLdValue } from '@/lib';
 import { Icon } from '@/components/ui/Icon';
 
 const rowClass =
-  'type-body data-highlighted:bg-state-hover data-checked:bg-surface-sunken data-checked:font-semibold ui-focus:outline-focus-ring flex min-h-11 w-full min-w-0 cursor-pointer items-center justify-between gap-3 rounded-small px-4 py-2 text-start ui-focus:outline-2 ui-focus:-outline-offset-2';
+  'type-body data-highlighted:bg-state-hover data-checked:bg-surface-sunken data-checked:font-semibold ui-focus:outline-focus-ring flex min-h-11 w-full min-w-0 cursor-pointer items-center justify-between gap-space-3 rounded-small px-space-4 py-space-2 text-start ui-focus:outline-2 ui-focus:-outline-offset-2';
 
 function ProfileName({ id }: { id: string }) {
   const { metadata } = useGetDRepMetadataQuery(id);
@@ -40,10 +40,10 @@ export function AccountProfileChoices({
   if (profiles.length < 2) return null;
   if (mobile)
     return (
-      <div className="border-border-subtle border-b pb-2">
+      <div className="border-border-subtle pb-space-2 border-b">
         <p
           id={labelId}
-          className="type-caption-strong text-text-secondary px-4 py-2"
+          className="type-caption-strong text-text-secondary px-space-4 py-space-2"
         >
           {t('profiles')}
         </p>
@@ -79,7 +79,7 @@ export function AccountProfileChoices({
     >
       <MenuGroupLabel
         id={labelId}
-        className="type-caption-strong text-text-secondary px-4 py-2"
+        className="type-caption-strong text-text-secondary px-space-4 py-space-2"
       >
         {t('profiles')}
       </MenuGroupLabel>

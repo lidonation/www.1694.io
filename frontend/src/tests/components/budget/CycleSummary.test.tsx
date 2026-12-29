@@ -24,6 +24,7 @@ import {
   source,
   unpublished,
 } from '@/tests/fixtures/cycleSummary';
+import { wholeText } from '@/tests/utils/wholeText';
 function wrap(
   ui: React.ReactNode,
   theme = 'light',
@@ -72,7 +73,9 @@ describe('cycle summary #379', () => {
     expect(
       screen.getByRole('heading', { name: 'Awards made in Round 1' }),
     ).toBeVisible();
-    expect(screen.getByText('The two differ by ₳ 1.00.')).toBeVisible();
+    expect(
+      screen.getByText(wholeText('The two differ by ₳ 1.00.')),
+    ).toBeVisible();
     const distributed = screen
       .getByRole('heading', { name: 'Distributed in Round 1' })
       .closest('article')!;

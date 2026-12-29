@@ -81,7 +81,7 @@ export function SurveyAnswerReview({
   const summary = (
     <>
       {' '}
-      <ol className="grid list-none gap-3">
+      <ol className="gap-space-3 grid list-none">
         {survey.questions.map((question) => {
           const index = question.question_index;
           const { prompt, options } = surveyQuestionText(
@@ -131,7 +131,9 @@ export function SurveyAnswerReview({
             answer = (
               <List
                 className={
-                  List === 'ol' ? 'list-decimal ps-5' : 'list-disc ps-5'
+                  List === 'ol'
+                    ? 'ps-space-5 list-decimal'
+                    : 'ps-space-5 list-disc'
                 }
               >
                 {values.map(({ key, text }) => (
@@ -143,7 +145,7 @@ export function SurveyAnswerReview({
           return (
             <li
               key={index}
-              className="border-border-subtle rounded-medium space-y-1 border p-3"
+              className="border-border-subtle rounded-medium space-y-space-1 p-space-3 border"
             >
               <h3 className="type-title-sm">
                 {prompt
@@ -183,7 +185,7 @@ export function SurveyAnswerReview({
       }
     >
       {draft && (
-        <div className="space-y-5 wrap-anywhere">
+        <div className="space-y-space-5 wrap-anywhere">
           <div>
             <h3 className="type-title-sm">{a('answerAs')}</h3>
             <p>{role ? t(`roles.${role}`) : t('unknown')}</p>

@@ -14,7 +14,7 @@ const CustomAutocomplete = ({
   isDisabled,
 }) => {
   return (
-    <div className="flex flex-col gap-1">
+    <div className="gap-space-1 flex flex-col">
       <label>{inputName}</label>
       <Controller
         name={id}
@@ -47,7 +47,7 @@ const CustomAutocomplete = ({
                 variant="outlined"
                 className={`border ${
                   isDisabled && 'pointer-events-none'
-                } rounded-full border-zinc-100 bg-white`}
+                } rounded-pill border-zinc-100 bg-white`}
                 data-testid={dataTestId}
                 placeholder={placeholder}
               />

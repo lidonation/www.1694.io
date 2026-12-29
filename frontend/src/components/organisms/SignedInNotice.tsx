@@ -16,7 +16,7 @@ export function SignedInNotice({
   const common = useTranslations('common');
   return (
     <div className="fixed inset-x-4 top-24 z-40 max-w-140 md:start-12 md:end-auto">
-      <div className="relative pe-12">
+      <div className="pe-space-7 relative">
         <Alert kind="success" title={t('signedInTitle')}>
           {t('signedInDescription', {
             address,

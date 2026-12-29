@@ -476,7 +476,7 @@ export function VotesComposition({
   return (
     <section
       ref={root}
-      className="text-text-primary flex min-w-0 flex-col gap-4"
+      className="text-text-primary gap-space-4 flex min-w-0 flex-col"
       aria-label={t('title')}
     >
       <ChainSourceNotice update={update} />
@@ -503,13 +503,13 @@ export function VotesComposition({
           {r('referenceDetail')}
         </Alert>
       ) : null}
-      <div className="wide:gap-12 wide:grid-cols-[minmax(0,1fr)_18.75rem] grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <div className="flex min-w-0 flex-col gap-4 lg:col-start-1 lg:row-start-1">
+      <div className="wide:gap-space-7 wide:grid-cols-[minmax(0,1fr)_18.75rem] gap-space-5 grid min-w-0 lg:grid-cols-[minmax(0,1fr)_18rem]">
+        <div className="gap-space-4 flex min-w-0 flex-col lg:col-start-1 lg:row-start-1">
           <div
             className={
               offChain
-                ? 'grid min-w-0 gap-3 md:grid-cols-2 xl:grid-cols-4'
-                : 'grid min-w-0 gap-3 md:grid-cols-3'
+                ? 'gap-space-3 grid min-w-0 md:grid-cols-2 xl:grid-cols-4'
+                : 'gap-space-3 grid min-w-0 md:grid-cols-3'
             }
             data-votes-filters=""
           >
@@ -571,7 +571,7 @@ export function VotesComposition({
             {countText}
           </p>
           <div
-            className="flex min-w-0 flex-col gap-4"
+            className="gap-space-4 flex min-w-0 flex-col"
             aria-busy={busy}
             data-votes-results=""
           >
@@ -581,7 +581,7 @@ export function VotesComposition({
                   <div
                     key={index}
                     data-votes-skeleton=""
-                    className="border-border-subtle bg-surface-raised rounded-large flex flex-col gap-4 border p-5"
+                    className="border-border-subtle bg-surface-raised rounded-large gap-space-4 p-space-5 flex flex-col border"
                   >
                     <Skeleton className="h-5 w-1/3" />
                     <Skeleton className="h-8 w-3/4" />
@@ -592,7 +592,7 @@ export function VotesComposition({
               : null}
             <ol
               role="list"
-              className="flex min-w-0 list-none flex-col gap-4 p-0"
+              className="gap-space-4 flex min-w-0 list-none flex-col p-0"
             >
               {(offChainOnly ? [] : rows).map((action) => {
                 const reference = drepVoteReference(action);
@@ -656,22 +656,24 @@ export function VotesComposition({
             />
           ) : null}
         </div>
-        <div className="type-body-small text-text-secondary border-border-subtle border-t pt-4 lg:hidden">
-          <h3 className="type-title-sm text-text-primary mb-2">{t('where')}</h3>
+        <div className="type-body-small text-text-secondary border-border-subtle pt-space-4 border-t lg:hidden">
+          <h3 className="type-title-sm text-text-primary mb-space-2">
+            {t('where')}
+          </h3>
           <p>
             {t('whereChain')} {t('whereMetadata')} {t('whereTallies')}{' '}
             {t('whereLinks')}
           </p>
         </div>
         <aside
-          className="lg:sticky-rail order-first flex min-w-0 flex-col gap-4 lg:order-none lg:col-start-2 lg:row-start-1"
+          className="lg:sticky-rail gap-space-4 order-first flex min-w-0 flex-col lg:order-none lg:col-start-2 lg:row-start-1"
           aria-label={t('record')}
         >
           {!data && busy && !error ? (
             <div
               data-record-loading=""
               aria-busy="true"
-              className="border-border-subtle bg-surface-raised rounded-large flex flex-col gap-4 border p-5"
+              className="border-border-subtle bg-surface-raised rounded-large gap-space-4 p-space-5 flex flex-col border"
             >
               <h3 className="type-title-sm">{t('record')}</h3>
               <Skeleton className="h-5 w-3/4" />
@@ -686,7 +688,7 @@ export function VotesComposition({
               {busy ? r('checkingShort') : r('checkAgain')}
             </Button>
           ) : null}
-          <div className="border-border-subtle bg-surface-raised rounded-large hidden flex-col gap-3 border p-5 lg:flex">
+          <div className="border-border-subtle bg-surface-raised rounded-large gap-space-3 p-space-5 hidden flex-col border lg:flex">
             <h3 className="type-title-sm">{t('where')}</h3>
             <p className="type-body-small text-text-secondary">
               {t('whereChain')}
@@ -726,7 +728,7 @@ export function VotingRecord({ data }: { data?: DRepGovActionsVotes }) {
     : [];
   return (
     <div
-      className="border-border-subtle bg-surface-raised rounded-large flex min-w-0 flex-col gap-3 border p-5"
+      className="border-border-subtle bg-surface-raised rounded-large gap-space-3 p-space-5 flex min-w-0 flex-col border"
       data-voting-record=""
     >
       <h3 className="type-title-sm">{t('record')}</h3>
@@ -742,8 +744,8 @@ export function VotingRecord({ data }: { data?: DRepGovActionsVotes }) {
           {totals.actions > 0 && (
             <VoteSplitBar
               data-record-bar=""
-              className="gap-0.5"
-              segmentClassName="rounded-full"
+              className="gap-space-1"
+              segmentClassName="rounded-pill"
               segments={values}
             />
           )}
@@ -752,7 +754,7 @@ export function VotingRecord({ data }: { data?: DRepGovActionsVotes }) {
               {t('noClosedActions')}
             </p>
           )}
-          <dl className="grid grid-cols-2 gap-3">
+          <dl className="gap-space-3 grid grid-cols-2">
             {values.map((v) => (
               <div key={v.key}>
                 <dt className="type-caption text-text-secondary">{t(v.key)}</dt>

@@ -34,7 +34,7 @@ function Item({ option }: { option: SelectOption }) {
     <SelectItem
       value={option.value}
       className={cx(
-        'type-body rounded-small flex h-11 cursor-pointer items-center justify-between gap-4 ps-4 pe-3',
+        'type-body rounded-small gap-space-4 ps-space-4 pe-space-3 flex h-11 cursor-pointer items-center justify-between',
         'not-data-selected:data-highlighted:bg-state-hover data-selected:bg-surface-sunken data-selected:font-semibold',
         'ui-focus:outline-2 ui-focus:-outline-offset-2 ui-focus:outline-focus-ring',
       )}
@@ -81,7 +81,9 @@ export function SelectButton({
     >
       <SelectLabel
         className={
-          labelAboveOnMobile ? 'type-label mb-2 block md:sr-only' : 'sr-only'
+          labelAboveOnMobile
+            ? 'type-label mb-space-2 block md:sr-only'
+            : 'sr-only'
         }
       >
         {label}
@@ -89,7 +91,7 @@ export function SelectButton({
       <SelectTrigger
         data-preview={preview}
         className={cx(
-          'type-label rounded-pill inline-flex min-h-10 max-w-full shrink-0 cursor-pointer items-center gap-2 py-2 ps-4 pe-3 text-start data-disabled:cursor-not-allowed',
+          'type-label rounded-pill gap-space-2 py-space-2 ps-space-4 pe-space-3 inline-flex min-h-10 max-w-full shrink-0 cursor-pointer items-center text-start data-disabled:cursor-not-allowed',
           labelAboveOnMobile && 'w-full',
           outlinedControl,
         )}
@@ -113,16 +115,16 @@ export function SelectButton({
       <SelectContent
         align="start"
         sideOffset={4}
-        className="rounded-medium border-border-control bg-surface-raised text-text-primary max-h-80 min-w-55 overflow-y-auto border p-2"
+        className="rounded-medium border-border-control bg-surface-raised text-text-primary p-space-2 max-h-80 min-w-55 overflow-y-auto border"
       >
         {groupsOf(options).map(([group, items], index) =>
           group ? (
             <Fragment key={group}>
               {index > 0 && (
-                <SelectSeparator className="bg-border-subtle my-2 h-px" />
+                <SelectSeparator className="bg-border-subtle my-space-2 h-px" />
               )}
               <SelectGroup>
-                <SelectGroupLabel className="type-caption-strong text-text-secondary px-4 py-2">
+                <SelectGroupLabel className="type-caption-strong text-text-secondary px-space-4 py-space-2">
                   {group}
                 </SelectGroupLabel>
                 {items.map((option) => (

@@ -33,7 +33,7 @@ export function ActionCopyValue({
 }: {
   value: string;
   label?: string;
-  displayValue?: string;
+  displayValue?: ReactNode;
 }) {
   const t = useActionCardTranslations();
   const [outcome, setOutcome] = useState('');

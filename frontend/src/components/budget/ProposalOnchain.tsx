@@ -1,7 +1,8 @@
 'use client';
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { AdaAmount, DateValue } from '@/components/formatting/Values';
+import { Money } from '@/components/formatting/Money';
+import { DateValue } from '@/components/formatting/Values';
 import { ActionId } from '@/components/governance/ActionId';
 import { GovernanceTallyRows } from '@/components/governance/GovernanceTallyRows';
 import { Badge } from '@/components/ui/Badge';
@@ -10,7 +11,6 @@ import { Link } from '@/components/ui/Link';
 import { canonicalActionId } from '@/lib/external/urls';
 import { httpsDestination } from '@/lib/userMarkdown';
 import { referenceType, referenceStatusLabel } from '@/lib/governanceReference';
-import { lovelaceAdaValue } from '@/lib/valueFormatters';
 import type { ProposalRecord } from '@/lib/proposalDetail';
 import { BUILDER_DAO_GROUP } from '@/lib/fundingGroups';
 import {
@@ -48,7 +48,7 @@ export function ProposalFact({
   figure?: ProposalFigure;
 }) {
   return figure && 'value' in figure ? (
-    <AdaAmount value={figure.value} context="signing" />
+    <Money value={figure.value} context="signing" />
   ) : (
     <FigureStub
       metric={label}
@@ -137,7 +137,7 @@ export function ProposalOnchain({ record }: { record: ProposalRecord }) {
     value === null || value === undefined ? (
       missing()
     ) : (
-      <AdaAmount value={lovelaceAdaValue(value)} context="signing" />
+      <Money lovelace={value} context="signing" />
     );
   const distribution = chain?.distribution;
   const problem = distribution && trackingProblem(distribution);

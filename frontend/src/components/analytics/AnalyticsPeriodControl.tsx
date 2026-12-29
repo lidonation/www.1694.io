@@ -114,7 +114,7 @@ export function AnalyticsPeriodControl({
             disabled={currentEpoch === null}
             aria-label={t('periodControl', { range: label })}
             className={cx(
-              'type-label rounded-pill flex min-h-11 max-w-full items-center gap-2 px-4 py-2 text-start',
+              'type-label rounded-pill gap-space-2 px-space-4 py-space-2 flex min-h-11 max-w-full items-center text-start',
               outlinedControl,
             )}
           >
@@ -126,7 +126,7 @@ export function AnalyticsPeriodControl({
               align="start"
               sideOffset={4}
               collisionPadding={16}
-              className="border-border-control bg-surface-raised rounded-medium max-h-[var(--available-height,24rem)] w-[min(21.25rem,calc(100dvw-2rem))] overflow-y-auto border p-2"
+              className="border-border-control bg-surface-raised rounded-medium p-space-2 max-h-[var(--available-height,24rem)] w-[min(21.25rem,calc(100dvw-2rem))] overflow-y-auto border"
             >
               <PopoverTitle className="sr-only">{t('period')}</PopoverTitle>
               <ul>
@@ -213,7 +213,7 @@ export function AnalyticsPeriodControl({
 }
 
 const optionClass = cx(
-  'type-body text-text-primary rounded-small ui-hover:bg-state-hover aria-pressed:bg-surface-sunken flex min-h-11 w-full items-center justify-between gap-3 px-3 py-2 text-start aria-pressed:font-semibold',
+  'type-body text-text-primary rounded-small ui-hover:bg-state-hover aria-pressed:bg-surface-sunken flex min-h-11 w-full items-center justify-between gap-space-3 px-space-3 py-space-2 text-start aria-pressed:font-semibold',
   'ui-focus:-outline-offset-2',
   focusRing,
 );

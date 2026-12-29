@@ -289,7 +289,7 @@ export function EntityWalletSigning({
         <p>{t('expected', { address: stakeAddress })}</p>
       )}
       {offline && (
-        <div className="grid min-w-0 justify-items-start gap-3">
+        <div className="gap-space-3 grid min-w-0 justify-items-start">
           <SignerCommand command={command} />
           <SignerJSONInput
             key={offline.challengeId}

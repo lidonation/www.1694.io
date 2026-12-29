@@ -67,10 +67,10 @@ const TranslationBlock = () => {
 
   return (
     <div className="bg-white/50">
-      <div className="base_container flex flex-row items-center justify-start pb-3">
+      <div className="base_container pb-space-3 flex flex-row items-center justify-start">
         {!isMobile ? (
           <>
-            <div className="mr-10 flex shrink-0 flex-row items-center justify-center gap-2">
+            <div className="mr-space-7 gap-space-2 flex shrink-0 flex-row items-center justify-center">
               <p>Translation</p>
               <HtmlTooltip
                 title={
@@ -92,7 +92,7 @@ const TranslationBlock = () => {
                 <img src="/svgs/info-circle.svg" alt="info" />
               </HtmlTooltip>
             </div>
-            <div className="flex flex-row gap-5">
+            <div className="gap-space-5 flex flex-row">
               {flags.map((flag) => (
                 <div key={flag.icon} className="cursor-pointer">
                   <img src={flag.icon} alt="Flag" />
@@ -112,7 +112,7 @@ const TranslationBlock = () => {
                 id="panel1-header"
                 onClick={() => setIsAccordionExpanded(!isAccordionExpanded)}
               >
-                <div className="mr-5 flex shrink-0 flex-row items-center justify-center gap-2 lg:mr-10">
+                <div className="mr-space-5 gap-space-2 lg:mr-space-7 flex shrink-0 flex-row items-center justify-center">
                   <p>Translation</p>
                   <HtmlTooltip
                     title={
@@ -144,11 +144,11 @@ const TranslationBlock = () => {
                   </HtmlTooltip>
                 </div>
               </AccordionSummary>
-              <AccordionDetails className="grid grid-cols-3 gap-2">
+              <AccordionDetails className="gap-space-2 grid grid-cols-3">
                 {flags.map((flag) => (
                   <div
                     key={flag.icon}
-                    className="flex cursor-pointer items-center justify-center pt-1"
+                    className="pt-space-1 flex cursor-pointer items-center justify-center"
                   >
                     <img src={flag.icon} alt="Flag" />
                   </div>

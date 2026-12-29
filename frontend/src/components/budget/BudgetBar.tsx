@@ -1,5 +1,6 @@
 'use client';
 import { useLocale } from 'next-intl';
+import { Money } from '@/components/formatting/Money';
 import { adaValue, lovelaceAdaValue } from '@/lib/valueFormatters';
 export type BudgetBarPart = {
   key: string;
@@ -69,7 +70,7 @@ export function BudgetBar({
       {total > BigInt(0) && (
         <div
           aria-hidden="true"
-          className="border-border-control flex h-3 overflow-hidden rounded-sm border"
+          className="border-border-control rounded-small flex h-3 overflow-hidden border"
         >
           {parts.map((part, index) => (
             <span
@@ -89,11 +90,16 @@ export function BudgetBar({
           <li key={part.key} className="gap-space-2 flex items-start">
             <span
               aria-hidden="true"
-              className={`mt-1 h-3 w-3 shrink-0 border ${pattern(part.styleIndex ?? index).className}`}
+              className={`mt-space-1 h-3 w-3 shrink-0 border ${pattern(part.styleIndex ?? index).className}`}
               style={pattern(part.styleIndex ?? index).style}
             />
             <span>
-              {part.label}: {formatBudgetValue(part.value, locale, amount)}
+              {part.label}:{' '}
+              {amount ? (
+                <Money lovelace={part.value} context="signing" />
+              ) : (
+                formatBudgetValue(part.value, locale)
+              )}
             </span>
           </li>
         ))}

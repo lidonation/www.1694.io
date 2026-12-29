@@ -80,7 +80,7 @@ const CopySnippet = ({
 
   return (
     <>
-      <div className="flex items-center gap-2">
+      <div className="gap-space-2 flex items-center">
         {isError && <img src="/svgs/alert-circle.svg" alt="error" />}
         <Typography variant="body2">{extraText}</Typography>
       </div>

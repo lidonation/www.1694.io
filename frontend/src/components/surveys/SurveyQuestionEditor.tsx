@@ -54,12 +54,12 @@ function Labels({
   const t = useTranslations('surveyBuilder');
   const name = useId();
   return (
-    <fieldset className="space-y-2">
+    <fieldset className="space-y-space-2">
       <legend className="type-label">{title}</legend>
       {labels.map((label, index) => {
         const bytes = byteLength(label);
         return (
-          <div key={index} className="flex flex-wrap items-center gap-2">
+          <div key={index} className="gap-space-2 flex flex-wrap items-center">
             <div className="min-w-0 flex-1">
               <Field
                 label={`${title} ${index + 1}`}
@@ -123,11 +123,11 @@ export function SurveyQuestionEditor({
   const id = useId();
   const issue = questionIssue(q);
   return (
-    <fieldset className="rounded-medium border-border-subtle bg-surface-raised space-y-4 border p-4">
+    <fieldset className="rounded-medium border-border-subtle bg-surface-raised space-y-space-4 p-space-4 border">
       <legend className="type-title-sm">
         {index + 1}. {t(`type.${q.type}`)}
       </legend>
-      <div className="flex flex-wrap gap-2">
+      <div className="gap-space-2 flex flex-wrap">
         <Button
           type="button"
           variant="text"
@@ -168,7 +168,7 @@ export function SurveyQuestionEditor({
         />
       )}
       {(q.type === 2 || q.type === 3 || q.type === 4) && (
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="gap-space-3 grid sm:grid-cols-3">
           <SurveyInteger
             label={t('minimum')}
             value={q.min}
@@ -226,7 +226,7 @@ export function SurveyQuestionEditor({
               }
             />
           ) : (
-            <div className="grid gap-3 sm:grid-cols-3">
+            <div className="gap-space-3 grid sm:grid-cols-3">
               {(['min', 'max', 'step'] as const).map((field) => {
                 const scale = q.scale;
                 if (scale.kind !== 'numeric') return null;

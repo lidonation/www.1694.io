@@ -58,22 +58,22 @@ export function ProfileScorecard({
   const format = new Intl.NumberFormat(locale);
   const status = rationaleStatus[rationale.kind];
   return (
-    <section className="bg-surface-raised border-border-subtle tablet:p-6 min-w-0 rounded-xl border p-5 wrap-anywhere">
-      <h3 className="type-title-md mb-4">{t('title')}</h3>
+    <section className="bg-surface-raised border-border-subtle tablet:p-space-5 p-space-5 rounded-large min-w-0 border wrap-anywhere">
+      <h3 className="type-title-md mb-space-4">{t('title')}</h3>
       {automatic ? (
         <p>{t('automatic')}</p>
       ) : (
         <>
-          <dl className="flex flex-col gap-4">
+          <dl className="gap-space-4 flex flex-col">
             <div>
               <dt className="type-title-sm">{publicText('participation')}</dt>
-              <dd className="mt-1">
+              <dd className="mt-space-1">
                 <ProfileParticipation {...participation} variant="scorecard" />
               </dd>
             </div>
             <div>
               <dt className="type-title-sm">{t('rationale')}</dt>
-              <dd className="type-caption mt-1 flex flex-col gap-1">
+              <dd className="type-caption mt-space-1 gap-space-1 flex flex-col">
                 <span
                   aria-live="polite"
                   role="status"
@@ -107,11 +107,13 @@ export function ProfileScorecard({
             </div>
             <div>
               <dt className="type-title-sm">{t('alignment')}</dt>
-              <dd className="type-caption mt-1">{t('alignmentUnavailable')}</dd>
+              <dd className="type-caption mt-space-1">
+                {t('alignmentUnavailable')}
+              </dd>
             </div>
           </dl>
           <Link
-            className={`text-action-primary mt-4 inline-block rounded underline ${focusRing}`}
+            className={`text-action-primary mt-space-4 rounded-small inline-block underline ${focusRing}`}
             href={profileTabPath(drepId, 'votes')}
           >
             {publicText('seeVotes')}

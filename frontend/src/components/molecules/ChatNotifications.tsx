@@ -295,7 +295,7 @@ export function ChatNotifications({
       );
     if (connected)
       return (
-        <div className="flex flex-wrap justify-end gap-1">
+        <div className="gap-space-1 flex flex-wrap justify-end">
           {guided && !setupOpen && (
             <Button
               variant="text"
@@ -311,7 +311,7 @@ export function ChatNotifications({
     const connectable = !unsupported();
     if (!connectable && !linked) return null;
     return (
-      <div className="flex flex-wrap justify-end gap-1">
+      <div className="gap-space-1 flex flex-wrap justify-end">
         {connectable && (
           <Button variant="secondary" disabled={busy} onClick={connect}>
             {m('Link')}
@@ -367,18 +367,18 @@ export function ChatNotifications({
       return (
         <div
           data-testid={`${channel}-link-steps`}
-          className="bg-status-info-bg text-status-info rounded-medium flex gap-3 p-3"
+          className="bg-status-info-bg text-status-info rounded-medium gap-space-3 p-space-3 flex"
         >
           <Icon name="info" size={20} />
           <div className="min-w-0 flex-1">
             <p className="type-body-strong">
               {m(connected ? 'RelinkTitle' : 'LinkTitle')}
             </p>
-            <ol className="type-body-small text-text-primary mt-2 list-decimal space-y-2 pl-5">
+            <ol className="type-body-small text-text-primary mt-space-2 space-y-space-2 pl-space-5 list-decimal">
               {link.invite && (
                 <li>
                   {m('StepJoin')}
-                  <div className="mt-2">
+                  <div className="mt-space-2">
                     <Button variant="secondary" href={link.invite} external>
                       {m('Join')}
                     </Button>
@@ -387,7 +387,7 @@ export function ChatNotifications({
               )}
               <li>
                 {m('StepOpen')}
-                <div className="mt-2">
+                <div className="mt-space-2">
                   <Button variant="secondary" href={link.url} external>
                     {m('Open')}
                   </Button>
@@ -395,10 +395,10 @@ export function ChatNotifications({
               </li>
               <li>{m('StepStart')}</li>
             </ol>
-            <p className="type-caption text-text-secondary mt-3">
+            <p className="type-caption text-text-secondary mt-space-3">
               {m('Verify', { seconds: link.expiresInSeconds })}
             </p>
-            <div className="mt-2 flex flex-wrap gap-2">
+            <div className="mt-space-2 gap-space-2 flex flex-wrap">
               <Button
                 variant="primary"
                 disabled={busy}
@@ -428,17 +428,17 @@ export function ChatNotifications({
       return (
         <div
           data-testid={`${channel}-relink`}
-          className="bg-status-warning-bg text-status-warning rounded-medium flex gap-3 p-3"
+          className="bg-status-warning-bg text-status-warning rounded-medium gap-space-3 p-space-3 flex"
         >
           <Icon name="triangle-alert" size={20} />
           <div className="min-w-0 flex-1">
             <p className="type-body-strong">
               {m('FailedTitle', { count: status.failed })}
             </p>
-            <p className="type-body-small text-text-primary mt-1">
+            <p className="type-body-small text-text-primary mt-space-1">
               {m('FailedDetail')}
             </p>
-            <div className="mt-2 flex flex-wrap gap-2">
+            <div className="mt-space-2 gap-space-2 flex flex-wrap">
               {!unsupported() && (
                 <Button variant="primary" disabled={busy} onClick={connect}>
                   {m('RelinkAction')}
@@ -461,14 +461,14 @@ export function ChatNotifications({
 
   return (
     <div
-      className="space-y-3"
+      className="space-y-space-3"
       aria-busy={busy}
       data-chat-state={
         failing ? 'failing' : linking ? 'linking' : connected ? 'on' : 'off'
       }
     >
       {calloutTarget ? createPortal(callout(), calloutTarget) : callout()}
-      <div className="flex min-h-12 flex-wrap items-center gap-3">
+      <div className="gap-space-3 flex min-h-12 flex-wrap items-center">
         <span
           aria-hidden="true"
           className={cx(

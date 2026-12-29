@@ -41,7 +41,7 @@ export function OlderVersionNotice({
       <span lang="en">{version.name}</span>
     );
   return (
-    <div className="flex flex-col gap-2">
+    <div className="gap-space-2 flex flex-col">
       <Alert
         kind={expired ? 'warning' : 'info'}
         title={t.rich(titleKey, { v: version.name, name: englishText })}
@@ -49,7 +49,7 @@ export function OlderVersionNotice({
         {description}
       </Alert>
       {current ? (
-        <div className="constitution-notice-actions flex flex-wrap gap-x-4 gap-y-2">
+        <div className="constitution-notice-actions gap-x-space-4 gap-y-space-2 flex flex-wrap">
           <Link href={constitutionPath}>{t('readInForce')}</Link>
           <Link href={constitutionCompareHref(version.id, current.id)}>
             {t('compareWithInForce')}

@@ -38,8 +38,8 @@ const noop = () => {};
 
 function State({ name, children }: { name: string; children: ReactNode }) {
   return (
-    <figure className="flex flex-col items-start gap-2">
-      <div className="flex min-h-12 items-center p-1">{children}</div>
+    <figure className="gap-space-2 flex flex-col items-start">
+      <div className="p-space-1 flex min-h-12 items-center">{children}</div>
       <figcaption className="type-caption text-text-secondary">
         {name}
       </figcaption>
@@ -49,9 +49,9 @@ function State({ name, children }: { name: string; children: ReactNode }) {
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="flex flex-col gap-4">
+    <section className="gap-space-4 flex flex-col">
       <h3 className="type-title-sm">{title}</h3>
-      <div className="flex flex-wrap items-start gap-x-6 gap-y-4">
+      <div className="gap-x-space-5 gap-y-space-4 flex flex-wrap items-start">
         {children}
       </div>
     </section>
@@ -100,7 +100,7 @@ function Gallery({ theme }: { theme: string }) {
           </Button>
         </State>
         <State name="external">
-          <div className="flex flex-col gap-2">
+          <div className="gap-space-2 flex flex-col">
             <Button
               variant="secondary"
               href={externalUrl('govtoolHome')}
@@ -341,9 +341,9 @@ function Gallery({ theme }: { theme: string }) {
 export function ComponentGallery() {
   return (
     <div className="min-h-screen">
-      <div className="bg-surface-page px-4 pt-8 pb-4 md:px-10">
+      <div className="bg-surface-page px-space-4 pt-space-6 pb-space-4 md:px-space-7">
         <h1 className="type-title-xl">Components</h1>
-        <p className="type-body text-text-secondary mt-2 max-w-180">
+        <p className="type-body text-text-secondary mt-space-2 max-w-180">
           Development only. Every shared control and state from the library, in
           both themes, to compare with the Components boards. Hover and focus
           are drawn; the controls also respond to the pointer and keyboard.
@@ -354,7 +354,7 @@ export function ComponentGallery() {
           key={theme.id}
           data-theme={theme.id}
           aria-labelledby={`theme-${theme.id}`}
-          className={`${theme.scheme} bg-surface-page text-text-primary flex flex-col gap-8 px-4 py-8 md:px-10`}
+          className={`${theme.scheme} bg-surface-page text-text-primary gap-space-6 px-space-4 py-space-6 md:px-space-7 flex flex-col`}
         >
           <h2 id={`theme-${theme.id}`} className="type-title-md">
             {theme.name}

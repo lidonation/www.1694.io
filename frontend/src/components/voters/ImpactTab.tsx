@@ -224,7 +224,7 @@ export function ImpactComposition({
       <div
         aria-busy="true"
         aria-label={t('loading')}
-        className="flex flex-col gap-6"
+        className="gap-space-5 flex flex-col"
       >
         {[1, 2, 3].map((key) => (
           <div key={key} data-impact-vote-placeholder="" className={impactCard}>
@@ -281,7 +281,7 @@ export function ImpactComposition({
   } else
     body = (
       <>
-        <ul className="flex min-w-0 flex-col gap-6">
+        <ul className="gap-space-5 flex min-w-0 flex-col">
           {rows.map((row) => (
             <li
               key={`${row.gov_action_proposal_id}:${row.view ?? row.delegation_period?.kind}:${row.delegation_period?.id ?? ''}`}
@@ -313,7 +313,7 @@ export function ImpactComposition({
     <section
       ref={tab}
       aria-labelledby="impact-tab"
-      className="flex min-w-0 flex-col gap-6"
+      className="gap-space-5 flex min-w-0 flex-col"
     >
       <h2 id="impact-tab" className="sr-only">
         {voter('impact')}
@@ -322,7 +322,7 @@ export function ImpactComposition({
         <h3
           ref={heading}
           tabIndex={-1}
-          className={`type-title-md mb-2 ${focusRing}`}
+          className={`type-title-md mb-space-2 ${focusRing}`}
         >
           {t(ownPage ? 'ownHeading' : 'heading')}
         </h3>
@@ -342,7 +342,7 @@ export function ImpactComposition({
         </Alert>
       )}
       {data && (error || freshness !== 'current') && (
-        <div className="flex flex-col gap-3">
+        <div className="gap-space-3 flex flex-col">
           <Alert kind="warning" title={freshnessMessage} announce={false}>
             {t('keepRecord')}
           </Alert>
@@ -367,7 +367,7 @@ export function ImpactComposition({
       )}
       <div
         data-impact-filter=""
-        className="flex min-w-0 flex-wrap items-center justify-between gap-4"
+        className="gap-space-4 flex min-w-0 flex-wrap items-center justify-between"
       >
         {loading ? (
           <Skeleton className="h-10 w-60" />
@@ -408,7 +408,7 @@ export function ImpactComposition({
             />
           )}
           <div
-            className="impact-votes flex min-w-0 flex-col gap-6"
+            className="impact-votes gap-space-5 flex min-w-0 flex-col"
             aria-busy={busy || undefined}
           >
             {body}
@@ -421,11 +421,11 @@ export function ImpactComposition({
               aria-busy={loading || undefined}
               className={`${impactCard} impact-by-drep`}
             >
-              <h3 className="type-title-sm mb-4">{t('byDrep')}</h3>
+              <h3 className="type-title-sm mb-space-4">{t('byDrep')}</h3>
               {loading ? (
                 <Skeleton className="h-40 w-full" />
               ) : (
-                <ul className="flex min-w-0 flex-col gap-4">
+                <ul className="gap-space-4 flex min-w-0 flex-col">
                   {automatic && (
                     <li>
                       <span className="type-label">{optionName}</span>{' '}
@@ -444,7 +444,7 @@ export function ImpactComposition({
                     return (
                       <li
                         key={item.id}
-                        className="flex min-w-0 flex-col items-start gap-1"
+                        className="gap-space-1 flex min-w-0 flex-col items-start"
                       >
                         <Link href={drepLinkPath(item.id)}>
                           <span
@@ -480,8 +480,8 @@ export function ImpactComposition({
             aria-label={t('sources')}
             className={`${impactCard} impact-sources`}
           >
-            <h3 className="type-title-sm mb-4">{t('sources')}</h3>
-            <dl className="type-body-small flex flex-col gap-3">
+            <h3 className="type-title-sm mb-space-4">{t('sources')}</h3>
+            <dl className="type-body-small gap-space-3 flex flex-col">
               <div>
                 <dt className="type-label">{t('chainTitle')}</dt>
                 <dd className="text-text-secondary">
@@ -506,7 +506,7 @@ export function ImpactComposition({
       </div>
       <BreadcrumbNotice>
         {data && (
-          <p className="type-caption text-text-secondary flex flex-wrap items-center gap-2">
+          <p className="type-caption text-text-secondary gap-space-2 flex flex-wrap items-center">
             {t('onChain')} · <NetworkLabel network={CONFIGURED_NETWORK} /> ·{' '}
             {data.updatedAt ? (
               <>

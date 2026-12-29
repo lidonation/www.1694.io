@@ -27,7 +27,7 @@ export function SurveyResultChart({
   const id = useId();
   if (!rows.length) return null;
   return (
-    <div className="space-y-2">
+    <div className="space-y-space-2">
       <ChartTableSwitch
         table={table}
         onChange={setTable}
@@ -53,10 +53,10 @@ export function SurveyResultChart({
             ]}
           />
         ) : (
-          <ul aria-label={caption} className="space-y-2">
+          <ul aria-label={caption} className="space-y-space-2">
             {rows.map(({ key, label, value, ratio }) => (
-              <li key={key} className="space-y-1">
-                <div className="type-body-small flex flex-wrap justify-between gap-x-3 wrap-anywhere">
+              <li key={key} className="space-y-space-1">
+                <div className="type-body-small gap-x-space-3 flex flex-wrap justify-between wrap-anywhere">
                   <span>{label}</span>
                   <span>{value}</span>
                 </div>
@@ -64,7 +64,7 @@ export function SurveyResultChart({
                   aria-hidden="true"
                   viewBox="0 0 100 8"
                   preserveAspectRatio="none"
-                  className="bg-surface-sunken block h-2 w-full rounded-full"
+                  className="bg-surface-sunken rounded-pill block h-2 w-full"
                 >
                   <rect
                     x={0}

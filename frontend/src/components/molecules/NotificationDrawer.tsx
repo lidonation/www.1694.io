@@ -250,7 +250,7 @@ function NotificationDropdown({
   function when(item: Notification) {
     const date = new Date(item.createdAt);
     return (
-      <p className="type-caption text-text-secondary mt-1">
+      <p className="type-caption text-text-secondary mt-space-1">
         {!Number.isNaN(date.getTime()) && (
           <DateValue
             value={date}
@@ -267,7 +267,7 @@ function NotificationDropdown({
     !item.isRead && (
       <span
         aria-hidden="true"
-        className="bg-action-primary mt-1.5 size-2 shrink-0 rounded-full"
+        className="bg-action-primary mt-space-2 rounded-pill size-2 shrink-0"
       />
     );
 
@@ -324,7 +324,7 @@ function NotificationDropdown({
               <div className="type-body-small text-text-secondary break-words [&_a]:underline">
                 <p>{notice.body}</p>
                 {notice.lines.length > 0 && (
-                  <ul className="my-1 list-disc ps-5">
+                  <ul className="my-space-1 ps-space-5 list-disc">
                     {notice.lines.map((line, index) => (
                       <li key={index}>{line}</li>
                     ))}
@@ -389,7 +389,7 @@ function NotificationDropdown({
                 ),
               })}
             </span>
-            <span className="mt-1 flex flex-wrap gap-1.5">
+            <span className="mt-space-1 gap-space-2 flex flex-wrap">
               {entry.votes.map(({ item, vote }) => (
                 <VoteChip key={item.id} vote={vote.vote} />
               ))}
@@ -397,7 +397,7 @@ function NotificationDropdown({
           </span>
           <span
             aria-hidden="true"
-            className="bg-action-primary mt-1.5 size-2 shrink-0 rounded-full"
+            className="bg-action-primary mt-space-2 rounded-pill size-2 shrink-0"
           />
           <span
             className={cx(
@@ -415,7 +415,7 @@ function NotificationDropdown({
             {entry.votes.map(({ item, vote }) => (
               <li
                 key={item.id}
-                className={cx(row, 'px-0 py-2 pr-4 last:border-0')}
+                className={cx(row, 'py-space-2 pr-space-4 px-0 last:border-0')}
               >
                 <div className="min-w-0 flex-1">
                   <p className="type-body-small break-words">
@@ -447,11 +447,11 @@ function NotificationDropdown({
 
   function outage() {
     return (
-      <div className="px-4 py-6">
+      <div className="px-space-4 py-space-5">
         <p role="alert" className="type-body-strong">
           {t('error')}
         </p>
-        <p className="type-body text-text-secondary mt-2 mb-4">
+        <p className="type-body text-text-secondary mt-space-2 mb-space-4">
           {t('errorDetail')}
         </p>
         <Button
@@ -470,14 +470,14 @@ function NotificationDropdown({
   function contents() {
     if (waiting)
       return (
-        <p role="status" className="type-body px-4 py-6">
+        <p role="status" className="type-body px-space-4 py-space-5">
           {t('loading')}
         </p>
       );
     if (!signedIn && !failed)
       return (
-        <div className="px-4 py-6">
-          <p className="type-body mb-4">{t('signedOut')}</p>
+        <div className="px-space-4 py-space-5">
+          <p className="type-body mb-space-4">{t('signedOut')}</p>
           <PopoverClose
             render={
               <Button onClick={() => openModal(ModalType.LOGIN)}>
@@ -491,7 +491,7 @@ function NotificationDropdown({
       );
     if (!recipientId && !governance && !failed)
       return (
-        <p role="alert" className="type-body px-4 py-6">
+        <p role="alert" className="type-body px-space-4 py-space-5">
           {t('sessionUnavailable')}
         </p>
       );
@@ -509,7 +509,10 @@ function NotificationDropdown({
           )}
         </ul>
         {updateError && (
-          <p role="alert" className="type-caption text-status-danger px-4 py-2">
+          <p
+            role="alert"
+            className="type-caption text-status-danger px-space-4 py-space-2"
+          >
             {t('updateError')}
           </p>
         )}
@@ -533,7 +536,7 @@ function NotificationDropdown({
           {count > 0 && (
             <span
               aria-hidden="true"
-              className="bg-action-primary text-action-on-primary type-caption-strong absolute -top-1 -right-1 flex min-h-5 min-w-5 items-center justify-center rounded-full px-1"
+              className="bg-action-primary text-action-on-primary type-caption-strong px-space-1 rounded-pill absolute -top-1 -right-1 flex min-h-5 min-w-5 items-center justify-center"
             >
               {count > 99 ? '99+' : count}
             </span>
@@ -551,7 +554,7 @@ function NotificationDropdown({
         finalFocus="trigger"
         className="border-border-subtle bg-surface-raised text-text-primary rounded-large z-50 max-h-[var(--available-height,80vh)] w-96 max-w-[calc(100vw-2rem)] overflow-y-auto border shadow-lg"
       >
-        <div className="border-border-subtle flex items-center justify-between border-b py-2 pr-2 pl-4">
+        <div className="border-border-subtle py-space-2 pr-space-2 pl-space-4 flex items-center justify-between border-b">
           <PopoverTitle className="type-body-strong">{t('title')}</PopoverTitle>
           <PopoverClose
             render={
@@ -577,7 +580,7 @@ function NotificationDropdown({
           ))}
         {contents()}
         {sessionSettled && sessionError && !failed && outage()}
-        <div className="border-border-subtle bg-surface-raised sticky bottom-0 flex items-center justify-between gap-2 border-t p-2">
+        <div className="border-border-subtle bg-surface-raised gap-space-2 p-space-2 sticky bottom-0 flex items-center justify-between border-t">
           {showMarkAll && (
             <Button
               variant="text"
@@ -597,7 +600,7 @@ function NotificationDropdown({
             render={
               <LocaleLink
                 href="/notifications/settings"
-                className={`type-label text-action-primary ui-hover:bg-surface-sunken rounded-pill ml-auto inline-flex h-10 items-center gap-1 px-4 ${focusRing}`}
+                className={`type-label text-action-primary ui-hover:bg-surface-sunken rounded-pill gap-space-1 px-space-4 ml-auto inline-flex h-10 items-center ${focusRing}`}
               />
             }
           >
@@ -614,15 +617,15 @@ function NotificationDropdown({
 const shortAction = (id: string) =>
   id.length <= 20 ? id : `${id.slice(0, 8)}…${id.slice(-8)}`;
 const row =
-  'group/row border-border-subtle relative flex items-start gap-2.5 border-b px-4 py-3 last:border-0 [@media(hover:none)]:pr-12';
+  'group/row border-border-subtle relative flex items-start gap-space-3 border-b px-space-4 py-space-3 last:border-0 [@media(hover:none)]:pr-space-7';
 const unreadRow = 'bg-action-primary/5';
-const ring = 'mb-1 flex size-12 items-center justify-center rounded-full';
+const ring = 'mb-space-1 flex size-12 items-center justify-center rounded-pill';
 
 function NoticeIcon() {
   return (
     <span
       aria-hidden="true"
-      className="bg-surface-sunken text-text-secondary flex size-8 shrink-0 items-center justify-center rounded-full"
+      className="bg-surface-sunken text-text-secondary rounded-pill flex size-8 shrink-0 items-center justify-center"
     >
       <Icon name="bell" size={16} />
     </span>
@@ -634,7 +637,7 @@ function VoteChip({ vote }: { vote: FollowedVote['vote'] }) {
   return (
     <span
       className={cx(
-        'type-caption-strong rounded-pill inline-flex px-2 py-0.5 align-middle',
+        'type-caption-strong rounded-pill px-space-2 py-space-1 inline-flex align-middle',
         vote === 'Yes' && 'bg-status-success-bg text-status-success',
         vote === 'No' && 'bg-status-danger-bg text-status-danger',
         vote === 'Abstain' && 'bg-surface-sunken text-text-secondary',
@@ -655,7 +658,7 @@ function CaughtUp({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="border-border-subtle flex flex-col items-center gap-2 border-b px-7 py-9 text-center last:border-0">
+    <div className="border-border-subtle gap-space-2 px-space-6 py-space-6 flex flex-col items-center border-b text-center last:border-0">
       <span
         aria-hidden="true"
         className={cx(ring, 'bg-status-success-bg text-status-success')}
@@ -713,7 +716,7 @@ function EmptyInbox({
         <LocaleLink
           href="/notifications/settings"
           className={cx(
-            'type-label text-action-primary ui-hover:bg-surface-sunken rounded-pill inline-flex h-10 items-center px-4',
+            'type-label text-action-primary ui-hover:bg-surface-sunken rounded-pill px-space-4 inline-flex h-10 items-center',
             focusRing,
           )}
         />
@@ -734,7 +737,7 @@ function EmptyInbox({
       />
     );
   return (
-    <div className="border-border-subtle flex flex-col items-center gap-2 border-b px-7 py-9 text-center last:border-0">
+    <div className="border-border-subtle gap-space-2 px-space-6 py-space-6 flex flex-col items-center border-b text-center last:border-0">
       <span
         aria-hidden="true"
         className={cx(ring, 'bg-surface-sunken text-text-secondary')}
@@ -746,7 +749,7 @@ function EmptyInbox({
         {t('firstRunDetail')}
       </p>
       {drep && (
-        <div className="border-border-subtle rounded-medium mt-2 flex w-full items-center gap-2.5 border px-3 py-2.5 text-start">
+        <div className="border-border-subtle rounded-medium mt-space-2 gap-space-3 px-space-3 py-space-3 flex w-full items-center border text-start">
           <DRepAvatar decorative size="sm" drepId={drep} name={name} />
           <div className="min-w-0 flex-1">
             <p className="type-body-small truncate font-semibold">{name}</p>
@@ -791,7 +794,7 @@ function ChatAlert({
       render={
         <LocaleLink
           href="/notifications/settings"
-          className={`bg-status-warning-bg text-text-primary border-border-subtle flex gap-3 border-b px-4 py-3 no-underline ${focusRing}`}
+          className={`bg-status-warning-bg text-text-primary border-border-subtle gap-space-3 px-space-4 py-space-3 flex border-b no-underline ${focusRing}`}
         />
       }
     >

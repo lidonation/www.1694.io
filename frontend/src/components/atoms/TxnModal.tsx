@@ -250,7 +250,7 @@ const CardanoTxModal = ({
     return (
       <>
         <DialogTitle>{t('offlineTitle')}</DialogTitle>
-        <DialogContent className="space-y-4">
+        <DialogContent className="space-y-space-4">
           <SignerCommand
             command={`cardano-signer sign --cip30 --json --data-hex ${dataHex} --secret-key ${key}.skey --address ${key}.addr${network}`}
           />
@@ -330,12 +330,12 @@ const CardanoTxModal = ({
           <Button
             variant="contained"
             handleClick={() => fileInputRef.current?.click()}
-            className="mb-2 w-full text-white"
+            className="mb-space-2 w-full text-white"
           >
             <img
               src="/svgs/download.svg"
               alt="upload"
-              className="mr-2 rotate-180"
+              className="mr-space-2 rotate-180"
             />
             {signedTxFile
               ? signedTxFile.name

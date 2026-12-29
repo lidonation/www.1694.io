@@ -92,7 +92,7 @@ export function SurveyOfflineSigning({
   if (sent) return null;
   if (state === 'expired' || state === 'rejected')
     return (
-      <div className="space-y-3">
+      <div className="space-y-space-3">
         <Alert kind="danger" title={t(state)}>
           {null}
         </Alert>

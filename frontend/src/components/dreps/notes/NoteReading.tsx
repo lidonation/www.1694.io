@@ -23,7 +23,7 @@ import type { NoteAuthorProfile } from '@/lib/noteAuthor';
 export function NoteAuthorRow({ author }: { author: NoteAuthorProfile }) {
   const t = useTranslations('noteDetail');
   return (
-    <div className="border-border-subtle flex min-w-0 flex-wrap items-center gap-3 border-y py-4">
+    <div className="border-border-subtle gap-space-3 py-space-4 flex min-w-0 flex-wrap items-center border-y">
       <DRepAvatar
         decorative
         size="lg"
@@ -41,7 +41,7 @@ export function NoteAuthorRow({ author }: { author: NoteAuthorProfile }) {
       <Link
         href={drepLinkPath(author.id)}
         className={cx(
-          'type-action text-action-primary inline-flex min-h-11 items-center underline',
+          'type-label text-action-primary inline-flex min-h-11 items-center underline',
           focusRing,
         )}
       >
@@ -66,7 +66,7 @@ export function NoteAudience({
   return (
     <aside
       aria-labelledby="note-audience"
-      className="border-border-subtle bg-surface-raised rounded-large h-fit min-w-0 space-y-3 border p-5"
+      className="border-border-subtle bg-surface-raised rounded-large space-y-space-3 p-space-5 h-fit min-w-0 border"
     >
       <h2 id="note-audience" className="type-title-sm">
         {t('audience')}
@@ -106,7 +106,7 @@ function NoteFile({ file }: { file: NoteUpload }) {
   if (!href) return null;
   if (file.mediaType.startsWith('image/'))
     return (
-      <figure className="space-y-2">
+      <figure className="space-y-space-2">
         {!failed ? (
           // eslint-disable-next-line @next/next/no-img-element -- Never put private attachments through the public Next image optimizer.
           <img
@@ -114,7 +114,7 @@ function NoteFile({ file }: { file: NoteUpload }) {
             crossOrigin="use-credentials"
             alt={file.caption || file.name}
             onError={() => setFailed(true)}
-            className="block h-auto max-w-full rounded"
+            className="rounded-small block h-auto max-w-full"
           />
         ) : (
           <p className="type-body-small">{t('fileUnavailable')}</p>
@@ -128,7 +128,7 @@ function NoteFile({ file }: { file: NoteUpload }) {
       </figure>
     );
   return (
-    <div className="border-border-subtle flex min-w-0 flex-wrap items-center justify-between gap-3 rounded border p-4">
+    <div className="border-border-subtle gap-space-3 p-space-4 rounded-small flex min-w-0 flex-wrap items-center justify-between border">
       <div className="min-w-0 flex-1">
         <p
           className="type-label wrap-anywhere"
@@ -147,7 +147,7 @@ function NoteFile({ file }: { file: NoteUpload }) {
         download={file.name}
         aria-label={t('downloadNamed', { name: file.name })}
         className={cx(
-          'type-action text-action-primary inline-flex min-h-11 items-center underline',
+          'type-label text-action-primary inline-flex min-h-11 items-center underline',
           focusRing,
         )}
       >
@@ -173,9 +173,9 @@ export function NoteReading({
   const date = (value: string) =>
     format.dateTime(new Date(value), { dateStyle: 'medium', timeZone: 'UTC' });
   return (
-    <div className="wide:grid-cols-[45rem_35rem] wide:justify-between lg:max-wide:grid-rows-[auto_1fr] grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,45rem)_minmax(0,18.75rem)] lg:justify-center">
-      <article className="w-full max-w-180 min-w-0 space-y-6 lg:col-start-1 lg:row-start-1">
-        <header className="space-y-3">
+    <div className="wide:grid-cols-[45rem_35rem] wide:justify-between lg:max-wide:grid-rows-[auto_1fr] gap-space-5 grid min-w-0 items-start lg:grid-cols-[minmax(0,45rem)_minmax(0,18.75rem)] lg:justify-center">
+      <article className="space-y-space-5 w-full max-w-180 min-w-0 lg:col-start-1 lg:row-start-1">
+        <header className="space-y-space-3">
           <p className="type-caption text-text-secondary">{t('source')}</p>
           <h1
             className="type-title-xl wrap-anywhere"
@@ -184,7 +184,7 @@ export function NoteReading({
           >
             {note.title}
           </h1>
-          <p className="type-caption text-text-secondary flex flex-wrap gap-x-3 gap-y-1">
+          <p className="type-caption text-text-secondary gap-x-space-3 gap-y-space-1 flex flex-wrap">
             <time dateTime={publishedAt}>{date(publishedAt)}</time>
             {editedAt && (
               <span>
@@ -215,7 +215,10 @@ export function NoteReading({
           <UserMarkdown source={note.content} uploads={note.uploads} />
         </div>
         {note.uploads.some((file) => noteFileUrl(file.url)) && (
-          <section aria-labelledby="note-attachments" className="space-y-4">
+          <section
+            aria-labelledby="note-attachments"
+            className="space-y-space-4"
+          >
             <h2 id="note-attachments" className="type-title-md">
               {t('attachments')}
             </h2>
@@ -225,11 +228,11 @@ export function NoteReading({
           </section>
         )}
         {note.links.length > 0 && (
-          <section aria-labelledby="note-links" className="space-y-3">
+          <section aria-labelledby="note-links" className="space-y-space-3">
             <h2 id="note-links" className="type-title-md">
               {t('links')}
             </h2>
-            <ul role="list" className="list-none space-y-3">
+            <ul role="list" className="space-y-space-3 list-none">
               {note.links.map((link, index) => {
                 const url = noteLink(link.url);
                 return (
@@ -269,19 +272,19 @@ export function NoteReading({
           </section>
         )}
         {tags.length > 0 && (
-          <section aria-labelledby="note-tags" className="space-y-3">
+          <section aria-labelledby="note-tags" className="space-y-space-3">
             <h2 id="note-tags" className="type-title-md">
               {t('tags')}
             </h2>
             <ul
               role="list"
-              className="flex list-none flex-wrap gap-2"
+              className="gap-space-2 flex list-none flex-wrap"
               translate="no"
             >
               {tags.map((tag) => (
                 <li
                   key={tag}
-                  className="type-caption bg-surface-sunken rounded-pill max-w-full px-3 py-1 wrap-anywhere"
+                  className="type-caption bg-surface-sunken rounded-pill px-space-3 py-space-1 max-w-full wrap-anywhere"
                 >
                   {tag}
                 </li>
@@ -290,8 +293,8 @@ export function NoteReading({
           </section>
         )}
       </article>
-      <div className="wide:sticky-rail wide:flex wide:flex-col wide:gap-6 contents min-w-0">
-        <div className="lg:max-wide:sticky-rail min-w-0 space-y-4 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+      <div className="wide:sticky-rail wide:flex wide:flex-col wide:gap-space-5 contents min-w-0">
+        <div className="lg:max-wide:sticky-rail space-y-space-4 min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
           <NoteAudience
             sharing={note.visibility}
             name={author.name}

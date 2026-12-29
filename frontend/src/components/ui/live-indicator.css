@@ -3,7 +3,7 @@
   --pulse-high: 1;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--spacing-space-2);
 }
 .home-live[data-live='true'] {
   --pulse-low: 0.7;

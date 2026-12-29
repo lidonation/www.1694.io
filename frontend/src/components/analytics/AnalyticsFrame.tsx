@@ -155,14 +155,14 @@ export function AnalyticsFrame({
   let sourceNotice: ReactNode = null;
   if (data.status === 'ready')
     sourceNotice = (
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <div className="gap-x-space-3 gap-y-space-1 flex flex-wrap items-center">
         <MetricsSource metrics={data.metrics} now={now} stale={stale} />
       </div>
     );
   if (data.status === 'loading')
     sourceNotice = (
       <div
-        className="flex min-h-6 flex-wrap items-center gap-3"
+        className="gap-space-3 flex min-h-6 flex-wrap items-center"
         aria-hidden="true"
       >
         <Skeleton className="h-4 w-28" />
@@ -215,7 +215,7 @@ export function AnalyticsFrame({
       ) : (
         <>
           {stale ? (
-            <div className="mt-space-4 flex flex-wrap items-center gap-3">
+            <div className="mt-space-4 gap-space-3 flex flex-wrap items-center">
               <p className="type-body-small text-text-secondary">
                 {relativeUpdate && endEpoch !== undefined ? (
                   <StaleDescription
@@ -283,7 +283,7 @@ export function AnalyticsFrame({
                 <div
                   role="group"
                   aria-label={t('showAs')}
-                  className="border-border-control bg-surface-raised rounded-pill flex max-w-full border p-0.5"
+                  className="border-border-control bg-surface-raised rounded-pill p-space-1 flex max-w-full border"
                 >
                   {(['chart', 'table'] as const).map((view) => (
                     <button
@@ -292,7 +292,7 @@ export function AnalyticsFrame({
                       aria-pressed={view === address.view}
                       onClick={() => select({ view })}
                       className={cx(
-                        'type-label text-text-primary rounded-pill not-aria-pressed:ui-hover:bg-state-hover aria-pressed:bg-action-primary aria-pressed:text-action-on-primary flex min-h-11 items-center justify-center gap-1.5 px-3 aria-pressed:font-semibold',
+                        'type-label text-text-primary rounded-pill not-aria-pressed:ui-hover:bg-state-hover aria-pressed:bg-action-primary aria-pressed:text-action-on-primary gap-space-2 px-space-3 flex min-h-11 items-center justify-center aria-pressed:font-semibold',
                         focusRing,
                       )}
                     >
@@ -346,7 +346,7 @@ function AnalyticsNavigation({
   return (
     <div
       ref={bar}
-      className="mt-space-5 bg-surface-page tablet:py-0 sticky top-0 z-20 py-2"
+      className="mt-space-5 bg-surface-page tablet:py-0 py-space-2 sticky top-0 z-20"
     >
       <div className="tablet:block hidden">
         <RouteNavigation

@@ -1,6 +1,7 @@
 'use client';
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
+import { Money } from '@/components/formatting/Money';
 import { InfoBubble } from '@/components/ui/InfoBubble';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -61,6 +62,8 @@ export function ChartCard(props: ChartCardProps) {
       : rows.filter((r) => r.epoch === selectedEpoch);
   const format = (value: ChartValue | null) =>
     formatChartValue(value, unit, locale);
+  const display = (value: ChartValue | null) =>
+    unit === 'ada' ? <Money value={value} context="signing" /> : format(value);
   const date = (value: string) =>
     new Intl.DateTimeFormat(locale, {
       day: 'numeric',
@@ -142,7 +145,7 @@ export function ChartCard(props: ChartCardProps) {
     ...series.map((s) => ({
       key: s.key,
       header: s.label,
-      cell: (row: ChartRow) => format(row.values[s.key]),
+      cell: (row: ChartRow) => display(row.values[s.key]),
       mono: true,
       align: 'end' as const,
     })),
@@ -186,7 +189,7 @@ export function ChartCard(props: ChartCardProps) {
       );
     if (status === 'error')
       return (
-        <div className="flex min-h-[320px] flex-col items-start justify-center gap-4">
+        <div className="gap-space-4 flex min-h-[320px] flex-col items-start justify-center">
           <p>{t('error')}</p>
           <Button variant="secondary" onClick={props.onRetry}>
             {t('retry')}
@@ -224,7 +227,7 @@ export function ChartCard(props: ChartCardProps) {
         <p
           data-testid="chart-reading"
           className={cx(
-            'type-caption border-border-subtle border-b py-2 wrap-anywhere',
+            'type-caption border-border-subtle py-space-2 border-b wrap-anywhere',
             !props.plotHeight && 'min-h-16',
           )}
         >
@@ -240,7 +243,7 @@ export function ChartCard(props: ChartCardProps) {
           aria-describedby={
             props.embedded ? `${id}-keys` : `${id}-keys ${id}-sentence`
           }
-          className={cx('rounded', focusRing)}
+          className={cx('rounded-small', focusRing)}
           onPointerMove={(event) => {
             if (event.pointerType !== 'touch') choose(event.clientX);
           }}
@@ -295,8 +298,8 @@ export function ChartCard(props: ChartCardProps) {
       data-chart-kind={props.kind}
       className={
         props.embedded
-          ? 'text-text-primary mt-4 min-w-0'
-          : 'bg-surface-raised border-border-subtle rounded-medium text-text-primary min-w-0 border p-4 md:p-5'
+          ? 'text-text-primary mt-space-4 min-w-0'
+          : 'bg-surface-raised border-border-subtle rounded-medium text-text-primary p-space-4 md:p-space-5 min-w-0 border'
       }
     >
       {props.embedded ? (
@@ -305,7 +308,7 @@ export function ChartCard(props: ChartCardProps) {
         </p>
       ) : (
         <>
-          <div className="flex min-h-11 items-center justify-between gap-4">
+          <div className="gap-space-4 flex min-h-11 items-center justify-between">
             <h3
               id={`${id}-title`}
               className="type-title-sm min-w-0 wrap-anywhere"
@@ -330,7 +333,7 @@ export function ChartCard(props: ChartCardProps) {
             {props.unitDescription}
             {props.kind === 'bars' && phone ? ` · ${t('grouped')}` : ''}
           </p>
-          <div className="my-2 flex flex-wrap gap-2">
+          <div className="my-space-2 gap-space-2 flex flex-wrap">
             {series.some((s) => s.derived) && (
               <Badge kind="neutral" outlined mark="ring">
                 {t('derived')}
@@ -345,7 +348,7 @@ export function ChartCard(props: ChartCardProps) {
         </>
       )}
       {props.plotLabel ? (
-        <p className="type-label mt-3">{props.plotLabel}</p>
+        <p className="type-label mt-space-3">{props.plotLabel}</p>
       ) : null}
       {props.beforeChart}
       <div
@@ -355,9 +358,9 @@ export function ChartCard(props: ChartCardProps) {
         {renderBody()}
       </div>
       {status === 'loading' && series.length > 1 && (
-        <Skeleton className="mt-3 h-6 w-3/4" />
+        <Skeleton className="mt-space-3 h-6 w-3/4" />
       )}
-      {status === 'loading' && <Skeleton className="mt-3 h-12 w-full" />}
+      {status === 'loading' && <Skeleton className="mt-space-3 h-12 w-full" />}
       {status === 'ready' &&
         hasData &&
         props.layout !== 'rows' &&
@@ -365,10 +368,10 @@ export function ChartCard(props: ChartCardProps) {
         (series.length > 1 || props.rollingAverage) && (
           <ul
             data-legend
-            className="type-caption mt-3 flex flex-wrap gap-x-5 gap-y-2"
+            className="type-caption mt-space-3 gap-x-space-5 gap-y-space-2 flex flex-wrap"
           >
             {series.map((s, i) => (
-              <li key={s.key} className="flex min-w-0 items-center gap-2">
+              <li key={s.key} className="gap-space-2 flex min-w-0 items-center">
                 <svg
                   width={16}
                   height={16}
@@ -381,7 +384,7 @@ export function ChartCard(props: ChartCardProps) {
                 <span className="wrap-anywhere">
                   {s.label}{' '}
                   <span className="font-mono">
-                    {format(rows.at(-1)?.values[s.key] ?? null)}
+                    {display(rows.at(-1)?.values[s.key] ?? null)}
                   </span>
                 </span>
               </li>
@@ -392,7 +395,7 @@ export function ChartCard(props: ChartCardProps) {
         hasData &&
         props.rollingAverage &&
         props.averageLabel && (
-          <p className="type-caption mt-2 flex items-center gap-2">
+          <p className="type-caption mt-space-2 gap-space-2 flex items-center">
             <svg
               width="18"
               height="18"
@@ -406,24 +409,30 @@ export function ChartCard(props: ChartCardProps) {
         )}
       {props.children}
       {!props.embedded && status === 'ready' && hasData && (
-        <p id={`${id}-sentence`} className="type-body-small mt-3 wrap-anywhere">
+        <p
+          id={`${id}-sentence`}
+          className="type-body-small mt-space-3 wrap-anywhere"
+        >
           {props.sentence({ rows, series, format })}
         </p>
       )}
       {props.coverage
         ?.filter(({ epoch }) => period.from < epoch)
         .map(({ label, epoch }) => (
-          <p key={label} className="type-caption text-text-secondary mt-2">
+          <p
+            key={label}
+            className="type-caption text-text-secondary mt-space-2"
+          >
             {label}: {t('missing', { epoch })}
           </p>
         ))}
       {props.recordStartKnown !== false && period.from < props.onRecordFrom && (
-        <p className="type-caption text-text-secondary mt-2">
+        <p className="type-caption text-text-secondary mt-space-2">
           {t('missing', { epoch: props.onRecordFrom })}
         </p>
       )}
       {props.stale && (
-        <p className="type-caption text-status-warning mt-2">
+        <p className="type-caption text-status-warning mt-space-2">
           {t('stale', {
             epoch:
               props.dataThroughEpoch ??
@@ -433,7 +442,7 @@ export function ChartCard(props: ChartCardProps) {
         </p>
       )}
       {!props.embedded && (
-        <p className="type-caption text-text-secondary border-border-subtle mt-4 border-t pt-3 wrap-anywhere">
+        <p className="type-caption text-text-secondary border-border-subtle mt-space-4 pt-space-3 border-t wrap-anywhere">
           {props.sourceCaption ??
             t(
               props.recordStartKnown === false

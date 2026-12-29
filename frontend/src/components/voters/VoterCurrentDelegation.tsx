@@ -43,10 +43,10 @@ export function VoterCurrentDelegation({
       aria-labelledby="voter-target"
       className="wide:sticky-rail min-w-0"
     >
-      <h3 id="voter-target" className="type-title-md mb-4">
+      <h3 id="voter-target" className="type-title-md mb-space-4">
         {t('delegatesTo')}
       </h3>
-      <div className="border-border-subtle bg-surface-raised rounded-medium type-body flex min-w-0 flex-col items-start gap-4 border p-5">
+      <div className="border-border-subtle bg-surface-raised rounded-medium type-body gap-space-4 p-space-5 flex min-w-0 flex-col items-start border">
         {content}
         {current.source === 'local_snapshot' && (
           <p className="type-caption text-text-secondary">{t('snapshot')}</p>

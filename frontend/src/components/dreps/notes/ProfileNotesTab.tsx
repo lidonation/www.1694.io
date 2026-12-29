@@ -58,7 +58,7 @@ const sharingLabels = {
 const sharingFor = (key: string | null) =>
   key === null ? undefined : readNotesSharing(new URLSearchParams(key));
 const olderControl = cx(
-  'type-action rounded-pill inline-flex min-h-11 items-center px-4',
+  'type-label rounded-pill inline-flex min-h-11 items-center px-space-4',
   outlinedControl,
 );
 
@@ -66,7 +66,7 @@ function NoteCardPlaceholder() {
   return (
     <div
       data-note-placeholder=""
-      className="border-border-subtle rounded-large space-y-4 border p-6"
+      className="border-border-subtle rounded-large space-y-space-4 p-space-5 border"
     >
       <Skeleton className="h-5 w-1/4" />
       <Skeleton className="h-8 w-3/4" />
@@ -96,7 +96,7 @@ export function NoteList({
   return (
     <ol
       role="list"
-      className="wide:grid wide:grid-cols-2 wide:gap-6 wide:space-y-0 list-none space-y-4"
+      className="wide:grid wide:grid-cols-2 wide:gap-space-5 wide:space-y-0 space-y-space-4 list-none"
     >
       {entries.map(({ note, href, author }) => (
         <li key={note.id} className="min-w-0">
@@ -389,29 +389,29 @@ function NotesReader({
   return (
     <div
       className={cx(
-        'grid min-w-0 gap-6',
+        'gap-space-5 grid min-w-0',
         error !== 'initial' &&
           list &&
           hasNotes &&
-          'wide:gap-x-12 lg:grid-cols-[minmax(0,1fr)_300px]',
+          'wide:gap-x-space-7 lg:grid-cols-[minmax(0,1fr)_300px]',
         !list &&
           profileId !== null &&
           error === null &&
-          'wide:grid-cols-[minmax(0,1fr)_300px] wide:gap-x-12',
+          'wide:grid-cols-[minmax(0,1fr)_300px] wide:gap-x-space-7',
       )}
     >
       <section
         ref={root}
         tabIndex={-1}
         aria-label={t('heading')}
-        className="min-w-0 space-y-4"
+        className="space-y-space-4 min-w-0"
       >
         <NoteDeletedBanner note={ownerConfirmed ? deleted : null} />
         <p className="type-body-small text-text-secondary">{t('source')}</p>
-        <div className="space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="space-y-space-2">
+          <div className="gap-space-3 flex flex-wrap items-center justify-between">
             {showing && error !== 'initial' && (
-              <p className="type-action tabular-nums">{showing}</p>
+              <p className="type-label tabular-nums">{showing}</p>
             )}
             {owner && (
               <Link href={PATHS.newNote} className={olderControl}>
@@ -420,9 +420,9 @@ function NotesReader({
             )}
           </div>
           {sharingCounts && (
-            <div className="space-y-2">
-              <p className="type-action">{t('show')}</p>
-              <div className="flex flex-wrap gap-2">
+            <div className="space-y-space-2">
+              <p className="type-label">{t('show')}</p>
+              <div className="gap-space-2 flex flex-wrap">
                 {notesSharing.map((value) => (
                   <Toggle
                     key={value}
@@ -463,7 +463,7 @@ function NotesReader({
           </Button>
         )}
         {error === 'initial' ? (
-          <div className="border-border-subtle bg-surface-raised rounded-large max-w-180 space-y-4 border p-6">
+          <div className="border-border-subtle bg-surface-raised rounded-large space-y-space-4 p-space-5 max-w-180 border">
             <h3 className="type-title-sm">{t('loadFailed')}</h3>
             <p className="type-body-small text-text-secondary">
               {t('loadReason')}
@@ -475,7 +475,7 @@ function NotesReader({
         ) : null}
         {!list && profileId !== null && error === null ? (
           <LoadingPlaceholder label={t('loading')}>
-            <div className="wide:grid wide:grid-cols-2 wide:gap-6 wide:space-y-0 space-y-4">
+            <div className="wide:grid wide:grid-cols-2 wide:gap-space-5 wide:space-y-0 space-y-space-4">
               {Array.from({ length: 6 }, (_, index) => (
                 <div
                   key={index}
@@ -490,7 +490,7 @@ function NotesReader({
         {error !== 'initial' &&
           ((list && list.notes.length === 0) ||
             (!list && profileId === null)) && (
-            <div className="border-border-subtle bg-surface-raised rounded-large max-w-180 space-y-3 border p-6">
+            <div className="border-border-subtle bg-surface-raised rounded-large space-y-space-3 p-space-5 max-w-180 border">
               <h3 className="type-title-sm">{t(emptyTitle)}</h3>
               {(!owner || !hasNotes) && (
                 <p className="type-body-small text-text-secondary wrap-anywhere">
@@ -517,7 +517,7 @@ function NotesReader({
           />
         )}
         {list?.nextCursor && (
-          <div className="type-body-small flex flex-wrap items-center gap-3">
+          <div className="type-body-small gap-space-3 flex flex-wrap items-center">
             <span className="text-text-secondary tabular-nums">{showing}</span>
             <Link
               href={olderHref}

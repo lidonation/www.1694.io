@@ -1,6 +1,6 @@
 'use client';
 import { LiveStakeObservation } from '@/components/formatting/LiveStakeObservation';
-import { AdaAmount } from '@/components/formatting/Values';
+import { Money } from '@/components/formatting/Money';
 
 import { useLocale, useTranslations } from 'next-intl';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/react/tooltip';
@@ -45,7 +45,7 @@ export function FigureDefinition({
     <Tooltip type="description">
       <TooltipTrigger
         aria-label={t('definitionLabel', { figure: label })}
-        className={`text-text-secondary inline-flex size-6 shrink-0 items-center justify-center rounded ${focusRing}`}
+        className={`text-text-secondary rounded-small inline-flex size-6 shrink-0 items-center justify-center ${focusRing}`}
       >
         <Icon name="info" size={16} />
       </TooltipTrigger>
@@ -114,24 +114,25 @@ function Figure({
   let amountText: ReactNode = states('notAvailable');
   if (amount !== null)
     amountText = ada ? (
-      <AdaAmount
+      <Money
         value={typeof value === 'string' ? value : amount}
         context="headline"
+        tooltip={!href}
       />
     ) : (
       number.format(amount)
     );
   return (
     <div className="min-w-0">
-      <dt className="type-caption text-text-secondary flex items-center gap-1">
+      <dt className="type-caption text-text-secondary gap-space-1 flex items-center">
         {label}
         <FigureDefinition label={label} definition={definition} />
       </dt>
-      <dd className="flex min-w-0 flex-col gap-1 wrap-anywhere">
+      <dd className="gap-space-1 flex min-w-0 flex-col wrap-anywhere">
         {href ? (
           <Link
             href={href}
-            className={`type-title-sm text-action-primary self-start rounded underline ${focusRing}`}
+            className={`type-title-sm text-action-primary rounded-small self-start underline ${focusRing}`}
           >
             {amountText}
           </Link>
@@ -173,7 +174,7 @@ export function ProfileFigures({
     states = useTranslations('profileStates');
   const metrics = drep.profile_metrics;
   return (
-    <dl className="grid w-full min-w-0 grid-cols-2 gap-6 md:grid-cols-4">
+    <dl className="gap-space-5 grid w-full min-w-0 grid-cols-2 md:grid-cols-4">
       <Figure
         label={states('votingPower')}
         definition={t('votingPowerDefinition')}
@@ -200,9 +201,9 @@ export function ProfileFigures({
       />
       {!automatic && (
         <div className="min-w-0">
-          <dt className="type-caption text-text-secondary flex items-center gap-1">
+          <dt className="type-caption text-text-secondary gap-space-1 flex items-center">
             <Link
-              className={`text-action-primary rounded underline ${focusRing}`}
+              className={`text-action-primary rounded-small underline ${focusRing}`}
               href={profileTabPath(drep.view || '', 'votes')}
             >
               {t('participation')}

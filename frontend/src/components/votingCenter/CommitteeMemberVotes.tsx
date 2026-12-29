@@ -34,7 +34,7 @@ export function CommitteeMemberVotes({
       header: t('member'),
       width: '43%',
       cell: (row) => (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="gap-space-2 flex flex-wrap items-center">
           <span
             className={row.name ? 'wrap-anywhere' : 'font-mono wrap-anywhere'}
           >
@@ -86,11 +86,11 @@ export function CommitteeMemberVotes({
     },
   ];
   return (
-    <section className="grid min-w-0 gap-4">
+    <section className="gap-space-4 grid min-w-0">
       <h2 className="type-title-sm">{t('title')}</h2>
       <div
         role="status"
-        className="type-body-small text-text-secondary grid gap-2"
+        className="type-body-small text-text-secondary gap-space-2 grid"
       >
         {data === undefined && t('loading')}
         {data === null && t('unavailable')}

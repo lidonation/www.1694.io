@@ -36,7 +36,7 @@ export function AnalyticsSections(props: Props) {
   const beforeRecord = withoutCharts && withoutCharts.to < onRecordFrom;
   return (
     <div className="mt-space-6 gap-space-6 flex flex-col">
-      <div className="gap-space-5 min-[96rem]:grid min-[96rem]:grid-cols-[minmax(0,1fr)_20rem]">
+      <div className="gap-space-5 wide:grid wide:grid-cols-[minmax(0,1fr)_20rem]">
         <div className="gap-space-6 flex min-w-0 flex-col">
           {figures.length ? (
             <section aria-labelledby="analytics-figures">
@@ -136,7 +136,7 @@ export function AnalyticsSections(props: Props) {
             </p>
           ) : null}
         </div>
-        <aside className="border-border-subtle gap-space-5 ps-space-5 sticky top-[calc(var(--sticky-tabs-height,0px)_+_1.5rem)] hidden max-h-[calc(100dvh_-_3rem_-_var(--sticky-tabs-height,0px))] min-w-0 flex-col self-start overflow-y-auto border-s min-[96rem]:flex">
+        <aside className="border-border-subtle gap-space-5 ps-space-5 wide:flex sticky top-[calc(var(--sticky-tabs-height,0px)_+_1.5rem)] hidden max-h-[calc(100dvh_-_3rem_-_var(--sticky-tabs-height,0px))] min-w-0 flex-col self-start overflow-y-auto border-s">
           {charts.length ? (
             <nav aria-labelledby="analytics-jump">
               <h2
@@ -194,11 +194,11 @@ export function AnalyticsSections(props: Props) {
           >
             {t('definitions')}
           </h2>
-          <dl className="gap-space-5 mt-space-4 tablet:grid-cols-2 grid min-[96rem]:grid-cols-3">
+          <dl className="gap-space-5 mt-space-4 tablet:grid-cols-2 wide:grid-cols-3 grid">
             {content.definitions.map(({ term, description }) => (
               <div key={term} className="min-w-0 wrap-anywhere">
                 <dt className="type-body-strong text-text-primary">{term}</dt>
-                <dd className="type-body-small text-text-secondary mt-1">
+                <dd className="type-body-small text-text-secondary mt-space-1">
                   {description}
                 </dd>
               </div>
@@ -271,7 +271,7 @@ function ChartRegion({
       <div
         aria-hidden="true"
         className={cx(
-          'mt-space-4 flex h-50 flex-col justify-end gap-3',
+          'mt-space-4 gap-space-3 flex h-50 flex-col justify-end',
           fullWidth ? 'tablet:h-70' : 'tablet:h-60',
         )}
       >
@@ -281,7 +281,7 @@ function ChartRegion({
           ))
         ) : (
           <>
-            <div className="border-border-subtle flex flex-1 items-end justify-around gap-3 border-s border-b px-4">
+            <div className="border-border-subtle gap-space-3 px-space-4 flex flex-1 items-end justify-around border-s border-b">
               {['h-1/3', 'h-1/2', 'h-2/5', 'h-3/5', 'h-4/5', 'h-2/3'].map(
                 (height) => (
                   <Skeleton

@@ -17,7 +17,7 @@ const ProfileDraftStatus = ({
 }) => {
   const savedTime = useTimeOfDayFormatter();
   return (
-    <div className="flex flex-col gap-1 text-sm text-gray-800">
+    <div className="gap-space-1 flex flex-col text-sm text-gray-800">
       <p role="status">
         {state === 'saved' &&
           savedAt !== null &&

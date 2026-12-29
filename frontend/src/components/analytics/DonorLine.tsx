@@ -24,7 +24,7 @@ export function DonorLine({
   const { outcome, copy } = useCopyOutcome();
   if (!wallet)
     return (
-      <div data-donor-line className="grid min-w-0 gap-1">
+      <div data-donor-line className="gap-space-1 grid min-w-0">
         <div>
           <Badge kind="neutral" mark="dash" outlined>
             {t('depositNotReturned')}
@@ -56,8 +56,8 @@ export function DonorLine({
     ? (longDateValue(name.provedAt, locale) ?? t('dateUnknown'))
     : '';
   return (
-    <div data-donor-line className="grid min-w-0 gap-1">
-      <div className="flex min-w-0 flex-wrap items-center gap-1">
+    <div data-donor-line className="gap-space-1 grid min-w-0">
+      <div className="gap-space-1 flex min-w-0 flex-wrap items-center">
         <span
           className="type-mono-small min-w-0 wrap-anywhere"
           title={address}

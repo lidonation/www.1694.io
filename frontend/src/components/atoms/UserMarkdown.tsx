@@ -68,7 +68,7 @@ function UserMarkdown({
   return (
     <div
       data-user-content
-      className="[&_h4]:type-prose-h4 [&_h5]:type-prose-h5 [&_h6]:type-prose-h6 min-w-0 wrap-anywhere [&_img]:max-w-full [&_li]:ms-6 [&_ol]:list-decimal [&_ul]:list-disc [&>p+p]:mt-3"
+      className="[&_h4]:type-prose-h4 [&_h5]:type-prose-h5 [&_h6]:type-prose-h6 [&_li]:ms-space-5 [&>p+p]:mt-space-3 min-w-0 wrap-anywhere [&_img]:max-w-full [&_ol]:list-decimal [&_ul]:list-disc"
     >
       <ReactMarkdown
         remarkPlugins={[
@@ -86,13 +86,13 @@ function UserMarkdown({
           pre: ({ children }) => (
             <pre
               tabIndex={0}
-              className="border-border-subtle bg-surface-sunken rounded-medium my-3 max-h-64 max-w-full overflow-auto border p-3 font-mono text-sm whitespace-pre focus-visible:outline-2"
+              className="border-border-subtle bg-surface-sunken rounded-medium my-space-3 p-space-3 type-mono max-h-64 max-w-full overflow-auto border whitespace-pre focus-visible:outline-2"
             >
               {children}
             </pre>
           ),
           blockquote: ({ children }) => (
-            <blockquote className="border-border-subtle my-3 border-s-2 ps-4">
+            <blockquote className="border-border-subtle my-space-3 ps-space-4 border-s-2">
               {children}
             </blockquote>
           ),
@@ -119,10 +119,10 @@ function UserMarkdown({
                 aria-label={t('markdownTable')}
                 tabIndex={0}
                 data-table-scroll
-                className="my-4"
+                className="my-space-4"
               >
                 <table
-                  className={`border-border-subtle [&_:is(td,th)]:border-border-subtle w-max min-w-full border-separate border-spacing-0 border-s text-start wrap-break-word [&_:is(td,th)]:max-w-80 [&_:is(td,th)]:border-e [&_:is(td,th)]:border-b [&_:is(td,th)]:p-2 [&_th]:border-t [&_th]:text-start ${budgetTable ? '[&_td:nth-last-child(-n+2)]:whitespace-nowrap [&_th:nth-last-child(-n+2)]:whitespace-nowrap' : ''}`}
+                  className={`border-border-subtle [&_:is(td,th)]:border-border-subtle [&_:is(td,th)]:p-space-2 w-max min-w-full border-separate border-spacing-0 border-s text-start wrap-break-word [&_:is(td,th)]:max-w-80 [&_:is(td,th)]:border-e [&_:is(td,th)]:border-b [&_th]:border-t [&_th]:text-start ${budgetTable ? '[&_td:nth-last-child(-n+2)]:whitespace-nowrap [&_th:nth-last-child(-n+2)]:whitespace-nowrap' : ''}`}
                 >
                   {children}
                 </table>
@@ -144,7 +144,7 @@ function UserMarkdown({
                 rel="noopener noreferrer nofollow ugc"
                 aria-label={`${label} ${t('opensInNewTab')}`}
                 aria-description={href}
-                className="text-action-primary underline after:ms-1 after:hidden after:content-[attr(href)] hover:after:inline focus:after:inline"
+                className="text-action-primary after:ms-space-1 underline after:hidden after:content-[attr(href)] hover:after:inline focus:after:inline"
               >
                 {children} ↗
               </a>

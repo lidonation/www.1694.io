@@ -2,7 +2,7 @@
 import { useId } from 'react';
 import { useTranslations } from 'next-intl';
 import { headerDestinations } from '@/components/layout/header.types';
-import { AdaAmount } from '@/components/formatting/Values';
+import { Money } from '@/components/formatting/Money';
 import { Link } from '@/components/ui/Link';
 import type { TrackRecord } from '@/lib/grantRecord';
 import { proposalCycleHref } from '@/lib/proposalDetail';
@@ -26,7 +26,7 @@ export function TrackRecordCard({ trackRecord }: { trackRecord: TrackRecord }) {
         {trackRecord.awarded.availability === 'measured' && (
           <>
             {' · '}
-            <AdaAmount value={trackRecord.awarded.value} />
+            <Money value={trackRecord.awarded.value} />
           </>
         )}
       </p>
@@ -78,7 +78,7 @@ export function TrackRecordBadge({
       {trackRecord.awarded.availability === 'measured' && (
         <>
           {' · '}
-          <AdaAmount value={trackRecord.awarded.value} />
+          <Money value={trackRecord.awarded.value} />
         </>
       )}
     </p>

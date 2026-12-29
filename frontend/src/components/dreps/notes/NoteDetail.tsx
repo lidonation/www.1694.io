@@ -173,7 +173,7 @@ function NoteReader({
       );
     if (result.status === 'for_delegators')
       return (
-        <section className="mx-auto max-w-180 space-y-5">
+        <section className="space-y-space-5 mx-auto max-w-180">
           <NoteAuthorRow author={author} />
           <Badge kind="warning">{t('delegators')}</Badge>
           <h1 className="type-title-xl wrap-anywhere">
@@ -191,7 +191,7 @@ function NoteReader({
                 })
               : t('restrictedOut', { name: author.name })}
           </p>
-          <div className="flex flex-wrap gap-3">
+          <div className="gap-space-3 flex flex-wrap">
             {!signedIn && (
               <Button onClick={() => requestSignIn()}>{t('signIn')}</Button>
             )}
@@ -236,7 +236,7 @@ function NoteReader({
   return (
     <div
       data-note-detail=""
-      className="text-text-primary min-w-0 space-y-6 py-6"
+      className="text-text-primary space-y-space-5 py-space-5 min-w-0"
     >
       <div className="hidden min-w-0 md:block">
         <Breadcrumbs
@@ -257,7 +257,7 @@ function NoteReader({
       <Link
         href={allNotes}
         className={cx(
-          'type-action text-action-primary inline-flex min-h-11 items-center underline md:hidden',
+          'type-label text-action-primary inline-flex min-h-11 items-center underline md:hidden',
           focusRing,
         )}
       >

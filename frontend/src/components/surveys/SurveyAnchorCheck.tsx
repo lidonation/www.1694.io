@@ -47,19 +47,19 @@ export function SurveyAnchorCheck() {
     });
   }
   return (
-    <section aria-labelledby={heading} className="space-y-4">
+    <section aria-labelledby={heading} className="space-y-space-4">
       <h2 id={heading} className="type-title-sm">
         {t('check')}
       </h2>
       <p className="text-text-secondary">{t('checkHelp')}</p>
       <form
-        className="space-y-4"
+        className="space-y-space-4"
         onSubmit={submit}
         onChange={() => {
           if (!result.isPending) result.reset();
         }}
       >
-        <fieldset disabled={result.isPending} className="space-y-4">
+        <fieldset disabled={result.isPending} className="space-y-space-4">
           <Field
             name="url"
             type="url"
@@ -105,8 +105,8 @@ export function SurveyAnchorCheck() {
           {checks.map((check) => {
             const line = result.data[check];
             return (
-              <li key={check} className="space-y-1 py-3">
-                <div className="flex flex-wrap items-center gap-2">
+              <li key={check} className="space-y-space-1 py-space-3">
+                <div className="gap-space-2 flex flex-wrap items-center">
                   <span className="type-label">{t(`checks.${check}`)}</span>
                   <Badge kind={badge[line.status]}>
                     {t(`status.${line.status}`)}

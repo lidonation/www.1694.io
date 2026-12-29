@@ -45,7 +45,7 @@ export function DelegationResult({
               ? t('failedBody', { name: currentName })
               : t('failedNoCurrent')}
           </Alert>
-          <div className="flex flex-col gap-2">
+          <div className="gap-space-2 flex flex-col">
             <p className="type-caption text-text-secondary">{tx('reason')}</p>
             <p className="wrap-anywhere">
               {outcome.reason === 'transactionInProgress'

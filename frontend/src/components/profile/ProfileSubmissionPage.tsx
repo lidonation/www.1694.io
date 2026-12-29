@@ -54,7 +54,7 @@ export default function ProfileSubmissionPage() {
   );
   if (!isAuthenticated || !owner)
     return (
-      <section className="p-6">
+      <section className="p-space-5">
         <h1 className="type-title-xl">{t('title')}</h1>
         <p>{t('signInBody')}</p>
         <Button onClick={() => requestSignIn()}>{t('signIn')}</Button>
@@ -62,7 +62,7 @@ export default function ProfileSubmissionPage() {
     );
   if (owner.network !== CONFIGURED_NETWORK_ID)
     return (
-      <section className="p-6">
+      <section className="p-space-5">
         <h1 className="type-title-xl">{t('title')}</h1>
         <p>{t('networkBody')}</p>
       </section>
@@ -70,7 +70,7 @@ export default function ProfileSubmissionPage() {
   return scope ? (
     <SubmissionSession key={JSON.stringify(scope)} scope={scope} />
   ) : (
-    <section className="p-6">
+    <section className="p-space-5">
       <h1 className="type-title-xl">{t('title')}</h1>
       <p>{t('empty')}</p>
     </section>
@@ -170,11 +170,13 @@ function SubmissionSession({ scope }: { scope: ProfileDraftScope }) {
   else if (operation) statusMessage = t(`body.${operation.state}`);
   return (
     <section
-      className="text-text-primary wide:max-w-[47rem] mx-auto flex w-full max-w-4xl min-w-0 flex-col gap-6 px-4 py-6"
+      className="text-text-primary wide:max-w-[47rem] gap-space-5 px-space-4 py-space-5 mx-auto flex w-full max-w-4xl min-w-0 flex-col"
       data-profile-operation={operation?.state ?? 'none'}
     >
       <header>
-        <p className="type-label text-text-secondary mb-3">{t('title')}</p>
+        <p className="type-label text-text-secondary mb-space-3">
+          {t('title')}
+        </p>
         <h1 className="type-title-xl">
           {operation ? t(`states.${operation.state}`) : t('title')}
         </h1>
@@ -184,7 +186,7 @@ function SubmissionSession({ scope }: { scope: ProfileDraftScope }) {
       </p>
       {operation ? (
         <>
-          <dl className="border-border-subtle bg-surface-sunken grid min-w-0 gap-3 rounded-lg border p-5">
+          <dl className="border-border-subtle bg-surface-sunken gap-space-3 p-space-5 rounded-medium grid min-w-0 border">
             <dt className="type-label">{t('drep')}</dt>
             <dd className="font-mono wrap-anywhere">{operation.drepId}</dd>
             <dt className="type-label">{t('network')}</dt>
@@ -218,7 +220,7 @@ function SubmissionSession({ scope }: { scope: ProfileDraftScope }) {
             </p>
           ) : null}
           {retireFailed ? <p>{t('draftKept')}</p> : null}
-          <div className="flex max-w-full flex-wrap gap-3">
+          <div className="gap-space-3 flex max-w-full flex-wrap">
             {awaiting ? (
               <Button
                 pending={checking}

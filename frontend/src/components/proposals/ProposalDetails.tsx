@@ -1,6 +1,5 @@
 'use client';
-import { AdaAmount } from '@/components/formatting/Values';
-import { useFormatter } from 'next-intl';
+import { Money } from '@/components/formatting/Money';
 import React, { useState } from 'react';
 import BudgetDiscussionInfoSegment from './BudgetDiscussionInfoSegment';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -18,7 +17,6 @@ function ProposalDetails({
   proposal,
   isProposalLoading,
 }: ProposalDetailsProps) {
-  const format = useFormatter();
   const [showFullText, setShowFullText] = useState(false);
   const preferredAmount =
     proposal?.attributes?.bd_costing?.data?.attributes
@@ -27,13 +25,15 @@ function ProposalDetails({
     preferredAmount === null ||
     preferredAmount === undefined ||
     preferredAmount === '' ||
-    !Number.isFinite(Number(preferredAmount))
-      ? 'Unknown'
-      : format.number(Number(preferredAmount));
+    !Number.isFinite(Number(preferredAmount)) ? (
+      'Unknown'
+    ) : (
+      <Money value={preferredAmount} currency={null} />
+    );
 
   return (
-    <Box className="space-y-6 rounded-md bg-white p-6 shadow-sm">
-      <Box className="space-y-4">
+    <Box className="space-y-space-5 p-space-5 rounded-medium bg-white shadow-sm">
+      <Box className="space-y-space-4">
         <h2 className="text-xl font-semibold">Proposal Ownership</h2>
         <BudgetDiscussionInfoSegment
           question={
@@ -47,7 +47,7 @@ function ProposalDetails({
         />
       </Box>
 
-      <Box className="space-y-4">
+      <Box className="space-y-space-4">
         <h2 className="text-xl font-semibold">
           Problem Statements and Proposal Benefits
         </h2>
@@ -115,7 +115,7 @@ function ProposalDetails({
       </Box>
 
       {showFullText && (
-        <Box className="space-y-4">
+        <Box className="space-y-space-4">
           <h2 className="text-xl font-semibold">Proposal Details</h2>
 
           <BudgetDiscussionInfoSegment
@@ -207,13 +207,13 @@ function ProposalDetails({
       )}
 
       {showFullText && (
-        <Box className="space-y-4">
+        <Box className="space-y-space-4">
           <h2 className="text-xl font-semibold">Costing</h2>
 
           <BudgetDiscussionInfoSegment
             question={'ADA Amount'}
             answer={
-              <AdaAmount
+              <Money
                 value={
                   proposal?.attributes?.bd_costing?.data?.attributes?.ada_amount
                 }
@@ -257,7 +257,7 @@ function ProposalDetails({
       )}
 
       {showFullText && (
-        <Box className="space-y-4">
+        <Box className="space-y-space-4">
           <h2 className="text-xl font-semibold"> Further information</h2>
 
           {proposal?.attributes?.bd_further_information?.data?.attributes
@@ -299,7 +299,7 @@ function ProposalDetails({
       )}
 
       {showFullText && (
-        <Box className="space-y-4">
+        <Box className="space-y-space-4">
           <h2 className="text-xl font-semibold">Administration and Auditing</h2>
 
           <BudgetDiscussionInfoSegment
@@ -326,7 +326,7 @@ function ProposalDetails({
       <Box>
         <Button
           size="medium"
-          className="flex items-center gap-1"
+          className="gap-space-1 flex items-center"
           handleClick={() => setShowFullText(!showFullText)}
         >
           {showFullText ? <ExpandLessIcon /> : <ExpandMoreIcon />}

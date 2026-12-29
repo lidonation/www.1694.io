@@ -111,7 +111,7 @@ export default function MetadataEditor({
       title={t('editorTitle')}
       size="wallet"
     >
-      <div className="type-body-small text-text-secondary mb-4 flex flex-col gap-2">
+      <div className="type-body-small text-text-secondary mb-space-4 gap-space-2 flex flex-col">
         <p role="status" aria-label={e('draftStatus')}>
           {status}
         </p>

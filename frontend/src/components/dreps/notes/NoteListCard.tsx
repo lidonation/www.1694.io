@@ -55,21 +55,21 @@ export function NoteListCard({
       tabIndex={-1}
       aria-labelledby={heading}
       className={cx(
-        'border-border-subtle bg-surface-raised rounded-large min-w-0 border p-4 sm:p-6',
+        'border-border-subtle bg-surface-raised rounded-large p-space-4 sm:p-space-5 min-w-0 border',
         authorIdentity
-          ? 'flex h-full flex-col gap-3'
-          : 'wide:flex wide:h-full wide:flex-col wide:gap-3 wide:space-y-0 space-y-3',
+          ? 'gap-space-3 flex h-full flex-col'
+          : 'wide:flex wide:h-full wide:flex-col wide:gap-space-3 wide:space-y-0 space-y-space-3',
         focusRing,
       )}
     >
       {authorIdentity && <NoteListAuthor author={authorIdentity} />}
-      <div className="type-caption text-text-secondary flex flex-wrap items-center gap-x-3 gap-y-2">
+      <div className="type-caption text-text-secondary gap-x-space-3 gap-y-space-2 flex flex-wrap items-center">
         {date(note.createdAt)}
         {edited && (
           <span>{t.rich('edited', { date: () => date(edited) })}</span>
         )}
         {note.sharing !== 'everyone' && (
-          <span className="border-border-subtle bg-surface-sunken rounded-pill text-text-primary inline-flex items-center gap-1.5 border px-2 py-1">
+          <span className="border-border-subtle bg-surface-sunken rounded-pill text-text-primary gap-space-2 px-space-2 py-space-1 inline-flex items-center border">
             <Icon name="lock" size={16} />
             {t(note.sharing === 'myself' ? 'onlyYou' : 'delegatorsOnly')}
           </span>
@@ -94,7 +94,7 @@ export function NoteListCard({
         {note.excerpt}
       </p>
       {(note.fileCount > 0 || note.linkCount > 0) && (
-        <p className="type-body-small text-text-secondary flex flex-wrap gap-x-2">
+        <p className="type-body-small text-text-secondary gap-x-space-2 flex flex-wrap">
           {note.fileCount > 0 && (
             <span>{t('files', { count: note.fileCount })}</span>
           )}
@@ -107,11 +107,11 @@ export function NoteListCard({
         </p>
       )}
       {tags.length > 0 && (
-        <ul className="type-caption flex list-none flex-wrap gap-2">
+        <ul className="type-caption gap-space-2 flex list-none flex-wrap">
           {tags.map((tag) => (
             <li
               key={tag}
-              className="bg-surface-sunken rounded-pill min-w-0 px-2.5 py-1 wrap-anywhere"
+              className="bg-surface-sunken rounded-pill px-space-3 py-space-1 min-w-0 wrap-anywhere"
             >
               {tag}
             </li>
@@ -120,17 +120,20 @@ export function NoteListCard({
       )}
       <div
         className={cx(
-          'border-border-subtle flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t pt-3',
+          'border-border-subtle gap-x-space-4 gap-y-space-2 pt-space-3 flex flex-wrap items-center justify-between border-t',
           authorIdentity ? 'mt-auto' : 'wide:mt-auto',
         )}
       >
-        <div className="type-body-small text-text-secondary flex flex-wrap items-center gap-x-3 gap-y-2">
+        <div className="type-body-small text-text-secondary gap-x-space-3 gap-y-space-2 flex flex-wrap items-center">
           {note.sharing === 'myself' ? (
             <p>{t('privateInteractions')}</p>
           ) : (
             <>
               {noteReactionKinds.map((kind) => (
-                <span key={kind} className="inline-flex items-center gap-1">
+                <span
+                  key={kind}
+                  className="gap-space-1 inline-flex items-center"
+                >
                   <Icon name={noteReactionIcons[kind]} size={16} />
                   <span className="sr-only">
                     {t('reactionLabel', { kind: t(kind) })}
@@ -138,7 +141,7 @@ export function NoteListCard({
                   {format.number(note.reactions[kind])}
                 </span>
               ))}
-              <span className="inline-flex items-center gap-1">
+              <span className="gap-space-1 inline-flex items-center">
                 <Icon name="message-circle" size={16} />
                 {t('responses', { count: note.responseCount })}
               </span>
@@ -150,7 +153,7 @@ export function NoteListCard({
           prefetch={false}
           onClick={onRead}
           className={cx(
-            'type-action text-accent-text inline-flex min-h-11 items-center gap-1 hover:underline',
+            'type-label text-accent-text gap-space-1 inline-flex min-h-11 items-center hover:underline',
             focusRing,
           )}
         >
@@ -176,8 +179,8 @@ function NoteListAuthor({
   const name = author.name.trim();
   const publishedName = name === author.id ? '' : name;
   return (
-    <header ref={ref} className="border-border-subtle border-b pb-3">
-      <div className="flex h-[26px] min-w-0 items-center gap-2">
+    <header ref={ref} className="border-border-subtle pb-space-3 border-b">
+      <div className="gap-space-2 flex h-[26px] min-w-0 items-center">
         {publishedName && (
           <Link
             href={author.href}

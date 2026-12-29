@@ -79,7 +79,7 @@ const PostSubmitArea = ({
         </Button>
       )}
 
-      <div className="flex flex-row items-center gap-2">
+      <div className="gap-space-2 flex flex-row items-center">
         <Button
           variant="outlined"
           bgcolor="transparent"
@@ -94,7 +94,7 @@ const PostSubmitArea = ({
           type="submit"
           data-testid="post-submit-button"
           sx={isDisabled ? { pointerEvents: 'none' } : {}}
-          className="flex items-center gap-2"
+          className="gap-space-2 flex items-center"
         >
           {!isLoading && (
             <p className="text-center text-sm leading-4 font-medium text-white">

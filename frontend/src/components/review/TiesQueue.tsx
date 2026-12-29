@@ -341,7 +341,10 @@ function TiePage({ item }: { item: ReviewTie }) {
                   [
                     'Tied today to',
                     action.tiedEntities.length ? (
-                      <span key="entities" className="flex flex-col gap-1">
+                      <span
+                        key="entities"
+                        className="gap-space-1 flex flex-col"
+                      >
                         {action.tiedEntities.map((entity) => (
                           <TiedEntity key={entity.id} entity={entity} />
                         ))}

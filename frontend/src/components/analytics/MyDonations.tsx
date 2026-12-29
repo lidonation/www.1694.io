@@ -1,5 +1,6 @@
 'use client';
 
+import { Money } from '@/components/formatting/Money';
 import { PlaceholderPanel } from '@/components/ui/ShapedLoader';
 import { useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -21,12 +22,12 @@ import {
   type DonorNameChoice,
   type MyDonation,
 } from '@/services/requests/donorNames';
-import { shortHash, useWholeAda } from './donationFormat';
+import { shortHash, useWholeAdaText, wholeAda } from './donationFormat';
 import { NameDonationDialog } from './NameDonationDialog';
 import { RemoveDonorNameDialog } from './RemoveDonorNameDialog';
 
 const band =
-  'border-border-subtle bg-surface-raised rounded-medium grid justify-items-start gap-3 border p-4 sm:p-6';
+  'border-border-subtle bg-surface-raised rounded-medium grid justify-items-start gap-space-3 border p-space-4 sm:p-space-5';
 
 type Dialog =
   | { kind: 'add'; donation: MyDonation }
@@ -44,11 +45,11 @@ export function MyDonations() {
   const { requestSignIn } = useAuth();
   const { query, queryKey, stake, generation } = useMyDonations();
   return (
-    <div className="shell-container mx-auto grid max-w-4xl gap-6 py-8 sm:py-12">
+    <div className="shell-container gap-space-5 py-space-6 sm:py-space-7 mx-auto grid max-w-4xl">
       <Breadcrumbs
         items={[{ href: '/', label: shell('home') }, { label: t('title') }]}
       />
-      <div className="grid gap-2">
+      <div className="gap-space-2 grid">
         <h1 className="type-page-title">{t('title')}</h1>
         <p className="type-body text-text-secondary">{t('intro')}</p>
       </div>
@@ -79,7 +80,7 @@ function SignedInDonations({
   const naming = useTranslations('donorNaming');
   const wallet = useTranslations('walletMenu');
   const locale = useLocale();
-  const ada = useWholeAda();
+  const adaText = useWholeAdaText();
   const client = useQueryClient();
   const { disconnectWallet } = useWallet();
   const [dialog, setDialog] = useState<Dialog | null>(null);
@@ -132,7 +133,7 @@ function SignedInDonations({
   let content: ReactNode;
   if (query.data?.length) {
     content = (
-      <ul className="grid min-w-0 gap-4">
+      <ul className="gap-space-4 grid min-w-0">
         {query.data.map((donation) => {
           const {
             name,
@@ -150,7 +151,7 @@ function SignedInDonations({
             longDateValue(provedAt, locale) ?? line('dateUnknown');
           const summary = naming('donationSummary', {
             transaction: shortHash(transaction),
-            amount: ada(amount),
+            amount: adaText(amount),
             date: longDateValue(date, locale) ?? line('dateUnknown'),
           });
           const stateLabel: Record<MyDonation['state'], string> = {
@@ -162,9 +163,9 @@ function SignedInDonations({
             t('donationAction', { action, donation: summary });
           return (
             <li key={reference} className="min-w-0">
-              <article className="border-border-subtle bg-surface-raised rounded-medium grid min-w-0 gap-4 border p-4 sm:p-6">
-                <header className="grid gap-1">
-                  <h2 className="type-body-strong flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
+              <article className="border-border-subtle bg-surface-raised rounded-medium gap-space-4 p-space-4 sm:p-space-5 grid min-w-0 border">
+                <header className="gap-space-1 grid">
+                  <h2 className="type-body-strong gap-x-space-3 gap-y-space-1 flex min-w-0 flex-wrap items-baseline">
                     <ExplorerLink
                       kind="transaction"
                       id={transaction}
@@ -174,7 +175,9 @@ function SignedInDonations({
                         {shortHash(transaction)}
                       </bdi>
                     </ExplorerLink>
-                    <bdi>{ada(amount)}</bdi>
+                    <bdi>
+                      <Money {...wholeAda(amount)} />
+                    </bdi>
                   </h2>
                   <p className="type-caption text-text-secondary">
                     <time dateTime={date}>
@@ -184,7 +187,7 @@ function SignedInDonations({
                     {line('epoch', { epoch })}
                   </p>
                 </header>
-                <div className="grid min-w-0 justify-items-start gap-1">
+                <div className="gap-space-1 grid min-w-0 justify-items-start">
                   <Badge kind={state === 'named' ? 'success' : 'neutral'}>
                     {stateLabel[state]}
                   </Badge>
@@ -226,7 +229,7 @@ function SignedInDonations({
                     </p>
                   )}
                 </div>
-                <footer className="flex flex-wrap gap-2">
+                <footer className="gap-space-2 flex flex-wrap">
                   {name ? (
                     <>
                       {state === 'last_confirmed' && (
@@ -326,7 +329,7 @@ function SignedInDonations({
         <p role="status" className="sr-only">
           {t('loading')}
         </p>
-        <div aria-hidden="true" aria-busy="true" className="grid gap-4">
+        <div aria-hidden="true" aria-busy="true" className="gap-space-4 grid">
           <PlaceholderPanel className="min-h-40" />
           <PlaceholderPanel className="min-h-40" />
         </div>
@@ -376,7 +379,7 @@ function SignedInDonations({
   }
   return (
     <>
-      <div className="grid min-w-0 gap-1">
+      <div className="gap-space-1 grid min-w-0">
         <p className="type-caption text-text-secondary">{t('signedInWith')}</p>
         <p className="type-mono-small wrap-anywhere" dir="ltr" translate="no">
           {stake}

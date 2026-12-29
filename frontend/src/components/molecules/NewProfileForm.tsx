@@ -13,7 +13,7 @@ const NewProfileForm = ({
   isDisabled,
 }) => {
   return (
-    <div className="mt-3 flex flex-col gap-4">
+    <div className="mt-space-3 gap-space-4 flex flex-col">
       <PostInput
         inputName={'Name'}
         id={'profileName'}

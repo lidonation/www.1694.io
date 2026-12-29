@@ -7,7 +7,7 @@ export type { BadgeProps } from './feedback.types';
 
 /** Shared badge shape; pair it with a colour from statusClasses or a token. */
 export const badgeClass =
-  'type-caption-strong inline-flex min-h-6 max-w-full items-center gap-1 rounded px-2 py-1';
+  'type-caption-strong inline-flex min-h-6 max-w-full items-center gap-space-1 rounded-small px-space-2 py-space-1';
 
 function Mark({ mark }: { mark: BadgeMark }) {
   if (mark === 'tick')
@@ -28,7 +28,7 @@ function Mark({ mark }: { mark: BadgeMark }) {
         'shrink-0 forced-colors:border',
         mark === 'dash' ? 'h-0.5 w-2' : 'size-2',
         mark === 'ring' ? 'border-2 border-current' : 'bg-current',
-        mark !== 'square' && 'rounded-full',
+        mark !== 'square' && 'rounded-pill',
       )}
     />
   );

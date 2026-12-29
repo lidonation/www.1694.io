@@ -36,13 +36,13 @@ export function TimelineNumbers({
         }));
   const max = Math.max(1, ...six.map((item) => item.count));
   return (
-    <div className="flex flex-col gap-5">
+    <div className="gap-space-5 flex flex-col">
       <p className="type-caption text-text-secondary">
         {t(automatic ? 'automaticSource' : 'numbersSource')}
       </p>
       {!automatic && votes && (
         <>
-          <section className="flex flex-col gap-2">
+          <section className="gap-space-2 flex flex-col">
             <h4 className="type-label">{t('cast')}</h4>
             <p className="type-title-md">{votes.total}</p>
             {(['yes', 'no', 'abstain'] as const).map((key) => (
@@ -55,13 +55,13 @@ export function TimelineNumbers({
               />
             ))}
           </section>
-          <section className="flex flex-col gap-2">
+          <section className="gap-space-2 flex flex-col">
             <h4 className="type-label">{t('byEpoch')}</h4>
-            <ol className="grid grid-cols-6 gap-2">
+            <ol className="gap-space-2 grid grid-cols-6">
               {six.map((item) => (
                 <li
                   key={item.epoch}
-                  className="type-caption flex min-w-0 flex-col items-center gap-1"
+                  className="type-caption gap-space-1 flex min-w-0 flex-col items-center"
                 >
                   <span>{item.count}</span>
                   <span
@@ -78,7 +78,7 @@ export function TimelineNumbers({
               ))}
             </ol>
           </section>
-          <section className="flex flex-col gap-2">
+          <section className="gap-space-2 flex flex-col">
             <h4 className="type-label">{t('rationale')}</h4>
             <FigureBar
               label={t('rationaleCount', {
@@ -91,7 +91,7 @@ export function TimelineNumbers({
           </section>
         </>
       )}
-      <section className="flex flex-col gap-2">
+      <section className="gap-space-2 flex flex-col">
         <h4 className="type-label">{t('changes')}</h4>
         {changes ? (
           <>

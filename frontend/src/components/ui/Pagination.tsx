@@ -16,7 +16,7 @@ import type { PaginationProps } from './navigation.types';
 export type { PaginationProps } from './navigation.types';
 
 const target = cx(
-  'type-label rounded-medium inline-flex h-10 min-w-10 cursor-pointer items-center justify-center px-3 no-underline',
+  'type-label rounded-medium inline-flex h-10 min-w-10 cursor-pointer items-center justify-center px-space-3 no-underline',
   'border-border-control bg-surface-raised text-text-primary border',
   'ui-hover:bg-surface-sunken',
   'data-current:border-action-primary data-current:bg-action-primary data-current:text-action-on-primary',
@@ -40,7 +40,7 @@ export function Pagination({
   const t = useTranslations('ui');
   return (
     <UiPagination
-      className="flex flex-wrap items-center gap-x-6 gap-y-3"
+      className="gap-x-space-5 gap-y-space-3 flex flex-wrap items-center"
       aria-label={label ?? t('pagination')}
       aria-busy={busy || undefined}
       page={page}
@@ -57,7 +57,7 @@ export function Pagination({
     >
       {({ page: current, pageCount: count, items }) => (
         <>
-          <PaginationList className="flex flex-wrap items-center gap-2">
+          <PaginationList className="gap-space-2 flex flex-wrap items-center">
             <PaginationItem>
               <PaginationPrevious className={target}>
                 {t('previous')}

@@ -101,10 +101,10 @@ export default function Page() {
         label={t('breadcrumb')}
         items={learnTrail(t('home'), t('learn'), t('title'))}
       />
-      <div className="mt-space-5 lg:gap-space-7 relative lg:grid lg:grid-cols-[256px_minmax(0,720px)] min-[96rem]:grid-cols-[minmax(256px,1fr)_720px_minmax(256px,1fr)]">
+      <div className="mt-space-5 lg:gap-space-7 wide:grid-cols-[minmax(256px,1fr)_720px_minmax(256px,1fr)] relative lg:grid lg:grid-cols-[256px_minmax(0,720px)]">
         <nav
           aria-label={t('contents')}
-          className="mb-space-6 lg:sticky lg:top-24 lg:-mx-1 lg:mb-0 lg:max-h-[calc(100dvh-7.5rem)] lg:self-start lg:overflow-y-auto lg:p-1 min-[96rem]:w-64"
+          className="mb-space-6 lg:-mx-space-1 lg:p-space-1 wide:w-64 lg:sticky lg:top-24 lg:mb-0 lg:max-h-[calc(100dvh-7.5rem)] lg:self-start lg:overflow-y-auto"
         >
           <div className="lg:hidden">
             <Menu
@@ -155,7 +155,7 @@ export default function Page() {
         </nav>
         <article
           aria-labelledby="about-dreps-title"
-          className="text-text-primary max-w-[720px] min-w-0 min-[96rem]:col-start-2"
+          className="text-text-primary wide:col-start-2 max-w-[720px] min-w-0"
         >
           <h1 id="about-dreps-title" className="type-title-xl">
             {t('title')}

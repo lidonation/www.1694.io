@@ -15,16 +15,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The entity catalogue can record which GitHub organisations, repositories and cardano.org leaderboard apps belong to an organisation, and which award paid for each. A link is suggested until a named reviewer confirms it. Nothing shows on the site yet (#886)
 - The API lists every award an organisation has received in one answer, `GET /entities/:slug/awards`: treasury withdrawals, Intersect grants, AlphaGrowth grants, Cardano Builder DAO rounds, Amaru agreements and Project Catalyst. Each source has its own total in each currency, and an amount that is not published says so (#887)
 - The vendor on a budget proposal card shows its logo, or its initials where no logo may be shown, and links to the organisation's page. A vendor without a page here stays plain text
+- Proposal pages, treasury withdrawal pages and the off-chain proposals of an organisation's page show what was requested, awarded and distributed. A missing amount says why instead of showing zero. `GET /entities/:slug` and `/entities/:slug/proposals` return the three amounts as `funding`
 
 ### Changed
 
 - A link to a place on the same page, such as a table of contents, scrolls there smoothly on every page with the motion the site uses elsewhere, instead of jumping. Links from an error to its field, the arrows between changes in the constitution comparison and the button back to the top of a list move the same way. Scrolling, tapping or pressing a key stops it, and with reduced motion links still jump
+- Every amount of money is drawn by one component, bold and in the site's typeface, with two looks: a headline figure, and an inline amount that keeps the size of the text around it. Donation choices and network fees read ₳ 5 instead of 5 ADA
+- Spacing, corner radius, colours, text sizes and breakpoints come from the design tokens, and a test keeps it that way
 
 ### Fixed
 
 - Pages no longer throw away and redraw a part when the sign-in check answers before that part is ready. It affected the DRep list, surveys, the Voting Center and other pages that show sign-in state since 2.56.0 (#907)
 - The Cardano entities directory opens faster. The server read the whole list of a funding round again for every proposal in it, which also held up other requests; it now reads each round once. Treasury and Project Catalyst amounts are answered from the last read while a newer one loads
 - When two entity entries are merged and only the one that goes received a withdrawal the other administers, the merged entry keeps it as received (#886)
+- The sections of an organisation's page no longer touch each other
+- Text whose style name did not exist, such as headings of the delegator record, has its size and weight back
 
 ## [v2.56.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.56.0) 2026-12-28
 

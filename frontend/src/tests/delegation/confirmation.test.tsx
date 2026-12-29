@@ -101,7 +101,7 @@ test('replacement names the current DRep and pins the actual protocol deposit, w
   state.current = { drep_view: 'current' };
   setPreference('adaAmounts', 'short');
   const p = mount({ registrationRequired: true });
-  expect(await screen.findByRole('img', { name: '₳\u00a03.50' })).toBeVisible();
+  expect(await screen.findByText('₳ 3.50')).toBeVisible();
   expect(
     screen.getByText(/replacing your delegation to Grace Hopper/),
   ).toBeVisible();
@@ -139,7 +139,7 @@ test('the existing own-DRep retirement certificate and refund are disclosed', as
   expect(
     await screen.findByText('Your own DRep registration will be retired'),
   ).toBeVisible();
-  expect(screen.getByRole('img', { name: '₳\u00a0500.00' })).toBeVisible();
+  expect(screen.getByText('₳ 500.00')).toBeVisible();
 });
 test('Continue waits for the target DRep, so a retired flag from the lookup cannot be skipped', async () => {
   state.targetLoading = true;
@@ -172,9 +172,7 @@ test('deposits are formatted in the active locale', async () => {
       </NextIntlClientProvider>
     </QueryClientProvider>,
   );
-  expect(
-    await screen.findByRole('img', { name: '₳\u00a0500,50' }),
-  ).toBeVisible();
+  expect(await screen.findByText('₳ 500,50')).toBeVisible();
 });
 
 const match = {

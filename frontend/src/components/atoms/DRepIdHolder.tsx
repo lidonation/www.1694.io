@@ -28,7 +28,7 @@ function DRepIdHolder({
         type="button"
         aria-label="Copy DRep ID"
         onClick={() => handleCopyText(drepId)}
-        className={`clipboard-text flex-shrink-0 cursor-pointer rounded-xl px-1 hover:bg-blue-100 ${loading && 'hidden'}`}
+        className={`clipboard-text px-space-1 rounded-large flex-shrink-0 cursor-pointer hover:bg-blue-100 ${loading && 'hidden'}`}
       >
         <img src="/svgs/copy.svg" alt="" />
       </button>

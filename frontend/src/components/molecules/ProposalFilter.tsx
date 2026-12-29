@@ -120,7 +120,11 @@ const ProposalFilter: React.FC<ProposalFilterProps> = ({
         onClick={() => setShowFilter((prev) => !prev)}
         aria-label="Filter"
       >
-        <img src="/svgs/filter.svg" className="mt-1 h-5 w-5" alt="Filter" />
+        <img
+          src="/svgs/filter.svg"
+          className="mt-space-1 h-5 w-5"
+          alt="Filter"
+        />
         {hasActiveFilters && <DotIndicator />}
       </IconButton>
 

@@ -14,7 +14,7 @@ const GovernanceMetaRow = ({
   govActionLifetime,
 }: GovernanceMetaRowProps) => {
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1 text-[10px] text-gray-500">
+    <div className="gap-x-space-3 gap-y-space-1 pt-space-1 flex flex-wrap items-center text-[10px] text-gray-500">
       <GovernanceLifecycleBadge status={status} />
 
       {govActionLifetime !== null && (

@@ -1,7 +1,6 @@
 'use client';
 import { drepLinkPath } from '@/lib/profileTabs';
-import { lovelaceAdaValue } from '@/lib/valueFormatters';
-import { AdaAmount } from '@/components/formatting/Values';
+import { Money } from '@/components/formatting/Money';
 import { useGetAdaHolderCurrentDelegationQuery } from '@/hooks/useGetAdaHolderCurrentDelegationQuery';
 import { convertHexToCIP129, handleCopyText, shortenAddress } from '@/lib';
 import { Box, IconButton, Tooltip, Typography } from '@mui/material';
@@ -32,11 +31,11 @@ export const DelegatedTo = ({ className }: DelegatedToProps) => {
 
   return (
     <Box
-      className={`flex flex-col space-y-2 bg-blue-800 px-3 py-3 text-white md:px-3 ${className}`}
+      className={`space-y-space-2 px-space-3 py-space-3 md:px-space-3 flex flex-col bg-blue-800 text-white ${className}`}
     >
       <Box className="flex w-full justify-start">
         <Typography
-          className="w-auto rounded-3xl bg-gray-800 px-2 py-1"
+          className="px-space-2 py-space-1 rounded-large w-auto bg-gray-800"
           sx={{ fontSize: '0.85rem', fontWeight: 500 }}
         >
           {!!currentDelegation?.drep_view ? 'Delegating' : 'Not Delegating'}
@@ -108,17 +107,14 @@ export const DelegatedTo = ({ className }: DelegatedToProps) => {
                 className="overflow-hidden text-gray-300"
                 sx={{ fontSize: '0.75rem', fontWeight: 600 }}
               >
-                <AdaAmount
-                  value={lovelaceAdaValue(dRep?.voting_power)}
-                  context="headline"
-                />
+                <Money lovelace={dRep?.voting_power} context="headline" />
               </Typography>
             </Box>
           </>
         )}
         {!currentDelegation && (
-          <Box className="space-y-2">
-            <Box className="space-y-1">
+          <Box className="space-y-space-2">
+            <Box className="space-y-space-1">
               <Typography
                 className="w-full tracking-wide text-wrap text-gray-300"
                 sx={{ fontSize: '0.75rem', fontWeight: 600 }}

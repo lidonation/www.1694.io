@@ -101,11 +101,11 @@ const GovernanceLifecycle = () => {
   const isMobile = useMediaQuery(theme.breakpoints.down('md'));
 
   return (
-    <Box className="w-full rounded-3xl border border-white/50 bg-white/30 px-4 py-12 shadow-sm backdrop-blur-sm">
-      <div className="mb-12 flex flex-col items-center text-center">
+    <Box className="px-space-4 py-space-7 rounded-large w-full border border-white/50 bg-white/30 shadow-sm backdrop-blur-sm">
+      <div className="mb-space-7 flex flex-col items-center text-center">
         <Typography
           variant="h3"
-          className="mb-4 font-black tracking-tight text-violet-950"
+          className="mb-space-4 font-black tracking-tight text-violet-950"
         >
           Governance Lifecycle
         </Typography>
@@ -128,7 +128,7 @@ const GovernanceLifecycle = () => {
                 slots={{
                   stepIcon: () => (
                     <div
-                      className="flex h-12 w-12 items-center justify-center rounded-2xl shadow-lg transition-transform hover:scale-110"
+                      className="rounded-large flex h-12 w-12 items-center justify-center shadow-lg transition-transform hover:scale-110"
                       style={{ backgroundColor: step.color, color: 'white' }}
                     >
                       <step.icon />
@@ -137,7 +137,7 @@ const GovernanceLifecycle = () => {
                 }}
               >
                 <div
-                  className={`${!isMobile ? 'mt-6 text-center' : 'ml-6 py-1 text-left'}`}
+                  className={`${!isMobile ? 'mt-space-5 text-center' : 'ml-space-5 py-space-1 text-left'}`}
                 >
                   <Typography
                     variant="subtitle1"
@@ -147,7 +147,7 @@ const GovernanceLifecycle = () => {
                   </Typography>
                   <Typography
                     variant="caption"
-                    className="mt-1 block max-w-[180px] leading-relaxed text-zinc-500 md:mx-auto"
+                    className="mt-space-1 block max-w-[180px] leading-relaxed text-zinc-500 md:mx-auto"
                   >
                     {step.description}
                   </Typography>
@@ -158,17 +158,17 @@ const GovernanceLifecycle = () => {
         </Stepper>
       </Box>
 
-      <Box className="mt-16 flex flex-col items-center justify-center gap-4 text-xs font-bold tracking-widest text-violet-400 uppercase md:flex-row">
-        <div className="flex items-center gap-2 rounded-full border border-violet-100 bg-violet-50 px-4 py-2">
-          <span className="h-2 w-2 rounded-full bg-violet-400" />
+      <Box className="mt-space-8 gap-space-4 flex flex-col items-center justify-center text-xs font-bold tracking-widest text-violet-400 uppercase md:flex-row">
+        <div className="gap-space-2 px-space-4 py-space-2 rounded-pill flex items-center border border-violet-100 bg-violet-50">
+          <span className="rounded-pill h-2 w-2 bg-violet-400" />
           Transparent
         </div>
-        <div className="flex items-center gap-2 rounded-full border border-violet-100 bg-violet-50 px-4 py-2">
-          <span className="h-2 w-2 rounded-full bg-violet-400" />
+        <div className="gap-space-2 px-space-4 py-space-2 rounded-pill flex items-center border border-violet-100 bg-violet-50">
+          <span className="rounded-pill h-2 w-2 bg-violet-400" />
           Decentralized
         </div>
-        <div className="flex items-center gap-2 rounded-full border border-violet-100 bg-violet-50 px-4 py-2">
-          <span className="h-2 w-2 rounded-full bg-violet-400" />
+        <div className="gap-space-2 px-space-4 py-space-2 rounded-pill flex items-center border border-violet-100 bg-violet-50">
+          <span className="rounded-pill h-2 w-2 bg-violet-400" />
           On-Chain
         </div>
       </Box>

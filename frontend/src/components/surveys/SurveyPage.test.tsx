@@ -779,7 +779,7 @@ function advanceReview(sponsored = false, donate = false) {
     dialog.getByRole('button', { name: 'Transaction fee' }),
   ).toHaveAttribute('aria-expanded', 'true');
   click(sponsored ? '1694.io pays the fee' : 'I’ll pay the fee');
-  click(donate ? '2 ADA' : 'No donation');
+  click(donate ? '₳\u00a02' : 'No donation');
   expect(
     dialog.getByRole('button', { name: 'Signing wallet' }),
   ).toHaveAttribute('aria-expanded', 'true');

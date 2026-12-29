@@ -32,7 +32,7 @@ export function useRationale(
 }
 
 const Paragraph = ({ children }: { children?: React.ReactNode }) => (
-  <p className="type-body-small-strong">{children}</p>
+  <p className="type-label">{children}</p>
 );
 
 function RationaleContent({
@@ -54,9 +54,9 @@ function RationaleContent({
     );
   if (rationale.state === 'failed')
     return (
-      <div className="flex min-w-0 flex-col gap-2">
+      <div className="gap-space-2 flex min-w-0 flex-col">
         <p className="type-body-small">{t('rationaleFailed')}</p>
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="gap-space-4 flex flex-wrap items-center">
           <Button variant="secondary" onClick={onRetry}>
             {t('tryAgain')}
           </Button>
@@ -141,7 +141,7 @@ export function RationalePreview({ text }: { text: string }) {
     <div
       translate="no"
       lang={lang}
-      className="type-body-small flex min-w-0 flex-col gap-2 wrap-anywhere [&_code]:wrap-anywhere [&_ol]:list-decimal [&_ol]:pl-5 [&_pre]:whitespace-pre-wrap [&_ul]:list-disc [&_ul]:pl-5"
+      className="type-body-small gap-space-2 [&_ol]:pl-space-5 [&_ul]:pl-space-5 flex min-w-0 flex-col wrap-anywhere [&_code]:wrap-anywhere [&_ol]:list-decimal [&_pre]:whitespace-pre-wrap [&_ul]:list-disc"
     >
       <ReactMarkdown
         skipHtml
@@ -156,7 +156,7 @@ export function RationalePreview({ text }: { text: string }) {
           a: ({ href, children }) =>
             href && /^https?:\/\//.test(href) ? (
               <a
-                className="text-action-primary inline-flex max-w-full items-center gap-1 underline"
+                className="text-action-primary gap-space-1 inline-flex max-w-full items-center underline"
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer nofollow ugc"
@@ -180,7 +180,7 @@ export function RationalePreview({ text }: { text: string }) {
               <table
                 translate="no"
                 lang={lang}
-                className="w-max min-w-full border-separate border-spacing-0 wrap-break-word [&_:is(td,th)]:max-w-80 [&_:is(td,th)]:p-2"
+                className="[&_:is(td,th)]:p-space-2 w-max min-w-full border-separate border-spacing-0 wrap-break-word [&_:is(td,th)]:max-w-80"
               >
                 {children}
               </table>
@@ -241,7 +241,7 @@ export function VoteRationale({
     <div
       ref={root}
       tabIndex={-1}
-      className={`bg-surface-sunken rounded-large flex min-w-0 flex-col gap-2 p-4 ${focusRing}`}
+      className={`bg-surface-sunken rounded-large gap-space-2 p-space-4 flex min-w-0 flex-col ${focusRing}`}
     >
       <p className="type-caption text-text-secondary">
         <span className="type-caption-strong text-text-primary">

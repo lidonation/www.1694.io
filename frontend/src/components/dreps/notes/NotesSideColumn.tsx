@@ -46,8 +46,11 @@ function NotesInNumbers({
   );
   const reactionMax = Math.max(0, ...Object.values(numbers?.reactions ?? {}));
   return (
-    <section aria-labelledby={heading} className={cx(surface, 'space-y-6 p-4')}>
-      <div className="space-y-1">
+    <section
+      aria-labelledby={heading}
+      className={cx(surface, 'space-y-space-5 p-space-4')}
+    >
+      <div className="space-y-space-1">
         <h3 id={heading} className="type-title-sm">
           {t('numbers')}
         </h3>
@@ -61,14 +64,14 @@ function NotesInNumbers({
         </p>
       ) : (
         <>
-          <div className="space-y-3">
-            <h4 className="type-action">{t('published')}</h4>
+          <div className="space-y-space-3">
+            <h4 className="type-label">{t('published')}</h4>
             <p className="type-title-md tabular-nums">
               {format.number(numbers.total)}
             </p>
-            <ul className="type-caption text-text-secondary grid list-none grid-cols-6 gap-1 text-center tabular-nums">
+            <ul className="type-caption text-text-secondary gap-space-1 grid list-none grid-cols-6 text-center tabular-nums">
               {numbers.months.map(({ count, month }) => (
-                <li key={month} className="flex min-w-0 flex-col gap-1">
+                <li key={month} className="gap-space-1 flex min-w-0 flex-col">
                   <span>{format.number(count)}</span>
                   <span
                     aria-hidden="true"
@@ -89,16 +92,16 @@ function NotesInNumbers({
               ))}
             </ul>
           </div>
-          <div className="border-border-subtle space-y-3 border-t pt-4">
-            <h4 className="type-action">{t('reactions')}</h4>
+          <div className="border-border-subtle space-y-space-3 pt-space-4 border-t">
+            <h4 className="type-label">{t('reactions')}</h4>
             <p className="type-title-md tabular-nums">
               {format.number(numbers.reactionCount)}
             </p>
-            <ul className="type-caption list-none space-y-2 tabular-nums">
+            <ul className="type-caption space-y-space-2 list-none tabular-nums">
               {noteReactionKinds.map((kind) => (
                 <li
                   key={kind}
-                  className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2"
+                  className="gap-space-2 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center"
                 >
                   <Icon name={noteReactionIcons[kind]} size={16} />
                   <span className="sr-only">{t(kind)}</span>
@@ -108,13 +111,13 @@ function NotesInNumbers({
               ))}
             </ul>
           </div>
-          <div className="border-border-subtle space-y-3 border-t pt-4">
-            <h4 className="type-action">{t('responseFigure')}</h4>
+          <div className="border-border-subtle space-y-space-3 pt-space-4 border-t">
+            <h4 className="type-label">{t('responseFigure')}</h4>
             <p className="type-title-md tabular-nums">
               {format.number(numbers.responseCount)}
             </p>
-            <div className="type-caption space-y-2 tabular-nums">
-              <p className="flex flex-wrap justify-between gap-x-2">
+            <div className="type-caption space-y-space-2 tabular-nums">
+              <p className="gap-x-space-2 flex flex-wrap justify-between">
                 <span>{t('hasResponse')}</span>
                 <span>
                   {t('ofTotal', {
@@ -124,7 +127,7 @@ function NotesInNumbers({
                 </span>
               </p>
               <Bar ratio={width(numbers.notesWithResponses, numbers.total)} />
-              <p className="flex flex-wrap justify-between gap-x-2">
+              <p className="gap-x-space-2 flex flex-wrap justify-between">
                 <span>{t('average')}</span>
                 <span>
                   {format.number(numbers.averageResponses, {
@@ -136,11 +139,11 @@ function NotesInNumbers({
             </div>
           </div>
           {numbers.tags.length > 0 && (
-            <div className="border-border-subtle space-y-3 border-t pt-4">
-              <h4 className="type-action">{t('topTags')}</h4>
-              <ul className="type-caption list-none space-y-2 tabular-nums">
+            <div className="border-border-subtle space-y-space-3 pt-space-4 border-t">
+              <h4 className="type-label">{t('topTags')}</h4>
+              <ul className="type-caption space-y-space-2 list-none tabular-nums">
                 {numbers.tags.map(({ tag, count }) => (
-                  <li key={tag} className="flex justify-between gap-2">
+                  <li key={tag} className="gap-space-2 flex justify-between">
                     <span className="min-w-0 truncate" title={tag}>
                       {tag}
                     </span>
@@ -164,7 +167,7 @@ function AboutNotes() {
       <h3 className="type-title-sm">
         <CollapsibleTrigger
           className={cx(
-            'rounded-large flex min-h-11 w-full items-center justify-between gap-3 px-4 py-3 text-start',
+            'rounded-large gap-space-3 px-space-4 py-space-3 flex min-h-11 w-full items-center justify-between text-start',
             focusRing,
           )}
           onKeyDown={toggleOnActivationKey(setOpen)}
@@ -175,12 +178,12 @@ function AboutNotes() {
           </span>
         </CollapsibleTrigger>
       </h3>
-      <CollapsiblePanel className="border-border-subtle border-t p-4">
-        <dl className="type-body-small space-y-3">
+      <CollapsiblePanel className="border-border-subtle p-space-4 border-t">
+        <dl className="type-body-small space-y-space-3">
           {(['writtenBy', 'onChain', 'sharing', 'language'] as const).map(
             (key) => (
               <div key={key}>
-                <dt className="type-action">{t(key)}</dt>
+                <dt className="type-label">{t(key)}</dt>
                 <dd className="text-text-secondary">{t(`${key}Value`)}</dd>
               </div>
             ),
@@ -202,7 +205,7 @@ export function NotesSideColumn({
   return (
     <aside
       ref={column}
-      className="flex w-full max-w-[35rem] min-w-0 flex-col gap-4 self-start lg:sticky lg:top-[var(--sticky-aside-top,24px)]"
+      className="gap-space-4 flex w-full max-w-[35rem] min-w-0 flex-col self-start lg:sticky lg:top-[var(--sticky-aside-top,24px)]"
     >
       <AboutNotes />
       <NotesInNumbers numbers={numbers} owner={owner} />

@@ -51,6 +51,7 @@ import {
 
 import en from '../../../messages/en.json';
 import { expectNoAxeViolations } from './ui/helpers';
+import { wholeText } from '@/tests/utils/wholeText';
 
 vi.mock('@/constants', async (original) => ({
   ...(await original<typeof import('@/constants')>()),
@@ -1938,7 +1939,7 @@ test('a rationale published in the vote dialog is kept, and a preset donation re
       publication: { url },
     });
     fireEvent.click(
-      await within(dialog).findByRole('button', { name: '5 ADA' }),
+      await within(dialog).findByRole('button', { name: '₳\u00a05' }),
     );
     fireEvent.click(
       await within(dialog).findByRole('button', { name: 'Fixture' }),
@@ -2736,7 +2737,7 @@ test('leaves out the delegator count while the gateway cannot give it', async ()
       within(rows[0]).getByText('96 delegators signalled'),
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/^Kijani Governance · .+ delegated to you$/),
+      screen.getByText(wholeText(/^Kijani Governance · .+ delegated to you$/)),
     ).toBeInTheDocument();
     expect(screen.queryByText(/412/)).toBeNull();
   } finally {

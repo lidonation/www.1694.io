@@ -35,7 +35,7 @@ export function BallotTransaction({
   const percent = Math.round((group.size / group.maxTxSize) * 100);
   return (
     <section
-      className="border-border-subtle rounded-medium flex min-w-0 flex-col gap-3 border p-4"
+      className="border-border-subtle rounded-medium gap-space-3 p-space-4 flex min-w-0 flex-col border"
       data-ballot-transaction={index + 1}
       data-batch-group={details ? index + 1 : undefined}
     >
@@ -49,7 +49,7 @@ export function BallotTransaction({
           index: index + 1,
           percent,
         })}
-        className={`bg-surface-sunken flex overflow-hidden rounded-sm ${details ? 'h-2' : 'h-4'}`}
+        className={`bg-surface-sunken rounded-small flex overflow-hidden ${details ? 'h-2' : 'h-4'}`}
       >
         <span
           className="ballot-overhead bg-border-subtle shrink-0"
@@ -79,7 +79,7 @@ export function BallotTransaction({
         className={
           details
             ? 'divide-border-subtle divide-y'
-            : 'flex min-w-0 flex-col gap-2'
+            : 'gap-space-2 flex min-w-0 flex-col'
         }
       >
         {group.votes.map((vote, i) => (
@@ -87,18 +87,18 @@ export function BallotTransaction({
             key={vote.action}
             className={
               editable
-                ? 'border-border-subtle flex flex-wrap items-center justify-between gap-3 border-t py-3 [&>div:first-child]:flex-[1_1_16rem]'
+                ? 'border-border-subtle gap-space-3 py-space-3 flex flex-wrap items-center justify-between border-t [&>div:first-child]:flex-[1_1_16rem]'
                 : details
-                  ? 'min-w-0 py-2.5 last:pb-0'
-                  : 'flex min-w-0 flex-col gap-2'
+                  ? 'py-space-3 min-w-0 last:pb-0'
+                  : 'gap-space-2 flex min-w-0 flex-col'
             }
           >
-            <div className="flex min-w-0 justify-between gap-3">
+            <div className="gap-space-3 flex min-w-0 justify-between">
               <span className="min-w-0 flex-1 wrap-anywhere">
                 {titles.get(vote.action) ?? vote.action}
               </span>
               {!editable && (
-                <strong className="flex shrink-0 items-center gap-1.5 self-start whitespace-nowrap">
+                <strong className="gap-space-2 flex shrink-0 items-center self-start whitespace-nowrap">
                   {t(`choice.${vote.choice}`)}
                 </strong>
               )}

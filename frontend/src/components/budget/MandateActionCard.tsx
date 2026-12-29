@@ -2,11 +2,12 @@
 
 import { type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
+import { Money, moneyValues } from '@/components/formatting/Money';
 import { GovernanceReferenceCard } from '@/components/governance/GovernanceReferenceCard';
 import { GovernanceTallyRows } from '@/components/governance/GovernanceTallyRows';
 import { Link } from '@/components/ui/Link';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
-import { DateValue, useAdaFormatter } from '@/components/formatting/Values';
+import { DateValue } from '@/components/formatting/Values';
 import { referenceStatus, referenceType } from '@/lib/governanceReference';
 import type { GovernanceReference } from '@/lib/governanceReference.types';
 import { canonicalActionId } from '@/lib/external/urls';
@@ -23,14 +24,13 @@ export function MandateActionCard({
 }) {
   const t = useTranslations('mandateAction');
   const voting = useTranslations('governanceReference.votingCenter');
-  const ada = useAdaFormatter();
   if (mandate === null || mandate === undefined) return null;
   if (
     mandate.availability === 'unreadable' ||
     mandate.availability === 'unavailable'
   )
     return (
-      <section className="border-border-subtle bg-surface-raised rounded-large flex flex-col gap-3 border p-4">
+      <section className="border-border-subtle bg-surface-raised rounded-large gap-space-3 p-space-4 flex flex-col border">
         <h2 className="type-title-sm">{t('heading')}</h2>
         <p>{t('invalid')}</p>
       </section>
@@ -80,15 +80,17 @@ export function MandateActionCard({
   const amount = action?.withdrawalTotalLovelace;
   const adaAmount = lovelaceAdaValue(amount);
   const enacted = action?.enactedEpoch ?? null;
-  let meaning = t('notEnacted');
+  let meaning: ReactNode = t('notEnacted');
   if (type === 'info_action') meaning = t('infoMeaning');
   else if (enacted !== null && treasury)
     meaning =
       adaAmount === null
         ? t('enactedWithdrawalUnknown', { epoch: enacted })
-        : t('enactedWithdrawn', {
+        : t.rich('enactedWithdrawn', {
             epoch: enacted,
-            amount: ada(adaAmount, 'signing'),
+            ...moneyValues({
+              amount: { value: adaAmount, context: 'signing' },
+            }),
           });
   else if (enacted !== null) meaning = t('enacted', { epoch: enacted });
   const lifecycle = (key: 'submission' | 'end') => {
@@ -102,7 +104,7 @@ export function MandateActionCard({
     else if (point?.epoch !== null && point?.epoch !== undefined)
       value = t('undated', { epoch: point.epoch });
     return (
-      <div className="flex min-w-0 flex-col gap-1">
+      <div className="gap-space-1 flex min-w-0 flex-col">
         <dt className="type-caption-strong">{t(label)}</dt>
         <dd className="type-caption text-text-secondary">{value}</dd>
       </div>
@@ -134,7 +136,7 @@ export function MandateActionCard({
         label: t('heading'),
         hideActionLinks: !action,
         details: (
-          <div className="flex min-w-0 flex-col gap-3">
+          <div className="gap-space-3 flex min-w-0 flex-col">
             {!action ? (
               <p className="type-body-small text-text-secondary">
                 {t('unindexed')}
@@ -159,7 +161,7 @@ export function MandateActionCard({
                 )}
                 <p className="type-body-small text-text-secondary">{meaning}</p>
                 {!compact && (
-                  <dl className="flex min-w-0 flex-col gap-3">
+                  <dl className="gap-space-3 flex min-w-0 flex-col">
                     {lifecycle('submission')}
                     {lifecycle('end')}
                     {treasury && enacted === null && (
@@ -168,9 +170,11 @@ export function MandateActionCard({
                           {t('withdrawal')}
                         </dt>
                         <dd>
-                          {adaAmount === null
-                            ? t('withdrawalUnknown')
-                            : ada(adaAmount, 'signing')}
+                          {adaAmount === null ? (
+                            t('withdrawalUnknown')
+                          ) : (
+                            <Money value={adaAmount} context="signing" />
+                          )}
                         </dd>
                       </div>
                     )}

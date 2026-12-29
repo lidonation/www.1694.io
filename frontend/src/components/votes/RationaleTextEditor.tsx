@@ -21,7 +21,7 @@ export function RationaleTextEditor({
   const t = useTranslations('ownerRationale');
   const guidanceId = useId();
   return (
-    <Field className="flex min-w-0 flex-col gap-2">
+    <Field className="gap-space-2 flex min-w-0 flex-col">
       <FieldLabel className="type-label">{t('rationale')}</FieldLabel>
       <MarkdownEditor
         label={t('rationale')}

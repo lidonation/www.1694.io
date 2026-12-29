@@ -63,7 +63,7 @@ function Header<Row>({
   const content = (
     <span
       className={cx(
-        'inline-flex items-center gap-1',
+        'gap-space-1 inline-flex items-center',
         column.align === 'end' && 'flex-row-reverse',
       )}
     >
@@ -80,7 +80,7 @@ function Header<Row>({
       style={column.width ? { width: column.width } : undefined}
       className={cx(
         'type-label h-10 align-middle',
-        compact ? 'px-3' : 'px-5',
+        compact ? 'px-space-3' : 'px-space-4',
         column.className,
         column.align === 'end' ? 'text-end' : 'text-start',
         direction ? 'text-text-primary' : 'text-text-secondary',
@@ -180,7 +180,9 @@ export function Table<Row>({
                       key={column.key}
                       className={cx(
                         'type-body-small text-text-primary align-middle',
-                        density === 'compact' ? 'px-3 py-2' : 'px-5 py-3.5',
+                        density === 'compact'
+                          ? 'px-space-3 py-space-2'
+                          : 'px-space-4 py-space-4',
                         column.className,
                         valueClass(column),
                       )}
@@ -200,7 +202,7 @@ export function Table<Row>({
       <ul
         aria-labelledby={listLabel}
         className={cx(
-          'gap-3',
+          'gap-space-3',
           cardColumns === 2
             ? 'grid grid-cols-1 md:grid-cols-2'
             : 'flex flex-col',
@@ -212,14 +214,14 @@ export function Table<Row>({
             key={getRowKey(row)}
             data-testid={getRowTestId && `${getRowTestId(row)}-card`}
             className={cx(
-              'rounded-medium border-border-subtle min-w-0 border p-4',
+              'rounded-medium border-border-subtle p-space-4 min-w-0 border',
               getRowClassName ? getRowClassName(row) : 'bg-surface-raised',
             )}
           >
             {renderCard ? (
               renderCard(row)
             ) : (
-              <dl className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-x-4 gap-y-2">
+              <dl className="gap-x-space-4 gap-y-space-2 grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
                 {columns.map((column) => (
                   <div key={column.key} className="contents">
                     <dt className="type-caption-strong text-text-secondary">

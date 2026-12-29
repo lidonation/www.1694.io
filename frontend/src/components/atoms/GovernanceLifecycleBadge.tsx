@@ -21,8 +21,10 @@ const GovernanceLifecycleBadge = ({
   const { label, cls } = CONFIG[status];
   return (
     <span
-      className={`inline-flex items-center rounded-full font-medium ${cls} ${
-        minimal ? 'px-1.5 py-0.5 text-[9px]' : 'px-2.5 py-0.5 text-[11px]'
+      className={`rounded-pill inline-flex items-center font-medium ${cls} ${
+        minimal
+          ? 'px-space-2 py-space-1 text-[9px]'
+          : 'px-space-3 py-space-1 text-[11px]'
       }`}
     >
       {label}

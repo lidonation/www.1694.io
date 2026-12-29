@@ -18,7 +18,7 @@ export function SurveyCopy({ text, label }: { text: string; label: string }) {
       <Button type="button" variant="secondary" onClick={() => void copy(text)}>
         {label}
       </Button>
-      <span role="status" className="ms-2">
+      <span role="status" className="ms-space-2">
         {outcome && t(outcome)}
       </span>
     </div>
@@ -42,7 +42,7 @@ export function SurveyLinkKit({
   });
   const Heading = nested ? 'h3' : 'h2';
   return (
-    <section aria-labelledby={heading} className="min-w-0 space-y-4">
+    <section aria-labelledby={heading} className="space-y-space-4 min-w-0">
       <Heading id={heading} className="type-title-sm">
         {builder('linkKit')}
       </Heading>
@@ -56,11 +56,11 @@ export function SurveyLinkKit({
           ).map(([name, copy, value]) => {
             const json = JSON.stringify(value, null, 2);
             return (
-              <div key={name} className="space-y-2">
+              <div key={name} className="space-y-space-2">
                 <p className="type-label">
                   <code>{name}</code>
                 </p>
-                <pre className="bg-surface-raised rounded-medium p-3 wrap-anywhere whitespace-pre-wrap">
+                <pre className="bg-surface-raised rounded-medium p-space-3 wrap-anywhere whitespace-pre-wrap">
                   {json}
                 </pre>
                 <SurveyCopy label={builder(copy)} text={json} />

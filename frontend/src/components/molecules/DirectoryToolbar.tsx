@@ -173,7 +173,7 @@ export default function DirectoryToolbar() {
           <div
             role="progressbar"
             aria-label={list('loading')}
-            className="bg-action-primary pointer-events-none absolute inset-x-4 -bottom-1 h-0.5 rounded-full motion-safe:animate-pulse"
+            className="bg-action-primary rounded-pill pointer-events-none absolute inset-x-4 -bottom-1 h-0.5 motion-safe:animate-pulse"
           />
         )}
       </form>

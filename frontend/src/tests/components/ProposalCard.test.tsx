@@ -31,14 +31,12 @@ test.each([null, undefined, '', 'bad'])(
 
 test('proposal budget preserves six decimal places before formatting', () => {
   renderUi(<ProposalCard proposal={{ adaAmount: '45000000000.123456' }} />);
-  expect(
-    screen.getByRole('img', { name: '₳\u00a045,000,000,000.123456' }),
-  ).toBeInTheDocument();
+  expect(screen.getByText('₳ 45,000,000,000.123456')).toBeInTheDocument();
 });
 
 test('a known zero budget stays zero', () => {
   renderUi(<ProposalCard proposal={{ adaAmount: 0 }} />);
-  expect(screen.getByRole('img', { name: '₳\u00a00.00' })).toBeInTheDocument();
+  expect(screen.getByText('₳ 0.00')).toBeInTheDocument();
 });
 
 test('proposal links target the localized canonical detail address', () => {

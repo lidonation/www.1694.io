@@ -35,7 +35,7 @@ export default function VoterDelegationHistory({
       header: t('drep'),
       width: '38%',
       cell: (row) => (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="gap-space-2 flex flex-wrap items-center">
           {row.drep_id && !automaticTarget(row.drep_id) ? (
             <ActivityDRepIdentity
               id={row.drep_id}
@@ -130,14 +130,14 @@ export default function VoterDelegationHistory({
             `${row.tx_hash ?? 'snapshot'}:${row.drep_id}:${row.delegation_epoch ?? ''}`
           }
         />
-        <p className="type-caption text-text-secondary mt-3">
+        <p className="type-caption text-text-secondary mt-space-3">
           {t('explorerNote', { explorer })}
         </p>
       </>
     );
   return (
     <section aria-labelledby="voter-history" className="min-w-0">
-      <h3 id="voter-history" className="type-title-md mb-4">
+      <h3 id="voter-history" className="type-title-md mb-space-4">
         {t('history')}
       </h3>
       {content}

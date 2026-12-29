@@ -71,11 +71,11 @@ export function RemoveResponse({
         finalFocus={() =>
           trigger.current?.isConnected ? trigger.current : fallbackFocus()
         }
-        className="rounded-large border-border-subtle bg-surface-raised text-text-primary wide:max-w-130 fixed inset-0 m-auto h-fit max-h-[calc(100dvh-24px)] w-[calc(100%-24px)] max-w-120 space-y-4 overflow-y-auto overscroll-contain border p-6"
+        className="rounded-large border-border-subtle bg-surface-raised text-text-primary wide:max-w-130 space-y-space-4 p-space-5 fixed inset-0 m-auto h-fit max-h-[calc(100dvh-24px)] w-[calc(100%-24px)] max-w-120 overflow-y-auto overscroll-contain border"
       >
         <DialogTitle className="type-title-sm">{t('removeTitle')}</DialogTitle>
         <blockquote
-          className="type-body-small border-border-subtle max-h-40 overflow-auto border-s-2 ps-3 wrap-anywhere"
+          className="type-body-small border-border-subtle ps-space-3 max-h-40 overflow-auto border-s-2 wrap-anywhere"
           translate="no"
         >
           {userMarkdownPlainText(response.content, response.uploads)}
@@ -86,7 +86,7 @@ export function RemoveResponse({
         <p aria-live="polite" className="type-body-small text-status-danger">
           {failed ? t('removeFailed') : null}
         </p>
-        <div className="flex flex-wrap gap-3">
+        <div className="gap-space-3 flex flex-wrap">
           <DialogClose
             render={
               <Button ref={cancel} variant="secondary" disabled={pending}>

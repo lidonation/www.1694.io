@@ -65,14 +65,14 @@ export function SignedMessageDialog({
           {state === 'waiting' && (
             <span
               aria-hidden="true"
-              className="me-2 inline-block size-4 rounded-full border-2 border-current border-e-transparent motion-safe:animate-spin"
+              className="me-space-2 rounded-pill inline-block size-4 border-2 border-current border-e-transparent motion-safe:animate-spin"
             />
           )}
           {status}
         </p>
         {preview && (
           <>
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="gap-space-2 flex flex-wrap items-center">
               <Badge kind="neutral" outlined>
                 {preview.badge}
               </Badge>

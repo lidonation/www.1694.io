@@ -23,7 +23,8 @@ import { useExternalLinks } from '@/hooks/useExternalLinks';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
 import { Link } from '@/components/ui/Link';
 import { Badge } from '@/components/ui/Badge';
-import { AdaAmount, DateValue } from '@/components/formatting/Values';
+import { Money } from '@/components/formatting/Money';
+import { DateValue } from '@/components/formatting/Values';
 import {
   adaSourceValue,
   missingFigureState,
@@ -60,7 +61,7 @@ export function Amount({
     <div>
       <dt className="type-label text-text-secondary">{label}</dt>
       <dd className="type-body">
-        <AdaAmount value={figure.value} />
+        <Money value={figure.value} />
       </dd>
     </div>
   ) : (
@@ -185,7 +186,7 @@ function OnChainLine({
             aria-hidden="true"
             data-chain-icon="linked"
             size={16}
-            className="mt-1 shrink-0"
+            className="mt-space-1 shrink-0"
           />
           {t('lumpSum')}
         </p>

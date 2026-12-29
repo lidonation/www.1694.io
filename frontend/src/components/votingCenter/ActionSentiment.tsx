@@ -2,8 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useTranslations } from 'next-intl';
-import { useAdaFormatter } from '@/components/formatting/Values';
-import { lovelaceAsAda } from '@/lib/votingCenter';
+import { Money } from '@/components/formatting/Money';
 import { Trend } from './SentimentPanel';
 import { z } from 'zod';
 import {
@@ -53,9 +52,8 @@ const publicResponse = z.object({
 function PartialNetwork({ data }: { data: z.infer<typeof partial> }) {
   const t = useTranslations('votingCenter');
   const format = useFormatter();
-  const ada = useAdaFormatter();
   return (
-    <section className="grid min-w-0 gap-3 wrap-anywhere">
+    <section className="gap-space-3 grid min-w-0 wrap-anywhere">
       <h2 className="type-title-md">{t('actionSentiment.network')}</h2>
       <p className="type-body-strong">
         {t('actionSentiment.partial')} · {t('epoch', { epoch: data.epoch })}
@@ -86,7 +84,7 @@ function PartialNetwork({ data }: { data: z.infer<typeof partial> }) {
                   className="[&>*]:border-border-subtle [&>*]:border-t"
                   key={key}
                 >
-                  <th scope="row" className="py-2 text-start">
+                  <th scope="row" className="py-space-2 text-start">
                     {t(`choice.${key}`)}
                   </th>
                   <td>
@@ -95,9 +93,14 @@ function PartialNetwork({ data }: { data: z.infer<typeof partial> }) {
                       : t('read.unavailable')}
                   </td>
                   <td>
-                    {data.stakeLovelace
-                      ? ada(lovelaceAsAda(data.stakeLovelace[key]), 'headline')
-                      : t('read.unavailable')}
+                    {data.stakeLovelace ? (
+                      <Money
+                        lovelace={data.stakeLovelace[key]}
+                        context="headline"
+                      />
+                    ) : (
+                      t('read.unavailable')
+                    )}
                   </td>
                 </tr>
               ))}
@@ -224,7 +227,7 @@ export function ActionSentiment({
     );
   if (query.isError)
     return (
-      <section className="grid gap-3">
+      <section className="gap-space-3 grid">
         <h2 className="type-title-md">{t('actionSentiment.network')}</h2>
         <Alert kind="warning" title={t('sentiment.unavailable.title')}>
           {!networkOnly && t('sentiment.unavailable.body')}
@@ -249,20 +252,20 @@ export function ActionSentiment({
     );
   if (poll && unanswered)
     return (
-      <section className="grid min-w-0 gap-3" data-action-sentiment>
+      <section className="gap-space-3 grid min-w-0" data-action-sentiment>
         <h2 className="type-title-md">{t('actionSentiment.network')}</h2>
         <StakeholderViewCta poll={poll} prominent />
       </section>
     );
   return (
-    <div className="grid min-w-0 gap-6" data-action-sentiment>
+    <div className="gap-space-5 grid min-w-0" data-action-sentiment>
       {!networkOnly && role === 'spo' && noMatchingSurvey(query.data) && (
         <p className="type-body-small text-text-secondary">
           {t('actionSentiment.noMatch')}
         </p>
       )}
       {!networkOnly && role === 'spo' && pool && (
-        <section className="grid min-w-0 gap-3">
+        <section className="gap-space-3 grid min-w-0">
           <SentimentPanel
             data={pool}
             audience="pool"
@@ -280,7 +283,7 @@ export function ActionSentiment({
           </p>
         </section>
       )}
-      <section className="grid min-w-0 gap-3">
+      <section className="gap-space-3 grid min-w-0">
         {network && 'state' in network ? (
           <PartialNetwork data={network} />
         ) : network && 'measuredAmong' in network ? (

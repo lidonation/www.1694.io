@@ -25,7 +25,7 @@ export function StepMarker({
     <span
       aria-hidden="true"
       data-step-state={state}
-      className={`grid size-8 shrink-0 place-items-center rounded-full ${tone[state]}`}
+      className={`rounded-pill grid size-8 shrink-0 place-items-center ${tone[state]}`}
     >
       {mark}
     </span>

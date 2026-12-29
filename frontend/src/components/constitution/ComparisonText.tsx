@@ -47,7 +47,7 @@ export function locationName(location: ComparisonLocation, t: Translate) {
 export function ComparisonBadges({ section }: { section: ComparisonSection }) {
   const t = useConstitutionReaderTranslations();
   return (
-    <span className="flex flex-wrap gap-1.5">
+    <span className="gap-space-2 flex flex-wrap">
       {sectionKinds
         .filter(
           (kind) =>
@@ -80,7 +80,7 @@ export function ComparisonFold({
     <Collapsible
       open={open}
       onOpenChange={setOpen}
-      className="rounded-medium bg-surface-sunken min-w-0 px-3"
+      className="rounded-medium bg-surface-sunken px-space-3 min-w-0"
     >
       <CollapsibleTrigger
         className={disclosure}
@@ -88,7 +88,9 @@ export function ComparisonFold({
       >
         {label} · {t(open ? 'diffHide' : 'diffShow')}
       </CollapsibleTrigger>
-      <CollapsiblePanel className="space-y-4 pb-3">{children}</CollapsiblePanel>
+      <CollapsiblePanel className="space-y-space-4 pb-space-3">
+        {children}
+      </CollapsiblePanel>
     </Collapsible>
   );
 }
@@ -220,7 +222,7 @@ function Block({
     );
   };
   return side ? (
-    <div className="grid grid-cols-2 gap-4">
+    <div className="gap-space-4 grid grid-cols-2">
       {leg('before')}
       {leg('after')}
     </div>
@@ -277,7 +279,7 @@ function Section({
       id={section.id}
       aria-labelledby={`${section.id}-title`}
       tabIndex={-1}
-      className="comparison-target border-border-subtle min-w-0 space-y-3 border-t pt-5"
+      className="comparison-target border-border-subtle space-y-space-3 pt-space-5 min-w-0 border-t"
     >
       <div
         id={
@@ -287,7 +289,7 @@ function Section({
         }
         tabIndex={section.changeNumber ? -1 : undefined}
         data-current={section.changeNumber === active || undefined}
-        className="comparison-target space-y-2"
+        className="comparison-target space-y-space-2"
       >
         <p className="type-caption text-text-secondary">{section.part.label}</p>
         <h3 id={`${section.id}-title`} className="type-title-sm">
@@ -296,12 +298,12 @@ function Section({
         <div lang={lang}>
           <ComparisonBadges section={section} />
           {section.was ? (
-            <p className="text-text-secondary type-body-small mt-2">
+            <p className="text-text-secondary type-body-small mt-space-2">
               {richLocation('diffWas', section.was)}
             </p>
           ) : null}
           {section.wordingNowIn ? (
-            <p className="text-text-secondary type-body-small mt-2">
+            <p className="text-text-secondary type-body-small mt-space-2">
               {richLocation('diffWording', section.wordingNowIn)}
             </p>
           ) : null}
@@ -322,7 +324,7 @@ function Section({
             <ComparisonFold
               label={t('diffFoldParagraphs', { count: items.length })}
             >
-              <div lang="en" className="space-y-3">
+              <div lang="en" className="space-y-space-3">
                 {body}
               </div>
             </ComparisonFold>
@@ -350,11 +352,11 @@ export function ComparisonText({
 }) {
   const t = useConstitutionReaderTranslations();
   return (
-    <div className="comparison-text space-y-5">
+    <div className="comparison-text space-y-space-5">
       {side && (
         <div
           aria-hidden="true"
-          className="type-label text-text-secondary grid grid-cols-2 gap-4"
+          className="type-label text-text-secondary gap-space-4 grid grid-cols-2"
         >
           <span>{t('diffBefore')}</span>
           <span>{t('diffAfter')}</span>

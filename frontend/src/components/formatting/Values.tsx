@@ -1,65 +1,21 @@
 'use client';
 
-import { useSyncExternalStore, type ReactNode } from 'react';
+import { useSyncExternalStore } from 'react';
 import { useLocale, useNow, useTranslations } from 'next-intl';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/react/tooltip';
 import { usePreferences } from '@/hooks/usePreferences';
 import {
-  adaValue,
   dateValue,
   instant,
   isCalendarDate,
+  moneyValue,
   timeOfDayValue,
 } from '@/lib/valueFormatters';
 import type {
-  AdaContext,
   AmountValue,
   InstantValue,
+  MoneyContext,
 } from '@/lib/valueFormatters.types';
-import { cx, focusRing, tooltipContent } from '@/components/ui/classes';
-
-function ExactValue({
-  exact,
-  children,
-}: {
-  exact: string;
-  children: ReactNode;
-}) {
-  return (
-    <Tooltip type="description">
-      <TooltipTrigger
-        render={<span role="img" />}
-        tabIndex={0}
-        className={cx('rounded-small', focusRing)}
-        aria-label={exact}
-        title={exact}
-      >
-        <span aria-hidden="true">{children}</span>
-      </TooltipTrigger>
-      <TooltipContent render={<span />} className={tooltipContent}>
-        {exact}
-      </TooltipContent>
-    </Tooltip>
-  );
-}
-
-export function AdaAmount({
-  value,
-  context = 'list',
-}: {
-  value: AmountValue;
-  context?: AdaContext;
-}) {
-  const locale = useLocale();
-  const { preferences } = usePreferences();
-  const exact = adaValue(value, locale, preferences.adaAmounts, 'signing');
-  if (exact === '—') return <>—</>;
-  return (
-    <ExactValue exact={exact}>
-      {adaValue(value, locale, preferences.adaAmounts, context)}
-    </ExactValue>
-  );
-}
+import { ExactValue } from './ExactValue';
 
 const subscribeZone = () => () => {};
 const browserZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -76,11 +32,16 @@ export function useTimeOfDayFormatter() {
     timeOfDayValue(value, locale, preferences.timeOfDay, zone);
 }
 
-export function useAdaFormatter() {
+/** Plain text for names, chart labels and other places markup cannot go; otherwise use Money. */
+export function useMoneyText() {
   const locale = useLocale();
   const { preferences } = usePreferences();
-  return (value: AmountValue, context: AdaContext) =>
-    adaValue(value, locale, preferences.adaAmounts, context);
+  return (value: AmountValue, context: MoneyContext) =>
+    moneyValue(value, {
+      locale,
+      context,
+      preference: preferences.adaAmounts,
+    });
 }
 
 export function TimeOfDay({ value }: { value: InstantValue }) {

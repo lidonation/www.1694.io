@@ -24,13 +24,13 @@ export function ProjectCard() {
     <article
       className={cx(
         raisedPanel,
-        'flex flex-col gap-5 [overflow-wrap:anywhere]',
+        'gap-space-5 flex flex-col [overflow-wrap:anywhere]',
       )}
     >
       <h3 className="type-title-sm text-text-primary">{t('title')}</h3>
       {summary ? (
         <>
-          <dl className="type-body-small grid grid-cols-3 gap-3">
+          <dl className="type-body-small gap-space-3 grid grid-cols-3">
             {(
               [
                 ['newCount', summary.new],
@@ -52,11 +52,11 @@ export function ProjectCard() {
               <h4 className="type-label text-text-primary">
                 {t('justShipped')}
               </h4>
-              <ul className="type-body-small mt-2">
+              <ul className="type-body-small mt-space-2">
                 {summary.latest.map(({ kind, title, url }) => (
                   <li
                     key={url}
-                    className="border-border-subtle space-x-1.5 border-t py-2"
+                    className="border-border-subtle space-x-space-2 py-space-2 border-t"
                   >
                     <ChangeBadge kind={kind}>{t(kind)}</ChangeBadge>
                     <span lang="en" className="text-text-primary">
@@ -76,7 +76,7 @@ export function ProjectCard() {
       {totals && 'counts' in totals && (
         <div className="type-body-small">
           <h4 className="type-label text-text-primary">{t('fromVisitors')}</h4>
-          <p className="mt-1">
+          <p className="mt-space-1">
             {t.rich('totals', {
               total: totals.counts.total,
               open: totals.counts.open,
@@ -86,9 +86,9 @@ export function ProjectCard() {
           </p>
         </div>
       )}
-      <div className="mt-auto space-y-3">
+      <div className="space-y-space-3 mt-auto">
         <ReportButton fullWidth />
-        <div className="type-body-small flex flex-wrap items-center justify-between gap-2">
+        <div className="type-body-small gap-space-2 flex flex-wrap items-center justify-between">
           <Link href="/roadmap">{t('seeAll')}</Link>
           {activity.data && (
             <span className="type-caption">

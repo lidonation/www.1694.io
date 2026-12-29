@@ -241,8 +241,8 @@
       "expired": "The fee quote expired. Prepare it again.",
       "preparing": "Preparing the fee…",
       "signing": "Waiting for your wallet…",
-      "fee": "Network fee (you pay): {amount} ADA",
-      "feeSponsored": "Network fee (1694.io pays): {amount} ADA",
+      "fee": "Network fee (you pay): {amount}",
+      "feeSponsored": "Network fee (1694.io pays): {amount}",
       "changeFee": "Change fee options",
       "sign": "Sign and submit answer",
       "chainConfirmed": "Transaction confirmed on Cardano",
@@ -4098,7 +4098,7 @@
     "emptyBody": "Votes, notes and delegations will appear here as they are recorded.",
     "clearFilters": "Clear all filters",
     "smallDelegations": "{count, plural, one {# small delegation} other {# small delegations}}",
-    "underFloor": "Under ₳ {amount, number} each",
+    "underFloor": "Under {amount} each",
     "gap": "{count, plural, one {No activity in epoch {first}.} other {No activity in epochs {first} to {last}.}}",
     "gapFiltered": "{count, plural, one {No matching activity in epoch {first}.} other {No matching activity in epochs {first} to {last}.}}",
     "filterLabel": "Pulse filters",
@@ -6542,7 +6542,7 @@
       "donate": "Add a donation to 1694.io",
       "donation": "Donation (ADA)",
       "donationMinimum": "Enter at least 2 ADA, with up to 6 decimal places.",
-      "estimate": "Estimated network fee: {fee, number} ADA",
+      "estimate": "Estimated network fee: {fee}",
       "preparing": "Preparing the transaction…",
       "prepare": "Prepare transaction",
       "sign": "Sign and submit",
@@ -8501,5 +8501,11 @@
         "app": "Your AI app sees your whole conversation. Its maker’s privacy policy applies to that."
       }
     }
+  },
+  "fundingFigures": {
+    "requested": "Requested",
+    "awarded": "Awarded",
+    "distributed": "Distributed",
+    "notDecided": "Not decided yet"
   }
 }

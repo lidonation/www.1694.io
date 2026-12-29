@@ -74,6 +74,7 @@ export const proposalDetailNamespaces = [
   'proposalDecision',
   'proposalDetail',
   'proposalGroups',
+  'fundingFigures',
   'proposalOnchain',
   'treasuryTracking',
   'votesTab',

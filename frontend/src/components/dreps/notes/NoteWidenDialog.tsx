@@ -40,7 +40,7 @@ export function NoteWidenDialog({
       <DialogContent
         initialFocus={() => keep.current}
         finalFocus={finalFocus}
-        className="rounded-large border-border-subtle bg-surface-raised text-text-primary wide:max-w-130 fixed inset-0 m-auto h-fit max-h-[calc(100dvh-24px)] w-[calc(100%-24px)] max-w-140 space-y-4 overflow-y-auto overscroll-contain border p-6"
+        className="rounded-large border-border-subtle bg-surface-raised text-text-primary wide:max-w-130 space-y-space-4 p-space-5 fixed inset-0 m-auto h-fit max-h-[calc(100dvh-24px)] w-[calc(100%-24px)] max-w-140 overflow-y-auto overscroll-contain border"
       >
         <DialogTitle className="type-title-md">{t('widenTitle')}</DialogTitle>
         <p className="type-body-strong wrap-anywhere" translate="no">
@@ -48,7 +48,7 @@ export function NoteWidenDialog({
         </p>
         <p className="type-body-small">{t('widenWarning', { count })}</p>
         <p className="type-body-small">{t('widenPeople')}</p>
-        <div className="flex flex-wrap gap-3">
+        <div className="gap-space-3 flex flex-wrap">
           <Button
             ref={keep}
             variant="secondary"

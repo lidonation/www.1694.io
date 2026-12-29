@@ -9,7 +9,7 @@ const DRepIntroText = () => {
         <p>Platform:</p>
         {/*<p>Voltaire</p>*/}
       </div>
-      <div className="flex flex-col gap-2 pr-16 text-lg font-light text-gray-800">
+      <div className="gap-space-2 pr-space-8 flex flex-col text-lg font-light text-gray-800">
         <p>
           is a community built platform for facilitating connecting,
           collaborating, and campaigning between DReps and the Cardano

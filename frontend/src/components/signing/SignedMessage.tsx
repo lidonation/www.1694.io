@@ -10,7 +10,7 @@ import type { SigningChallenge } from './signing.types';
 export function SigningBadges({ networkId }: { networkId: number }) {
   const t = useTranslations('signedMessage');
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="gap-space-2 flex flex-wrap items-center">
       <Badge kind="info">{t('badge')}</Badge>
       <NetworkLabel network={networkId === 1 ? 'mainnet' : 'preview'} />
     </div>
@@ -25,9 +25,9 @@ export function PreviewPanel({
   children: ReactNode;
 }) {
   return (
-    <section className="grid gap-2">
+    <section className="gap-space-2 grid">
       <h3 className="type-caption text-text-secondary">{label}</h3>
-      <div className="rounded-medium border-border-subtle bg-surface-sunken min-w-0 border p-4">
+      <div className="rounded-medium border-border-subtle bg-surface-sunken p-space-4 min-w-0 border">
         {children}
       </div>
     </section>
@@ -39,7 +39,7 @@ export function ChallengeMessage({ message }: { message: string }) {
   const t = useTranslations('signedMessage');
   const label = useId();
   return (
-    <section className="grid gap-2">
+    <section className="gap-space-2 grid">
       <h3 id={label} className="type-caption text-text-secondary">
         {t('messageLabel')}
       </h3>
@@ -51,7 +51,7 @@ export function ChallengeMessage({ message }: { message: string }) {
         role="region"
         aria-labelledby={label}
         className={cx(
-          'rounded-medium border-border-subtle bg-surface-sunken type-mono-small max-h-64 min-w-0 overflow-auto border p-3 break-all whitespace-pre-wrap select-text',
+          'rounded-medium border-border-subtle bg-surface-sunken type-mono-small p-space-3 max-h-64 min-w-0 overflow-auto border break-all whitespace-pre-wrap select-text',
           focusRing,
         )}
       >
@@ -72,7 +72,7 @@ export function SignedMessage({
 }) {
   const t = useTranslations('signedMessage');
   return (
-    <div className="grid min-w-0 gap-4">
+    <div className="gap-space-4 grid min-w-0">
       <SigningBadges networkId={challenge.networkId} />
       <p>{intro}</p>
       {preview ? (

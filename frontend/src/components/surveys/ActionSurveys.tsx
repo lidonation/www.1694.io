@@ -63,7 +63,7 @@ export function ActionSurveys({
   return (
     <section
       aria-labelledby={heading}
-      className="min-w-0 space-y-3"
+      className="space-y-space-3 min-w-0"
       data-action-surveys
     >
       <h2 id={heading} className="type-title-md">
@@ -107,7 +107,7 @@ export function ActionSurveys({
             </p>
           )}
           {linked.length > 0 && (
-            <ul className="space-y-2">
+            <ul className="space-y-space-2">
               {linked.map(({ survey, selected }) => {
                 const close =
                   survey.closes_at === null || survey.closes_at === undefined
@@ -116,9 +116,9 @@ export function ActionSurveys({
                 return (
                   <li
                     key={`${survey.tx_hash}#${survey.survey_index}`}
-                    className="rounded-medium border-border-subtle space-y-2 border p-3"
+                    className="rounded-medium border-border-subtle space-y-space-2 p-space-3 border"
                   >
-                    <div className="flex flex-wrap items-center gap-2">
+                    <div className="gap-space-2 flex flex-wrap items-center">
                       <Link
                         className="text-text-link wrap-anywhere underline"
                         href={surveyPath(survey)}
@@ -129,7 +129,7 @@ export function ActionSurveys({
                         <Badge kind="neutral">{t('votingCenter')}</Badge>
                       )}
                     </div>
-                    <ul className="text-text-secondary type-body-small flex flex-wrap gap-x-4 gap-y-1">
+                    <ul className="text-text-secondary type-body-small gap-x-space-4 gap-y-space-1 flex flex-wrap">
                       <li>
                         {survey.question_count === undefined
                           ? t('questionCountUnknown')
@@ -172,7 +172,7 @@ export function ActionSurveys({
             </p>
           )}
           {failed.length > 0 && (
-            <ul className="space-y-2">
+            <ul className="space-y-space-2">
               {failed.map(({ survey, reason }) => {
                 const code =
                   reasons.find((code) => code === reason) ?? 'unknown';

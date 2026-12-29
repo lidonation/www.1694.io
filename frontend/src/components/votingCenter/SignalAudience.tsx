@@ -16,7 +16,7 @@ export function SignalAudience({ session }: { session: GovernanceSession }) {
   const drep = session.drepName ?? session.delegatedTo;
   const pool = session.pool ? poolLabel(session.pool) : null;
   return (
-    <div className="grid gap-1">
+    <div className="gap-space-1 grid">
       <p className="type-body-strong break-words">
         {pool ? t('shownToBoth', { drep, pool }) : t('shownToDrep', { drep })}
       </p>

@@ -51,7 +51,7 @@ export function BudgetBallotEntry({
     <Collapsible
       open={open}
       onOpenChange={setOpen}
-      className="type-body-small flex min-w-0 flex-col gap-2"
+      className="type-body-small gap-space-2 flex min-w-0 flex-col"
     >
       <h4
         id={headingId}
@@ -77,7 +77,7 @@ export function BudgetBallotEntry({
           >
             {t('budgetBallotProposals', { count: ballot.voted })}
           </CollapsibleTrigger>
-          <CollapsiblePanel className="flex flex-col gap-2">
+          <CollapsiblePanel className="gap-space-2 flex flex-col">
             {open ? panel : null}
           </CollapsiblePanel>
         </>

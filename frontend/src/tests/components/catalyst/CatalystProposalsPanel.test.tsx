@@ -61,7 +61,7 @@ const body: CatalystProposals = {
       paused: true,
       currency: 'USD',
       amount: 92000,
-      paid: 55200,
+      paid: 55200.4,
     }),
     proposal('declined', {
       fundingStatus: 'over_budget',
@@ -126,7 +126,7 @@ describe('CatalystProposalsPanel', () => {
     expect(tile).toHaveTextContent('Completion');
     expect(tile).toHaveTextContent('Completed');
     expect(tile).toHaveTextContent('Funded');
-    expect(tile).toHaveTextContent('₳148,950');
+    expect(tile).toHaveTextContent('₳ 148,950');
     expect(tile).toHaveTextContent('awarded');
     expect(tile).toHaveTextContent('opens in a new tab');
 
@@ -135,6 +135,8 @@ describe('CatalystProposalsPanel', () => {
     });
     expect(stopped).toHaveTextContent('Did not finish · paused');
     expect(stopped).toHaveTextContent('$55,200');
+    // A rounded amount must not add a tab stop inside the link.
+    expect(stopped.querySelector('[tabindex]')).toBeNull();
     expect(stopped).toHaveTextContent('paid of $92,000');
     const declined = within(region).getByRole('link', {
       name: /Proposal declined/,
@@ -306,8 +308,8 @@ test('totals what funded proposals were awarded against what they received, per 
   });
   expect(region).toHaveTextContent('Funding across 3 funded proposals');
   const ada = region.querySelector('[data-currency="ADA"]');
-  expect(ada).toHaveTextContent('₳4,986,743 awarded');
-  expect(ada).toHaveTextContent('₳4,366,972 received · 88%');
+  expect(ada).toHaveTextContent('₳ 4,986,743 awarded');
+  expect(ada).toHaveTextContent('₳ 4,366,972 received · 88%');
   expect(region.querySelector('[data-currency="USD"]')).toHaveTextContent(
     '$120,320 received · 100%',
   );

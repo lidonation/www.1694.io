@@ -42,7 +42,7 @@ function SessionFailed({
 }) {
   const t = useTranslations('votingCenter');
   return (
-    <div className="base_container py-space-6 flex max-w-[40rem] flex-col items-start gap-4">
+    <div className="base_container py-space-6 gap-space-4 flex max-w-[40rem] flex-col items-start">
       <h1 className="type-title-xl">{t('title')}</h1>
       <Alert kind="danger" title={t(`${messages}.title`)}>
         {t(`${messages}.body`)}
@@ -95,7 +95,7 @@ export function VotingCenter({
           onRead={onRead}
           session={session.data}
         />
-        <div className="base_container flex flex-wrap gap-2">
+        <div className="base_container gap-space-2 flex flex-wrap">
           {session.data.role === 'drep' && castMode?.(true)}
           <Button
             variant="text"

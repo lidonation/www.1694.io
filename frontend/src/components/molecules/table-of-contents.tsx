@@ -25,7 +25,7 @@ function ContentsLink({
       lang={heading.lang}
       onClick={() => onSelect(heading.id)}
       aria-current={activeId === heading.id ? 'location' : undefined}
-      className={`type-body-small text-text-secondary hover:text-action-primary aria-[current=location]:text-action-primary block rounded px-2 py-1.5 wrap-anywhere ${focusRing}`}
+      className={`type-body-small text-text-secondary hover:text-action-primary aria-[current=location]:text-action-primary px-space-2 py-space-2 rounded-small block wrap-anywhere ${focusRing}`}
     >
       {heading.text}
     </a>
@@ -79,7 +79,7 @@ export default function TableOfContents({
     };
   }, [headings]);
   const items = (
-    <ul className="flex flex-col gap-1">
+    <ul className="gap-space-1 flex flex-col">
       {groups.map(({ heading, children }) => (
         <li key={heading.id}>
           <ContentsLink
@@ -88,7 +88,7 @@ export default function TableOfContents({
             onSelect={setActiveId}
           />
           {children.length ? (
-            <ul className="ms-4 flex flex-col gap-1">
+            <ul className="ms-space-4 gap-space-1 flex flex-col">
               {children.map((child) => (
                 <li key={child.id}>
                   <ContentsLink
@@ -107,10 +107,10 @@ export default function TableOfContents({
   return (
     <nav
       aria-label={label}
-      className="cip-contents rounded-medium border-border-subtle bg-surface-raised border p-4"
+      className="cip-contents rounded-medium border-border-subtle bg-surface-raised p-space-4 border"
     >
       <div className={mobileDisclosure ? 'hidden lg:block' : undefined}>
-        <p className="type-label text-text-primary mb-3">{label}</p>
+        <p className="type-label text-text-primary mb-space-3">{label}</p>
         {items}
       </div>
       {mobileDisclosure ? (

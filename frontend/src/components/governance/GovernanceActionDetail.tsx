@@ -24,7 +24,11 @@ import { useAccountBoundSession } from '@/components/votingCenter/useVotingCente
 import { governanceActionRef } from '@/lib/governanceActionId';
 import { referenceStatusLabel } from '@/lib/governanceReference';
 import { ActionVoteParticipation } from './ActionVoteParticipation';
-import { ActionTreasury, ActionOrigin } from './GovernanceActionFunding';
+import {
+  ActionFundingFigures,
+  ActionTreasury,
+  ActionOrigin,
+} from './GovernanceActionFunding';
 import { CatalystProposalsPanel } from '@/components/catalyst/CatalystProposalsPanel';
 import { ActionIdentity, ActionAbstract } from './GovernanceActionIdentity';
 import { GovernanceActionSteps } from './GovernanceActionSteps';
@@ -79,7 +83,7 @@ export function GovernanceActionDetail({
         <Link
           href={actionTypeHref(record.type)}
           aria-label={t('typeMeaning', { type: typeName })}
-          className={cx('rounded [&_span]:underline', focusRing)}
+          className={cx('rounded-small [&_span]:underline', focusRing)}
         >
           <Badge kind="neutral">{typeName}</Badge>
         </Link>
@@ -112,6 +116,7 @@ export function GovernanceActionDetail({
       />
       <div className="gap-space-3 mb-space-8 flex min-w-0 flex-col items-start">
         <ActionId id={record.id} />
+        <ActionFundingFigures record={record} />
         <p className="type-body text-text-secondary">
           {t('submitted', {
             epoch: record.submissionEpoch ?? 'none',

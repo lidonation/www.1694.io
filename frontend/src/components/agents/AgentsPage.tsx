@@ -85,11 +85,14 @@ export function AgentsPage({
           <p>{t('tools.lead', { count: catalogue.length })}</p>
           <dl lang="en" className="border-border-subtle border-b">
             {catalogue.map(({ name, description }) => (
-              <div key={name} className="border-border-subtle border-t py-3">
+              <div
+                key={name}
+                className="border-border-subtle py-space-3 border-t"
+              >
                 <dt translate="no" className="type-mono-small font-semibold">
                   {name}
                 </dt>
-                <dd className="type-body-small text-text-secondary mt-1">
+                <dd className="type-body-small text-text-secondary mt-space-1">
                   {toolSummary(description)}
                 </dd>
               </div>

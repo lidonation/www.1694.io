@@ -229,7 +229,7 @@ describe('Responsive DRep list (#294)', () => {
     cy.visit('/en/dreps');
     cy.get('#what-dreps-vote-on table').should('be.visible');
     cy.get('#what-dreps-vote-on th').should('have.length', 2);
-    cy.get('#what-dreps-vote-on td').first().should('have.class', 'px-5');
+    cy.get('#what-dreps-vote-on td').first().should('have.class', 'px-space-4');
     cy.viewport(375, 900);
     cy.get('#what-dreps-vote-on table').should('not.be.visible');
     cy.get('#what-dreps-vote-on ul').should('be.visible');

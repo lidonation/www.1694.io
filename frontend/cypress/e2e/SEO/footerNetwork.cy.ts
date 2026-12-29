@@ -87,7 +87,7 @@ for (const connected of [false, true]) {
         );
         assertLabel();
       }
-      cy.contains('footer dd', '1 ADA').should('be.visible');
+      cy.contains('footer dd', '₳ 1').should('be.visible');
       cy.then(() =>
         expect(reports, 'React hydration reports').to.deep.equal([]),
       );

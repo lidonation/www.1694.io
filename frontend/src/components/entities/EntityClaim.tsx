@@ -123,7 +123,7 @@ function EntityClaimSession({
         address={access.address}
         onSent={setSent}
       />
-      <aside className="lg:sticky-rail border-border-subtle bg-surface-raised gap-space-3 flex flex-col rounded-lg border p-5">
+      <aside className="lg:sticky-rail border-border-subtle bg-surface-raised gap-space-3 p-space-5 rounded-medium flex flex-col border">
         <h2 className="type-title-sm">{t('checkTitle')}</h2>
         <p className="type-body-small">{t('checkBody')}</p>
       </aside>

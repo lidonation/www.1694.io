@@ -40,14 +40,14 @@ export function ProfileDraftNotice({
   return (
     <aside
       aria-label={t('title')}
-      className="border-border-subtle bg-surface-raised rounded-large flex min-w-0 flex-col gap-3 border p-6 wrap-anywhere"
+      className="border-border-subtle bg-surface-raised rounded-large gap-space-3 p-space-5 flex min-w-0 flex-col border wrap-anywhere"
     >
       <p className="type-body-small">
         {t.rich('notice', {
           date: () => <DateValue value={draft.draft!.savedAt} />,
         })}
       </p>
-      <div className="flex flex-col gap-3 md:flex-row md:flex-wrap">
+      <div className="gap-space-3 flex flex-col md:flex-row md:flex-wrap">
         <Button href={continueHref} onClick={onContinue}>
           {t('continue')}
         </Button>

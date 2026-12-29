@@ -2,6 +2,7 @@
 
 import { useLocale, useNow } from 'next-intl';
 import type { ReactNode } from 'react';
+import { Money, moneyValues } from '@/components/formatting/Money';
 import { usePreferences } from '@/hooks/usePreferences';
 import { dateValue, instant, isCalendarDate } from '@/lib/valueFormatters';
 import { Icon } from '@/components/ui/Icon';
@@ -16,7 +17,11 @@ import {
   numericSpeech,
   numericText,
 } from './figureValues';
-import type { FigureBySourceProps, FigureSource } from './figures.types';
+import type {
+  FigureBySourceProps,
+  FigureSource,
+  NumericFigure,
+} from './figures.types';
 
 const arrangementClass = {
   beside:
@@ -114,16 +119,17 @@ function SourceRow({
   if (value.kind === 'quote')
     speech = text = t('quotation', { text: value.text });
   else if (value.kind === 'token') {
-    const amount = decimalText(value.amount, locale);
-    speech = `${amount} ${value.ticker}`;
+    speech = `${decimalText(value.amount, locale)} ${value.ticker}`;
     text = (
-      <>
-        {amount}
-        <span translate="no"> {value.ticker}</span>
-      </>
+      <Money value={value.amount} currency={value.ticker} context="signing" />
     );
   } else {
-    text = numericText(value, locale);
+    text =
+      value.kind === 'ada' ? (
+        <Money lovelace={value.lovelace} context="signing" />
+      ) : (
+        numericText(value, locale)
+      );
     speech = numericSpeech(value, locale);
     if (value.kind === 'ada') speech = t('adaSpeech', { value: speech });
   }
@@ -157,6 +163,11 @@ function SourceRow({
     </figure>
   );
 }
+
+const numericValues = (value: NumericFigure, locale: string) =>
+  value.kind === 'ada'
+    ? moneyValues({ value: { lovelace: value.lovelace, context: 'signing' } })
+    : { value: numericText(value, locale) };
 
 export function FigureBySource({
   metric,
@@ -197,9 +208,8 @@ export function FigureBySource({
   // Agreement names the shared figure; disagreement names only the gap.
   const comparison =
     agrees && chain && isNumericFigure(chain.value)
-      ? t('agreement', { value: numericText(chain.value, locale) })
-      : difference &&
-        t('difference', { value: numericText(difference, locale) });
+      ? t.rich('agreement', numericValues(chain.value, locale))
+      : difference && t.rich('difference', numericValues(difference, locale));
   return (
     <div
       data-arrangement={arrangement}

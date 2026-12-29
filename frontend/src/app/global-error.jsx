@@ -11,10 +11,10 @@ export default function GlobalError({ error }) {
   return (
     <html>
       <body className="flex h-screen flex-col items-center justify-center text-center">
-        <h2 className="text-2xl font-bold">Something went wrong!</h2>
+        <h2 className="type-title-lg">Something went wrong!</h2>
         <button
           onClick={() => window.location.reload()}
-          className="mt-4 rounded bg-blue-500 px-4 py-2 text-white"
+          className="mt-space-4 rounded-small bg-action-primary px-space-4 py-space-2 text-action-on-primary"
         >
           Try again
         </button>

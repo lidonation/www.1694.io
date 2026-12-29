@@ -50,12 +50,12 @@ export function RolePicker({
       <MenuItem
         value="roles-back"
         onSelect={onBack}
-        className={`${rowClass} data-highlighted:bg-state-hover text-text-secondary gap-2`}
+        className={`${rowClass} data-highlighted:bg-state-hover text-text-secondary gap-space-2`}
       >
         <Icon name="chevron-left" size={16} />
         {t('pickerBack')}
       </MenuItem>
-      <div className="px-4 pt-1 pb-3">
+      <div className="px-space-4 pt-space-1 pb-space-3">
         <p className="type-body-strong">{t('choose')}</p>
         <p className="type-caption text-text-secondary">{t('chooseBody')}</p>
       </div>
@@ -68,7 +68,7 @@ export function RolePicker({
               value={`role:${role}`}
               data-role={role}
               data-status={state}
-              className={`${rowClass} data-highlighted:bg-state-hover items-start justify-between gap-3`}
+              className={`${rowClass} data-highlighted:bg-state-hover gap-space-3 items-start justify-between`}
             >
               <span className="flex min-w-0 flex-col">
                 <span className="type-body-strong">{t(role)}</span>
@@ -77,7 +77,7 @@ export function RolePicker({
                 </span>
               </span>
               <span
-                className={`type-caption-strong shrink-0 rounded-full px-2 py-0.5 ${
+                className={`type-caption-strong px-space-2 py-space-1 rounded-pill shrink-0 ${
                   state === 'active'
                     ? 'bg-action-primary text-action-on-primary'
                     : 'border-border-subtle text-text-secondary border'
@@ -100,8 +100,8 @@ export function RolePicker({
       )}
       {active && (
         <>
-          <MenuSeparator className="border-border-subtle my-2 border-t" />
-          <p className="type-caption text-text-secondary px-4 pb-1 wrap-anywhere">
+          <MenuSeparator className="border-border-subtle my-space-2 border-t" />
+          <p className="type-caption text-text-secondary px-space-4 pb-space-1 wrap-anywhere">
             {t('active', {
               role: t(active.role),
               credential: active.credential,

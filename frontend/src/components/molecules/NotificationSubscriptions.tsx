@@ -36,7 +36,7 @@ function subscriptionErrorKey(status: number | undefined, saved: boolean) {
 
 const card = 'border-border-subtle bg-surface-raised rounded-large border';
 const cardHead =
-  'border-border-subtle flex items-center justify-between gap-3 border-b px-[18px] py-3.5';
+  'border-border-subtle flex items-center justify-between gap-space-3 border-b px-space-4 py-space-4';
 
 export function NotificationSubscriptions({
   session,
@@ -47,10 +47,12 @@ export function NotificationSubscriptions({
   const s = useTranslations('notificationMenu.settingsPage');
   if (!session)
     return (
-      <section className={cx(card, 'mt-5 px-[18px] py-4')}>
+      <section className={cx(card, 'mt-space-5 px-space-4 py-space-4')}>
         <h2 className="type-body-strong">{s('verifyTitle')}</h2>
-        <p className="type-body text-text-secondary mt-1">{t('verify')}</p>
-        <div className="mt-3">
+        <p className="type-body text-text-secondary mt-space-1">
+          {t('verify')}
+        </p>
+        <div className="mt-space-3">
           <Button
             variant="secondary"
             onClick={() => startRoleSignIn('stakeholder')}
@@ -83,11 +85,11 @@ function SettingsCards({ session }: { session: GovernanceSession }) {
   return (
     <>
       {needsVerification && (
-        <section className={cx(card, 'mt-5 px-[18px] py-4')}>
+        <section className={cx(card, 'mt-space-5 px-space-4 py-space-4')}>
           <p role="alert" className="type-body">
             {s('verificationRequired')}
           </p>
-          <div className="mt-3">
+          <div className="mt-space-3">
             <Button
               variant="secondary"
               onClick={() => startRoleSignIn(session.role)}
@@ -97,10 +99,10 @@ function SettingsCards({ session }: { session: GovernanceSession }) {
           </div>
         </section>
       )}
-      <div ref={setNotices} className="mt-5 max-w-[640px] empty:hidden" />
-      <div className="desktop:grid-cols-[1.55fr_1fr] mt-5 grid items-start gap-5">
+      <div ref={setNotices} className="mt-space-5 max-w-[640px] empty:hidden" />
+      <div className="desktop:grid-cols-[1.55fr_1fr] mt-space-5 gap-space-5 grid items-start">
         <NotificationPreferenceGrid session={session} />
-        <div className="grid min-w-0 gap-5">
+        <div className="gap-space-5 grid min-w-0">
           <NotificationLanguage session={session} />
           <section className={card} aria-labelledby="notification-channels">
             <div className={cardHead}>
@@ -119,8 +121,8 @@ function SettingsCards({ session }: { session: GovernanceSession }) {
                 </span>
               )}
             </div>
-            <div className="space-y-1 px-[18px] py-2">
-              <div className="border-border-subtle flex min-h-12 items-center gap-3 border-b pb-2">
+            <div className="space-y-space-1 px-space-4 py-space-2">
+              <div className="border-border-subtle gap-space-3 pb-space-2 flex min-h-12 items-center border-b">
                 <span
                   aria-hidden="true"
                   className="rounded-small type-caption-strong bg-text-primary text-surface-raised flex size-8 shrink-0 items-center justify-center"
@@ -137,7 +139,7 @@ function SettingsCards({ session }: { session: GovernanceSession }) {
               {chats.map(({ channel }) => (
                 <div
                   key={channel}
-                  className="border-border-subtle border-b pt-2 pb-2 last:border-b-0"
+                  className="border-border-subtle pt-space-2 pb-space-2 border-b last:border-b-0"
                 >
                   <ChatNotifications
                     channel={channel}
@@ -159,8 +161,8 @@ function SettingsCards({ session }: { session: GovernanceSession }) {
                 </span>
               )}
             </div>
-            <div className="px-[18px] pt-1.5 pb-4">
-              <p className="type-caption text-text-secondary mt-2">
+            <div className="px-space-4 pt-space-2 pb-space-4">
+              <p className="type-caption text-text-secondary mt-space-2">
                 {t('detail')}
               </p>
               <SubscriptionControls session={session} />
@@ -225,14 +227,14 @@ function SubscriptionControls({ session }: { session: GovernanceSession }) {
     return (
       <>
         {!query.data.enabled && (
-          <p className="type-body-strong mb-3">{t('preview')}</p>
+          <p className="type-body-strong mb-space-3">{t('preview')}</p>
         )}
         {query.data.items.length ? (
           <ul aria-label={t('list')}>
             {query.data.items.map((item) => (
               <li
                 key={item.drep}
-                className="border-border-subtle flex min-h-12 items-center gap-3 border-b py-1.5 last:border-0"
+                className="border-border-subtle gap-space-3 py-space-2 flex min-h-12 items-center border-b last:border-0"
               >
                 <DRepAvatar
                   decorative
@@ -269,12 +271,12 @@ function SubscriptionControls({ session }: { session: GovernanceSession }) {
             ))}
           </ul>
         ) : (
-          <p className="type-body-small text-text-secondary py-2.5">
+          <p className="type-body-small text-text-secondary py-space-3">
             {t('empty')}
           </p>
         )}
         <form
-          className="mt-3"
+          className="mt-space-3"
           onSubmit={(event) => {
             event.preventDefault();
             if (drep.trim()) void update(drep.trim(), false);
@@ -282,7 +284,7 @@ function SubscriptionControls({ session }: { session: GovernanceSession }) {
         >
           <Field name="drep" disabled={pending}>
             <FieldLabel className="sr-only">{t('drep')}</FieldLabel>
-            <div className="flex items-center gap-2">
+            <div className="gap-space-2 flex items-center">
               <Input
                 value={drep}
                 onValueChange={setDrep}
@@ -291,7 +293,7 @@ function SubscriptionControls({ session }: { session: GovernanceSession }) {
                 autoComplete="off"
                 spellCheck={false}
                 placeholder="drep1…"
-                className="border-border-control bg-surface-raised text-text-primary rounded-medium type-body-small min-h-10 min-w-0 flex-1 border px-3 focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="border-border-control bg-surface-raised text-text-primary rounded-medium type-body-small px-space-3 min-h-10 min-w-0 flex-1 border focus-visible:outline-2 focus-visible:outline-offset-2"
               />
               <Button
                 type="submit"
@@ -301,7 +303,7 @@ function SubscriptionControls({ session }: { session: GovernanceSession }) {
                 {t('subscribe')}
               </Button>
             </div>
-            <FieldDescription className="type-caption text-text-secondary mt-2">
+            <FieldDescription className="type-caption text-text-secondary mt-space-2">
               {t('hint')}
             </FieldDescription>
           </Field>
@@ -311,13 +313,13 @@ function SubscriptionControls({ session }: { session: GovernanceSession }) {
   }
 
   return (
-    <div className="mt-3" aria-busy={pending || query.isFetching}>
+    <div className="mt-space-3" aria-busy={pending || query.isFetching}>
       {renderBody()}
-      <p role="status" className="type-caption mt-2">
+      <p role="status" className="type-caption mt-space-2">
         {message}
       </p>
       {error && (
-        <p role="alert" className="type-caption text-status-danger mt-2">
+        <p role="alert" className="type-caption text-status-danger mt-space-2">
           {error}
         </p>
       )}

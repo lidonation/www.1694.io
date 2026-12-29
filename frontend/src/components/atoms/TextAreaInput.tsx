@@ -10,13 +10,13 @@ const TextAreaInput = ({
   isDisabled,
 }) => {
   return (
-    <div className="flex flex-col gap-1">
+    <div className="gap-space-1 flex flex-col">
       <label>{inputName}</label>
       <textarea
         type="text"
-        className={`border py-3 pr-3 pl-5 ${
+        className={`py-space-3 pr-space-3 pl-space-5 border ${
           isDisabled && 'pointer-events-none'
-        } rounded-md border-zinc-100`}
+        } rounded-medium border-zinc-100`}
         data-testid={dataTestId}
         {...registerValue(id)}
         placeholder={placeholder}

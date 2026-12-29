@@ -24,12 +24,12 @@ export function Tabs({
       value={value}
       defaultValue={defaultValue}
       onValueChange={(next) => onValueChange?.(String(next))}
-      className="flex flex-col gap-6"
+      className="gap-space-5 flex flex-col"
     >
       <TabsList
         aria-label={label}
         className={cx(
-          'border-border-subtle max-w-full gap-7 overflow-x-auto border-b',
+          'border-border-subtle gap-space-6 max-w-full overflow-x-auto border-b',
           listFrom === 'md' ? 'hidden md:flex' : 'flex',
         )}
       >
@@ -39,7 +39,7 @@ export function Tabs({
             value={tab.value}
             disabled={tab.disabled}
             className={cx(
-              'type-label text-text-secondary relative grid shrink-0 cursor-pointer pt-1 pb-2.5 font-normal whitespace-nowrap',
+              'type-label text-text-secondary pt-space-1 pb-space-3 relative grid shrink-0 cursor-pointer font-normal whitespace-nowrap',
               'after:absolute after:inset-x-0 after:bottom-0 after:h-0.75',
               'ui-hover:text-text-primary data-selected:text-text-primary data-selected:after:bg-action-primary data-selected:font-semibold',
               'data-disabled:cursor-not-allowed data-disabled:opacity-60',

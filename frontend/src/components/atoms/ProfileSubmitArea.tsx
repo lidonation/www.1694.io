@@ -74,8 +74,8 @@ const ProfileSubmitArea = ({
   };
 
   return (
-    <div className="mt-4 flex flex-row items-center justify-center md:justify-end">
-      <div className="flex flex-row items-center justify-center gap-2">
+    <div className="mt-space-4 flex flex-row items-center justify-center md:justify-end">
+      <div className="gap-space-2 flex flex-row items-center justify-center">
         <Button
           type="submit"
           variant="contained"
@@ -87,7 +87,7 @@ const ProfileSubmitArea = ({
             }
           }
         >
-          <p className="px-5 text-center text-sm leading-4 font-medium">
+          <p className="px-space-5 text-center text-sm leading-4 font-medium">
             {isFetchingMetadataForClaim ? (
               <CircularProgress
                 size={20}
@@ -112,7 +112,7 @@ const ProfileSubmitArea = ({
             }
           }
         >
-          <p className="px-5 text-center text-sm leading-4 font-medium text-blue-800">
+          <p className="px-space-5 text-center text-sm leading-4 font-medium text-blue-800">
             {isUpdate ? 'Next' : 'Cancel'}
           </p>
         </Button>

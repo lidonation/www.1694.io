@@ -72,7 +72,9 @@ export function useRankDrag(
           [
             {
               transform: `translate(${dx}px,${dy}px) scale(${dropped ? 1.015 : 1})`,
-              boxShadow: dropped ? '0 12px 30px rgb(0 0 0 / 22%)' : 'none',
+              boxShadow: dropped
+                ? '0 12px 30px color-mix(in srgb, var(--overlay-scrim) 40%, transparent)'
+                : 'none',
             },
             { transform: 'none', boxShadow: 'none' },
           ],
@@ -190,7 +192,7 @@ export function useRankDrag(
     <li
       data-rank-slot
       aria-hidden="true"
-      className="border-action-primary text-action-primary bg-action-primary/10 pointer-events-none absolute inset-x-0 top-0 flex items-center justify-end rounded-lg border-2 border-dashed px-4 font-semibold motion-safe:transition-transform motion-safe:duration-200"
+      className="border-action-primary text-action-primary bg-action-primary/10 px-space-4 rounded-medium pointer-events-none absolute inset-x-0 top-0 flex items-center justify-end border-2 border-dashed font-semibold motion-safe:transition-transform motion-safe:duration-200"
       style={{
         height: view.lift.box.height,
         transform: `translateY(${offset}px)`,
@@ -206,7 +208,7 @@ export function useRankDrag(
         ref={floating}
         data-rank-preview
         aria-hidden="true"
-        className="bg-surface-raised text-text-primary border-action-primary pointer-events-none fixed top-0 left-0 z-[100] flex items-center gap-3 rounded-lg border-2 px-3 font-semibold wrap-anywhere shadow-xl"
+        className="bg-surface-raised text-text-primary border-action-primary gap-space-3 px-space-3 rounded-medium pointer-events-none fixed top-0 left-0 z-[100] flex items-center border-2 font-semibold wrap-anywhere shadow-xl"
         style={{
           transformOrigin: `${view.lift.x - view.lift.box.left}px ${view.lift.y - view.lift.box.top}px`,
           width: view.lift.box.width,

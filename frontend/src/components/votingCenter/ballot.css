@@ -4,7 +4,7 @@
 }
 .ballot-choice [data-slot='label'] {
   border: 1px solid var(--border-control);
-  padding: 8px;
+  padding: var(--spacing-space-2);
 }
 .ballot-choice [data-slot='label']:not(:has([data-disabled])):hover {
   background: var(--surface-sunken);
@@ -13,7 +13,7 @@
   background: var(--surface-sunken);
 }
 .ballot-page[data-ballot-page] {
-  padding-bottom: calc(24px + var(--ballot-dock-height, 0px));
+  padding-bottom: calc(var(--spacing-space-5) + var(--ballot-dock-height, 0px));
 }
 .ballot-overhead {
   background-image: repeating-linear-gradient(
@@ -37,7 +37,8 @@
 .pool-read-table td {
   text-align: start;
   vertical-align: top;
-  padding: 1rem 1rem 1rem 0;
+  padding: var(--spacing-space-4) var(--spacing-space-4) var(--spacing-space-4)
+    0;
   border-block-end: 1px solid var(--border-subtle);
 }
 .pool-read-table thead th {
@@ -53,13 +54,13 @@
   .pool-read-table th,
   .pool-read-table td {
     display: block;
-    padding: 0.25rem 0;
+    padding: var(--spacing-space-1) 0;
     border: 0;
   }
   .pool-read-table tbody tr {
     display: block;
     border-block-end: 1px solid var(--border-subtle);
-    padding-block: 0.75rem;
+    padding-block: var(--spacing-space-3);
   }
   .pool-read-table thead {
     position: absolute;

@@ -1,12 +1,12 @@
 'use client';
 
+import { moneyValues } from '@/components/formatting/Money';
 import { PlaceholderPanel } from '@/components/ui/ShapedLoader';
 import { displayThreshold } from '@/lib/governanceThreshold';
-import { useRef, useState } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useFormatter, useLocale, useNow, useTranslations } from 'next-intl';
 import type { GovernanceSession } from '@/auth/governanceSession';
-import { useAdaFormatter } from '@/components/formatting/Values';
 import { longDateValue } from '@/lib/valueFormatters';
 import { actionTypeKeys } from '@/components/governance/actionPresentation';
 import { GovernanceTallyRows } from '@/components/governance/GovernanceTallyRows';
@@ -22,7 +22,7 @@ import { Link } from '@/components/ui/Link';
 import { useReceipts } from '@/hooks/useReceipts';
 import { landedVote } from '@/lib/transactions/receipts';
 import { governanceActionPath } from '@/lib/governanceActionRoute';
-import { lovelaceAsAda, queueStatus } from '@/lib/votingCenter';
+import { queueStatus } from '@/lib/votingCenter';
 import { getGovernanceActionDetail } from '@/services/requests/governanceActions';
 import {
   getActionReview,
@@ -102,7 +102,7 @@ export function ActionReview({
       <Frame>
         <LoadingPlaceholder label={t('review.loading')}>
           <Skeleton className="h-10 w-80" />
-          <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <div className="gap-space-5 grid lg:grid-cols-[minmax(0,1fr)_20rem]">
             <PlaceholderPanel className="min-h-64" />
             <PlaceholderPanel className="min-h-44" />
           </div>
@@ -114,7 +114,7 @@ export function ActionReview({
     const checklist = closed ? readRationaleDraft(scope)?.checklist : undefined;
     return (
       <Frame>
-        <div className="flex max-w-[40rem] flex-col items-start gap-4">
+        <div className="gap-space-4 flex max-w-[40rem] flex-col items-start">
           <h1 className="type-title-xl">{t('title')}</h1>
           <Alert
             kind={closed ? 'warning' : 'danger'}
@@ -122,7 +122,7 @@ export function ActionReview({
           >
             {t(closed ? 'review.closed.body' : 'review.failed.body')}
           </Alert>
-          <div className="flex flex-wrap gap-3">
+          <div className="gap-space-3 flex flex-wrap">
             {closed && !rationale && (
               <DrepVoteDialog
                 scope={scope}
@@ -198,9 +198,9 @@ export function ActionReview({
 
   return (
     <Frame current={type ?? undefined}>
-      <header className="flex flex-col gap-2">
+      <header className="gap-space-2 flex flex-col">
         <h1 className="type-title-xl">{data.title ?? t('review.untitled')}</h1>
-        <div className="flex flex-wrap items-start gap-2">
+        <div className="gap-space-2 flex flex-wrap items-start">
           {type ? <Badge kind="neutral">{type}</Badge> : null}
           <QueueStatusBadge status={status} withLine={false} />
         </div>
@@ -221,8 +221,8 @@ export function ActionReview({
           </Button>
         </div>
       </header>
-      <div className="grid min-w-0 gap-12 lg:grid-cols-[minmax(0,45rem)_minmax(0,27rem)] lg:justify-between">
-        <div className="grid min-w-0 content-start gap-6">
+      <div className="gap-space-7 grid min-w-0 lg:grid-cols-[minmax(0,45rem)_minmax(0,27rem)] lg:justify-between">
+        <div className="gap-space-5 grid min-w-0 content-start">
           <TheAction id={id} data={data} detail={detail.data} type={type} />
           <ActionSentiment
             action={actionRef}
@@ -233,7 +233,7 @@ export function ActionReview({
         <section
           aria-labelledby="your-vote-heading"
           data-vote-card=""
-          className="border-border-subtle bg-surface-raised rounded-large flex min-w-0 flex-col gap-4 self-start border p-5 lg:sticky lg:top-[var(--sticky-aside-top,24px)]"
+          className="border-border-subtle bg-surface-raised rounded-large gap-space-4 p-space-5 flex min-w-0 flex-col self-start border lg:sticky lg:top-[var(--sticky-aside-top,24px)]"
         >
           <h2
             id="your-vote-heading"
@@ -276,7 +276,7 @@ export function ActionReview({
             hidden={!!vote && !revoting}
           />
           {confirmed && !data.vote && (
-            <div className="flex flex-col items-start gap-2">
+            <div className="gap-space-2 flex flex-col items-start">
               <p role="status" className="type-caption text-text-secondary">
                 {t('reply.waitingForVote')}
               </p>
@@ -348,7 +348,7 @@ function Fact({
   children: React.ReactNode;
 }) {
   return (
-    <div className="grid min-w-0 gap-1 md:grid-cols-[11rem_minmax(0,1fr)] md:gap-4">
+    <div className="gap-space-1 md:gap-space-4 grid min-w-0 md:grid-cols-[11rem_minmax(0,1fr)]">
       <dt className="type-caption-strong text-text-secondary">{label}</dt>
       <dd className="type-body-small min-w-0">{children}</dd>
     </div>
@@ -369,7 +369,6 @@ function TheAction({
   const t = useTranslations('votingCenter');
   const bodies = useTranslations('governanceReference.tally.body');
   const format = useFormatter();
-  const ada = useAdaFormatter();
   const votes = detail?.kind === 'ok' ? detail.data.votes : null;
   const percent = (value: number) =>
     format.number(value / 100, { style: 'percent', maximumFractionDigits: 2 });
@@ -398,14 +397,22 @@ function TheAction({
         : []),
     ].join('. ');
   const treasury = data.treasury;
-  let effect = t('review.treasuryNone');
+  let effect: ReactNode = t('review.treasuryNone');
   if (treasury) {
-    const amount = ada(lovelaceAsAda(treasury.withdrawalLovelace), 'headline');
+    const amount = {
+      lovelace: treasury.withdrawalLovelace,
+      context: 'headline',
+    } as const;
     effect =
       treasury.treasuryLovelace && treasury.treasuryLovelace !== '0'
-        ? t('review.treasuryShare', {
-            amount,
-            treasury: ada(lovelaceAsAda(treasury.treasuryLovelace), 'headline'),
+        ? t.rich('review.treasuryShare', {
+            ...moneyValues({
+              amount,
+              treasury: {
+                lovelace: treasury.treasuryLovelace,
+                context: 'headline',
+              },
+            }),
             share: format.number(
               Number(
                 (BigInt(treasury.withdrawalLovelace) * BigInt(1_000_000)) /
@@ -414,22 +421,22 @@ function TheAction({
               { style: 'percent', maximumFractionDigits: 2 },
             ),
           })
-        : t('review.treasuryAmount', { amount });
+        : t.rich('review.treasuryAmount', moneyValues({ amount }));
   }
   return (
     <section
       aria-labelledby="the-action-heading"
-      className="flex min-w-0 flex-col gap-4"
+      className="gap-space-4 flex min-w-0 flex-col"
     >
       <h2 id="the-action-heading" className="type-title-md">
         {t('review.actionHeading')}
       </h2>
-      <dl className="flex flex-col gap-4">
+      <dl className="gap-space-4 flex flex-col">
         <Fact label={t('review.type')}>{type ?? '—'}</Fact>
         <Fact label={t('review.threshold')}>{threshold}</Fact>
         <Fact label={t('review.liveTally')}>
           {votes ? (
-            <div className="flex flex-col gap-2">
+            <div className="gap-space-2 flex flex-col">
               <GovernanceTallyRows tally={votes} infoAction={info} stacked />
               {!info && typeof drepThreshold === 'number' ? (
                 <p className="type-caption text-text-secondary">
@@ -444,7 +451,7 @@ function TheAction({
         <Fact label={t('review.treasury')}>{effect}</Fact>
         <Fact label={t('review.survey')}>
           {data.survey ? (
-            <div className="flex flex-col items-start gap-2">
+            <div className="gap-space-2 flex flex-col items-start">
               <Badge kind="neutral">
                 {t(`review.source.${data.survey.source}`)}
               </Badge>

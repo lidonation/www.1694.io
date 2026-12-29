@@ -29,7 +29,7 @@ export function BreadcrumbRow({
       <div
         ref={noticeRef}
         data-breadcrumb-notices
-        className="ms-auto flex max-w-full min-w-0 flex-wrap items-center justify-end gap-x-3 gap-y-1 text-end wrap-anywhere empty:hidden [&>*]:min-w-0 [&>*]:justify-end"
+        className="gap-x-space-3 gap-y-space-1 ms-auto flex max-w-full min-w-0 flex-wrap items-center justify-end text-end wrap-anywhere empty:hidden [&>*]:min-w-0 [&>*]:justify-end"
       >
         {notices}
       </div>

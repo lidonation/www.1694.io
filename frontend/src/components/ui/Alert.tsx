@@ -10,7 +10,7 @@ export function Alert({ kind, title, children, announce = true }: AlertProps) {
     <div
       role={announce ? role : undefined}
       className={cx(
-        'type-body-small flex min-w-0 flex-col gap-1 rounded-lg border px-4 py-3 wrap-anywhere',
+        'type-body-small gap-space-1 px-space-4 py-space-3 rounded-medium flex min-w-0 flex-col border wrap-anywhere',
         statusClasses[kind],
       )}
     >

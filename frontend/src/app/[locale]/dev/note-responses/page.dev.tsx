@@ -46,7 +46,7 @@ function FixtureBody() {
     >
       <div
         data-response-fixture
-        className="bg-surface-page text-text-primary min-h-screen p-4 md:p-8"
+        className="bg-surface-page text-text-primary p-space-4 md:p-space-6 min-h-screen"
       >
         <NoteReading
           author={{ id: 'drep_author', profileId: 7, name: 'Ada Lovelace' }}
