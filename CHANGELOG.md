@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - The public API answers with governance actions: `GET /v1/governance-actions` lists and searches them, and `GET /v1/governance-actions/{id}` gives one with its votes and the text its author wrote. `GET /v1/openapi.json` describes every route. It is not switched on yet (#901)
+- Opening 1694.io without a connection shows a page in your language with a retry button instead of the browser's error, also in the installed app. A banner says when you are offline, and "A new version is available" lets you choose when to load a new release, after asking about unsaved work (#895)
+
+## [v2.58.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.58.0) 2026-12-29
 
 ## [v2.57.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.57.0) 2026-12-29
 

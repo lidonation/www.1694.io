@@ -1,4 +1,5 @@
 import { Suspense, type ReactNode } from 'react';
+import { AppNotices } from './AppNotices';
 import { SiteNotice } from './SiteDisplay';
 import { ShellFooter, ShellHeader } from './shellParts';
 import { ReportProvider } from '@/components/reports/ReportProvider';
@@ -56,9 +57,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             <ShellFooter />
           </Suspense>
         </ReportProvider>
-        <Suspense fallback={null}>
-          <TransactionTracker />
-        </Suspense>
+        {/* Sticky, not fixed: at the end of the page it rests below the footer. */}
+        <div className="shell-dock pointer-events-none sticky z-20 print:hidden">
+          <AppNotices />
+          <Suspense fallback={null}>
+            <TransactionTracker />
+          </Suspense>
+        </div>
       </div>
     </>
   );
