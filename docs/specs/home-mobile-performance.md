@@ -25,6 +25,10 @@ Source: PageSpeed Insights mobile report of 2026-12-28 for `/en`: performance
   gets shorter.
 - `ShellHeader`, `ShellFooter` and `HomeActivityEntry` load through
   `next/dynamic` inside Suspense. They stay in the server HTML.
+- The page hydrates in parts, so a query the header also reads can be answered
+  before a later part hydrates. A query with no answer in the server HTML must
+  report "loading" until its part has hydrated, as `useGovernanceSession` and
+  `useVerifiedRoles` do. Otherwise React finds a mismatch and redraws that part.
 - Code only needed after an action, or for data that arrives later, loads then:
   search requests, the survey carousel and the 404 page's search. The alert
   snackbar loads when the browser is idle, because an alert may report a lost
@@ -39,6 +43,7 @@ Source: PageSpeed Insights mobile report of 2026-12-28 for `/en`: performance
 | The missing-message text equals the catalogue's | `i18n/clientCatalogue.test.ts` |
 | No new file imports a catalogue | `i18n/clientCatalogue.test.ts` |
 | Theme and site display updates do not disturb hydration | `components/hydrationStability.test.tsx` |
+| Sign-in reads answered early do not break hydration | `hooks/sessionReadHydration.test.tsx` |
 | The light search model list matches the real searches | `lib/globalSearchModels.test.ts` |
 | Queued alerts still show one at a time | `hooks/stateWithoutEffects.test.tsx` |
 | Alerts sent before the snackbar loads, or together, are all shown | `hooks/notificationLoading.test.tsx` |
