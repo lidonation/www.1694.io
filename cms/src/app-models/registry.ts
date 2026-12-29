@@ -53,6 +53,8 @@ export const groups: Record<string, Record<string, Listing>> = {
     entity_proposals: { title: 'proposal_id' },
     entity_work_items: { title: 'ref', description: 'Repositories, GitHub organisations and leaderboard apps that belong to an entity.' },
     entity_work_links: { title: 'ref', description: 'The awards that paid for a work item, suggested or confirmed.' },
+    entity_work_repositories: { title: 'ref', description: "The GitHub repositories that count as an entity's work, worked out every day from the organisations and repositories above." },
+    github_repositories: { title: 'name', description: 'A year of commits and versions for each repository, read from GitHub every day. An edit is undone by the next reading.' },
     entity_work_left_out: { title: 'repository', description: 'Repositories an organisation holds that are not counted as its work.' },
     entity_records: { title: 'change' },
     entity_imports: { title: 'version' },
