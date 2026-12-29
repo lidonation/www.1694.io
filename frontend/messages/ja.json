@@ -5318,7 +5318,20 @@
       "sharedLink": "Sundaeでプロジェクトを見る",
       "sharedLinkOf": "Sundaeでプロジェクトを見る：{project}",
       "allPrograms": "全プログラムの採択額",
-      "allProgramsNote": "トレジャリー引き出し、オフチェーンの資金プログラム、Project Catalyst の合計です。通貨ごとに集計し、換算はしていません。"
+      "allProgramsNote": "トレジャリー引き出し、オフチェーンの資金プログラム、Project Catalyst の合計です。通貨ごとに集計し、換算はしていません。",
+      "breakdown": {
+        "show": "この合計の内訳",
+        "showOf": "この合計の内訳: {metric}",
+        "action": "ガバナンスアクション",
+        "proposal": "オフチェーン提案",
+        "entity": "{name} による報告",
+        "catalyst": "Project Catalyst の提案",
+        "notCounted": {
+          "unpublished": "対象外: 金額が公開されていません",
+          "shared": "対象外: 他の主体と共有されています",
+          "catalyst": "対象外: 金額を読み取れませんでした"
+        }
+      }
     },
     "wallets": {
       "title": "連携ウォレット",

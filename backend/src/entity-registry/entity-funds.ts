@@ -28,7 +28,9 @@ import {
   type EntityUsdmPayments,
   type NotAttributableReason,
   type AwardedTotals,
+  type AwardItem,
   type AwardsGap,
+  type AwardSource,
   type TokenAmount,
 } from './entity-funds.contract';
 
@@ -67,6 +69,8 @@ export type FundsPart = {
   returned: PartFigure;
   /** The contracts of an action tracked as a whole, with every action that paid them. */
   contracts?: { figures: ContractFigures; actions: string[] }[];
+  /** The action or proposal it was read from. */
+  from?: AwardSource;
 };
 
 /** Whether an action is this entity's alone. */
@@ -83,6 +87,7 @@ export type UsdmAgreement = {
   agreement: Pick<Agreement, 'total' | 'payments' | 'source'>;
   /** Other entities are tied to it too. */
   shared: boolean;
+  from?: AwardSource;
 };
 
 const notPublished = { availability: 'not published' } as const;
@@ -438,11 +443,45 @@ function usdmPayments(agreements: UsdmAgreement[]): EntityUsdmPayments {
 const agreementAwarded = (agreement: UsdmAgreement['agreement']) =>
   Math.max(agreement.total ?? 0, agreementPaid(agreement));
 
+/** Every award that `programAwards` adds up or leaves out. */
+function programItems(
+  parts: FundsPart[],
+  supplied: string | null,
+  agreements: UsdmAgreement[],
+): AwardItem[] {
+  const inAda = (amount: string) => ({ amount: { ticker: 'ADA', amount } });
+  const adaAward = ({ awarded }: FundsPart) => {
+    if ('lovelace' in awarded) return inAda(decimalAmount(awarded.lovelace, 6));
+    const notCounted: AwardsGap =
+      awarded.availability === 'not published' ? 'unpublished' : 'shared';
+    return { ticker: 'ADA', notCounted };
+  };
+  const usdmAward = ({ agreement, shared }: UsdmAgreement) =>
+    shared
+      ? { ticker: 'USDM', notCounted: 'shared' as const }
+      : {
+          amount: {
+            ticker: 'USDM',
+            amount: String(agreementAwarded(agreement)),
+          },
+        };
+  return [
+    ...(supplied === null
+      ? parts.flatMap((part) =>
+          part.from ? [{ ...part.from, ...adaAward(part) }] : [],
+        )
+      : [{ kind: 'entity' as const, ...inAda(supplied) }]),
+    ...agreements.flatMap((agreement) =>
+      agreement.from ? [{ ...agreement.from, ...usdmAward(agreement) }] : [],
+    ),
+  ];
+}
+
 function programAwards(
   parts: FundsPart[],
   awarded: EntityFigure,
   agreements: UsdmAgreement[],
-): AwardedTotals {
+): AwardedTotals & { items?: AwardItem[] } {
   // The entity's own figure stands in for all of its ada awards.
   const supplied =
     awarded.kind === 'amount' && awarded.source.kind === 'entity';
@@ -461,6 +500,11 @@ function programAwards(
     agreements.some((a) => a.shared)
   )
     missing.push('shared');
+  const items = programItems(
+    parts,
+    supplied ? decimalAmount(ada, 6) : null,
+    agreements,
+  );
   return {
     totals: addTokens([
       ...(ada ? [{ ticker: 'ADA', amount: decimalAmount(ada, 6) }] : []),
@@ -472,6 +516,7 @@ function programAwards(
         })),
     ]),
     ...(missing.length ? { missing } : {}),
+    ...(items.length ? { items } : {}),
   };
 }
 

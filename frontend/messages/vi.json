@@ -5318,7 +5318,20 @@
       "sharedLink": "Xem dự án trên Sundae",
       "sharedLinkOf": "Xem dự án trên Sundae: {project}",
       "allPrograms": "Được trao từ mọi chương trình",
-      "allProgramsNote": "Tổng các khoản rút ngân quỹ, chương trình tài trợ ngoài chuỗi và Project Catalyst. Mỗi loại tiền được cộng riêng và không quy đổi."
+      "allProgramsNote": "Tổng các khoản rút ngân quỹ, chương trình tài trợ ngoài chuỗi và Project Catalyst. Mỗi loại tiền được cộng riêng và không quy đổi.",
+      "breakdown": {
+        "show": "Các khoản tạo nên tổng này",
+        "showOf": "Các khoản tạo nên tổng này: {metric}",
+        "action": "Hành động quản trị",
+        "proposal": "Đề xuất ngoài chuỗi",
+        "entity": "Do {name} báo cáo",
+        "catalyst": "Các đề xuất Project Catalyst",
+        "notCounted": {
+          "unpublished": "Không tính: chưa công bố số tiền",
+          "shared": "Không tính: được chia sẻ với tổ chức khác",
+          "catalyst": "Không tính: không đọc được số tiền"
+        }
+      }
     },
     "wallets": {
       "title": "Ví đã liên kết",

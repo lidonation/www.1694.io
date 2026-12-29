@@ -5318,7 +5318,20 @@
       "sharedLink": "Projekt bei Sundae ansehen",
       "sharedLinkOf": "Projekt bei Sundae ansehen: {project}",
       "allPrograms": "Von allen Programmen bewilligt",
-      "allProgramsNote": "Treasury-Auszahlungen, Off-Chain-Förderprogramme und Project Catalyst zusammen. Jede Währung wird für sich summiert, nichts wird umgerechnet."
+      "allProgramsNote": "Treasury-Auszahlungen, Off-Chain-Förderprogramme und Project Catalyst zusammen. Jede Währung wird für sich summiert, nichts wird umgerechnet.",
+      "breakdown": {
+        "show": "Woraus sich diese Summe zusammensetzt",
+        "showOf": "Woraus sich diese Summe zusammensetzt: {metric}",
+        "action": "Governance-Aktion",
+        "proposal": "Off-Chain-Vorschlag",
+        "entity": "Angegeben von {name}",
+        "catalyst": "Vorschläge bei Project Catalyst",
+        "notCounted": {
+          "unpublished": "Nicht gezählt: kein veröffentlichter Betrag",
+          "shared": "Nicht gezählt: mit einer anderen Einrichtung geteilt",
+          "catalyst": "Nicht gezählt: Die Beträge konnten nicht gelesen werden"
+        }
+      }
     },
     "wallets": {
       "title": "Verknüpfte Wallets",

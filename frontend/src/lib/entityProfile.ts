@@ -101,12 +101,11 @@ export const notAttributableReasons = [
   'shared-between-entities',
   'shared-project',
 ] as const;
-const tokens = z.array(
-  z.object({
-    ticker: z.string().min(1),
-    amount: z.string().regex(/^\d+(?:\.\d+)?$/),
-  }),
-);
+const tokenAmount = z.object({
+  ticker: z.string().min(1),
+  amount: z.string().regex(/^\d+(?:\.\d+)?$/),
+});
+const tokens = z.array(tokenAmount);
 /** Absent from an API older than #872. */
 const projectTotal = {
   tokens: tokens.optional(),
@@ -143,12 +142,30 @@ const milestones = z.object({
   ...projectTotal,
 });
 
+const awardsGap = z.enum(['unpublished', 'shared', 'catalyst']);
 /** Awards of every program, one amount per currency; absent from an older API. */
 export const awardedTotals = z.object({
   totals: tokens,
-  missing: z.array(z.enum(['unpublished', 'shared', 'catalyst'])).optional(),
+  missing: z.array(awardsGap).optional(),
 });
 export type AwardedTotals = z.infer<typeof awardedTotals>;
+
+const awardSource = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.enum(['action', 'proposal']),
+    id: z.string().min(1),
+    title: z.string().nullable(),
+  }),
+  z.object({ kind: z.enum(['entity', 'catalyst']) }),
+]);
+/** One award behind the totals: its amount, or why it is not counted. */
+const awardItem = awardSource.and(
+  z.union([
+    z.object({ amount: tokenAmount }),
+    z.object({ notCounted: awardsGap, ticker: z.string().optional() }),
+  ]),
+);
+export type AwardItem = z.infer<typeof awardItem>;
 
 /** Paid under the entity's own USDM agreements; absent from an API older than #884. */
 export const usdmPayments = z.discriminatedUnion('kind', [
@@ -232,6 +249,8 @@ export const entityProfileSchema = z
     stale: z.boolean(),
     proposals: page(entityProposalSchema).optional(),
     awardedTotals: awardedTotals.optional(),
+    /** Absent from an API older than #908. */
+    awardItems: z.array(awardItem).optional(),
     funds: z
       .object({
         kind: z.literal('figures'),

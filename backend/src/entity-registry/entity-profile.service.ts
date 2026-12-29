@@ -10,8 +10,8 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, type EntityManager } from 'typeorm';
 import { z } from 'zod';
 import { catalystGroupsFor, hasCatalystProposals } from './catalyst-groups';
-import type { EntityFunds } from './entity-funds.contract';
-import { awardedTotals } from './entity-totals';
+import type { AwardItem, EntityFunds } from './entity-funds.contract';
+import { awardedTotals, awardItems } from './entity-totals';
 import { CatalystProposalsService } from './catalyst-proposals.service';
 import { EntityFundsService } from './entity-funds.service';
 import { readPublicLinks } from '../entity-wallet-links/entity-wallet-links.public';
@@ -291,21 +291,53 @@ export class EntityProfileService {
   }
 
   async read(slug: string): Promise<EntityProfile | EntityRedirect> {
-    const { ties, allFunds, ...found } = await this.db.transaction(
+    const { ties, allFunds, chainEpoch, ...found } = await this.db.transaction(
       'REPEATABLE READ',
       (m) => this.readStored(m, slug),
     );
     if ('redirected' in found || !ties) return found;
-    const [proposals, catalyst] = await Promise.all([
+    const [proposals, catalyst, titles] = await Promise.all([
       this.proposalPage(ties, preview),
       this.catalyst?.funding([found.slug]),
+      this.awardTitles(allFunds, found.governanceActions.data, chainEpoch),
     ]);
-    const totals = awardedTotals(allFunds, catalyst?.get(found.slug));
+    const funding = catalyst?.get(found.slug);
+    const totals = awardedTotals(allFunds, funding);
+    const items = awardItems(allFunds, funding)?.map((item): AwardItem =>
+      item.kind === 'action'
+        ? { ...item, title: titles.get(item.id.toLowerCase()) ?? null }
+        : item,
+    );
     return {
       ...found,
       proposals,
       ...(totals ? { awardedTotals: totals } : {}),
+      ...(items ? { awardItems: items } : {}),
     };
+  }
+
+  /**
+   * Titles of the actions that hold an award, reading only those not already on the page.
+   * Call it after the transaction, so no connection waits on the gateway.
+   */
+  private async awardTitles(
+    funds: EntityFunds | undefined,
+    known: EntityAction[],
+    chainEpoch: number | null,
+  ): Promise<Map<string, string | null>> {
+    const titles = new Map(
+      known.map(({ id, title }) => [id.toLowerCase(), title]),
+    );
+    const items = funds?.kind === 'figures' ? (funds.awards?.items ?? []) : [];
+    const refs = items.flatMap((item) =>
+      item.kind === 'action' && !titles.has(item.id.toLowerCase())
+        ? [item.id]
+        : [],
+    );
+    if (!refs.length) return titles;
+    const summaries = await readActionSummaries(this.gateway, refs, chainEpoch);
+    for (const [ref, { title }] of summaries) titles.set(ref, title);
+    return titles;
   }
 
   /** Everything of the profile but its proposals, whose ties it hands over. */
@@ -316,6 +348,7 @@ export class EntityProfileService {
     (EntityProfile | EntityRedirect) & {
       ties?: ProposalTies;
       allFunds?: EntityFunds;
+      chainEpoch?: number | null;
     }
   > {
     const e = await this.resolve(m, slug);
@@ -452,7 +485,9 @@ export class EntityProfileService {
       },
       governanceActions,
       ...(ties ? { ties } : {}),
-      ...(figures ? { funds: figures, allFunds: funds ?? undefined } : {}),
+      ...(figures
+        ? { funds: figures, allFunds: funds ?? undefined, chainEpoch }
+        : {}),
       linkedWallets: await readPublicLinks(
         m,
         e.id,
