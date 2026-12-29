@@ -110,6 +110,8 @@ export interface Config {
     'app-entity-work-links': AppEntityWorkLink;
     'app-entity-work-repositories': AppEntityWorkRepository;
     'app-github-repositories': AppGithubRepository;
+    'app-app-leaderboard-snapshots': AppAppLeaderboardSnapshot;
+    'app-app-leaderboard-figures': AppAppLeaderboardFigure;
     'app-entity-work-left-out': AppEntityWorkLeftOut;
     'app-entity-records': AppEntityRecord;
     'app-entity-imports': AppEntityImport;
@@ -257,6 +259,8 @@ export interface Config {
     'app-entity-work-links': AppEntityWorkLinksSelect<false> | AppEntityWorkLinksSelect<true>;
     'app-entity-work-repositories': AppEntityWorkRepositoriesSelect<false> | AppEntityWorkRepositoriesSelect<true>;
     'app-github-repositories': AppGithubRepositoriesSelect<false> | AppGithubRepositoriesSelect<true>;
+    'app-app-leaderboard-snapshots': AppAppLeaderboardSnapshotsSelect<false> | AppAppLeaderboardSnapshotsSelect<true>;
+    'app-app-leaderboard-figures': AppAppLeaderboardFiguresSelect<false> | AppAppLeaderboardFiguresSelect<true>;
     'app-entity-work-left-out': AppEntityWorkLeftOutSelect<false> | AppEntityWorkLeftOutSelect<true>;
     'app-entity-records': AppEntityRecordsSelect<false> | AppEntityRecordsSelect<true>;
     'app-entity-imports': AppEntityImportsSelect<false> | AppEntityImportsSelect<true>;
@@ -1085,6 +1089,34 @@ export interface AppGithubRepository {
     | number
     | boolean
     | null;
+}
+/**
+ * Each dated set of 30-day and 365-day figures read from the cardano.org leaderboard.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-app-leaderboard-snapshots".
+ */
+export interface AppAppLeaderboardSnapshot {
+  id: string;
+  days?: number | null;
+  generated_on?: string | null;
+  source?: string | null;
+  read_at?: string | null;
+}
+/**
+ * Transactions and rank of each app in those figures. An edit to the latest set is undone by the next reading.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-app-leaderboard-figures".
+ */
+export interface AppAppLeaderboardFigure {
+  id: string;
+  days?: number | null;
+  generated_on?: string | null;
+  label?: string | null;
+  name?: string | null;
+  transactions?: number | null;
+  rank?: number | null;
 }
 /**
  * Repositories an organisation holds that are not counted as its work.
@@ -3349,6 +3381,30 @@ export interface AppGithubRepositoriesSelect<T extends boolean = true> {
   first_week?: T;
   weekly_commits?: T;
   weekly_versions?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-app-leaderboard-snapshots_select".
+ */
+export interface AppAppLeaderboardSnapshotsSelect<T extends boolean = true> {
+  id?: T;
+  days?: T;
+  generated_on?: T;
+  source?: T;
+  read_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-app-leaderboard-figures_select".
+ */
+export interface AppAppLeaderboardFiguresSelect<T extends boolean = true> {
+  id?: T;
+  days?: T;
+  generated_on?: T;
+  label?: T;
+  name?: T;
+  transactions?: T;
+  rank?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

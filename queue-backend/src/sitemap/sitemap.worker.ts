@@ -6,6 +6,7 @@ import { DataSource } from 'typeorm';
 import { sourceApi } from '../og-images/types/governance-action';
 import { WORKER_METRICS } from '../queue.constants';
 import { Queues } from '../queue.types';
+import { queueBootRun } from '../queues/boot-run';
 import { sitemapFiles } from './sitemap-inventory';
 
 @Injectable()
@@ -23,21 +24,11 @@ export class SitemapWorker extends WorkerHost implements OnModuleInit {
 
   /** One run at boot, so a new deployment does not wait for the schedule. */
   async onModuleInit() {
-    try {
-      await this.queue.add(
-        'sitemap-job',
-        {},
-        {
-          // Replicas starting together share one run; a failed one is kept.
-          deduplication: { id: 'sitemap-boot' },
-          backoff: { type: 'exponential', delay: 30_000 },
-          removeOnComplete: 24,
-          removeOnFail: 24,
-        },
-      );
-    } catch (error) {
-      this.logger.error(`Could not queue the first sitemap build: ${error}`);
-    }
+    await queueBootRun(this.queue, this.logger, {
+      job: 'sitemap-job',
+      id: 'sitemap-boot',
+      delay: 30_000,
+    });
   }
 
   /** Builds everything first, so a failed run keeps the previous files. */

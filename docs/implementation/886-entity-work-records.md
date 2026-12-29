@@ -45,6 +45,8 @@ A reader must treat a repository as shared when any entity's record of it is sha
 
 The repositories each entity holds, without forks and those it leaves out, are worked out every day in `entity_work_repositories` ([GitHub activity](../specs/888-github-activity.md)).
 
+The figures of a leaderboard app are read every day into `app_leaderboard_figures` ([App transactions and rank](../specs/889-app-leaderboard.md)).
+
 ## In a catalogue file
 
 Each entity may have a `work` list. Catalogues without one load as before, with the same checksum.
