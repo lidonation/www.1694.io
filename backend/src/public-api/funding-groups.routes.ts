@@ -1,7 +1,6 @@
 import { z } from 'zod';
 import { slug } from './budget-proposals.routes';
 import {
-  count,
   defineRoute,
   noInput,
   pageAnswer,
@@ -24,9 +23,6 @@ const cycle = {
   state: z.enum(['not-started', 'open', 'closed', 'ongoing']),
   startDate: z.iso.date(),
   endDate: z.iso.date(),
-  proposals: count.describe(
-    'Proposals, awards and grants in the list 1694.io read last. `/v1/budget-proposals` can have newer ones.',
-  ),
   url: z.string().describe('Its page on 1694.io.'),
 };
 
@@ -105,7 +101,6 @@ const exampleCycle = {
   state: 'closed' as const,
   startDate: '2026-04-16',
   endDate: '2026-06-12',
-  proposals: 112,
   url: 'https://www.1694.io/cardano-governance-proposals?group=intersect&cycle=cardano-budget-2026',
 };
 const example = {

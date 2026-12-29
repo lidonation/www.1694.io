@@ -60,7 +60,7 @@ const summary = {
     .meta({ id: 'EntityLink' })
     .nullable()
     .describe(
-      'The entity on 1694.io behind it. Null when none is linked, or more than one.',
+      'The entity on 1694.io behind it. Null when none is linked, or more than one. Among the proposals of one entity: that entity.',
     ),
   group: fundingGroupLink,
   cycle: z.object({ slug: z.string(), label: z.string() }).meta({

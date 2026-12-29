@@ -39,6 +39,13 @@ describe('withoutContacts', () => {
     expect(withoutContacts(text)).toBe(text);
   });
 
+  it('reads a very long word quickly', () => {
+    const word = 'a'.repeat(200_000);
+    const start = performance.now();
+    expect(withoutContacts(word)).toBe(word);
+    expect(performance.now() - start).toBeLessThan(2_000);
+  });
+
   it('keeps everything that is not text', () => {
     const value = { a: 1, b: null as unknown, c: [true, { d: 'x@y.org' }] };
     expect(withoutContacts(value)).toEqual({

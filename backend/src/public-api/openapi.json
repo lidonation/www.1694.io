@@ -913,7 +913,6 @@
                           "state": "closed",
                           "startDate": "2026-04-16",
                           "endDate": "2026-06-12",
-                          "proposals": 112,
                           "url": "https://www.1694.io/cardano-governance-proposals?group=intersect&cycle=cardano-budget-2026"
                         }
                       ]
@@ -1047,7 +1046,6 @@
                         "state": "closed",
                         "startDate": "2026-04-16",
                         "endDate": "2026-06-12",
-                        "proposals": 112,
                         "url": "https://www.1694.io/cardano-governance-proposals?group=intersect&cycle=cardano-budget-2026",
                         "dateMeaning": "Submission opens, and the DRep poll closes.",
                         "steps": [
@@ -2414,7 +2412,7 @@
                 "type": "null"
               }
             ],
-            "description": "The entity on 1694.io behind it. Null when none is linked, or more than one."
+            "description": "The entity on 1694.io behind it. Null when none is linked, or more than one. Among the proposals of one entity: that entity."
           },
           "group": {
             "$ref": "#/components/schemas/FundingGroupLink"
@@ -2557,7 +2555,7 @@
                 "type": "null"
               }
             ],
-            "description": "The entity on 1694.io behind it. Null when none is linked, or more than one."
+            "description": "The entity on 1694.io behind it. Null when none is linked, or more than one. Among the proposals of one entity: that entity."
           },
           "group": {
             "$ref": "#/components/schemas/FundingGroupLink"
@@ -3143,11 +3141,6 @@
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
           },
-          "proposals": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "Proposals, awards and grants in the list 1694.io read last. `/v1/budget-proposals` can have newer ones."
-          },
           "url": {
             "type": "string",
             "description": "Its page on 1694.io."
@@ -3229,7 +3222,6 @@
           "state",
           "startDate",
           "endDate",
-          "proposals",
           "url",
           "dateMeaning",
           "steps",
@@ -3285,11 +3277,6 @@
             "format": "date",
             "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$"
           },
-          "proposals": {
-            "type": "integer",
-            "minimum": 0,
-            "description": "Proposals, awards and grants in the list 1694.io read last. `/v1/budget-proposals` can have newer ones."
-          },
           "url": {
             "type": "string",
             "description": "Its page on 1694.io."
@@ -3302,7 +3289,6 @@
           "state",
           "startDate",
           "endDate",
-          "proposals",
           "url"
         ]
       },

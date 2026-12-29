@@ -21,7 +21,7 @@ type StoredGroup = Omit<FundingGroup, 'position'> & {
   cycles: (Omit<
     FundingCycle,
     'groupSlug' | 'position' | 'actions' | 'proposalList'
-  > & { actions: string[]; proposals: number })[];
+  > & { actions: string[] })[];
 };
 
 // The lists of proposals are large, so they stay in the database.
@@ -29,7 +29,6 @@ const GROUPS_SQL = `SELECT g.record || jsonb_build_object('slug',g.slug,
     'entity',(SELECT min(e.slug) FROM entity_groups l JOIN entities e ON e.id=l.entity_id WHERE l.group_slug=g.slug),
     'cycles',COALESCE((SELECT jsonb_agg((c.record - 'proposalList') || jsonb_build_object(
         'slug',c.slug,'startDate',c.start_date::text,'endDate',c.end_date::text,
-        'proposals',COALESCE(jsonb_array_length(c.record->'proposalList'->'rows'),0),
         'actions',ARRAY(SELECT a.action_id FROM funding_cycle_actions a
           WHERE a.group_slug=c.group_slug AND a.cycle_slug=c.slug ORDER BY a.action_id)) ORDER BY c.position)
       FROM funding_cycles c WHERE c.group_slug=g.slug),'[]')) AS "group"
@@ -110,7 +109,6 @@ export class PublicFundingGroupsController {
       state: cycle.state,
       startDate: cycle.startDate,
       endDate: cycle.endDate,
-      proposals: cycle.proposals,
       url: this.links.cycle(group, cycle.slug),
     };
   }

@@ -537,13 +537,12 @@ describe.skipIf(!url)('entities, funding, treasury and surveys on /v1', () => {
           `/v1/funding-groups/${group}`,
         );
         expect(data.cycles).toHaveLength(cycles.length);
-        for (const { slug: cycle, proposals } of cycles) {
-          if (!proposals) continue;
+        for (const { slug: cycle } of cycles) {
           const answer = await read(
             listBudgetProposals,
             `/v1/budget-proposals?group=${group}&cycle=${cycle}&pageSize=50`,
           );
-          expect(answer.page.totalItems).toBeGreaterThanOrEqual(proposals);
+          expect(answer.page.totalItems).toBeGreaterThan(0);
           ids.push(...answer.data.slice(0, 2).map(({ id }) => id));
         }
       }

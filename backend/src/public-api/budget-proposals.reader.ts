@@ -21,7 +21,7 @@ import type {
 import type { Figure, RouteAnswer } from './contract';
 import { PublicEntities, SiteLinks } from './entity-readers';
 import { unknownInput } from './public-route';
-import { unavailable } from './strict-gateway';
+import { orUnavailable, unavailable } from './strict-gateway';
 
 type ProposalRecord = RouteAnswer<typeof getBudgetProposal>['data'];
 type Listed = Awaited<ReturnType<CycleProposalsService['select']>>;
@@ -275,8 +275,10 @@ export class BudgetProposals {
     }
     if (!row.upstreamPoll)
       return { ...poll, certifiedAt: null, options: [], threshold: null };
-    const tally = await this.results.tally(
-      row.upstream.moduleId ?? row.upstream.ekklesiaId,
+    // The row has a result, so not finding one is a failure and no 404.
+    const tally = await orUnavailable(
+      'Poll result',
+      this.results.tally(row.upstream.moduleId ?? row.upstream.ekklesiaId),
     );
     return {
       ...poll,

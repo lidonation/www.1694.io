@@ -1,6 +1,7 @@
 import { mapTexts } from './stake-address';
 
-const EMAIL = /[\w.%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}/gi;
+// Bounded, so that one endless word cannot keep a pod busy.
+const EMAIL = /[\w.%+-]{1,64}@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}/gi;
 /**
  * A payment address in bech32, in the base58 of the Byron era, or in hex: one
  * header byte and one or two 28-byte hashes. A transaction hash is longer than one
