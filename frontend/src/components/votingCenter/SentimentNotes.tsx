@@ -2,14 +2,13 @@
 
 import { useState } from 'react';
 import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { Money } from '@/components/formatting/Money';
 import { useRememberedView } from '@/hooks/useSettings';
 import { voterNotesByStakeSetting } from '@/lib/settings/definitions';
 import { z } from 'zod';
-import { useAdaFormatter } from '@/components/formatting/Values';
 import { Button } from '@/components/ui/Button';
 import { SearchField } from '@/components/ui/SearchField';
 import { SelectButton } from '@/components/ui/SelectButton';
-import { lovelaceAsAda } from '@/lib/votingCenter';
 import { choice } from '@/services/requests/votingCenter';
 
 const noteBase = {
@@ -40,7 +39,6 @@ export function SentimentNotes({ notes }: { notes: readonly BrowserNote[] }) {
   const label = useTranslations('votingCenter.choice');
   const locale = useLocale();
   const format = useFormatter();
-  const ada = useAdaFormatter();
   const [query, setQuery] = useState('');
   const [chosen, setChosen] = useState<ChoiceFilter>('all');
   const [byStake, setByStake] = useRememberedView(voterNotesByStakeSetting);
@@ -67,7 +65,7 @@ export function SentimentNotes({ notes }: { notes: readonly BrowserNote[] }) {
     (note) => note.visibility === 'public',
   ).length;
   return (
-    <section className="flex min-w-0 flex-col gap-3">
+    <section className="gap-space-3 flex min-w-0 flex-col">
       <h3 className="type-title-sm">{t('heading')}</h3>
       <p>
         {t('counts', {
@@ -114,19 +112,19 @@ export function SentimentNotes({ notes }: { notes: readonly BrowserNote[] }) {
           {!matching.length ? (
             <p>{t('noMatch')}</p>
           ) : (
-            <ul className="flex flex-col gap-3">
+            <ul className="gap-space-3 flex flex-col">
               {matching.slice(0, limit).map((note) => (
                 <li
                   key={note.id}
-                  className="border-border-subtle rounded-lg border p-3 wrap-anywhere"
+                  className="border-border-subtle p-space-3 rounded-medium border wrap-anywhere"
                 >
                   <p className="font-semibold">
                     {label(note.choice)} ·{' '}
                     {note.visibility === 'public' ? t('public') : t('private')}
                   </p>
                   <p className="type-caption text-text-secondary">
-                    {note.credential} ·{' '}
-                    {ada(lovelaceAsAda(note.stakeLovelace), 'list')} ·{' '}
+                    {note.credential} · <Money lovelace={note.stakeLovelace} />{' '}
+                    ·{' '}
                     {format.dateTime(note.timestampMs, { dateStyle: 'medium' })}
                   </p>
                   <p className="whitespace-pre-wrap">

@@ -9,8 +9,8 @@ const sizes = {
   sm: 'size-8 type-caption-strong',
   md: 'size-10 type-body-strong',
   lg: 'size-11 type-body-strong',
-  xl: 'size-14 tablet:size-18 text-2xl',
-  preview: 'size-24 text-3xl',
+  xl: 'size-14 tablet:size-18 type-title-lg',
+  preview: 'size-24 type-title-xl font-sans',
 } as const;
 
 type Props = {
@@ -82,7 +82,7 @@ function AvatarView({
         sizes[size],
         kind === 'automatic'
           ? 'border-accent text-accent-text rounded-small border-2'
-          : 'bg-surface-sunken text-text-secondary rounded-full',
+          : 'bg-surface-sunken text-text-secondary rounded-pill',
         className,
       )}
     >

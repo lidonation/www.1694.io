@@ -64,9 +64,12 @@ export function TransactionPage({ hash }: { hash: string }) {
       data-transaction-state={state}
       className="base_container py-space-6 gap-space-6 flex min-w-0 flex-col"
     >
-      <header className="flex flex-col items-start gap-2.5">
+      <header className="gap-space-3 flex flex-col items-start">
         <p
-          className={cx('type-label inline-flex items-center gap-2', look.text)}
+          className={cx(
+            'type-label gap-space-2 inline-flex items-center',
+            look.text,
+          )}
         >
           <span
             className={
@@ -90,7 +93,7 @@ export function TransactionPage({ hash }: { hash: string }) {
           </p>
         )}
         {refused && retry && (
-          <div className="mt-2">
+          <div className="mt-space-2">
             <Button href={retry}>
               {t(kind === 'batch' ? 'retry.ballot' : 'retry.sign')}
             </Button>
@@ -113,9 +116,12 @@ export function TransactionPage({ hash }: { hash: string }) {
           })}
         </Alert>
       )}
-      <section aria-label={t('progress')} className={cx(raisedPanel, 'md:p-7')}>
+      <section
+        aria-label={t('progress')}
+        className={cx(raisedPanel, 'md:p-space-6')}
+      >
         <ChainTrack kind={kind} summary={summary} />
-        <div className="type-body-small mt-5 mb-2 flex justify-between gap-4">
+        <div className="type-body-small mt-space-5 mb-space-2 gap-space-4 flex justify-between">
           <strong className="tabular-nums">{text.count(summary)}</strong>
           {!refused && (
             <span className="text-text-secondary">
@@ -127,17 +133,19 @@ export function TransactionPage({ hash }: { hash: string }) {
       </section>
       <div
         className={cx(
-          'grid min-w-0 items-start gap-7',
-          receipt && !refused && 'lg:grid-cols-[minmax(0,1fr)_25rem] lg:gap-12',
+          'gap-space-6 grid min-w-0 items-start',
+          receipt &&
+            !refused &&
+            'lg:gap-space-7 lg:grid-cols-[minmax(0,1fr)_25rem]',
         )}
       >
         {receipt && !refused && (
           <section aria-labelledby="next-heading" className="min-w-0">
-            <h2 id="next-heading" className="type-title-md mb-3">
+            <h2 id="next-heading" className="type-title-md mb-space-3">
               {t(`heading.${heading}`)}
             </h2>
             {!landed && (
-              <p className="text-text-secondary mb-3 max-w-[58ch]">
+              <p className="text-text-secondary mb-space-3 max-w-[58ch]">
                 {t('leave')}
               </p>
             )}

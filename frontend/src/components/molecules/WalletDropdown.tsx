@@ -53,7 +53,7 @@ import { useMyDonations } from '@/hooks/useMyDonations';
 import { useStartProfileEdit } from '@/hooks/useStartProfileEdit';
 
 const rowClass =
-  'type-body ui-focus:outline-focus-ring flex min-h-11 w-full cursor-pointer items-center rounded-small px-4 py-2 text-start no-underline ui-focus:outline-2 ui-focus:-outline-offset-2';
+  'type-body ui-focus:outline-focus-ring flex min-h-11 w-full cursor-pointer items-center rounded-small px-space-4 py-space-2 text-start no-underline ui-focus:outline-2 ui-focus:-outline-offset-2';
 
 export function WalletDropdown() {
   const t = useTranslations('walletMenu');
@@ -158,7 +158,7 @@ export function WalletDropdown() {
     <MenuItem
       value="roles"
       onSelect={showRoles}
-      className={`${rowClass} data-highlighted:bg-state-hover justify-between gap-3`}
+      className={`${rowClass} data-highlighted:bg-state-hover gap-space-3 justify-between`}
       data-testid="wallet-menu-roles"
     >
       <span className="flex min-w-0 flex-col">
@@ -251,7 +251,7 @@ export function WalletDropdown() {
               />
             </span>
             {(isConnected || activeRole) && (
-              <span className="bg-surface-raised absolute -right-1 -bottom-1 rounded-full">
+              <span className="bg-surface-raised rounded-pill absolute -right-1 -bottom-1">
                 <Icon name="check" size={16} />
               </span>
             )}
@@ -268,7 +268,7 @@ export function WalletDropdown() {
         collisionPadding={16}
         finalFocus="trigger"
         aria-label={t('wallet')}
-        className="border-border-control bg-surface-raised text-text-primary rounded-medium z-50 max-h-[var(--available-height,80vh)] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto border p-2 shadow-lg"
+        className="border-border-control bg-surface-raised text-text-primary rounded-medium p-space-2 z-50 max-h-[var(--available-height,80vh)] w-72 max-w-[calc(100vw-2rem)] overflow-y-auto border shadow-lg"
       >
         {view === 'roles' ? (
           <RolePicker
@@ -286,7 +286,7 @@ export function WalletDropdown() {
               roleError && (
                 <p
                   role="alert"
-                  className="type-caption text-status-danger px-4 py-2"
+                  className="type-caption text-status-danger px-space-4 py-space-2"
                 >
                   {votingText('failed.body')}
                 </p>
@@ -295,7 +295,7 @@ export function WalletDropdown() {
           />
         ) : (
           <>
-            <div className="border-border-subtle mb-2 border-b px-4 py-3">
+            <div className="border-border-subtle mb-space-2 px-space-4 py-space-3 border-b">
               {isConnected && (
                 <>
                   {address && <AccountAddressLabel address={address} />}
@@ -306,7 +306,7 @@ export function WalletDropdown() {
                         : address}
                     </p>
                   )}
-                  <p className="type-caption text-text-secondary mb-2">
+                  <p className="type-caption text-text-secondary mb-space-2">
                     {signerSession
                       ? t('loginFile')
                       : t('connectedWith', {
@@ -318,13 +318,13 @@ export function WalletDropdown() {
               {!isConnected && activeRole && (
                 <>
                   <p className="type-body-strong">{roleLabel(activeRole)}</p>
-                  <p className="type-caption text-text-secondary mb-2">
+                  <p className="type-caption text-text-secondary mb-space-2">
                     {t('roleOnly')}
                   </p>
                 </>
               )}
               {!isConnected && !activeRole && (
-                <p className="type-body mb-2">{t('noWallet')}</p>
+                <p className="type-body mb-space-2">{t('noWallet')}</p>
               )}
               <NetworkLabel network={CONFIGURED_NETWORK} />
             </div>
@@ -363,7 +363,7 @@ export function WalletDropdown() {
                 <AccountProfileChoices />
                 {rolesRow}
                 {profiles.length > 1 && (
-                  <MenuSeparator className="border-border-subtle my-2 border-t" />
+                  <MenuSeparator className="border-border-subtle my-space-2 border-t" />
                 )}
                 {reviewWaiting !== null &&
                   destination(
@@ -411,12 +411,12 @@ export function WalletDropdown() {
                     t('claimProfile'),
                     routes.profile(claim.drepId),
                   )}
-                <MenuSeparator className="border-border-subtle my-2 border-t" />
+                <MenuSeparator className="border-border-subtle my-space-2 border-t" />
                 <PreferencesEntry />
                 {roleError && (
                   <p
                     role="alert"
-                    className="type-caption text-status-danger px-4 py-2"
+                    className="type-caption text-status-danger px-space-4 py-space-2"
                   >
                     {votingText('failed.body')}
                   </p>
@@ -424,7 +424,7 @@ export function WalletDropdown() {
                 {signoutError && (
                   <p
                     role="alert"
-                    className="type-caption text-status-danger px-4 py-2"
+                    className="type-caption text-status-danger px-space-4 py-space-2"
                   >
                     {t('signoutError')}
                   </p>

@@ -26,7 +26,16 @@ import { GatewayActions } from '../governance/gateway-actions';
 import { GovernanceService } from '../governance/governance.service';
 import { FundingGroupsService } from '../funding-groups/funding-groups.service';
 import { SyncedProposalsReader } from '../actions-proposals/synced-proposals.reader';
-import { proposalListSchema } from '../actions-proposals/proposal-list.contract';
+import {
+  proposalListSchema,
+  type ProposalListRow,
+} from '../actions-proposals/proposal-list.contract';
+import { proposalFunding } from '../actions-proposals/proposal-funding';
+import {
+  rowDistribution,
+  trackedRef,
+} from '../treasury-contracts/action-distribution';
+import { readTreasuryRecord } from '../treasury-contracts/treasury-record.reader';
 import {
   ENTITY_ACTIONS_SQL,
   ENTITY_PROPOSALS_SQL,
@@ -79,6 +88,10 @@ const proposalMatch = z.object({
     .min(1),
   reachedSteps: z.array(z.string()).min(1),
   readAt: z.iso.date(),
+  // Stored lists are validated on import and synced rows on projection.
+  row: z.custom<ProposalListRow>(
+    (row) => typeof row === 'object' && row !== null,
+  ),
 });
 const preview = { page: 1, pageSize: 3 };
 // Editorial snapshots have no ledger epoch; use a conservative month as their maximum age.
@@ -177,7 +190,7 @@ export class EntityProfileService {
             ),
       ),
     );
-    const data = resolved.map((matches) => {
+    const proposals = resolved.map((matches) => {
       if (matches.length !== 1)
         throw new ServiceUnavailableException(
           'An entity proposal tie is missing or ambiguous.',
@@ -192,6 +205,12 @@ export class EntityProfileService {
         throw new ServiceUnavailableException(
           'An entity proposal step is unknown.',
         );
+      return p;
+    });
+    // One read for the page, so a distributed amount matches the proposal's own page.
+    const refs = proposals.flatMap(({ row }) => trackedRef(row) ?? []);
+    const record = refs.length ? await readTreasuryRecord(this.db, refs) : null;
+    const data = proposals.map((p): EntityProposal => {
       const status = p.steps
         .filter((s) => p.reachedSteps.includes(s.key))
         .sort((a, b) => b.position - a.position)[0];
@@ -201,9 +220,13 @@ export class EntityProfileService {
         group: p.group,
         cycle: p.cycle,
         status: { key: status.key, label: status.label },
+        funding: proposalFunding(
+          p.row,
+          record && rowDistribution(p.row, record),
+        ),
       };
     });
-    return entityPage<EntityProposal>(data, Number(result.total), q);
+    return entityPage(data, Number(result.total), q);
   }
 
   /** A budget proposal that was submitted but never stored in its cycle, as the proposal page projects it. */
@@ -236,6 +259,7 @@ export class EntityProfileService {
       steps: cycle.steps,
       reachedSteps: found[0].reachedSteps,
       readAt: readAt?.toISOString().slice(0, 10),
+      row: found[0],
     };
   }
 

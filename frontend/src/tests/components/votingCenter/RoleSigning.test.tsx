@@ -68,6 +68,11 @@ function paste(index: number) {
   fireEvent.click(card.getByRole('button', { name: 'Check signature' }));
 }
 
+test('states the exact fee to be signed for', () => {
+  show(loaded([transaction(1, { feeLovelace: '171573' })]));
+  expect(screen.getByText('₳ 0.171573')).toBeVisible();
+});
+
 test.each(['different hash', 'extra arguments'])(
   'withholds the copy command for %s',
   (reason) => {

@@ -176,8 +176,8 @@ export function ProposalChat({
   const content = (
     <div
       className={cx(
-        'flex min-h-0 min-w-0 flex-1 flex-col gap-3',
-        expanded && 'mx-auto h-full w-full max-w-3xl pb-3',
+        'gap-space-3 flex min-h-0 min-w-0 flex-1 flex-col',
+        expanded && 'pb-space-3 mx-auto h-full w-full max-w-3xl',
       )}
     >
       <p className="type-caption text-text-secondary [overflow-wrap:anywhere]">
@@ -188,7 +188,7 @@ export function ProposalChat({
           {t('checking')}
         </p>
       ) : connections.isError ? (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="gap-space-2 flex flex-wrap items-center">
           <p role="alert" className="type-body-small">
             {ai('loadFailed')}
           </p>
@@ -200,7 +200,7 @@ export function ProposalChat({
           </Button>
         </div>
       ) : !connected ? (
-        <div className="flex flex-col items-start gap-3">
+        <div className="gap-space-3 flex flex-col items-start">
           <p className="type-body-small text-text-secondary">
             {t('connectHint')}
           </p>
@@ -213,20 +213,20 @@ export function ProposalChat({
           <div
             ref={transcript}
             className={cx(
-              'flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain p-1',
+              'gap-space-3 p-space-1 flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain',
               expanded && '[@media(max-height:30rem)]:max-h-60',
             )}
           >
             {!turns.length && !asking && (
-              <div className="bg-surface-sunken rounded-medium flex flex-col gap-3 p-3">
+              <div className="bg-surface-sunken rounded-medium gap-space-3 p-space-3 flex flex-col">
                 <p className="type-body-small">{t('intro')}</p>
-                <div className="flex flex-wrap gap-2">
+                <div className="gap-space-2 flex flex-wrap">
                   {(['summary', 'changes'] as const).map((prompt) => (
                     <button
                       key={prompt}
                       type="button"
                       className={cx(
-                        'type-caption-strong rounded-pill border-border-control bg-surface-raised ui-hover:bg-surface-sunken min-h-9 border px-3 text-start',
+                        'type-caption-strong rounded-pill border-border-control bg-surface-raised ui-hover:bg-surface-sunken px-space-3 min-h-9 border text-start',
                         focusRing,
                       )}
                       onClick={() => {
@@ -243,17 +243,17 @@ export function ProposalChat({
             <div
               role="log"
               aria-label={t('transcript')}
-              className="flex flex-col gap-3"
+              className="gap-space-3 flex flex-col"
             >
               {turns.map(({ question, answer }, index) => (
-                <div key={index} className="flex flex-col gap-2">
-                  <div className="bg-surface-sunken rounded-medium max-w-[90%] self-end px-3 py-2 [overflow-wrap:anywhere]">
+                <div key={index} className="gap-space-2 flex flex-col">
+                  <div className="bg-surface-sunken rounded-medium px-space-3 py-space-2 max-w-[90%] self-end [overflow-wrap:anywhere]">
                     <p className="type-caption-strong">{t('you')}</p>
                     <p className="type-body-small whitespace-pre-wrap">
                       {question}
                     </p>
                   </div>
-                  <div className="border-border-subtle rounded-medium max-w-[90%] self-start border px-3 py-2 [overflow-wrap:anywhere]">
+                  <div className="border-border-subtle rounded-medium px-space-3 py-space-2 max-w-[90%] self-start border [overflow-wrap:anywhere]">
                     <p className="type-caption-strong text-text-secondary">
                       {t('answer')}
                     </p>
@@ -264,7 +264,7 @@ export function ProposalChat({
                 </div>
               ))}
               {asking && (
-                <p className="type-body-small bg-surface-sunken rounded-medium max-w-[90%] self-end px-3 py-2 [overflow-wrap:anywhere] whitespace-pre-wrap">
+                <p className="type-body-small bg-surface-sunken rounded-medium px-space-3 py-space-2 max-w-[90%] self-end [overflow-wrap:anywhere] whitespace-pre-wrap">
                   {asking}
                 </p>
               )}
@@ -280,9 +280,9 @@ export function ProposalChat({
               event.preventDefault();
               void send();
             }}
-            className="flex shrink-0 flex-col gap-2"
+            className="gap-space-2 flex shrink-0 flex-col"
           >
-            <div className="flex items-end gap-2">
+            <div className="gap-space-2 flex items-end">
               <Textarea
                 ref={input}
                 aria-label={t('question')}
@@ -295,7 +295,7 @@ export function ProposalChat({
                 readOnly={Boolean(asking)}
                 className={cx(
                   inputBase,
-                  'rounded-medium h-auto min-h-14 resize-none px-3 py-2',
+                  'rounded-medium px-space-3 py-space-2 h-auto min-h-14 resize-none',
                 )}
                 onKeyDown={(event) => {
                   if (
@@ -317,7 +317,7 @@ export function ProposalChat({
                 <Icon name="arrow-up" size={20} />
               </Button>
             </div>
-            <div className="flex items-start justify-between gap-2">
+            <div className="gap-space-2 flex items-start justify-between">
               <p id={privacyId} className="type-caption text-text-secondary">
                 {t('privacy')}
               </p>
@@ -348,11 +348,11 @@ export function ProposalChat({
   );
 
   return (
-    <div className="border-border-subtle bg-surface-raised rounded-large flex items-center gap-2 border p-2">
+    <div className="border-border-subtle bg-surface-raised rounded-large gap-space-2 p-space-2 flex items-center border">
       <Popover open={panel} onOpenChange={setPanel}>
         <PopoverTrigger
           className={cx(
-            'rounded-medium ui-hover:bg-surface-sunken group flex min-h-11 min-w-0 flex-1 items-center gap-3 p-2 text-start',
+            'rounded-medium ui-hover:bg-surface-sunken group gap-space-3 p-space-2 flex min-h-11 min-w-0 flex-1 items-center text-start',
             focusRing,
           )}
         >
@@ -369,9 +369,9 @@ export function ProposalChat({
             side="bottom"
             align="start"
             sideOffset={8}
-            className="border-border-control bg-surface-raised text-text-primary rounded-large flex max-h-(--available-height) w-[min(24rem,calc(100vw-2rem))] flex-col gap-2 overflow-y-auto overscroll-contain border p-4 shadow-xl"
+            className="border-border-control bg-surface-raised text-text-primary rounded-large gap-space-2 p-space-4 flex max-h-(--available-height) w-[min(24rem,calc(100vw-2rem))] flex-col overflow-y-auto overscroll-contain border shadow-xl"
           >
-            <div className="flex shrink-0 items-center justify-between gap-2">
+            <div className="gap-space-2 flex shrink-0 items-center justify-between">
               <PopoverTitle className="type-title-sm">
                 {t('title')}
               </PopoverTitle>

@@ -58,14 +58,14 @@ export function ProfileDetails({
   const t = useTranslations('profilePublic');
   const source = publicMetadataUrl(sourceUrl);
   return (
-    <div className="wide:grid-cols-[minmax(0,41rem)_minmax(0,45rem)] wide:justify-between grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,31fr)_minmax(0,17fr)] lg:gap-12">
+    <div className="wide:grid-cols-[minmax(0,41rem)_minmax(0,45rem)] wide:justify-between gap-space-5 lg:gap-space-7 grid min-w-0 items-start lg:grid-cols-[minmax(0,31fr)_minmax(0,17fr)]">
       <div data-profile-statements="" className="max-w-[42.5rem] min-w-0">
         <ProfileStatements state={state} onRetry={onRetry} />
       </div>
       <div
         ref={cards}
         data-profile-cards=""
-        className="profile-side-cards lg:sticky-rail wide:grid-cols-2 tablet:gap-6 grid min-w-0 items-start gap-5"
+        className="profile-side-cards lg:sticky-rail wide:grid-cols-2 tablet:gap-space-5 gap-space-5 grid min-w-0 items-start"
       >
         {votingCards}
         {state.kind === 'present' && (
@@ -82,7 +82,7 @@ export function ProfileDetails({
             {identifiers}
             {source && (
               <a
-                className="text-action-primary inline-flex items-center gap-1 self-start underline"
+                className="text-action-primary gap-space-1 inline-flex items-center self-start underline"
                 href={source}
                 target="_blank"
                 rel="noopener noreferrer nofollow ugc"
@@ -100,7 +100,7 @@ export function ProfileDetails({
 }
 
 const detailCard =
-  'bg-surface-raised border-border-subtle flex min-w-0 flex-col gap-3 rounded-xl border p-5 tablet:p-6';
+  'bg-surface-raised border-border-subtle flex min-w-0 flex-col gap-space-3 rounded-large border p-space-5 tablet:p-space-5';
 
 function ProfileStatements({
   state,
@@ -133,7 +133,7 @@ function ProfileStatements({
           {state.kind === 'malformed' ? t('malformedBody') : t('failedBody')}
         </p>
         {state.kind === 'failed' && state.retryable && onRetry && (
-          <div className="mt-4">
+          <div className="mt-space-4">
             <Button variant="secondary" onClick={onRetry}>
               {t('tryAgain')}
             </Button>
@@ -152,7 +152,7 @@ function ProfileStatements({
   const other = Object.entries(state.body).filter(([key]) => !hidden.has(key));
   const statement = (key: string, value: unknown, heading: string) => (
     <section key={key} className="min-w-0">
-      <h3 className="type-title-lg mb-2">{heading}</h3>
+      <h3 className="type-title-lg mb-space-2">{heading}</h3>
       <div translate="no" lang={sourceLanguage(value)}>
         <ReactMarkdown
           skipHtml
@@ -168,7 +168,7 @@ function ProfileStatements({
             a: ({ href, children }) =>
               href ? (
                 <a
-                  className="text-action-primary inline-flex max-w-full items-center gap-1 wrap-anywhere underline"
+                  className="text-action-primary gap-space-1 inline-flex max-w-full items-center wrap-anywhere underline"
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer nofollow ugc"
@@ -202,17 +202,17 @@ function ProfileStatements({
     </section>
   );
   return (
-    <div className="flex min-w-0 flex-col gap-6 wrap-break-word [&_a]:wrap-anywhere [&_code]:wrap-anywhere [&_img]:max-w-full [&_pre]:whitespace-pre-wrap">
+    <div className="gap-space-5 flex min-w-0 flex-col wrap-break-word [&_a]:wrap-anywhere [&_code]:wrap-anywhere [&_img]:max-w-full [&_pre]:whitespace-pre-wrap">
       {known
         .filter((key) => metadataText(state.body[key]).trim())
         .map((key) => statement(key, state.body[key], publicText(key)))}
       {other.length > 0 && (
-        <section className="flex min-w-0 flex-col gap-4">
+        <section className="gap-space-4 flex min-w-0 flex-col">
           <h3 className="type-title-lg">{publicText('otherDetails')}</h3>
           {other.map(([key, value]) => (
             <div key={key} className="min-w-0">
               <h4
-                className="type-label mb-2 wrap-anywhere"
+                className="type-label mb-space-2 wrap-anywhere"
                 translate="no"
                 lang=""
               >
@@ -239,7 +239,7 @@ function ProfileLinks({ references }: { references: unknown }) {
   return (
     <section className={detailCard}>
       <h3 className="type-title-md">{t('links')}</h3>
-      <ul className="flex min-w-0 flex-col gap-3">
+      <ul className="gap-space-3 flex min-w-0 flex-col">
         {references.map((reference, index) => {
           const label = metadataText(reference?.label);
           const raw = metadataText(reference?.uri);
@@ -248,7 +248,7 @@ function ProfileLinks({ references }: { references: unknown }) {
             <li key={index} className="min-w-0 wrap-anywhere">
               {url ? (
                 <a
-                  className="text-action-primary inline-flex max-w-full items-start gap-1 underline"
+                  className="text-action-primary gap-space-1 inline-flex max-w-full items-start underline"
                   href={url}
                   target="_blank"
                   rel="noopener noreferrer nofollow ugc"

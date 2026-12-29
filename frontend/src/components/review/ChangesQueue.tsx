@@ -423,13 +423,13 @@ function ChangeCard({
     <article
       aria-labelledby={`${reasonId(change)}-title`}
       data-review-change={change.field}
-      className="border-border-subtle bg-surface-raised rounded-medium gap-space-3 border-s-accent flex min-w-0 flex-col border border-s-[3px] p-4"
+      className="border-border-subtle bg-surface-raised rounded-medium gap-space-3 border-s-accent p-space-4 flex min-w-0 flex-col border border-s-[3px]"
     >
       <h2 id={`${reasonId(change)}-title`} className="type-title-sm">
         {field}
       </h2>
       <dl className="gap-space-4 grid grid-cols-1 md:grid-cols-2">
-        <div className="flex min-w-0 flex-col gap-1">
+        <div className="gap-space-1 flex min-w-0 flex-col">
           <dt className="type-label text-text-secondary">Now on the profile</dt>
           <dd className="type-body">
             <Value
@@ -439,7 +439,7 @@ function ChangeCard({
             />
           </dd>
         </div>
-        <div className="flex min-w-0 flex-col gap-1">
+        <div className="gap-space-1 flex min-w-0 flex-col">
           <dt className="type-label text-text-secondary">Asked for</dt>
           <dd className="type-body">
             <Value
@@ -494,7 +494,7 @@ function ChangeCard({
           ) : null}
         </>
       ) : (
-        <div className="flex flex-col items-start gap-1">
+        <div className="gap-space-1 flex flex-col items-start">
           <Badge kind={change.state === 'approved' ? 'success' : 'neutral'}>
             {change.state === 'approved' ? 'Approved' : 'Refused'}
           </Badge>
@@ -524,7 +524,7 @@ function Value({
     const logo = detailLogo(value);
     if (!logo)
       return (
-        <span className="flex items-center gap-3">
+        <span className="gap-space-3 flex items-center">
           <EntityTile name={entityName} />
           <span className="type-body-small text-text-secondary">
             Initials: no logo shown yet
@@ -623,7 +623,7 @@ function LogoPreview({
       <img src={facts.url} alt={alt} className={frame} />
     );
   return (
-    <span className="flex flex-col items-start gap-2">
+    <span className="gap-space-2 flex flex-col items-start">
       {image}
       <span
         className="type-body-small text-text-secondary"

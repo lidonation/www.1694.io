@@ -200,7 +200,7 @@ export function ProposalCommentComposer({
               <section
                 aria-label={t('previewTitle')}
                 translate="no"
-                className="rounded-medium border-border-control bg-surface-raised border p-4"
+                className="rounded-medium border-border-control bg-surface-raised p-space-4 border"
               >
                 <UserMarkdown source={text} uploads={uploads} />
               </section>

@@ -216,9 +216,9 @@ export function usePreferenceSections(
                   help: t('adaHandlesHelp'),
                   example: t.rich('adaHandlesExample', {
                     identity: () => (
-                      <span className="inline-flex flex-wrap items-center gap-x-2">
+                      <span className="gap-x-space-2 inline-flex flex-wrap items-center">
                         {store.hydrated && p.adaHandles === 'show' && (
-                          <span className="rounded-pill bg-surface-sunken text-text-primary px-2">
+                          <span className="rounded-pill bg-surface-sunken text-text-primary px-space-2">
                             $hopper
                           </span>
                         )}

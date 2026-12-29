@@ -10,6 +10,7 @@ export default routeMessagesLayout([
   'entityEdit',
   'entityOwnership',
   'entityParts',
+  'fundingFigures',
   'entityProfile',
   'entityRecord',
   'entityTies',

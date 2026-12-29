@@ -14,7 +14,8 @@ import { ActivityDRepIdentity } from '@/components/timeline/ActivityHandleIdenti
 import { Button } from '@/components/ui/Button';
 import { ExternalLink } from '@/components/ui/ExternalLink';
 import { focusRing } from '@/components/ui/classes';
-import { AdaAmount, DateValue } from '@/components/formatting/Values';
+import { Money } from '@/components/formatting/Money';
+import { DateValue } from '@/components/formatting/Values';
 import { FigureStub } from '@/components/budget/FigureStub';
 import { UpstreamPollSummary } from '@/components/budget/UpstreamPollSummary';
 import { recordHandoff } from '@/lib/external/recordHandoff';
@@ -183,11 +184,7 @@ function PollResultContent({
   const number = (value: string | null) =>
     value === null ? t('unknown') : `${value}%`;
   const power = (value: string | null) =>
-    value === null ? (
-      t('unknown')
-    ) : (
-      <AdaAmount value={value} context="signing" />
-    );
+    value === null ? t('unknown') : <Money value={value} context="signing" />;
   return (
     <div className="space-y-space-4 type-body-small">
       <Badge kind="neutral" outlined={pending}>
@@ -204,7 +201,7 @@ function PollResultContent({
             data-testid="poll-bar"
             aria-hidden="true"
             viewBox="0 0 100 8"
-            className="border-border-control h-3 w-full overflow-hidden rounded border"
+            className="border-border-control rounded-small h-3 w-full overflow-hidden border"
             preserveAspectRatio="none"
           >
             <rect

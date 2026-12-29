@@ -38,8 +38,8 @@ export function CommitteeActionReview({
   });
   const action = detail.data?.kind === 'ok' ? detail.data.data : null;
   return (
-    <div className="base_container pb-space-6 grid gap-6">
-      <section className="grid gap-3">
+    <div className="base_container pb-space-6 gap-space-5 grid">
+      <section className="gap-space-3 grid">
         <h2 className="type-title-md">
           {action?.title ?? t('review.actionHeading')}
         </h2>

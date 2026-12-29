@@ -1,6 +1,6 @@
 'use client';
 
-import { AdaAmount } from '@/components/formatting/Values';
+import { Money } from '@/components/formatting/Money';
 import { LiveStakeObservation } from '@/components/formatting/LiveStakeObservation';
 import { useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
@@ -46,9 +46,9 @@ function ConcentrationFigure({
   const format = useFormatter();
   const shares = metrics?.votingPowerConcentration;
   return (
-    <div className="flex flex-col gap-2">
-      <div className="flex flex-col gap-1">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+    <div className="gap-space-2 flex flex-col">
+      <div className="gap-space-1 flex flex-col">
+        <div className="gap-x-space-4 gap-y-space-1 flex flex-wrap items-baseline justify-between">
           <p className="type-body text-text-secondary min-w-0 wrap-anywhere">
             {t('concentration')}
           </p>
@@ -57,23 +57,23 @@ function ConcentrationFigure({
         <p className={caption}>{t('concentrationNote')}</p>
       </div>
       {loading || shares ? (
-        <dl className="flex flex-col gap-2">
+        <dl className="gap-space-2 flex flex-col">
           {tiers.map(([key, count]) => {
             const share = shares?.[key];
             return (
               <div
                 key={key}
-                className="type-body-small text-text-secondary flex items-center gap-3"
+                className="type-body-small text-text-secondary gap-space-3 flex items-center"
               >
                 <dt className="min-w-14 shrink-0">{t('top', { count })}</dt>
-                <dd className="flex min-w-0 flex-1 items-center gap-3">
+                <dd className="gap-space-3 flex min-w-0 flex-1 items-center">
                   {loading ? (
                     <Skeleton className="h-3 w-full" />
                   ) : (
                     <>
                       <span
                         aria-hidden="true"
-                        className="bg-border-subtle h-2 min-w-0 flex-1 overflow-hidden rounded-full"
+                        className="bg-border-subtle rounded-pill h-2 min-w-0 flex-1 overflow-hidden"
                       >
                         <span
                           data-concentration-bar={key}
@@ -186,7 +186,7 @@ export function DirectoryFigures() {
                 : '—'}
             </MetricRow>
           </dl>
-          <p className={cx(caption, 'mt-1')}>
+          <p className={cx(caption, 'mt-space-1')}>
             {t('turnoutNote', { epochs: TURNOUT_WINDOW_EPOCHS })}
           </p>
         </div>
@@ -199,7 +199,7 @@ export function DirectoryFigures() {
         <dl>
           <MetricRow label={live('networkTotal')} loading={loading}>
             {data?.totalLiveStakeAsOf && data.totalLiveStake !== null ? (
-              <AdaAmount value={data.totalLiveStake} context="headline" />
+              <Money value={data.totalLiveStake} context="headline" />
             ) : (
               '—'
             )}
@@ -214,7 +214,7 @@ export function DirectoryFigures() {
           </p>
         )}
       </div>
-      <div className="border-border-subtle border-t py-2 md:hidden">
+      <div className="border-border-subtle py-space-2 border-t md:hidden">
         <Button
           variant="text"
           aria-expanded={open}

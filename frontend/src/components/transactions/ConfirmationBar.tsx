@@ -18,14 +18,14 @@ export function ConfirmationBar({
     <div
       aria-hidden="true"
       data-chasing={spin || undefined}
-      className="tx-bar grid gap-[3px]"
+      className="tx-bar gap-space-1 grid"
     >
       {Array.from({ length: SETTLED_CONFIRMATIONS }, (_, index) => (
         <span
           key={index}
           style={{ '--segment': index } as CSSProperties}
           className={cx(
-            'h-1.5 rounded-xs transition-colors duration-300',
+            'rounded-small h-1.5 transition-colors duration-300',
             halted
               ? cx(fill, 'opacity-45')
               : index < confirmations

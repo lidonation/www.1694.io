@@ -11,7 +11,7 @@ import {
 import { Link } from '@/components/ui/Link';
 import { Badge } from '@/components/ui/Badge';
 import { StatePanel } from '@/components/ui/StatePanel';
-import { AdaAmount } from '@/components/formatting/Values';
+import { Money } from '@/components/formatting/Money';
 import { focusRing, raisedPanel as panel } from '@/components/ui/classes';
 import type {
   MboAttribution,
@@ -48,7 +48,7 @@ function Figure({ figure }: { figure: MboProposalFigure }) {
   return (
     <>
       <p className="gap-space-2 flex flex-wrap items-center">
-        <AdaAmount value={figure.value} />
+        <Money value={figure.value} />
         <Badge kind="neutral">{t(`marks.${figure.mark}`)}</Badge>
       </p>
       <MboSourceLine

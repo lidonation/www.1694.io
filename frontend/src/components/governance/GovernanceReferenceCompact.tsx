@@ -57,13 +57,13 @@ export function GovernanceReferenceCompact({
   return (
     <article
       aria-labelledby={titleId}
-      className="reference-card-container border-border-subtle bg-surface-raised rounded-large flex min-w-0 flex-col gap-3 border p-4"
+      className="reference-card-container border-border-subtle bg-surface-raised rounded-large gap-space-3 p-space-4 flex min-w-0 flex-col border"
     >
-      <div className="reference-compact-layout flex min-w-0 flex-col gap-3">
+      <div className="reference-compact-layout gap-space-3 flex min-w-0 flex-col">
         <div className="reference-top">
           <ReferenceLabels reference={reference} showStatus={showStatus} />
         </div>
-        <div className="reference-left reference-title flex min-w-0 flex-col gap-2">
+        <div className="reference-left reference-title gap-space-2 flex min-w-0 flex-col">
           <Heading
             id={titleId}
             title={title}
@@ -79,7 +79,7 @@ export function GovernanceReferenceCompact({
         {reference.vote === 'notVoted' ? null : (
           <RationaleQuote reference={reference} />
         )}
-        <div className="reference-left flex min-w-0 flex-wrap items-center gap-x-6 gap-y-4 empty:hidden [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
+        <div className="reference-left gap-x-space-5 gap-y-space-4 flex min-w-0 flex-wrap items-center empty:hidden [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center">
           <ReferenceLinks reference={reference} single context={linkContext} />
           {drepId && reference.found && (
             <Link

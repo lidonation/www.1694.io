@@ -61,7 +61,7 @@ export function ImpactVoteCard({
       hideRationale
       drep={
         counted || action.view ? (
-          <div className="flex min-w-0 flex-col gap-1">
+          <div className="gap-space-1 flex min-w-0 flex-col">
             {!counted && action.view && (
               <Link href={drepLinkPath(action.view)}>
                 <span translate="no" lang={sourceLanguage(name)}>

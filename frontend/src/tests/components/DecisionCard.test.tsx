@@ -98,9 +98,7 @@ test('live displays unnormalized API values, not counters or an invented final',
   expect(
     screen.getByTestId('poll-bar').querySelector('[data-side="no"]'),
   ).toHaveAttribute('width', '12.5000');
-  expect(screen.getAllByRole('img', { name: /12\.500001/ })).not.toHaveLength(
-    0,
-  );
+  expect(screen.getAllByText(/12\.500001/)).not.toHaveLength(0);
 });
 test('pending hides all shares and powers even if upstream accidentally supplies them', () => {
   const { container } = renderUi(

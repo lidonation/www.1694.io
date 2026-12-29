@@ -70,7 +70,7 @@ export function BallotChoiceControls({
       }),
   };
   return (
-    <div className="ballot-choice flex min-w-0 flex-col gap-2">
+    <div className="ballot-choice gap-space-2 flex min-w-0 flex-col">
       {segmented ? (
         <Field className="cast-vote-field" disabled={disabled}>
           <FieldLabel>{t('castCard.vote')}</FieldLabel>
@@ -108,7 +108,7 @@ export function BallotChoiceControls({
           {needsRationale && (
             <p
               id={reasonId}
-              className="type-caption text-status-warning bg-status-warning-bg rounded-medium max-w-[36ch] px-2.5 py-1.5"
+              className="type-caption text-status-warning bg-status-warning-bg rounded-medium px-space-3 py-space-2 max-w-[36ch]"
             >
               {t('ballot.needsRationale')}
             </p>

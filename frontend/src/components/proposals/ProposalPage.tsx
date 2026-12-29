@@ -11,7 +11,8 @@ import { Button } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
 import { ExternalLink } from '@/components/ui/ExternalLink';
 import { Alert } from '@/components/ui/Alert';
-import { AdaAmount, DateValue } from '@/components/formatting/Values';
+import { Money } from '@/components/formatting/Money';
+import { DateValue } from '@/components/formatting/Values';
 import UserMarkdown from '@/components/atoms/UserMarkdown';
 import { UpstreamPollSummary } from '@/components/budget/UpstreamPollSummary';
 import { EkklesiaResultsCard } from '@/components/budget/EkklesiaResultsCard';
@@ -22,6 +23,10 @@ import { TrackRecordCard } from '@/components/budget/TrackRecordCard';
 import { EkklesiaWhoVotedCard } from '@/components/governance/WhoVotedCard';
 import { ActionId } from '@/components/governance/ActionId';
 import { MandateActionCard } from '@/components/budget/MandateActionCard';
+import {
+  FundingFigures,
+  fundingFigure,
+} from '@/components/budget/FundingFigures';
 import { FigureStub } from '@/components/budget/FigureStub';
 import {
   budgetProposalHandoff,
@@ -43,7 +48,6 @@ import { supportsPoll } from '@/lib/proposalScope';
 import { DecisionCard, type PollResult } from './DecisionCard';
 import {
   ProposalOnchain,
-  ProposalFact,
   ProposalActionLink,
   ProposalOnchainSources,
 } from '@/components/budget/ProposalOnchain';
@@ -60,7 +64,7 @@ export type PollState = 'loading' | 'none' | 'available' | 'failed';
 const fields = ['problem', 'benefit', 'costs', 'links', 'who'] as const;
 
 const detailGrid =
-  'gap-space-6 grid min-w-0 items-start min-[1024px]:grid-cols-[minmax(0,1fr)_300px] min-[1536px]:grid-cols-[160px_minmax(0,1fr)_416px]';
+  'gap-space-6 grid min-w-0 items-start shell:grid-cols-[minmax(0,1fr)_300px] wide:grid-cols-[160px_minmax(0,1fr)_416px]';
 
 export function ProposalPage({
   id,
@@ -137,7 +141,7 @@ export function ProposalPage({
     requested === undefined ? (
       t('notPublished')
     ) : (
-      <AdaAmount value={requested} context="signing" />
+      <Money value={requested} context="signing" />
     );
   let fallbackPoll: PollResult = { status: 'loading' };
   if (pollState === 'none') fallbackPoll = { status: 'none' };
@@ -174,16 +178,6 @@ export function ProposalPage({
       </h2>
       {children}
     </section>
-  );
-  const missingFact = (metric: string) => (
-    <FigureStub
-      metric={metric}
-      state={
-        record?.requested.availability === 'not imported'
-          ? 'not-imported'
-          : 'not-published'
-      }
-    />
   );
   const crumbs = proposalTrail(t, title, record);
   return (
@@ -222,7 +216,7 @@ export function ProposalPage({
             {t('loading')}
           </p>
           <div aria-hidden="true" aria-busy="true" className="gap-space-5 grid">
-            <div className="flex gap-2">
+            <div className="gap-space-2 flex">
               <Skeleton className="h-6 w-24" />
               <Skeleton className="h-6 w-20" />
             </div>
@@ -234,14 +228,14 @@ export function ProposalPage({
               <PlaceholderPanel />
             </div>
             <div className={detailGrid}>
-              <div className="hidden min-[1536px]:block">
+              <div className="wide:block hidden">
                 <PlaceholderPanel />
               </div>
-              <div className="grid gap-4 min-[1024px]:col-start-2 min-[1024px]:row-start-1 min-[1536px]:col-start-3">
+              <div className="gap-space-4 shell:col-start-2 shell:row-start-1 wide:col-start-3 grid">
                 <PlaceholderPanel className="min-h-52" />
                 <PlaceholderPanel className="min-h-32" />
               </div>
-              <div className="grid gap-6 min-[1024px]:col-start-1 min-[1024px]:row-start-1 min-[1536px]:col-start-2">
+              <div className="gap-space-5 shell:col-start-1 shell:row-start-1 wide:col-start-2 grid">
                 <PlaceholderPanel className="min-h-48" />
                 <PlaceholderPanel className="min-h-52" />
               </div>
@@ -317,6 +311,26 @@ export function ProposalPage({
               <AttributedEntityLine
                 label="submitted-by"
                 attribution={record.entity}
+              />
+            )}
+            {!agreement && (
+              <FundingFigures
+                publishLink
+                requested={
+                  requested === undefined
+                    ? fundingFigure(
+                        record && !('value' in record.requested)
+                          ? record.requested
+                          : { availability: 'not published' },
+                      )
+                    : { value: requested }
+                }
+                awarded={fundingFigure(
+                  record?.onchain?.awarded ?? record?.awarded,
+                )}
+                distributed={fundingFigure(
+                  record?.onchain?.paid ?? record?.paid,
+                )}
               />
             )}
             {recorded ? (
@@ -456,40 +470,8 @@ export function ProposalPage({
           {closed && (
             <p className="type-body-small text-text-secondary">{t('closed')}</p>
           )}
-          {agreement ? null : record && (recorded || grant) ? (
-            <dl className="gap-space-4 tablet:grid-cols-3 grid min-w-0">
-              {(['requested', 'awarded', 'paid'] as const).map((metric) => (
-                <div key={metric} className={panel}>
-                  <dt className="type-label text-text-secondary mb-space-3">
-                    {ot(metric)}
-                  </dt>
-                  <dd className="type-title-md">
-                    <ProposalFact
-                      label={ot(metric)}
-                      figure={
-                        metric === 'requested'
-                          ? record.requested
-                          : record.onchain?.[metric]
-                      }
-                    />
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          ) : (
-            <dl className="gap-space-4 tablet:grid-cols-3 grid min-w-0">
-              <div className={panel}>
-                <dt className="type-label text-text-secondary mb-space-3">
-                  {t('requested')}
-                </dt>
-                <dd className="type-title-md">
-                  {requested === undefined ? (
-                    missingFact(t('requested'))
-                  ) : (
-                    <AdaAmount value={requested} context="signing" />
-                  )}
-                </dd>
-              </div>
+          {!agreement && !(record && (recorded || grant)) && (
+            <dl className="gap-space-4 tablet:grid-cols-2 grid min-w-0">
               <div className={panel}>
                 <dt className="type-label text-text-secondary mb-space-3">
                   {t('usd')}
@@ -498,7 +480,7 @@ export function ProposalPage({
                   {usd === undefined ? (
                     <FigureStub metric={t('usd')} state="not-published" />
                   ) : (
-                    format.number(usd, { style: 'currency', currency: 'USD' })
+                    <Money value={usd} currency="USD" variant="figure" />
                   )}
                 </dd>
                 {rate !== undefined && (
@@ -523,7 +505,7 @@ export function ProposalPage({
             {contents.length > 0 && (
               <nav
                 aria-label={t('toc')}
-                className="min-[1536px]:sticky-rail hidden min-[1536px]:col-start-1 min-[1536px]:row-start-1 min-[1536px]:block"
+                className="wide:sticky-rail wide:col-start-1 wide:row-start-1 wide:block hidden"
               >
                 <ul className="space-y-space-3">
                   {contents.map((name) => (
@@ -541,7 +523,7 @@ export function ProposalPage({
                 </ul>
               </nav>
             )}
-            <SplitReadingRail className="gap-space-6 min-[1024px]:sticky-rail contents min-w-0 min-[1024px]:col-start-2 min-[1024px]:row-start-1 min-[1024px]:flex min-[1024px]:flex-col min-[1536px]:col-start-3">
+            <SplitReadingRail className="gap-space-6 shell:sticky-rail shell:col-start-2 shell:row-start-1 shell:flex shell:flex-col wide:col-start-3 contents min-w-0">
               <div
                 data-slot="decision-stack"
                 className="space-y-space-4 min-w-0"
@@ -574,7 +556,7 @@ export function ProposalPage({
               </div>
               <div
                 data-slot="proposal-body"
-                className="space-y-space-7 type-body max-w-[720px] min-w-0 min-[1024px]:col-start-1 min-[1024px]:row-start-1 min-[1536px]:col-start-2"
+                className="space-y-space-7 type-body shell:col-start-1 shell:row-start-1 wide:col-start-2 max-w-[720px] min-w-0"
               >
                 {grant ? (
                   <GrantDetails grant={grant} />

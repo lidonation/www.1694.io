@@ -345,7 +345,7 @@ function DisputePage({
                   ],
                   [
                     'Where to reach them',
-                    <span key="e" className="flex flex-col gap-1">
+                    <span key="e" className="gap-space-1 flex flex-col">
                       <span translate="no">{disputeText(dispute.email)}</span>
                       <span className="type-body-small text-text-secondary">
                         {dispute.account

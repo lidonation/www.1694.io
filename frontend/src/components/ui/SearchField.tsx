@@ -24,7 +24,7 @@ function ClearButton({
       aria-label={label ?? t('clearSearch')}
       onClick={onClick}
       className={cx(
-        'text-text-secondary ui-hover:bg-surface-sunken absolute end-1 flex size-8 cursor-pointer items-center justify-center rounded-full',
+        'text-text-secondary ui-hover:bg-surface-sunken rounded-pill absolute end-1 flex size-8 cursor-pointer items-center justify-center',
         focusRing,
       )}
     >
@@ -64,10 +64,10 @@ export function SearchField({
           type="search"
           className={cx(
             inputBase,
-            'rounded-pill ps-10',
+            'rounded-pill ps-space-7',
             // The field draws its own clear button in place of the browser's.
             onClear && '[&::-webkit-search-cancel-button]:hidden',
-            clearable ? 'pe-11' : 'pe-4',
+            clearable ? 'pe-space-7' : 'pe-space-4',
           )}
         />
         {clearable ? (

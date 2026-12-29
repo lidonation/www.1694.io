@@ -185,7 +185,7 @@ export function EntityTieRequest({
               <UiField
                 invalid={errors.includes('statement') ? true : undefined}
                 disabled={pending}
-                className="flex flex-col gap-1.5"
+                className="gap-space-2 flex flex-col"
               >
                 <FieldLabel className="type-label">
                   {t('statement', { entity: name })}
@@ -197,7 +197,7 @@ export function EntityTieRequest({
                   required
                   maxLength={5000}
                   rows={4}
-                  className={`${inputBase} rounded-medium h-auto min-h-28 resize-y px-3 py-2`}
+                  className={`${inputBase} rounded-medium px-space-3 py-space-2 h-auto min-h-28 resize-y`}
                 />
                 {error('statement') && (
                   <FieldError

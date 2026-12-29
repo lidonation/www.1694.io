@@ -1,6 +1,5 @@
 'use client';
-import { lovelaceAdaValue } from '@/lib/valueFormatters';
-import { AdaAmount } from '@/components/formatting/Values';
+import { Money } from '@/components/formatting/Money';
 import { useWallet } from '@/context/globalContext';
 import { useScreenDimension } from '@/hooks';
 import { shortenAddress } from '@/lib';
@@ -21,10 +20,13 @@ export const ConnectedWalletCard = () => {
         justifyContent: 'space-between',
       }}
     >
-      <Box className="px-1" sx={{ alignItems: 'center', display: 'flex' }}>
+      <Box
+        className="px-space-1"
+        sx={{ alignItems: 'center', display: 'flex' }}
+      >
         {isDesktop ? (
           <Typography
-            className="mr-1 text-xs tracking-wide"
+            className="mr-space-1 text-xs tracking-wide"
             sx={{
               fontSize: '0.75rem',
               fontWeight: 300,
@@ -34,7 +36,7 @@ export const ConnectedWalletCard = () => {
             Wallet:
           </Typography>
         ) : (
-          <Box className="mr-1">
+          <Box className="mr-space-1">
             <img src="/svgs/wallet.svg" alt="wallet icon" />
           </Box>
         )}
@@ -54,10 +56,13 @@ export const ConnectedWalletCard = () => {
           </Typography>
         )}
       </Box>
-      <Box className="px-1" sx={{ alignItems: 'center', display: 'flex' }}>
+      <Box
+        className="px-space-1"
+        sx={{ alignItems: 'center', display: 'flex' }}
+      >
         {isDesktop && (
           <Typography
-            className="mr-1 text-xs tracking-wide"
+            className="mr-space-1 text-xs tracking-wide"
             sx={{
               fontWeight: 300,
               fontSize: '0.75rem',
@@ -72,7 +77,7 @@ export const ConnectedWalletCard = () => {
             className="text-xs tracking-wide text-gray-300"
             sx={{ fontWeight: 600, fontSize: '0.75rem' }}
           >
-            <AdaAmount value={lovelaceAdaValue(balance)} context="headline" />
+            <Money lovelace={balance} context="headline" />
           </Typography>
         ) : (
           <Typography

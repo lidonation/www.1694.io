@@ -21,7 +21,7 @@ function List({ items }: { items: Item[] }) {
     <Tag role="list" className="constitution-list">
       {roots.map(({ item, index, children }) => (
         <li key={index}>
-          <span className="me-2 font-semibold">{item.marker}</span>
+          <span className="me-space-2 font-semibold">{item.marker}</span>
           {item.text}
           {children.length ? <List items={children} /> : null}
         </li>
@@ -38,7 +38,7 @@ function Table({ rows }: { rows: Row[] }) {
       role="region"
       aria-label="Constitution table"
       tabIndex={0}
-      className="my-4"
+      className="my-space-4"
     >
       <table className="type-body-small w-full min-w-96 table-fixed border-collapse text-start">
         {first.header ? (
@@ -48,7 +48,7 @@ function Table({ rows }: { rows: Row[] }) {
                 <th
                   key={index}
                   scope="col"
-                  className="border-border-subtle border p-1 text-start"
+                  className="border-border-subtle p-space-1 border text-start"
                 >
                   {cell}
                 </th>
@@ -60,7 +60,7 @@ function Table({ rows }: { rows: Row[] }) {
           {(first.header ? rest : rows).map((row, i) => (
             <tr key={i}>
               {row.cells.map((cell, j) => (
-                <td key={j} className="border-border-subtle border p-1">
+                <td key={j} className="border-border-subtle p-space-1 border">
                   {cell}
                 </td>
               ))}

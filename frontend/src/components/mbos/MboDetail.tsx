@@ -224,7 +224,7 @@ function Sources({
       {detail.provenance.coverage.length > 0 && (
         <div className="gap-space-2 flex flex-col">
           <h3 className="type-label">{t('coverage')}</h3>
-          <ul className="type-body-small text-text-secondary gap-space-2 flex list-disc flex-col ps-5">
+          <ul className="type-body-small text-text-secondary gap-space-2 ps-space-5 flex list-disc flex-col">
             {detail.provenance.coverage.map((line, i) => (
               // Coverage lines are free text and may repeat.
               <li key={i} lang="en" translate="no">

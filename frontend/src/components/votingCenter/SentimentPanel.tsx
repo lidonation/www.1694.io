@@ -3,10 +3,9 @@
 import { useId } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { z } from 'zod';
-import { useAdaFormatter } from '@/components/formatting/Values';
+import { moneyValues } from '@/components/formatting/Money';
 import { Alert } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
-import { lovelaceAsAda } from '@/lib/votingCenter';
 import { choice, type Choice } from '@/services/requests/votingCenter';
 
 const count = z.number().int().nonnegative();
@@ -59,8 +58,6 @@ export function SentimentPanel({
   const label = useTranslations('votingCenter.choice');
   const format = useFormatter();
   const countText = (value: number | bigint) => format.number(value);
-  const formatAda = useAdaFormatter();
-  const ada = (value: string) => formatAda(lovelaceAsAda(value), 'headline');
   const percent = (value: number) =>
     format.number(value, {
       style: 'percent',
@@ -75,7 +72,9 @@ export function SentimentPanel({
     share: percent(share(counts[key], signals)),
   });
   const stake = ({ stakeLovelace, signalledLovelace }: Data, key: Choice) => ({
-    value: ada(stakeLovelace[key]),
+    ...moneyValues({
+      value: { lovelace: stakeLovelace[key], context: 'headline' },
+    }),
     share: percent(
       share(BigInt(stakeLovelace[key]), BigInt(signalledLovelace)),
     ),
@@ -88,9 +87,11 @@ export function SentimentPanel({
       delegators: data.delegators,
       share: percent(share(data.signals, data.delegators)),
     }),
-    t('stake', {
-      signalled: ada(data.signalledLovelace),
-      delegated: ada(data.delegatedLovelace),
+    t.rich('stake', {
+      ...moneyValues({
+        signalled: { lovelace: data.signalledLovelace, context: 'headline' },
+        delegated: { lovelace: data.delegatedLovelace, context: 'headline' },
+      }),
       share: percent(
         share(BigInt(data.signalledLovelace), BigInt(data.delegatedLovelace)),
       ),
@@ -99,9 +100,9 @@ export function SentimentPanel({
   return (
     <section
       aria-labelledby={heading}
-      className="@container flex min-w-0 flex-col gap-4"
+      className="gap-space-4 @container flex min-w-0 flex-col"
     >
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+      <div className="gap-x-space-3 gap-y-space-1 flex flex-wrap items-center">
         <h2 id={heading} className="type-title-md">
           {audience === 'drep' ? t('heading') : audienceCopy(audience)}
         </h2>
@@ -131,7 +132,7 @@ export function SentimentPanel({
           )}
           {data.signals === 0 && <p>{shared('noSignals')}</p>}
           {!network &&
-            participation?.map((metric) => <p key={metric}>{metric}</p>)}
+            participation?.map((metric, index) => <p key={index}>{metric}</p>)}
           {data.signals > 0 && (
             <>
               {!network && confidence && (
@@ -185,7 +186,7 @@ export function SentimentPanel({
                 </Alert>
               )}
               {network ? (
-                <div className="grid gap-5 @min-[640px]:grid-cols-2">
+                <div className="gap-space-5 grid @min-[640px]:grid-cols-2">
                   <SentimentRing
                     title={t('columns.headcount')}
                     values={choices.map((key) => BigInt(data.counts[key]))}
@@ -231,28 +232,28 @@ export function SentimentPanel({
                             key={key}
                             className="border-border-subtle border-t"
                           >
-                            <th scope="row" className="py-2 text-start">
+                            <th scope="row" className="py-space-2 text-start">
                               {label(key)}
                             </th>
                             <td>{t('valueShare', headcount(data, key))}</td>
-                            <td>{t('valueShare', stake(data, key))}</td>
+                            <td>{t.rich('valueShare', stake(data, key))}</td>
                           </tr>
                         ))}
                       </tbody>
                     </table>
                   </div>
                   <dl
-                    className="flex flex-col gap-3 @min-[600px]:hidden"
+                    className="gap-space-3 flex flex-col @min-[600px]:hidden"
                     aria-label={t('byChoice')}
                   >
                     {choices.map((key) => (
                       <div
                         key={key}
-                        className="border-border-subtle rounded-lg border p-3"
+                        className="border-border-subtle p-space-3 rounded-medium border"
                       >
                         <dt className="font-semibold">{label(key)}</dt>
                         <dd>{t('headcountValue', headcount(data, key))}</dd>
-                        <dd>{t('stakeValue', stake(data, key))}</dd>
+                        <dd>{t.rich('stakeValue', stake(data, key))}</dd>
                       </div>
                     ))}
                   </dl>
@@ -261,9 +262,9 @@ export function SentimentPanel({
             </>
           )}
           {network && participation && (
-            <div className="bg-surface-sunken rounded-medium grid gap-2 p-3 @min-[540px]:grid-cols-2 @min-[540px]:gap-x-5">
-              {participation.map((metric) => (
-                <p key={metric} className="type-body-strong wrap-anywhere">
+            <div className="bg-surface-sunken rounded-medium gap-space-2 p-space-3 @min-[540px]:gap-x-space-5 grid @min-[540px]:grid-cols-2">
+              {participation.map((metric, index) => (
+                <p key={index} className="type-body-strong wrap-anywhere">
                   {metric}
                 </p>
               ))}
@@ -291,14 +292,14 @@ export function SentimentPanel({
 }
 
 const fill = {
-  yes: 'fill-emerald-500',
-  no: 'fill-rose-500',
-  abstain: 'fill-slate-400',
+  yes: 'fill-status-success',
+  no: 'fill-status-danger',
+  abstain: 'fill-border-control',
 };
 const stroke = {
-  yes: 'stroke-emerald-500',
-  no: 'stroke-rose-500',
-  abstain: 'stroke-slate-400',
+  yes: 'stroke-status-success',
+  no: 'stroke-status-danger',
+  abstain: 'stroke-border-control',
 };
 
 // The centre repeats the first row (Yes), so it always matches the list.
@@ -316,9 +317,9 @@ function SentimentRing({
   const arc = (value: bigint) =>
     total ? Number((value * BigInt(1_000_000)) / total) / 10_000 : 0;
   return (
-    <div className="grid min-w-0 gap-3">
+    <div className="gap-space-3 grid min-w-0">
       <h3 className="type-title-sm">{title}</h3>
-      <div className="flex flex-wrap items-center justify-center gap-3">
+      <div className="gap-space-3 flex flex-wrap items-center justify-center">
         <div
           className="relative aspect-square w-28 shrink-0"
           aria-hidden="true"
@@ -368,9 +369,9 @@ function SentimentRing({
           {choices.map((key, index) => (
             <div
               key={key}
-              className="flex flex-wrap items-baseline justify-between gap-x-2 py-2"
+              className="gap-x-space-2 py-space-2 flex flex-wrap items-baseline justify-between"
             >
-              <dt className="type-body-small flex items-center gap-1.5">
+              <dt className="type-body-small gap-space-2 flex items-center">
                 <svg
                   aria-hidden="true"
                   focusable="false"
@@ -412,17 +413,17 @@ export function Trend({
     <section
       className={
         chart
-          ? 'border-border-subtle flex min-w-0 flex-col gap-2 border-t pt-4'
-          : 'flex min-w-0 flex-col gap-2'
+          ? 'border-border-subtle gap-space-2 pt-space-4 flex min-w-0 flex-col border-t'
+          : 'gap-space-2 flex min-w-0 flex-col'
       }
     >
       <h3 className="type-title-sm">{t(chart ? 'table' : 'heading')}</h3>
       <p className={chart ? 'type-caption text-text-secondary' : undefined}>
         {t('summary')}
       </p>
-      <ul className="flex flex-wrap gap-3" aria-hidden="true">
+      <ul className="gap-space-3 flex flex-wrap" aria-hidden="true">
         {choices.map((key) => (
-          <li key={key} className="flex items-center gap-1">
+          <li key={key} className="gap-space-1 flex items-center">
             <svg className="size-3" viewBox="0 0 1 1" focusable="false">
               <rect width="1" height="1" className={fill[key]} />
             </svg>
@@ -432,7 +433,9 @@ export function Trend({
       </ul>
       <div
         className={
-          chart ? 'flex flex-wrap gap-x-1 gap-y-3' : 'flex flex-wrap gap-3'
+          chart
+            ? 'gap-x-space-1 gap-y-space-3 flex flex-wrap'
+            : 'gap-space-3 flex flex-wrap'
         }
         aria-hidden="true"
       >
@@ -441,7 +444,7 @@ export function Trend({
             key={point.epoch}
             className={
               chart
-                ? 'bg-surface-sunken flex max-w-36 min-w-16 flex-1 flex-col items-center rounded-sm px-1 pt-2 pb-1'
+                ? 'bg-surface-sunken px-space-1 pt-space-2 pb-space-1 rounded-small flex max-w-36 min-w-16 flex-1 flex-col items-center'
                 : 'flex flex-col items-center'
             }
           >

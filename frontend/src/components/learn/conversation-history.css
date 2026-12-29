@@ -10,14 +10,14 @@
   flex-wrap: wrap;
   white-space: normal;
   text-align: start;
-  padding-block: 8px;
+  padding-block: var(--spacing-space-2);
 }
 .cip-comment-markdown {
   overflow-wrap: anywhere;
   line-height: 1.75;
 }
 .cip-comment-markdown :is(p, ul, ol, blockquote, pre, table) {
-  margin-block: 12px;
+  margin-block: var(--spacing-space-3);
 }
 .cip-comment-markdown :is(p, ul, ol, blockquote, pre, table):first-child {
   margin-top: 0;
@@ -26,7 +26,7 @@
   margin-bottom: 0;
 }
 .cip-comment-markdown :is(ul, ol) {
-  padding-inline-start: 24px;
+  padding-inline-start: var(--spacing-space-5);
 }
 .cip-comment-markdown ul {
   list-style: disc;
@@ -49,8 +49,8 @@
   max-width: 100%;
   overflow-x: auto;
   overscroll-behavior-inline: contain;
-  padding: 16px;
-  border-radius: 8px;
+  padding: var(--spacing-space-4);
+  border-radius: var(--radius-medium);
   background: var(--color-surface-sunken);
   white-space: pre;
   overflow-wrap: normal;
@@ -61,10 +61,10 @@
 }
 .cip-comment-markdown blockquote {
   border-inline-start: 3px solid var(--color-border-subtle);
-  padding-inline-start: 16px;
+  padding-inline-start: var(--spacing-space-4);
 }
 .cip-comment-markdown :is(th, td) {
-  padding: 8px;
+  padding: var(--spacing-space-2);
   border: 1px solid var(--color-border-subtle);
   text-align: start;
 }

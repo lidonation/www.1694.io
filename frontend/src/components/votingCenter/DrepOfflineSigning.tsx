@@ -161,7 +161,7 @@ export function DrepOfflineSigning({
     batch.transactions.some(expired);
 
   return (
-    <div className="flex min-w-0 flex-col items-start gap-3">
+    <div className="gap-space-3 flex min-w-0 flex-col items-start">
       <p>{t('intro')}</p>
       {failed && sponsorRefusals.includes(failed) ? (
         <Alert kind="warning" title={t('sponsorRefused')}>

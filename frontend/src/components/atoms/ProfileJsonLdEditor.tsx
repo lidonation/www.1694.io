@@ -61,7 +61,7 @@ export function ProfileJsonLdEditor({
   return (
     <section
       aria-label={t('editorTitle')}
-      className="flex min-w-0 flex-col gap-4"
+      className="gap-space-4 flex min-w-0 flex-col"
     >
       <h2 className="type-title-sm">{t('editorTitle')}</h2>
       <p className="type-body-small text-text-secondary">
@@ -73,10 +73,10 @@ export function ProfileJsonLdEditor({
           ref={summary}
           tabIndex={-1}
           role="alert"
-          className="border-status-danger rounded-medium focus:outline-focus-ring border p-4 focus:outline-2 focus:outline-offset-2"
+          className="border-status-danger rounded-medium focus:outline-focus-ring p-space-4 border focus:outline-2 focus:outline-offset-2"
         >
           <h3 className="type-label">{t('checkJson')}</h3>
-          <ul className="mt-2 list-disc ps-5">
+          <ul className="mt-space-2 ps-space-5 list-disc">
             {issues.map((issue, index) => (
               <li key={index}>
                 <a
@@ -100,7 +100,7 @@ export function ProfileJsonLdEditor({
       )}
       <Field
         invalid={issues.length > 0}
-        className="flex min-w-0 flex-col gap-2"
+        className="gap-space-2 flex min-w-0 flex-col"
       >
         <FieldLabel className="type-label">{t('document')}</FieldLabel>
         <Textarea
@@ -120,7 +120,7 @@ export function ProfileJsonLdEditor({
             setIssues([]);
             onDirty();
           }}
-          className={`${inputBase} rounded-medium min-h-72 w-full resize-y p-3 font-mono`}
+          className={`${inputBase} rounded-medium p-space-3 min-h-72 w-full resize-y font-mono`}
         />
         <FieldDescription
           id="profile-jsonld-help"
@@ -129,7 +129,7 @@ export function ProfileJsonLdEditor({
           {t('limit', { max: limits.metadataBytes })}
         </FieldDescription>
       </Field>
-      <div className="flex flex-wrap gap-3">
+      <div className="gap-space-3 flex flex-wrap">
         <Button pending={saving} onClick={() => void apply()}>
           {t('apply')}
         </Button>

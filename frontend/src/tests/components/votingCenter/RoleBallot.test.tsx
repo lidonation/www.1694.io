@@ -42,7 +42,7 @@ const group = () => ({
   maxTxSize: 2048,
   overheadBytes: 300,
   voteBytes: [600],
-  feeLovelace: '200000',
+  feeLovelace: '171573',
 });
 function show(
   actionRef?: string,
@@ -621,7 +621,7 @@ test('walks the role ballot one decision at a time and keeps earlier steps edita
     ballot.getByRole('button', { name: en.votingFees.sponsored }),
   );
   expect(step('Add a donation')).toHaveAttribute('aria-expanded', 'true');
-  expect(ballot.getByRole('button', { name: '5 ADA' })).toBeDisabled();
+  expect(ballot.getByRole('button', { name: '₳\u00a05' })).toBeDisabled();
   fireEvent.click(ballot.getByRole('button', { name: 'No donation' }));
   expect(step('Prepare transactions')).toHaveAttribute('aria-expanded', 'true');
   expect(step('Your ballot')).toHaveTextContent('1 vote');
@@ -629,6 +629,7 @@ test('walks the role ballot one decision at a time and keeps earlier steps edita
   expect(
     ballot.getByRole('button', { name: 'Sign your votes' }),
   ).toBeInTheDocument();
+  expect(ballot.getByText('₳ 0.171573')).toBeVisible();
   expect(api.post).not.toHaveBeenCalledWith(
     '/voting-center/role-votes/build',
     expect.anything(),
@@ -663,7 +664,7 @@ test('paying the fee yourself asks for a payment wallet, then allows a donation 
     expect(step('Add a donation')).toHaveAttribute('aria-expanded', 'true'),
   );
   expect(step('Payment wallet')).toHaveTextContent('Lace');
-  fireEvent.click(ballot.getByRole('button', { name: '5 ADA' }));
+  fireEvent.click(ballot.getByRole('button', { name: '₳\u00a05' }));
   expect(step('Prepare transactions')).toHaveAttribute('aria-expanded', 'true');
   await vi.waitFor(() =>
     expect(api.post).toHaveBeenLastCalledWith(

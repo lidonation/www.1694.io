@@ -157,12 +157,12 @@ test.each(['expired', 'rejected'])(
     }));
     mocks.sign.mockResolvedValue({ status, hash });
     await toReview(true);
-    await screen.findByText('0.200000 ADA');
+    await screen.findByText('₳ 0.20');
     click('Sign and publish');
-    await screen.findByText('0.190000 ADA');
+    await screen.findByText('₳ 0.19');
     click('Sign and publish');
     await waitFor(() => expect(mocks.measure).toHaveBeenCalledTimes(2));
-    await screen.findByText('0.200000 ADA');
+    await screen.findByText('₳ 0.20');
     click('Sign and publish');
     await waitFor(() => expect(mocks.build).toHaveBeenCalledTimes(2));
     expect(mocks.sign).toHaveBeenCalledOnce();
@@ -186,7 +186,7 @@ test('reviews a changed fee before signing and opens the page once sent', async 
   const publish = screen.getByRole('button', { name: 'Sign and publish' });
   await waitFor(() => expect(publish).toBeEnabled());
   click('Sign and publish');
-  expect(await screen.findByText('0.190000 ADA')).toBeVisible();
+  expect(await screen.findByText('₳ 0.19')).toBeVisible();
   expect(screen.getByRole('progressbar')).toHaveAttribute('value', '960');
   expect(mocks.sign).not.toHaveBeenCalled();
   click('Sign and publish');
@@ -211,7 +211,7 @@ test('a declined signature opens nothing; a refused survey comes back ready to s
   }));
   mocks.sign.mockResolvedValueOnce({ status: 'declined' });
   await toReview(true);
-  await screen.findByText('0.200000 ADA');
+  await screen.findByText('₳ 0.20');
   click('Sign and publish');
   await waitFor(() => expect(mocks.sign).toHaveBeenCalledOnce());
   await waitFor(() =>

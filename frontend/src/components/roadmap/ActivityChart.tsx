@@ -31,20 +31,20 @@ export function ActivityChart({
   const reading = ({ from, values }: Bucket) =>
     `${day(from)}: ${series.map((name, index) => `${name} ${format.number(values[index])}`).join(', ')}`;
   return (
-    <div className="space-y-3">
-      <ul className="type-body-small flex flex-wrap gap-x-4 gap-y-1">
+    <div className="space-y-space-3">
+      <ul className="type-body-small gap-x-space-4 gap-y-space-1 flex flex-wrap">
         {series.map((name, index) => (
-          <li key={name} className="flex items-center gap-1.5">
+          <li key={name} className="gap-space-2 flex items-center">
             <span
               aria-hidden="true"
-              className={cx('size-3 rounded-sm', fills[index])}
+              className={cx('rounded-small size-3', fills[index])}
             />
             {name}
           </li>
         ))}
       </ul>
       <div aria-hidden="true">
-        <div className="flex gap-2">
+        <div className="gap-space-2 flex">
           <div className="type-caption flex h-40 flex-col justify-between text-end">
             <span>{format.number(highest)}</span>
             <span>0</span>
@@ -54,13 +54,13 @@ export function ActivityChart({
               <div
                 key={bucket.from}
                 title={reading(bucket)}
-                className="ui-hover:bg-surface-sunken flex min-w-0 flex-1 items-end justify-center gap-0.5 px-px"
+                className="ui-hover:bg-surface-sunken gap-space-1 flex min-w-0 flex-1 items-end justify-center px-px"
               >
                 {bucket.values.map((count, index) => (
                   <div
                     key={series[index]}
                     className={cx(
-                      'max-w-5 flex-1 rounded-t-sm',
+                      'rounded-t-small max-w-5 flex-1',
                       count > 0 && 'min-h-0.5',
                       fills[index],
                     )}
@@ -72,7 +72,7 @@ export function ActivityChart({
           </div>
         </div>
         {data.length > 0 && (
-          <div className="type-caption mt-1 flex justify-between ps-6">
+          <div className="type-caption mt-space-1 ps-space-5 flex justify-between">
             <span>{day(data[0].from)}</span>
             {data.length > 1 && <span>{day(data[data.length - 1].from)}</span>}
           </div>
@@ -81,7 +81,7 @@ export function ActivityChart({
       <details className="type-body-small">
         <summary
           className={cx(
-            'text-action-primary w-fit cursor-pointer py-2 underline',
+            'text-action-primary py-space-2 w-fit cursor-pointer underline',
             focusRing,
           )}
         >
@@ -92,7 +92,7 @@ export function ActivityChart({
           <thead>
             <tr>
               {[t('starting'), ...series].map((name) => (
-                <th key={name} scope="col" className="py-1 text-start">
+                <th key={name} scope="col" className="py-space-1 text-start">
                   {name}
                 </th>
               ))}
@@ -101,7 +101,7 @@ export function ActivityChart({
           <tbody>
             {data.map(({ from, values }) => (
               <tr key={from} className="border-border-subtle border-t">
-                <th scope="row" className="py-1 text-start font-normal">
+                <th scope="row" className="py-space-1 text-start font-normal">
                   {day(from)}
                 </th>
                 {values.map((count, index) => (

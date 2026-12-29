@@ -42,7 +42,7 @@ export function VotingFeeChoice({
   const control =
     'inline-grid size-5 place-items-center border border-current focus-visible:outline data-disabled:opacity-50';
   return (
-    <fieldset disabled={disabled} className="space-y-3">
+    <fieldset disabled={disabled} className="space-y-space-3">
       <legend id={title} className="font-semibold">
         {t('title')}
       </legend>
@@ -62,38 +62,38 @@ export function VotingFeeChoice({
               onChange({ ...value, mode });
           }}
         >
-          <label className="flex items-center gap-2">
+          <label className="gap-space-2 flex items-center">
             <Radio
-              className={`${control} rounded-full`}
+              className={`${control} rounded-pill`}
               value="sponsored"
               disabled={!!fallback}
             >
-              <RadioIndicator className="size-2 rounded-full bg-current" />
+              <RadioIndicator className="rounded-pill size-2 bg-current" />
             </Radio>
             {t('sponsored')}
           </label>
-          <label className="flex items-center gap-2">
+          <label className="gap-space-2 flex items-center">
             <Radio
-              className={`${control} rounded-full`}
+              className={`${control} rounded-pill`}
               value="self-pay"
               disabled={Boolean(walletRequirement)}
               aria-describedby={walletRequirement ? walletReason : undefined}
             >
-              <RadioIndicator className="size-2 rounded-full bg-current" />
+              <RadioIndicator className="rounded-pill size-2 bg-current" />
             </Radio>
             {t('selfPay')}
           </label>
         </RadioGroup>
       )}
       {walletRequirement && (
-        <div className="space-y-2">
+        <div className="space-y-space-2">
           <p id={walletReason}>{walletRequirement.reason}</p>
           {walletRequirement.connect}
         </div>
       )}
-      <label className="flex items-center gap-2">
+      <label className="gap-space-2 flex items-center">
         <Checkbox
-          className={`${control} rounded`}
+          className={`${control} rounded-small`}
           disabled={disabled || Boolean(walletRequirement)}
           checked={donation !== undefined}
           onCheckedChange={(checked) => {
@@ -109,7 +109,7 @@ export function VotingFeeChoice({
         {t('donate')}
       </label>
       {donation !== undefined && (
-        <label className="grid gap-1">
+        <label className="gap-space-1 grid">
           {t('amount')}
           <input
             type="text"
@@ -119,7 +119,7 @@ export function VotingFeeChoice({
             value={donation}
             aria-invalid={invalid || undefined}
             aria-describedby={invalid ? errorId : undefined}
-            className="w-36 rounded border border-current px-2 py-1 user-invalid:outline aria-invalid:outline"
+            className="px-space-2 py-space-1 rounded-small w-36 border border-current user-invalid:outline aria-invalid:outline"
             onBlur={() => setInteracted(true)}
             onInvalid={() => setInteracted(true)}
             onChange={(event) =>

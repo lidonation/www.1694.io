@@ -24,7 +24,7 @@ export function PreferencesEntry({ mobile = false }: PreferencesEntryProps) {
     return (
       <UiButton
         data-preferences-entry
-        className="mobile-menu-row w-full gap-3"
+        className="mobile-menu-row gap-space-3 w-full"
         onClick={onClick}
       >
         {contents}
@@ -39,7 +39,7 @@ export function PreferencesEntry({ mobile = false }: PreferencesEntryProps) {
       onSelect={() => {
         if (row.current) openPreferences(row.current, false);
       }}
-      className="type-body ui-focus:outline-focus-ring rounded-small data-highlighted:bg-state-hover ui-focus:outline-2 ui-focus:-outline-offset-2 flex min-h-11 w-full cursor-pointer items-center gap-3 px-4 py-2 text-start"
+      className="type-body ui-focus:outline-focus-ring rounded-small data-highlighted:bg-state-hover ui-focus:outline-2 ui-focus:-outline-offset-2 gap-space-3 px-space-4 py-space-2 flex min-h-11 w-full cursor-pointer items-center text-start"
     >
       {contents}
     </MenuItem>

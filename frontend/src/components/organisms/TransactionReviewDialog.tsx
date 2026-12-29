@@ -38,8 +38,8 @@ export function TransactionReviewDialog({
       }}
       actions={actions}
     >
-      <div className="flex flex-col gap-5 pb-1">
-        <div className="flex flex-wrap items-center gap-2">
+      <div className="gap-space-5 pb-space-1 flex flex-col">
+        <div className="gap-space-2 flex flex-wrap items-center">
           <Badge kind="info">{t('badge')}</Badge>
           <NetworkLabel network={CONFIGURED_NETWORK} />
         </div>

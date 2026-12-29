@@ -125,8 +125,8 @@ const Layout = ({ children }: Props) => {
   return (
     <div {...(!pathname.includes('/update/step1') ? guardEvents : {})}>
       <BreadCrumbs crumbs={crumbs} />
-      <div className="bg-surface-raised text-text-primary mt-4 px-2 py-6 lg:px-5">
-        <div className="flex w-full flex-col items-center justify-center gap-2">
+      <div className="bg-surface-raised text-text-primary mt-space-4 px-space-2 py-space-5 lg:px-space-5">
+        <div className="gap-space-2 flex w-full flex-col items-center justify-center">
           {pathname !== `/${currentLocale}/dreps/workflow/profile/success` && (
             <SetupProgressBar />
           )}

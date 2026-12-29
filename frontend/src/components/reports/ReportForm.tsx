@@ -45,13 +45,13 @@ function LongField({
   return (
     <UiField
       invalid={error ? true : undefined}
-      className="flex flex-col gap-1.5"
+      className="gap-space-2 flex flex-col"
     >
       <FieldLabel className="type-label text-text-primary">{label}</FieldLabel>
       <Textarea
         {...rest}
         onChange={(event) => onValueChange(event.target.value)}
-        className={cx(inputBase, 'rounded-medium h-auto px-3 py-2')}
+        className={cx(inputBase, 'rounded-medium px-space-3 py-space-2 h-auto')}
       />
       {error && (
         <FieldError match className="type-body-small text-status-danger">
@@ -84,7 +84,7 @@ function ReportReceipt({ report }: { report: Report }) {
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-space-3">
       <p role="status" tabIndex={-1} ref={message}>
         {t('received', { iid: String(phase.iid) })}
       </p>
@@ -98,7 +98,7 @@ function ReportReceipt({ report }: { report: Report }) {
         )}
       </p>
       {resend && (
-        <div className="space-y-2">
+        <div className="space-y-space-2">
           <p>{t('verifyHint')}</p>
           <Button
             type="button"
@@ -130,7 +130,7 @@ function SimilarWork({ summary }: { summary: string }) {
       {similar.length > 0 && (
         <>
           <p className="type-label text-text-primary">{t('similar')}</p>
-          <ul className="list-disc space-y-1 ps-5 pt-1">
+          <ul className="space-y-space-1 ps-space-5 pt-space-1 list-disc">
             {similar.map(({ title, url }) => (
               <li key={url}>
                 <Link href={url} external>
@@ -172,7 +172,7 @@ export function ReportForm({ report }: { report: Report }) {
         event.preventDefault();
         void report.submit(followUpEnabled);
       }}
-      className="space-y-4"
+      className="space-y-space-4"
     >
       <RadioGroup
         name="kind"
@@ -281,15 +281,15 @@ export function ReportForm({ report }: { report: Report }) {
           ref={message}
           className={cx(
             statusClasses.danger,
-            'rounded-medium text-text-primary border px-3 py-2',
+            'rounded-medium text-text-primary px-space-3 py-space-2 border',
           )}
         >
           {t(error === 'retry-same' ? 'missing' : error)}
-          {retryProblem && <p className="mt-1">{t(retryProblem)}</p>}
+          {retryProblem && <p className="mt-space-1">{t(retryProblem)}</p>}
         </div>
       )}
       {access === 'unavailable' && !progress && (
-        <div role="alert" className="space-y-2">
+        <div role="alert" className="space-y-space-2">
           <p>{t('accessUnavailable')}</p>
           <Button
             type="button"

@@ -5,11 +5,8 @@ import { UnverifiedNameDetails } from '@/components/dreps/UnverifiedNameBadge';
 import { LiveStakeObservation } from '@/components/formatting/LiveStakeObservation';
 import { useDirectoryMatch } from '@/components/directory/DirectoryMatchProvider';
 import { drepLinkPath } from '@/lib/profileTabs';
-import {
-  TimeOfDay,
-  AdaAmount,
-  DateValue,
-} from '@/components/formatting/Values';
+import { Money } from '@/components/formatting/Money';
+import { TimeOfDay, DateValue } from '@/components/formatting/Values';
 
 import { useRef, useState, useEffect, type ReactNode } from 'react';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/react/tooltip';
@@ -126,7 +123,7 @@ function Avatar({ drep }: { drep: DirectoryDRep }) {
 }
 
 function AdaFigure({ value }: { value: DirectoryDRep['voting_power'] }) {
-  return <AdaAmount value={value} context="headline" />;
+  return <Money value={value} context="headline" />;
 }
 
 function StakeFigure({ drep }: { drep: DirectoryDRep }) {
@@ -139,7 +136,7 @@ function StakeFigure({ drep }: { drep: DirectoryDRep }) {
       {change !== null && (
         <div
           className={cx(
-            'type-caption wide:hidden mt-1',
+            'type-caption wide:hidden mt-space-1',
             change > 0 ? 'text-status-success' : 'text-status-danger',
           )}
         >
@@ -199,7 +196,7 @@ function DirectoryIdentity({
           'rounded-small hover:underline',
           focusRing,
           handle
-            ? 'absolute start-0 top-0 size-10 rounded-full'
+            ? 'rounded-pill absolute start-0 top-0 size-10'
             : cx(titleClass, 'col-start-1 row-start-1'),
         )}
       >
@@ -225,7 +222,7 @@ function DirectoryIdentity({
   ) : (
     <span
       className={cx(
-        'flex min-w-0 items-center gap-2',
+        'gap-space-2 flex min-w-0 items-center',
         unverified && 'flex-wrap',
       )}
     >
@@ -247,18 +244,18 @@ function DirectoryIdentity({
     </span>
   );
   return (
-    <div ref={ref} className="relative flex min-w-0 items-start gap-3">
+    <div ref={ref} className="gap-space-3 relative flex min-w-0 items-start">
       <Avatar drep={drep} />
       <div ref={nameBlock} className="min-w-0 flex-1">
         {card ? <h3>{title}</h3> : title}
         {option ? (
-          <p className="type-caption text-text-secondary mt-1">
+          <p className="type-caption text-text-secondary mt-space-1">
             {t('notPerson')}
           </p>
         ) : (
           <DirectoryDRepId id={drep.view} name={givenName} />
         )}
-        <div className={cx('mt-1', !card && 'lg:hidden')}>{status}</div>
+        <div className={cx('mt-space-1', !card && 'lg:hidden')}>{status}</div>
       </div>
     </div>
   );
@@ -425,7 +422,7 @@ export default function DRepsTable(props: DRepsTableProps) {
 
   function status(drep: DirectoryDRep) {
     return (
-      <div className="flex flex-wrap gap-1">
+      <div className="gap-space-1 flex flex-wrap">
         {drep === marked && (
           <span
             className={cx(
@@ -495,7 +492,7 @@ export default function DRepsTable(props: DRepsTableProps) {
       return (
         <span
           aria-hidden="true"
-          className="bg-surface-inset inline-block h-4 w-12 rounded"
+          className="bg-surface-inset rounded-small inline-block h-4 w-12"
         />
       );
     const score = matchById.get(drep.view);
@@ -510,7 +507,9 @@ export default function DRepsTable(props: DRepsTableProps) {
     return (
       <span
         className={
-          card ? 'inline-flex flex-wrap justify-end gap-x-2' : 'flex flex-col'
+          card
+            ? 'gap-x-space-2 inline-flex flex-wrap justify-end'
+            : 'flex flex-col'
         }
       >
         <span className="sr-only">
@@ -653,7 +652,7 @@ export default function DRepsTable(props: DRepsTableProps) {
           renderCard={(drep) => (
             <>
               {identity(drep, true)}
-              <dl className="mt-4 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] gap-x-3 gap-y-2">
+              <dl className="mt-space-4 gap-x-space-3 gap-y-space-2 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
                 {columns.filter(isFigure).map((column) => (
                   <div key={column.key} className="contents">
                     <dt className="type-caption-strong text-text-secondary">
@@ -704,7 +703,7 @@ export default function DRepsTable(props: DRepsTableProps) {
       {!busy && rows.length > 0 && (
         <>
           <BreadcrumbNotice>
-            <div className="type-caption text-text-secondary flex flex-wrap items-center gap-2">
+            <div className="type-caption text-text-secondary gap-space-2 flex flex-wrap items-center">
               <span>{t('source')}</span>
               <NetworkLabel network={CONFIGURED_NETWORK} />
               {stale && <Badge kind="warning">{t('stale')}</Badge>}
@@ -723,9 +722,12 @@ export default function DRepsTable(props: DRepsTableProps) {
               )}
             </div>
           </BreadcrumbNotice>
-          <div className="mb-space-4 flex min-w-0 flex-col gap-3 empty:hidden">
+          <div className="mb-space-4 gap-space-3 flex min-w-0 flex-col empty:hidden">
             {stale && (
-              <div role="status" className="flex flex-wrap items-center gap-3">
+              <div
+                role="status"
+                className="gap-space-3 flex flex-wrap items-center"
+              >
                 <p className="type-body-small text-text-secondary">
                   {t(isError ? 'refreshFailed' : 'staleDescription')}
                 </p>
@@ -756,7 +758,7 @@ export default function DRepsTable(props: DRepsTableProps) {
         </div>
       )}
       {offPageId && (
-        <div className="bg-action-primary/10 border-action-primary rounded-medium mb-4 min-w-0 border-s-4 p-4">
+        <div className="bg-action-primary/10 border-action-primary rounded-medium mb-space-4 p-space-4 min-w-0 border-s-4">
           <p
             className="type-body-strong text-text-primary wrap-anywhere"
             dir="auto"
@@ -773,7 +775,7 @@ export default function DRepsTable(props: DRepsTableProps) {
                 ),
             })}
           </p>
-          <p className="type-body-small text-text-secondary mt-1">
+          <p className="type-body-small text-text-secondary mt-space-1">
             {t('notOnPage')}
           </p>
           <Link
@@ -781,7 +783,7 @@ export default function DRepsTable(props: DRepsTableProps) {
             prefetch={false}
             {...directoryProfileLink(offPageId)}
             className={cx(
-              'type-body-small text-action-primary rounded-small mt-2 inline-block underline',
+              'type-body-small text-action-primary rounded-small mt-space-2 inline-block underline',
               focusRing,
             )}
           >
@@ -790,7 +792,7 @@ export default function DRepsTable(props: DRepsTableProps) {
         </div>
       )}
       {match?.prompt && (
-        <p className="type-body-small text-text-secondary mb-3">
+        <p className="type-body-small text-text-secondary mb-space-3">
           {matchText(match.prompt)}
         </p>
       )}
@@ -800,11 +802,11 @@ export default function DRepsTable(props: DRepsTableProps) {
         </p>
       )}
       {match?.failed && (
-        <div className="mb-3">
+        <div className="mb-space-3">
           <Alert kind="warning" title={matchText('failed')}>
             {null}
           </Alert>
-          <div className="mt-2">
+          <div className="mt-space-2">
             <Button variant="secondary" onClick={match.retry}>
               {t('tryAgain')}
             </Button>
@@ -812,7 +814,7 @@ export default function DRepsTable(props: DRepsTableProps) {
         </div>
       )}
       {tooFewOnPage && (
-        <p className="type-body-small text-text-secondary mb-3">
+        <p className="type-body-small text-text-secondary mb-space-3">
           {matchText('noScores')}
         </p>
       )}
@@ -828,7 +830,7 @@ export default function DRepsTable(props: DRepsTableProps) {
         {renderResults()}
       </div>
       {!busy && rows.length > 0 && (
-        <div className="mt-6">
+        <div className="mt-space-5">
           <Pagination
             page={DReps.currentPage}
             pageCount={DReps.totalPages}

@@ -117,7 +117,7 @@ export function ProfileFrame({
         'type-title-xl max-w-full min-w-0 wrap-anywhere',
         replaceName
           ? 'grid w-full items-center'
-          : lookup && 'flex w-full items-center gap-2',
+          : lookup && 'gap-space-2 flex w-full items-center',
         unverifiedName && 'flex-wrap',
       )}
       translate={language === undefined ? undefined : 'no'}
@@ -176,7 +176,7 @@ export function ProfileFrame({
           onClick={directory.onClick}
           data-profile-back=""
           className={cx(
-            'type-label text-action-primary rounded-small ui-hover:underline inline-flex items-center gap-1 underline-offset-4',
+            'type-label text-action-primary rounded-small ui-hover:underline gap-space-1 inline-flex items-center underline-offset-4',
             focusRing,
           )}
         >

@@ -28,14 +28,14 @@ export function PreferenceChips<T extends string>({
           const option = options.find((item) => item.value === next);
           if (option) onChange(option.value);
         }}
-        className="flex flex-wrap gap-2"
+        className="gap-space-2 flex flex-wrap"
       >
         {options.map((option) => (
           <Radio
             key={option.value}
             value={option.value}
             className={cx(
-              'type-body-small rounded-pill border-border-control bg-surface-raised text-text-primary data-checked:border-action-primary ui-hover:bg-surface-sunken inline-flex h-9 cursor-pointer items-center gap-2 border px-3 data-checked:border-2 data-checked:px-[11px] data-checked:font-semibold',
+              'type-body-small rounded-pill border-border-control bg-surface-raised text-text-primary data-checked:border-action-primary ui-hover:bg-surface-sunken gap-space-2 px-space-3 data-checked:ring-action-primary inline-flex h-9 cursor-pointer items-center border data-checked:font-semibold data-checked:ring-1 data-checked:ring-inset',
               focusRing,
             )}
           >

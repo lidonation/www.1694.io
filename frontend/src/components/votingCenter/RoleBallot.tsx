@@ -5,6 +5,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { isAxiosError } from 'axios';
 import { z } from 'zod';
+import { Money, moneyValues } from '@/components/formatting/Money';
 import type { GovernanceSession } from '@/auth/governanceSession';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -14,7 +15,6 @@ import { Link } from '@/components/ui/Link';
 import { Modal } from '@/components/ui/Modal';
 import { SelectButton } from '@/components/ui/SelectButton';
 import { SigningBallot } from './BallotChoiceControls';
-import { useAdaFormatter } from '@/components/formatting/Values';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import { actionTypes } from '@/lib/governanceActionParams';
 import { actionTypeKeys } from '@/components/governance/actionPresentation';
@@ -37,7 +37,6 @@ import {
 import { addressBech32ToHex, addressHexToBech32 } from '@/lib/cardano/address';
 import { browserWallets } from '@/lib/cardano/browserWallets';
 import type { CardanoApiWallet, CardanoBrowserWallet } from '@/models/wallet';
-import { lovelaceAsAda } from '@/lib/votingCenter';
 import axios from '@/services/axiosInstance';
 
 import {
@@ -140,7 +139,6 @@ export function RoleBallot({
   const t = useTranslations('votingCenter');
   const r = useTranslations('votingCenter.roleAccess');
   const s = useTranslations('votingCenter.roleSigning');
-  const ada = useAdaFormatter();
   const feeText = useTranslations('votingCenter.rolePayment');
   const fees = useTranslations('votingFees');
   const [feeSelection, setFeeSelection] = useState<FeeSelection>({
@@ -233,11 +231,11 @@ export function RoleBallot({
   }
   const pickWallet = (onConnected?: () => void) =>
     wallets && (
-      <div className="flex flex-col items-start gap-2">
+      <div className="gap-space-2 flex flex-col items-start">
         {wallets.length === 0 && (
           <p role="status">{feeText('noPaymentWallet')}</p>
         )}
-        <div className="flex flex-wrap gap-2">
+        <div className="gap-space-2 flex flex-wrap">
           {wallets.map((extension, index) => (
             <Button
               key={`${extension.name}-${index}`}
@@ -585,7 +583,7 @@ export function RoleBallot({
       );
     }
     return (
-      <section className="base_container py-space-6 grid gap-3">
+      <section className="base_container py-space-6 gap-space-3 grid">
         <h1 className="type-title-xl">{t('title')}</h1>
         {queue.isPending || eligibility.isPending || ballot.isPending ? (
           <p role="status">{t('loading')}</p>
@@ -761,7 +759,7 @@ export function RoleBallot({
   };
   const choiceButton = (
     pressed: boolean,
-    label: string,
+    label: ReactNode,
     onClick: (target: HTMLElement) => void,
     disabled = false,
   ) => (
@@ -794,7 +792,7 @@ export function RoleBallot({
     const items: {
       id: Step;
       label: string;
-      summary?: string;
+      summary?: ReactNode;
       content: ReactNode;
     }[] = [
       {
@@ -822,7 +820,7 @@ export function RoleBallot({
             ))}
             {!groups &&
               votes.map((entry) => (
-                <div key={entry.action} className="grid gap-2">
+                <div key={entry.action} className="gap-space-2 grid">
                   <p>
                     {titles.get(entry.action) ?? entry.action} ·{' '}
                     {t(`choice.${entry.choice}`)}
@@ -856,7 +854,7 @@ export function RoleBallot({
                 {t('roleBallot.steps.feeWallet')}
               </p>
             )}
-            <div className="flex flex-wrap gap-2">
+            <div className="gap-space-2 flex flex-wrap">
               {choiceButton(
                 mode === 'sponsored',
                 fees('sponsored'),
@@ -882,7 +880,7 @@ export function RoleBallot({
         content: (
           <>
             <p>{t('roleBallot.steps.walletBody')}</p>
-            <div className="flex flex-wrap gap-2">
+            <div className="gap-space-2 flex flex-wrap">
               {choiceButton(!useOffline, feeText('browser'), () => {
                 setFunding('browser');
                 setPaymentAddress(undefined);
@@ -946,7 +944,7 @@ export function RoleBallot({
                 </div>
               </>
             ) : wallet && !wallets ? (
-              <div className="flex flex-wrap gap-2">
+              <div className="gap-space-2 flex flex-wrap">
                 {choiceButton(true, walletName, (target) => go('gift', target))}
                 <Button
                   type="button"
@@ -967,12 +965,18 @@ export function RoleBallot({
         id: 'gift',
         label: fees('donate'),
         summary:
-          feeSelection.donationAda === undefined
-            ? t('roleBallot.steps.noDonation')
-            : `${feeSelection.donationAda} ADA`,
+          feeSelection.donationAda === undefined ? (
+            t('roleBallot.steps.noDonation')
+          ) : (
+            <Money
+              value={feeSelection.donationAda}
+              context="plain"
+              tooltip={false}
+            />
+          ),
         content: (
           <>
-            <div className="flex flex-wrap gap-2">
+            <div className="gap-space-2 flex flex-wrap">
               {choiceButton(
                 feeSelection.donationAda === undefined,
                 t('roleBallot.steps.noDonation'),
@@ -982,7 +986,7 @@ export function RoleBallot({
                 <span key={value}>
                   {choiceButton(
                     feeSelection.donationAda === value,
-                    `${value} ADA`,
+                    <Money value={value} context="plain" tooltip={false} />,
                     (target) => donate(value, target),
                     !wallet,
                   )}
@@ -1010,7 +1014,7 @@ export function RoleBallot({
               </Button>
             </div>
             {!wallet && (
-              <div className="flex flex-col items-start gap-2">
+              <div className="gap-space-2 flex flex-col items-start">
                 <p>{t('roleBallot.steps.donationWallet')}</p>
                 {wallets ? (
                   pickWallet()
@@ -1038,9 +1042,12 @@ export function RoleBallot({
                   })}
                 </p>
                 <p>
-                  {t('batch.fee', {
-                    fee: ada(lovelaceAsAda(totalFee), 'list'),
-                  })}
+                  {t.rich(
+                    'batch.fee',
+                    moneyValues({
+                      fee: { lovelace: totalFee, context: 'signing' },
+                    }),
+                  )}
                 </p>
               </>
             )}
@@ -1051,8 +1058,10 @@ export function RoleBallot({
             )}
             {mode === 'self-pay' && plan.data?.payerAddress && (
               <p className="wrap-anywhere">
-                {feeText(useOffline ? 'offlineEstimate' : 'estimate', {
-                  amount: ada(lovelaceAsAda(totalFee), 'list'),
+                {feeText.rich(useOffline ? 'offlineEstimate' : 'estimate', {
+                  ...moneyValues({
+                    amount: { lovelace: totalFee, context: 'signing' },
+                  }),
                   address: plan.data.payerAddress,
                 })}
               </p>
@@ -1137,7 +1146,7 @@ export function RoleBallot({
                 <AccordionHeader>
                   <AccordionTrigger
                     data-step-trigger={id}
-                    className="flex min-h-11 w-full items-center gap-3 py-3 text-start font-semibold focus-visible:outline"
+                    className="gap-space-3 py-space-3 flex min-h-11 w-full items-center text-start font-semibold focus-visible:outline"
                   >
                     <StepMarker state={marker} number={index + 1} />
                     <span className="min-w-0 flex-1 wrap-anywhere">
@@ -1152,7 +1161,7 @@ export function RoleBallot({
                 </AccordionHeader>
                 <AccordionPanel>
                   {current === id && (
-                    <div className="flex min-w-0 flex-col gap-4 pt-1 pb-5">
+                    <div className="gap-space-4 pt-space-1 pb-space-5 flex min-w-0 flex-col">
                       {content}
                     </div>
                   )}
@@ -1185,11 +1194,11 @@ export function RoleBallot({
   );
   const content = (
     <div
-      className="grid min-w-0 gap-4 wrap-anywhere"
+      className="gap-space-4 grid min-w-0 wrap-anywhere"
       data-role-steps={inlineReview ? '' : undefined}
     >
       {inlineReview && (
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="gap-space-3 flex flex-wrap items-center justify-between">
           <h2 id={`${reviewId}-title`} className="type-title-md">
             {t('builder')}
           </h2>
@@ -1210,7 +1219,7 @@ export function RoleBallot({
     </div>
   );
   const viewControls = canRead && (
-    <div className="flex flex-wrap gap-2">
+    <div className="gap-space-2 flex flex-wrap">
       {readView ? (
         <Button onClick={() => setReadView(false)}>{t('read.edit')}</Button>
       ) : (
@@ -1229,7 +1238,7 @@ export function RoleBallot({
   );
   if (!editing) {
     return (
-      <section className="base_container py-space-6 grid gap-4">
+      <section className="base_container py-space-6 gap-space-4 grid">
         <VotingCenterCrumbs />
         <h1 className="type-title-xl">{t('title')}</h1>
         {viewControls}
@@ -1243,14 +1252,14 @@ export function RoleBallot({
   }
   return (
     <section
-      className="base_container ballot-page py-space-6 grid gap-4"
+      className="base_container ballot-page py-space-6 gap-space-4 grid"
       data-ballot-page
     >
       <VotingCenterCrumbs />
       <div
         className={
           inlineReview
-            ? 'flex flex-wrap items-center justify-between gap-3'
+            ? 'gap-space-3 flex flex-wrap items-center justify-between'
             : 'contents'
         }
       >
@@ -1293,7 +1302,7 @@ export function RoleBallot({
             <section
               aria-labelledby={`${reviewId}-title`}
               data-ballot-builder=""
-              className="border-border-subtle bg-surface-raised rounded-large min-w-0 border p-5"
+              className="border-border-subtle bg-surface-raised rounded-large p-space-5 min-w-0 border"
             >
               {content}
             </section>
@@ -1307,7 +1316,7 @@ export function RoleBallot({
           )}
         </>
       )}
-      <div className="grid min-w-0 content-start gap-4">
+      <div className="gap-space-4 grid min-w-0 content-start">
         {actionRef && eligibility.data === false && (
           <Alert kind="info" title={r('ineligible')}>
             {r('ineligibleBody')}
@@ -1399,7 +1408,7 @@ export function RoleBallot({
         <div className="ballot-layout-detail">
           {(votes.length > 0 || open) && (
             <div
-              className="ballot-dock border-border-subtle bg-surface-raised fixed inset-x-0 bottom-0 z-30 flex flex-wrap items-center justify-between gap-3 border-t p-4"
+              className="ballot-dock border-border-subtle bg-surface-raised gap-space-3 p-space-4 fixed inset-x-0 bottom-0 z-30 flex flex-wrap items-center justify-between border-t"
               ref={dock}
             >
               <span className="type-body-strong">

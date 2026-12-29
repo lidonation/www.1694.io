@@ -18,7 +18,7 @@ export function UnverifiedNameBadge({
   return (
     <span
       data-unverified-name=""
-      className="inline-flex shrink-0 items-center gap-1"
+      className="gap-space-1 inline-flex shrink-0 items-center"
     >
       <Badge kind="warning">{t('drepNameUnverified')}</Badge>
       <InfoBubble
@@ -41,7 +41,7 @@ export function UnverifiedNameDetails({
   handle?: ReturnType<typeof parseDisplayHandle>;
 }) {
   return (
-    <span className="flex max-w-full shrink-0 flex-wrap items-center gap-2">
+    <span className="gap-space-2 flex max-w-full shrink-0 flex-wrap items-center">
       <UnverifiedNameBadge cardRef={cardRef} />
       <StableHandleSlot handle={handle} size="label" yields />
     </span>

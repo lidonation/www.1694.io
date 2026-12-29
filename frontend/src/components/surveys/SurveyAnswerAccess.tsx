@@ -97,7 +97,7 @@ export function SurveyAnswerAccess({
     }
   }
   return (
-    <div className="grid justify-items-start gap-3">
+    <div className="gap-space-3 grid justify-items-start">
       {scriptDRep && tags?.includes(0) && <p>{a('scriptDrep')}</p>}
       {active ? (
         <>

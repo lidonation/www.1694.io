@@ -40,7 +40,7 @@ export function ComparisonPickers({
       ref={root}
       role="group"
       aria-label={t('compareBox')}
-      className="grid items-end gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
+      className="gap-space-3 grid items-end md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]"
     >
       <VersionPicker
         label={t('from')}
@@ -48,7 +48,7 @@ export function ComparisonPickers({
         value={valid(pair.from)}
         onValueChange={(from) => choose({ ...pair, from })}
       />
-      <div className="justify-self-start md:mb-2">
+      <div className="md:mb-space-2 justify-self-start">
         <Button
           variant="secondary"
           disabled={

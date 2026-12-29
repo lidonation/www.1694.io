@@ -241,8 +241,8 @@
       "expired": "手数料の見積もりが期限切れです。再度準備してください。",
       "preparing": "手数料を準備しています…",
       "signing": "ウォレットの操作を待っています…",
-      "fee": "ネットワーク手数料（自己負担）：{amount} ADA",
-      "feeSponsored": "ネットワーク手数料（1694.io が負担）：{amount} ADA",
+      "fee": "ネットワーク手数料（自己負担）：{amount}",
+      "feeSponsored": "ネットワーク手数料（1694.io が負担）：{amount}",
       "changeFee": "手数料オプションを変更",
       "sign": "署名して回答を送信",
       "chainConfirmed": "Cardano でトランザクションが確認されました",
@@ -3907,7 +3907,7 @@
     "emptyBody": "投票、ノート、委任は記録されるとここに表示されます。",
     "clearFilters": "フィルターをすべて解除",
     "smallDelegations": "{count, plural, other {少額の委任 # 件}}",
-    "underFloor": "各 ₳ {amount, number}未満",
+    "underFloor": "各 {amount}未満",
     "gap": "{count, plural, =1 {エポック {first} にアクティビティはありません。} other {エポック {first}〜{last} にアクティビティはありません。}}",
     "gapFiltered": "{count, plural, =1 {エポック {first} に一致するアクティビティはありません。} other {エポック {first}〜{last} に一致するアクティビティはありません。}}",
     "filterLabel": "Pulseのフィルター",
@@ -6542,7 +6542,7 @@
       "donate": "1694.io に寄付する",
       "donation": "寄付額（ADA）",
       "donationMinimum": "2 ADA 以上を小数点以下 6 桁までで入力してください。",
-      "estimate": "ネットワーク手数料の見積もり: {fee, number} ADA",
+      "estimate": "ネットワーク手数料の見積もり: {fee}",
       "preparing": "取引を準備中…",
       "prepare": "取引を準備",
       "sign": "署名して送信",
@@ -8501,5 +8501,11 @@
         "app": "お使いのAIアプリには会話全体が見えます。それには提供元のプライバシーポリシーが適用されます。"
       }
     }
+  },
+  "fundingFigures": {
+    "requested": "申請額",
+    "awarded": "採択額",
+    "distributed": "分配額",
+    "notDecided": "未決定"
   }
 }

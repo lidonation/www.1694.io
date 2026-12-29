@@ -26,7 +26,7 @@ export function AiConnectCallback({ provider }: { provider: AiProviderId }) {
   }, [provider]);
 
   return (
-    <main className="mx-auto flex max-w-140 flex-col gap-4 px-6 py-12">
+    <main className="gap-space-4 px-space-5 py-space-7 mx-auto flex max-w-140 flex-col">
       <h1 className="type-title-lg">{t('title')}</h1>
       <p role="status">{t(result?.status ?? 'working')}</p>
       {result && result.status !== 'connected' && result.returnTo && (

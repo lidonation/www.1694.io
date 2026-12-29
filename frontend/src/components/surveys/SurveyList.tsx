@@ -414,11 +414,11 @@ export function SurveyList({ state: observed, initial }: Props) {
       data-survey-list
       className="gap-space-6 pb-space-9 flex min-w-0 flex-col"
     >
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="gap-space-3 flex flex-wrap items-start justify-between">
         <p className="type-body text-text-secondary max-w-[80ch]">
           {t('lead')}
         </p>
-        <div className="flex flex-wrap gap-2">
+        <div className="gap-space-2 flex flex-wrap">
           <Button href="/cardano-governance-surveys/link" variant="secondary">
             {links('check')}
           </Button>

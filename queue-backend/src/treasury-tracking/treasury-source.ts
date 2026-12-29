@@ -1,8 +1,9 @@
 import { HttpService } from '@nestjs/axios';
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
-import { RequestBudget } from '../blockfrost/request-budget';
+import type { RequestBudget } from '../blockfrost/request-budget';
+import { PacedBudget, waitOutThrottling } from './provider-pace';
 
 /** This job's own gateway settings, by the name BlockfrostService reads them under. */
 const SETTINGS = {
@@ -45,7 +46,7 @@ export class TreasurySource {
   constructor(
     private readonly config: ConfigService,
     private readonly http: HttpService,
-    private readonly budget: RequestBudget,
+    @Inject(PacedBudget) private readonly budget: RequestBudget,
   ) {}
 
   /** Null while any setting is missing, which switches tracking off. */
@@ -64,7 +65,9 @@ export class TreasurySource {
     } as ConfigService;
     this.opened = {
       network,
-      chain: new BlockfrostService(config, this.http, this.budget),
+      chain: waitOutThrottling(
+        new BlockfrostService(config, this.http, this.budget),
+      ),
     };
     return this.opened;
   }

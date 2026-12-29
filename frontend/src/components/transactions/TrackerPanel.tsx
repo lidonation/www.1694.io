@@ -126,12 +126,12 @@ export function TrackerPanel({
   const pageOf = ({ receipt }: Item) => transactionPath(receiptId(receipt));
   return (
     // Sticky, not fixed: at the end of the page it rests below the footer.
-    <div className="tx-tracker pointer-events-none sticky z-20 flex justify-end p-3 md:p-6 print:hidden">
+    <div className="tx-tracker p-space-3 md:p-space-5 pointer-events-none sticky z-20 flex justify-end print:hidden">
       <section
         aria-label={t('label')}
         className="border-border-subtle bg-surface-raised rounded-large pointer-events-auto w-full max-w-100 border shadow-lg"
       >
-        <div className="flex items-start gap-3 py-3 ps-4 pe-2">
+        <div className="gap-space-3 py-space-3 ps-space-4 pe-space-2 flex items-start">
           <span
             className={cx(
               'mt-0.5 inline-flex',
@@ -159,13 +159,13 @@ export function TrackerPanel({
             }}
           />
         </div>
-        <div className="px-4 pb-3">
+        <div className="px-space-4 pb-space-3">
           <ConfirmationBar
             state={summary.state}
             confirmations={summary.confirmations}
           />
           {several ? (
-            <Collapsible className="mt-2">
+            <Collapsible className="mt-space-2">
               <CollapsibleTrigger
                 className={cx(
                   'type-label text-action-primary rounded-small min-h-11 cursor-pointer underline underline-offset-4',
@@ -175,7 +175,7 @@ export function TrackerPanel({
                 {t('showAll')}
               </CollapsibleTrigger>
               <CollapsiblePanel>
-                <ul className="max-h-[40vh] space-y-3 overflow-y-auto pb-1">
+                <ul className="space-y-space-3 pb-space-1 max-h-[40vh] overflow-y-auto">
                   {shown.map((item) => (
                     <li key={receiptId(item.receipt)}>
                       <Link href={pageOf(item)}>
@@ -190,7 +190,7 @@ export function TrackerPanel({
               </CollapsiblePanel>
             </Collapsible>
           ) : (
-            <span className="mt-1 inline-flex min-h-11 items-center">
+            <span className="mt-space-1 inline-flex min-h-11 items-center">
               <Link href={pageOf(lead)}>{t('open')}</Link>
             </span>
           )}

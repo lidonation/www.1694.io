@@ -1,6 +1,9 @@
+import { adaValue } from '../../../packages/og-kit/src/format';
 import type {
+  AmountValue,
   FormattingPreferences,
   InstantValue,
+  MoneyContext,
 } from './valueFormatters.types';
 
 // One implementation for the site and the OG renderer (#803).
@@ -8,6 +11,57 @@ export {
   adaValue,
   lovelaceAdaValue,
 } from '../../../packages/og-kit/src/format';
+
+/** Tokens such as USDM follow the number; ada and US dollars carry their own sign. */
+export const isTokenCurrency = (currency: string | null) =>
+  currency !== 'ADA' && currency !== 'USD';
+
+// Building a formatter is slow and a table asks for hundreds. Keys are bounded by our locales.
+const moneyFormatters = new Map<string, Intl.NumberFormat>();
+
+/** An amount as text. A token's ticker is left to the caller, so it stays untranslated. */
+export function moneyValue(
+  value: AmountValue,
+  {
+    locale,
+    context,
+    currency = 'ADA',
+    preference = 'full',
+  }: {
+    locale: string;
+    context: MoneyContext;
+    currency?: string | null;
+    preference?: FormattingPreferences['adaAmounts'];
+  },
+): string {
+  const ada = currency === 'ADA';
+  if (ada && context !== 'plain' && context !== 'whole')
+    return adaValue(value, locale, preference, context);
+  // One rule for what is not an amount.
+  if (adaValue(value, locale, 'full', 'signing') === '—') return '—';
+  let maximumFractionDigits = ada ? 6 : 20;
+  if (context === 'whole') maximumFractionDigits = 0;
+  else if (context === 'headline') maximumFractionDigits = 2;
+  const usd = currency === 'USD';
+  const compact = context === 'headline';
+  const key = `${locale}|${usd}|${compact}|${maximumFractionDigits}`;
+  let formatter = moneyFormatters.get(key);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(locale, {
+      // Cents show as "$1,234.50", but a round price stays "$1,234".
+      ...(usd && {
+        style: 'currency' as const,
+        currency,
+        trailingZeroDisplay: 'stripIfInteger' as const,
+      }),
+      ...(compact && { notation: 'compact' as const }),
+      maximumFractionDigits,
+    });
+    moneyFormatters.set(key, formatter);
+  }
+  const number = formatter.format(value as number);
+  return ada ? `₳\u00a0${number}` : number;
+}
 
 export function instant(value: InstantValue): Date | null {
   if (value === null || value === undefined || value === '') return null;

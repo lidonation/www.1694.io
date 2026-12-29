@@ -95,10 +95,3 @@ export function forgetDraft(credential: string, ref: string) {
     // Nothing was stored.
   }
 }
-
-/** Exact ada as a decimal string, so the formatter never rounds a large balance through a float. */
-export function lovelaceAsAda(lovelace: string) {
-  const value = BigInt(lovelace);
-  const unit = BigInt(1_000_000);
-  return `${value / unit}.${(value % unit).toString().padStart(6, '0')}`;
-}

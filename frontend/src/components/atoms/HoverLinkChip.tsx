@@ -30,7 +30,7 @@ const HoverLinkChip = ({
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -10 }}
           transition={{ duration: 0.2 }}
-          className="absolute z-10 flex flex-col rounded-md bg-zinc-800 p-2 text-sm text-white shadow-md"
+          className="p-space-2 rounded-medium absolute z-10 flex flex-col bg-zinc-800 text-sm text-white shadow-md"
           style={{
             top: `${position === 'top' ? '-40px' : '40px'}`,
             transform: 'translateX(-50%)',

@@ -10,6 +10,7 @@ import {
   SentimentNotes,
 } from '@/components/votingCenter/SentimentNotes';
 import messages from '../../../../messages/en.json';
+import { wholeText } from '@/tests/utils/wholeText';
 const zero = sentimentPanelData.parse({
   epoch: 100,
   delegators: 412,
@@ -104,7 +105,7 @@ test('network sentiment distinguishes headcount and stake and charts only record
   const choices = screen.getByText('Headcount').parentElement!;
   expect(within(choices).getAllByText('66.7%')).toHaveLength(2);
   expect(
-    panel.getByText('₳ 250.6K of ₳ 345.97M delegated (0.1%).'),
+    panel.getByText(wholeText('₳ 250.6K of ₳ 345.97M delegated (0.1%).')),
   ).toBeVisible();
   const disclosure = panel.getByText('Show the trend as a table');
   fireEvent.click(disclosure);
@@ -192,7 +193,7 @@ test('words each flag with translated choices and compact exact ada', () => {
     screen.getByText('The headcount lead is under 5 percentage points.'),
   ).toBeInTheDocument();
   expect(
-    screen.getByText('₳ 6.1M of ₳ 6.1M delegated (100.0%).'),
+    screen.getByText(wholeText('₳ 6.1M of ₳ 6.1M delegated (100.0%).')),
   ).toBeInTheDocument();
 });
 

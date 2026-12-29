@@ -23,7 +23,7 @@ export default function LargeDesktopGallery() {
     (entry) => entry.type === 'note',
   )!;
   return (
-    <div className="space-y-8 py-8">
+    <div className="space-y-space-6 py-space-6">
       <h1 className="type-title-xl">Large-desktop layout verification</h1>
       <p>Synthetic layout fixtures, not chain acceptance.</p>
       <Button onClick={() => setLinks((value) => !value)}>
@@ -42,20 +42,20 @@ export default function LargeDesktopGallery() {
           },
         }}
         votingCards={
-          <section className="bg-surface-raised border-border-subtle min-h-72 border p-6">
+          <section className="bg-surface-raised border-border-subtle p-space-5 min-h-72 border">
             <h3>Voting record fixture</h3>
             <Button>Voting fixture action</Button>
           </section>
         }
         ownerContent={
-          <section className="bg-surface-raised border-border-subtle border p-6">
+          <section className="bg-surface-raised border-border-subtle p-space-5 border">
             <h3>Owner fixture</h3>
             <Button>Owner fixture action</Button>
           </section>
         }
       />
-      <div className="wide:gap-12 grid min-w-0 gap-6 lg:grid-cols-[minmax(0,1fr)_18.75rem]">
-        <div className="min-w-0 space-y-6" data-large-cards="">
+      <div className="wide:gap-space-7 gap-space-5 grid min-w-0 lg:grid-cols-[minmax(0,1fr)_18.75rem]">
+        <div className="space-y-space-5 min-w-0" data-large-cards="">
           <GovernanceReferenceCard
             reference={reference}
             tally={<GovernanceTallyRows tally={action} />}

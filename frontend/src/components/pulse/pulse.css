@@ -35,7 +35,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.5rem;
+  gap: var(--spacing-space-2);
 }
 .pulse-mobile-waiting {
   position: sticky;

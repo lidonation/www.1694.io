@@ -91,18 +91,21 @@ export function ConversationHistory({
   return (
     <ConversationHistoryFrame>
       <p className="type-body text-text-secondary">{t('intro')}</p>
-      <ol className="flex min-w-0 flex-col gap-4" aria-label={t('comments')}>
+      <ol
+        className="gap-space-4 flex min-w-0 flex-col"
+        aria-label={t('comments')}
+      >
         {comments.map((comment) => (
           <li key={comment.id}>
             <article
               id={`cip-history-${comment.id}`}
               tabIndex={-1}
-              className="rounded-medium border-border-subtle bg-surface-raised min-w-0 border p-4 md:p-5"
+              className="rounded-medium border-border-subtle bg-surface-raised p-space-4 md:p-space-5 min-w-0 border"
               aria-label={t('commentBy', {
                 author: historyAuthor(comment)?.name ?? t('deleted'),
               })}
             >
-              <div className="type-body-small mb-4 flex flex-wrap items-baseline justify-between gap-2">
+              <div className="type-body-small mb-space-4 gap-space-2 flex flex-wrap items-baseline justify-between">
                 <CommentAuthor comment={comment} />
                 <a
                   className="text-text-secondary underline"
@@ -116,7 +119,7 @@ export function ConversationHistory({
                 </a>
               </div>
               {comment.review ? (
-                <p className="type-caption text-text-secondary mb-3 wrap-anywhere">
+                <p className="type-caption text-text-secondary mb-space-3 wrap-anywhere">
                   {t('reviewAt', {
                     path: comment.review.path,
                     line:
@@ -136,7 +139,7 @@ export function ConversationHistory({
           {t('errorReason')}
         </Alert>
       ) : null}
-      <div className="flex flex-col items-start gap-3">
+      <div className="gap-space-3 flex flex-col items-start">
         {remaining > 0 ? (
           <Button
             variant="secondary"

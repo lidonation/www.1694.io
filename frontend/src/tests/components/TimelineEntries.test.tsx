@@ -253,7 +253,7 @@ describe('Timeline entries', () => {
     });
     expect(screen.getByText('Delegated stake decreased')).toBeVisible();
     expect(screen.getByText('Now')).toBeVisible();
-    expect(screen.getByText('−')).toBeVisible();
+    expect(screen.getByText(/^−₳/)).toBeVisible();
   });
   test('shared options add the DRep line and time without changing the entry origin', () => {
     const view = show({ id: 'join', type: 'delegation', ...at });

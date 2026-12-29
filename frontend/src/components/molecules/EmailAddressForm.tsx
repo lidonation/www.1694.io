@@ -29,7 +29,7 @@ export function EmailAddressForm({
     >
       <Field name="email" disabled={busy}>
         <FieldLabel className="type-label">{t('emailAddressLabel')}</FieldLabel>
-        <div className="mt-1 flex flex-wrap items-center gap-2">
+        <div className="mt-space-1 gap-space-2 flex flex-wrap items-center">
           <Input
             type="email"
             value={address}
@@ -37,7 +37,7 @@ export function EmailAddressForm({
             required
             maxLength={254}
             autoComplete="email"
-            className="border-border-control bg-surface-raised text-text-primary rounded-medium type-body-small min-h-10 min-w-48 flex-1 border px-3 focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="border-border-control bg-surface-raised text-text-primary rounded-medium type-body-small px-space-3 min-h-10 min-w-48 flex-1 border focus-visible:outline-2 focus-visible:outline-offset-2"
           />
           <Button
             type="submit"
@@ -48,12 +48,12 @@ export function EmailAddressForm({
             {t('emailSendLink')}
           </Button>
         </div>
-        <FieldDescription className="type-caption text-text-secondary mt-2">
+        <FieldDescription className="type-caption text-text-secondary mt-space-2">
           {t('emailAddressHint')}
         </FieldDescription>
       </Field>
       {error && (
-        <p role="alert" className="type-caption text-status-danger mt-2">
+        <p role="alert" className="type-caption text-status-danger mt-space-2">
           {error}
         </p>
       )}

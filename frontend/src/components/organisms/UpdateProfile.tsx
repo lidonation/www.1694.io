@@ -83,14 +83,14 @@ export default function UpdateProfile() {
   }, []);
   if (policyError)
     return (
-      <div className="flex flex-col gap-4 p-6">
+      <div className="gap-space-4 p-space-5 flex flex-col">
         <p role="alert">{t('policyError')}</p>
         <Button onClick={loadLimits}>{t('retry')}</Button>
       </div>
     );
   if (!draft.ready || !limits || !dRepClaimInfo.hasLoadedClaimMetadata)
     return (
-      <p role="status" className="p-6">
+      <p role="status" className="p-space-5">
         {t('loading')}
       </p>
     );
@@ -341,7 +341,7 @@ function ProfileEditForm({
     return (
       <Field
         invalid={!!error}
-        className="flex min-w-0 flex-col gap-2"
+        className="gap-space-2 flex min-w-0 flex-col"
         key={name}
       >
         <FieldLabel className="type-label text-text-primary">
@@ -388,7 +388,7 @@ function ProfileEditForm({
                 ? 'none'
                 : undefined
             }
-            className={`${inputBase} rounded-medium px-3`}
+            className={`${inputBase} rounded-medium px-space-3`}
           />
         )}
         {description && (
@@ -409,8 +409,8 @@ function ProfileEditForm({
   if (isDirty || metadataDirty || rawDirty) draftStatus = t('unsaved');
   if (draft.state === 'failed') draftStatus = t('saveFailed');
   return (
-    <div className="text-text-primary mx-auto flex w-full max-w-3xl min-w-0 flex-col gap-6 px-4 py-6 md:px-6">
-      <header className="flex min-w-0 flex-col gap-2">
+    <div className="text-text-primary gap-space-5 px-space-4 py-space-5 md:px-space-5 mx-auto flex w-full max-w-3xl min-w-0 flex-col">
+      <header className="gap-space-2 flex min-w-0 flex-col">
         <h1 id="edit-profile-title" className="type-title-xl">
           {t('title')}
         </h1>
@@ -437,7 +437,7 @@ function ProfileEditForm({
         <p className="type-caption text-text-secondary">{t('deviceNotice')}</p>
       </header>
       {restored && (
-        <div className="border-border-subtle bg-surface-sunken rounded-large flex flex-col gap-3 border p-4">
+        <div className="border-border-subtle bg-surface-sunken rounded-large gap-space-3 p-space-4 flex flex-col border">
           <p>{t('restored', { time })}</p>
           <div>
             <Button variant="secondary" onClick={() => setDiscardOpen(true)}>
@@ -492,7 +492,7 @@ function ProfileEditForm({
         aria-labelledby="edit-profile-title"
         noValidate
         onSubmit={(event) => void submit(true)(event)}
-        className={rawOpen ? 'hidden' : 'flex min-w-0 flex-col gap-8'}
+        className={rawOpen ? 'hidden' : 'gap-space-6 flex min-w-0 flex-col'}
       >
         {showSummary && issues.length > 0 && (
           <div
@@ -500,12 +500,12 @@ function ProfileEditForm({
             role="alert"
             aria-labelledby="profile-errors-title"
             tabIndex={-1}
-            className="border-status-danger rounded-large focus:outline-focus-ring border p-4 focus:outline-2 focus:outline-offset-2"
+            className="border-status-danger rounded-large focus:outline-focus-ring p-space-4 border focus:outline-2 focus:outline-offset-2"
           >
             <h2 id="profile-errors-title" className="type-title-sm">
               {t('checkDetails')}
             </h2>
-            <ul className="mt-3 list-disc space-y-2 ps-5">
+            <ul className="mt-space-3 space-y-space-2 ps-space-5 list-disc">
               {issues.map(({ id, message }) => (
                 <li key={id}>
                   <a
@@ -538,9 +538,9 @@ function ProfileEditForm({
         )}
         <fieldset
           disabled={isSubmitting}
-          className="flex min-w-0 flex-col gap-5"
+          className="gap-space-5 flex min-w-0 flex-col"
         >
-          <legend className="type-title-sm mb-5">{t('details')}</legend>
+          <legend className="type-title-sm mb-space-5">{t('details')}</legend>
           {field(
             'profileName',
             t('name'),
@@ -549,7 +549,7 @@ function ProfileEditForm({
           )}
           <Field
             invalid={!!imageError || !!errors.profileUrl}
-            className="flex flex-col gap-2"
+            className="gap-space-2 flex flex-col"
           >
             <FieldLabel className="type-label">{t('picture')}</FieldLabel>
             {preview && (
@@ -570,7 +570,7 @@ function ProfileEditForm({
                 pickPicture(event.target.files?.[0]);
                 event.target.value = '';
               }}
-              className={`${inputBase} rounded-medium h-auto px-3 py-2`}
+              className={`${inputBase} rounded-medium px-space-3 py-space-2 h-auto`}
             />
             <FieldDescription className="type-caption text-text-secondary">
               {t('pictureHelp', { max: limits.imageBytes / 1_000_000 })}
@@ -606,12 +606,12 @@ function ProfileEditForm({
             onToggle={(event) => setAdvancedOpen(event.currentTarget.open)}
             id="advanced-metadata"
             tabIndex={-1}
-            className="border-border-subtle rounded-large border p-4"
+            className="border-border-subtle rounded-large p-space-4 border"
           >
             <summary className="type-label cursor-pointer">
               {t('advanced')}
             </summary>
-            <div className="mt-5 flex flex-col gap-5">
+            <div className="mt-space-5 gap-space-5 flex flex-col">
               {field('profileEmail', t('email'), false, m('public'))}
               {field(
                 'paymentAddress',
@@ -637,7 +637,10 @@ function ProfileEditForm({
                     ].includes(key),
                 )
                 .map(([key, value], index) => (
-                  <Field key={key} className="flex min-w-0 flex-col gap-2">
+                  <Field
+                    key={key}
+                    className="gap-space-2 flex min-w-0 flex-col"
+                  >
                     <FieldLabel className="type-label break-all">
                       {m('extraLabel', { field: key })}
                     </FieldLabel>
@@ -654,7 +657,7 @@ function ProfileEditForm({
                         }));
                         setMetadataDirty(true);
                       }}
-                      className={`${inputBase} rounded-medium min-h-24 resize-y p-3 font-mono`}
+                      className={`${inputBase} rounded-medium p-space-3 min-h-24 resize-y font-mono`}
                     />
                     <FieldDescription className="type-caption text-text-secondary">
                       {m('jsonValue')}
@@ -681,7 +684,7 @@ function ProfileEditForm({
         </fieldset>
         <section
           aria-labelledby="profile-links"
-          className="flex min-w-0 flex-col gap-5"
+          className="gap-space-5 flex min-w-0 flex-col"
         >
           <h2
             ref={linksHeading}
@@ -698,16 +701,16 @@ function ProfileEditForm({
             <fieldset
               disabled={isSubmitting}
               key={row.id}
-              className="border-border-subtle rounded-large flex min-w-0 flex-col gap-4 border p-4"
+              className="border-border-subtle rounded-large gap-space-4 p-space-4 flex min-w-0 flex-col border"
             >
-              <legend className="type-label px-1">
+              <legend className="type-label px-space-1">
                 {t('linkNumber', { number: index + 1 })}
               </legend>
               {(['label', 'uri'] as const).map((key) => (
                 <Field
                   key={key}
                   invalid={!!errors.references?.[index]?.[key]}
-                  className="flex min-w-0 flex-col gap-2"
+                  className="gap-space-2 flex min-w-0 flex-col"
                 >
                   <FieldLabel className="type-label">
                     {t(key === 'label' ? 'linkLabel' : 'linkUrl', {
@@ -721,7 +724,7 @@ function ProfileEditForm({
                     inputMode={key === 'uri' ? 'url' : undefined}
                     spellCheck={key === 'uri' ? false : undefined}
                     autoCapitalize={key === 'uri' ? 'none' : undefined}
-                    className={`${inputBase} rounded-medium px-3`}
+                    className={`${inputBase} rounded-medium px-space-3`}
                   />
                   {errors.references?.[index]?.[key]?.message && (
                     <FieldError
@@ -755,7 +758,7 @@ function ProfileEditForm({
             </Button>
           </div>
         </section>
-        <div className="border-border-subtle flex flex-col gap-3 border-t pt-6 md:flex-row">
+        <div className="border-border-subtle gap-space-3 pt-space-5 flex flex-col border-t md:flex-row">
           <Button
             type="submit"
             pending={isSubmitting}

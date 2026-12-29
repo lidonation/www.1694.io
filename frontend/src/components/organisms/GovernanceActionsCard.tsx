@@ -3,9 +3,9 @@ import React, { useEffect, useState } from 'react';
 import GovernanceActionsTable from '../molecules/GovernanceActionsTable';
 const GovernanceActionsCard = () => {
   return (
-    <div className="drep_white_gradient py-8">
-      <div className="base_container flex grid-cols-2 flex-col gap-8 py-8 lg:grid lg:gap-16">
-        <div className="col-span-1 flex flex-col items-start justify-center gap-3 py-20">
+    <div className="drep_white_gradient py-space-6">
+      <div className="base_container gap-space-6 py-space-6 lg:gap-space-8 flex grid-cols-2 flex-col lg:grid">
+        <div className="gap-space-3 py-space-9 col-span-1 flex flex-col items-start justify-center">
           <div className="text-5xl font-bold lg:text-6xl">
             <p>Governance</p>
             <p>actions</p>
@@ -18,7 +18,7 @@ const GovernanceActionsCard = () => {
             A governance action is an on-chain event that is triggered by a
             transaction and has a deadline after which it cannot be enacted.
           </p>
-          <ul className="mb-2 ml-4 list-disc">
+          <ul className="mb-space-2 ml-space-4 list-disc">
             <li>
               An action is said to be ratified when it gathers enough votes in
               its favor (through the rules and parameters that are detailed

@@ -56,7 +56,7 @@ export function ReadingSection({
   return (
     <section
       aria-labelledby={id}
-      className="border-border-subtle bg-surface-raised rounded-medium gap-space-3 border-s-accent flex min-w-0 flex-col border border-s-[3px] p-4"
+      className="border-border-subtle bg-surface-raised rounded-medium gap-space-3 border-s-accent p-space-4 flex min-w-0 flex-col border border-s-[3px]"
     >
       <h2 id={id} className="type-title-sm">
         {title}
@@ -70,7 +70,7 @@ export function Facts({ rows }: { rows: [string, ReactNode][] }) {
   return (
     <dl className="gap-space-3 grid">
       {rows.map(([label, value]) => (
-        <div key={label} className="flex min-w-0 flex-col gap-1">
+        <div key={label} className="gap-space-1 flex min-w-0 flex-col">
           <dt className="type-label text-text-secondary">{label}</dt>
           <dd className="type-body wrap-anywhere whitespace-pre-wrap">
             {value}
@@ -86,7 +86,7 @@ export function EntityFacts({ entity }: { entity: ReviewEntity }) {
   const logo = entity.logo;
   return (
     <ReadingSection title="The entity">
-      <div className="flex items-center gap-3">
+      <div className="gap-space-3 flex items-center">
         <EntityTile
           name={entity.name}
           logoUrl={logo && entityLogoSource(logo.light)}
@@ -110,13 +110,13 @@ export function EntityFacts({ entity }: { entity: ReviewEntity }) {
 export function WhatThisWrites({ writes }: { writes: Writes | null }) {
   return (
     <div
-      className="bg-surface-sunken rounded-medium gap-space-3 flex flex-col p-3"
+      className="bg-surface-sunken rounded-medium gap-space-3 p-space-3 flex flex-col"
       data-review-writes
     >
       <h3 className="type-label">What this writes</h3>
       {writes ? (
         <>
-          <div className="flex flex-col gap-1">
+          <div className="gap-space-1 flex flex-col">
             <h4 className="type-caption-strong text-text-secondary">
               In the public Record
             </h4>
@@ -130,7 +130,7 @@ export function WhatThisWrites({ writes }: { writes: Writes | null }) {
             ) : null}
           </div>
           {writes.told.map(({ who, words }) => (
-            <div key={who} className="flex flex-col gap-1">
+            <div key={who} className="gap-space-1 flex flex-col">
               <h4 className="type-caption-strong text-text-secondary">{who}</h4>
               <p
                 className="type-body-small whitespace-pre-wrap"
@@ -174,7 +174,7 @@ export function ReasonField({
     <Field
       invalid={error ? true : undefined}
       disabled={disabled}
-      className="flex flex-col gap-1.5"
+      className="gap-space-2 flex flex-col"
     >
       <FieldLabel className="type-label text-text-primary">{label}</FieldLabel>
       <Textarea
@@ -186,7 +186,7 @@ export function ReasonField({
         value={value}
         aria-invalid={error ? true : undefined}
         onValueChange={onChange}
-        className={`${inputBase} rounded-medium h-auto min-h-28 resize-y px-3 py-2`}
+        className={`${inputBase} rounded-medium px-space-3 py-space-2 h-auto min-h-28 resize-y`}
       />
       {error ? (
         <FieldError match className="type-body-small text-status-danger">
@@ -248,14 +248,14 @@ export function DecisionPanel({
   return (
     <section
       aria-labelledby={decisionHeading}
-      className="border-border-subtle bg-surface-raised rounded-medium gap-space-4 lg:sticky-rail flex h-fit min-w-0 flex-col border p-4"
+      className="border-border-subtle bg-surface-raised rounded-medium gap-space-4 lg:sticky-rail p-space-4 flex h-fit min-w-0 flex-col border"
       data-review-panel
     >
       <h2 id={decisionHeading} tabIndex={-1} className="type-title-lg">
         {title}
       </h2>
       {notice ? <NoticeBox ref={noticeRef} notice={notice} /> : null}
-      <div className="flex flex-col items-start gap-1">
+      <div className="gap-space-1 flex flex-col items-start">
         <Badge kind={state.kind}>{state.label}</Badge>
         {stateLine ? (
           <p className="type-body-small text-text-secondary">{stateLine}</p>
@@ -306,7 +306,7 @@ export function ItemLayout({
 }: {
   title: string;
   state: { kind: StatusKind; label: string };
-  meta: string;
+  meta: ReactNode;
   notice?: Notice | null;
   noticeRef?: RefObject<HTMLDivElement | null>;
   reading: ReactNode;
@@ -315,7 +315,7 @@ export function ItemLayout({
   return (
     <div className="gap-space-5 flex min-w-0 flex-col">
       {notice ? <NoticeBox ref={noticeRef} notice={notice} /> : null}
-      <header className="flex flex-col items-start gap-2">
+      <header className="gap-space-2 flex flex-col items-start">
         <h1 className="type-title-xl" translate="no">
           {title}
         </h1>

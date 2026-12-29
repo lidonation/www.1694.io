@@ -74,12 +74,12 @@ export function NotificationLanguage({
       className="border-border-subtle bg-surface-raised rounded-large border"
       aria-labelledby="notification-language"
     >
-      <div className="border-border-subtle border-b px-[18px] py-3.5">
+      <div className="border-border-subtle px-space-4 py-space-4 border-b">
         <h2 id="notification-language" className="type-title-sm">
           {t('title')}
         </h2>
       </div>
-      <div className="px-[18px] py-4" aria-busy={saving || loading}>
+      <div className="px-space-4 py-space-4" aria-busy={saving || loading}>
         <SelectButton
           label={t('label')}
           options={locales.variants.map((locale) => ({
@@ -92,9 +92,11 @@ export function NotificationLanguage({
             if (isLocale(next)) void choose(next);
           }}
         />
-        <p className="type-caption text-text-secondary mt-2">{t('help')}</p>
+        <p className="type-caption text-text-secondary mt-space-2">
+          {t('help')}
+        </p>
         {unsaved && (
-          <div className="mt-2">
+          <div className="mt-space-2">
             <p className="type-body-small">{t('unsaved')}</p>
             <Button
               variant="text"
@@ -105,11 +107,14 @@ export function NotificationLanguage({
             </Button>
           </div>
         )}
-        <p role="status" className="type-caption mt-2">
+        <p role="status" className="type-caption mt-space-2">
           {saved}
         </p>
         {error && (
-          <p role="alert" className="type-caption text-status-danger mt-2">
+          <p
+            role="alert"
+            className="type-caption text-status-danger mt-space-2"
+          >
             {error}
           </p>
         )}

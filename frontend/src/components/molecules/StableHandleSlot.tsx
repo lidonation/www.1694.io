@@ -24,7 +24,7 @@ export function StableHandleSlot({
       data-handle-slot=""
       aria-hidden={handle ? undefined : true}
       className={cx(
-        'inline-flex items-center rounded-full',
+        'rounded-pill inline-flex items-center',
         yields
           ? 'w-36 max-w-36 min-w-0 shrink grow basis-20'
           : cx('shrink-0', compact ? 'w-[min(9rem,45%)]' : 'w-36 max-w-full'),

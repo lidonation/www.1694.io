@@ -48,7 +48,7 @@ export function VoterTarget({ row }: { row: VoterHistoryRow }) {
         {handle && named && <ADAHandleChip handle={handle} size="label" />}
       </div>
       {named && (
-        <p className="type-caption text-text-secondary mt-1 font-mono">
+        <p className="type-caption text-text-secondary mt-space-1 font-mono">
           {shortenVoterId(id)}
         </p>
       )}

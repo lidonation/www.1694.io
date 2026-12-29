@@ -10,14 +10,14 @@ const PickADRep = () => {
   };
 
   return (
-    <div className="z-10 py-10 shadow-lg">
-      <div className="base_container flex grid-cols-2 flex-col-reverse gap-4 lg:grid">
-        <div className="col-span-1 flex flex-col items-start justify-center gap-3 py-20">
+    <div className="py-space-7 z-10 shadow-lg">
+      <div className="base_container gap-space-4 flex grid-cols-2 flex-col-reverse lg:grid">
+        <div className="gap-space-3 py-space-9 col-span-1 flex flex-col items-start justify-center">
           <div className="text-6xl font-bold">
             <p>Pick a DRep</p>
           </div>
 
-          <p className="mb-2 text-lg md:text-xl">
+          <p className="mb-space-2 text-lg md:text-xl">
             In order to participate in governance, wallet with staked Ada can
             register as a DRep, or delegate to any registered DRep.
           </p>

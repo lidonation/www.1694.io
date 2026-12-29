@@ -78,7 +78,7 @@ export function ConstitutionReader({
       )}
       header={
         <>
-          <div className="flex flex-wrap gap-2">
+          <div className="gap-space-2 flex flex-wrap">
             <Badge kind="info">{t('srcBadge')}</Badge>
             {current?.enteredForceEpoch != null ? (
               <Badge kind="success">
@@ -132,24 +132,26 @@ export function ConstitutionReader({
           <PlaceholderPanel className="min-h-40" />
         </LoadingPlaceholder>
       ) : (
-        <div className="flex flex-col gap-10" data-content-reveal>
+        <div className="gap-space-7 flex flex-col" data-content-reveal>
           {selected ? (
             <section aria-labelledby={constitutionTextId}>
               <h2
-                className="cip-anchor type-title-lg mb-3"
+                className="cip-anchor type-title-lg mb-space-3"
                 id={constitutionTextId}
               >
                 {t('textHead')}
               </h2>
               {result?.text ? (
                 <>
-                  <p className="text-text-secondary mb-1">
+                  <p className="text-text-secondary mb-space-1">
                     {t.rich('textSub', {
                       v: selected.name,
                       name: englishText,
                     })}
                   </p>
-                  <p className="text-text-secondary mb-5">{t('origLang')}</p>
+                  <p className="text-text-secondary mb-space-5">
+                    {t('origLang')}
+                  </p>
                   {result.textCheck === 'mismatch' ? (
                     <Alert kind="danger" title={t('mismatchT')}>
                       {t('mismatchB')}
@@ -158,11 +160,11 @@ export function ConstitutionReader({
                   <ConstitutionDocument document={result.text} />
                 </>
               ) : (
-                <div className="flex flex-col items-start gap-4">
+                <div className="gap-space-4 flex flex-col items-start">
                   <Alert kind="danger" title={t('unavT')}>
                     {t('unavB')}
                   </Alert>
-                  <div className="flex flex-wrap gap-3">
+                  <div className="gap-space-3 flex flex-wrap">
                     <CipRetryButton label={t('retry')} />
                     {original ? (
                       <Button href={original} external variant="secondary">
@@ -175,7 +177,7 @@ export function ConstitutionReader({
             </section>
           ) : null}
           {unavailable ? (
-            <div className="flex flex-col items-start gap-4">
+            <div className="gap-space-4 flex flex-col items-start">
               <Alert kind="danger" title={t('historyUnavailable')}>
                 {t('historyUnavailableBody')}
               </Alert>

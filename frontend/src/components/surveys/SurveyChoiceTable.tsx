@@ -95,7 +95,7 @@ export function SurveyChoiceTable({
       <caption className="sr-only">{t('choices')}</caption>
       <thead>
         <tr className="type-label text-text-secondary align-bottom">
-          <th scope="col" className="py-2 text-start">
+          <th scope="col" className="py-space-2 text-start">
             {t('role')}
           </th>
           <td aria-hidden="true" className="hidden w-1/3 md:table-cell" />
@@ -103,11 +103,11 @@ export function SurveyChoiceTable({
             <th
               key={id}
               scope="col"
-              className="py-2 ps-3 text-end wrap-anywhere md:ps-6"
+              className="py-space-2 ps-space-3 md:ps-space-5 text-end wrap-anywhere"
             >
               <svg
                 aria-hidden="true"
-                className="me-1.5 hidden size-2.5 md:inline"
+                className="me-space-2 hidden size-2.5 md:inline"
               >
                 <rect
                   width="100%"
@@ -127,18 +127,21 @@ export function SurveyChoiceTable({
           const best = Math.max(...shares);
           return (
             <tr key={role} className="border-border-subtle border-t">
-              <th scope="row" className="py-3 text-start">
+              <th scope="row" className="py-space-3 text-start">
                 <span className="type-label block">{name}</span>
                 <span className="type-body-small text-text-secondary block font-normal">
                   {t('answered', { n: answered })}
                   {skipped > 0 && <> · {t('abstained', { n: skipped })}</>}
                 </span>
               </th>
-              <td aria-hidden="true" className="hidden ps-6 md:table-cell">
+              <td
+                aria-hidden="true"
+                className="ps-space-5 hidden md:table-cell"
+              >
                 <svg
                   viewBox="0 0 100 10"
                   preserveAspectRatio="none"
-                  className="bg-surface-sunken block h-3 w-full rounded-sm"
+                  className="bg-surface-sunken rounded-small block h-3 w-full"
                 >
                   {shares.map((share, i) => (
                     <rect
@@ -154,7 +157,10 @@ export function SurveyChoiceTable({
                 </svg>
               </td>
               {ids.map((id, i) => (
-                <td key={id} className="py-3 ps-3 text-end md:ps-6">
+                <td
+                  key={id}
+                  className="py-space-3 ps-space-3 md:ps-space-5 text-end"
+                >
                   <span
                     className={
                       best > 0 && shares[i] === best

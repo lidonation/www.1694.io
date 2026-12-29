@@ -85,7 +85,7 @@ function OwnerControls({
       <Link
         href={`${PATHS.editNote(noteId)}?focus=sharing`}
         className={cx(
-          'type-action text-action-primary inline-flex min-h-11 items-center underline',
+          'type-label text-action-primary inline-flex min-h-11 items-center underline',
           focusRing,
         )}
       >
@@ -93,11 +93,11 @@ function OwnerControls({
       </Link>
     );
   const content = (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="gap-space-3 flex flex-wrap items-center">
       <Link
         href={PATHS.editNote(noteId)}
         className={cx(
-          'type-action text-action-primary inline-flex min-h-11 items-center underline',
+          'type-label text-action-primary inline-flex min-h-11 items-center underline',
           focusRing,
         )}
       >
@@ -115,7 +115,7 @@ function OwnerControls({
         />
       )}
       {!mobile && (
-        <div className="space-y-2">
+        <div className="space-y-space-2">
           <p
             className={cx(
               'type-body-small text-text-secondary',
@@ -131,7 +131,7 @@ function OwnerControls({
   );
   if (!panel) return content;
   return (
-    <section className="border-border-subtle bg-surface-raised rounded-large space-y-3 border p-5">
+    <section className="border-border-subtle bg-surface-raised rounded-large space-y-space-3 p-space-5 border">
       <h2 className="type-title-sm">{manageLabel}</h2>
       {content}
     </section>

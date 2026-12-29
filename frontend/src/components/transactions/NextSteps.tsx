@@ -8,7 +8,7 @@ import type { NextStep } from '@/hooks/useNextSteps';
 import { Link } from '@/navigation';
 
 const row = cx(
-  'flex min-h-15 w-full items-center gap-4 px-1 py-3.5 text-start',
+  'flex min-h-15 w-full items-center gap-space-4 px-space-1 py-space-4 text-start',
   'ui-hover:bg-surface-sunken rounded-small',
   focusRing,
 );

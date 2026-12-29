@@ -4,7 +4,7 @@ import { useLocale } from 'next-intl';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { SingleChoiceQuestion } from '@/components/surveys/SingleChoiceQuestion';
-import { AdaAmount } from '@/components/formatting/Values';
+import { Money } from '@/components/formatting/Money';
 import {
   PollResponseError,
   activeResponse,
@@ -258,7 +258,7 @@ export function PollResponse({
       <dt className="type-label">{t('power')}</dt>
       <dd>
         {e?.votingPowerAda ? (
-          <AdaAmount value={e.votingPowerAda} context="signing" />
+          <Money value={e.votingPowerAda} context="signing" />
         ) : (
           t('unknown')
         )}
@@ -298,7 +298,7 @@ export function PollResponse({
         <dt className="type-label text-text-secondary">{t('power')}</dt>
         <dd>
           {e?.votingPowerAda ? (
-            <AdaAmount value={e.votingPowerAda} context="signing" />
+            <Money value={e.votingPowerAda} context="signing" />
           ) : (
             t('unknown')
           )}

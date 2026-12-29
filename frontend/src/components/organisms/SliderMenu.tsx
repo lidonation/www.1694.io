@@ -173,7 +173,7 @@ export function SliderMenu() {
           {isConnected && (
             <MobileMenuAccount onNavigate={() => setOpen(false)} />
           )}
-          <div className="px-4 py-4">
+          <div className="px-space-4 py-space-4">
             <div className="mobile-menu-choice">
               <span>{t('language')}</span>
               <SelectButton
@@ -190,7 +190,7 @@ export function SliderMenu() {
             </div>
             <PreferencesEntry mobile />
             {!isSaved && (
-              <p role="status" className="type-caption py-2">
+              <p role="status" className="type-caption py-space-2">
                 {t('preferencesNotSaved')}{' '}
                 <Button variant="text" onClick={retry}>
                   {t('retry')}
@@ -198,11 +198,11 @@ export function SliderMenu() {
               </p>
             )}
           </div>
-          <div className="px-4 pb-6">
+          <div className="px-space-4 pb-space-5">
             <h3 className="type-body-small text-text-secondary">
               {t('elsewhere')}
             </h3>
-            <div className="flex flex-wrap gap-x-5">
+            <div className="gap-x-space-5 flex flex-wrap">
               {[
                 ['GovTool', externalUrl('govtoolHome')],
                 ['Cardano', mobileElsewhere.cardano],
@@ -214,7 +214,7 @@ export function SliderMenu() {
                   target="_blank"
                   rel="noopener noreferrer"
                   onClick={() => setOpen(false)}
-                  className="type-body-small text-text-secondary ui-focus:outline-focus-ring ui-focus:outline-2 inline-flex min-h-11 items-center gap-1 underline underline-offset-4"
+                  className="type-body-small text-text-secondary ui-focus:outline-focus-ring ui-focus:outline-2 gap-space-1 inline-flex min-h-11 items-center underline underline-offset-4"
                 >
                   {name}
                   <ExternalMark />

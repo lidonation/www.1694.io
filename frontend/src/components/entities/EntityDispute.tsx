@@ -215,7 +215,7 @@ export function EntityDispute({
                 name="text"
                 invalid={errors.text ? true : undefined}
                 disabled={pending}
-                className="flex flex-col gap-1.5"
+                className="gap-space-2 flex flex-col"
               >
                 <FieldLabel className="type-label text-text-primary">
                   {t('text')}
@@ -230,7 +230,7 @@ export function EntityDispute({
                     setText(value);
                     clear('text');
                   }}
-                  className={`${inputBase} rounded-medium h-auto min-h-40 resize-y px-3 py-2`}
+                  className={`${inputBase} rounded-medium px-space-3 py-space-2 h-auto min-h-40 resize-y`}
                 />
                 <FieldDescription className="type-body-small text-text-secondary">
                   {t('textHint')}
@@ -282,7 +282,7 @@ export function EntityDispute({
                 ) : null}
               </div>
             </form>
-            <aside className="lg:sticky-rail gap-space-3 border-border-subtle bg-surface-raised flex min-w-0 flex-col rounded-lg border p-5">
+            <aside className="lg:sticky-rail gap-space-3 border-border-subtle bg-surface-raised p-space-5 rounded-medium flex min-w-0 flex-col border">
               <h2 className="type-title-sm">{t('nextTitle')}</h2>
               <p className="type-body-small text-text-secondary">
                 {t('nextBody')}

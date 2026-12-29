@@ -71,25 +71,25 @@ export function SitemapDirectory() {
       >
         {needle ? result : null}
       </p>
-      <div className="mt-4 columns-1 gap-10 sm:columns-2 lg:columns-4">
+      <div className="mt-space-4 gap-space-7 columns-1 sm:columns-2 lg:columns-4">
         {groups.map((group) => (
-          <section key={group.key} className="mb-9 break-inside-avoid">
-            <h2 className="type-title-sm border-action-primary mb-2 border-t-[3px] pt-3">
+          <section key={group.key} className="mb-space-6 break-inside-avoid">
+            <h2 className="type-title-sm border-action-primary mb-space-2 pt-space-3 border-t-[3px]">
               {t(`groups.${group.key}`)}
             </h2>
             <ul>
               {group.links.map((link) => (
-                <li key={link.key} className="py-1.5">
+                <li key={link.key} className="py-space-2">
                   {anchor(link)}
                   {link.wallet ? (
-                    <span className="type-caption bg-status-warning-bg text-status-warning ms-2 rounded px-1.5">
+                    <span className="type-caption bg-status-warning-bg text-status-warning ms-space-2 px-space-2 rounded-small">
                       {t('wallet')}
                     </span>
                   ) : null}
                   {link.children?.length ? (
-                    <ul className="border-border-subtle mt-1 border-s-2 ps-3">
+                    <ul className="border-border-subtle mt-space-1 ps-space-3 border-s-2">
                       {link.children.map((child) => (
-                        <li key={child.key} className="py-1">
+                        <li key={child.key} className="py-space-1">
                           {anchor(child)}
                         </li>
                       ))}

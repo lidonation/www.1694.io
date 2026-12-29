@@ -63,7 +63,7 @@ export function Button({
         aria-busy={busy || undefined}
         pendingAnnouncement={pendingAnnouncement ?? t('loading')}
         className={cx(
-          'type-label rounded-pill inline-flex h-fit min-h-10 max-w-full shrink-0 cursor-pointer items-center justify-center px-5 py-1 no-underline',
+          'type-label rounded-pill px-space-5 py-space-1 inline-flex h-fit min-h-10 max-w-full shrink-0 cursor-pointer items-center justify-center no-underline',
           'not-aria-busy:data-disabled:bg-border-subtle not-aria-busy:data-disabled:text-text-secondary not-aria-busy:data-disabled:cursor-not-allowed',
           'aria-busy:cursor-progress',
           variants[variant],
@@ -76,13 +76,13 @@ export function Button({
           return (
             // Asks for one full line, so rows and tables still reserve the whole
             // label, and wraps only when the container has no room for it.
-            <span className="inline-flex w-max max-w-full min-w-0 items-center justify-center gap-2 text-center">
+            <span className="gap-space-2 inline-flex w-max max-w-full min-w-0 items-center justify-center text-center">
               {tracksPending ? (
                 <span className="grid">
                   <span
                     aria-hidden={showPending || undefined}
                     className={cx(
-                      'col-start-1 row-start-1 inline-flex items-center justify-center gap-2',
+                      'gap-space-2 col-start-1 row-start-1 inline-flex items-center justify-center',
                       showPending && 'invisible',
                     )}
                   >
@@ -91,7 +91,7 @@ export function Button({
                   <span
                     aria-hidden={!showPending || undefined}
                     className={cx(
-                      'col-start-1 row-start-1 inline-flex items-center justify-center gap-2',
+                      'gap-space-2 col-start-1 row-start-1 inline-flex items-center justify-center',
                       !showPending && 'invisible',
                     )}
                   >

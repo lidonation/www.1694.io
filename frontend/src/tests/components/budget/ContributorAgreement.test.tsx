@@ -12,6 +12,7 @@ import { detailFromEnvelope } from '@/lib/proposalDetail';
 import type { CycleProposal } from '@/services/requests/getActionsProposals';
 import type { Agreement } from '@/lib/agreement';
 import { renderUi, expectNoAxeViolations } from '../ui/helpers';
+import { wholeText } from '@/tests/utils/wholeText';
 
 const agreement: Agreement = {
   summary: 'Operations work for stake pools.',
@@ -47,7 +48,7 @@ test('an agreement page lists what was agreed and each payment', async () => {
   expect(screen.getByText(agreement.note!)).toBeVisible();
   const payments = screen.getByRole('region', { name: 'Payments' });
   expect(within(payments).getByText('September')).toBeVisible();
-  expect(within(payments).getByText('18,000 USDM')).toBeVisible();
+  expect(within(payments).getByText(wholeText('18,000 USDM'))).toBeVisible();
   const milestones = screen.getByRole('region', { name: 'Agreed milestones' });
   expect(within(milestones).getByText('Playground launch')).toBeVisible();
   await expectNoAxeViolations(container);
@@ -127,6 +128,6 @@ test('a list of agreements does not say that the group publishes no amounts', ()
       }}
     />,
   );
-  expect(screen.getByText('18,000 USDM')).toBeVisible();
+  expect(screen.getByText(wholeText('18,000 USDM'))).toBeVisible();
   expect(screen.queryByText(/publishes no figure/)).toBeNull();
 });

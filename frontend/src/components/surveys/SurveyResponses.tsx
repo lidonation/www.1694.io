@@ -35,7 +35,7 @@ export function SurveyCsvLinks({
   const href = (kind: 'responses' | 'tally') =>
     surveyCsvHref(survey.tx_hash, survey.survey_index, kind, tally);
   return (
-    <div className="flex flex-wrap gap-x-4 gap-y-2">
+    <div className="gap-x-space-4 gap-y-space-2 flex flex-wrap">
       {tally ? (
         <Link href={href('tally')} external>
           {t('tallyCsv')}
@@ -117,7 +117,7 @@ function ResponseItem({
         aria-controls={id}
         onClick={() => setOpen(!open)}
         className={cx(
-          'ui-hover:bg-surface-sunken grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_1rem] items-center gap-x-4 gap-y-1 px-4 py-3 text-start sm:grid-cols-[minmax(0,1fr)_auto_1rem]',
+          'ui-hover:bg-surface-sunken gap-x-space-4 gap-y-space-1 px-space-4 py-space-3 grid w-full cursor-pointer grid-cols-[minmax(0,1fr)_1rem] items-center text-start sm:grid-cols-[minmax(0,1fr)_auto_1rem]',
           focusRing,
         )}
       >
@@ -128,7 +128,7 @@ function ResponseItem({
                 ? `${hash.slice(0, 10)}…${hash.slice(-6)}`
                 : t('noCredential'))}
             {mine && (
-              <span className="type-label text-action-primary ms-2 font-sans">
+              <span className="type-label text-action-primary ms-space-2 font-sans">
                 {t('you')}
               </span>
             )}
@@ -138,7 +138,7 @@ function ResponseItem({
           </span>
         </span>
         {/* On a phone a long status sits under the name instead of squeezing it. */}
-        <span className="row-start-2 flex min-w-0 flex-wrap items-center gap-2 sm:row-start-auto sm:max-w-60 sm:justify-end">
+        <span className="gap-space-2 row-start-2 flex min-w-0 flex-wrap items-center sm:row-start-auto sm:max-w-60 sm:justify-end">
           {answer && (
             <span className="type-body-strong line-clamp-2 wrap-anywhere">
               {answer}
@@ -156,12 +156,16 @@ function ResponseItem({
           {open ? '−' : '+'}
         </span>
       </button>
-      <div id={id} hidden={!open} className="space-y-4 px-4 pt-1 pb-5">
+      <div
+        id={id}
+        hidden={!open}
+        className="space-y-space-4 px-space-4 pt-space-1 pb-space-5"
+      >
         {open && (
           <>
             {reason && <p>{reason}</p>}
             {answers?.length ? (
-              <ul className="space-y-2 wrap-anywhere">
+              <ul className="space-y-space-2 wrap-anywhere">
                 {answers.map(({ question, text }, i) => (
                   <li key={`${question}:${i}`}>
                     {t('answerItem', { question: question + 1, text })}
@@ -174,7 +178,7 @@ function ResponseItem({
                 {t('openRationale')}
               </Link>
             )}
-            <dl className="type-body-small grid gap-2 wrap-anywhere">
+            <dl className="type-body-small gap-space-2 grid wrap-anywhere">
               {hash && (
                 <div>
                   <dt className="text-text-secondary">{t('credential')}</dt>
@@ -312,10 +316,10 @@ export function SurveyResponses({
           })
         : t(`statuses.${status}`);
   return (
-    <section className="min-w-0 space-y-4" aria-label={t('title')}>
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+    <section className="space-y-space-4 min-w-0" aria-label={t('title')}>
+      <div className="gap-x-space-4 gap-y-space-2 flex flex-wrap items-center justify-between">
         <h2 className="type-title-md">{details('whoAnswered')}</h2>
-        <div className="flex flex-wrap items-center gap-4">
+        <div className="gap-space-4 flex flex-wrap items-center">
           <Button
             variant="text"
             aria-expanded={filtering}
@@ -352,7 +356,7 @@ export function SurveyResponses({
       <div
         id={filtersId}
         hidden={!filtering}
-        className={cx(filtering && 'flex flex-wrap items-end gap-2')}
+        className={cx(filtering && 'gap-space-2 flex flex-wrap items-end')}
       >
         {kinds.map((kind) => (
           <SelectButton
@@ -395,7 +399,7 @@ export function SurveyResponses({
           {reasons.length > 0 && (
             <div>
               <h3 className="type-title-sm">{t('reasonCounts')}</h3>
-              <ul className="flex flex-wrap gap-2">
+              <ul className="gap-space-2 flex flex-wrap">
                 {reasons.map(({ reason, count }) => (
                   <li key={reason}>
                     <Badge kind="neutral">
@@ -412,7 +416,7 @@ export function SurveyResponses({
           {query.data.data.length > 0 ? (
             <ul
               aria-label={t('title')}
-              className="border-border-subtle bg-surface-raised rounded-lg border"
+              className="border-border-subtle bg-surface-raised rounded-medium border"
             >
               {query.data.data.map((row) => (
                 <ResponseItem
@@ -443,7 +447,7 @@ export function SurveyResponses({
           {query.data.unreadable.length > 0 && (
             <section>
               <h3 className="type-title-sm">{t('unreadable')}</h3>
-              <ul className="space-y-1">
+              <ul className="space-y-space-1">
                 {query.data.unreadable.map((row) => (
                   <li key={rowKey(row)} className="wrap-anywhere">
                     {reasonLabel(row.reason, row.reason_text)} ·{' '}

@@ -1,4 +1,5 @@
 'use client';
+import { Money, moneyValues } from '@/components/formatting/Money';
 import { linksCatalyst } from '@/lib/catalystProposals';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { useTranslations, useFormatter } from 'next-intl';
@@ -9,7 +10,6 @@ import { entityPath } from '@/lib/entityRoutes';
 import { CatalystProposalsPanel } from '@/components/catalyst/CatalystProposalsPanel';
 import UserMarkdown from '@/components/atoms/UserMarkdown';
 import { CastIcon } from './CastIcon';
-import { lovelaceAsAda } from '@/lib/votingCenter';
 import { getGovernanceActionDetail } from '@/services/requests/governanceActions';
 import { getTreasuryAnalytics } from '@/services/requests/getTreasuryAnalytics';
 import type { BallotEntry } from '@/services/requests/votingCenterBallot';
@@ -99,8 +99,6 @@ export function ProposalContext({
     staleTime: 60000,
   });
   const limit = treasury.data?.netChangeLimit?.data;
-  const ada = (n: bigint) =>
-    `₳${format.number(Number(lovelaceAsAda(n.toString())), { maximumFractionDigits: 6 })}`;
   const currentLimit =
     treasury.isError ||
     treasury.data?.netChangeLimit?.status === 'unavailable' ||
@@ -124,7 +122,12 @@ export function ProposalContext({
           }),
         })
       : null;
-  const money = (n: bigint) => [ada(n), share(n)].filter(Boolean).join(' · ');
+  const money = (n: bigint) => (
+    <>
+      <Money lovelace={n} context="plain" />
+      {currentLimit && <> · {share(n)}</>}
+    </>
+  );
   const combined =
     amount !== null &&
     matches.every((m) => m.isSuccess && m.data.kind === 'ok') &&
@@ -176,13 +179,19 @@ export function ProposalContext({
             <>
               <div className="cast-pair">
                 <span className="cast-amount">
-                  <strong>{ada(amount)}</strong> {card('requested')}
+                  <Money lovelace={amount} context="plain" />{' '}
+                  {card('requested')}
                 </span>
                 <b>{share(amount)}</b>
               </div>
               {currentLimit !== null && (
                 <div className="cast-limit">
-                  {card('limit', { amount: ada(currentLimit) })}
+                  {card.rich(
+                    'limit',
+                    moneyValues({
+                      amount: { lovelace: currentLimit, context: 'plain' },
+                    }),
+                  )}
                 </div>
               )}
             </>
@@ -235,7 +244,7 @@ export function ProposalContext({
           {t('asks')}
         </Button>
         {expanded && (
-          <div className="flex min-w-0 flex-col gap-3 p-2 wrap-anywhere">
+          <div className="gap-space-3 p-space-2 flex min-w-0 flex-col wrap-anywhere">
             {query.isPending
               ? t('loading')
               : verifiedSections.length

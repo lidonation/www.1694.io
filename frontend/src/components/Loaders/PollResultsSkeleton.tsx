@@ -38,7 +38,10 @@ const PollResultsSkeleton = () => {
         </Stack>
       </Box>
 
-      <Box className="p-4" sx={{ display: 'flex', justifyContent: 'center' }}>
+      <Box
+        className="p-space-4"
+        sx={{ display: 'flex', justifyContent: 'center' }}
+      >
         <Skeleton
           variant="rectangular"
           width={180}

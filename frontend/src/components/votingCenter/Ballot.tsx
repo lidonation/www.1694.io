@@ -104,7 +104,7 @@ export function Ballot({
     const entry = votes.find((entry) => entry.action === action);
     if (!entry) return null;
     return (
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+      <div className="gap-x-space-4 gap-y-space-1 flex flex-wrap items-center">
         {queue && (
           <div className="w-36">
             <SelectButton
@@ -220,8 +220,8 @@ export function Ballot({
     );
   };
   const content = (
-    <div className="flex min-w-0 flex-col gap-4 wrap-anywhere">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="gap-space-4 flex min-w-0 flex-col wrap-anywhere">
+      <div className="gap-space-3 flex flex-wrap items-center justify-between">
         {queue && <h2 className="type-title-md">{t('builder')}</h2>}
         <DrepBatch
           credential={credential}
@@ -244,7 +244,7 @@ export function Ballot({
   );
   if (queue)
     return (
-      <div className="flex flex-col gap-3">
+      <div className="gap-space-3 flex flex-col">
         <div className="self-end">
           <Button aria-expanded={open} onClick={() => setOpen(!open)}>
             {t('roleAccess.review')} ({votes.length}){' '}
@@ -258,7 +258,7 @@ export function Ballot({
           <div className="min-h-0 overflow-hidden">
             <aside
               aria-label={t('ballot.title')}
-              className="border-border-subtle bg-surface-raised rounded-large flex flex-col gap-4 border p-5"
+              className="border-border-subtle bg-surface-raised rounded-large gap-space-4 p-space-5 flex flex-col border"
             >
               {content}
             </aside>
@@ -285,7 +285,7 @@ export function Ballot({
       {(votes.length > 0 || open) && (
         <>
           <div
-            className="ballot-dock border-border-subtle bg-surface-raised fixed inset-x-0 bottom-0 z-30 flex flex-wrap items-center justify-between gap-3 border-t p-4"
+            className="ballot-dock border-border-subtle bg-surface-raised gap-space-3 p-space-4 fixed inset-x-0 bottom-0 z-30 flex flex-wrap items-center justify-between border-t"
             ref={dock}
           >
             <span className="type-body-strong">

@@ -56,5 +56,5 @@ export type ChartCardProps = ChartModel & {
   status?: 'ready' | 'loading' | 'error';
   onRetry: () => void;
   stale?: boolean;
-  sentence: (context: ChartSentenceContext) => string;
+  sentence: (context: ChartSentenceContext) => ReactNode;
 };

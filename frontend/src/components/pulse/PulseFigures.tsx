@@ -3,12 +3,8 @@ import { useId } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import type { PulseFiguresState } from './types';
 import { FigureBar } from '@/components/figures/FigureBar';
-import {
-  AdaAmount,
-  DateValue,
-  TimeOfDay,
-} from '@/components/formatting/Values';
-import { lovelaceAdaValue } from '@/lib/valueFormatters';
+import { Money } from '@/components/formatting/Money';
+import { DateValue, TimeOfDay } from '@/components/formatting/Values';
 
 export function PulseFigures({
   figures,
@@ -51,14 +47,14 @@ export function PulseFigures({
       <p className="pulse-figures-caption type-caption text-text-secondary">
         {caption}
       </p>
-      <div className="pulse-figure-cards mt-2 grid grid-cols-3 gap-2 lg:grid-cols-1 lg:gap-3">
-        <section className="pulse-figure-card border-border-subtle bg-surface-raised rounded-large flex min-w-0 flex-col gap-1 border p-2 lg:p-4">
+      <div className="pulse-figure-cards mt-space-2 gap-space-2 lg:gap-space-3 grid grid-cols-3 lg:grid-cols-1">
+        <section className="pulse-figure-card border-border-subtle bg-surface-raised rounded-large gap-space-1 p-space-2 lg:p-space-4 flex min-w-0 flex-col border">
           <h3 className="type-caption lg:type-label">{t('figuresVotes')}</h3>
           <p className="type-title-md tabular-nums">
             {count(figures?.votes.total)}
           </p>
           {choicesKnown && (
-            <div className="hidden flex-col gap-1 lg:flex">
+            <div className="gap-space-1 hidden flex-col lg:flex">
               {choices.map(({ key, label, tone }) => (
                 <FigureBar
                   key={key}
@@ -71,14 +67,14 @@ export function PulseFigures({
             </div>
           )}
         </section>
-        <section className="pulse-figure-card border-border-subtle bg-surface-raised rounded-large flex min-w-0 flex-col gap-1 border p-2 lg:p-4">
+        <section className="pulse-figure-card border-border-subtle bg-surface-raised rounded-large gap-space-1 p-space-2 lg:p-space-4 flex min-w-0 flex-col border">
           <h3 className="type-caption lg:type-label">
             {t('figuresDelegations')}
           </h3>
           <p className="type-title-md tabular-nums">
             {count(figures?.delegations.count)}
           </p>
-          <div className="type-body-small text-text-secondary hidden flex-col gap-1 lg:flex">
+          <div className="type-body-small text-text-secondary gap-space-1 hidden flex-col lg:flex">
             {/* DReps and stake stay hidden until the gateway serves them. */}
             {figures?.delegations.dreps !== null && (
               <p>
@@ -88,12 +84,10 @@ export function PulseFigures({
               </p>
             )}
             {figures?.delegations.lovelace !== null && (
-              <p className="flex flex-wrap gap-x-1">
+              <p className="gap-x-space-1 flex flex-wrap">
                 <span>{t('figuresNewlyDelegated')}</span>{' '}
                 {figures ? (
-                  <AdaAmount
-                    value={lovelaceAdaValue(figures.delegations.lovelace)}
-                  />
+                  <Money lovelace={figures.delegations.lovelace} />
                 ) : (
                   missing
                 )}
@@ -101,7 +95,7 @@ export function PulseFigures({
             )}
           </div>
         </section>
-        <section className="pulse-figure-card border-border-subtle bg-surface-raised rounded-large flex min-w-0 flex-col gap-1 border p-2 lg:p-4">
+        <section className="pulse-figure-card border-border-subtle bg-surface-raised rounded-large gap-space-1 p-space-2 lg:p-space-4 flex min-w-0 flex-col border">
           <h3 className="type-caption lg:type-label">{t('figuresNotes')}</h3>
           <p className="type-title-md tabular-nums">
             {count(figures?.notes.count)}

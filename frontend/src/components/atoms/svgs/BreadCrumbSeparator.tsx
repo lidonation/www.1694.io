@@ -3,7 +3,7 @@ import React from 'react';
 function BreadCrumbSeparator() {
   return (
     <svg
-      className="mx-1 block h-3 w-3 text-black rtl:rotate-180"
+      className="mx-space-1 text-text-primary block h-3 w-3 rtl:rotate-180"
       aria-hidden="true"
       xmlns="http://www.w3.org/2000/svg"
       fill="none"

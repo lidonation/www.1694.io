@@ -59,17 +59,17 @@ const Pagination = ({
   return (
     <>
       {!totalItems && totalPages && currentPage ? (
-        <Box className="flex flex-col gap-1">
+        <Box className="gap-space-1 flex flex-col">
           <Skeleton variant="rounded" height={45} width={290} />
           <Box className="flex justify-end">
             <Skeleton variant="rounded" height={20} width={80} />
           </Box>
         </Box>
       ) : (
-        <Box className="flex flex-col items-end space-y-2">
-          <Box className="flex items-center rounded-lg bg-gray-800 px-1 py-1">
+        <Box className="space-y-space-2 flex flex-col items-end">
+          <Box className="px-space-1 py-space-1 rounded-medium flex items-center bg-gray-800">
             <Box
-              className={`flex items-center space-x-1 rounded-lg px-2 py-1 ${isFirstPage ? 'text-destructive-300 pointer-events-none' : 'text-bar_back hover:bg-primary-300 cursor-pointer'}`}
+              className={`space-x-space-1 px-space-2 py-space-1 rounded-medium flex items-center ${isFirstPage ? 'text-destructive-300 pointer-events-none' : 'text-bar_back hover:bg-primary-300 cursor-pointer'}`}
               onClick={() => moveToFirstPage(1)}
             >
               <ChevronsLeftIcon
@@ -79,7 +79,7 @@ const Pagination = ({
               <span className="text-xs font-medium">First</span>
             </Box>
             <Box
-              className={`flex items-center rounded-lg px-2 py-1 ${isFirstPage ? 'pointer-events-none' : 'hover:bg-primary-300 cursor-pointer'}`}
+              className={`px-space-2 py-space-1 rounded-medium flex items-center ${isFirstPage ? 'pointer-events-none' : 'hover:bg-primary-300 cursor-pointer'}`}
               onClick={() =>
                 currentPage > 1 && moveToPreviousPage(currentPage - 1)
               }
@@ -90,11 +90,11 @@ const Pagination = ({
                 height={23}
               />
             </Box>
-            <Box className="bg-primary-300 text-bar_back cursor-default rounded-lg px-3 py-2 text-xs font-medium sm:mx-3">
+            <Box className="bg-primary-300 text-bar_back px-space-3 py-space-2 sm:mx-space-3 rounded-medium cursor-default text-xs font-medium">
               <span>Page {currentPage}</span>
             </Box>
             <Box
-              className={`flex items-center rounded-lg px-2 py-1 ${isLastPage ? 'pointer-events-none' : 'hover:bg-primary-300 cursor-pointer'}`}
+              className={`px-space-2 py-space-1 rounded-medium flex items-center ${isLastPage ? 'pointer-events-none' : 'hover:bg-primary-300 cursor-pointer'}`}
               onClick={() =>
                 currentPage < totalPages && moveToNextPage(currentPage + 1)
               }
@@ -106,7 +106,7 @@ const Pagination = ({
               />
             </Box>
             <Box
-              className={`flex items-center space-x-1 rounded-lg px-2 py-1 ${
+              className={`space-x-space-1 px-space-2 py-space-1 rounded-medium flex items-center ${
                 isLastPage
                   ? 'text-destructive-300 pointer-events-none'
                   : 'text-bar_back hover:bg-primary-300 cursor-pointer'
@@ -120,7 +120,7 @@ const Pagination = ({
               />
             </Box>
           </Box>
-          <span className="textColor2 mr-2 text-sm">
+          <span className="textColor2 mr-space-2 text-sm">
             Total {dataType}: {format.number(totalItems)}
           </span>
         </Box>

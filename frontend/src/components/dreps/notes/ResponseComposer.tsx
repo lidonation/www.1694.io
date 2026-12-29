@@ -135,17 +135,17 @@ function ResponseDraft({
     >
       {({ descriptionId, picker, feedback, uploading, clearFeedback }) => (
         <form
-          className="space-y-3"
+          className="space-y-space-3"
           onSubmit={(event) => {
             event.preventDefault();
             if (!uploading) void send(clearFeedback);
           }}
         >
-          <Field disabled={pending} className="space-y-2">
+          <Field disabled={pending} className="space-y-space-2">
             {preview ? (
               <section
                 aria-label={t('previewTitle')}
-                className="border-border-control bg-surface-raised rounded-medium border p-4"
+                className="border-border-control bg-surface-raised rounded-medium p-space-4 border"
                 translate="no"
               >
                 <UserMarkdown source={text} uploads={uploads} />

@@ -101,16 +101,16 @@ function VolunteerForm() {
   }
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-space-3">
       <form
         hidden={state === 'received'}
         action={endpoint()}
         method="post"
         onSubmit={submit}
-        className="space-y-3"
+        className="space-y-space-3"
       >
         <p>{t('privacy')}</p>
-        <p className="flex flex-wrap gap-x-4 gap-y-2">
+        <p className="gap-x-space-4 gap-y-space-2 flex flex-wrap">
           <a className="underline" href={translationSiteUrl}>
             {t('register')}
           </a>

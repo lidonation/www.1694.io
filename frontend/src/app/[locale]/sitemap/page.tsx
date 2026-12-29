@@ -47,7 +47,7 @@ export default async function Page({ params }: Props) {
           })),
         })}
       />
-      <div className="py-10">
+      <div className="py-space-7">
         <h1 className="type-title-xl">{t('title')}</h1>
         <p className="type-body-large text-text-secondary mt-space-3 mb-space-8">
           {t('lead')}

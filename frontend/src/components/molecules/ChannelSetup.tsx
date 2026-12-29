@@ -90,12 +90,12 @@ export function ChannelSetup({
         <>
           <p>{m('StepAccountDetail', { address: link?.address ?? '' })}</p>
           {link?.code && link.number && (
-            <div className="mt-2">
+            <div className="mt-space-2">
               <p>{m('StepCode', { number: link.number })}</p>
-              <div className="mt-1 flex flex-wrap items-center gap-2">
+              <div className="mt-space-1 gap-space-2 flex flex-wrap items-center">
                 <code
                   translate="no"
-                  className="type-body-strong bg-surface-sunken rounded-small px-2 py-1 font-mono tracking-widest"
+                  className="type-body-strong bg-surface-sunken rounded-small px-space-2 py-space-1 font-mono tracking-widest"
                 >
                   {link.code}
                 </code>
@@ -108,14 +108,14 @@ export function ChannelSetup({
               </div>
               <p
                 role="status"
-                className="type-caption text-text-secondary mt-1 empty:hidden"
+                className="type-caption text-text-secondary mt-space-1 empty:hidden"
               >
                 {copied === link.code ? m('CodeCopied') : ''}
               </p>
             </div>
           )}
           {link && (
-            <div className="mt-2 flex flex-wrap items-center gap-2">
+            <div className="mt-space-2 gap-space-2 flex flex-wrap items-center">
               {link.url && (
                 <Button variant="primary" href={link.url} external>
                   {m('Open')}
@@ -126,10 +126,10 @@ export function ChannelSetup({
               </Button>
             </div>
           )}
-          <p className="type-caption text-text-secondary mt-2">
+          <p className="type-caption text-text-secondary mt-space-2">
             <span
               aria-hidden="true"
-              className="bg-status-info mr-2 inline-block size-2 animate-pulse rounded-full motion-reduce:animate-none"
+              className="bg-status-info mr-space-2 rounded-pill inline-block size-2 animate-pulse motion-reduce:animate-none"
             />
             {m('StepAccountWaiting')}
           </p>
@@ -142,7 +142,7 @@ export function ChannelSetup({
       body: connected && !delivered && (
         <>
           <p>{m('StepReachDetail')}</p>
-          <div className="mt-2 flex flex-wrap gap-2">
+          <div className="mt-space-2 gap-space-2 flex flex-wrap">
             {invite && (
               <Button variant="secondary" href={invite} external>
                 {m('JoinServer')}
@@ -155,11 +155,11 @@ export function ChannelSetup({
             )}
           </div>
           {install && (
-            <p className="type-caption text-text-secondary mt-1">
+            <p className="type-caption text-text-secondary mt-space-1">
               {m('InstallHint')}
             </p>
           )}
-          <div className="mt-3">
+          <div className="mt-space-3">
             <Button
               variant="primary"
               disabled={test === 'sending'}
@@ -176,7 +176,10 @@ export function ChannelSetup({
             </Button>
           </div>
           {(test === 'failed' || test === 'wait' || test === 'error') && (
-            <p role="alert" className="type-caption text-status-danger mt-2">
+            <p
+              role="alert"
+              className="type-caption text-status-danger mt-space-2"
+            >
               {m(
                 test === 'failed'
                   ? 'TestFailed'
@@ -195,7 +198,7 @@ export function ChannelSetup({
       body: delivered && (
         <>
           <p>{m('TestDelivered')}</p>
-          <div className="mt-2">
+          <div className="mt-space-2">
             <Button variant="primary" onClick={onClose}>
               {m('Finish')}
             </Button>
@@ -209,9 +212,9 @@ export function ChannelSetup({
     <section
       data-testid={`${channel}-setup`}
       aria-labelledby={`${channel}-setup-title`}
-      className="border-border-subtle bg-surface-raised rounded-medium border p-4"
+      className="border-border-subtle bg-surface-raised rounded-medium p-space-4 border"
     >
-      <div className="flex items-start justify-between gap-3">
+      <div className="gap-space-3 flex items-start justify-between">
         <h3 id={`${channel}-setup-title`} className="type-body-strong">
           {m('SetupTitle')}
         </h3>
@@ -225,13 +228,13 @@ export function ChannelSetup({
       <p role="status" className="sr-only">
         {delivered ? m('TestDelivered') : connected ? m('StepAccountDone') : ''}
       </p>
-      <ol className="mt-3">
+      <ol className="mt-space-3">
         {steps.map((step, index) => (
           <li
             key={step.title}
             aria-current={step.state === 'current' ? 'step' : undefined}
             data-step-state={step.state}
-            className="relative flex gap-3 pb-4 last:pb-0"
+            className="gap-space-3 pb-space-4 relative flex last:pb-0"
           >
             {index < steps.length - 1 && (
               <span
@@ -247,7 +250,7 @@ export function ChannelSetup({
             <span
               aria-hidden="true"
               className={cx(
-                'type-caption-strong flex size-7 shrink-0 items-center justify-center rounded-full border-2',
+                'type-caption-strong rounded-pill flex size-7 shrink-0 items-center justify-center border-2',
                 step.state === 'done' &&
                   'border-status-success bg-status-success-bg text-status-success',
                 step.state === 'current' &&
@@ -262,7 +265,7 @@ export function ChannelSetup({
                 index + 1
               )}
             </span>
-            <div className="min-w-0 flex-1 pt-0.5">
+            <div className="pt-space-1 min-w-0 flex-1">
               <p
                 className={cx(
                   'type-body-strong',
@@ -282,7 +285,7 @@ export function ChannelSetup({
                 </span>
               </p>
               {step.body && (
-                <div className="type-body-small text-text-primary mt-1">
+                <div className="type-body-small text-text-primary mt-space-1">
                   {step.body}
                 </div>
               )}

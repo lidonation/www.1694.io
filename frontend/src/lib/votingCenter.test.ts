@@ -3,7 +3,6 @@ import type { QueueAction } from '@/services/requests/votingCenter';
 import {
   countByFilter,
   forgetDraft,
-  lovelaceAsAda,
   orderQueue,
   queueStatus,
   readDraft,
@@ -91,9 +90,4 @@ test.each<[QueueOrder, number[]]>([
   expect(orderQueue(rows, order).map((r) => r.title)).toEqual(
     expected.map((n) => `Action ${n}`),
   );
-});
-
-test('lovelace converts to an exact ada decimal string', () => {
-  expect(lovelaceAsAda('0')).toBe('0.000000');
-  expect(lovelaceAsAda('18400000123456789')).toBe('18400000123.456789');
 });

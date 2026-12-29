@@ -6,14 +6,14 @@ interface ToastCardProps {
 const ToastCard = ({ type, text }: ToastCardProps) => {
   return (
     <div
-      className={`w-inherit flex flex-row items-center gap-10 border-l-8 py-3 ${type === 'warning' ? 'border-l-orange-300' : 'border-l-green-300'} bg-white`}
+      className={`w-inherit gap-space-7 py-space-3 flex flex-row items-center border-l-8 ${type === 'warning' ? 'border-l-orange-300' : 'border-l-green-300'} bg-white`}
     >
       <img
-        className="mx-3 lg:mx-7"
+        className="mx-space-3 lg:mx-space-6"
         src={`/svgs/toastsvgs/${type === 'warning' ? 'alert-triangle.svg' : 'notes.svg'}`}
         alt="Alert icon"
       />
-      <div className="flex flex-col gap-2 text-black">
+      <div className="gap-space-2 flex flex-col text-black">
         <p className="text-xl font-black">
           {type === 'warning' ? 'Warning' : 'Note'}
         </p>

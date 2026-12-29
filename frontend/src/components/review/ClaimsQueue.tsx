@@ -103,7 +103,7 @@ export function ClaimsList() {
           key: 'state',
           header: 'State',
           cell: (claim) => (
-            <span className="flex flex-wrap items-center gap-1">
+            <span className="gap-space-1 flex flex-wrap items-center">
               <span>{claimState(claim, stake)}</span>
               {claim.entity.managers ? (
                 <Badge kind="warning">Already managed</Badge>
@@ -323,7 +323,7 @@ function ClaimPage({
         }
         writes={saved ? saved.writes : undefined}
         footer={
-          <div className="flex flex-col gap-3">
+          <div className="gap-space-3 flex flex-col">
             {approved ? (
               <p className="type-body-small text-text-secondary">
                 A decision cannot be undone here. To end this account’s access,
@@ -478,7 +478,7 @@ function ClaimPage({
                   ],
                   [
                     'Signed in with',
-                    <span key="s" className="flex flex-col gap-1">
+                    <span key="s" className="gap-space-1 flex flex-col">
                       <code className="type-mono-small wrap-anywhere">
                         {claim.stakeKey}
                       </code>
@@ -496,7 +496,10 @@ function ClaimPage({
                 rows={[
                   [
                     'Address',
-                    <span key="a" className="flex flex-col items-start gap-1">
+                    <span
+                      key="a"
+                      className="gap-space-1 flex flex-col items-start"
+                    >
                       <span translate="no">{claim.email}</span>
                       {claim.emailConfirmedAt ? (
                         <Badge kind="success">{`Confirmed ${shortDateTime(claim.emailConfirmedAt)}`}</Badge>

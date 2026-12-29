@@ -3,10 +3,10 @@
 import { useId, type ReactNode } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useLocale, useNow } from 'next-intl';
+import { moneyValues } from '@/components/formatting/Money';
 import { useCycleSummary } from '@/hooks/useCycleSummary';
 import { cx } from '@/components/ui/classes';
 import { fundingCycleQuery } from '@/hooks/useFundingCycle';
-import { adaValue, lovelaceAdaValue } from '@/lib/valueFormatters';
 import { DateValue } from '@/components/formatting/Values';
 import { Alert } from '@/components/ui/Alert';
 import { Skeleton } from '@/components/ui/LoadingPlaceholder';
@@ -243,8 +243,7 @@ export function CycleSummaryCards({
   const now = useNow({ updateInterval: 60_000 }).getTime();
   const id = useId();
   const count = (value: number) => new Intl.NumberFormat(locale).format(value);
-  const ada = (value: string) =>
-    adaValue(lovelaceAdaValue(value), locale, 'full', 'signing');
+  const ada = (lovelace: string) => ({ lovelace, context: 'signing' }) as const;
   const compare = (metric: SummaryMetric) =>
     data?.bySource.find((row) => row.metric === metric);
   const figure = (
@@ -290,9 +289,9 @@ export function CycleSummaryCards({
     details: 'value' in value && (
       <>
         <p>
-          {t('returnedSentence', {
-            amount: ada(value.value.amount),
+          {t.rich('returnedSentence', {
             count: value.value.transactions.length,
+            ...moneyValues({ amount: ada(value.value.amount) }),
           })}
         </p>
         <p>{value.value.scanned}</p>
@@ -379,15 +378,19 @@ export function CycleSummaryCards({
           <>
             {'value' in payments.paid && 'value' in payments.awarded && (
               <p>
-                {t('paymentsSentence', {
-                  paid: ada(payments.paid.value),
-                  awarded: ada(payments.awarded.value),
+                {t.rich('paymentsSentence', {
+                  ...moneyValues({
+                    paid: ada(payments.paid.value),
+                    awarded: ada(payments.awarded.value),
+                  }),
                 })}
               </p>
             )}
             {'value' in payments.awarded && !('value' in payments.paid) && (
               <p>
-                {t('awardedSentence', { awarded: ada(payments.awarded.value) })}
+                {t.rich('awardedSentence', {
+                  ...moneyValues({ awarded: ada(payments.awarded.value) }),
+                })}
               </p>
             )}
             {compare('awarded_ada')?.reportState === 'reported' && (
@@ -524,9 +527,11 @@ export function CycleSummaryCards({
         missing: missingDetail(paid.received, t('received')),
         details: 'value' in paid.distributed && 'value' in paid.received && (
           <p>
-            {t('distributedSentence', {
-              amount: ada(paid.distributed.value),
-              received: ada(paid.received.value),
+            {t.rich('distributedSentence', {
+              ...moneyValues({
+                amount: ada(paid.distributed.value),
+                received: ada(paid.received.value),
+              }),
             })}
           </p>
         ),
@@ -569,9 +574,9 @@ export function CycleSummaryCards({
         details: 'value' in c.submissions.count &&
           'value' in c.submissions.requested && (
             <p>
-              {t('submittedSentence', {
+              {t.rich('submittedSentence', {
                 count: count(c.submissions.count.value),
-                amount: ada(c.submissions.requested.value),
+                ...moneyValues({ amount: ada(c.submissions.requested.value) }),
               })}
             </p>
           ),
@@ -646,9 +651,11 @@ export function CycleSummaryCards({
         details: 'value' in limit.requested && 'value' in limit.limit && (
           <>
             <p>
-              {t('limitSentence', {
-                amount: ada(limit.requested.value),
-                limit: ada(limit.limit.value),
+              {t.rich('limitSentence', {
+                ...moneyValues({
+                  amount: ada(limit.requested.value),
+                  limit: ada(limit.limit.value),
+                }),
               })}
             </p>
             {BigInt(limit.requested.value) > BigInt(limit.limit.value) && (

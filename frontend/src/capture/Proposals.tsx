@@ -96,7 +96,7 @@ export function ProposalCapture({
     );
   else if (surface === 'decision')
     content = (
-      <div className="space-y-6">
+      <div className="space-y-space-5">
         {(['dao-member-vote', 'committee', 'drep-poll'] as const).map(
           (kind) => (
             <DecisionCard
@@ -136,7 +136,7 @@ export function ProposalCapture({
     );
   else
     content = (
-      <div className="space-y-6">
+      <div className="space-y-space-5">
         <ProposalGroupCard
           group={groups[0]}
           groups={groups}
@@ -153,7 +153,7 @@ export function ProposalCapture({
   return (
     <div
       data-proposal-capture={surface}
-      className="bg-surface-page text-text-primary mx-auto max-w-7xl min-w-0 p-4"
+      className="bg-surface-page text-text-primary p-space-4 mx-auto max-w-7xl min-w-0"
     >
       {content}
     </div>

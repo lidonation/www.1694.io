@@ -220,7 +220,7 @@ export function ProposalToolbar({
             <PopoverContent
               align="start"
               sideOffset={4}
-              className="rounded-medium border-border-control bg-surface-raised text-text-primary max-h-80 max-w-[calc(100vw-32px)] min-w-55 overflow-y-auto border p-4"
+              className="rounded-medium border-border-control bg-surface-raised text-text-primary p-space-4 max-h-80 max-w-[calc(100vw-32px)] min-w-55 overflow-y-auto border"
             >
               <PopoverTitle className="sr-only">{filter.label}</PopoverTitle>
               <FilterFields filters={[filter]} query={query} write={write} />

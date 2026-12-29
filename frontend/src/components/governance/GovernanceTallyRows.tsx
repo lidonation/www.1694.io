@@ -134,14 +134,14 @@ export function GovernanceTallyRows({
   });
 
   let rowLayout =
-    'grid min-w-0 gap-x-4 gap-y-1 md:grid-cols-[10rem_minmax(0,1fr)]';
-  if (stacked) rowLayout = 'grid min-w-0 gap-y-1';
-  if (compact) rowLayout = 'flex min-w-0 flex-wrap gap-x-2 gap-y-1';
+    'grid min-w-0 gap-x-space-4 gap-y-space-1 md:grid-cols-[10rem_minmax(0,1fr)]';
+  if (stacked) rowLayout = 'grid min-w-0 gap-y-space-1';
+  if (compact) rowLayout = 'flex min-w-0 flex-wrap gap-x-space-2 gap-y-space-1';
   return (
     <div
       role="group"
       aria-labelledby={labelId}
-      className="flex min-w-0 flex-col gap-3"
+      className="gap-space-3 flex min-w-0 flex-col"
     >
       <p
         id={labelId}
@@ -154,8 +154,8 @@ export function GovernanceTallyRows({
       <ul
         className={
           compact
-            ? 'm-0 flex min-w-0 list-none flex-wrap gap-x-4 gap-y-1 p-0'
-            : 'm-0 flex min-w-0 list-none flex-col gap-3 p-0'
+            ? 'gap-x-space-4 gap-y-space-1 m-0 flex min-w-0 list-none flex-wrap p-0'
+            : 'gap-space-3 m-0 flex min-w-0 list-none flex-col p-0'
         }
       >
         {results.map(({ body, row, result }) => {
@@ -164,7 +164,7 @@ export function GovernanceTallyRows({
               <span className="type-caption-strong text-text-primary">
                 {t(`body.${body}`)}
               </span>
-              <div className="flex min-w-0 flex-col gap-2">
+              <div className="gap-space-2 flex min-w-0 flex-col">
                 <p className="type-caption text-text-secondary wrap-anywhere">
                   {result.text}
                 </p>
@@ -246,7 +246,7 @@ function TallyBar({
     <div
       data-tally-bar=""
       aria-hidden="true"
-      className="relative flex h-2 w-full min-w-0 gap-0.5"
+      className="gap-space-1 relative flex h-2 w-full min-w-0"
     >
       {segments.map((segment, index) => {
         const last = index === segments.length - 1;
@@ -254,7 +254,7 @@ function TallyBar({
           <span
             key={segment.key}
             data-tally-segment={segment.key}
-            className={`${segment.className} h-full min-w-[4px] rounded-full ${last ? 'flex-1' : ''}`}
+            className={`${segment.className} rounded-pill h-full min-w-[4px] ${last ? 'flex-1' : ''}`}
             style={
               last
                 ? undefined

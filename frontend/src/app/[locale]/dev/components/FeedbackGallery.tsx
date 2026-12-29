@@ -20,9 +20,9 @@ export function FeedbackGallery() {
   const t = useTranslations('feedback');
   const card = useRef<HTMLDivElement>(null);
   return (
-    <div className="flex min-w-0 flex-col gap-6" data-feedback-gallery="">
+    <div className="gap-space-5 flex min-w-0 flex-col" data-feedback-gallery="">
       <h3 className="type-title-sm">Status and feedback</h3>
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="gap-space-3 flex flex-wrap items-center">
         {kinds.map((kind) => (
           <Badge key={kind} kind={kind}>
             {kind}
@@ -31,14 +31,14 @@ export function FeedbackGallery() {
         <NetworkLabel network="mainnet" />
         <NetworkLabel network="preview" />
       </div>
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="gap-space-5 grid md:grid-cols-2">
         {(['info', 'warning', 'danger', 'success'] as const).map((kind) => (
           <Alert key={kind} kind={kind} title={`${kind}: chain data`}>
             Figures come from recorded on-chain activity.
           </Alert>
         ))}
       </div>
-      <div className="grid gap-5 md:grid-cols-3">
+      <div className="gap-space-5 grid md:grid-cols-3">
         <StatePanel
           title="No DReps found"
           actions={[
@@ -60,7 +60,7 @@ export function FeedbackGallery() {
           This page may have moved or no longer exist.
         </StatePanel>
       </div>
-      <div className="border-border-subtle bg-surface-raised rounded-lg border p-5 md:max-w-90">
+      <div className="border-border-subtle bg-surface-raised p-space-5 rounded-medium border md:max-w-90">
         <LoadingPlaceholder label="Loading DReps…">
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-4 w-5/6" />
@@ -70,9 +70,9 @@ export function FeedbackGallery() {
       <div
         ref={card}
         data-info-card=""
-        className="border-border-subtle bg-surface-raised flex min-w-0 flex-col gap-4 rounded-lg border p-5 md:max-w-90"
+        className="border-border-subtle bg-surface-raised gap-space-4 p-space-5 rounded-medium flex min-w-0 flex-col border md:max-w-90"
       >
-        <h4 className="type-title-sm flex items-center justify-between gap-6">
+        <h4 className="type-title-sm gap-space-5 flex items-center justify-between">
           {t('amountsTitle')}
           <InfoBubble
             label={t('aboutAmounts')}
@@ -85,7 +85,7 @@ export function FeedbackGallery() {
         <p className="type-body-small text-text-secondary">
           {t('amountsDescription')}
         </p>
-        <h4 className="type-title-sm flex items-center justify-between gap-6">
+        <h4 className="type-title-sm gap-space-5 flex items-center justify-between">
           {t('votesTitle')}
           <InfoBubble
             label={t('aboutVotes')}

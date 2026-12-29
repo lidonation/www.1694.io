@@ -36,8 +36,8 @@ function Example({ name, label, text, reader }: (typeof fields)[number]) {
   const [value, setValue] = useState<string>(text);
   const editor = useRef<MarkdownEditorHandle>(null);
   return (
-    <section data-example={name} className="grid gap-6 lg:grid-cols-2">
-      <Field className="flex min-w-0 flex-col gap-2">
+    <section data-example={name} className="gap-space-5 grid lg:grid-cols-2">
+      <Field className="gap-space-2 flex min-w-0 flex-col">
         <FieldLabel className="type-label">{label}</FieldLabel>
         <MarkdownEditor
           ref={editor}
@@ -57,7 +57,7 @@ function Example({ name, label, text, reader }: (typeof fields)[number]) {
           }
         />
       </Field>
-      <div className="min-w-0 space-y-4">
+      <div className="space-y-space-4 min-w-0">
         <div data-reader>
           {reader === 'site' ? (
             <UserMarkdown source={value} />
@@ -75,7 +75,7 @@ function Example({ name, label, text, reader }: (typeof fields)[number]) {
 
 export default function MarkdownEditorFixture() {
   return (
-    <div className="bg-surface-page text-text-primary min-h-screen space-y-10 p-4 md:p-8">
+    <div className="bg-surface-page text-text-primary space-y-space-7 p-space-4 md:p-space-6 min-h-screen">
       <h1 className="type-title-xl">Markdown editor</h1>
       {fields.map((field) => (
         <Example key={field.name} {...field} />

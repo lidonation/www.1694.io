@@ -1,5 +1,6 @@
 'use client';
-import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
+import { moneyValues } from '@/components/formatting/Money';
 import { useChartTranslations } from '@/components/charts/useChartTranslations';
 import { ChartCard } from '@/components/charts/ChartCard';
 import { ChartDataTable } from '@/components/charts/ChartDataTable';
@@ -8,7 +9,7 @@ import { actionTypes } from '@/lib/governanceActionParams';
 import { actionTypeKeys } from '@/components/governance/actionPresentation';
 import { analyticsCalendar, epochBoundary } from '@/lib/analyticsEpochs';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
-import { adaValue, lovelaceAdaValue } from '@/lib/valueFormatters';
+import { lovelaceAdaValue } from '@/lib/valueFormatters';
 import { seriesColors } from '@/components/charts/SeriesMark';
 import type { AnalyticsContent, AnalyticsPeriod } from './analytics.types';
 import type { GovernanceActionsAnalyticsResponse as Response } from './governanceActionsAnalytics.types';
@@ -57,7 +58,6 @@ export function useGovernanceActionsContent(
   const reference = useTranslations('governanceReference');
   const chartCopy = useChartTranslations();
   const format = useFormatter();
-  const locale = useLocale();
   const name = (type: ActionType) => reference(`type.${actionTypeKeys[type]}`);
   const count = (value: number | null | undefined) =>
     value === null || value === undefined ? '—' : format.number(value);
@@ -270,7 +270,7 @@ export function useGovernanceActionsContent(
               series={outcomes.map((key) => ({ key, label: t(key) }))}
               rows={rows.length ? [row(selected.to, totals)] : []}
               chartContent={
-                <div className="space-y-5">
+                <div className="space-y-space-5">
                   {rows.map((r) => (
                     <div key={r.type} data-outcome-type={r.type}>
                       <h4 className="type-label">{name(r.type)}</h4>
@@ -278,7 +278,7 @@ export function useGovernanceActionsContent(
                         <>
                           <div
                             aria-hidden="true"
-                            className="mt-2 flex h-3 overflow-hidden rounded"
+                            className="mt-space-2 rounded-small flex h-3 overflow-hidden"
                           >
                             {outcomes.map((key, i) => (
                               <span
@@ -290,7 +290,7 @@ export function useGovernanceActionsContent(
                               />
                             ))}
                           </div>
-                          <p className="type-body-small mt-2">
+                          <p className="type-body-small mt-space-2">
                             {t(
                               'outcomeFigures',
                               Object.fromEntries(
@@ -300,7 +300,7 @@ export function useGovernanceActionsContent(
                           </p>
                         </>
                       ) : (
-                        <p className="type-body-small mt-2">
+                        <p className="type-body-small mt-space-2">
                           {t('noneSubmitted')}
                         </p>
                       )}
@@ -425,15 +425,18 @@ export function useGovernanceActionsContent(
               }}
             >
               {available ? (
-                <ul className="border-border-subtle mt-4 divide-y">
+                <ul className="border-border-subtle mt-space-4 divide-y">
                   {actionTypes.map((type) => {
                     const summary = actions?.timing.byType.find(
                       (r) => r.type === type,
                     );
                     return (
-                      <li key={type} className="border-border-subtle py-3">
+                      <li
+                        key={type}
+                        className="border-border-subtle py-space-3"
+                      >
                         <h4 className="type-label">{name(type)}</h4>
-                        <p className="type-body-small mt-1">
+                        <p className="type-body-small mt-space-1">
                           {timingDescription(summary)}
                         </p>
                       </li>
@@ -480,13 +483,10 @@ export function useGovernanceActionsContent(
             rows={rows}
             sentence={() =>
               latest
-                ? t('depositSentence', {
-                    amount: adaValue(
-                      lovelaceAdaValue(latest.amount),
-                      locale,
-                      'full',
-                      'signing',
-                    ),
+                ? t.rich('depositSentence', {
+                    ...moneyValues({
+                      amount: { lovelace: latest.amount, context: 'signing' },
+                    }),
                     epoch: latest.epoch,
                   })
                 : chartCopy('empty')

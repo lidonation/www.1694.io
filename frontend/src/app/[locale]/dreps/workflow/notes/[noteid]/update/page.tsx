@@ -17,7 +17,7 @@ function EditorPage({ noteId }: { noteId: number }) {
   return (
     <div
       data-note-composer-page=""
-      className="text-text-primary min-w-0 space-y-6 py-6"
+      className="text-text-primary space-y-space-5 py-space-5 min-w-0"
     >
       <Breadcrumbs
         items={[

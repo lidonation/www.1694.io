@@ -250,14 +250,14 @@ function OwnerSettings({
           <DialogContent
             initialFocus={() => document.getElementById(cancelId)}
             finalFocus={() => retiredHeading.current ?? undefined}
-            className="border-border-subtle bg-surface-raised text-text-primary rounded-large gap-space-4 p-space-5 fixed inset-0 m-auto flex max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg flex-col overflow-y-auto border shadow-xl backdrop:bg-black/50"
+            className="border-border-subtle bg-surface-raised text-text-primary rounded-large gap-space-4 p-space-5 backdrop:bg-overlay-scrim fixed inset-0 m-auto flex max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg flex-col overflow-y-auto border shadow-xl"
           >
             <DialogTitle className="type-title-lg">
               {t('retireTitle')}
             </DialogTitle>
             {!retired && (
               <>
-                <ul className="type-body-small text-text-secondary list-disc space-y-2 ps-5">
+                <ul className="type-body-small text-text-secondary space-y-space-2 ps-space-5 list-disc">
                   {(['votes', 'delegators', 'deposit', 'fee'] as const).map(
                     (item) => (
                       <li key={item}>{t(item)}</li>

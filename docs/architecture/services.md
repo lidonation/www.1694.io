@@ -4,7 +4,7 @@
 | --- | --- | --- |
 | `frontend` (Next.js) | Serves the site | 1 on Preview, 2 in production |
 | `backend` (NestJS) | Answers API requests and webhooks, and nothing else | 2 on Preview, 1 in production |
-| `public-api` (the backend image, `src/public-api/main.js`) | Answers `/v1` for other people's apps, and nothing else | 2 where it is on; off in production until #906 |
+| `public-api` (the backend image, `src/public-api/main.js`) | Answers `/v1` for other people's apps, and nothing else | 2 where it is on; off everywhere until #906 |
 | `queue-backend` (NestJS, BullMQ) | Runs every [recurring job](../recurring-jobs.md) and the [queue dashboard](../queue-dashboard.md) | 1 on Preview, 2 in production |
 
 PostgreSQL holds what must last. Redis holds queues, shared caches and short locks. Chain data is

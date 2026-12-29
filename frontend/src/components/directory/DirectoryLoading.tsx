@@ -16,12 +16,12 @@ export function DirectoryLoading({ page = 1 }: { page?: number }) {
         <div className="mb-space-4 flex h-6 items-center">
           <Skeleton className="h-4 w-32" />
         </div>
-        <div className="mb-space-4 flex h-6 items-center gap-2">
+        <div className="mb-space-4 gap-space-2 flex h-6 items-center">
           <Skeleton className="h-4 w-28" />
           <Skeleton className="h-4 w-40" />
         </div>
         <div className="rounded-medium border-border-subtle bg-surface-raised hidden overflow-hidden border md:block">
-          <div className="bg-surface-sunken flex h-10 items-center justify-between gap-4 px-3">
+          <div className="bg-surface-sunken gap-space-4 px-space-3 flex h-10 items-center justify-between">
             <Skeleton className="h-3 w-16" />
             <Skeleton className="h-3 w-20" />
             <Skeleton className="h-3 w-16" />
@@ -30,10 +30,10 @@ export function DirectoryLoading({ page = 1 }: { page?: number }) {
             <div
               key={index}
               data-directory-loader-row="table"
-              className="border-border-subtle flex h-[92px] items-center gap-3 border-t px-3 lg:h-[68px]"
+              className="border-border-subtle gap-space-3 px-space-3 flex h-[92px] items-center border-t lg:h-[68px]"
             >
-              <Skeleton className="size-10 shrink-0 rounded-full" />
-              <div className="flex min-w-0 flex-1 flex-col gap-2">
+              <Skeleton className="rounded-pill size-10 shrink-0" />
+              <div className="gap-space-2 flex min-w-0 flex-1 flex-col">
                 <Skeleton className="h-4 w-2/5" />
                 <Skeleton className="h-3 w-1/4" />
                 <Skeleton className="h-4 w-12 lg:hidden" />
@@ -44,22 +44,22 @@ export function DirectoryLoading({ page = 1 }: { page?: number }) {
             </div>
           ))}
         </div>
-        <div className="flex flex-col gap-3 md:hidden">
+        <div className="gap-space-3 flex flex-col md:hidden">
           {rows.map((index) => (
             <div
               key={index}
               data-directory-loader-row="card"
-              className="rounded-medium border-border-subtle bg-surface-raised border p-4"
+              className="rounded-medium border-border-subtle bg-surface-raised p-space-4 border"
             >
-              <div className="flex items-start gap-3">
-                <Skeleton className="size-10 shrink-0 rounded-full" />
+              <div className="gap-space-3 flex items-start">
+                <Skeleton className="rounded-pill size-10 shrink-0" />
                 <div className="grid min-w-0 flex-1 grid-rows-[1.5rem_1rem_1.5rem] items-center">
                   <Skeleton className="h-4 w-2/3" />
                   <Skeleton className="h-3 w-1/2" />
                   <Skeleton className="h-4 w-12" />
                 </div>
               </div>
-              <div className="mt-4 grid gap-2">
+              <div className="mt-space-4 gap-space-2 grid">
                 {[0, 1, 2, 3].map((figure) => (
                   <div
                     key={figure}

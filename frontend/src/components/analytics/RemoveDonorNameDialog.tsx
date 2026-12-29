@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
+import { moneyValues } from '@/components/formatting/Money';
 import { Modal } from '@/components/ui/Modal';
 import { Button } from '@/components/ui/Button';
 import { useAuth } from '@/context/authContext';
@@ -10,7 +11,7 @@ import { longDateValue } from '@/lib/valueFormatters';
 import { showDonorName } from '@/lib/donorNameCache';
 import { removeDonorName } from '@/services/requests/donorNames';
 import { DialogSection } from './DialogSection';
-import { shortAddress, shortHash, useWholeAda } from './donationFormat';
+import { shortAddress, shortHash, wholeAda } from './donationFormat';
 
 export interface RemoveDonorNameDialogProps {
   donation: {
@@ -38,7 +39,6 @@ export function RemoveDonorNameDialog({
   const t = useTranslations('donorNaming');
   const line = useTranslations('donorLine');
   const locale = useLocale();
-  const ada = useWholeAda();
   const client = useQueryClient();
   const { accountInfo } = useAuth();
   const [state, setState] = useState<'confirm' | 'removed' | 'failed'>(
@@ -52,9 +52,9 @@ export function RemoveDonorNameDialog({
       mounted.current = false;
     };
   }, []);
-  const summary = t('donationSummary', {
+  const summary = t.rich('donationSummary', {
     transaction: shortHash(donation.transaction),
-    amount: ada(donation.amount),
+    ...moneyValues({ amount: wholeAda(donation.amount) }),
     date: longDateValue(donation.date, locale) ?? line('dateUnknown'),
   });
   const remove = async () => {
@@ -98,7 +98,7 @@ export function RemoveDonorNameDialog({
         )
       }
     >
-      <div className="grid min-w-0 gap-4 pb-1">
+      <div className="gap-space-4 pb-space-1 grid min-w-0">
         <p>{removed ? t('removedBody') : t('removeBody', { name })}</p>
         <DialogSection label={t('donation')}>
           <p className="type-mono-small wrap-anywhere">{summary}</p>

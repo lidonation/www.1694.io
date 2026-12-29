@@ -18,7 +18,7 @@ describe('SelectButton', () => {
     expect(trigger).toHaveTextContent('English');
     expect(trigger).toHaveClass(
       'min-h-10',
-      'py-2',
+      'py-space-2',
       'text-start',
       'rounded-pill',
       'border-border-control',

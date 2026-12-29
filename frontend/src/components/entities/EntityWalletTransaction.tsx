@@ -7,7 +7,8 @@ import {
   type ComponentProps,
   type ReactNode,
 } from 'react';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
+import { moneyValues } from '@/components/formatting/Money';
 import { ActionId } from '@/components/governance/ActionId';
 import { shortenVoterId } from '@/components/voters/voterPresentation';
 import { Alert } from '@/components/ui/Alert';
@@ -121,9 +122,6 @@ type TransactionFailure = Exclude<
 const refusalCode = (error: unknown) =>
   error instanceof WalletLinkRequestError ? error.code : null;
 
-const ada = (lovelace: string, locale: string, digits: number) =>
-  `₳\u00a0${new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(Number(lovelace) / 1_000_000)}`;
-
 /**
  * Spec 17 section 8.2 steps 4 and 5: a script address proves control with its
  * own transaction. The cost is shown before anything is issued; the page shows
@@ -152,7 +150,6 @@ export function EntityWalletTransaction({
   const wallets = useTranslations('entityWallets');
   const signing = useTranslations('entityWalletSigning');
   const parts = useEntityTranslations();
-  const locale = useLocale();
   const date = useEntityDate();
   // The device's clock, read when the dialog opens and each minute after.
   const [now, setNow] = useState(() => Date.now());
@@ -252,7 +249,7 @@ export function EntityWalletTransaction({
   const cost =
     start.view === 'cost' || start.view === 'issuing' ? start.cost : null;
   const address = (
-    <div className="flex min-w-0 flex-col gap-1">
+    <div className="gap-space-1 flex min-w-0 flex-col">
       <h3 className="type-label text-text-secondary">{t('returnAddress')}</h3>
       <ActionId
         id={target.stakeAddress}
@@ -339,15 +336,32 @@ export function EntityWalletTransaction({
         <p>{t('costLead')}</p>
         {cost.kind !== 'native_script' && <p>{t('personFirst')}</p>}
         {address}
-        <section className="flex flex-col gap-2" data-transaction-cost>
+        <section className="gap-space-2 flex flex-col" data-transaction-cost>
           <h3 className="type-body-strong">{t('costHeading')}</h3>
-          <ul className="flex list-disc flex-col gap-1 ps-5">
-            <li>{t('fee', { amount: ada(cost.feeLovelace, locale, 1) })}</li>
+          <ul className="gap-space-1 ps-space-5 flex list-disc flex-col">
+            <li>
+              {t.rich(
+                'fee',
+                moneyValues({
+                  amount: {
+                    // An estimate, to a tenth of an ada.
+                    value: (Number(cost.feeLovelace) / 1_000_000).toFixed(1),
+                    context: 'plain',
+                  },
+                }),
+              )}
+            </li>
             {cost.depositLovelace && (
               <li>
-                {t('deposit', {
-                  amount: ada(cost.depositLovelace, locale, 6),
-                })}
+                {t.rich(
+                  'deposit',
+                  moneyValues({
+                    amount: {
+                      lovelace: cost.depositLovelace,
+                      context: 'plain',
+                    },
+                  }),
+                )}
               </li>
             )}
             <li>{t('charge')}</li>
@@ -380,11 +394,11 @@ export function EntityWalletTransaction({
       <>
         <p>{t('includeLead')}</p>
         {address}
-        <section className="flex min-w-0 flex-col gap-2">
+        <section className="gap-space-2 flex min-w-0 flex-col">
           <h3 className="type-body-strong">{t('includeHeading')}</h3>
-          <ol className="flex min-w-0 list-decimal flex-col gap-3 ps-5">
+          <ol className="gap-space-3 ps-space-5 flex min-w-0 list-decimal flex-col">
             <li>{t('includeKinds')}</li>
-            <li className="flex min-w-0 flex-col items-start gap-2">
+            <li className="gap-space-2 flex min-w-0 flex-col items-start">
               <span>{t('includeMetadata')}</span>
               <pre
                 className="rounded-medium border-border-subtle bg-surface-sunken p-space-3 w-full min-w-0 border font-mono wrap-anywhere whitespace-pre-wrap select-text"
@@ -414,7 +428,7 @@ export function EntityWalletTransaction({
         <p role="status" className="type-body">
           <span
             aria-hidden="true"
-            className="me-2 inline-block size-4 rounded-full border-2 border-current border-e-transparent motion-safe:animate-spin"
+            className="me-space-2 rounded-pill inline-block size-4 border-2 border-current border-e-transparent motion-safe:animate-spin"
           />
           {t('watching')}
         </p>
@@ -440,11 +454,11 @@ export function EntityWalletTransaction({
     body = (
       <>
         <p>{t('foundLead')}</p>
-        <ol className="flex flex-col gap-3" aria-label={t('stepsLabel')}>
+        <ol className="gap-space-3 flex flex-col" aria-label={t('stepsLabel')}>
           {steps.map(([key, label, detail]) => {
             const done = progress.steps[key];
             return (
-              <li key={key} className="flex items-start gap-3">
+              <li key={key} className="gap-space-3 flex items-start">
                 <Badge
                   kind={done ? 'success' : 'neutral'}
                   outlined={!done}
@@ -465,7 +479,7 @@ export function EntityWalletTransaction({
           })}
         </ol>
         {progress.txHash && (
-          <div className="flex min-w-0 flex-col gap-1">
+          <div className="gap-space-1 flex min-w-0 flex-col">
             <h3 className="type-label text-text-secondary">
               {t('transaction')}
             </h3>
@@ -566,7 +580,7 @@ export function EntityWalletTransaction({
         className="gap-space-4 flex min-w-0 flex-col wrap-anywhere"
         data-transaction-view={view}
       >
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="gap-space-2 flex flex-wrap items-center">
           {badge}
           {view !== 'linked' && <span>{network}</span>}
         </div>

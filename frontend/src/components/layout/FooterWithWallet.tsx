@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { bech32 } from 'bech32';
 import { z } from 'zod';
+import { Money } from '@/components/formatting/Money';
 import Footer from '@/components/atoms/Footer';
 import { Button } from '@/components/ui/Button';
 import {
@@ -35,20 +36,6 @@ const walletSchema = z.object({
     z.object({ transactions: decimal, feesLovelace: decimal.nullable() }),
   ),
 });
-
-function formatAda(lovelace: string, locale: string) {
-  const value = BigInt(lovelace);
-  const scale = BigInt(1_000_000);
-  const whole = new Intl.NumberFormat(locale).format(value / scale);
-  const fraction = value % scale;
-  if (!fraction) return `${whole} ADA`;
-  const separator = new Intl.NumberFormat(locale)
-    .formatToParts(0.1)
-    .find(({ type }) => type === 'decimal')?.value;
-  const digits = fraction.toString().padStart(6, '0').replace(/0+$/, '');
-  const formatDigit = new Intl.NumberFormat(locale, { useGrouping: false });
-  return `${whole}${separator ?? '.'}${Array.from(digits, (digit) => formatDigit.format(BigInt(digit))).join('')} ADA`;
-}
 
 function verifiedAddress(address: string | null | undefined, network: Network) {
   if (!address || address !== address.toLowerCase()) return null;
@@ -88,7 +75,7 @@ function DonationDetails({
     }
   }
   return (
-    <div className="space-y-3 [overflow-wrap:anywhere]">
+    <div className="space-y-space-3 [overflow-wrap:anywhere]">
       <p>{t('purpose')}</p>
       <p>{t('receivingNetwork', { network })}</p>
       {address ? (
@@ -98,7 +85,7 @@ function DonationDetails({
               {address}
             </code>
           </p>
-          <div className="[&>button]:h-auto [&>button]:min-h-11 [&>button]:max-w-full [&>button]:py-2 [&>button]:whitespace-normal">
+          <div className="[&>button]:py-space-2 [&>button]:h-auto [&>button]:min-h-11 [&>button]:max-w-full [&>button]:whitespace-normal">
             <Button type="button" onClick={copy}>
               {t('copyAddress')}
             </Button>
@@ -188,7 +175,7 @@ function NetworkFooter({
   function metric<T, Label extends ReactNode>(
     label: Label,
     entry: z.infer<ReturnType<typeof cached<z.ZodType<T>>>> | undefined,
-    format: (value: T) => string | null,
+    format: (value: T) => ReactNode,
   ): FooterMetric<Label> {
     if (!entry) return { label, state: fallback };
     if (entry.state === 'loading' || entry.state === 'unavailable')
@@ -221,9 +208,9 @@ function NetworkFooter({
       contributions={{
         ...contributions,
         sponsorship: {
-          headline: metric(balanceLabel, balance, (value) =>
-            formatAda(value, locale),
-          ),
+          headline: metric(balanceLabel, balance, (value) => (
+            <Money lovelace={value} context="plain" />
+          )),
           groups: [
             {
               label: t('allTime'),
@@ -235,9 +222,9 @@ function NetworkFooter({
                     new Intl.NumberFormat(locale).format(BigInt(transactions)),
                 ),
                 metric(t('feesCovered'), sponsorship, ({ feesLovelace }) =>
-                  feesLovelace === null
-                    ? null
-                    : formatAda(feesLovelace, locale),
+                  feesLovelace === null ? null : (
+                    <Money lovelace={feesLovelace} context="plain" />
+                  ),
                 ),
               ],
             },

@@ -11,6 +11,7 @@ import messages from '../../../messages/en.json';
 import { expectNoAxeViolations } from './ui/helpers';
 import { PulseEntry } from '@/components/pulse/PulseEntry';
 import type { ActivityItem } from '../../../types/activity';
+import { wholeText } from '@/tests/utils/wholeText';
 vi.mock('@/navigation', () => ({
   Link: ({ children, ...props }: React.ComponentProps<'a'>) => (
     <a {...props}>{children}</a>
@@ -128,9 +129,9 @@ test('Pulse summary has UTC origin, exact shared floor, signed total and plural 
   expect(
     screen.getByRole('heading', { name: '14 small delegations' }),
   ).toBeVisible();
-  expect(screen.getByText('Under ₳ 500 each')).toBeVisible();
+  expect(screen.getByText(wholeText('Under ₳ 500 each'))).toBeVisible();
   expect(screen.getByText('to 9 DReps')).toBeVisible();
-  expect(screen.getByRole('img', { name: /₳\s4,200.25/ })).toBeVisible();
+  expect(screen.getByText(/₳\s4,200.25/)).toBeVisible();
   expect(fetch).not.toHaveBeenCalled();
   await expectNoAxeViolations(view.container);
   view.rerender(ui({ ...group, day: undefined, count: 1, drepCount: 1 }));

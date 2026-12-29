@@ -27,7 +27,7 @@ export interface VersionOption {
 
 function VersionSummary({ option }: { option: VersionOption }) {
   return (
-    <span className="type-caption text-text-secondary flex flex-wrap items-center gap-x-2 gap-y-1">
+    <span className="type-caption text-text-secondary gap-x-space-2 gap-y-space-1 flex flex-wrap items-center">
       <Badge kind={option.badge.kind}>{option.badge.label}</Badge>
       {option.line ? <span>{option.line}</span> : null}
     </span>
@@ -58,16 +58,16 @@ export function VersionPicker({
         if (typeof next === 'string') onValueChange(next);
       }}
     >
-      <div className="flex min-w-0 flex-col gap-1.5">
+      <div className="gap-space-2 flex min-w-0 flex-col">
         <SelectLabel className="type-label">{label}</SelectLabel>
         <SelectTrigger
           ref={triggerRef}
           className={cx(
-            'rounded-medium bg-surface-raised flex min-h-14 w-full min-w-0 cursor-pointer items-center gap-3 px-3 py-2 text-start',
+            'rounded-medium bg-surface-raised gap-space-3 px-space-3 py-space-2 flex min-h-14 w-full min-w-0 cursor-pointer items-center text-start',
             outlinedControl,
           )}
         >
-          <span className="flex min-w-0 flex-1 flex-col gap-1">
+          <span className="gap-space-1 flex min-w-0 flex-1 flex-col">
             <SelectValue
               className="type-body-strong truncate"
               lang={chosen ? 'en' : undefined}
@@ -88,7 +88,7 @@ export function VersionPicker({
       <SelectContent
         align="start"
         sideOffset={4}
-        className="rounded-medium border-border-subtle bg-surface-raised text-text-primary max-h-(--available-height) w-(--anchor-width) min-w-64 overflow-y-auto border p-1 shadow-lg"
+        className="rounded-medium border-border-subtle bg-surface-raised text-text-primary p-space-1 max-h-(--available-height) w-(--anchor-width) min-w-64 overflow-y-auto border shadow-lg"
       >
         {options.map((option) => (
           <SelectItem
@@ -96,12 +96,12 @@ export function VersionPicker({
             value={option.id}
             label={option.name}
             className={cx(
-              'rounded-small grid cursor-pointer grid-cols-[20px_minmax(0,1fr)] gap-x-2 gap-y-1 px-3 py-2.5',
+              'rounded-small gap-x-space-2 gap-y-space-1 px-space-3 py-space-3 grid cursor-pointer grid-cols-[20px_minmax(0,1fr)]',
               'not-data-selected:data-highlighted:bg-state-hover data-selected:bg-surface-sunken',
               'ui-focus:outline-2 ui-focus:-outline-offset-2 ui-focus:outline-focus-ring',
             )}
           >
-            <SelectItemIndicator className="text-action-primary row-span-2 flex pt-0.5">
+            <SelectItemIndicator className="text-action-primary pt-space-1 row-span-2 flex">
               <Icon name="check" size={16} />
             </SelectItemIndicator>
             <span className="type-body-strong col-start-2" lang="en">
@@ -143,12 +143,12 @@ export function VersionPickers({
     <div
       role="group"
       aria-labelledby={titleId}
-      className="rounded-medium border-border-subtle bg-surface-raised mb-6 flex flex-col gap-4 border p-5"
+      className="rounded-medium border-border-subtle bg-surface-raised mb-space-5 gap-space-4 p-space-5 flex flex-col border"
     >
       <h3 id={titleId} className="type-title-sm">
         {t('compareBox')}
       </h3>
-      <div className="grid grid-cols-1 items-end gap-3 md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
+      <div className="gap-space-3 grid grid-cols-1 items-end md:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]">
         <VersionPicker
           label={t('from')}
           options={options}
@@ -156,7 +156,7 @@ export function VersionPickers({
           onValueChange={choose(setFrom)}
           triggerRef={fromRef}
         />
-        <div className="justify-self-start md:mb-2">
+        <div className="md:mb-space-2 justify-self-start">
           <Button
             variant="secondary"
             onClick={() => {

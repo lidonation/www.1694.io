@@ -282,7 +282,7 @@ export function SurveyAnswerForm({
       }}
     >
       {store.where !== 'page' && (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div className="mb-space-4 gap-space-2 flex flex-wrap items-center justify-between">
           <p aria-live="polite" className="text-text-secondary">
             {progressNote === 'restored'
               ? a('progressRestored')
@@ -306,8 +306,8 @@ export function SurveyAnswerForm({
         </div>
       )}
       {rows.length > 1 && (
-        <div className="mb-4 grid gap-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="mb-space-4 gap-space-2 grid">
+          <div className="gap-space-2 flex flex-wrap items-center justify-between">
             <span>
               {a('progress', { count: complete, total: rows.length })}
             </span>
@@ -337,7 +337,7 @@ export function SurveyAnswerForm({
           />
         </div>
       )}
-      <ol className="grid list-none gap-4">
+      <ol className="gap-space-4 grid list-none">
         {rows.map(({ question, rule, draft, check, index }, i) => {
           if (guided && i !== position) return null;
           const { prompt, options } = surveyQuestionText(
@@ -387,20 +387,20 @@ export function SurveyAnswerForm({
           return (
             <li
               key={index}
-              className="border-border-subtle bg-surface-raised rounded-lg border p-5 wrap-anywhere"
+              className="border-border-subtle bg-surface-raised p-space-5 rounded-medium border wrap-anywhere"
             >
               <fieldset
-                className="grid min-w-0 gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-10"
+                className="gap-space-5 lg:gap-space-7 grid min-w-0 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]"
                 aria-labelledby={questionId}
                 aria-describedby={`${ruleId}${error && !fieldError ? ` ${errorId}` : ''}`}
               >
-                <div className="grid min-w-0 content-start gap-3 lg:sticky lg:top-24 lg:self-start">
-                  <div className="flex flex-wrap items-center gap-2">
+                <div className="gap-space-3 grid min-w-0 content-start lg:sticky lg:top-24 lg:self-start">
+                  <div className="gap-space-2 flex flex-wrap items-center">
                     <h3
                       ref={guided ? heading : undefined}
                       tabIndex={-1}
                       id={questionId}
-                      className="text-text-primary font-serif text-2xl leading-tight font-semibold lg:text-3xl"
+                      className="text-text-primary type-title-lg font-serif"
                     >
                       {prompt ? title : <em>{title}</em>}
                     </h3>
@@ -415,7 +415,7 @@ export function SurveyAnswerForm({
                     <SurveyOrbit rule={rule} draft={draft} />
                   )}
                 </div>
-                <div className="grid min-w-0 content-start gap-3">
+                <div className="gap-space-3 grid min-w-0 content-start">
                   {rule?.tag === 0 && !rule.required && (
                     <p>{a('customSkipped')}</p>
                   )}
@@ -458,7 +458,7 @@ export function SurveyAnswerForm({
           );
         })}
       </ol>
-      <div className="mt-5 grid justify-items-start gap-3">
+      <div className="mt-space-5 gap-space-3 grid justify-items-start">
         {!sealed && (
           <>
             <Checkbox
@@ -467,7 +467,7 @@ export function SurveyAnswerForm({
               onCheckedChange={setRationaleOpen}
             />
             {rationaleOpen && (
-              <div className="grid w-full gap-2">
+              <div className="gap-space-2 grid w-full">
                 <label htmlFor={`${id}-rationale`}>{a('rationale')}</label>
                 <Textarea
                   id={`${id}-rationale`}
@@ -477,7 +477,7 @@ export function SurveyAnswerForm({
                   maxLength={SURVEY_RATIONALE_LIMIT}
                   value={rationale}
                   onValueChange={setRationale}
-                  className={`${inputBase} rounded-medium h-auto p-3`}
+                  className={`${inputBase} rounded-medium p-space-3 h-auto`}
                 />
                 <p id={`${id}-rationale-note`}>{a('publicNote')}</p>
                 <p id={`${id}-rationale-count`}>
@@ -498,7 +498,7 @@ export function SurveyAnswerForm({
         >
           {submitted && formError}
         </p>
-        <div className="flex w-full flex-wrap justify-between gap-3">
+        <div className="gap-space-3 flex w-full flex-wrap justify-between">
           {guided && (
             <Button
               type="button"

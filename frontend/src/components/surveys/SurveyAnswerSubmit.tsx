@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
+import { Money, moneyValues } from '@/components/formatting/Money';
 import {
   getRoleWallet,
   readGovernanceIdentity,
@@ -408,9 +409,11 @@ export function SurveyAnswerSubmit({
     go(2);
   };
   const payer = selection.mode === 'sponsored' ? f('sponsored') : f('selfPay');
-  const donation = selection.donationAda
-    ? `${selection.donationAda} ADA`
-    : t('skipDonation');
+  const donation = selection.donationAda ? (
+    <Money value={selection.donationAda} context="plain" tooltip={false} />
+  ) : (
+    t('skipDonation')
+  );
   const rows = [
     {
       label: t('answers'),
@@ -419,9 +422,9 @@ export function SurveyAnswerSubmit({
       content: (
         <>
           {children}
-          <p className="text-text-secondary text-sm">{disclosure}</p>
+          <p className="text-text-secondary type-body-small">{disclosure}</p>
           {single ? (
-            <div className="grid grid-cols-2 gap-2">
+            <div className="gap-space-2 grid grid-cols-2">
               {single.choices.map((choice, i) => (
                 <Button
                   type="button"
@@ -453,7 +456,7 @@ export function SurveyAnswerSubmit({
       content: (
         <>
           {fallback && <p role="status">{f(fallback)}</p>}
-          <div className="flex flex-wrap gap-2">
+          <div className="gap-space-2 flex flex-wrap">
             {governanceWallet && !fallback && (
               <Button
                 type="button"
@@ -479,7 +482,7 @@ export function SurveyAnswerSubmit({
       summary: donation,
       content: (
         <>
-          <div className="flex flex-wrap gap-2">
+          <div className="gap-space-2 flex flex-wrap">
             <Button type="button" variant="secondary" onClick={() => donate()}>
               {t('skipDonation')}
             </Button>
@@ -490,7 +493,7 @@ export function SurveyAnswerSubmit({
                 variant="secondary"
                 onClick={() => donate(v)}
               >
-                {v} ADA
+                <Money value={v} context="plain" tooltip={false} />
               </Button>
             ))}
           </div>
@@ -498,10 +501,10 @@ export function SurveyAnswerSubmit({
             <summary className="text-action-primary cursor-pointer">
               {t('custom')}
             </summary>
-            <label className="grid gap-1">
+            <label className="gap-space-1 grid">
               {f('amount')}
               <input
-                className="rounded border p-2"
+                className="p-space-2 rounded-small border"
                 inputMode="decimal"
                 value={amount}
                 onChange={(event) => setAmount(event.target.value)}
@@ -526,9 +529,9 @@ export function SurveyAnswerSubmit({
       content: (
         <>
           {offlineAvailable && (
-            <fieldset className="mb-4 flex flex-col gap-2">
-              <legend className="type-label mb-2">{t('signWith')}</legend>
-              <div className="flex flex-col items-start gap-2">
+            <fieldset className="mb-space-4 gap-space-2 flex flex-col">
+              <legend className="type-label mb-space-2">{t('signWith')}</legend>
+              <div className="gap-space-2 flex flex-col items-start">
                 {(['wallet', 'offline'] as const).map((choice) => (
                   <Button
                     key={choice}
@@ -549,7 +552,7 @@ export function SurveyAnswerSubmit({
                 ))}
               </div>
               {offline && (
-                <p className="text-text-secondary text-sm">
+                <p className="text-text-secondary type-body-small">
                   {t(offlineNoWallet ? 'offlineSponsoredHelp' : 'offlineHelp')}
                 </p>
               )}
@@ -595,7 +598,7 @@ export function SurveyAnswerSubmit({
                   ? t('offlinePayWallet')
                   : t(draft.rationale ? 'prepareWithRationale' : 'prepare')}
               </p>
-              <div className="flex flex-wrap gap-2">
+              <div className="gap-space-2 flex flex-wrap">
                 {wallets.map(([id, extension]) => {
                   const label = wallets.some(
                     ([other, w]) => other !== id && w.name === extension.name,
@@ -629,18 +632,18 @@ export function SurveyAnswerSubmit({
             <p>{t('noWallet')}</p>
           )}
           {offline && selection.mode === 'self-pay' && (
-            <details className="mt-3">
+            <details className="mt-space-3">
               <summary className="text-action-primary cursor-pointer">
                 {t('payOffline')}
               </summary>
-              <div className="mt-2 grid gap-2">
-                <p className="text-text-secondary text-sm">
+              <div className="mt-space-2 gap-space-2 grid">
+                <p className="text-text-secondary type-body-small">
                   {t('payOfflineHelp')}
                 </p>
-                <label className="grid gap-1">
+                <label className="gap-space-1 grid">
                   {t('paymentAddress')}
                   <input
-                    className="rounded border p-2 font-mono text-sm"
+                    className="p-space-2 rounded-small type-mono border"
                     autoComplete="off"
                     spellCheck={false}
                     value={payAddress}
@@ -672,15 +675,15 @@ export function SurveyAnswerSubmit({
         <>
           {children}
           <p>
-            {t(quote.build.mode === 'sponsored' ? 'feeSponsored' : 'fee', {
-              amount: format.number(
-                Number(quote.build.feeLovelace) / 1_000_000,
-                { maximumFractionDigits: 6 },
-              ),
-            })}
+            {t.rich(
+              quote.build.mode === 'sponsored' ? 'feeSponsored' : 'fee',
+              moneyValues({
+                amount: { lovelace: quote.build.feeLovelace, context: 'plain' },
+              }),
+            )}
           </p>
           <p>{donation}</p>
-          <p className="text-text-secondary text-sm">{disclosure}</p>
+          <p className="text-text-secondary type-body-small">{disclosure}</p>
           <Button
             type="button"
             fullWidth
@@ -703,7 +706,7 @@ export function SurveyAnswerSubmit({
   ];
   return (
     <>
-      <p className="text-text-secondary text-sm">{t('hint')}</p>
+      <p className="text-text-secondary type-body-small">{t('hint')}</p>
       <Accordion
         value={[String(step)]}
         collapsible={false}
@@ -724,17 +727,17 @@ export function SurveyAnswerSubmit({
                 ref={(node) => {
                   triggers.current[i] = node;
                 }}
-                className="flex w-full items-center gap-3 py-4 text-start font-semibold focus-visible:outline"
+                className="gap-space-3 py-space-4 flex w-full items-center text-start font-semibold focus-visible:outline"
               >
                 <span
                   aria-hidden="true"
-                  className={`grid size-8 shrink-0 place-items-center rounded-full ${i === step ? 'bg-action-primary text-action-on-primary' : i < step ? 'bg-status-success-bg text-status-success' : 'bg-surface-sunken'}`}
+                  className={`rounded-pill grid size-8 shrink-0 place-items-center ${i === step ? 'bg-action-primary text-action-on-primary' : i < step ? 'bg-status-success-bg text-status-success' : 'bg-surface-sunken'}`}
                 >
                   {i < step ? '✓' : i + 1}
                 </span>
                 {label}{' '}
                 {i < step && (
-                  <span className="text-text-secondary ms-auto max-w-[45%] text-end text-sm font-normal">
+                  <span className="text-text-secondary type-body-small ms-auto max-w-[45%] text-end">
                     {summary}
                   </span>
                 )}
@@ -744,7 +747,7 @@ export function SurveyAnswerSubmit({
                 />
               </AccordionTrigger>
             </AccordionHeader>
-            <AccordionPanel className="space-y-3 pb-4">
+            <AccordionPanel className="space-y-space-3 pb-space-4">
               {step === i && (
                 <>
                   {content}

@@ -262,13 +262,13 @@ export function RationaleAssist({
       <Collapsible
         open={open}
         onOpenChange={(next) => setAiPanelOpen(next)}
-        className="flex flex-col gap-3"
+        className="gap-space-3 flex flex-col"
       >
-        <div className="flex flex-col gap-1">
+        <div className="gap-space-1 flex flex-col">
           <h2 id={titleId} className="type-title-md">
             <CollapsibleTrigger
               className={cx(
-                'group rounded-small flex min-h-11 w-full items-center justify-between gap-3 text-start',
+                'group rounded-small gap-space-3 flex min-h-11 w-full items-center justify-between text-start',
                 focusRing,
               )}
             >
@@ -282,7 +282,7 @@ export function RationaleAssist({
             {status && t(status)}
           </p>
         </div>
-        <CollapsiblePanel className="flex flex-col gap-3">
+        <CollapsiblePanel className="gap-space-3 flex flex-col">
           <p>{t('intro')}</p>
           <p className="type-caption text-text-secondary">{t('privacy')}</p>
           {connections.isSuccess &&
@@ -299,7 +299,7 @@ export function RationaleAssist({
                     disabled={busy}
                   />
                 ) : catalog.isError ? (
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="gap-space-2 flex flex-wrap items-center">
                     <p className="type-caption text-text-secondary">
                       {t('modelError')}
                     </p>
@@ -317,7 +317,7 @@ export function RationaleAssist({
                     {t('modelLoading')}
                   </p>
                 )}
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="gap-space-3 flex flex-wrap items-center">
                   <Button
                     type="button"
                     pending={pending === 'draft'}
@@ -362,11 +362,11 @@ export function RationaleAssist({
             </div>
           )}
           {result && (
-            <div className="flex flex-col gap-2">
+            <div className="gap-space-2 flex flex-col">
               <p role="status">{t('filled', { count: result.filled })}</p>
               <p className="type-caption text-text-secondary">{t('check')}</p>
               <h3 className="type-title-sm">{t('summaryTitle')}</h3>
-              <blockquote className="border-border-control bg-surface-sunken border-s-4 p-3 whitespace-pre-wrap">
+              <blockquote className="border-border-control bg-surface-sunken p-space-3 border-s-4 whitespace-pre-wrap">
                 {result.summary}
               </blockquote>
               <div>

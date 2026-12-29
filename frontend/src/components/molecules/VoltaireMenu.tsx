@@ -127,15 +127,15 @@ export default function VoltaireMenu() {
                     },
                   }}
                 >
-                  <Box className="flex max-w-60 gap-4">
+                  <Box className="gap-space-4 flex max-w-60">
                     <Box
-                      className={`mt-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-lg align-middle ${item.bgcolor}`}
+                      className={`mt-space-1 rounded-medium flex h-12 w-12 shrink-0 items-center justify-center align-middle ${item.bgcolor}`}
                     >
-                      <div className="h-5 w-5 rounded-full">
+                      <div className="rounded-pill h-5 w-5">
                         <img
                           alt=""
                           src={item.svg}
-                          className="h-full w-full rounded-full"
+                          className="rounded-pill h-full w-full"
                         />
                       </div>
                     </Box>

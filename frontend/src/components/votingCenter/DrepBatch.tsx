@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
+import { Money, moneyValues } from '@/components/formatting/Money';
 import { readGovernanceIdentity } from '@/auth/governanceSession';
 import { Icon } from '@/components/ui/Icon';
 import { Button } from '@/components/ui/Button';
@@ -15,7 +16,6 @@ import {
   AccordionPanel,
   AccordionTrigger,
 } from '@ui-sdk/react/accordion';
-import { useAdaFormatter } from '@/components/formatting/Values';
 import { CONFIGURED_NETWORK, CONFIGURED_NETWORK_ID } from '@/constants';
 import { collectBallotWitnesses } from '@/lib/cardano/ballotSigning';
 import { browserWallets } from '@/lib/cardano/browserWallets';
@@ -29,7 +29,6 @@ import {
   type FeeSelection,
   type FeeFallback,
 } from '@/lib/cardano/votingCenterFees';
-import { lovelaceAsAda } from '@/lib/votingCenter';
 import {
   readVoteReceipt,
   writeVoteReceipt,
@@ -104,7 +103,6 @@ export function DrepBatch({
 }) {
   const t = useTranslations('votingCenter');
   const fees = useTranslations('votingFees');
-  const ada = useAdaFormatter();
   const [step, setStep] = useState<Step>('ballot');
   const [amount, setAmount] = useState('');
   const triggers = useRef(new Map<Step, HTMLButtonElement>());
@@ -519,7 +517,7 @@ export function DrepBatch({
       : wallet.name,
   }));
   const groupsView = review && (
-    <div className="flex min-w-0 flex-col gap-3">
+    <div className="gap-space-3 flex min-w-0 flex-col">
       {ready && (
         <p className="text-text-secondary">
           {t(bulk ? 'batch.onePrompt' : 'batch.separatePrompts', {
@@ -545,12 +543,18 @@ export function DrepBatch({
           titles={titles}
           details={
             <>
-              <div className="type-caption text-text-secondary flex flex-wrap gap-x-3 gap-y-1">
+              <div className="type-caption text-text-secondary gap-x-space-3 gap-y-space-1 flex flex-wrap">
                 <span>{t(`batch.paymentLabel.${group.draft.mode}`)}</span>
                 <span>
-                  {t('batch.fee', {
-                    fee: ada(lovelaceAsAda(group.draft.feeLovelace), 'signing'),
-                  })}
+                  {t.rich(
+                    'batch.fee',
+                    moneyValues({
+                      fee: {
+                        lovelace: group.draft.feeLovelace,
+                        context: 'signing',
+                      },
+                    }),
+                  )}
                 </span>
               </div>
               {group.waitsFor !== undefined && (
@@ -591,7 +595,7 @@ export function DrepBatch({
   const steps: {
     id: Step;
     label: string;
-    summary: string;
+    summary: ReactNode;
     content: ReactNode;
   }[] = [
     {
@@ -603,13 +607,13 @@ export function DrepBatch({
           <p className="type-caption text-text-secondary">
             {t('batch.selected', { count: votes.length })}
           </p>
-          <ul className="flex min-w-0 flex-col gap-2">
+          <ul className="gap-space-2 flex min-w-0 flex-col">
             {votes.map((entry) => (
               <li
                 key={entry.action}
-                className="border-border-subtle rounded-medium flex min-w-0 flex-col gap-1 border p-3"
+                className="border-border-subtle rounded-medium gap-space-1 p-space-3 flex min-w-0 flex-col border"
               >
-                <span className="flex items-start justify-between gap-3">
+                <span className="gap-space-3 flex items-start justify-between">
                   <span className="type-label min-w-0 wrap-anywhere">
                     {titles.get(entry.action) ?? entry.action}
                   </span>
@@ -641,7 +645,7 @@ export function DrepBatch({
       content: (
         <>
           {fallback && <p role="status">{fees(fallback)}</p>}
-          <div className="flex flex-wrap gap-2">
+          <div className="gap-space-2 flex flex-wrap">
             {(['sponsored', 'self-pay'] as const).map((mode) => (
               <Button
                 key={mode}
@@ -665,12 +669,18 @@ export function DrepBatch({
       id: 'gift',
       label: fees('donate'),
       summary:
-        selection.donationAda === undefined
-          ? t('batch.noDonation')
-          : `${selection.donationAda} ADA`,
+        selection.donationAda === undefined ? (
+          t('batch.noDonation')
+        ) : (
+          <Money
+            value={selection.donationAda}
+            context="plain"
+            tooltip={false}
+          />
+        ),
       content: (
         <>
-          <div className="flex flex-wrap gap-2">
+          <div className="gap-space-2 flex flex-wrap">
             <Button
               type="button"
               variant="secondary"
@@ -689,7 +699,7 @@ export function DrepBatch({
                 disabled={!editable}
                 onClick={() => donate(value)}
               >
-                {`${value} ADA`}
+                <Money value={value} context="plain" tooltip={false} />
               </Button>
             ))}
           </div>
@@ -720,7 +730,7 @@ export function DrepBatch({
         <>
           {selection.mode === 'sponsored' &&
           selection.donationAda === undefined ? (
-            <div className="flex flex-col items-start gap-2">
+            <div className="gap-space-2 flex flex-col items-start">
               <p>
                 {t(
                   signerSession
@@ -746,7 +756,7 @@ export function DrepBatch({
           {wallets.length > 0 ? (
             <>
               <p>{t('batch.chooseWallet')}</p>
-              <div className="flex flex-wrap gap-2">
+              <div className="gap-space-2 flex flex-wrap">
                 {walletOptions.map(({ id, label }) => (
                   <Button
                     key={id}
@@ -779,9 +789,12 @@ export function DrepBatch({
           {groupsView}
           {total !== undefined && (
             <p className="type-label">
-              {t('batch.total', {
-                amount: ada(lovelaceAsAda(total.toString()), 'signing'),
-              })}
+              {t.rich(
+                'batch.total',
+                moneyValues({
+                  amount: { lovelace: total, context: 'signing' },
+                }),
+              )}
             </p>
           )}
           <Button disabled={!editable} onClick={() => void sign()}>
@@ -807,7 +820,7 @@ export function DrepBatch({
       title={t('ballot.signReview')}
       actions={
         tracking ? (
-          <div className="flex flex-wrap gap-2">
+          <div className="gap-space-2 flex flex-wrap">
             <Button
               disabled={!editable}
               variant="secondary"
@@ -832,15 +845,17 @@ export function DrepBatch({
         ) : undefined
       }
     >
-      <div className="flex min-w-0 flex-col gap-4 wrap-anywhere">
+      <div className="gap-space-4 flex min-w-0 flex-col wrap-anywhere">
         <p
           role="status"
-          className={phase ? 'type-label flex items-center gap-3' : 'sr-only'}
+          className={
+            phase ? 'type-label gap-space-3 flex items-center' : 'sr-only'
+          }
         >
           {phase && (
             <span
               aria-hidden="true"
-              className="text-action-primary size-5 rounded-full border-2 border-t-transparent motion-safe:animate-spin"
+              className="text-action-primary rounded-pill size-5 border-2 border-t-transparent motion-safe:animate-spin"
             />
           )}
           {phase ? t(`batch.phase.${phase}`) : ''}
@@ -916,11 +931,11 @@ export function DrepBatch({
                           if (node) triggers.current.set(id, node);
                           else triggers.current.delete(id);
                         }}
-                        className="flex min-h-11 w-full items-center gap-3 py-3 text-start font-semibold focus-visible:outline"
+                        className="gap-space-3 py-space-3 flex min-h-11 w-full items-center text-start font-semibold focus-visible:outline"
                       >
                         <span
                           aria-hidden="true"
-                          className={`grid size-8 shrink-0 place-items-center rounded-full ${
+                          className={`rounded-pill grid size-8 shrink-0 place-items-center ${
                             done
                               ? 'bg-status-success-bg text-status-success'
                               : current === id
@@ -948,7 +963,7 @@ export function DrepBatch({
                     </AccordionHeader>
                     <AccordionPanel>
                       {current === id && (
-                        <div className="flex min-w-0 flex-col gap-4 pt-1 pb-5">
+                        <div className="gap-space-4 pt-space-1 pb-space-5 flex min-w-0 flex-col">
                           {content}
                         </div>
                       )}

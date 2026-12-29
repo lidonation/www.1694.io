@@ -67,11 +67,11 @@ function HistoryItem({
     <li
       aria-current={row.reading ? 'true' : undefined}
       className={cx(
-        'flex flex-col gap-1 p-4',
+        'gap-space-1 p-space-4 flex flex-col',
         row.reading && 'bg-surface-sunken',
       )}
     >
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <div className="gap-x-space-3 gap-y-space-2 flex flex-wrap items-center">
         <h3 className="type-body-strong" lang="en">
           {version.name}
         </h3>
@@ -82,7 +82,7 @@ function HistoryItem({
       </div>
       <HistoryLineText version={version} row={row} network={network} />
       {version.anchor ? (
-        <p className="type-caption text-text-secondary flex flex-wrap items-center gap-x-3 gap-y-1">
+        <p className="type-caption text-text-secondary gap-x-space-3 gap-y-space-1 flex flex-wrap items-center">
           <span>{t('fHash')}</span>
           <code
             lang="en"
@@ -93,7 +93,7 @@ function HistoryItem({
           </code>
         </p>
       ) : null}
-      <div className="constitution-history-links flex flex-wrap items-center gap-x-5">
+      <div className="constitution-history-links gap-x-space-5 flex flex-wrap items-center">
         {row.reading ? (
           <span className="type-label text-text-secondary inline-flex min-h-11 items-center">
             {t('youAreReading')}
@@ -187,7 +187,9 @@ export function VersionHistory({
       <h2 id={constitutionHistoryId} className="cip-anchor type-title-lg">
         {t('historyHead')}
       </h2>
-      <p className="text-text-secondary mt-2 mb-5">{t('historyIntro')}</p>
+      <p className="text-text-secondary mt-space-2 mb-space-5">
+        {t('historyIntro')}
+      </p>
       <VersionPickers
         options={options}
         defaultFrom={defaults.from}

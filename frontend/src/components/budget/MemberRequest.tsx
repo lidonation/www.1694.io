@@ -3,31 +3,20 @@ import { useId } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/Badge';
 import { Link } from '@/components/ui/Link';
-import { AdaAmount, DateValue } from '@/components/formatting/Values';
+import { Money } from '@/components/formatting/Money';
+import { DateValue } from '@/components/formatting/Values';
 import type { MemberRequest } from '@/lib/memberRequest';
 
 type Kpi = MemberRequest['kpis'][number];
-
-export function Usd({ value, digits = 0 }: { value: number; digits?: number }) {
-  const format = useFormatter();
-  return (
-    <>
-      {format.number(value, {
-        style: 'currency',
-        currency: 'USD',
-        maximumFractionDigits: digits,
-      })}
-    </>
-  );
-}
 
 function KpiValue({ value, unit }: { value: Kpi['start']; unit: Kpi['unit'] }) {
   const format = useFormatter();
   const t = useTranslations('memberRequests');
   if (value === null) return <>{t('kpiMissing')}</>;
   if (typeof value === 'string') return <>{value}</>;
-  if (unit === 'usd') return <Usd value={value} />;
-  if (unit === 'ada') return <AdaAmount value={value} />;
+  if (unit === 'usd')
+    return <Money value={value} currency="USD" context="whole" />;
+  if (unit === 'ada') return <Money value={value} />;
   if (unit === 'km')
     return (
       <>
@@ -49,7 +38,7 @@ export function MemberRequestFigures({ request }: { request: MemberRequest }) {
       <div>
         <dt className="type-label text-text-secondary">{t('requested')}</dt>
         <dd className="type-body">
-          <Usd value={request.usd} />
+          <Money value={request.usd} currency="USD" context="whole" />
         </dd>
       </div>
       <div>
@@ -90,7 +79,13 @@ export function MemberRequestDetails({ request }: { request: MemberRequest }) {
       {request.payoutPriceUsd !== null && (
         <p className="type-body-small text-text-secondary">
           {t.rich('payoutPrice', {
-            price: () => <Usd value={request.payoutPriceUsd ?? 0} digits={5} />,
+            price: () => (
+              <Money
+                value={request.payoutPriceUsd ?? 0}
+                currency="USD"
+                context="signing"
+              />
+            ),
           })}
         </p>
       )}

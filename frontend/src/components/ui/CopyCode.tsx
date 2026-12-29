@@ -23,7 +23,7 @@ export function CopyCode({
   const t = useTranslations('cardanoSigner');
   const [feedback, setFeedback] = useState('');
   return (
-    <div className="grid min-w-0 gap-2">
+    <div className="gap-space-2 grid min-w-0">
       <pre
         translate="no"
         dir="ltr"
@@ -31,13 +31,13 @@ export function CopyCode({
         role="region"
         aria-label={label}
         className={cx(
-          'rounded-medium border-border-subtle bg-surface-sunken type-mono-small min-w-0 overflow-x-auto border p-3',
+          'rounded-medium border-border-subtle bg-surface-sunken type-mono-small p-space-3 min-w-0 overflow-x-auto border',
           focusRing,
         )}
       >
         {code}
       </pre>
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="gap-space-2 flex flex-wrap items-center">
         <Button
           variant="secondary"
           onClick={async () => {

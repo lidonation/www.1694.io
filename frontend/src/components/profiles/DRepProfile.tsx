@@ -45,7 +45,7 @@ export function ProfileChainLoading() {
   return (
     <div
       data-profile-loading=""
-      className="relative grid min-w-0 gap-6 py-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
+      className="gap-space-5 py-space-5 relative grid min-w-0 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]"
     >
       <LoadingPlaceholder label={t('loadingChain')}>
         <Skeleton className="size-28" />
@@ -108,9 +108,9 @@ export function DRepProfile({
   const legacyId = drep.view && drep.view !== primaryId ? drep.view : null;
   // Profile tab body; the other tabs pass their own `content`.
   const details = automatic ? (
-    <div className="flex max-w-[42.5rem] flex-col gap-4">
-      <section className="bg-surface-raised border-border-subtle max-w-[42.5rem] rounded-xl border p-5">
-        <h3 className="type-title-md mb-3">{t('howWorks')}</h3>
+    <div className="gap-space-4 flex max-w-[42.5rem] flex-col">
+      <section className="bg-surface-raised border-border-subtle p-space-5 rounded-large max-w-[42.5rem] border">
+        <h3 className="type-title-md mb-space-3">{t('howWorks')}</h3>
         <p>
           {drep.view === 'drep_always_abstain'
             ? t('abstainBody')
@@ -149,10 +149,10 @@ export function DRepProfile({
   );
   return (
     <article
-      className="text-text-primary flex min-w-0 flex-col gap-6"
+      className="text-text-primary gap-space-5 flex min-w-0 flex-col"
       data-profile-kind={kind}
     >
-      <header className="tablet:flex-row tablet:gap-5 flex min-w-0 flex-col items-start gap-4">
+      <header className="tablet:flex-row tablet:gap-space-5 gap-space-4 flex min-w-0 flex-col items-start">
         {!automatic && (
           <DRepAvatar
             key={`${imageValue}-${name}`}
@@ -161,13 +161,13 @@ export function DRepProfile({
             name={authoredName}
           />
         )}
-        <div className="grid w-full min-w-0 flex-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,18.75rem)]">
-          <div className="flex min-w-0 flex-col items-start gap-1">
+        <div className="gap-space-5 grid w-full min-w-0 flex-1 items-start lg:grid-cols-[minmax(0,1fr)_minmax(0,18.75rem)]">
+          <div className="gap-space-1 flex min-w-0 flex-col items-start">
             {frame?.heading}
             {!automatic && primaryId && (
               <DirectoryDRepId id={primaryId} name={name} />
             )}
-            <div className="flex flex-wrap gap-2">
+            <div className="gap-space-2 flex flex-wrap">
               <Badge
                 kind={drep.retired || !drep.active ? 'neutral' : 'success'}
               >
@@ -188,7 +188,7 @@ export function DRepProfile({
           </div>
           {claimAction ??
             (!isDelegated && (
-              <div className="tablet:items-start flex min-w-0 flex-col gap-2 lg:items-end lg:text-end">
+              <div className="tablet:items-start gap-space-2 flex min-w-0 flex-col lg:items-end lg:text-end">
                 <Button
                   data-profile-delegate=""
                   pending={delegating}
@@ -204,7 +204,7 @@ export function DRepProfile({
             ))}
         </div>
       </header>
-      <div className="border-border-subtle before:bg-accent relative min-w-0 border-t pt-4 before:absolute before:start-0 before:-top-0.5 before:h-0.75 before:w-10">
+      <div className="border-border-subtle before:bg-accent pt-space-4 relative min-w-0 border-t before:absolute before:start-0 before:-top-0.5 before:h-0.75 before:w-10">
         <ProfileFigures
           drep={drep}
           automatic={automatic}

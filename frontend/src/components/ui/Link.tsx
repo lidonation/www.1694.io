@@ -9,7 +9,7 @@ import { Icon } from './Icon';
 export type { LinkProps } from './controls.types';
 
 const linkClass = cx(
-  'type-label inline-flex items-center gap-1 rounded-small text-action-primary underline decoration-1 underline-offset-4',
+  'type-label inline-flex items-center gap-space-1 rounded-small text-action-primary underline decoration-1 underline-offset-4',
   'ui-hover:text-action-primary-hover',
   focusRing,
 );

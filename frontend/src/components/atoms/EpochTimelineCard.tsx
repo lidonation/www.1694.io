@@ -49,13 +49,13 @@ const EpochTimelineCard = ({
 
   return (
     <div
-      className={`w-full rounded-2xl ${minimal ? 'p-3' : hasEvents || isCurrent ? 'p-4' : 'p-2.5'} border shadow-sm transition-all duration-300 ${isCurrent ? 'border-[#56c9c2] bg-gradient-to-br from-[#6FDFD8] to-[#98ece7] shadow-[0_4px_20px_rgba(111,223,216,0.3)]' : 'border-[#d6f2f1] bg-[#f8ffff]'}`}
+      className={`rounded-large w-full ${minimal ? 'p-space-3' : hasEvents || isCurrent ? 'p-space-4' : 'p-space-3'} border shadow-sm transition-all duration-300 ${isCurrent ? 'border-[#56c9c2] bg-gradient-to-br from-[#6FDFD8] to-[#98ece7] shadow-[0_4px_20px_rgba(111,223,216,0.3)]' : 'border-[#d6f2f1] bg-[#f8ffff]'}`}
     >
       <div className="w-full">
         <div className="flex w-full items-start justify-between">
-          <div className="flex flex-col gap-2">
+          <div className="gap-space-2 flex flex-col">
             <div
-              className={`flex w-fit flex-nowrap items-center gap-1.5 text-nowrap ${minimal ? 'px-2 py-0.5' : 'px-2.5 py-1'} rounded-full border shadow-sm ${isCurrent ? 'border-[#e0fcfb] bg-white' : 'border-gray-100 bg-gray-50'}`}
+              className={`gap-space-2 flex w-fit flex-nowrap items-center text-nowrap ${minimal ? 'px-space-2 py-space-1' : 'px-space-3 py-space-1'} rounded-pill border shadow-sm ${isCurrent ? 'border-[#e0fcfb] bg-white' : 'border-gray-100 bg-gray-50'}`}
             >
               {isCurrent ? (
                 <AccessTimeIcon
@@ -73,10 +73,10 @@ const EpochTimelineCard = ({
               </p>
             </div>
             {isCurrent && (
-              <div className="flex items-center gap-2 px-1">
+              <div className="gap-space-2 px-space-1 flex items-center">
                 <span className="relative flex h-2 w-2">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#1db9b0] opacity-75"></span>
-                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#3ba39d]"></span>
+                  <span className="rounded-pill absolute inline-flex h-full w-full animate-ping bg-[#1db9b0] opacity-75"></span>
+                  <span className="rounded-pill relative inline-flex h-2 w-2 bg-[#3ba39d]"></span>
                 </span>
                 <p
                   className={`${minimal ? 'text-[9px]' : 'text-[10px]'} font-extrabold tracking-tight text-[#1a6e69] uppercase`}
@@ -113,14 +113,14 @@ const EpochTimelineCard = ({
         </div>
 
         <div
-          className={`${minimal ? 'mt-2' : hasEvents || isCurrent ? 'mt-4' : 'mt-2'} flex items-baseline justify-between`}
+          className={`${minimal ? 'mt-space-2' : hasEvents || isCurrent ? 'mt-space-4' : 'mt-space-2'} flex items-baseline justify-between`}
         >
           <div className={`${isCurrent ? 'text-[#0a4d48]' : 'text-[#447a77]'}`}>
             <p
               className={`${minimal ? 'text-2xl' : hasEvents || isCurrent ? 'text-3xl' : 'text-xl'} font-black tracking-tighter`}
             >
               <span
-                className={`${minimal ? 'text-[10px]' : 'text-sm'} mr-1 font-bold uppercase opacity-60`}
+                className={`${minimal ? 'text-[10px]' : 'text-sm'} mr-space-1 font-bold uppercase opacity-60`}
               >
                 No.
               </span>
@@ -140,10 +140,10 @@ const EpochTimelineCard = ({
 
         {/* Improved Progress Bar Container */}
         <div
-          className={`${minimal ? 'mt-2 h-2' : hasEvents || isCurrent ? 'mt-3 h-2.5' : 'mt-2 h-1.5'} w-full overflow-hidden rounded-full border ${isCurrent ? 'border-black/5 bg-white/40 shadow-inner' : 'border-gray-100 bg-gray-100'}`}
+          className={`${minimal ? 'mt-space-2 h-2' : hasEvents || isCurrent ? 'mt-space-3 h-2.5' : 'mt-space-2 h-1.5'} rounded-pill w-full overflow-hidden border ${isCurrent ? 'border-black/5 bg-white/40 shadow-inner' : 'border-gray-100 bg-gray-100'}`}
         >
           <div
-            className={`h-full rounded-full shadow-sm transition-all duration-1000 ease-out ${isCurrent ? 'bg-gradient-to-r from-[#26948e] to-[#3dbfb7]' : 'bg-[#bce6e4]'}`}
+            className={`rounded-pill h-full shadow-sm transition-all duration-1000 ease-out ${isCurrent ? 'bg-gradient-to-r from-[#26948e] to-[#3dbfb7]' : 'bg-[#bce6e4]'}`}
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -151,11 +151,11 @@ const EpochTimelineCard = ({
         {/* Section Header Hint - Only visible if has events or is current */}
         {(hasEvents || isCurrent) && (
           <div
-            className={`${minimal ? 'mt-2.5 pt-2.5' : 'mt-4 pt-4'} border-t ${isCurrent ? 'border-[#56c9c2]/30' : 'border-gray-200/50'} flex items-center justify-between`}
+            className={`${minimal ? 'mt-space-3 pt-space-3' : 'mt-space-4 pt-space-4'} border-t ${isCurrent ? 'border-[#56c9c2]/30' : 'border-gray-200/50'} flex items-center justify-between`}
           >
-            <div className="flex items-center gap-2 opacity-80">
+            <div className="gap-space-2 flex items-center opacity-80">
               <div
-                className={`h-1.5 w-1.5 rounded-full ${isCurrent ? 'animate-pulse bg-[#156e69]' : 'bg-[#84c3c0]'}`}
+                className={`rounded-pill h-1.5 w-1.5 ${isCurrent ? 'animate-pulse bg-[#156e69]' : 'bg-[#84c3c0]'}`}
               />
               <p
                 className={`${minimal ? 'text-[8px]' : 'text-[9px]'} font-bold tracking-widest uppercase ${isCurrent ? 'text-[#156e69]' : 'text-[#649c99]'}`}

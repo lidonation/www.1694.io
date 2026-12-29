@@ -102,6 +102,8 @@ const recordSchema = z.object({
     .nullish(),
   roundReportedFigures: z.array(decisionFigureSchema).optional(),
   requested: figure,
+  awarded: figure.optional().catch(undefined),
+  paid: figure.optional().catch(undefined),
   action: z
     .unknown()
     .optional()

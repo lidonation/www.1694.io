@@ -9,17 +9,17 @@ export function ProjectWeeks({
   const highest = Math.max(1, ...weeks);
   return (
     <div role="img" aria-label={`${label}: ${weeks.join(', ')}`}>
-      <div className="flex h-12 items-end gap-1.5">
+      <div className="gap-space-2 flex h-12 items-end">
         {weeks.map((count, index) => (
           <div
             key={index}
             title={String(count)}
-            className="bg-data-1 min-h-0.5 flex-1 rounded-t-sm"
+            className="bg-data-1 rounded-t-small min-h-0.5 flex-1"
             style={{ height: `${(count / highest) * 100}%` }}
           />
         ))}
       </div>
-      <p className="type-caption mt-1">{label}</p>
+      <p className="type-caption mt-space-1">{label}</p>
     </div>
   );
 }

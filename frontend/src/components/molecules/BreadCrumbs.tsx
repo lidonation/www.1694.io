@@ -16,20 +16,23 @@ function BreadCrumbs({ crumbs }: BreadCrumbsProps) {
   const { isDesktop } = useScreenDimension();
 
   return (
-    <nav aria-label="Breadcrumb" className="w-full border-b border-gray-300">
+    <nav
+      aria-label="Breadcrumb"
+      className="border-border-subtle w-full border-b"
+    >
       <div className="base_container">
-        <ol className="flex min-w-0 flex-wrap items-center gap-x-1 gap-y-1 px-1 py-2 md:gap-x-2">
+        <ol className="gap-x-space-1 gap-y-space-1 px-space-1 py-space-2 md:gap-x-space-2 flex min-w-0 flex-wrap items-center">
           <li className="inline-flex items-center">
             {crumbs?.length > 0 ? (
               <Link
                 href="/"
-                className="text-text-primary hover:text-text-secondary inline-flex items-center text-sm font-medium"
+                className="text-text-primary hover:text-text-secondary type-label inline-flex items-center"
               >
                 <HomeIcon />
                 CIP 1694
               </Link>
             ) : (
-              <span className="text-text-secondary inline-flex items-center text-sm font-light">
+              <span className="text-text-secondary type-body-small inline-flex items-center">
                 <HomeIcon />
                 CIP 1694
               </span>
@@ -43,7 +46,7 @@ function BreadCrumbs({ crumbs }: BreadCrumbsProps) {
                   <div className="flex items-center">
                     <BreadCrumbSeparator />
                     {isLastCrumb ? (
-                      <span className="text-text-secondary ms-1 text-sm font-light md:ms-2">
+                      <span className="text-text-secondary ms-space-1 md:ms-space-2 type-body-small">
                         {crumb.label.length > 10
                           ? convertString(crumb.label, !isDesktop)
                           : crumb.label}
@@ -51,7 +54,7 @@ function BreadCrumbs({ crumbs }: BreadCrumbsProps) {
                     ) : (
                       <Link
                         href={crumb.href}
-                        className="text-text-primary hover:text-text-secondary ms-1 text-sm font-medium md:ms-2"
+                        className="text-text-primary hover:text-text-secondary ms-space-1 md:ms-space-2 type-label"
                       >
                         {crumb.label.length > 10
                           ? convertString(crumb.label, !isDesktop)

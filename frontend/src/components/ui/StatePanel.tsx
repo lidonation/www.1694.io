@@ -15,9 +15,9 @@ export function StatePanel({
   return (
     <div
       className={cx(
-        'text-text-primary flex min-w-0 flex-col items-start gap-3 wrap-anywhere',
+        'text-text-primary gap-space-3 flex min-w-0 flex-col items-start wrap-anywhere',
         variant === 'panel' &&
-          'border-border-subtle bg-surface-raised rounded-lg border p-5',
+          'border-border-subtle bg-surface-raised p-space-5 rounded-medium border',
       )}
     >
       <Heading
@@ -36,7 +36,7 @@ export function StatePanel({
       {actions.length > 0 ? (
         <div
           className={cx(
-            'flex max-w-full flex-wrap gap-3',
+            'gap-space-3 flex max-w-full flex-wrap',
             variant === 'page' && 'mt-space-3',
           )}
         >

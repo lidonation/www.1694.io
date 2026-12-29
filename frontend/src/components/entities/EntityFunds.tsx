@@ -2,10 +2,10 @@
 
 import { useId } from 'react';
 import { useTranslations } from 'next-intl';
+import { Money } from '@/components/formatting/Money';
 import { FigureBySource } from '@/components/budget/FigureBySource';
 import { FigureStub } from '@/components/budget/FigureStub';
 import { TreasuryContractRows } from '@/components/budget/TreasuryContracts';
-import { AssetAmount } from '@/components/budget/TreasuryTracking';
 import { useFigureTranslations } from '@/components/budget/useFigureTranslations';
 import { useTrackingTranslations } from '@/components/budget/useTrackingTranslations';
 import { DateValue } from '@/components/formatting/Values';
@@ -50,7 +50,7 @@ function Tokens({ tokens }: { tokens?: EntityFundsTokens }) {
     <ul data-tokens className="type-title-lg">
       {tokens.map(({ ticker, amount }) => (
         <li key={ticker}>
-          <AssetAmount asset={ticker} amount={amount} />
+          <Money currency={ticker} value={amount} context="signing" />
         </li>
       ))}
     </ul>
@@ -118,7 +118,7 @@ function SharedProjects({
                 <dt className="text-text-secondary">{t('sharedPaid')}</dt>
                 {paid.map(({ ticker, amount }) => (
                   <dd key={ticker}>
-                    <AssetAmount asset={ticker} amount={amount} />
+                    <Money currency={ticker} value={amount} context="signing" />
                   </dd>
                 ))}
               </dl>

@@ -69,7 +69,7 @@ export default function AnalyticsChartsVerification() {
   return (
     <div
       ref={root}
-      className="bg-surface-page text-text-primary mx-auto max-w-7xl space-y-6 p-4"
+      className="bg-surface-page text-text-primary space-y-space-5 p-space-4 mx-auto max-w-7xl"
     >
       <h1 className="type-title-lg">Analytics charts — fixed sample data</h1>
       <Button
@@ -83,11 +83,11 @@ export default function AnalyticsChartsVerification() {
           key={theme}
           data-theme={theme}
           data-chart-theme={theme}
-          className="bg-surface-page text-text-primary space-y-4 p-2 md:p-4"
+          className="bg-surface-page text-text-primary space-y-space-4 p-space-2 md:p-space-4"
         >
           <h2 className="type-title-md">{theme}</h2>
           <ChartCard {...base} />
-          <div className="grid min-w-0 gap-4 lg:grid-cols-2">
+          <div className="gap-space-4 grid min-w-0 lg:grid-cols-2">
             <ChartCard
               {...base}
               title="Voting power"

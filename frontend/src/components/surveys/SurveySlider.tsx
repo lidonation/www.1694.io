@@ -45,19 +45,19 @@ export function SurveySlider({
   const position = trackPosition(value, min, max, step, ticks);
   return (
     <Slider
-      className="w-full px-3"
+      className="px-space-3 w-full"
       min={0}
       max={Number(ticks)}
       value={position}
       onValueChange={(next) => onChange(String(min + BigInt(next) * step))}
     >
       <SliderControl className="flex h-11 touch-none items-center">
-        <SliderTrack className="bg-border-subtle relative h-2 w-full rounded-full">
-          <SliderIndicator className="bg-action-primary absolute h-full rounded-full" />
+        <SliderTrack className="bg-border-subtle rounded-pill relative h-2 w-full">
+          <SliderIndicator className="bg-action-primary rounded-pill absolute h-full" />
           <SliderThumb
             aria-label={label}
             aria-valuetext={String(min + BigInt(position) * step)}
-            className="bg-action-primary border-surface-raised absolute top-1/2 size-5 rounded-full border-2 shadow has-focus-visible:outline-2"
+            className="bg-action-primary border-surface-raised rounded-pill absolute top-1/2 size-5 border-2 shadow has-focus-visible:outline-2"
           />
         </SliderTrack>
       </SliderControl>

@@ -2,16 +2,15 @@
 
 import type { ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
+import { Money } from '@/components/formatting/Money';
 import { NetworkLabel } from '@/components/ui/NetworkLabel';
 import { cx, raisedPanel } from '@/components/ui/classes';
-import { useAdaFormatter } from '@/components/formatting/Values';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
 import type { TransactionReceipt } from '@/lib/transactions/receipts';
 import type {
   TransactionSummary,
   TransactionView,
 } from '@/lib/transactions/status';
-import { lovelaceAsAda } from '@/lib/votingCenter';
 import { ConfirmationBar } from './ConfirmationBar';
 import { stateLook } from './stateLook';
 import { TransactionLinks } from './TransactionLinks';
@@ -19,7 +18,7 @@ import { useTransactionText } from './useTransactionText';
 
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="border-border-subtle flex justify-between gap-4 border-t py-2.5 first:border-t-0">
+    <div className="border-border-subtle gap-space-4 py-space-3 flex justify-between border-t first:border-t-0">
       <dt className="text-text-secondary shrink-0">{label}</dt>
       <dd className="min-w-0 text-end wrap-anywhere">{children}</dd>
     </div>
@@ -37,7 +36,6 @@ const roleKey = (role: Role) => (role === 'delegator' ? 'stakeholder' : role);
 function SignedRows({ receipt }: { receipt: TransactionReceipt }) {
   const t = useTranslations('transactionPage');
   const r = useTranslations('transactionPage.receipt');
-  const ada = useAdaFormatter();
   const { subject, transactions } = receipt;
   switch (subject.kind) {
     case 'poll':
@@ -94,7 +92,7 @@ function SignedRows({ receipt }: { receipt: TransactionReceipt }) {
         <>
           <Row label={r('drep')}>{subject.drepId}</Row>
           <Row label={r('deposit')}>
-            {ada(lovelaceAsAda(subject.depositLovelace), 'signing')}
+            <Money lovelace={subject.depositLovelace} context="signing" />
           </Row>
         </>
       );
@@ -132,8 +130,8 @@ function BatchRow({ view, index }: { view: TransactionView; index: number }) {
   const { state } = view;
   const counted = state === 'block' || state === 'settled';
   return (
-    <li className="border-border-subtle space-y-2 border-t py-3">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3">
+    <li className="border-border-subtle space-y-space-2 py-space-3 border-t">
+      <div className="gap-x-space-3 flex flex-wrap items-baseline justify-between">
         <strong className="type-label">
           {t('receipt.numbered', { index: index + 1 })}
           {view.votes !== undefined && (
@@ -173,7 +171,7 @@ export function ReceiptPanel({
   const single = views.length === 1;
   return (
     <section aria-labelledby="receipt-heading" className={raisedPanel}>
-      <h2 id="receipt-heading" className="type-title-md mb-2">
+      <h2 id="receipt-heading" className="type-title-md mb-space-2">
         {t('receipt.title')}
       </h2>
       <dl className="type-body-small">
@@ -200,7 +198,7 @@ export function ReceiptPanel({
         )}
       </dl>
       {single ? (
-        <div className="border-border-subtle border-t pt-2">
+        <div className="border-border-subtle pt-space-2 border-t">
           <TransactionLinks
             hash={views[0].hash}
             explorer={state !== 'refused'}

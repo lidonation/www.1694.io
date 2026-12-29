@@ -18,7 +18,7 @@ export const outlinedControl = cx(
 
 // Label tooltips on icon-only triggers (icon buttons, header popup triggers).
 export const tooltipContent =
-  'type-caption rounded-small border-border-control bg-surface-raised text-text-primary max-w-60 border px-2 py-1';
+  'type-caption rounded-small border-border-control bg-surface-raised text-text-primary max-w-60 border px-space-2 py-space-1';
 
 // Radius and padding are left to each field so no two utilities compete.
 export const inputBase = cx(

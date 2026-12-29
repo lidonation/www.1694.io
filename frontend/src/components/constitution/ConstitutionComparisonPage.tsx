@@ -49,13 +49,13 @@ import { Switch } from '@/components/ui/Switch';
 const desktop = screenQuery('(min-width: 1024px)');
 const serverDesktop = () => false;
 const control = cx(
-  'type-label rounded-small text-action-primary bg-surface-raised border-border-control enabled:hover:bg-surface-sunken min-h-11 cursor-pointer border px-2 py-1 disabled:cursor-default disabled:opacity-60',
+  'type-label rounded-small text-action-primary bg-surface-raised border-border-control enabled:hover:bg-surface-sunken min-h-11 cursor-pointer border px-space-2 py-space-1 disabled:cursor-default disabled:opacity-60',
   focusRing,
 );
 
 const stepControl = cx(
   control,
-  'inline-flex items-center justify-center gap-1',
+  'inline-flex items-center justify-center gap-space-1',
 );
 
 function ChangedSections({
@@ -71,7 +71,7 @@ function ChangedSections({
 }) {
   const t = useConstitutionReaderTranslations();
   return (
-    <ul className="space-y-2">
+    <ul className="space-y-space-2">
       {sections.map((section) => (
         <li key={section.id}>
           <a
@@ -79,7 +79,7 @@ function ChangedSections({
             aria-current={current === section.id ? 'location' : undefined}
             onClick={(event) => onJump(event, section.id)}
             className={cx(
-              'type-body-small rounded-small aria-[current=location]:bg-surface-sunken hover:bg-state-hover flex min-h-11 flex-col gap-1 px-2 py-1',
+              'type-body-small rounded-small aria-[current=location]:bg-surface-sunken hover:bg-state-hover gap-space-1 px-space-2 py-space-1 flex min-h-11 flex-col',
               focusRing,
             )}
           >
@@ -116,7 +116,7 @@ function Summary({
   return (
     <section
       aria-labelledby={id}
-      className="cip-source rounded-medium border-border-subtle bg-surface-raised space-y-4 border p-4"
+      className="cip-source rounded-medium border-border-subtle bg-surface-raised space-y-space-4 p-space-4 border"
     >
       <h2 id={id} className="type-title-sm">
         <span lang="en">{result.from.name}</span> →{' '}
@@ -129,7 +129,7 @@ function Summary({
             {sectionKinds.map((kind) => (
               <div
                 key={kind}
-                className="rounded-small bg-surface-sunken flex min-w-0 flex-col-reverse justify-end gap-1 p-3"
+                className="rounded-small bg-surface-sunken gap-space-1 p-space-3 flex min-w-0 flex-col-reverse justify-end"
               >
                 <dt className="type-body-small">
                   {t(
@@ -170,7 +170,7 @@ function ComparisonState({
     return (
       <Alert kind="info" title={t('diffNoneTitle')}>
         {[result.from, result.to].map((version) => (
-          <span key={version.id} className="mt-2 block">
+          <span key={version.id} className="mt-space-2 block">
             <span lang="en">{version.name}</span> — {t('diffHash')}
             <code lang="en" className="block">
               {version.anchor?.hash ?? '—'}
@@ -186,7 +186,7 @@ function ComparisonState({
       </Alert>
     );
   return (
-    <div className="space-y-3">
+    <div className="space-y-space-3">
       <Alert kind="danger" title={t('diffUnavailableTitle')}>
         {result?.unavailable.length
           ? result.unavailable.map((side) => (
@@ -199,7 +199,7 @@ function ComparisonState({
             ))
           : t('diffError')}
       </Alert>
-      <div className="flex flex-wrap gap-2">
+      <div className="gap-space-2 flex flex-wrap">
         <CipRetryButton label={t('retry')} />
         {result?.unavailable.map((side) => {
           const original = actionAnchorLink(result[side].anchor?.url ?? null);
@@ -345,7 +345,7 @@ export function ConstitutionComparisonPage({
             className="cip-contents hidden lg:block"
             aria-labelledby={railId}
           >
-            <h2 id={railId} className="type-title-sm mb-3">
+            <h2 id={railId} className="type-title-sm mb-space-3">
               {railLabel}
             </h2>
             {rail}
@@ -363,13 +363,13 @@ export function ConstitutionComparisonPage({
           )}
           <div
             ref={toolbar}
-            className="comparison-toolbar rounded-medium border-border-subtle bg-surface-raised mb-6 grid items-center gap-2 border p-2"
+            className="comparison-toolbar rounded-medium border-border-subtle bg-surface-raised mb-space-5 gap-space-2 p-space-2 grid items-center border"
           >
-            <label className="type-label flex min-h-11 cursor-pointer items-center gap-2">
+            <label className="type-label gap-space-2 flex min-h-11 cursor-pointer items-center">
               <Switch checked={only} onCheckedChange={setOnly} />
               {t('diffOnly')}
             </label>
-            <div className="comparison-step grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-1">
+            <div className="comparison-step gap-space-1 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center">
               <UiButton
                 className={stepControl}
                 disabled={active <= 1}
@@ -397,7 +397,7 @@ export function ConstitutionComparisonPage({
             <div
               role="group"
               aria-label={t('diffView')}
-              className="hidden gap-1 lg:flex"
+              className="gap-space-1 hidden lg:flex"
             >
               <Toggle
                 pressed={!side}

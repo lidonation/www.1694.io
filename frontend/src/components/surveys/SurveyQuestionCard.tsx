@@ -142,13 +142,13 @@ export function SurveyQuestionCard({
   });
   if (single)
     return (
-      <article className="border-border-subtle bg-surface-raised space-y-5 rounded-lg border p-4 md:p-6">
+      <article className="border-border-subtle bg-surface-raised space-y-space-5 p-space-4 md:p-space-5 rounded-medium border">
         <div>
           <h2 className="text-text-secondary wrap-anywhere">
             {definition.prompt || t('question', { n: number })}
           </h2>
           {lead && (
-            <p className="type-title-lg mt-1 text-balance wrap-anywhere empty:hidden">
+            <p className="type-title-lg mt-space-1 text-balance wrap-anywhere empty:hidden">
               {lead}
             </p>
           )}
@@ -158,7 +158,7 @@ export function SurveyQuestionCard({
       </article>
     );
   return (
-    <article className="border-border-subtle bg-surface-raised rounded-lg border">
+    <article className="border-border-subtle bg-surface-raised rounded-medium border">
       <h3 className="type-title-sm wrap-anywhere">
         <button
           type="button"
@@ -166,7 +166,7 @@ export function SurveyQuestionCard({
           aria-controls={id}
           onClick={onToggle}
           className={cx(
-            'flex w-full cursor-pointer items-start gap-4 rounded-lg p-4 text-start md:p-5',
+            'gap-space-4 p-space-4 md:p-space-5 rounded-medium flex w-full cursor-pointer items-start text-start',
             focusRing,
           )}
         >
@@ -181,7 +181,7 @@ export function SurveyQuestionCard({
         </button>
       </h3>
       {!open && findings.length > 0 && (
-        <ul className="text-text-secondary -mt-2 space-y-1 px-4 pb-4 wrap-anywhere md:px-5 md:pb-5">
+        <ul className="text-text-secondary -mt-space-2 space-y-space-1 px-space-4 pb-space-4 md:px-space-5 md:pb-space-5 wrap-anywhere">
           {findings.map(({ role, name, text }) => (
             <li key={role}>{t('findingByRole', { role: name, text })}</li>
           ))}
@@ -190,11 +190,13 @@ export function SurveyQuestionCard({
       <div
         id={id}
         hidden={!open}
-        className="space-y-5 px-4 pb-5 md:px-5 md:pb-6"
+        className="space-y-space-5 px-space-4 pb-space-5 md:px-space-5 md:pb-space-5"
       >
         {open && (
           <>
-            {rule && <div className="text-text-secondary -mt-2">{rule}</div>}
+            {rule && (
+              <div className="text-text-secondary -mt-space-2">{rule}</div>
+            )}
             {lead && (
               <p className="type-body-large wrap-anywhere empty:hidden">
                 {lead}

@@ -10,8 +10,8 @@ export function ChainSourceNotice({ update }: { update: ReactNode }) {
   const t = useTranslations('timeline');
   return (
     <BreadcrumbNotice>
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="type-caption-strong bg-status-info-bg text-status-info rounded-pill px-3 py-1">
+      <div className="gap-space-2 flex flex-wrap items-center">
+        <span className="type-caption-strong bg-status-info-bg text-status-info rounded-pill px-space-3 py-space-1">
           {t('source', { network: CONFIGURED_NETWORK })}
         </span>
         {CONFIGURED_NETWORK === 'preview' ? (

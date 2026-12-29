@@ -97,14 +97,14 @@ const cases: Array<{
 
 export default function TalliesPage() {
   return (
-    <div className="flex min-w-0 flex-col gap-8 p-4">
+    <div className="gap-space-6 p-space-4 flex min-w-0 flex-col">
       <h1 className="type-title-lg">Tally row verification</h1>
       {(['light', 'dark'] as const).map((theme) => (
         <section
           key={theme}
           data-theme={theme}
           aria-label={theme}
-          className="bg-surface-page text-text-primary flex min-w-0 flex-col gap-4 p-4"
+          className="bg-surface-page text-text-primary gap-space-4 p-space-4 flex min-w-0 flex-col"
         >
           <h2 className="type-title-md">{theme}</h2>
           {cases.map((sample) => {
@@ -113,7 +113,7 @@ export default function TalliesPage() {
               <article
                 key={sample.name}
                 data-tally-case={sample.name}
-                className={`${sample.muted ? 'bg-surface-sunken' : 'bg-surface-raised'} border-border-subtle flex min-w-0 flex-col gap-3 rounded-lg border p-4`}
+                className={`${sample.muted ? 'bg-surface-sunken' : 'bg-surface-raised'} border-border-subtle gap-space-3 p-space-4 rounded-medium flex min-w-0 flex-col border`}
               >
                 <h3 className="type-title-sm">{sample.name}</h3>
                 <GovernanceTallyRows

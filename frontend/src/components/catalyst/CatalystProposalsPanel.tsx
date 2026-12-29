@@ -70,7 +70,7 @@ function GroupLinks({ groups }: { groups: CatalystProposals['groups'] }) {
       {i > 0 && ', '}
       <ExternalAnchor
         href={group.url}
-        className="type-mono-small inline-flex items-center gap-0.5 text-(--cx-strong) underline underline-offset-2"
+        className="type-mono-small gap-space-1 inline-flex items-center text-(--cx-strong) underline underline-offset-2"
       >
         <span translate="no">{group.slug}</span>
       </ExternalAnchor>
@@ -90,7 +90,7 @@ function Tile({ proposal }: { proposal: CatalystProposal }) {
         data-catalyst-proposal={proposal.id}
         className={cx(
           focusRing,
-          'border-border-subtle rounded-large p-space-4 text-text-primary flex h-full min-w-0 flex-col gap-2 border no-underline transition-[border-color,translate] duration-150 hover:-translate-y-px hover:border-(--cx) motion-reduce:transition-none motion-reduce:hover:translate-y-0',
+          'border-border-subtle rounded-large p-space-4 text-text-primary gap-space-2 flex h-full min-w-0 flex-col border no-underline transition-[border-color,translate] duration-150 hover:-translate-y-px hover:border-(--cx) motion-reduce:transition-none motion-reduce:hover:translate-y-0',
         )}
       >
         <span
@@ -101,21 +101,21 @@ function Tile({ proposal }: { proposal: CatalystProposal }) {
           {proposal.fund} · {campaignName(proposal.campaign)}
         </span>
         <span
-          className="type-body-strong leading-snug wrap-anywhere"
+          className="type-body-strong wrap-anywhere"
           lang="und"
           translate="no"
         >
           {proposal.title}
         </span>
-        <span className="type-caption text-text-secondary flex flex-wrap items-center gap-2">
+        <span className="type-caption text-text-secondary gap-space-2 flex flex-wrap items-center">
           {t('completionLabel')}
           <CompletionBadge proposal={proposal} />
         </span>
-        <span className="mt-auto flex items-center justify-between gap-3 pt-1.5">
+        <span className="gap-space-3 pt-space-2 mt-auto flex items-center justify-between">
           <FundingBadge status={proposal.fundingStatus} />
           <CatalystAmount proposal={proposal} />
         </span>
-        <span className="type-caption-strong inline-flex items-center gap-1 text-(--cx-strong)">
+        <span className="type-caption-strong gap-space-1 inline-flex items-center text-(--cx-strong)">
           {t('open')}
           <span aria-hidden="true" className="inline-flex">
             <Icon name="arrow-up-right" size={16} />
@@ -142,7 +142,7 @@ function Filters({
       aria-label={t('filtersLabel')}
       value={value}
       onValueChange={(next) => onChange(next as CatalystFilter)}
-      className="flex flex-wrap gap-1.5"
+      className="gap-space-2 flex flex-wrap"
     >
       {catalystFilters.map((filter) => (
         <SegmentedControlItem
@@ -150,7 +150,7 @@ function Filters({
           value={filter}
           className={cx(
             focusRing,
-            'type-caption-strong rounded-pill border-border-control bg-surface-raised text-text-primary cursor-pointer border px-3 py-1 data-checked:border-(--cx-strong) data-checked:bg-(--cx-strong) data-checked:text-(--cx-on-strong)',
+            'type-caption-strong rounded-pill border-border-control bg-surface-raised text-text-primary px-space-3 py-space-1 cursor-pointer border data-checked:border-(--cx-strong) data-checked:bg-(--cx-strong) data-checked:text-(--cx-on-strong)',
           )}
         >
           {t(`filters.${filter}`, {
@@ -183,8 +183,10 @@ function Loaded({
     <ul
       data-catalyst-tiles
       className={cx(
-        'grid gap-3',
-        variant === 'section' ? 'px-5 pt-4 pb-5' : 'px-4 pb-4',
+        'gap-space-3 grid',
+        variant === 'section'
+          ? 'px-space-5 pt-space-4 pb-space-5'
+          : 'px-space-4 pb-space-4',
       )}
     >
       {rows.map((proposal) => (
@@ -209,7 +211,9 @@ function Loaded({
     <p
       className={cx(
         'type-body-small text-text-secondary',
-        variant === 'section' ? 'px-5 pt-4 pb-5' : 'px-4 pb-4',
+        variant === 'section'
+          ? 'px-space-5 pt-space-4 pb-space-5'
+          : 'px-space-4 pb-space-4',
       )}
     >
       {t('emptyFilter')}
@@ -218,11 +222,11 @@ function Loaded({
   if (variant === 'rail')
     return (
       <>
-        <div className="flex flex-col gap-2.5 p-4">
+        <div className="gap-space-3 p-space-4 flex flex-col">
           <span id={titleId} className="sr-only">
             {t('railTitle')}
           </span>
-          <div className="flex items-center justify-between gap-3">
+          <div className="gap-space-3 flex items-center justify-between">
             <CatalystLogo size="md" />
             <span className="type-caption text-text-secondary">
               {t('fundedOf', { funded: summary.funded, total: summary.total })}
@@ -236,9 +240,9 @@ function Loaded({
         </div>
         <FundingTotals
           summary={summary}
-          className="border-border-subtle border-t px-4 py-3"
+          className="border-border-subtle px-space-4 py-space-3 border-t"
         />
-        <div className="border-border-subtle type-caption text-text-secondary flex flex-wrap justify-between gap-3 border-t px-4 py-3">
+        <div className="border-border-subtle type-caption text-text-secondary gap-space-3 px-space-4 py-space-3 flex flex-wrap justify-between border-t">
           <span>
             {t('source', { count: data.groups.length })}{' '}
             <GroupLinks groups={data.groups} />
@@ -249,7 +253,7 @@ function Loaded({
     );
   return (
     <>
-      <div className="flex flex-wrap items-center gap-3.5 border-b border-(--cx-band-border) bg-(--cx-tint) px-5 py-4">
+      <div className="gap-space-4 px-space-5 py-space-4 flex flex-wrap items-center border-b border-(--cx-band-border) bg-(--cx-tint)">
         <CatalystLogo size="lg" />
         <h2 id={titleId} className="type-body-strong text-(--cx-ink)">
           {t('title', { name })}
@@ -261,9 +265,9 @@ function Loaded({
       {rows.length ? tiles : empty}
       <FundingTotals
         summary={summary}
-        className="border-t border-(--cx-band-border) bg-(--cx-tint) px-5 py-4"
+        className="px-space-5 py-space-4 border-t border-(--cx-band-border) bg-(--cx-tint)"
       />
-      <div className="border-border-subtle type-caption text-text-secondary flex flex-wrap justify-between gap-3 border-t px-5 py-3">
+      <div className="border-border-subtle type-caption text-text-secondary gap-space-3 px-space-5 py-space-3 flex flex-wrap justify-between border-t">
         <span>
           {t('source', { count: data.groups.length })}{' '}
           {data.groups.length === 1 ? (
@@ -274,7 +278,7 @@ function Loaded({
             <GroupLinks groups={data.groups} />
           )}
         </span>
-        <span className="flex flex-wrap items-center gap-4">
+        <span className="gap-space-4 flex flex-wrap items-center">
           {showAllButton}
           {data.groups.length === 1 && (
             <ExternalAnchor
@@ -328,7 +332,7 @@ export function CatalystProposalsPanel({
   );
   if (query.isPending)
     return frame(
-      <div className="flex flex-col gap-3 p-5">
+      <div className="gap-space-3 p-space-5 flex flex-col">
         <Heading id={titleId} className="sr-only">
           {t('loading')}
         </Heading>
@@ -339,7 +343,7 @@ export function CatalystProposalsPanel({
     );
   if (query.data?.status !== 'found')
     return frame(
-      <div className="flex flex-wrap items-center gap-3.5 p-5">
+      <div className="gap-space-4 p-space-5 flex flex-wrap items-center">
         <CatalystLogo size="lg" />
         <Heading id={titleId} className="type-body-small text-text-secondary">
           {t('failed')}

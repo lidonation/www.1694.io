@@ -100,12 +100,12 @@ export function VoterFrame({
   else if (query.isVoterDataLoading || !query.voterData)
     content = (
       <LoadingPlaceholder label={t('loading')}>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="gap-space-3 grid sm:grid-cols-3">
           <PlaceholderPanel />
           <PlaceholderPanel />
           <PlaceholderPanel />
         </div>
-        <div className="flex gap-3">
+        <div className="gap-space-3 flex">
           <Skeleton className="rounded-pill h-10 w-28" />
           <Skeleton className="rounded-pill h-10 w-28" />
         </div>
@@ -130,7 +130,7 @@ export function VoterFrame({
     );
   return (
     <BreadcrumbNoticeFrame
-      className="text-text-primary flex min-w-0 flex-col gap-8 py-6"
+      className="text-text-primary gap-space-6 py-space-5 flex min-w-0 flex-col"
       trail={
         <Breadcrumbs
           items={[
@@ -141,7 +141,7 @@ export function VoterFrame({
         />
       }
     >
-      <header ref={head} className="flex min-w-0 flex-col gap-3">
+      <header ref={head} className="gap-space-3 flex min-w-0 flex-col">
         {address && !notFound && <VoterOpenedByHandle address={address} />}
         <div
           ref={identity}
@@ -158,7 +158,7 @@ export function VoterFrame({
                 title={t('handlesTitle')}
                 cardRef={head}
               >
-                <span className="flex flex-col gap-3">
+                <span className="gap-space-3 flex flex-col">
                   <span>{t('handlesHolds')}</span>
                   <span>{t('handlesBeside')}</span>
                   <span>
@@ -183,7 +183,7 @@ export function VoterFrame({
             </>
           )}
         </div>
-        <div className="flex min-w-0 flex-wrap items-center gap-3">
+        <div className="gap-space-3 flex min-w-0 flex-wrap items-center">
           <h1
             aria-label={title}
             className="type-title-xl-mono min-w-0 wrap-anywhere"

@@ -241,8 +241,8 @@
       "expired": "Makadirio ya ada yamepitwa na wakati. Yaandae tena.",
       "preparing": "Inaandaa ada…",
       "signing": "Inasubiri pochi yako…",
-      "fee": "Ada ya mtandao (unalipa): {amount} ADA",
-      "feeSponsored": "Ada ya mtandao (1694.io inalipa): {amount} ADA",
+      "fee": "Ada ya mtandao (unalipa): {amount}",
+      "feeSponsored": "Ada ya mtandao (1694.io inalipa): {amount}",
       "changeFee": "Badili chaguo za ada",
       "sign": "Saini na utume jibu",
       "chainConfirmed": "Muamala umethibitishwa kwenye Cardano",
@@ -3907,7 +3907,7 @@
     "emptyBody": "Kura, maelezo na ukabidhi vitaonekana hapa kadiri vinavyorekodiwa.",
     "clearFilters": "Ondoa vichujio vyote",
     "smallDelegations": "{count, plural, one {Ukabidhi mdogo #} other {Ukabidhi mdogo #}}",
-    "underFloor": "Kila mmoja chini ya ₳ {amount, number}",
+    "underFloor": "Kila mmoja chini ya {amount}",
     "gap": "{count, plural, one {Hakuna shughuli katika enzi {first}.} other {Hakuna shughuli katika enzi {first} hadi {last}.}}",
     "gapFiltered": "{count, plural, one {Hakuna shughuli inayolingana katika enzi {first}.} other {Hakuna shughuli inayolingana katika enzi {first} hadi {last}.}}",
     "filterLabel": "Vichujio vya Pulse",
@@ -6542,7 +6542,7 @@
       "donate": "Ongeza mchango kwa 1694.io",
       "donation": "Mchango (ADA)",
       "donationMinimum": "Weka angalau ADA 2, hadi tarakimu 6 baada ya nukta.",
-      "estimate": "Makadirio ya ada ya mtandao: ADA {fee, number}",
+      "estimate": "Makadirio ya ada ya mtandao: {fee}",
       "preparing": "Inaandaa muamala…",
       "prepare": "Andaa muamala",
       "sign": "Tia saini na utume",
@@ -8501,5 +8501,11 @@
         "app": "Programu yako ya AI huona mazungumzo yako yote. Sera ya faragha ya mtengenezaji wake ndiyo inayotumika kwa hilo."
       }
     }
+  },
+  "fundingFigures": {
+    "requested": "Kilichoombwa",
+    "awarded": "Zilizotolewa",
+    "distributed": "Zilizosambazwa",
+    "notDecided": "Bado haijaamuliwa"
   }
 }

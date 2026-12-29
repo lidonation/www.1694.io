@@ -1,6 +1,6 @@
 'use client';
 import { useTranslations } from 'next-intl';
-import { AdaAmount } from '@/components/formatting/Values';
+import { Money } from '@/components/formatting/Money';
 import { lovelaceAdaValue } from '@/lib/valueFormatters';
 
 /**
@@ -19,9 +19,9 @@ export function SignedAdaAmount({
   const ada = lovelaceAdaValue(lovelace);
   if (ada === null) return <>{t('notAvailable')}</>;
   return (
-    <span>
-      {negative || ada.startsWith('-') ? '−' : '+'}
-      <AdaAmount value={ada.replace(/^-/, '')} />
-    </span>
+    <Money
+      value={ada.replace(/^-/, '')}
+      sign={negative || ada.startsWith('-') ? '−' : '+'}
+    />
   );
 }

@@ -35,11 +35,11 @@ import { adaHandlesEnabled } from '@/lib/adaHandleSwitch';
 import { GOVERNANCE_ACTION_TYPES } from '../../../../backend/src/common/drep-votes.types';
 import type { PulseFilters } from './types';
 import type { PulseSelection } from './filter.types';
-const field = cx(inputBase, 'rounded-medium min-h-11 px-3');
+const field = cx(inputBase, 'rounded-medium min-h-11 px-space-3');
 const popup =
-  'bg-surface-raised border-border-control text-text-primary rounded-medium max-h-80 max-w-[calc(100vw-2rem)] overflow-auto border p-1 shadow-lg [width:var(--anchor-width)]';
+  'bg-surface-raised border-border-control text-text-primary rounded-medium max-h-80 max-w-[calc(100vw-2rem)] overflow-auto border p-space-1 shadow-lg [width:var(--anchor-width)]';
 const item =
-  'type-body-small rounded-small cursor-pointer px-3 py-2 data-highlighted:bg-surface-sunken ui-focus:outline-focus-ring';
+  'type-body-small rounded-small cursor-pointer px-space-3 py-space-2 data-highlighted:bg-surface-sunken ui-focus:outline-focus-ring';
 export function PulseFiltersControls({
   filters,
   selections,
@@ -160,7 +160,7 @@ export function PulseFiltersControls({
       <Collapsible open={wide || expanded} onOpenChange={onExpandedChange}>
         <CollapsibleTrigger
           className={cx(
-            'type-label text-action-primary mb-3 min-h-11 cursor-pointer underline md:hidden',
+            'type-label text-action-primary mb-space-3 min-h-11 cursor-pointer underline md:hidden',
             focusRing,
           )}
           data-filter-focus="more"
@@ -172,7 +172,7 @@ export function PulseFiltersControls({
           className="pulse-filter-panel"
           data-mobile-open={expanded}
         >
-          <div className="grid min-w-0 gap-4 md:max-w-[46rem] md:grid-cols-2">
+          <div className="gap-space-4 grid min-w-0 md:max-w-[46rem] md:grid-cols-2">
             <Select
               items={typeItems}
               value={filters.type ?? 'all'}
@@ -189,7 +189,7 @@ export function PulseFiltersControls({
                 onChange(next, selections);
               }}
             >
-              <div className="flex min-w-0 flex-col gap-1.5">
+              <div className="gap-space-2 flex min-w-0 flex-col">
                 <SelectLabel className="type-label">
                   {t('actionType')}
                 </SelectLabel>
@@ -239,7 +239,7 @@ export function PulseFiltersControls({
                   updateQuery('');
                 }}
               >
-                <div className="flex flex-col gap-1.5">
+                <div className="gap-space-2 flex flex-col">
                   <ComboboxLabel className="type-label">
                     {t('oneIdentity')}
                   </ComboboxLabel>
@@ -280,12 +280,12 @@ export function PulseFiltersControls({
                 </ComboboxContent>
               </Combobox>
               {searched && !matches.length ? (
-                <p className="type-body-small mt-2">
+                <p className="type-body-small mt-space-2">
                   {t('noSelectionMatches')}
                 </p>
               ) : null}
               {status === 'error' ? (
-                <p className="type-body-small text-status-warning mt-2">
+                <p className="type-body-small text-status-warning mt-space-2">
                   {t('searchError')}
                 </p>
               ) : null}
@@ -294,7 +294,7 @@ export function PulseFiltersControls({
         </CollapsiblePanel>
       </Collapsible>
       {hasFilters ? (
-        <div className="mt-4 flex min-w-0 flex-wrap items-center gap-2">
+        <div className="mt-space-4 gap-space-2 flex min-w-0 flex-wrap items-center">
           {filters.type ? (
             <FilterChip
               label={t(`actionTypes.${filters.type}`)}

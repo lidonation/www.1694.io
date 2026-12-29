@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
-import { useFormatter, useTranslations } from 'next-intl';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useTranslations } from 'next-intl';
 import type { Anchor } from '@meshsdk/common';
+import { Money, moneyValues } from '@/components/formatting/Money';
 import { Button } from '@/components/ui/Button';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { NetworkLabel } from '@/components/ui/NetworkLabel';
@@ -86,7 +87,6 @@ function Session({
 }) {
   const t = useTranslations('drepRegistration');
   const tracker = useTranslations('transactionTracker');
-  const format = useFormatter();
   const [step, setStep] = useState(0);
   const [status, setStatus] = useState('checking');
   const [identity, setIdentity] = useState<Identity>();
@@ -342,8 +342,8 @@ function Session({
   if (script) walletState = 'script';
   else if (api && pending) walletState = 'submitted';
   const statusKey = step === 0 ? walletState : status;
-  const ada = (amount: bigint | string) =>
-    `₳ ${format.number(Number(amount) / 1_000_000, { maximumFractionDigits: 6 })}`;
+  const ada = (lovelace: bigint | string) =>
+    ({ lovelace, context: 'plain' }) as const;
   const canSign =
     review &&
     [
@@ -353,7 +353,7 @@ function Session({
       'rejected',
       'signFailed',
     ].includes(status);
-  const detail = (label: string, value: string) => (
+  const detail = (label: string, value: ReactNode) => (
     <div className="gap-space-1 flex min-w-0 flex-col">
       <dt className="type-label text-text-secondary">{label}</dt>
       <dd className="wrap-anywhere">{value}</dd>
@@ -437,7 +437,10 @@ function Session({
           <>
             {params && (
               <p className="type-title-sm">
-                {t('depositAmount', { deposit: ada(params.deposit) })}
+                {t.rich(
+                  'depositAmount',
+                  moneyValues({ deposit: ada(params.deposit) }),
+                )}
               </p>
             )}
             <p>{t('responsibilities')}</p>
@@ -462,8 +465,9 @@ function Session({
           <>
             <dl className="gap-space-4 grid sm:grid-cols-2">
               {detail(t('drepId'), identity.id)}
-              {params && detail(t('deposit'), ada(params.deposit))}
-              {review && detail(t('fee'), ada(review.fee))}
+              {params &&
+                detail(t('deposit'), <Money {...ada(params.deposit)} />)}
+              {review && detail(t('fee'), <Money {...ada(review.fee)} />)}
               <div>
                 <dt className="type-label text-text-secondary">
                   {t('network')}

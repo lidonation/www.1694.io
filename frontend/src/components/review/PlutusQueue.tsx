@@ -334,7 +334,7 @@ function PlutusPage({ item }: { item: PlutusItem }) {
                   ],
                   [
                     'Deposit return address',
-                    <span key="r" className="flex flex-col gap-1">
+                    <span key="r" className="gap-space-1 flex flex-col">
                       <span translate="no">{action.stakeAddress}</span>
                       <span className="type-body-small text-text-secondary">
                         A script address: no key can sign a message for it.
@@ -349,7 +349,7 @@ function PlutusPage({ item }: { item: PlutusItem }) {
                 rows={[
                   [
                     'Transaction',
-                    <span key="h" className="flex flex-col gap-1">
+                    <span key="h" className="gap-space-1 flex flex-col">
                       <span translate="no">{transaction.hash}</span>
                       <span className="type-body-small text-text-secondary">
                         {blockLine(transaction)}
@@ -395,7 +395,7 @@ function PlutusPage({ item }: { item: PlutusItem }) {
               </Link>
             </ReadingSection>
             <ReadingSection title="What to check">
-              <ul className="type-body flex list-disc flex-col gap-2 ps-5">
+              <ul className="type-body gap-space-2 ps-space-5 flex list-disc flex-col">
                 {plutusChecks.map((line) => (
                   <li key={line}>{line}</li>
                 ))}

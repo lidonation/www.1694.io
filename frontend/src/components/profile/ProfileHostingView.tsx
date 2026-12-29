@@ -81,7 +81,7 @@ export function ProfileHostingView({
   return (
     <section
       aria-label={t('title')}
-      className="text-text-primary wide:max-w-[49rem] mx-auto flex w-full max-w-4xl min-w-0 flex-col gap-6 p-4 md:p-8"
+      className="text-text-primary wide:max-w-[49rem] gap-space-5 p-space-4 md:p-space-6 mx-auto flex w-full max-w-4xl min-w-0 flex-col"
     >
       {!embedded && (
         <h1
@@ -115,7 +115,7 @@ export function ProfileHostingView({
         {mode === 'ipfs' ? t('ipfsNotice') : t('selfNotice')}
       </p>
       {newPicture ? (
-        <p className="bg-status-info-bg border-border-subtle rounded-lg border p-4">
+        <p className="bg-status-info-bg border-border-subtle p-space-4 rounded-medium border">
           {t('pictureNotice')}
         </p>
       ) : null}
@@ -135,7 +135,7 @@ export function ProfileHostingView({
           </div>
         )
       ) : (
-        <div className="flex min-w-0 flex-col gap-4">
+        <div className="gap-space-4 flex min-w-0 flex-col">
           {!state.file ? (
             <div>
               <Button
@@ -166,7 +166,7 @@ export function ProfileHostingView({
             </Button>
           </div>
           <form
-            className="flex min-w-0 flex-col gap-3"
+            className="gap-space-3 flex min-w-0 flex-col"
             onSubmit={(event) => {
               event.preventDefault();
               void flow.check();
@@ -204,7 +204,7 @@ export function ProfileHostingView({
         {t(`states.${status}`)}
       </p>
       {state.file ? (
-        <dl className="bg-surface-sunken type-body-small flex min-w-0 flex-col gap-2 rounded-lg p-4">
+        <dl className="bg-surface-sunken type-body-small gap-space-2 p-space-4 rounded-medium flex min-w-0 flex-col">
           <dt className="font-semibold">{t('destination')}</dt>
           <dd className="wrap-anywhere">
             {mode === 'ipfs'
@@ -217,7 +217,7 @@ export function ProfileHostingView({
       ) : null}
       <p className="type-body-small text-text-secondary">{t('invalidates')}</p>
       {onContinue && (
-        <div className="flex flex-wrap gap-3">
+        <div className="gap-space-3 flex flex-wrap">
           <Button
             disabled={!anchor}
             onClick={() => {

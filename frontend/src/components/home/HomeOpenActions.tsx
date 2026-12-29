@@ -56,7 +56,7 @@ function Tally({ id }: { id: string }) {
     <div data-open-action-tally>
       <div
         aria-hidden
-        className="bg-surface-sunken flex h-2 w-44 max-w-full gap-0.5 overflow-hidden rounded-full"
+        className="bg-surface-sunken gap-space-1 rounded-pill flex h-2 w-44 max-w-full overflow-hidden"
       >
         {cast ? (
           <>
@@ -66,7 +66,7 @@ function Tally({ id }: { id: string }) {
           </>
         ) : null}
       </div>
-      <p className="type-body-small text-text-secondary mt-1">
+      <p className="type-body-small text-text-secondary mt-space-1">
         {t('tally', { yes, no, abstain })}
       </p>
     </div>
@@ -88,7 +88,7 @@ function Closes({ row }: { row: OpenActionRow }) {
           {format.dateTime(date, { month: 'short', day: 'numeric' })}
         </span>
         {row.epoch !== null ? (
-          <p className="type-body-small text-text-secondary mt-1">
+          <p className="type-body-small text-text-secondary mt-space-1">
             {t('epoch', { epoch: row.epoch })}
           </p>
         ) : null}
@@ -99,7 +99,7 @@ function Closes({ row }: { row: OpenActionRow }) {
       <span className="font-mono font-semibold tabular-nums">
         {formatCountdown(left)}
       </span>
-      <p className="type-body-small text-text-secondary mt-1">
+      <p className="type-body-small text-text-secondary mt-space-1">
         {format.dateTime(date, {
           month: 'short',
           day: 'numeric',

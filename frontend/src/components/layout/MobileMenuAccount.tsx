@@ -61,7 +61,7 @@ export function MobileMenuNotifications() {
     return (
       <ul className="divide-border-subtle divide-y">
         {visible.map((item) => (
-          <li key={item.id} className="py-3">
+          <li key={item.id} className="py-space-3">
             <h3 className="type-body-strong wrap-anywhere">{item.title}</h3>
             {!item.isRead && (
               <span className="type-caption-strong">{t('unread')}</span>
@@ -79,7 +79,7 @@ export function MobileMenuNotifications() {
       title={t('notifications')}
       trigger={
         <UiButton className="mobile-menu-row w-full justify-between">
-          <span className="flex items-center gap-3">
+          <span className="gap-space-3 flex items-center">
             <Icon name="bell" size={20} />
             {t('notifications')}
           </span>{' '}
@@ -123,8 +123,8 @@ export function MobileMenuAccount({ onNavigate }: { onNavigate: () => void }) {
   }
 
   return (
-    <div className="mobile-menu-account px-4 pt-4">
-      <div className="border-border-subtle mb-2 flex items-center gap-3 border-b pb-4">
+    <div className="mobile-menu-account px-space-4 pt-space-4">
+      <div className="border-border-subtle mb-space-2 gap-space-3 pb-space-4 flex items-center border-b">
         <Icon name="wallet" size={20} />
         <div className="min-w-0 flex-1">
           {address && <AccountAddressLabel address={address} />}
@@ -208,7 +208,7 @@ export function MobileMenuAccount({ onNavigate }: { onNavigate: () => void }) {
           {t('myVoter')}
         </Link>
       )}
-      <div className="border-border-subtle mt-2 border-t pt-2">
+      <div className="border-border-subtle mt-space-2 pt-space-2 border-t">
         <UiButton
           className="mobile-menu-row text-status-danger w-full data-pending:cursor-progress"
           onClick={async () => {
@@ -224,7 +224,10 @@ export function MobileMenuAccount({ onNavigate }: { onNavigate: () => void }) {
           {loginFile ? t('signOut') : t('switchWallet')}
         </UiButton>
         {signOutFailed && (
-          <p role="alert" className="type-body-small text-status-danger py-2">
+          <p
+            role="alert"
+            className="type-body-small text-status-danger py-space-2"
+          >
             {t('signoutError')}
           </p>
         )}

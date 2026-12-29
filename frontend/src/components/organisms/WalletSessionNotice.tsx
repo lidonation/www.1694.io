@@ -43,7 +43,7 @@ export function WalletSessionNotice({
         </>
       }
     >
-      <div className="flex flex-col gap-4 break-words">
+      <div className="gap-space-4 flex flex-col break-words">
         <Alert
           kind="info"
           title={t(

@@ -6,6 +6,7 @@ import {
   CollapsiblePanel,
   CollapsibleTrigger,
 } from '@ui-sdk/react/collapsible';
+import { Money } from '@/components/formatting/Money';
 import { DateValue, TimeOfDay } from '@/components/formatting/Values';
 import { Alert } from '@/components/ui/Alert';
 import { Badge } from '@/components/ui/Badge';
@@ -17,7 +18,7 @@ import { NetworkLabel } from '@/components/ui/NetworkLabel';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
 import { usePreferences } from '@/hooks/usePreferences';
 import { externalHandoff } from '@/lib/external/urls';
-import { adaValue, longDateValue } from '@/lib/valueFormatters';
+import { longDateValue } from '@/lib/valueFormatters';
 import {
   contractFlows,
   milestoneRows,
@@ -32,7 +33,6 @@ import {
   type TreasuryReading,
   type WholeContract,
 } from '@/lib/treasuryTracking';
-import { decimalText } from './figureValues';
 import { useTrackingTranslations } from './useTrackingTranslations';
 
 export function NotAvailable({ children }: { children?: ReactNode }) {
@@ -100,30 +100,6 @@ export function TrackingUnavailable({
   );
 }
 
-export function AssetAmount({
-  asset,
-  amount,
-}: {
-  /** Left out for an asset we do not know, whose ID is its heading. */
-  asset?: string;
-  amount: string;
-}) {
-  const locale = useLocale();
-  // Always in full, so it needs no tooltip and adds no stop to a long list.
-  if (asset === 'ADA')
-    return (
-      <span className="wrap-anywhere">
-        {adaValue(amount, locale, 'full', 'signing')}
-      </span>
-    );
-  return (
-    <span className="wrap-anywhere">
-      {decimalText(amount, locale)}
-      {asset && <span translate="no"> {asset}</span>}
-    </span>
-  );
-}
-
 const badges: Record<MilestoneState, Omit<BadgeProps, 'children'>> = {
   paid: { kind: 'success', mark: 'tick' },
   ready: { kind: 'info', mark: 'dot' },
@@ -175,7 +151,12 @@ function Milestone({
       <div className="gap-x-space-4 gap-y-space-1 flex w-full min-w-0 flex-wrap items-end justify-between sm:w-auto sm:flex-col sm:text-end">
         <div className="gap-space-1 type-body-small flex min-w-0 flex-col">
           {row.amounts.map(({ asset, amount }) => (
-            <AssetAmount key={asset} asset={asset} amount={amount} />
+            <Money
+              key={asset}
+              currency={asset}
+              value={amount}
+              context="signing"
+            />
           ))}
         </div>
         <ExternalLink
@@ -318,9 +299,10 @@ function AssetFigures({ asset }: { asset: ContractAsset }) {
           >
             <dt className="text-text-secondary">{t(`flow.${flow}`)}</dt>
             <dd className="min-w-0 text-end">
-              <AssetAmount
-                asset={unknown ? undefined : ticker}
-                amount={unitAmount(asset[flow], decimals)}
+              <Money
+                currency={unknown ? null : ticker}
+                value={unitAmount(asset[flow], decimals)}
+                context="signing"
               />
             </dd>
           </div>
@@ -346,7 +328,7 @@ function ContractFigures({ contract }: { contract: WholeContract }) {
       {uncollected !== null && uncollected !== '0' && (
         <p className="type-body-small">
           {t('uncollected')}:{' '}
-          <AssetAmount asset="ADA" amount={unitAmount(uncollected, 6)} />
+          <Money value={unitAmount(uncollected, 6)} context="signing" />
         </p>
       )}
     </>

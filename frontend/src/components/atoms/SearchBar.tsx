@@ -12,9 +12,9 @@ const SearchBar = ({
   handleSort?: Function;
 }) => {
   return (
-    <div className="flex flex-row gap-7">
-      <div className="relative flex flex-row items-center justify-start rounded-full border border-blue-800">
-        <div className="pointer-events-none absolute flex items-center justify-center pl-6">
+    <div className="gap-space-6 flex flex-row">
+      <div className="rounded-pill relative flex flex-row items-center justify-start border border-blue-800">
+        <div className="pl-space-5 pointer-events-none absolute flex items-center justify-center">
           <img src="/svgs/search.svg" alt="Search Icon" />
         </div>
         <input
@@ -22,11 +22,11 @@ const SearchBar = ({
           value={searchText}
           onChange={(e) => setSearchText(e.target.value)}
           data-testid="drep-search-input"
-          className="h-full w-full rounded-full bg-transparent py-3 pl-14 placeholder:font-black focus:border-none"
+          className="py-space-3 pl-space-8 rounded-pill h-full w-full bg-transparent placeholder:font-black focus:border-none"
           placeholder="Search..."
         />
       </div>
-      <div className="flex max-w-5 flex-row items-center justify-center gap-2">
+      <div className="gap-space-2 flex max-w-5 flex-row items-center justify-center">
         <div
           className="w-full shrink-0 cursor-pointer"
           onClick={() => handleFilter()}

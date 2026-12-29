@@ -169,7 +169,7 @@ test('the list names each withdrawal, its exact amount, its suggestion and its s
   expect(rows).toHaveLength(3);
   for (const text of [
     'Swahili training',
-    '₳1,234,567.000001',
+    '₳ 1,234,567.000001',
     '3 Feb 2026, epoch 610',
     'CTW-26-0001',
     'Waiting',

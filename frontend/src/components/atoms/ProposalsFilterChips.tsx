@@ -26,7 +26,7 @@ const formatWord = (word: string): string =>
 const ChipContainer: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => (
-  <div className="flex w-fit items-center rounded-full bg-gray-800 pl-2 text-white">
+  <div className="pl-space-2 rounded-pill flex w-fit items-center bg-gray-800 text-white">
     {children}
   </div>
 );
@@ -112,5 +112,7 @@ export default function ProposalsFilterChips() {
       );
     }).filter(Boolean);
 
-  return <Box className="flex flex-wrap gap-2">{renderFilterChips()}</Box>;
+  return (
+    <Box className="gap-space-2 flex flex-wrap">{renderFilterChips()}</Box>
+  );
 }

@@ -37,7 +37,7 @@ export function EntityManagers({ profile }: { profile: EntityProfile }) {
       className="gap-space-4 flex max-w-[40rem] min-w-0 flex-col"
       data-entity-managers
     >
-      <div className="flex flex-col gap-1">
+      <div className="gap-space-1 flex flex-col">
         <h2 id="entity-managers" className="type-title-md">
           {t('title')}
         </h2>
@@ -47,7 +47,7 @@ export function EntityManagers({ profile }: { profile: EntityProfile }) {
         {management.managers.map((manager) => (
           <li
             key={`${manager.since}:${manager.name}:${manager.role}`}
-            className="border-border-subtle bg-surface-raised rounded-medium flex min-w-0 flex-col gap-1 border px-4 py-3 wrap-anywhere"
+            className="border-border-subtle bg-surface-raised rounded-medium gap-space-1 px-space-4 py-space-3 flex min-w-0 flex-col border wrap-anywhere"
           >
             <p className="type-body-strong">
               {manager.you
@@ -195,11 +195,11 @@ function StopManaging({
           </p>
         )}
         <div
-          className="bg-surface-sunken rounded-medium gap-space-3 flex flex-col p-3"
+          className="bg-surface-sunken rounded-medium gap-space-3 p-space-3 flex flex-col"
           data-entity-stop-writes
         >
           <h3 className="type-label">{t('writes')}</h3>
-          <div className="flex flex-col gap-1">
+          <div className="gap-space-1 flex flex-col">
             <h4 className="type-caption-strong text-text-secondary">
               {t('inRecord')}
             </h4>
@@ -213,7 +213,7 @@ function StopManaging({
               })}
             </p>
           </div>
-          <div className="flex flex-col gap-1">
+          <div className="gap-space-1 flex flex-col">
             <h4 className="type-caption-strong text-text-secondary">
               {last ? t('youTold') : t('othersTold', { count: others.length })}
             </h4>

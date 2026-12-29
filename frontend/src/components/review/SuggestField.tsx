@@ -44,7 +44,7 @@ export function SuggestField({
     <Field
       invalid={error ? true : undefined}
       disabled={disabled}
-      className="flex min-w-0 flex-col gap-1.5"
+      className="gap-space-2 flex min-w-0 flex-col"
     >
       <FieldLabel className="type-label text-text-primary">{label}</FieldLabel>
       <Autocomplete
@@ -62,10 +62,10 @@ export function SuggestField({
           autoCorrect="off"
           spellCheck={false}
           aria-invalid={error ? true : undefined}
-          className={cx(inputBase, 'rounded-medium px-3')}
+          className={cx(inputBase, 'rounded-medium px-space-3')}
         />
-        <AutocompleteContent className="bg-surface-raised border-border-control text-text-primary rounded-medium max-h-72 [width:var(--anchor-width)] max-w-[calc(100vw-2rem)] min-w-0 overflow-auto overscroll-contain border p-1.5 shadow-lg">
-          <AutocompleteEmpty className="type-body-small text-text-secondary hidden px-3 py-2 data-empty:block">
+        <AutocompleteContent className="bg-surface-raised border-border-control text-text-primary rounded-medium p-space-2 max-h-72 [width:var(--anchor-width)] max-w-[calc(100vw-2rem)] min-w-0 overflow-auto overscroll-contain border shadow-lg">
+          <AutocompleteEmpty className="type-body-small text-text-secondary px-space-3 py-space-2 hidden data-empty:block">
             No earlier match uses this. Check it for typing mistakes.
           </AutocompleteEmpty>
           <AutocompleteList>
@@ -75,7 +75,7 @@ export function SuggestField({
                 value={option.value}
                 label={option.value}
                 keywords={option.detail ? [option.detail] : undefined}
-                className="type-body-small rounded-small data-highlighted:bg-state-hover flex min-h-11 cursor-pointer flex-col justify-center px-3 py-2 wrap-anywhere"
+                className="type-body-small rounded-small data-highlighted:bg-state-hover px-space-3 py-space-2 flex min-h-11 cursor-pointer flex-col justify-center wrap-anywhere"
               >
                 <span translate="no">{option.value}</span>
                 {option.detail ? (
