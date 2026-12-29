@@ -178,62 +178,62 @@ export class BudgetProposals {
     };
   }
 
-  /** The proposals tied to one entity, which can be in several cycles. */
-  ofEntity(
-    rows: readonly EntityProposalRow[],
+  /**
+   * The proposals tied to one entity, which can be in several cycles. Each comes from
+   * the list of its cycle: a stored row alone lacks the poll and what the proposer sent.
+   */
+  async ofEntity(
+    ties: readonly Pick<EntityProposalRow, 'id' | 'group' | 'cycle'>[],
     entity: ProposalSummary['entity'],
-  ): ProposalSummary[] {
-    return rows.map(({ row, group, cycle, status }) =>
-      this.summary(row, { group, cycle, status, entity }),
+  ): Promise<ProposalSummary[]> {
+    const cycles = new Map<string, Promise<Listed>>();
+    return Promise.all(
+      ties.map(async ({ id, group, cycle }) => {
+        const key = `${group.slug}/${cycle.slug}`;
+        if (!cycles.has(key))
+          cycles.set(
+            key,
+            this.cycles.select({ group: group.slug, cycle: cycle.slug }),
+          );
+        const listed = await cycles.get(key);
+        const row = listed.rows.find((candidate) => candidate.id === id);
+        if (!row) throw unavailable('Proposal');
+        return this.summary(listed, row, entity);
+      }),
     );
   }
 
-  private async summaries(
-    { scope: { group, cycle } }: Listed,
-    rows: Listed['rows'],
-  ) {
+  private async summaries(listed: Listed, rows: Listed['rows']) {
+    const { group, cycle } = listed.scope;
     const entities = await this.entities.ofProposals(
       group.slug,
       cycle.slug,
       rows.map((row) => row.id),
     );
-    return rows.map(({ status, action, ...row }) =>
-      this.summary(
-        { ...row, action },
-        {
-          group,
-          cycle,
-          status,
-          entity: entities.get(row.id) ?? null,
-          closed: cycle.state === 'closed',
-        },
-      ),
+    return rows.map((row) =>
+      this.summary(listed, row, entities.get(row.id) ?? null),
     );
   }
 
   private summary(
-    row: ProposalListRow,
-    {
-      closed = true,
-      ...context
-    }: Pick<ProposalSummary, 'group' | 'cycle' | 'status' | 'entity'> & {
-      closed?: boolean;
-    },
+    { scope: { group, cycle } }: Listed,
+    row: Listed['rows'][number],
+    entity: ProposalSummary['entity'],
   ): ProposalSummary {
     return {
       id: row.id,
       kind: row.kind,
       title: row.title,
       proposer: row.vendor?.value ?? row.grant?.grantee ?? null,
-      ...context,
-      ...(row.upstream?.withdrawn && {
-        status: { key: 'withdrawn', label: 'Withdrawn' },
-      }),
+      group,
+      cycle,
+      status: row.status,
+      entity,
       requested: toFigure(requestedFigure(row)),
       awarded: awardedOf(row),
       paid: paidOf(row),
       governanceActionId: row.action && canonicalActionId(row.action.id),
-      poll: pollOf(row, closed),
+      poll: pollOf(row, cycle.state === 'closed'),
       url: this.links.proposal(row.id),
     };
   }

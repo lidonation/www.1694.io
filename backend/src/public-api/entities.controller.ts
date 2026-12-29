@@ -112,9 +112,12 @@ export class PublicEntitiesController {
   ): Promise<Pick<Entity, 'awards' | 'totals' | 'proposals'>> {
     const [funded, rows] = await Promise.all([
       this.awards.read(slug),
-      this.proposalRows
-        .ties(this.db, id, MOST_PROPOSALS)
-        .then((ties) => this.proposalRows.rows(ties)),
+      this.proposalRows.ties(this.db, id, MOST_PROPOSALS).then((ties) => {
+        // A list is never cut short.
+        if (Number(ties.total) > ties.data.length)
+          throw unavailable('Proposals');
+        return this.proposalRows.rows(ties);
+      }),
     ]);
     // Merged, or made a funding group, since its identity was read.
     if (!('kind' in funded) || funded.kind !== 'awards')
@@ -127,7 +130,10 @@ export class PublicEntitiesController {
         this.award(award, readAt.get(award.source).readAt),
       ),
       totals: [...readAt.values()],
-      proposals: this.proposals.ofEntity(rows, this.entities.link(slug, name)),
+      proposals: await this.proposals.ofEntity(
+        rows,
+        this.entities.link(slug, name),
+      ),
     };
   }
 

@@ -9,7 +9,7 @@ proposals and surveys turned out. The shared rules are in [#901](901-public-api-
 | Route | Gives | Read by |
 | --- | --- | --- |
 | `GET /v1/entities` | Entities by name, with logo and page | `PublicEntities` |
-| `GET /v1/entities/{slug}` | One entity, its awards and proposals | `StrictEntityAwards`, `EntityProposalsReader` |
+| `GET /v1/entities/{slug}` | One entity, its awards and proposals | `StrictEntityAwards`, `EntityProposalsReader`, `BudgetProposals` |
 | `GET /v1/funding-groups` | Groups and their cycles | `funding-groups.controller.ts` |
 | `GET /v1/funding-groups/{group}` | One group, with the steps, dates and actions of each cycle | The same |
 | `GET /v1/budget-proposals` | The proposals, awards and grants of one cycle | `CycleProposalsService` |
@@ -48,6 +48,12 @@ figure also has `source: { name, url, readAt }`. Nothing is converted. Totals ar
 - Dollar amounts members asked a DAO for, and the figures groups report about themselves.
 
 All of these can be added later without breaking anyone.
+
+## One proposal, one answer
+
+A proposal says the same under its entity as in the list of its cycle. `EntityProposalsReader` only tells which
+proposals are tied to an entity. `BudgetProposals` reads each of them from its cycle, because the stored row has
+no poll and not the name and amount that the proposer sent.
 
 ## Emails and wallets in texts
 
