@@ -198,6 +198,7 @@ Built in #868 and #869. Contracts read before the balance check existed count as
 - Every output that a contract spent must come from a stored transaction. With a gap in what was just read, that instance saves nothing. A gap in rows saved earlier means that a stored transaction was lost, which is a failed balance check.
 - While a balance check is failing, each run lists the instance from its first transaction instead of the last 2,160 blocks. A lost transaction of any age is then read again, and the check recovers by itself.
 - The first read of a contract can take thousands of requests. When it fails, the next run in the same process fetches only what is left.
+- The provider behind the gateway takes 5 requests a second from everything on that network. The job sends at most 3. When it is throttled anyway, all its reads wait until the provider takes more and then ask again, up to three times. The first read of every contract takes about 30 minutes this way, and only one run is active at a time.
 - A failed or incomplete page, or a check that could not be read, ends that instance's run with nothing saved. The last good figures stay whole, and never mix with rows that were not checked.
 - When an instance is newly tracked, rebuild the derived rows of the others too. Money they sent to it becomes `moved_out`.
 - One failed instance does not stop the others. Each has its own reading time.
