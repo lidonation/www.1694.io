@@ -10,19 +10,28 @@ import type { GovernanceActionListRow } from 'src/governance-actions/governance-
 import { GatewayActions } from 'src/governance/gateway-actions';
 import { GatewayVotes } from 'src/governance/gateway-votes';
 import { GovernanceService } from 'src/governance/governance.service';
+import { isoDate } from 'src/governance-actions/governance-action-freshness';
+import { ProposalVotesService } from 'src/proposals/proposal-votes.service';
 import type { RouteAnswer, RouteInput } from './contract';
 import {
   getGovernanceAction,
   listGovernanceActions,
+  listGovernanceActionVotes,
 } from './governance-actions.routes';
 import { Input, PublicRoute } from './public-route';
-import { unavailable } from './strict-gateway';
+import { gatewayFreshness, unavailable } from './strict-gateway';
 
 /** Set on a tally when the committee or the epoch's rules could not be read. */
 const UNREAD = [
   'committee_membership_unavailable',
   'protocol_version_unavailable',
 ];
+
+const VOTE_LISTS = {
+  drep: 'dreps',
+  spo: 'pools',
+  committee: 'committee',
+} as const;
 
 @Controller()
 export class PublicGovernanceActionsController {
@@ -31,6 +40,7 @@ export class PublicGovernanceActionsController {
     private readonly governance: GovernanceService,
     private readonly gateway: GatewayActions,
     private readonly votes: GatewayVotes,
+    private readonly voters: ProposalVotesService,
   ) {}
 
   @PublicRoute(listGovernanceActions)
@@ -112,6 +122,54 @@ export class PublicGovernanceActionsController {
         document: { ...anchor, state: documentState(anchor) },
       },
       freshness: facts,
+    };
+  }
+
+  @PublicRoute(listGovernanceActionVotes)
+  async listVotes(
+    @Input()
+    {
+      id,
+      body,
+      vote,
+      sort,
+      page,
+      pageSize,
+    }: RouteInput<typeof listGovernanceActionVotes>,
+  ): Promise<RouteAnswer<typeof listGovernanceActionVotes>> {
+    const [list, freshness] = await Promise.all([
+      this.voters.list(id, {
+        body: VOTE_LISTS[body],
+        vote,
+        sort,
+        page,
+        pageSize,
+        q: '',
+      }),
+      gatewayFreshness(this.gateway, this.governance),
+    ]);
+    // An unreadable committee is not one without members.
+    if (body === 'committee' && list.committeeState === 'unavailable')
+      throw unavailable('Committee');
+    return {
+      data: list.items.map((item) => ({
+        voterId: item.voterId,
+        name: item.name,
+        ticker: item.ticker,
+        vote: item.vote ?? 'did-not-vote',
+        votingPowerLovelace: item.votingPowerLovelace,
+        voted: item.vote && { epoch: item.epoch, date: isoDate(item.date) },
+        txHash: item.txHash,
+        rationale: item.rationale,
+        replaced: item.replacedVote,
+      })),
+      page: {
+        number: page,
+        size: pageSize,
+        totalItems: list.meta.totalItems,
+        totalPages: list.meta.totalPages,
+      },
+      freshness,
     };
   }
 }

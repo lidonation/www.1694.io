@@ -15,6 +15,8 @@ import {
 } from 'src/governance/gateway-actions';
 import { gatewayFailureReason } from 'src/governance/gateway-failure';
 import { GatewayGovernanceUnavailable } from 'src/blockfrost/gateway-governance';
+import type { GovernanceService } from 'src/governance/governance.service';
+import { actionFreshness } from 'src/governance-actions/governance-action-freshness';
 import { cachedChainEpoch } from 'src/governance/profile-metrics';
 
 const logger = new Logger('PublicApi');
@@ -26,7 +28,10 @@ export function unavailable(what: string, error?: unknown) {
 }
 
 /** A failed read is a 503 with a `Retry-After`, whatever the gateway answered. */
-async function orUnavailable<T>(what: string, read: Promise<T>): Promise<T> {
+export async function orUnavailable<T>(
+  what: string,
+  read: Promise<T>,
+): Promise<T> {
   try {
     return await read;
   } catch (error) {
@@ -87,6 +92,18 @@ export const strictChainEpoch = (chain: BlockfrostService) => ({
     return epoch;
   },
 });
+
+/** The newest block the gateway has, for an answer made of many reads. */
+export async function gatewayFreshness(
+  actions: GatewayActions,
+  governance: Pick<GovernanceService, 'getChainEpoch'>,
+) {
+  const [{ updatedAt, epoch }, chainEpoch] = await Promise.all([
+    actions.point(),
+    governance.getChainEpoch(),
+  ]);
+  return actionFreshness({ updated_at: updatedAt, epoch }, chainEpoch);
+}
 
 const DAY_SECONDS = 24 * 60 * 60;
 

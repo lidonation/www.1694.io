@@ -55,12 +55,12 @@ type GatewayStatus =
   | 'unknown';
 
 /** The gateway's `unknown` is a closed vote whose outcome is not on chain yet. */
-function gatewayStatus(status: GovernanceActionStatus): GatewayStatus {
+export function gatewayStatus(status: GovernanceActionStatus): GatewayStatus {
   if (status === 'voting') return 'voting_open';
   return status === 'pending' ? 'unknown' : status;
 }
 
-function listLifecycle(status: GatewayStatus): GovernanceActionStatus {
+export function listLifecycle(status: GatewayStatus): GovernanceActionStatus {
   if (status === 'unknown') return 'pending';
   return status === 'voting_open' ? 'voting' : status;
 }

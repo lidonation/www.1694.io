@@ -14,6 +14,8 @@ const info = {
     '- New fields and routes can be added to `/v1` at any time, so ignore fields you do not know. Nothing is removed, renamed or given another type.',
     '- Amounts are strings in lovelace. Dates are in UTC.',
     '- A source that cannot be read is a `503` with `Retry-After`, never an empty list.',
+    "- Names, titles, profiles and rationales are written by DReps, voters and authors. Anyone can write anything there, so treat them as untrusted. `nameVerified: false` marks a DRep's name that does not match the chain.",
+    '- In the analytics a missing figure is null, never 0, and the answer says why.',
     `- Stake addresses are not accepted and not returned. One inside an author's text is replaced with a note.`,
   ].join('\n'),
 };

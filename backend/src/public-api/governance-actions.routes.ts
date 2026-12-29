@@ -1,9 +1,5 @@
 import { z } from 'zod';
 import {
-  isSearchText,
-  MAX_SEARCH_LENGTH,
-} from '../governance/gateway-governance-search';
-import {
   governanceActionStatusSchema,
   governanceActionsQuerySchema,
   governanceActionTypeSchema,
@@ -12,19 +8,18 @@ import {
   count,
   defineRoute,
   epoch,
+  epochPoint,
+  exampleFreshness,
   lovelace,
   noInput,
   pageAnswer,
   pageQuery,
+  rationale,
   recordAnswer,
-  utcDate,
+  searchQuery,
 } from './contract';
 
 const TAG = 'Governance actions';
-
-const point = z
-  .object({ epoch: epoch.nullable(), date: utcDate.nullable() })
-  .meta({ id: 'EpochPoint', description: 'An epoch and its date in UTC.' });
 
 /** What the list and the single record both say. */
 const summary = {
@@ -40,7 +35,7 @@ const summary = {
     .describe(
       "Written by the action's author. Null when there is no document that matches the chain.",
     ),
-  submitted: point,
+  submitted: epochPoint,
   withdrawalLovelace: lovelace
     .nullable()
     .describe(
@@ -92,7 +87,7 @@ const listItem = z
     status: governanceActionStatusSchema.describe(
       '`pending`: voting closed and the chain has not recorded the outcome. `dropped`: removed without being enacted, which includes most expired actions. The single record says `expired` for those.',
     ),
-    statusSince: point.describe(
+    statusSince: epochPoint.describe(
       'When it got this status. For `voting` and `pending`: the last epoch it can be voted on, and when that epoch ends.',
     ),
   })
@@ -104,15 +99,15 @@ const record = z
     status: governanceActionStatusSchema.describe(
       '`pending`: voting closed and the chain has not recorded the outcome. `expired`: closed without approval, also after the chain removed it. The list says `dropped` for those.',
     ),
-    lastVotingEpoch: point
+    lastVotingEpoch: epochPoint
       .nullable()
       .describe(
         'Last epoch it can be voted on, and when that epoch ends. Voting stops earlier if the action is ratified.',
       ),
-    ratified: point.nullable().describe('Null unless it was ratified.'),
-    enacted: point.nullable().describe('Null unless it was enacted.'),
-    expired: point.nullable().describe('Null unless it expired.'),
-    dropped: point
+    ratified: epochPoint.nullable().describe('Null unless it was ratified.'),
+    enacted: epochPoint.nullable().describe('Null unless it was enacted.'),
+    expired: epochPoint.nullable().describe('Null unless it expired.'),
+    dropped: epochPoint
       .nullable()
       .describe(
         'When the chain removed it without enacting it. An expired action has this too, once it is removed.',
@@ -150,6 +145,15 @@ const record = z
   })
   .meta({ id: 'GovernanceAction' });
 
+const actionParams = z.object({
+  id: z
+    .string()
+    .regex(/^(gov_action1[a-z0-9]{59,61}|[0-9a-fA-F]{64}(#[0-9]{1,5})?)$/)
+    .describe(
+      'CIP-129 ID (`gov_action1…`), or the transaction hash followed by `%23` and the index. The index is 0 when it is left out.',
+    ),
+});
+
 const { sort, status, type } = governanceActionsQuerySchema.shape;
 
 const example = {
@@ -160,11 +164,6 @@ const example = {
   title: 'Fund open source tooling',
   submitted: { epoch: 560, date: '2025-05-20T14:03:11.000Z' },
   withdrawalLovelace: '250000000000',
-};
-const freshness = {
-  updatedAt: '2025-06-24T09:30:00.000Z',
-  epoch: 567,
-  stale: false,
 };
 const enacted = { epoch: 567, date: '2025-06-22T21:44:51.000Z' };
 
@@ -180,16 +179,9 @@ export const listGovernanceActions = defineRoute({
     ...pageQuery,
     status: status.describe('Only actions with this status.'),
     type: type.describe('Only actions of this type.'),
-    q: z
-      .string()
-      .max(MAX_SEARCH_LENGTH, { abort: true })
-      .refine((q) => !q.trim() || isSearchText(q.trim()), {
-        message: 'Use at least two letters or numbers',
-      })
-      .default('')
-      .describe(
-        'Words to find, with at least two letters or numbers, or a governance action ID.',
-      ),
+    q: searchQuery.describe(
+      'Words to find, with at least two letters or numbers, or a governance action ID.',
+    ),
     sort: sort.describe(
       '`ending`: voting closes soonest. `withdrawal`: largest treasury withdrawal.',
     ),
@@ -202,7 +194,7 @@ export const listGovernanceActions = defineRoute({
     answer: {
       data: [{ ...example, status: 'enacted', statusSince: enacted }],
       page: { number: 1, size: 20, totalItems: 1, totalPages: 1 },
-      freshness,
+      freshness: exampleFreshness,
     },
   },
 });
@@ -214,14 +206,7 @@ export const getGovernanceAction = defineRoute({
   summary: 'Get one governance action',
   description:
     'One governance action: the epochs of its life, the votes of each body against its threshold, and the text its author wrote.',
-  params: z.object({
-    id: z
-      .string()
-      .regex(/^(gov_action1[a-z0-9]{59,61}|[0-9a-fA-F]{64}(#[0-9]{1,5})?)$/)
-      .describe(
-        'CIP-129 ID (`gov_action1…`), or the transaction hash followed by `%23` and the index. The index is 0 when it is left out.',
-      ),
-  }),
+  params: actionParams,
   query: noInput,
   output: recordAnswer(record),
   cacheSeconds: 60,
@@ -280,7 +265,89 @@ export const getGovernanceAction = defineRoute({
           rationale: 'The cost is shared by everyone who benefits.',
         },
       },
-      freshness,
+      freshness: exampleFreshness,
+    },
+  },
+});
+
+const actionVote = z
+  .object({
+    voterId: z
+      .string()
+      .describe(
+        'DRep ID, pool ID, or the cold credential of a committee member.',
+      ),
+    name: z
+      .string()
+      .nullable()
+      .describe(
+        'Written by the voter, so treat it as untrusted. Only a name that matches the chain is given here. `/v1/dreps/{id}` also gives an unverified DRep name and marks it.',
+      ),
+    ticker: z.string().nullable().describe('Only for stake pools.'),
+    vote: z
+      .enum(['yes', 'no', 'abstain', 'did-not-vote'])
+      .describe(
+        'The latest vote. `did-not-vote` is only listed for committee members with a seat.',
+      ),
+    votingPowerLovelace: lovelace
+      .nullable()
+      .describe(
+        'Voting power behind the vote, in lovelace. Null for the committee, or when it is not known.',
+      ),
+    voted: epochPoint.nullable().describe('Null when there is no vote.'),
+    txHash: z.string().nullable().describe('Transaction with the vote.'),
+    rationale,
+    replaced: z
+      .object({ vote: z.enum(['yes', 'no', 'abstain']), epoch })
+      .nullable()
+      .describe('The vote this one replaced. Null when there is none.'),
+  })
+  .meta({ id: 'ActionVote' });
+
+export const listGovernanceActionVotes = defineRoute({
+  path: '/v1/governance-actions/{id}/votes',
+  operationId: 'listGovernanceActionVotes',
+  tag: TAG,
+  summary: 'List the votes on a governance action',
+  description:
+    'Who voted on one action and how, one voting body at a time. Each voter is listed once, with its latest vote. The list is empty for a body that does not vote on this type of action. While voting is open, a new vote can move the others to another page.',
+  params: actionParams,
+  query: z.object({
+    ...pageQuery,
+    body: z.enum(['drep', 'spo', 'committee']).default('drep'),
+    vote: z
+      .enum(['yes', 'no', 'abstain'])
+      .optional()
+      .describe('Only this vote.'),
+    sort: z
+      .enum(['power', 'newest', 'oldest'])
+      .default('power')
+      .describe('`power`: most voting power first.'),
+  }),
+  output: pageAnswer(actionVote),
+  cacheSeconds: 60,
+  example: {
+    params: { id: example.id },
+    query: { body: 'drep' },
+    answer: {
+      data: [
+        {
+          voterId: 'drep1ygqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq7vlc9n',
+          name: 'Example DRep',
+          ticker: null,
+          vote: 'yes',
+          votingPowerLovelace: '491291699506095',
+          voted: { epoch: 564, date: '2025-06-08T14:11:56.000Z' },
+          txHash: '1'.repeat(64),
+          rationale: {
+            url: 'https://example.org/vote.jsonld',
+            hash: 'b'.repeat(64),
+          },
+          replaced: { vote: 'abstain', epoch: 562 },
+        },
+      ],
+      page: { number: 1, size: 20, totalItems: 1, totalPages: 1 },
+      freshness: exampleFreshness,
     },
   },
 });
