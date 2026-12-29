@@ -46,6 +46,7 @@ vi.hoisted(() => {
   process.env.CARDANO_API_URL ??= 'https://gateway.test';
   process.env.CARDANO_API_PROJECT_ID ??= 'test';
   process.env.CARDANO_NETWORK ??= 'preview';
+  process.env.PUBLIC_API_CLIENT_KEY ??= 'k'.repeat(32);
 });
 
 const url = process.env.FUNDING_TEST_DATABASE_URL;

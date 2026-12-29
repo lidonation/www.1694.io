@@ -32,6 +32,7 @@ import {
 import type {
   AwardSource,
   AwardSourceSummary,
+  EntityAward,
   EntityAwards,
 } from './entity-awards.contract';
 import {
@@ -41,6 +42,7 @@ import {
 } from './entity-awards.sql';
 import { readOwners } from './entity-funds.service';
 import { entityNetwork, type EntityNetwork } from './entity-network';
+import { CATALYST_AWARD, TREASURY_AWARD } from './entity-registry.schema';
 import type { EntityRedirect } from './entity-profile.contract';
 
 type ActionTie = { action_ref: string; role: 'recipient' | 'administrator' };
@@ -51,12 +53,36 @@ type ProposalTie = {
   /** Someone sent it to a budget process, so it is known although no round stores it. */
   submitted: boolean;
   matches: Array<{
-    row: { title?: string; action?: { id: string } | null };
+    row: { id: string; title?: string; action?: { id: string } | null };
     cycle: string;
     label: string;
     readAt: string;
   }>;
 };
+
+/** An award as a work link names it (#886). */
+export type AwardName = { awardSource: string; awardId: string };
+export type FoundEntity = {
+  id: string;
+  slug: string;
+  /** Set for an entity that is itself a funding group. */
+  groups: Array<{ slug: string; name: string }>;
+};
+
+/** The entity behind an address, which is another one's after a merge. */
+export async function findEntity(
+  db: Pick<DataSource, 'query'>,
+  slug: string,
+): Promise<FoundEntity> {
+  const [entity] = await db.query<FoundEntity[]>(
+    `SELECT e.id,e.slug,COALESCE((SELECT jsonb_agg(jsonb_build_object('slug',g.slug,'name',g.record->>'name') ORDER BY g.slug)
+        FROM entity_groups eg JOIN funding_groups g ON g.slug=eg.group_slug WHERE eg.entity_id=e.id),'[]'::jsonb) AS groups
+      FROM entities e WHERE e.id=entity_by_slug($1)`,
+    [slug],
+  );
+  if (!entity) throw new NotFoundException('Unknown entity');
+  return entity;
+}
 
 /** Everything an entity has been funded for, whoever paid (#887). */
 @Injectable()
@@ -72,25 +98,27 @@ export class EntityAwardsService {
   ) {}
 
   async read(slug: string): Promise<EntityAwards | EntityRedirect> {
-    const [entity] = await this.db.query<
-      Array<{ id: string; slug: string; groups: string[] }>
-    >(
-      `SELECT e.id,e.slug,ARRAY(SELECT g.group_slug FROM entity_groups g WHERE g.entity_id=e.id ORDER BY g.group_slug) AS groups
-      FROM entities e WHERE e.id=entity_by_slug($1)`,
-      [slug],
-    );
-    if (!entity) throw new NotFoundException('Unknown entity');
+    const entity = await findEntity(this.db, slug);
     if (entity.slug !== slug) return { slug: entity.slug, redirected: true };
     if (entity.groups.length)
-      return { kind: 'on group page', groups: entity.groups };
+      return {
+        kind: 'on group page',
+        groups: entity.groups.map((group) => group.slug),
+      };
+    const { awards, sources } = await this.awardsOf(entity);
+    return { kind: 'awards', awards, sources };
+  }
 
+  /** The awards of an entity that is no funding group, and which of them a work link names. */
+  async awardsOf({ id, slug }: Pick<FoundEntity, 'id' | 'slug'>): Promise<{
+    awards: EntityAward[];
+    sources: AwardSourceSummary[];
+    named: (link: AwardName) => Pick<EntityAward, 'source' | 'id'> | null;
+  }> {
     const network = entityNetwork(this.config);
     const [actions, proposals] = await Promise.all([
-      this.db.query<ActionTie[]>(AWARD_ACTION_TIES_SQL, [entity.id, network]),
-      this.db.query<ProposalTie[]>(AWARD_PROPOSAL_TIES_SQL, [
-        entity.id,
-        network,
-      ]),
+      this.db.query<ActionTie[]>(AWARD_ACTION_TIES_SQL, [id, network]),
+      this.db.query<ProposalTie[]>(AWARD_PROPOSAL_TIES_SQL, [id, network]),
     ]);
     // A reviewer types the group of a tie, so a misspelt one must not hide an award quietly.
     const unlisted = proposals.flatMap(({ source }) =>
@@ -102,7 +130,7 @@ export class EntityAwardsService {
       );
     const reads = await Promise.all([
       this.attempt(slug, 'cardano-treasury', () =>
-        this.treasury(entity.id, network, actions, proposals),
+        this.treasury(id, network, actions, proposals),
       ),
       ...Object.entries(GROUP_SOURCES).map(([group, source]) =>
         this.attempt(slug, source, () =>
@@ -127,13 +155,13 @@ export class EntityAwardsService {
     ]);
     const listed = reads.filter((read) => read !== null).sort(inSourceOrder);
     return {
-      kind: 'awards',
       awards: listed
         .flatMap((read) => ('awards' in read ? read.awards : []))
         .sort(byNewestDate),
       sources: listed.map((read) =>
         'awards' in read ? sourceSummary(read) : read,
       ),
+      named: (link) => namedAward(link, proposals),
     };
   }
 
@@ -246,6 +274,27 @@ export class EntityAwardsService {
       ),
     };
   }
+}
+
+/**
+ * The award behind a link. A link can name a budget proposal that the treasury paid, or a
+ * proposal by an ID it had before. Null for a group that has no source.
+ */
+function namedAward(
+  { awardSource, awardId }: AwardName,
+  proposals: ProposalTie[],
+): Pick<EntityAward, 'source' | 'id'> | null {
+  if (awardSource === TREASURY_AWARD)
+    return { source: 'cardano-treasury', id: awardId };
+  if (awardSource === CATALYST_AWARD)
+    return { source: 'project-catalyst', id: awardId };
+  if (!Object.hasOwn(GROUP_SOURCES, awardSource)) return null;
+  const row = proposals.find(
+    ({ source, id }) => source === awardSource && id === awardId,
+  )?.matches[0]?.row;
+  return row?.action
+    ? { source: 'cardano-treasury', id: row.action.id }
+    : { source: GROUP_SOURCES[awardSource], id: row?.id ?? awardId };
 }
 
 /** The awards in one group's own rounds. A row that carries an action is a treasury withdrawal. */

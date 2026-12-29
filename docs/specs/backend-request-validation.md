@@ -104,6 +104,7 @@ This covers `backend/` only. `queue-backend` takes no HTTP input and keeps no va
 | `GET /metrics/catalyst-proposals/:username` | non-empty ≤ 512 | — | — |
 | `GET /analytics/treasury` | `from?`, `to?` nonnegative int4 epochs; future end clamped; reversed range 400; absent period last 73 epochs | strip | Analytics Treasury (#477); UI consumer follows in #481 |
 | `GET /entities/:slug/awards` | no query; unknown slug 404, retired slug `{ slug, redirected }` | — | no UI yet (#887), see `docs/entity-awards.md` |
+| `GET /entities/:slug/body-of-work` | no query; unknown slug 404, retired slug `{ slug, redirected }` | — | no UI yet (#890), see `docs/specs/890-body-of-work-api.md` |
 | `GET /entity-review/entities/:entityId/ties` | reviewer cookie session; stable entity id; page ≥ 1 and pageSize 1..100 (24) | strip | reviewer foundation #507; no UI yet |
 | `POST`, `DELETE /entity-review/entities/:entityId/ties` | action/proposal target and nonblank basis ≤ 20,000 chars; identity/network from session policy only | strip | reviewer foundation #507; no UI yet |
 | `GET /healthz/*`, `/misc/epochs/first`, `/misc/metrics`, `/dreps/epochs/latest/parameters` | no input | — | — |

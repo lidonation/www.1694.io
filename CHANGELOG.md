@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A daily job reads a year of commits and versions from GitHub for the code that belongs to an organisation in the entity catalogue. It covers public repositories and their default branch, leaves out forks, and keeps the last figures when GitHub cannot be read. Nothing shows on the site yet (#888)
 - A daily job reads the transactions and rank of every app on the cardano.org leaderboard, over 30 and 365 days, and keeps each dated snapshot. The 30-day history since January 2026 is included. Nothing shows on the site yet (#889)
 - Each milestone on a proposal or governance action page has a part that opens to show why it was paid or paused: its acceptance criteria, the evidence with links, who approved it and when, and the reason for a pause. The text comes from Sundae's treasury site and carries the date it was read. Evidence that is not required is told apart from evidence that is missing (#875)
+- One request returns an entity's body of work: its repositories and apps with the awards linked to them, the awards without linked work, the totals of each funding source and the date each source was read. Nothing shows on the site yet (#890)
 
 ### Fixed
 
