@@ -64,9 +64,10 @@ migrations as `public_api` and waits until none is missing and every listed tabl
 
 ## Switching it on
 
-`publicApi.enabled` is off in the chart. The Preview job turns it on; `PREVIEW_PUBLIC_API_ENABLED=false`
-turns it off there. Production stays off until #906. Turned off, `/v1` falls through to the app backend and
-answers 404. The role stays in PostgreSQL and nothing uses it.
+`publicApi.enabled` is off in the chart. #906 turns it on: on Preview with the CI/CD variable
+`PREVIEW_PUBLIC_API_ENABLED=true` and a deploy, and in production with `publicApi.enabled: true` in
+`chart/values.prod.yaml`. Turned off, `/v1` falls through to the app backend and answers 404. The role
+stays in PostgreSQL and nothing uses it.
 
 ## Test cases
 
@@ -80,7 +81,7 @@ answers 404. The role stays in PostgreSQL and nothing uses it.
 | R7, R8 | `backend/src/public-api/public-api.http.spec.ts` |
 | R9, R10 | `ci/tests/chart-public-api.test.py` |
 
-## Checks on Preview after the deploy
+## Checks on Preview once it is on
 
 1. `curl -i https://preview-api.1694.io/v1` answers 200 with `Access-Control-Allow-Origin: *`.
 2. `/healthz/live` on the same host still comes from the app backend.

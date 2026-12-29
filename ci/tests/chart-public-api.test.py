@@ -212,11 +212,11 @@ class PublicApiChart(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn(message, result.stderr)
 
-    def test_preview_turns_it_on_and_production_does_not(self):
+    def test_preview_needs_the_variable_and_production_the_values_file(self):
         jobs = re.split(r'(?m)^(?=[^\s#][^:\n]*:)', (ROOT / '.gitlab-ci.yml').read_text())
         preview, = [job for job in jobs if job.startswith('app-preview:')]
         production, = [job for job in jobs if job.startswith('production:')]
-        self.assertIn('--set publicApi.enabled="${PREVIEW_PUBLIC_API_ENABLED:-true}"', preview)
+        self.assertIn('--set publicApi.enabled="${PREVIEW_PUBLIC_API_ENABLED:-false}"', preview)
         self.assertNotIn('publicApi', production)
 
 
