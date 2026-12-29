@@ -1,12 +1,13 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { useAuth } from '@/context/authContext';
 import { authService } from '@/auth/authService';
 import {
   useQuery,
   useQueryClient,
   type QueryClient,
+  type UseQueryResult,
 } from '@tanstack/react-query';
 import {
   getGovernanceSession,
@@ -21,6 +22,37 @@ import { responseStatus } from '@/services/requests/votingCenter';
 
 export const governanceSessionKey = ['governance-session'] as const;
 
+const subscribe = () => () => {};
+const inBrowser = () => true;
+const onServer = () => false;
+
+/**
+ * Shows a read as still loading while its part of the page hydrates. The header
+ * can cache the answer before React reaches a later part, whose server HTML was
+ * drawn without it, and React then throws that part away as a mismatch.
+ */
+function useReadAfterHydration<T>(
+  read: UseQueryResult<T>,
+  enabled: boolean,
+): UseQueryResult<T> {
+  const hydrated = useSyncExternalStore(subscribe, inBrowser, onServer);
+  if (hydrated) return read;
+  return {
+    ...read,
+    data: undefined,
+    error: null,
+    status: 'pending',
+    fetchStatus: enabled ? 'fetching' : 'idle',
+    isPending: true,
+    isSuccess: false,
+    isError: false,
+    isLoading: enabled,
+    isInitialLoading: enabled,
+    isFetching: enabled,
+    isRefetching: false,
+  } as UseQueryResult<T>;
+}
+
 /** The Voting Center session for this browser; null when signed out or refused. */
 export function useGovernanceSession(enabled = true, recheckOnMount = false) {
   const client = useQueryClient();
@@ -32,7 +64,7 @@ export function useGovernanceSession(enabled = true, recheckOnMount = false) {
       }),
     [client],
   );
-  return useQuery<GovernanceSession | null>({
+  const read = useQuery<GovernanceSession | null>({
     queryKey: governanceSessionKey,
     enabled,
     queryFn: async ({ signal }) => {
@@ -54,6 +86,7 @@ export function useGovernanceSession(enabled = true, recheckOnMount = false) {
     refetchOnWindowFocus: false,
     staleTime: 30_000,
   });
+  return useReadAfterHydration(read, enabled);
 }
 
 /** Drops everything read for a role, in memory and in the settings database. */
@@ -82,7 +115,7 @@ export const verifiedRolesKey = ['voting-center', 'roles'] as const;
 
 /** Every role this browser holds a verified proof for, active or not. */
 export function useVerifiedRoles(enabled = true) {
-  return useQuery({
+  const read = useQuery({
     queryKey: verifiedRolesKey,
     queryFn: async () => {
       const roles = await getVerifiedRoles();
@@ -92,6 +125,7 @@ export function useVerifiedRoles(enabled = true) {
     retry: false,
     staleTime: 30_000,
   });
+  return useReadAfterHydration(read, enabled);
 }
 
 /** Every DRep read is keyed by the credential, so another key never sees a cached answer. */

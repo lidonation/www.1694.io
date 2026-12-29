@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Pages no longer throw away and redraw a part when the sign-in check answers before that part is ready. It affected the DRep list, surveys, the Voting Center and other pages that show sign-in state since 2.56.0 (#907)
 - When two entity entries are merged and only the one that goes received a withdrawal the other administers, the merged entry keeps it as received (#886)
 
 ## [v2.56.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.56.0) 2026-12-28
