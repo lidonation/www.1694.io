@@ -76,25 +76,34 @@ type EligibleAction = {
   type: string;
   title?: string | null;
   expiryEpoch: number;
+  closesAt?: string | null;
+  withdrawalTotalLovelace?: string | null;
 };
+
+type QueueRow = QueueAction & Pick<EligibleAction, 'withdrawalTotalLovelace'>;
 
 // The signing queue determines eligibility. Only enrich matching actions from the DRep read model.
 function eligibleRows(
   items: EligibleAction[],
   details: QueueAction[] = [],
-): QueueAction[] {
+): QueueRow[] {
   const byId = new Map(details.map((row) => [row.action, row]));
   return items.map((item) => {
     const detail = byId.get(item.action);
     const title = detail?.title?.trim() || item.title?.trim() || item.action;
-    if (detail) return { ...detail, title };
+    const { withdrawalTotalLovelace } = item;
+    if (detail) return { ...detail, title, withdrawalTotalLovelace };
     return {
       action: item.action,
       title,
       expiryEpoch: item.expiryEpoch,
-      type: actionTypes.find((type) => type === item.type) ?? null,
+      withdrawalTotalLovelace,
+      type:
+        actionTypes.find(
+          (type) => type === item.type || actionTypeKeys[type] === item.type,
+        ) ?? null,
       submittedAt: null,
-      closesAt: null,
+      closesAt: item.closesAt ?? null,
       vote: null,
       status: { kind: 'open' },
       signals: {
@@ -158,7 +167,7 @@ export function DrepQueue({
             signing.actions,
             role === 'drep' ? query.data?.actions : [],
           )
-        : (query.data?.actions ?? [])
+        : ((query.data?.actions ?? []) as QueueRow[])
       ).map((action) => {
         const rationale =
           role === 'drep'
@@ -421,6 +430,19 @@ export function DrepQueue({
               ),
               footer: (
                 <>
+                  {row.withdrawalTotalLovelace && (
+                    <span className="type-body-small">
+                      {t.rich(
+                        'requestAmount',
+                        moneyValues({
+                          amount: {
+                            lovelace: row.withdrawalTotalLovelace,
+                            context: 'plain',
+                          },
+                        }),
+                      )}
+                    </span>
+                  )}
                   <span className="gap-space-2 flex flex-wrap items-center">
                     <QueueStatusBadge
                       status={row.queueStatus}

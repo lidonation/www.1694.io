@@ -1,5 +1,5 @@
-import { Injectable, Logger } from '@nestjs/common';
-import { gatewayFailureReason } from 'src/governance/gateway-failure';
+import { Injectable } from '@nestjs/common';
+import { withdrawalTotal } from '../governance/withdrawal-total';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import {
@@ -65,13 +65,8 @@ export function listLifecycle(status: GatewayStatus): GovernanceActionStatus {
   return status === 'voting_open' ? 'voting' : status;
 }
 
-const sum = (amounts: string[]) =>
-  amounts.reduce((total, amount) => total + BigInt(amount), 0n).toString();
-
 @Injectable()
 export class GovernanceActionsService {
-  private readonly logger = new Logger(GovernanceActionsService.name);
-
   constructor(
     @InjectDataSource('default') private readonly db: DataSource,
     private readonly governance: GovernanceService,
@@ -127,19 +122,7 @@ export class GovernanceActionsService {
         points.flatMap((p) => (p.epoch === null ? [] : [p.epoch])),
       ),
       this.curatedLinks(page.map(actionRef)),
-      mapBounded(page, (row): Promise<string | null> | null =>
-        row.governance_type === 'treasury_withdrawals'
-          ? this.gateway.withdrawals(row).then(
-              (rows) => sum(rows.map((w) => w.amountLovelace)),
-              (error: unknown) => {
-                this.logger.warn(
-                  `Withdrawal total unavailable (${gatewayFailureReason(error)})`,
-                );
-                return null;
-              },
-            )
-          : null,
-      ),
+      mapBounded(page, (row) => withdrawalTotal(this.gateway, row)),
       search
         ? search.hits.map((hit) => hit.title)
         : mapBounded(page, async (row) =>

@@ -83,6 +83,8 @@ type Item = {
   type: string;
   title?: string | null;
   expiryEpoch: number;
+  closesAt?: string | null;
+  withdrawalTotalLovelace?: string | null;
 };
 type Batch = { batchId: string; transactions: SigningTransaction[] };
 

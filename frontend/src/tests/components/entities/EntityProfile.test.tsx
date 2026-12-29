@@ -281,6 +281,25 @@ describe('entity profile', () => {
     expect(within(list).queryByRole('button', { name: /^All/ })).toBeNull();
   });
 
+  test('a treasury withdrawal shows the ada it asks for; other actions show no amount', () => {
+    const [first, second] = kijani.governanceActions.data;
+    profile({
+      ...kijani,
+      governanceActions: {
+        ...kijani.governanceActions,
+        data: [
+          { ...first, withdrawalTotalLovelace: '1917224000000' },
+          { ...second, withdrawalTotalLovelace: null },
+        ],
+      },
+    });
+    const cards = within(
+      screen.getByRole('region', { name: /^Governance actions/ }),
+    ).getAllByRole('article');
+    expect(cards[0]).toHaveTextContent(/Requested: ₳\s?1,917,224/);
+    expect(cards[1]).not.toHaveTextContent('Requested');
+  });
+
   test('"All n proposals" reads the full list in place', async () => {
     const rows = [
       ...kijani.proposals!.data,
@@ -503,8 +522,18 @@ describe('entity profile', () => {
       expect(within(unlisted).queryByRole('link')).toBeNull();
     });
 
-    test('the ada total lists only its own awards', () => {
+    test('the awarded total is shown once', () => {
       profile(withAwards(items));
+      expect(
+        screen.getAllByRole('heading', { level: 3, name: /^Awarded/ }),
+      ).toHaveLength(1);
+      expect(
+        screen.getAllByRole('button', { name: /What makes up this total/ }),
+      ).toHaveLength(1);
+    });
+
+    test('the ada total lists only its own awards', () => {
+      profile({ ...withAwards(items), awardedTotals: undefined });
       const all = rows(open('Awarded'));
       expect(all).toHaveLength(4);
       expect(all.map((row) => row.textContent).join()).not.toMatch(
@@ -529,7 +558,7 @@ describe('entity profile', () => {
 
     test("names the entity's own figure, and is absent from an older API", () => {
       const own = profile(withAwards([{ kind: 'entity', amount: ada('6.5') }]));
-      expect(rows(open('Awarded'))[0]).toHaveTextContent(
+      expect(rows(open('Awarded by all programs'))[0]).toHaveTextContent(
         'Reported by Kijani Labs',
       );
       own.unmount();
@@ -566,7 +595,7 @@ describe('entity profile', () => {
         .getAllByRole('heading', { level: 3 })
         .map((heading) => heading.textContent);
     const all = 'Awarded by all programs';
-    const ada = ['Awarded', 'Distributed', 'Returned to the treasury'];
+    const ada = ['Distributed', 'Returned to the treasury'];
 
     const both = profile({
       ...kijani,
@@ -612,14 +641,14 @@ describe('entity profile', () => {
       ...kijani,
       awardedTotals: { totals: [], missing: ['unpublished', 'catalyst'] },
     });
-    expect(headings()).toEqual(ada);
+    expect(headings()).toEqual(['Awarded', ...ada]);
     expect(funds()).toHaveTextContent(
       'Project Catalyst amounts are not included right now.',
     );
     unread.unmount();
 
     profile(kijani);
-    expect(headings()).toEqual(ada);
+    expect(headings()).toEqual(['Awarded', ...ada]);
   });
 
   test('funds: two payment records of an ada total are named once', () => {

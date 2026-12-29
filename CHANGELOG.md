@@ -18,7 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
-- The Orion Fund withdrawal of 50 million ada is shown as Draper Dragon's, which runs the fund and now has its own page. The Cardano Foundation stays on it as administrator only
+- The voting center shows each action's title, type and requested ada when you cast votes, instead of its transaction hash
+- An entity's page shows the ada each treasury withdrawal asks for
+- An entity's page shows its awarded total once, and large amounts no longer break in the middle of a number
+- The Orion Fund withdrawal of 50 million ada is shown as Draper Dragon's, which runs the fund and now has its own page and logo. The Cardano Foundation stays on it as administrator only
 
 ## [v2.58.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.58.0) 2026-12-29
 

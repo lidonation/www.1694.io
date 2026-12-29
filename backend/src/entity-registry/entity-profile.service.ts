@@ -21,7 +21,8 @@ import {
   readActionSummaries,
   type ActionSummary,
 } from '../governance-actions/action-summaries';
-import { GatewayActions } from '../governance/gateway-actions';
+import { GatewayActions, mapBounded } from '../governance/gateway-actions';
+import { withdrawalTotal } from '../governance/withdrawal-total';
 import { GovernanceService } from '../governance/governance.service';
 import { FundingGroupsService } from '../funding-groups/funding-groups.service';
 import { SyncedProposalsReader } from '../actions-proposals/synced-proposals.reader';
@@ -124,6 +125,19 @@ export class EntityProfileService {
           chainEpoch,
         )
       : new Map<string, ActionSummary>();
+    const totals = new Map(
+      await mapBounded(
+        [...summaries],
+        async ([ref, action]): Promise<[string, string | null]> => [
+          ref,
+          await withdrawalTotal(this.gateway, {
+            tx_hash: action.txHash,
+            cert_index: action.certIndex,
+            governance_type: action.governanceType,
+          }),
+        ],
+      ),
+    );
     const data = row.data.map(
       ({ id, basis, role, shared, recordedOn }): EntityAction => {
         const action = summaries.get(id.toLowerCase());
@@ -132,6 +146,7 @@ export class EntityProfileService {
           type: action?.type ?? null,
           status: action?.status ?? null,
           title: action?.title ?? null,
+          withdrawalTotalLovelace: totals.get(id.toLowerCase()) ?? null,
           basis,
           role,
           shared,
