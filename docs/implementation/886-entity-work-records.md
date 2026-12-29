@@ -43,6 +43,8 @@ Work held by two entities is accepted only when it is marked `shared` on both. A
 
 A reader must treat a repository as shared when any entity's record of it is shared, including when it reaches the repository through an organisation. Its commits are never credited to one entity.
 
+The repositories each entity holds, without forks and those it leaves out, are worked out every day in `entity_work_repositories` ([GitHub activity](../specs/888-github-activity.md)).
+
 ## In a catalogue file
 
 Each entity may have a `work` list. Catalogues without one load as before, with the same checksum.

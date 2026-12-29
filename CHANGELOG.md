@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Opening 1694.io without a connection shows a page in your language with a retry button instead of the browser's error, also in the installed app. A banner says when you are offline, and "A new version is available" lets you choose when to load a new release, after asking about unsaved work (#895)
+- A daily job reads a year of commits and versions from GitHub for the code that belongs to an organisation in the entity catalogue. It covers public repositories and their default branch, leaves out forks, and keeps the last figures when GitHub cannot be read. Nothing shows on the site yet (#888)
 
 ## [v2.58.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.58.0) 2026-12-29
 

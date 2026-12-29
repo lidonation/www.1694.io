@@ -85,6 +85,12 @@ export const QUEUE_LIST: readonly QueueInfo[] = [
     jobs: { 'project-activity-job': 'Refresh the building page' },
   },
   {
+    name: Queues.GITHUB_ACTIVITY,
+    title: 'GitHub activity',
+    description: "Reads a year of commits and versions for entities' code",
+    jobs: { 'github-activity-job': 'Read GitHub repositories' },
+  },
+  {
     name: Queues.CONSTITUTION_TEXTS,
     title: 'Constitution texts',
     description:

@@ -6,7 +6,7 @@ const quote = (name: string) => `"${name}"`;
 // Qualified, because a bare name in ORDER BY means the selected column: "id" would be the document id, not the table's.
 const source = (name: string) => `t.${quote(name)}`;
 const numeric = new Set(['int2', 'int4']);
-const structured = new Set(['json', 'jsonb', '_text', '_uuid']);
+const structured = new Set(['json', 'jsonb', '_text', '_uuid', '_int4']);
 
 export function fieldType({ type }: AppColumn): 'checkbox' | 'date' | 'json' | 'number' | 'text' {
   if (type === 'bool') return 'checkbox';

@@ -106,6 +106,11 @@ export interface Config {
     'app-entity-untied-actions': AppEntityUntiedAction;
     'app-entity-tie-requests': AppEntityTieRequest;
     'app-entity-proposals': AppEntityProposal;
+    'app-entity-work-items': AppEntityWorkItem;
+    'app-entity-work-links': AppEntityWorkLink;
+    'app-entity-work-repositories': AppEntityWorkRepository;
+    'app-github-repositories': AppGithubRepository;
+    'app-entity-work-left-out': AppEntityWorkLeftOut;
     'app-entity-records': AppEntityRecord;
     'app-entity-imports': AppEntityImport;
     'app-entity-merges': AppEntityMerge;
@@ -144,6 +149,9 @@ export interface Config {
     'app-treasury-contract-movement': AppTreasuryContractMovement;
     'app-treasury-project': AppTreasuryProject;
     'app-treasury-milestone': AppTreasuryMilestone;
+    'app-treasury-sundae-reading': AppTreasurySundaeReading;
+    'app-treasury-sundae-project': AppTreasurySundaeProject;
+    'app-treasury-sundae-difference': AppTreasurySundaeDifference;
     'app-treasury-action-matches': AppTreasuryActionMatch;
     'app-treasury-action-match-changes': AppTreasuryActionMatchChange;
     'app-voting-center-ballot': AppVotingCenterBallot;
@@ -245,6 +253,11 @@ export interface Config {
     'app-entity-untied-actions': AppEntityUntiedActionsSelect<false> | AppEntityUntiedActionsSelect<true>;
     'app-entity-tie-requests': AppEntityTieRequestsSelect<false> | AppEntityTieRequestsSelect<true>;
     'app-entity-proposals': AppEntityProposalsSelect<false> | AppEntityProposalsSelect<true>;
+    'app-entity-work-items': AppEntityWorkItemsSelect<false> | AppEntityWorkItemsSelect<true>;
+    'app-entity-work-links': AppEntityWorkLinksSelect<false> | AppEntityWorkLinksSelect<true>;
+    'app-entity-work-repositories': AppEntityWorkRepositoriesSelect<false> | AppEntityWorkRepositoriesSelect<true>;
+    'app-github-repositories': AppGithubRepositoriesSelect<false> | AppGithubRepositoriesSelect<true>;
+    'app-entity-work-left-out': AppEntityWorkLeftOutSelect<false> | AppEntityWorkLeftOutSelect<true>;
     'app-entity-records': AppEntityRecordsSelect<false> | AppEntityRecordsSelect<true>;
     'app-entity-imports': AppEntityImportsSelect<false> | AppEntityImportsSelect<true>;
     'app-entity-merges': AppEntityMergesSelect<false> | AppEntityMergesSelect<true>;
@@ -283,6 +296,9 @@ export interface Config {
     'app-treasury-contract-movement': AppTreasuryContractMovementSelect<false> | AppTreasuryContractMovementSelect<true>;
     'app-treasury-project': AppTreasuryProjectSelect<false> | AppTreasuryProjectSelect<true>;
     'app-treasury-milestone': AppTreasuryMilestoneSelect<false> | AppTreasuryMilestoneSelect<true>;
+    'app-treasury-sundae-reading': AppTreasurySundaeReadingSelect<false> | AppTreasurySundaeReadingSelect<true>;
+    'app-treasury-sundae-project': AppTreasurySundaeProjectSelect<false> | AppTreasurySundaeProjectSelect<true>;
+    'app-treasury-sundae-difference': AppTreasurySundaeDifferenceSelect<false> | AppTreasurySundaeDifferenceSelect<true>;
     'app-treasury-action-matches': AppTreasuryActionMatchesSelect<false> | AppTreasuryActionMatchesSelect<true>;
     'app-treasury-action-match-changes': AppTreasuryActionMatchChangesSelect<false> | AppTreasuryActionMatchChangesSelect<true>;
     'app-voting-center-ballot': AppVotingCenterBallotSelect<false> | AppVotingCenterBallotSelect<true>;
@@ -981,6 +997,109 @@ export interface AppEntityProposal {
   basis?: string | null;
   recorded_on?: string | null;
   evidence?: string | null;
+}
+/**
+ * Repositories, GitHub organisations and leaderboard apps that belong to an entity.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-work-items".
+ */
+export interface AppEntityWorkItem {
+  id: string;
+  entity_id?: string | null;
+  kind?: string | null;
+  ref?: string | null;
+  shared?: boolean | null;
+  basis?: string | null;
+  recorded_on?: string | null;
+  evidence?: string | null;
+}
+/**
+ * The awards that paid for a work item, suggested or confirmed.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-work-links".
+ */
+export interface AppEntityWorkLink {
+  id: string;
+  entity_id?: string | null;
+  kind?: string | null;
+  ref?: string | null;
+  network?: string | null;
+  award_source?: string | null;
+  award_id?: string | null;
+  status?: string | null;
+  reviewer?: string | null;
+  reviewed_on?: string | null;
+  basis?: string | null;
+  recorded_on?: string | null;
+  evidence?: string | null;
+}
+/**
+ * The GitHub repositories that count as an entity's work, worked out every day from the organisations and repositories above.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-work-repositories".
+ */
+export interface AppEntityWorkRepository {
+  id: string;
+  entity_id?: string | null;
+  kind?: string | null;
+  ref?: string | null;
+  repository_id?: string | null;
+}
+/**
+ * A year of commits and versions for each repository, read from GitHub every day. An edit is undone by the next reading.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-github-repositories".
+ */
+export interface AppGithubRepository {
+  id: string;
+  recordId?: string | null;
+  name?: string | null;
+  url?: string | null;
+  checked_at?: string | null;
+  missing_since?: string | null;
+  read_at?: string | null;
+  description?: string | null;
+  language?: string | null;
+  default_branch?: string | null;
+  last_commit_at?: string | null;
+  first_week?: string | null;
+  weekly_commits?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  weekly_versions?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+}
+/**
+ * Repositories an organisation holds that are not counted as its work.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-work-left-out".
+ */
+export interface AppEntityWorkLeftOut {
+  id: string;
+  entity_id?: string | null;
+  kind?: string | null;
+  ref?: string | null;
+  repository?: string | null;
+  reason?: string | null;
+  recorded_on?: string | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1722,6 +1841,63 @@ export interface AppTreasuryMilestone {
   claim_from?: string | null;
   state?: string | null;
   changed_tx?: string | null;
+}
+/**
+ * When Sundae's treasury site was last read in full.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-treasury-sundae-reading".
+ */
+export interface AppTreasurySundaeReading {
+  id: string;
+  network?: string | null;
+  read_at?: string | null;
+}
+/**
+ * The projects on Sundae's treasury site at that reading, with their text and evidence as published there. No figure on the site comes from here.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-treasury-sundae-project".
+ */
+export interface AppTreasurySundaeProject {
+  id: string;
+  network?: string | null;
+  instance_id?: string | null;
+  project_id?: string | null;
+  title?: string | null;
+  description?: string | null;
+  vendor_name?: string | null;
+  contract_url?: string | null;
+  milestones?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+}
+/**
+ * Where Sundae and the chain disagree on what a project was paid. A row with a review note is expected and sends no alert.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-treasury-sundae-difference".
+ */
+export interface AppTreasurySundaeDifference {
+  id: string;
+  network?: string | null;
+  instance_id?: string | null;
+  project_id?: string | null;
+  asset?: string | null;
+  chain_amount?: string | null;
+  sundae_amount?: string | null;
+  gap?: string | null;
+  first_seen_at?: string | null;
+  seen_at?: string | null;
+  resolved_at?: string | null;
+  review_note?: string | null;
+  alerted_gap?: string | null;
 }
 /**
  * Which vendor projects, contract or wallet each enacted withdrawal paid. A row without a reviewer is a suggestion and is not published.
@@ -3112,6 +3288,83 @@ export interface AppEntityProposalsSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-work-items_select".
+ */
+export interface AppEntityWorkItemsSelect<T extends boolean = true> {
+  id?: T;
+  entity_id?: T;
+  kind?: T;
+  ref?: T;
+  shared?: T;
+  basis?: T;
+  recorded_on?: T;
+  evidence?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-work-links_select".
+ */
+export interface AppEntityWorkLinksSelect<T extends boolean = true> {
+  id?: T;
+  entity_id?: T;
+  kind?: T;
+  ref?: T;
+  network?: T;
+  award_source?: T;
+  award_id?: T;
+  status?: T;
+  reviewer?: T;
+  reviewed_on?: T;
+  basis?: T;
+  recorded_on?: T;
+  evidence?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-work-repositories_select".
+ */
+export interface AppEntityWorkRepositoriesSelect<T extends boolean = true> {
+  id?: T;
+  entity_id?: T;
+  kind?: T;
+  ref?: T;
+  repository_id?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-github-repositories_select".
+ */
+export interface AppGithubRepositoriesSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  name?: T;
+  url?: T;
+  checked_at?: T;
+  missing_since?: T;
+  read_at?: T;
+  description?: T;
+  language?: T;
+  default_branch?: T;
+  last_commit_at?: T;
+  first_week?: T;
+  weekly_commits?: T;
+  weekly_versions?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-work-left-out_select".
+ */
+export interface AppEntityWorkLeftOutSelect<T extends boolean = true> {
+  id?: T;
+  entity_id?: T;
+  kind?: T;
+  ref?: T;
+  repository?: T;
+  reason?: T;
+  recorded_on?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "app-entity-records_select".
  */
 export interface AppEntityRecordsSelect<T extends boolean = true> {
@@ -3650,6 +3903,49 @@ export interface AppTreasuryMilestoneSelect<T extends boolean = true> {
   claim_from?: T;
   state?: T;
   changed_tx?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-treasury-sundae-reading_select".
+ */
+export interface AppTreasurySundaeReadingSelect<T extends boolean = true> {
+  id?: T;
+  network?: T;
+  read_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-treasury-sundae-project_select".
+ */
+export interface AppTreasurySundaeProjectSelect<T extends boolean = true> {
+  id?: T;
+  network?: T;
+  instance_id?: T;
+  project_id?: T;
+  title?: T;
+  description?: T;
+  vendor_name?: T;
+  contract_url?: T;
+  milestones?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-treasury-sundae-difference_select".
+ */
+export interface AppTreasurySundaeDifferenceSelect<T extends boolean = true> {
+  id?: T;
+  network?: T;
+  instance_id?: T;
+  project_id?: T;
+  asset?: T;
+  chain_amount?: T;
+  sundae_amount?: T;
+  gap?: T;
+  first_seen_at?: T;
+  seen_at?: T;
+  resolved_at?: T;
+  review_note?: T;
+  alerted_gap?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
