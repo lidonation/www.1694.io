@@ -68,6 +68,18 @@
     }
   },
   {
+    "queue": "app-leaderboard",
+    "id": "app-leaderboard-recurring",
+    "name": "app-leaderboard-job",
+    "pattern": "35 4 * * *",
+    "data": {},
+    "opts": {
+      "backoff": { "type": "exponential", "delay": 60000 },
+      "removeOnComplete": 24,
+      "removeOnFail": 24
+    }
+  },
+  {
     "queue": "telegram-messages",
     "id": "telegram-messages-recurring",
     "name": "telegram-messages-job",

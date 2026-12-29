@@ -91,6 +91,12 @@ export const QUEUE_LIST: readonly QueueInfo[] = [
     jobs: { 'github-activity-job': 'Read GitHub repositories' },
   },
   {
+    name: Queues.APP_LEADERBOARD,
+    title: 'App leaderboard',
+    description: 'Reads app transactions and ranks from cardano.org',
+    jobs: { 'app-leaderboard-job': 'Read the cardano.org leaderboard' },
+  },
+  {
     name: Queues.CONSTITUTION_TEXTS,
     title: 'Constitution texts',
     description:

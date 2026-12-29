@@ -4,6 +4,7 @@ import { ConfigService } from '@nestjs/config';
 import { type Queue, UnrecoverableError } from 'bullmq';
 import { WORKER_METRICS } from '../queue.constants';
 import { Queues } from '../queue.types';
+import { queueBootRun } from '../queues/boot-run';
 import { GithubActivityStore } from './github-activity.store';
 import {
   GitHubLimitReached,
@@ -31,20 +32,11 @@ export class GithubActivityWorker extends WorkerHost implements OnModuleInit {
 
   /** One run at boot, so records that come with a deployment do not wait a day. */
   async onModuleInit() {
-    try {
-      await this.queue.add(
-        'github-activity-job',
-        {},
-        {
-          deduplication: { id: 'github-activity-boot' },
-          backoff: { type: 'exponential', delay: 60_000 },
-          removeOnComplete: 24,
-          removeOnFail: 24,
-        },
-      );
-    } catch (error) {
-      this.logger.error(`Could not queue the first GitHub reading: ${error}`);
-    }
+    await queueBootRun(this.queue, this.logger, {
+      job: 'github-activity-job',
+      id: 'github-activity-boot',
+      delay: 60_000,
+    });
   }
 
   async process() {
