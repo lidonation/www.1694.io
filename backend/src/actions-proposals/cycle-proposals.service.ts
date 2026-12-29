@@ -82,7 +82,8 @@ export class CycleProposalsService {
     return { ...record, corrections };
   }
 
-  private async select(query: Query) {
+  /** Every row that matches, in order. A group or cycle nobody knows is named in `scope.corrections`. */
+  async select(query: Query) {
     const scope = await this.resolve(query);
     const allowed = new Set(scope.group.filters.map((f) => f.key));
     const payload = scope.cycle?.proposalList;
