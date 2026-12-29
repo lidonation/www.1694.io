@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
+import { OfflineGone, OfflineStandIn } from '@/components/offline/OfflineCopy';
 import { ProfileFrame } from '@/components/dreps/profile/ProfileFrame';
 import { isLocale } from '@/constants/locales';
 import {
@@ -7,6 +8,7 @@ import {
   profileTabMetadata,
   type ProfileRouteParams,
 } from '@/lib/profileMetadata';
+import { profileTabPath } from '@/lib/profileTabs';
 import UnknownDRep from '../not-found';
 
 type LayoutProps = { children: ReactNode; params: ProfileRouteParams };
@@ -22,12 +24,21 @@ export default async function Layout({ children, params }: LayoutProps) {
   const { locale, drepid } = await params;
   if (!isLocale(locale)) notFound();
   const result = await loadPublicDRep(drepid);
-  if (result.status === 'not-found') return <UnknownDRep />;
+  const profile = `/${locale}${profileTabPath(drepid)}`;
+  if (result.status === 'not-found')
+    return (
+      <>
+        <OfflineGone />
+        <OfflineStandIn path={profile} />
+        <UnknownDRep />
+      </>
+    );
   return (
     <ProfileFrame
       drepId={drepid}
       initialDRep={result.status === 'found' ? result.drep : null}
     >
+      {result.status === 'found' && <OfflineStandIn path={profile} />}
       {children}
     </ProfileFrame>
   );

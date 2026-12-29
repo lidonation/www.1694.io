@@ -28,6 +28,7 @@ COPY cms/src/site-display.contract.ts /cms/src/site-display.contract.ts
 COPY backend/src/activity/activity.types.ts /backend/src/activity/activity.types.ts
 COPY backend/src/common/drep-votes.types.ts /backend/src/common/drep-votes.types.ts
 COPY backend/src/common/drep-timeline.contract.ts /backend/src/common/drep-timeline.contract.ts
+COPY backend/src/common/offline-allowlist.contract.ts /backend/src/common/offline-allowlist.contract.ts
 COPY backend/src/attachment/upload-contract.ts /backend/src/attachment/upload-contract.ts
 COPY backend/src/interactions/source-ceiling.ts /backend/src/interactions/source-ceiling.ts
 COPY packages/action-surveys/src/cip179-answers.contract.ts /packages/action-surveys/src/cip179-answers.contract.ts

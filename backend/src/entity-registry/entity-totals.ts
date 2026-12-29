@@ -2,6 +2,7 @@ import { addTokens } from './entity-funds';
 import {
   AWARDS_GAPS,
   type AwardedTotals,
+  type AwardItem,
   type EntityFunds,
   type TokenAmount,
 } from './entity-funds.contract';
@@ -46,6 +47,41 @@ export function awardedTotals(
       .sort((a, b) => place(a.ticker) - place(b.ticker)),
     ...(gaps.length ? { missing: gaps } : {}),
   };
+}
+
+/**
+ * The awards behind `awardedTotals`, for a reader to check them: the largest first in each
+ * currency, then what is left out. Absent when there is none.
+ */
+export function awardItems(
+  funds: EntityFunds | undefined,
+  catalyst: CatalystFunding | null = noFunding,
+): AwardItem[] | undefined {
+  if (funds?.kind !== 'figures') return undefined;
+  const items: AwardItem[] = [
+    ...(funds.awards?.items ?? []),
+    ...(catalyst?.totals ?? []).map(({ currency, awarded }): AwardItem => ({
+      kind: 'catalyst',
+      amount: addTokens([{ ticker: currency, amount: decimal(awarded) }])[0],
+    })),
+    ...(catalyst?.unpublished
+      ? [{ kind: 'catalyst', notCounted: 'unpublished' } as const]
+      : []),
+    ...(catalyst
+      ? []
+      : [{ kind: 'catalyst', notCounted: 'catalyst' } as const]),
+  ];
+  const counted = items.flatMap((item) => ('amount' in item ? [item] : []));
+  const size = ({ amount }: TokenAmount) =>
+    millionths([{ ticker: '', amount }], ['']);
+  counted.sort((a, b) => {
+    const currency = place(a.amount.ticker) - place(b.amount.ticker);
+    if (currency) return currency;
+    const difference = size(b.amount) - size(a.amount);
+    return Number(difference > 0n) - Number(difference < 0n);
+  });
+  const ordered = [...counted, ...items.filter((i) => 'notCounted' in i)];
+  return ordered.length ? ordered : undefined;
 }
 
 function millionths(

@@ -1,4 +1,8 @@
 import { z } from 'zod';
+import {
+  isSearchText,
+  MAX_SEARCH_LENGTH,
+} from '../governance/gateway-governance-search';
 
 /**
  * One `/v1` route. The same definition serves the route (`PublicRoute`) and
@@ -77,6 +81,16 @@ export const typedText = z
   .max(200)
   .refine((text) => !text.includes('\0'), 'Must not hold a null character');
 
+/** What the gateway's search takes. Empty is no search. */
+export const searchQuery = z
+  .string()
+  .trim()
+  .max(MAX_SEARCH_LENGTH, { abort: true })
+  .refine((q) => !q || isSearchText(q), {
+    message: 'Use at least two letters or numbers',
+  })
+  .default('');
+
 export const count = z.int().min(0);
 export const epoch = count.describe('Cardano epoch number.');
 export const lovelace = z
@@ -127,6 +141,15 @@ export const figure = money.extend({ source }).meta({
     'An amount in its own unit, with its source. Nothing is converted, so never add amounts in different units.',
 });
 export type Figure = z.input<typeof figure>;
+
+export const percent = z.number().min(0).max(100).describe('From 0 to 100.');
+
+export const rationale = z
+  .object({ url: z.string(), hash: z.string().nullable() })
+  .nullable()
+  .describe(
+    'Where the voter says it explains the vote, and the hash on chain. 1694.io has not checked the document. Null when there is none.',
+  );
 
 const freshness = z
   .object({

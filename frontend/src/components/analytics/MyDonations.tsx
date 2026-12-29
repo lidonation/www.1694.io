@@ -9,6 +9,7 @@ import { sessionGeneration } from '@/auth/sessionState';
 import { Badge } from '@/components/ui/Badge';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { ExplorerLink } from '@/components/ui/ExternalLink';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 import { Link } from '@/components/ui/Link';
 import { useAuth } from '@/context/authContext';
@@ -62,7 +63,9 @@ export function MyDonations() {
         <section className={band}>
           <h2 className="type-body-strong">{t('signInTitle')}</h2>
           <p>{t('signInBody')}</p>
-          <Button onClick={() => requestSignIn()}>{t('signIn')}</Button>
+          <OnlineButton onClick={() => requestSignIn()}>
+            {t('signIn')}
+          </OnlineButton>
         </section>
       )}
     </div>

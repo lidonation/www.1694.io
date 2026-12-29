@@ -28,13 +28,24 @@ describe('the OpenAPI file of /v1', () => {
   });
 
   it('has no field for private or personal data', () => {
-    const names = [...text.matchAll(/"(\w+)": \{/g)].map(([, name]) => name);
+    const names = (routes: typeof PUBLIC_ROUTES) =>
+      [...JSON.stringify(openApiDocument(routes)).matchAll(/"(\w+)":\{/g)].map(
+        ([, name]) => name,
+      );
+    expect(names(PUBLIC_ROUTES)).toContain('withdrawalLovelace');
     expect(
-      names.filter((name) =>
-        /claim|dispute|comment|reaction|note$|wallet|email|contact|credential|recipient|owner|voter(Id|Name)|draft/i.test(
+      names(PUBLIC_ROUTES).filter((name) =>
+        /claim|dispute|comment|reaction|note$|wallet|email|contact|recipient|owner|voterName|draft/i.test(
           name,
         ),
       ),
+    ).toEqual([]);
+    // Votes on chain are public. Who voted in a poll or survey is not given.
+    const offChain = PUBLIC_ROUTES.filter(
+      ({ path }) => !/^\/v1\/(dreps|governance-actions)/.test(path),
+    );
+    expect(
+      names(offChain).filter((name) => /voterId|credential/i.test(name)),
     ).toEqual([]);
   });
 

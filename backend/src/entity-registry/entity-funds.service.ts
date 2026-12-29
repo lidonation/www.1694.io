@@ -26,7 +26,7 @@ import { readTreasuryRecord } from 'src/treasury-contracts/treasury-record.reade
 import { readActionRecord } from 'src/governance-actions/action-record';
 import { publicActionType } from 'src/governance-actions/governance-actions.schemas';
 import type { IndexedAction } from 'src/governance-actions/governance-action-record.sql';
-import type { EntityFunds } from './entity-funds.contract';
+import type { AwardSource, EntityFunds } from './entity-funds.contract';
 import {
   actionPart,
   entityFunds,
@@ -233,7 +233,12 @@ export async function readEntityFunds(
     const parts: FundsPart[] = ties.flatMap((t): FundsPart[] => {
       const part = actionParts.get(t.action_ref);
       if (!part) return [];
-      return [t.shared ? sharedPart(part) : part];
+      return [
+        {
+          ...(t.shared ? sharedPart(part) : part),
+          from: { kind: 'action', id: t.action_ref, title: null },
+        },
+      ];
     });
     const agreements: UsdmAgreement[] = [];
     for (const { tie, row } of proposalsOf.get(entity.id) ?? []) {
@@ -242,13 +247,24 @@ export async function readEntityFunds(
       if (!row && tie.submitted && syncedProposalId.test(tie.proposal_id))
         continue;
       if (row?.action && counted.has(row.action.id)) continue;
+      const from: AwardSource = {
+        kind: 'proposal',
+        id: row?.id ?? tie.proposal_id,
+        title: row?.title ?? null,
+      };
       if (row?.agreement?.currency === 'USDM') {
-        agreements.push({ agreement: row.agreement, shared: tie.shared });
+        agreements.push({
+          agreement: row.agreement,
+          shared: tie.shared,
+          from,
+        });
         continue;
       }
       const part = row && proposalPart(row);
-      if (tie.shared) parts.push(sharedPart(part));
-      else parts.push(part ?? unknownPart);
+      parts.push({
+        ...(tie.shared ? sharedPart(part) : (part ?? unknownPart)),
+        from,
+      });
     }
     result.set(
       entity.id,

@@ -567,6 +567,7 @@ function Loaded({ profile }: { profile: Profile }) {
                   <EntityFundsFigures
                     funds={profile.funds}
                     awards={profile.awardedTotals}
+                    awardItems={profile.awardItems}
                     entity={stub}
                   />
                 </Section>

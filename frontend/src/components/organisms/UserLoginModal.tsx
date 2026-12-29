@@ -17,6 +17,7 @@ import {
   type WalletAuthProgress,
 } from '../../../types/auth';
 import { Modal } from '../ui/Modal';
+import { OnlineButton, OnlineReason } from '../offline/OnlineOnly';
 import { Button } from '../ui/Button';
 import { Tabs } from '../ui/Tabs';
 import { Badge } from '../ui/Badge';
@@ -237,7 +238,7 @@ export function UserLoginModal({
   if (outcome?.kind === 'wrong_network')
     walletNetworkName = t(outcome.walletNetwork === 1 ? 'mainnet' : 'testnet');
   const retry = (
-    <Button
+    <OnlineButton
       onClick={() =>
         selected
           ? start(selected, retryAccountOnly.current)
@@ -245,7 +246,7 @@ export function UserLoginModal({
       }
     >
       {t('retry')}
-    </Button>
+    </OnlineButton>
   );
   const cancel = (
     <Button variant="text" onClick={close}>
@@ -383,6 +384,7 @@ export function UserLoginModal({
               content: wallets.length ? (
                 <div className="gap-space-4 flex flex-col">
                   <p>{t('chooseDescription')}</p>
+                  <OnlineReason />
                   <div className="gap-space-2 flex flex-col">
                     {wallets.map((wallet) => (
                       <WalletRow

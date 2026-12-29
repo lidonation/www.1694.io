@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { Field as UiField, FieldError, FieldLabel } from '@ui-sdk/react/field';
 import { Textarea } from '@ui-sdk/react/textarea';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { Link } from '@/components/ui/Link';
@@ -311,12 +312,12 @@ export function ReportForm({ report }: { report: Report }) {
           </Button>
         )
       ) : (
-        <Button
+        <OnlineButton
           type="submit"
           disabled={phase === 'sending' || typeof access === 'string'}
         >
           {t(error && !invalid ? 'retrySubmit' : 'submit')}
-        </Button>
+        </OnlineButton>
       )}
     </form>
   );

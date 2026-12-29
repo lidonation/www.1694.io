@@ -7,6 +7,7 @@ import { Field, FieldLabel, FieldDescription } from '@ui-sdk/react/field';
 import { Textarea } from '@ui-sdk/react/textarea';
 import { Toggle, ToggleGroup } from '@ui-sdk/react/toggle';
 import { actionTypeKeys } from '@/components/governance/actionPresentation';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
@@ -345,9 +346,9 @@ export function ConstitutionChecklist({
             {t('public', { limit: RATIONALE_CHARACTER_LIMIT })}
           </p>
           <p className="type-caption text-text-secondary">{t('saved')}</p>
-          <Button type="submit" pending={pending}>
+          <OnlineButton type="submit" pending={pending}>
             {t('review')}
-          </Button>
+          </OnlineButton>
         </div>
       )}
     </section>

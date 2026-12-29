@@ -30,6 +30,12 @@ function wholeNumber(value: unknown): number | null {
   return typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 ? n : null;
 }
 
+/** Marks a threshold that the chain did not give, for readers that must not show one. */
+const defaultThreshold = (tally: BodyTally | undefined) =>
+  tally?.threshold === null && tally.fallbackThreshold !== undefined
+    ? { thresholdIsDefault: true as const }
+    : {};
+
 /**
  * Cast shares intentionally do not use the ledger's effective yes/no percentages.
  * Stake turnout is cast stake over cast plus the gateway tally's `not_voted`
@@ -105,6 +111,7 @@ export function bodyPoint(
     abstain: cast === null ? null : percent(weights[2], cast),
     turnout,
     threshold: tally.threshold ?? tally.fallbackThreshold ?? null,
+    ...defaultThreshold(tally),
     denominator,
     reasons: [...new Set(reasons)],
   };
@@ -229,6 +236,7 @@ export function committeePoint(
     seated: members?.length ?? null,
     minimumSize,
     threshold: tally?.threshold ?? tally?.fallbackThreshold ?? null,
+    ...defaultThreshold(tally),
     members,
     reasons,
   };

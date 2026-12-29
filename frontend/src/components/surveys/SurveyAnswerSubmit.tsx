@@ -16,6 +16,7 @@ import {
   AccordionPanel,
 } from '@ui-sdk/react/accordion';
 import { Alert } from '@/components/ui/Alert';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 import { CONFIGURED_NETWORK_ID } from '@/constants';
 import { browserWallets } from '@/lib/cardano/browserWallets';
@@ -580,7 +581,7 @@ export function SurveyAnswerSubmit({
                         : 'prepareConnected',
                     )}
               </p>
-              <Button
+              <OnlineButton
                 type="button"
                 disabled={Boolean(phase)}
                 onClick={() => {
@@ -589,7 +590,7 @@ export function SurveyAnswerSubmit({
                 }}
               >
                 {t('prepareFee')}
-              </Button>
+              </OnlineButton>
             </>
           ) : wallets.length ? (
             <>
@@ -606,7 +607,7 @@ export function SurveyAnswerSubmit({
                     ? `${extension.name} (${id})`
                     : extension.name;
                   return (
-                    <Button
+                    <OnlineButton
                       key={id}
                       type="button"
                       variant="secondary"
@@ -623,7 +624,7 @@ export function SurveyAnswerSubmit({
                       }}
                     >
                       {t('wallet', { wallet: label })}
-                    </Button>
+                    </OnlineButton>
                   );
                 })}
               </div>

@@ -11,7 +11,7 @@ import { UPSTREAM_TTLS } from '../common/http/upstream-ttls';
 import { databaseOptions } from '../db.module';
 import { HealthzModule } from '../healthz/healthz.module';
 import { PublicEntityDataModule } from './entity-data.module';
-import { PublicGovernanceActionsModule } from './governance-actions.module';
+import { PublicDataModule } from './public-data.module';
 import { PublicApiController } from './public-api.controller';
 import { publicApiLimit, validatePublicApiEnv } from './public-api.settings';
 
@@ -61,7 +61,7 @@ export const publicApiDatabaseOptions = (config: ConfigService) =>
       useFactory: publicApiDatabaseOptions,
     }),
     HealthzModule,
-    PublicGovernanceActionsModule,
+    PublicDataModule,
     PublicEntityDataModule,
   ],
   controllers: [PublicApiController],

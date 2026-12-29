@@ -106,8 +106,8 @@ export async function withNativeChrome(name, steps) {
       );
       return result.result.value;
     };
-    const wait = async (expression, message) => {
-      for (let attempt = 0; attempt < 100; attempt++) {
+    const wait = async (expression, message, seconds = 10) => {
+      for (let attempt = 0; attempt < seconds * 10; attempt++) {
         if (await evaluate(`Boolean(${expression})`)) return;
         await delay(100);
       }

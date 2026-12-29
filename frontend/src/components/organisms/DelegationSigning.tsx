@@ -1,4 +1,5 @@
 'use client';
+import { OnlineButton, OnlineReason } from '@/components/offline/OnlineOnly';
 import { useEffect, useEffectEvent, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Field, FieldLabel } from '@ui-sdk/react/field';
@@ -116,12 +117,12 @@ export function DelegationSigning({
       actions={
         <>
           {step === 'upload' && (
-            <Button
+            <OnlineButton
               disabled={disabled || !file}
               onClick={() => run(() => onSubmit(file))}
             >
               {t('submitSigned')}
-            </Button>
+            </OnlineButton>
           )}
           {step !== 'waiting' && (
             <Button
@@ -165,13 +166,13 @@ export function DelegationSigning({
       {!state.isPrepping && step === 'choose' && (
         <>
           <p>{t(review.autoSign ? 'walletRetry' : 'signerSession')}</p>
-          <Button
+          <OnlineButton
             variant="secondary"
             disabled={disabled}
             onClick={() => (review.autoSign ? void sign() : setStep('wallets'))}
           >
             {t('browserSign')}
-          </Button>
+          </OnlineButton>
           <Button
             variant="secondary"
             disabled={disabled}
@@ -189,6 +190,7 @@ export function DelegationSigning({
       )}
       {step === 'wallets' && (
         <>
+          <OnlineReason />
           {wallets.length ? (
             wallets.map((wallet) => (
               <WalletRow

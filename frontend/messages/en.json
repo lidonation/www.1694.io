@@ -5318,7 +5318,20 @@
       "sharedLink": "View project on Sundae",
       "sharedLinkOf": "View project on Sundae: {project}",
       "allPrograms": "Awarded by all programs",
-      "allProgramsNote": "Treasury withdrawals, off-chain funding programs and Project Catalyst together. Each currency is added up on its own, and nothing is converted."
+      "allProgramsNote": "Treasury withdrawals, off-chain funding programs and Project Catalyst together. Each currency is added up on its own, and nothing is converted.",
+      "breakdown": {
+        "show": "What makes up this total",
+        "showOf": "What makes up this total: {metric}",
+        "action": "Governance action",
+        "proposal": "Off-chain proposal",
+        "entity": "Reported by {name}",
+        "catalyst": "Project Catalyst proposals",
+        "notCounted": {
+          "unpublished": "Not counted: no published amount",
+          "shared": "Not counted: shared with another entity",
+          "catalyst": "Not counted: the amounts could not be read"
+        }
+      }
     },
     "wallets": {
       "title": "Linked wallets",
@@ -8513,7 +8526,15 @@
     "updateTitle": "A new version is available",
     "updateBody": "Reload the page to use it.",
     "reload": "Reload page",
-    "later": "Later"
+    "later": "Later",
+    "savedTitle": "Saved at {time}",
+    "savedBody": "You are reading a copy kept on this device.",
+    "savedOld": "This may be out of date.",
+    "savedHidden": "Votes, amounts and other figures are too old to show. Connect to update them.",
+    "savedStale": "Some figures were already behind when this was saved.",
+    "savedUpdate": "Update",
+    "savedUpdateFailed": "Still no connection. Try again later.",
+    "needsConnection": "Needs a connection"
   },
   "fundingFigures": {
     "requested": "Requested",

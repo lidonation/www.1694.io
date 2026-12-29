@@ -70,6 +70,12 @@ export class StrictGatewayActions extends GatewayActions {
     return orUnavailable('Withdrawals', super.withdrawals(action));
   }
 
+  override description(
+    action: Parameters<GatewayActions['description']>[0],
+  ): Promise<unknown> {
+    return orUnavailable('Action parameters', super.description(action));
+  }
+
   override async epochBounds(epochs: number[]) {
     // Throws when the tip cannot be read; the dates below then come from the same tip.
     if (epochs.length) await this.point();

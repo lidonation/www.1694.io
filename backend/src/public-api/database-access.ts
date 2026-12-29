@@ -12,6 +12,8 @@ export const READABLE_TABLES = [
   'funding_cycle_actions',
   'entity_slugs',
   'entity_groups',
+  'constitution_texts',
+  'committee_member_names',
 ];
 
 /**

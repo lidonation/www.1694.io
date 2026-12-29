@@ -113,6 +113,10 @@ for (const [label, state] of [
           expect(warn).not.toHaveBeenCalled();
           // The markup describes the comments, so it is sent with them.
           expect(html).not.toContain('application/ld+json');
+          // A page without its document never replaces a good saved copy.
+          expect(html.includes('data-offline-copy')).toBe(
+            state.kind === 'ready',
+          );
           if (state.kind === 'ready') {
             expect(html).toContain('id="abstract"');
             expect(html).toContain('We propose a revision of Cardano');

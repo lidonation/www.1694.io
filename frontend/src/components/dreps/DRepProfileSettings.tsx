@@ -13,6 +13,7 @@ import {
 import { useWallet } from '@/context/globalContext';
 import { PATHS } from '@/constants/paths';
 import { QUERY_KEYS } from '@/constants/queryKeys';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { NetworkLabel } from '@/components/ui/NetworkLabel';
@@ -305,9 +306,9 @@ function OwnerSettings({
                         </Button>
                       }
                     />
-                    <Button type="submit" disabled={!matches || busy}>
+                    <OnlineButton type="submit" disabled={!matches || busy}>
                       {t('retireTitle')}
-                    </Button>
+                    </OnlineButton>
                   </div>
                 </form>
               </>

@@ -164,7 +164,7 @@ export function ProposalPage({
     attributes?.bd_further_information?.data?.attributes.proposal_links ?? [];
   const text = (value: string | null | undefined) =>
     value ? (
-      <div translate="no">
+      <div translate="no" data-offline-text="">
         <h3 className="sr-only">{t('proposerText')}</h3>
         <UserMarkdown source={value} />
       </div>
@@ -173,7 +173,7 @@ export function ProposalPage({
     );
   const heading = (name: (typeof fields)[number], children: ReactNode) => (
     <section id={name} className="space-y-space-4 scroll-mt-24">
-      <h2 id={`${name}-title`} className="type-title-md">
+      <h2 data-offline-text="" id={`${name}-title`} className="type-title-md">
         {t(name)}
       </h2>
       {children}
@@ -295,6 +295,7 @@ export function ProposalPage({
               )}
             </div>
             <h1
+              data-offline-text=""
               className="type-title-xl max-w-[1100px] [&_.ada-title-glyph]:font-sans"
               translate="no"
             >
@@ -351,7 +352,10 @@ export function ProposalPage({
                 ))}
               </div>
             ) : (
-              <dl className="type-body-small gap-x-space-5 gap-y-space-2 text-text-secondary flex flex-wrap">
+              <dl
+                data-offline-text=""
+                className="type-body-small gap-x-space-5 gap-y-space-2 text-text-secondary flex flex-wrap"
+              >
                 <div>
                   <dt className="inline">{t('proposer')}: </dt>
                   <dd className="inline" translate="no">

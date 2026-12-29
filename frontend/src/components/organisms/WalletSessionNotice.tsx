@@ -1,4 +1,5 @@
 'use client';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { usePathname } from 'next/navigation';
 import { noteDraftRecovery } from '@/lib/noteDraftRecovery';
 import { noteSessionMessage } from '@/lib/noteDraftMessages';
@@ -36,7 +37,7 @@ export function WalletSessionNotice({
       }}
       actions={
         <>
-          <Button onClick={onSignIn}>{t('signIn')}</Button>
+          <OnlineButton onClick={onSignIn}>{t('signIn')}</OnlineButton>
           <Button variant="text" onClick={onDismiss}>
             {note ? nt('close') : t('notNow')}
           </Button>

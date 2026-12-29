@@ -1,6 +1,7 @@
 'use client';
 import { useQuery } from '@tanstack/react-query';
 import axiosInstance from '@/services/axiosInstance';
+import { savedPageTime } from '@/lib/offline/savedView';
 import { QUERY_KEYS } from '@/constants/queryKeys';
 import type { VoteAnchor } from '../../types/drep-votes';
 
@@ -19,6 +20,7 @@ export function useGetVoteRationale(
     },
     enabled: Boolean(anchor?.url && anchor?.hash),
     initialData: initialMetadata,
+    initialDataUpdatedAt: savedPageTime,
     staleTime: initialMetadata === undefined ? 0 : 60_000,
     retry: false,
     refetchOnWindowFocus: false,

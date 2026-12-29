@@ -7,7 +7,7 @@ import {
   useCompleteDrepClaim,
   useSessionDrepClaim,
 } from '@/hooks/useSessionDrepClaim';
-import { Button } from '@/components/ui/Button';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { compareDRepIDs } from '@/lib';
 import { ProfileDraftNotice } from '@/components/profiles/ProfileDraftNotice';
 import { OwnershipBand } from '@/components/ownership/OwnershipBand';
@@ -158,7 +158,7 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
       claimAction={
         claim.canClaim ? (
           <div className="gap-space-2 flex min-w-0 flex-col items-start lg:items-end lg:text-end">
-            <Button
+            <OnlineButton
               data-profile-claim=""
               type="button"
               onClick={() => {
@@ -170,7 +170,7 @@ const DynamicDRepProfileCard: React.FC<DynamicDRepProfileCardProps> = ({
               pending={claimProfile.isPending}
             >
               {walletText('claimProfile')}
-            </Button>
+            </OnlineButton>
             <p className="type-caption text-text-secondary">
               {claimText('linkExplanation')}
             </p>

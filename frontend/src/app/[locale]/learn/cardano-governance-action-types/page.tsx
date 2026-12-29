@@ -1,3 +1,4 @@
+import { OfflineCopy } from '@/components/offline/OfflineCopy';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -46,6 +47,7 @@ export default async function Page({ params }: Props) {
           definitions,
         )}
       />
+      <OfflineCopy />
       <ActionTypes definitions={definitions} />
     </>
   );

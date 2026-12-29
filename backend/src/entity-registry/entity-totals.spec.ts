@@ -1,11 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { awardedTotals, byAwarded } from './entity-totals';
+import { awardedTotals, awardItems, byAwarded } from './entity-totals';
 import {
+  addTokens,
   entityFunds,
   type FundsPart,
   type UsdmAgreement,
 } from './entity-funds';
-import type { AwardedTotals, EntityFunds } from './entity-funds.contract';
+import type {
+  AwardedTotals,
+  AwardSource,
+  EntityFunds,
+} from './entity-funds.contract';
 
 const none = { availability: 'not published' } as const;
 const part = (lovelace: bigint | null, shared = false): FundsPart => {
@@ -122,6 +127,119 @@ describe('awardedTotals', () => {
     ).toBeUndefined();
     expect(awardedTotals(entityFunds([part(0n)]))).toEqual({ totals: [] });
     expect(awardedTotals(entityFunds([]))).toEqual({ totals: [] });
+  });
+});
+
+describe('awardItems (#908)', () => {
+  const action = (id: string) => ({ kind: 'action', id, title: null }) as const;
+  const proposal = (id: string) =>
+    ({ kind: 'proposal', id, title: `Title of ${id}` }) as const;
+  const from = <T extends object>(item: T, source: AwardSource) => ({
+    ...item,
+    from: source,
+  });
+  const ada = (amount: string) => ({ ticker: 'ADA', amount });
+
+  it('names every award behind the totals, the largest ada first, then what is left out', () => {
+    const funds = entityFunds(
+      [
+        from(part(null), proposal('unpublished')),
+        from(part(null, true), action('shared#0')),
+        from(part(1_500_000n), proposal('small')),
+        from(part(0n), action('expired#0')),
+        from(part(2_000_000n), action('large#0')),
+      ],
+      [],
+      [],
+      undefined,
+      [
+        from(agreement(500), proposal('usdm')),
+        from(agreement(700, null, true), proposal('shared-usdm')),
+      ],
+    );
+    expect(
+      awardItems(funds, { totals: [funding('USD', 9)], unpublished: true }),
+    ).toEqual([
+      { ...action('large#0'), amount: ada('2') },
+      { ...proposal('small'), amount: ada('1.5') },
+      { ...action('expired#0'), amount: ada('0') },
+      { kind: 'catalyst', amount: { ticker: 'USD', amount: '9' } },
+      { ...proposal('usdm'), amount: { ticker: 'USDM', amount: '500' } },
+      { ...proposal('unpublished'), ticker: 'ADA', notCounted: 'unpublished' },
+      { ...action('shared#0'), ticker: 'ADA', notCounted: 'shared' },
+      { ...proposal('shared-usdm'), ticker: 'USDM', notCounted: 'shared' },
+      { kind: 'catalyst', notCounted: 'unpublished' },
+    ]);
+  });
+
+  it('adds up to the totals exactly, and names a part for every gap', () => {
+    let seed = 908;
+    const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    for (let run = 0; run < 200; run++) {
+      const parts = Array.from({ length: Math.floor(next() * 7) }, (_, i) =>
+        from(
+          part(
+            next() < 0.2 ? null : BigInt(Math.floor(next() * 1e14)),
+            next() < 0.2,
+          ),
+          action(`${i}#0`),
+        ),
+      );
+      const agreements = Array.from(
+        { length: Math.floor(next() * 3) },
+        (_, i) =>
+          from(
+            agreement(Math.floor(next() * 1e6), null, next() < 0.3),
+            proposal(`usdm-${i}`),
+          ),
+      );
+      const catalyst =
+        next() < 0.2
+          ? null
+          : {
+              totals: [funding('ADA', Math.floor(next() * 1e6))],
+              unpublished: next() < 0.2,
+            };
+      const funds = entityFunds(parts, [], [], undefined, agreements);
+      const { totals, missing = [] } = awardedTotals(funds, catalyst);
+      const items = awardItems(funds, catalyst);
+      const summed = addTokens(
+        items.flatMap((item) => ('amount' in item ? [item.amount] : [])),
+      ).filter(({ amount }) => amount !== '0');
+      expect(summed).toEqual(
+        [...totals].sort((a, b) => a.ticker.localeCompare(b.ticker)),
+      );
+      expect(
+        new Set(
+          items.flatMap((i) => ('notCounted' in i ? [i.notCounted] : [])),
+        ),
+      ).toEqual(new Set(missing));
+    }
+  });
+
+  it('names the entity when its own figure stands in for the awards', () => {
+    const funds = entityFunds(
+      [from(part(null), action('a#0'))],
+      [
+        {
+          figure: 'awarded',
+          amountLovelace: '3000000',
+          recordedOn: '2026-12-01',
+        },
+      ],
+    );
+    expect(awardItems(funds)).toEqual([{ kind: 'entity', amount: ada('3') }]);
+  });
+
+  it('is absent for a group and for an entity with no award', () => {
+    expect(awardItems(entityFunds([], [], ['intersect']))).toBeUndefined();
+    expect(awardItems(entityFunds([]))).toBeUndefined();
+    expect(awardItems(undefined)).toBeUndefined();
+  });
+
+  it('stays out of the totals that the directory lists', () => {
+    const funds = entityFunds([from(part(1_000_000n), action('a#0'))]);
+    expect(awardedTotals(funds)).toEqual({ totals: [ada('1')] });
   });
 });
 

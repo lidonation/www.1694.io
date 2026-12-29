@@ -46,6 +46,7 @@ import type { ProfileEditInput } from '@/lib/profileEdit.types';
 import { getProfileLimits, type ProfileLimits } from '@/lib/profileLimits';
 import { profileValuesFromMetadata } from '@/lib/metadataProcessor';
 import { downloadProfileDraft } from '@/lib/profileDraft';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { cx, inputBase } from '@/components/ui/classes';
@@ -759,13 +760,13 @@ function ProfileEditForm({
           </div>
         </section>
         <div className="border-border-subtle gap-space-3 pt-space-5 flex flex-col border-t md:flex-row">
-          <Button
+          <OnlineButton
             type="submit"
             pending={isSubmitting}
             pendingLabel={t('saving')}
           >
             {t('review')}
-          </Button>
+          </OnlineButton>
           <Button
             variant="secondary"
             disabled={isSubmitting}

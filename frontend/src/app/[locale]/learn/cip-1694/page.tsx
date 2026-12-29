@@ -1,3 +1,4 @@
+import { OfflineCopy } from '@/components/offline/OfflineCopy';
 import { Suspense } from 'react';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
@@ -85,6 +86,7 @@ export default async function Page({
           history={history}
         />
       </Suspense>
+      {state.kind === 'ready' && <OfflineCopy />}
       <CipReader
         state={state}
         workstreams={

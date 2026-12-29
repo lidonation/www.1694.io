@@ -118,6 +118,11 @@ class PublicApiChart(unittest.TestCase):
             for key in ('COMMITTEE_SNAPSHOT_NETWORK', 'COMMITTEE_EPOCH_SEMANTICS'):
                 self.assertEqual(env[key]['valueFrom']['secretKeyRef'], {
                     'name': 'www-1694-backend-secrets', 'key': key, 'optional': True})
+            # The app's switches for the delegation figures, which are null in /v1 while off (#903).
+            settings = one(docs, 'ConfigMap', 'www-1694-analytics')['data']
+            for key in (key for key in settings if 'DELEGATION' in key):
+                self.assertEqual(env[key]['valueFrom']['configMapKeyRef'], {
+                    'name': 'www-1694-analytics', 'key': key, 'optional': True})
             for key, value in {
                 'PUBLIC_API_MAX_REQUESTS': '50',
                 'PUBLIC_API_REQUEST_TIMEOUT_MS': '10000',
@@ -142,7 +147,7 @@ class PublicApiChart(unittest.TestCase):
                 self.assertEqual(env['DATABASE_HOST']['value'], POOLER)
                 for key in ('DATABASE_USERNAME', 'DATABASE_PASSWORD'):
                     self.assertEqual(env[key]['valueFrom']['secretKeyRef']['name'], f'{NAME}-database')
-                secrets = {key for key, entry in env.items() if 'valueFrom' in entry}
+                secrets = {key for key, entry in env.items() if 'secretKeyRef' in entry.get('valueFrom', {})}
                 self.assertLessEqual(secrets, {
                     'DATABASE_USERNAME', 'DATABASE_PASSWORD', 'DATABASE_NAME',
                     'CARDANO_API_PROJECT_ID', 'CARDANO_DAILY_LIMIT',
