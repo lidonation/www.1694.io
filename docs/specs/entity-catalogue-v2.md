@@ -49,6 +49,10 @@ When a proposal tie matches no stored cycle row, the profile resolves it through
 
 `readProposalEntity` accepts several sources. The proposal page passes the group slug and `group/<group>/cycle/<cycle>`, so ties made by the catalogue and by reviewers both name the entity.
 
+### Orion Fund correction (29 December 2026)
+
+Governance action `8807e3ce…bfd6#0` was tied to the Cardano Foundation as recipient. `data/orion-fund-2026-12-29.json` adds Draper Dragon, which runs the fund, as the recipient. Migration `1798570800000-OrionFundEntity` makes the Foundation's tie `administrator`, the role the fund's FAQ gives it. No other action on mainnet names Draper Dragon in its title.
+
 ### Catalyst groups
 
 `catalyst-groups.ts` adds the Catalyst Explorer group of every new entity whose group was matched by name, with the group's id, slug and website as evidence.
