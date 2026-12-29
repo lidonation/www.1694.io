@@ -1,3 +1,4 @@
+import 'fake-indexeddb/auto';
 import {
   act,
   fireEvent,
@@ -32,6 +33,8 @@ import {
   type SignInIntent,
 } from '@/auth/sessionState';
 import { setDraftOwner } from '@/lib/accountDrafts';
+import { removeTextDrafts } from '@/lib/profileDraft';
+import { inDraftOrder } from '@/lib/textDraft';
 import { AuthMethod } from '../../../types/auth';
 import type {
   NoteResponse,
@@ -116,7 +119,8 @@ function wrap(element: React.ReactNode) {
 function show() {
   return render(wrap(<NoteConversation noteId={8} />));
 }
-beforeEach(() => {
+beforeEach(async () => {
+  await inDraftOrder(() => removeTextDrafts(() => true));
   vi.resetAllMocks();
   vi.mocked(getPublicDRep).mockResolvedValue({ status: 'not-found' });
   auth.isAuthenticated = true;
@@ -366,17 +370,49 @@ test('remove only own: plain quote, Cancel first focus/return, failed remove and
     expect.objectContaining({ id: 11, parentId: 8, parentEntity: 'note' }),
   );
 });
-test('wallet-scoped draft survives unmount but never restores under another wallet', () => {
+test('wallet-scoped draft survives unmount but never restores under another wallet', async () => {
   const first = render(wrap(<ResponseComposer noteId={8} onSent={vi.fn()} />));
   fireEvent.input(screen.getByRole('textbox'), {
     target: { value: 'Preserved draft' },
   });
   first.unmount();
   const second = render(wrap(<ResponseComposer noteId={8} onSent={vi.fn()} />));
-  expect(screen.getByRole('textbox')).toHaveValue('Preserved draft');
+  await waitFor(() =>
+    expect(screen.getByRole('textbox')).toHaveValue('Preserved draft'),
+  );
   second.unmount();
   setDraftOwner('stake_other', 0);
   render(wrap(<ResponseComposer noteId={8} onSent={vi.fn()} />));
+  await act(() => inDraftOrder(async () => {}));
+  expect(screen.getByRole('textbox')).toHaveValue('');
+});
+test('a response keeps its pictures, a failed send keeps the draft, and a confirmed send clears it', async () => {
+  const open = () =>
+    render(wrap(<ResponseComposer noteId={8} onSent={vi.fn()} />));
+  vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce(
+    Response.json(firstUpload),
+  );
+  const first = open();
+  fireEvent.change(document.querySelector('input[type=file]')!, {
+    target: { files: [imageFile()] },
+  });
+  const source = `![](${firstUpload.url})`;
+  await waitFor(() => expect(screen.getByRole('textbox')).toHaveValue(source));
+  vi.mocked(api.addNoteResponse).mockRejectedValueOnce(new Error('offline'));
+  fireEvent.click(screen.getByRole('button', { name: messages.send }));
+  await screen.findByText(messages.sendFailed);
+  first.unmount();
+
+  const second = open();
+  await waitFor(() => expect(screen.getByRole('textbox')).toHaveValue(source));
+  expect(api.addNoteResponse).toHaveBeenCalledOnce();
+  fireEvent.click(screen.getByRole('button', { name: messages.preview }));
+  expect(second.container.querySelector('section img')).not.toBeNull();
+  fireEvent.click(screen.getByRole('button', { name: messages.send }));
+  await waitFor(() => expect(screen.getByRole('textbox')).toHaveValue(''));
+  second.unmount();
+  open();
+  await act(() => inDraftOrder(async () => {}));
   expect(screen.getByRole('textbox')).toHaveValue('');
 });
 test('agent can find and fill the named composer without bypassing the send confirmation', async () => {

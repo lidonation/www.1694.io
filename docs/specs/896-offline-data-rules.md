@@ -207,8 +207,8 @@ Drafts are the person's own unsent work, so signing out never deletes them.
 | Voting Center proposal chats                 | `localStorage`   | 30 days                     | None                              |
 | Answers to a sealed survey                   | `localStorage`   | None                        | None                              |
 | A survey already sent, until it is on chain  | `localStorage`   | None                        | None                              |
-| Note responses                               | `sessionStorage` | 30 days after the last edit | Moves to the shared store in #899 |
-| Proposal comments and their picture receipts | `sessionStorage` | 30 days after the last edit | Moves to the shared store in #899 |
+| Note responses and their picture receipts    | IndexedDB        | 30 days after the last edit | Moved to the shared store in #899 |
+| Proposal comments and their picture receipts | IndexedDB        | 30 days after the last edit | Moved to the shared store in #899 |
 | Claim and registration forms                 | `sessionStorage` | Until the tab closes        | None                              |
 
 - A draft opens only for the account **and** network that wrote it. The site does not show it, or say that it exists, to anyone signed out or to another account. Voting Center and survey answers use the role's credential as the account.

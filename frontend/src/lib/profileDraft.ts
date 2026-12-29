@@ -13,6 +13,8 @@ export type ProfileDraftScope = {
   drepId: string;
   network: number;
   noteDraftId?: string;
+  /** A response or comment, which belongs to an account but to no DRep. */
+  textDraftId?: string;
 };
 
 export type ProfileDraftValues = Record<string, unknown>;
@@ -86,12 +88,14 @@ const keyOf = ({
   stakeAddress,
   drepId,
   noteDraftId,
+  textDraftId,
 }: ProfileDraftScope) => [
   PROFILE_DRAFT_SCHEMA_VERSION,
   network,
   stakeAddress,
   drepId,
   ...(noteDraftId ? ['note', noteDraftId] : []),
+  ...(textDraftId ? ['text', textDraftId] : []),
 ];
 
 const isSignedInScope = (scope: ProfileDraftScope) => {
@@ -249,6 +253,22 @@ export async function retireProfileDraft(
   }
   update(scope, { state: 'none', savedAt: null, draft: null, loaded: true });
   return true;
+}
+
+/** Removes matching response and comment drafts of any account, never others. */
+export async function removeTextDrafts(
+  matches: (draft: ProfileDraft) => boolean,
+) {
+  try {
+    const tx = (await database()).transaction(STORE, 'readwrite');
+    for await (const cursor of tx.store) {
+      const isText = Array.isArray(cursor.key) && cursor.key[4] === 'text';
+      if (isText && matches(cursor.value)) await cursor.delete();
+    }
+    await tx.done;
+  } catch {
+    /* Unavailable storage: the next load tries again. */
+  }
 }
 
 export function profileDraftFile(values: ProfileDraftValues) {
