@@ -30,6 +30,15 @@ spec:
     - host: {{.Values.ingress.api}}
       http:
         paths:
+          {{- if (.Values.publicApi | default dict).enabled }}
+          - path: /v1
+            pathType: Prefix
+            backend:
+              service:
+                name: "{{ $.Chart.Name }}-public-api-service"
+                port:
+                  number: 80
+          {{- end }}
           - path: /
             pathType: Prefix
             backend:

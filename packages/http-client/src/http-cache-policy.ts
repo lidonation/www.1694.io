@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import type { AxiosRequestConfig } from 'axios';
+import type { OutboundGate } from './outbound-gate';
 
 /** Per-request cache controls, read from `config.cache` on any outbound call. */
 export interface HttpCacheOptions {
@@ -25,6 +26,8 @@ export interface HttpCacheSettings {
   upstreamTtls: Readonly<Record<string, number>>;
   /** Bodies larger than this are passed through and not stored. */
   maxBytes: number;
+  /** Caps the calls that reach an upstream; cached answers pass it by. */
+  gate?: OutboundGate;
 }
 
 export const DEFAULT_HTTP_CACHE_TTL_SECONDS = 5 * 60;

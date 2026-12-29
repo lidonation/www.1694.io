@@ -5,6 +5,10 @@
 {{- /* The Pooler PodMonitor is named after the Pooler (cnpg.pooler.yaml), so
      its job label is <ns>/www-1694-cnpg-pooler, not <ns>/<cluster>-pooler. */}}
 {{- $pool := printf "%s/www-1694-cnpg-pooler" $ns }}
+{{- $pools := list $pool }}
+{{- if (.Values.publicApi | default dict).enabled }}
+{{- $pools = append $pools (printf "%s/%s-public-api-pooler" $ns .Chart.Name) }}
+{{- end }}
 ---
 apiVersion: monitoring.coreos.com/v1
 kind: PrometheusRule
@@ -117,14 +121,17 @@ spec:
           annotations:
             summary: "CNPG transaction open over 30m ({{ $inst }})"
             description: "A backend transaction has been open longer than 1800s for 5m."
+        {{- range $name := $pools }}
         - alert: CNPGPoolerDown
-          expr: up{job="{{ $pool }}"} == 0 or absent(cnpg_pgbouncer_collections_total{job="{{ $pool }}"})
+          expr: up{job="{{ $name }}"} == 0 or absent(cnpg_pgbouncer_collections_total{job="{{ $name }}"})
           for: 5m
           labels:
             severity: critical
           annotations:
-            summary: "CNPG pooler down ({{ $pool }})"
+            summary: "CNPG pooler down ({{ $name }})"
             description: "Pooler scrape missing or pgbouncer collections absent for 5m."
+        {{- end }}
+        {{- /* Not for the public API's pooler: it refuses waiting clients after 5 s by design. */}}
         - alert: CNPGPoolerClientsQueuing
           expr: sum(cnpg_pgbouncer_pools_cl_waiting{job="{{ $pool }}", database!="pgbouncer"}) > 10
           for: 10m

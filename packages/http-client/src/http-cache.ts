@@ -109,23 +109,52 @@ export class RedisHttpCacheStore implements HttpCacheStore, OnModuleDestroy {
   }
 }
 
-/** In-memory store for tests and for running without Redis. */
+const sizeOf = (key: string, value: CachedResponse) =>
+  // Two bytes a character: the most V8 uses for a string.
+  2 * (key.length + value.body.length + JSON.stringify(value.headers).length);
+
+/**
+ * In-memory store for tests and for running without Redis. `maxBytes` limits its
+ * size: the least recently used answers go first.
+ */
 export class MemoryHttpCacheStore implements HttpCacheStore {
   readonly entries = new Map<
     string,
-    { value: CachedResponse; expires: number }
+    { value: CachedResponse; expires: number; size: number }
   >();
-  constructor(private readonly now: () => number = Date.now) {}
+  bytes = 0;
+  constructor(
+    private readonly now: () => number = Date.now,
+    readonly maxBytes = Infinity,
+  ) {}
   async get(key: string) {
     const entry = this.entries.get(key);
     if (!entry) return null;
-    if (entry.expires <= this.now()) {
-      this.entries.delete(key);
-      return null;
-    }
+    this.remove(key);
+    if (entry.expires <= this.now()) return null;
+    // Back at the end: the order of a Map is the order of use.
+    this.add(key, entry);
     return entry.value;
   }
   async set(key: string, value: CachedResponse, ttlSeconds: number) {
-    this.entries.set(key, { value, expires: this.now() + ttlSeconds * 1000 });
+    this.remove(key);
+    const size = sizeOf(key, value);
+    if (size > this.maxBytes) return;
+    this.add(key, { value, expires: this.now() + ttlSeconds * 1000, size });
+    for (const oldest of this.entries.keys()) {
+      if (this.bytes <= this.maxBytes) break;
+      this.remove(oldest);
+    }
+  }
+  private add(
+    key: string,
+    entry: { value: CachedResponse; expires: number; size: number },
+  ) {
+    this.entries.set(key, entry);
+    this.bytes += entry.size;
+  }
+  private remove(key: string) {
+    this.bytes -= this.entries.get(key)?.size ?? 0;
+    this.entries.delete(key);
   }
 }

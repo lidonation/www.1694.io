@@ -36,13 +36,20 @@ spec:
   {{- end }}
   rules:
     - matches:
+        {{- /* A longer path outranks a header, so /v1 needs a match of its own. */}}
+        {{- $paths := list "/" }}
+        {{- if (.Values.publicApi | default dict).enabled }}
+        {{- $paths = append $paths "/v1" }}
+        {{- end }}
+        {{- range $paths }}
         - path:
             type: PathPrefix
-            value: /
+            value: {{ . }}
           headers:
             - type: RegularExpression
               name: User-Agent
-              value: {{ required "crawlerGuard.userAgentRegex is required" .Values.crawlerGuard.userAgentRegex | quote }}
+              value: {{ required "crawlerGuard.userAgentRegex is required" $.Values.crawlerGuard.userAgentRegex | quote }}
+        {{- end }}
       filters:
         - type: ExtensionRef
           extensionRef:

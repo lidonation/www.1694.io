@@ -1,0 +1,111 @@
+{{- if (.Values.publicApi | default dict).enabled }}
+{{- if not .Values.cnpg.enabled }}
+{{- fail "publicApi.enabled needs cnpg.enabled: its role and pooler are CloudNativePG resources" }}
+{{- end }}
+# /v1 on its own pods, apart from the app (docs/specs/900-public-api-pods.md).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: "{{ $.Chart.Name }}-public-api"
+  namespace: {{ .Values.namespace }}
+  labels: {{- include "www-1694.publicApi.labels" . | nindent 4 }}
+spec:
+  replicas: {{ .Values.publicApi.replicaCount }}
+  selector:
+    matchLabels: {{- include "www-1694.publicApi.labels" . | nindent 6 }}
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  template:
+    metadata:
+      labels: {{- include "www-1694.publicApi.labels" . | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      initContainers:
+        - name: wait-for-schema
+          image: "{{ include "www-1694.backendImage" . }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          command: ["node", "src/public-api/wait-for-schema.js"]
+          env: {{- include "www-1694.publicApi.databaseEnv" . | nindent 12 }}
+          resources: {{- toYaml .Values.publicApi.resources | nindent 12 }}
+      containers:
+        - name: app
+          image: "{{ include "www-1694.backendImage" . }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          command: ["node", "src/public-api/main.js"]
+          # Named one by one: the app's secrets never reach these pods.
+          env:
+            {{- include "www-1694.cardanoApiEnv" . | nindent 12 }}
+            {{- /* Without it, or at 0, the app and these pods read nothing from the chain. */}}
+            - name: CARDANO_DAILY_LIMIT
+              valueFrom:
+                secretKeyRef:
+                  name: "{{ $.Chart.Name }}-backend-secrets"
+                  key: CARDANO_DAILY_LIMIT
+            {{- include "www-1694.publicApi.databaseEnv" . | nindent 12 }}
+            {{- with .Values.publicApi.limits }}
+            - name: PUBLIC_API_MAX_REQUESTS
+              value: {{ int64 .maxRequests | quote }}
+            - name: PUBLIC_API_REQUEST_TIMEOUT_MS
+              value: {{ int64 .requestTimeoutMs | quote }}
+            - name: PUBLIC_API_GATEWAY_CONCURRENCY
+              value: {{ int64 .gatewayConcurrency | quote }}
+            - name: PUBLIC_API_DATABASE_POOL_SIZE
+              value: {{ int64 .databasePoolSize | quote }}
+            - name: PUBLIC_API_CACHE_MAX_BYTES
+              value: {{ int64 .cacheMaxBytes | quote }}
+            {{- end }}
+          ports:
+            - name: public-api
+              containerPort: 8000
+              protocol: TCP
+          # A pod at its CPU limit answers slowly; a restart would only make that worse.
+          livenessProbe:
+            httpGet:
+              path: /healthz/live
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 6
+          readinessProbe:
+            httpGet:
+              path: /healthz/ready
+              port: 8000
+            periodSeconds: 10
+            timeoutSeconds: 5
+          resources: {{- toYaml .Values.publicApi.resources | nindent 12 }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: "{{ $.Chart.Name }}-public-api-service"
+  namespace: {{ .Values.namespace }}
+  labels: {{- include "www-1694.publicApi.labels" . | nindent 4 }}
+spec:
+  ports:
+    - port: 80
+      targetPort: 8000
+      protocol: TCP
+  selector: {{- include "www-1694.publicApi.labels" . | nindent 4 }}
+{{- if gt (int .Values.publicApi.replicaCount) 1 }}
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: "{{ $.Chart.Name }}-public-api"
+  namespace: {{ .Values.namespace }}
+spec:
+  minAvailable: 1
+  selector:
+    matchLabels: {{- include "www-1694.publicApi.labels" . | nindent 6 }}
+{{- end }}
+{{- end }}

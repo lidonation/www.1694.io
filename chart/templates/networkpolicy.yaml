@@ -113,4 +113,50 @@ spec:
       ports:
         - port: 9121
           protocol: TCP
+{{- if (.Values.publicApi | default dict).enabled }}
+---
+# The public API reaches DNS, its own pooler and the Cardano gateway, and nothing
+# else: not the app, its pooler or Redis.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: "{{ $.Chart.Name }}-public-api"
+  namespace: {{ .Values.namespace }}
+spec:
+  podSelector:
+    matchLabels: {{- include "www-1694.publicApi.labels" . | nindent 6 }}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.networkPolicy.gatewayNamespace }}
+      ports:
+        - port: 8000
+          protocol: TCP
+  egress:
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - port: 53
+          protocol: UDP
+        - port: 53
+          protocol: TCP
+    - to:
+        - podSelector:
+            matchLabels:
+              cnpg.io/poolerName: "{{ $.Chart.Name }}-public-api-pooler"
+      ports:
+        - port: 5432
+          protocol: TCP
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: koios-gateway
+{{- end }}
 {{- end }}
