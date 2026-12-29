@@ -11,6 +11,8 @@ import type { NextFunction, Request, Response } from 'express';
 import { GatewayGovernanceUnavailable } from 'src/action-surveys/shared/gateway-governance';
 import { ProviderDeferred } from 'src/blockfrost/request-budget';
 import { OutboundBusyError } from 'src/common/http/shared/outbound-gate';
+import type { ErrorAnswer } from './contract';
+import { hasStakeAddress, withoutStakeAddresses } from './stake-address';
 
 const METHODS = ['GET', 'HEAD', 'OPTIONS'];
 const MAX_RETRY_AFTER_SECONDS = 60;
@@ -31,8 +33,19 @@ function unavailable(res: Response, retryAfterSeconds: number) {
     .json({
       statusCode: 503,
       message: 'The API is busy or a source is unavailable. Try again later.',
-    });
+    } satisfies ErrorAnswer);
 }
+
+/**
+ * Anywhere in the path or the query, percent-encoded or not. Decoded by hand: one
+ * broken escape must not hide the rest. An address is plain ASCII.
+ */
+const namesStakeAddress = (url: string) =>
+  hasStakeAddress(
+    url.replace(/%[0-9a-f]{2}/gi, (escape) =>
+      String.fromCharCode(parseInt(escape.slice(1), 16)),
+    ),
+  );
 
 /** A full pool, a stopped query or a lost connection, rather than a wrong query. */
 function databaseUnavailable(error: unknown): boolean {
@@ -99,13 +112,21 @@ export class PublicApiExceptionFilter implements ExceptionFilter {
         'Request failed',
         error instanceof Error ? error.stack : error,
       );
-    res.status(status).json({
-      statusCode: status,
-      message:
-        error instanceof HttpException && status < 500
-          ? error.message
-          : 'Internal server error',
-    });
+    if (!(error instanceof HttpException) || status >= 500) {
+      res.status(status).json({
+        statusCode: status,
+        message: 'Internal server error',
+      } satisfies ErrorAnswer);
+      return;
+    }
+    const { issues } = error.getResponse() as Partial<ErrorAnswer>;
+    res.status(status).json(
+      withoutStakeAddresses({
+        statusCode: status,
+        message: error.message,
+        ...(issues && { issues }),
+      } satisfies ErrorAnswer),
+    );
   }
 }
 
@@ -130,7 +151,17 @@ export function configurePublicApi(
       res
         .status(405)
         .set('Allow', METHODS.join(', '))
-        .json({ statusCode: 405, message: 'Method not allowed' });
+        .json({
+          statusCode: 405,
+          message: 'Method not allowed',
+        } satisfies ErrorAnswer);
+      return;
+    }
+    if (namesStakeAddress(req.originalUrl)) {
+      res.status(400).json({
+        statusCode: 400,
+        message: 'Stake addresses are not accepted',
+      } satisfies ErrorAnswer);
       return;
     }
     // A busy pod is still a healthy one.

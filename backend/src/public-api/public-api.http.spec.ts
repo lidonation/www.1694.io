@@ -59,7 +59,7 @@ const programErrors: Record<string, () => unknown> = {
   'a wrong type in our own code': () => new TypeError('x is not a function'),
 };
 
-/** Stands in for the data routes that #901 adds. */
+/** Stands in for routes that read data. */
 @Controller('v1/probe')
 class ProbeController {
   @Get('slow')

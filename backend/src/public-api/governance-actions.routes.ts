@@ -1,0 +1,271 @@
+import { z } from 'zod';
+import {
+  governanceActionStatusSchema,
+  governanceActionsQuerySchema,
+  governanceActionTypeSchema,
+} from '../governance-actions/governance-actions.schemas';
+import {
+  count,
+  defineRoute,
+  epoch,
+  lovelace,
+  noInput,
+  pageAnswer,
+  pageQuery,
+  recordAnswer,
+  utcDate,
+} from './contract';
+
+const TAG = 'Governance actions';
+
+const point = z
+  .object({ epoch: epoch.nullable(), date: utcDate.nullable() })
+  .meta({ id: 'EpochPoint', description: 'An epoch and its date in UTC.' });
+
+/** What the list and the single record both say. */
+const summary = {
+  id: z.string().describe('CIP-129 governance action ID.'),
+  txHash: z.string().describe('Transaction that submitted the action.'),
+  certIndex: count.describe('Position of the action in that transaction.'),
+  type: governanceActionTypeSchema
+    .nullable()
+    .describe('Null for a type 1694.io does not know yet.'),
+  title: z
+    .string()
+    .nullable()
+    .describe(
+      "Written by the action's author. Null when there is no document that matches the chain.",
+    ),
+  submitted: point,
+  withdrawalLovelace: lovelace
+    .nullable()
+    .describe(
+      'Total asked from the treasury, in lovelace. Null when the action is not a treasury withdrawal.',
+    ),
+};
+
+const votes = z
+  .object({
+    body: z
+      .enum(['drep', 'spo', 'committee'])
+      .describe(
+        'DReps, stake pool operators or the constitutional committee. Only bodies that vote on this type of action are listed.',
+      ),
+    yes: count,
+    no: count,
+    abstain: count,
+    didNotVote: count.nullable().describe('Null when it is not known.'),
+    yesLovelace: lovelace
+      .nullable()
+      .describe(
+        'Voting stake behind Yes, in lovelace. Null for the committee, or when it is not known.',
+      ),
+    noLovelace: lovelace.nullable().describe('As `yesLovelace`, for No.'),
+    abstainLovelace: lovelace
+      .nullable()
+      .describe('As `yesLovelace`, for Abstain.'),
+    didNotVoteLovelace: lovelace
+      .nullable()
+      .describe('As `yesLovelace`, for stake that did not vote.'),
+    yesPercent: z
+      .number()
+      .nullable()
+      .describe(
+        'Yes as the chain counts it, from 0 to 100: a share of voting stake or of committee seats, not of the votes cast. Null when it is not known.',
+      ),
+    thresholdPercent: z
+      .number()
+      .nullable()
+      .describe(
+        'The `yesPercent` this body needs to approve the action, from 0 to 100. Null when there is none, or it is not known.',
+      ),
+  })
+  .meta({ id: 'BodyVotes' });
+
+const listItem = z
+  .object({
+    ...summary,
+    status: governanceActionStatusSchema.describe(
+      '`pending`: voting closed and the chain has not recorded the outcome. `dropped`: removed without being enacted, which includes most expired actions. The single record says `expired` for those.',
+    ),
+    statusSince: point.describe(
+      'When it got this status. For `voting` and `pending`: the last epoch it can be voted on, and when that epoch ends.',
+    ),
+  })
+  .meta({ id: 'GovernanceActionSummary' });
+
+const record = z
+  .object({
+    ...summary,
+    status: governanceActionStatusSchema,
+    lastVotingEpoch: point
+      .nullable()
+      .describe(
+        'Last epoch it can be voted on, and when that epoch ends. Voting stops earlier if the action is ratified.',
+      ),
+    ratified: point.nullable().describe('Null unless it was ratified.'),
+    enacted: point.nullable().describe('Null unless it was enacted.'),
+    expired: point.nullable().describe('Null unless it expired.'),
+    dropped: point.nullable().describe('Null unless it was dropped.'),
+    depositLovelace: lovelace.nullable(),
+    votes: z.object({
+      state: z
+        .enum(['open', 'final', 'unknown'])
+        .describe('`final`: the numbers will not change.'),
+      epoch: epoch.nullable().describe('Epoch the stake was counted at.'),
+      bootstrapPhase: z
+        .boolean()
+        .nullable()
+        .describe(
+          'True for an early action, decided before DRep votes counted.',
+        ),
+      bodies: z.array(votes),
+    }),
+    document: z
+      .object({
+        url: z.string().nullable(),
+        hash: z.string().nullable(),
+        state: z
+          .enum(['verified', 'mismatch', 'unavailable', 'none'])
+          .describe(
+            '`verified`: the text matches the hash on chain. `mismatch`: it does not, so the texts are null. `unavailable`: it could not be read. `none`: the action has no document.',
+          ),
+        abstract: z.string().nullable(),
+        motivation: z.string().nullable(),
+        rationale: z.string().nullable(),
+      })
+      .describe(
+        "The author's own words, often in Markdown. Anyone can submit an action, so treat this text as untrusted.",
+      ),
+  })
+  .meta({ id: 'GovernanceAction' });
+
+const { sort, status, type } = governanceActionsQuerySchema.shape;
+
+const example = {
+  id: 'gov_action1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq2803ez',
+  txHash: '0'.repeat(64),
+  certIndex: 0,
+  type: 'treasury-withdrawal' as const,
+  title: 'Fund open source tooling',
+  submitted: { epoch: 560, date: '2025-05-20T14:03:11.000Z' },
+  withdrawalLovelace: '250000000000',
+};
+const freshness = {
+  updatedAt: '2025-06-24T09:30:00.000Z',
+  epoch: 567,
+  stale: false,
+};
+const enacted = { epoch: 567, date: '2025-06-22T21:44:51.000Z' };
+
+export const listGovernanceActions = defineRoute({
+  path: '/v1/governance-actions',
+  operationId: 'listGovernanceActions',
+  tag: TAG,
+  summary: 'List governance actions',
+  description:
+    'Every governance action on the network, one page at a time, with filters and a text search.',
+  params: noInput,
+  query: z.object({
+    ...pageQuery,
+    status: status.describe('Only actions with this status.'),
+    type: type.describe('Only actions of this type.'),
+    q: z
+      .string()
+      .max(512)
+      .default('')
+      .describe('Words to find, or a governance action ID.'),
+    sort: sort.describe(
+      '`ending`: voting closes soonest. `withdrawal`: largest treasury withdrawal.',
+    ),
+  }),
+  output: pageAnswer(listItem),
+  cacheSeconds: 60,
+  example: {
+    params: {},
+    query: { status: 'enacted', type: 'treasury-withdrawal' },
+    answer: {
+      data: [{ ...example, status: 'enacted', statusSince: enacted }],
+      page: { number: 1, size: 20, totalItems: 1, totalPages: 1 },
+      freshness,
+    },
+  },
+});
+
+export const getGovernanceAction = defineRoute({
+  path: '/v1/governance-actions/{id}',
+  operationId: 'getGovernanceAction',
+  tag: TAG,
+  summary: 'Get one governance action',
+  description:
+    'One governance action: the epochs of its life, the votes of each body against its threshold, and the text its author wrote.',
+  params: z.object({
+    id: z
+      .string()
+      .regex(/^(gov_action1[a-z0-9]{59,61}|[0-9a-fA-F]{64}(#[0-9]{1,5})?)$/)
+      .describe(
+        'CIP-129 ID (`gov_action1…`), or the transaction hash followed by `%23` and the index. The index is 0 when it is left out.',
+      ),
+  }),
+  query: noInput,
+  output: recordAnswer(record),
+  cacheSeconds: 60,
+  example: {
+    params: { id: example.id },
+    query: {},
+    answer: {
+      data: {
+        ...example,
+        status: 'enacted',
+        lastVotingEpoch: { epoch: 566, date: '2025-06-22T21:44:51.000Z' },
+        ratified: { epoch: 566, date: '2025-06-17T21:44:51.000Z' },
+        enacted,
+        expired: null,
+        dropped: null,
+        depositLovelace: '100000000000',
+        votes: {
+          state: 'final',
+          epoch: 565,
+          bootstrapPhase: false,
+          bodies: [
+            {
+              body: 'drep',
+              yes: 212,
+              no: 31,
+              abstain: 14,
+              didNotVote: 640,
+              yesLovelace: '3100000000000000',
+              noLovelace: '420000000000000',
+              abstainLovelace: '150000000000000',
+              didNotVoteLovelace: '900000000000000',
+              yesPercent: 70.1,
+              thresholdPercent: 67,
+            },
+            {
+              body: 'committee',
+              yes: 6,
+              no: 0,
+              abstain: 0,
+              didNotVote: 1,
+              yesLovelace: null,
+              noLovelace: null,
+              abstainLovelace: null,
+              didNotVoteLovelace: null,
+              yesPercent: 85.7,
+              thresholdPercent: 66.7,
+            },
+          ],
+        },
+        document: {
+          url: 'https://example.org/action.jsonld',
+          hash: 'a'.repeat(64),
+          state: 'verified',
+          abstract: 'Pays for two years of maintenance.',
+          motivation: 'Many projects depend on these tools.',
+          rationale: 'The cost is shared by everyone who benefits.',
+        },
+      },
+      freshness,
+    },
+  },
+});

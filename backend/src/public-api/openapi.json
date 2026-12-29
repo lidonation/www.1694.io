@@ -1,0 +1,1229 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "1694.io public API",
+    "version": "1.0.0",
+    "description": "Read-only data on Cardano governance from [1694.io](https://www.1694.io). No key is needed.\n\n- `api.1694.io` answers about mainnet and `preview-api.1694.io` about the Preview test network.\n- New fields and routes can be added to `/v1` at any time, so ignore fields you do not know. Nothing is removed, renamed or given another type.\n- Amounts are strings in lovelace. Dates are in UTC.\n- A source that cannot be read is a `503` with `Retry-After`, never an empty list.\n- Stake addresses are not accepted and not returned. One inside an author's text is replaced with a note."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "tags": [
+    {
+      "name": "Governance actions"
+    },
+    {
+      "name": "API"
+    }
+  ],
+  "paths": {
+    "/v1/governance-actions": {
+      "get": {
+        "operationId": "listGovernanceActions",
+        "tags": [
+          "Governance actions"
+        ],
+        "summary": "List governance actions",
+        "description": "Every governance action on the network, one page at a time, with filters and a text search.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number. The first page is 1.",
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "Records on one page.",
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "description": "Only actions with this status.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "voting",
+                "pending",
+                "ratified",
+                "enacted",
+                "expired",
+                "dropped"
+              ]
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "required": false,
+            "description": "Only actions of this type.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "treasury-withdrawal",
+                "parameter-change",
+                "hard-fork",
+                "committee-update",
+                "new-constitution",
+                "no-confidence",
+                "info"
+              ]
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Words to find, or a governance action ID.",
+            "schema": {
+              "default": "",
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "`ending`: voting closes soonest. `withdrawal`: largest treasury withdrawal.",
+            "schema": {
+              "default": "newest",
+              "type": "string",
+              "enum": [
+                "newest",
+                "oldest",
+                "ending",
+                "withdrawal"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "description": "Keep the answer for 60 seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/GovernanceActionSummary"
+                      },
+                      "description": "Empty when nothing matches."
+                    },
+                    "page": {
+                      "$ref": "#/components/schemas/Page"
+                    },
+                    "freshness": {
+                      "$ref": "#/components/schemas/Freshness"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "page",
+                    "freshness"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "gov_action1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq2803ez",
+                      "txHash": "0000000000000000000000000000000000000000000000000000000000000000",
+                      "certIndex": 0,
+                      "type": "treasury-withdrawal",
+                      "title": "Fund open source tooling",
+                      "submitted": {
+                        "epoch": 560,
+                        "date": "2025-05-20T14:03:11.000Z"
+                      },
+                      "withdrawalLovelace": "250000000000",
+                      "status": "enacted",
+                      "statusSince": {
+                        "epoch": 567,
+                        "date": "2025-06-22T21:44:51.000Z"
+                      }
+                    }
+                  ],
+                  "page": {
+                    "number": 1,
+                    "size": 20,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  },
+                  "freshness": {
+                    "updatedAt": "2025-06-24T09:30:00.000Z",
+                    "epoch": 567,
+                    "stale": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "An input was not accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The API is busy or a source cannot be read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/governance-actions/{id}": {
+      "get": {
+        "operationId": "getGovernanceAction",
+        "tags": [
+          "Governance actions"
+        ],
+        "summary": "Get one governance action",
+        "description": "One governance action: the epochs of its life, the votes of each body against its threshold, and the text its author wrote.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "CIP-129 ID (`gov_action1…`), or the transaction hash followed by `%23` and the index. The index is 0 when it is left out.",
+            "schema": {
+              "type": "string",
+              "pattern": "^(gov_action1[a-z0-9]{59,61}|[0-9a-fA-F]{64}(#[0-9]{1,5})?)$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "description": "Keep the answer for 60 seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/GovernanceAction"
+                    },
+                    "freshness": {
+                      "$ref": "#/components/schemas/Freshness"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "freshness"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "id": "gov_action1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq2803ez",
+                    "txHash": "0000000000000000000000000000000000000000000000000000000000000000",
+                    "certIndex": 0,
+                    "type": "treasury-withdrawal",
+                    "title": "Fund open source tooling",
+                    "submitted": {
+                      "epoch": 560,
+                      "date": "2025-05-20T14:03:11.000Z"
+                    },
+                    "withdrawalLovelace": "250000000000",
+                    "status": "enacted",
+                    "lastVotingEpoch": {
+                      "epoch": 566,
+                      "date": "2025-06-22T21:44:51.000Z"
+                    },
+                    "ratified": {
+                      "epoch": 566,
+                      "date": "2025-06-17T21:44:51.000Z"
+                    },
+                    "enacted": {
+                      "epoch": 567,
+                      "date": "2025-06-22T21:44:51.000Z"
+                    },
+                    "expired": null,
+                    "dropped": null,
+                    "depositLovelace": "100000000000",
+                    "votes": {
+                      "state": "final",
+                      "epoch": 565,
+                      "bootstrapPhase": false,
+                      "bodies": [
+                        {
+                          "body": "drep",
+                          "yes": 212,
+                          "no": 31,
+                          "abstain": 14,
+                          "didNotVote": 640,
+                          "yesLovelace": "3100000000000000",
+                          "noLovelace": "420000000000000",
+                          "abstainLovelace": "150000000000000",
+                          "didNotVoteLovelace": "900000000000000",
+                          "yesPercent": 70.1,
+                          "thresholdPercent": 67
+                        },
+                        {
+                          "body": "committee",
+                          "yes": 6,
+                          "no": 0,
+                          "abstain": 0,
+                          "didNotVote": 1,
+                          "yesLovelace": null,
+                          "noLovelace": null,
+                          "abstainLovelace": null,
+                          "didNotVoteLovelace": null,
+                          "yesPercent": 85.7,
+                          "thresholdPercent": 66.7
+                        }
+                      ]
+                    },
+                    "document": {
+                      "url": "https://example.org/action.jsonld",
+                      "hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                      "state": "verified",
+                      "abstract": "Pays for two years of maintenance.",
+                      "motivation": "Many projects depend on these tools.",
+                      "rationale": "The cost is shared by everyone who benefits."
+                    }
+                  },
+                  "freshness": {
+                    "updatedAt": "2025-06-24T09:30:00.000Z",
+                    "epoch": 567,
+                    "stale": false
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "An input was not accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no such record.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The API is busy or a source cannot be read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1": {
+      "get": {
+        "operationId": "describeApi",
+        "tags": [
+          "API"
+        ],
+        "summary": "Name, version and network",
+        "description": "Says which Cardano network the answers are about. `api.1694.io` reads mainnet and `preview-api.1694.io` reads the Preview test network.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "description": "Keep the answer for 300 seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "version": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Major version, as in the path."
+                    },
+                    "network": {
+                      "type": "string",
+                      "enum": [
+                        "mainnet",
+                        "preview"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "version",
+                    "network"
+                  ]
+                },
+                "example": {
+                  "name": "1694.io public API",
+                  "version": 1,
+                  "network": "mainnet"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "An input was not accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The API is busy or a source cannot be read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/openapi.json": {
+      "get": {
+        "operationId": "getOpenApi",
+        "tags": [
+          "API"
+        ],
+        "summary": "This description of the API",
+        "description": "The OpenAPI 3.1 file for every `/v1` route.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "description": "Keep the answer for 300 seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "openapi": {
+                      "type": "string"
+                    },
+                    "info": {
+                      "type": "object",
+                      "properties": {
+                        "title": {
+                          "type": "string"
+                        },
+                        "version": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "title",
+                        "version"
+                      ],
+                      "additionalProperties": {}
+                    },
+                    "paths": {
+                      "type": "object",
+                      "properties": {},
+                      "additionalProperties": {}
+                    }
+                  },
+                  "required": [
+                    "openapi",
+                    "info",
+                    "paths"
+                  ],
+                  "additionalProperties": {}
+                },
+                "example": {
+                  "openapi": "3.1.0",
+                  "info": {
+                    "title": "1694.io public API",
+                    "version": "1.0.0"
+                  },
+                  "paths": {}
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "An input was not accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The API is busy or a source cannot be read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "BodyVotes": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "enum": [
+              "drep",
+              "spo",
+              "committee"
+            ],
+            "description": "DReps, stake pool operators or the constitutional committee. Only bodies that vote on this type of action are listed."
+          },
+          "yes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "no": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "abstain": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "didNotVote": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null when it is not known."
+          },
+          "yesLovelace": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d+$",
+                "description": "Lovelace, as a string so no digit is lost. 1 ada is 1,000,000 lovelace."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Voting stake behind Yes, in lovelace. Null for the committee, or when it is not known."
+          },
+          "noLovelace": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d+$",
+                "description": "Lovelace, as a string so no digit is lost. 1 ada is 1,000,000 lovelace."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "As `yesLovelace`, for No."
+          },
+          "abstainLovelace": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d+$",
+                "description": "Lovelace, as a string so no digit is lost. 1 ada is 1,000,000 lovelace."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "As `yesLovelace`, for Abstain."
+          },
+          "didNotVoteLovelace": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d+$",
+                "description": "Lovelace, as a string so no digit is lost. 1 ada is 1,000,000 lovelace."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "As `yesLovelace`, for stake that did not vote."
+          },
+          "yesPercent": {
+            "description": "Yes as the chain counts it, from 0 to 100: a share of voting stake or of committee seats, not of the votes cast. Null when it is not known.",
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "thresholdPercent": {
+            "description": "The `yesPercent` this body needs to approve the action, from 0 to 100. Null when there is none, or it is not known.",
+            "type": [
+              "number",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "body",
+          "yes",
+          "no",
+          "abstain",
+          "didNotVote",
+          "yesLovelace",
+          "noLovelace",
+          "abstainLovelace",
+          "didNotVoteLovelace",
+          "yesPercent",
+          "thresholdPercent"
+        ]
+      },
+      "EpochPoint": {
+        "type": "object",
+        "properties": {
+          "epoch": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cardano epoch number."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "description": "Date and time in UTC, ISO 8601."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "epoch",
+          "date"
+        ],
+        "description": "An epoch and its date in UTC."
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "statusCode": {
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "issues": {
+            "description": "On a 400: each input that was not accepted.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "location": {
+                  "type": "string",
+                  "enum": [
+                    "param",
+                    "query"
+                  ]
+                },
+                "path": {
+                  "type": "string",
+                  "description": "Name of the input."
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "location",
+                "path",
+                "message"
+              ]
+            }
+          }
+        },
+        "required": [
+          "statusCode",
+          "message"
+        ],
+        "description": "Every error has this shape."
+      },
+      "Freshness": {
+        "type": "object",
+        "properties": {
+          "updatedAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "description": "Date and time in UTC, ISO 8601."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Time of the newest block the data includes."
+          },
+          "epoch": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Cardano epoch number."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Epoch of that block."
+          },
+          "stale": {
+            "description": "True when the data is more than two epochs behind the chain. Null when that cannot be told.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "updatedAt",
+          "epoch",
+          "stale"
+        ],
+        "description": "How fresh the data is."
+      },
+      "GovernanceAction": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "CIP-129 governance action ID."
+          },
+          "txHash": {
+            "type": "string",
+            "description": "Transaction that submitted the action."
+          },
+          "certIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Position of the action in that transaction."
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "treasury-withdrawal",
+                  "parameter-change",
+                  "hard-fork",
+                  "committee-update",
+                  "new-constitution",
+                  "no-confidence",
+                  "info"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null for a type 1694.io does not know yet."
+          },
+          "title": {
+            "description": "Written by the action's author. Null when there is no document that matches the chain.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "submitted": {
+            "$ref": "#/components/schemas/EpochPoint"
+          },
+          "withdrawalLovelace": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d+$",
+                "description": "Lovelace, as a string so no digit is lost. 1 ada is 1,000,000 lovelace."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Total asked from the treasury, in lovelace. Null when the action is not a treasury withdrawal."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "voting",
+              "pending",
+              "ratified",
+              "enacted",
+              "expired",
+              "dropped"
+            ]
+          },
+          "lastVotingEpoch": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EpochPoint"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Last epoch it can be voted on, and when that epoch ends. Voting stops earlier if the action is ratified."
+          },
+          "ratified": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EpochPoint"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null unless it was ratified."
+          },
+          "enacted": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EpochPoint"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null unless it was enacted."
+          },
+          "expired": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EpochPoint"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null unless it expired."
+          },
+          "dropped": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EpochPoint"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null unless it was dropped."
+          },
+          "depositLovelace": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d+$",
+                "description": "Lovelace, as a string so no digit is lost. 1 ada is 1,000,000 lovelace."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "votes": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "final",
+                  "unknown"
+                ],
+                "description": "`final`: the numbers will not change."
+              },
+              "epoch": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Cardano epoch number."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Epoch the stake was counted at."
+              },
+              "bootstrapPhase": {
+                "description": "True for an early action, decided before DRep votes counted.",
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "bodies": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/BodyVotes"
+                }
+              }
+            },
+            "required": [
+              "state",
+              "epoch",
+              "bootstrapPhase",
+              "bodies"
+            ]
+          },
+          "document": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "hash": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "verified",
+                  "mismatch",
+                  "unavailable",
+                  "none"
+                ],
+                "description": "`verified`: the text matches the hash on chain. `mismatch`: it does not, so the texts are null. `unavailable`: it could not be read. `none`: the action has no document."
+              },
+              "abstract": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "motivation": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "rationale": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "url",
+              "hash",
+              "state",
+              "abstract",
+              "motivation",
+              "rationale"
+            ],
+            "description": "The author's own words, often in Markdown. Anyone can submit an action, so treat this text as untrusted."
+          }
+        },
+        "required": [
+          "id",
+          "txHash",
+          "certIndex",
+          "type",
+          "title",
+          "submitted",
+          "withdrawalLovelace",
+          "status",
+          "lastVotingEpoch",
+          "ratified",
+          "enacted",
+          "expired",
+          "dropped",
+          "depositLovelace",
+          "votes",
+          "document"
+        ]
+      },
+      "GovernanceActionSummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "CIP-129 governance action ID."
+          },
+          "txHash": {
+            "type": "string",
+            "description": "Transaction that submitted the action."
+          },
+          "certIndex": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Position of the action in that transaction."
+          },
+          "type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "treasury-withdrawal",
+                  "parameter-change",
+                  "hard-fork",
+                  "committee-update",
+                  "new-constitution",
+                  "no-confidence",
+                  "info"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null for a type 1694.io does not know yet."
+          },
+          "title": {
+            "description": "Written by the action's author. Null when there is no document that matches the chain.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "submitted": {
+            "$ref": "#/components/schemas/EpochPoint"
+          },
+          "withdrawalLovelace": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d+$",
+                "description": "Lovelace, as a string so no digit is lost. 1 ada is 1,000,000 lovelace."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Total asked from the treasury, in lovelace. Null when the action is not a treasury withdrawal."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "voting",
+              "pending",
+              "ratified",
+              "enacted",
+              "expired",
+              "dropped"
+            ],
+            "description": "`pending`: voting closed and the chain has not recorded the outcome. `dropped`: removed without being enacted, which includes most expired actions. The single record says `expired` for those."
+          },
+          "statusSince": {
+            "description": "When it got this status. For `voting` and `pending`: the last epoch it can be voted on, and when that epoch ends.",
+            "$ref": "#/components/schemas/EpochPoint"
+          }
+        },
+        "required": [
+          "id",
+          "txHash",
+          "certIndex",
+          "type",
+          "title",
+          "submitted",
+          "withdrawalLovelace",
+          "status",
+          "statusSince"
+        ]
+      },
+      "Page": {
+        "type": "object",
+        "properties": {
+          "number": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalItems": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "totalPages": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "number",
+          "size",
+          "totalItems",
+          "totalPages"
+        ]
+      }
+    }
+  }
+}
