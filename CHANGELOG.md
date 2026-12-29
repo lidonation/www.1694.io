@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The footer links to every review screen for signed-in accounts on the reviewers' list, and to nobody else
 - The public API answers with governance actions: `GET /v1/governance-actions` lists and searches them, and `GET /v1/governance-actions/{id}` gives one with its votes and the text its author wrote. `GET /v1/openapi.json` describes every route. It is not switched on yet (#901)
 - The public API has a limit of 20 requests in 10 seconds and 5,000 in 24 hours for each client, and each answer says how much is left. Answers can be cached: for a minute while an action can still change, and for an hour once it is finished. A client that sends the `ETag` back gets a short "nothing changed" answer. Operators can turn the API on or off without a deploy, with the `public-api` setting, which is off. Requests are counted by route and result, without addresses or input (#902)
 - The public API answers with DReps, votes, the constitution and analytics: `GET /v1/dreps` lists and searches DReps, `/v1/dreps/{id}` gives one and `/v1/dreps/{id}/votes` its votes. `/v1/governance-actions/{id}/votes` lists who voted on an action. `/v1/constitution` gives the text in force and `/v1/constitution/versions` every other version. `/v1/analytics/…` has the figures on governance actions, delegation, voting bodies and DReps. A name that does not match the chain is marked, and a missing figure is null with the reason. It is not switched on yet (#903)

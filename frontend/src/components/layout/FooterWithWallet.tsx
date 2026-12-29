@@ -1,5 +1,6 @@
 'use client';
 
+import dynamic from 'next/dynamic';
 import { useRef, useState, type ReactNode } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
@@ -7,13 +8,21 @@ import { bech32 } from 'bech32';
 import { z } from 'zod';
 import { Money } from '@/components/formatting/Money';
 import Footer from '@/components/atoms/Footer';
+import { useReviewMenu } from '@/components/review/ReviewMenuEntry';
 import { Button } from '@/components/ui/Button';
+import { useAuth } from '@/context/authContext';
 import {
   CONFIGURED_NETWORK,
   CONFIGURED_NETWORK_ID_RAW,
   urls,
 } from '@/constants/urls';
 import type { FooterContributions, FooterMetric } from './footerContributions';
+
+const FooterReviewLinks = dynamic(() =>
+  import('@/components/review/FooterReviewLinks').then(
+    (module) => module.FooterReviewLinks,
+  ),
+);
 
 const networkIds = { mainnet: '1', preview: '0' } as const;
 type Network = keyof typeof networkIds;
@@ -133,6 +142,8 @@ function NetworkFooter({
 }) {
   const t = useTranslations('footer.contribution.sponsorship');
   const locale = useLocale();
+  const { isAuthenticated } = useAuth();
+  const isReviewer = useReviewMenu(isAuthenticated) !== null;
   const queryClient = useQueryClient();
   const refreshRequested = useRef(false);
   const queryKey = ['footer-platform-wallet', network] as const;
@@ -204,6 +215,7 @@ function NetworkFooter({
   );
   return (
     <Footer
+      review={isReviewer ? <FooterReviewLinks /> : null}
       showTranslationVolunteers={showTranslationVolunteers}
       contributions={{
         ...contributions,

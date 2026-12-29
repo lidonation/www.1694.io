@@ -859,6 +859,16 @@ body:has(.tx-tracker) [data-back-to-top] {
   grid-column: 1 / -1;
 }
 
+.footer-review {
+  grid-column: 1 / -1;
+}
+
+.footer-review ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--spacing-space-5);
+}
+
 .footer-explore ul {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
