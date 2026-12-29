@@ -114,6 +114,15 @@ class PublicApiChart(unittest.TestCase):
             env = environment_of(app)
             # Without the limit every chain read is off, so a missing key must stop the pod.
             self.assertNotIn('optional', env['CARDANO_DAILY_LIMIT']['valueFrom']['secretKeyRef'])
+            # The app's switches for committee reads: /v1 gives no votes without them (#901).
+            for key in ('COMMITTEE_SNAPSHOT_NETWORK', 'COMMITTEE_EPOCH_SEMANTICS'):
+                self.assertEqual(env[key]['valueFrom']['secretKeyRef'], {
+                    'name': 'www-1694-backend-secrets', 'key': key, 'optional': True})
+            # The app's switches for the delegation figures, which are null in /v1 while off (#903).
+            settings = one(docs, 'ConfigMap', 'www-1694-analytics')['data']
+            for key in (key for key in settings if 'DELEGATION' in key):
+                self.assertEqual(env[key]['valueFrom']['configMapKeyRef'], {
+                    'name': 'www-1694-analytics', 'key': key, 'optional': True})
             for key, value in {
                 'PUBLIC_API_MAX_REQUESTS': '50',
                 'PUBLIC_API_REQUEST_TIMEOUT_MS': '10000',
@@ -138,10 +147,11 @@ class PublicApiChart(unittest.TestCase):
                 self.assertEqual(env['DATABASE_HOST']['value'], POOLER)
                 for key in ('DATABASE_USERNAME', 'DATABASE_PASSWORD'):
                     self.assertEqual(env[key]['valueFrom']['secretKeyRef']['name'], f'{NAME}-database')
-                secrets = {key for key, entry in env.items() if 'valueFrom' in entry}
+                secrets = {key for key, entry in env.items() if 'secretKeyRef' in entry.get('valueFrom', {})}
                 self.assertLessEqual(secrets, {
                     'DATABASE_USERNAME', 'DATABASE_PASSWORD', 'DATABASE_NAME',
-                    'CARDANO_API_PROJECT_ID', 'CARDANO_DAILY_LIMIT'})
+                    'CARDANO_API_PROJECT_ID', 'CARDANO_DAILY_LIMIT',
+                    'COMMITTEE_SNAPSHOT_NETWORK', 'COMMITTEE_EPOCH_SEMANTICS'})
 
     def test_pods_wait_for_the_schema_and_never_migrate(self):
         for docs in self.on():

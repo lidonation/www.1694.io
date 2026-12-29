@@ -72,7 +72,8 @@ type Cache = {
 };
 const caches = new WeakMap<BlockfrostService, Cache>();
 
-function profileCredential(id: string): string | null {
+/** The CIP-129 form of a DRep ID or automatic option; null when it is neither. */
+export function profileCredential(id: string): string | null {
   if (isVotingOption(id)) return id;
   if (typeof id !== 'string' || id.length > 90) return null;
   try {

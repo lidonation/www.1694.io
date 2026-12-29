@@ -4,8 +4,8 @@ Other people's apps call `/v1` on the API host. Heavy use of `/v1` must not take
 connections, memory or gateway capacity from 1694.io. The limits come from separation, so the site's own
 routes get no new limits.
 
-#901 adds the first data routes, #902 the limit per visitor, HTTP caching and the live off switch, and
-#906 the load test and the launch. Until then `GET /v1` only names the API.
+The routes and what they promise are in [#901](901-public-api-contract.md). #902 adds the limit per
+visitor, HTTP caching and the live off switch, and #906 the load test and the launch.
 
 ## Requirements
 

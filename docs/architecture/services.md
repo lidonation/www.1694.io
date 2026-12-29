@@ -36,6 +36,8 @@ of `/v1` then fills only its own pods. The design and its limits are in the
 
 - **Database:** its own pooler and a role that reads only the tables in
   `backend/src/public-api/database-access.ts`. A Job grants that access on each deploy.
+- **Routes:** each one is defined once, and `openapi.json` is generated from the definitions. See
+  [what `/v1` promises](../specs/901-public-api-contract.md).
 - **Redis:** none. Upstream answers are cached in the pod's memory, up to a fixed size.
 - **Migrations:** none. The pods wait until the backend has applied them.
 - **Full:** a `503` with `Retry-After`. The site's own routes have no such limit.

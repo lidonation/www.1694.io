@@ -51,7 +51,7 @@ export class ConstitutionService {
    * body hides that version's anchor, so it cannot be matched to the ledger or
    * given its mainnet name; those answers wait for the body instead.
    */
-  private async readHistory(): Promise<{
+  async readHistory(): Promise<{
     history: ConstitutionHistory;
     partial: boolean;
   }> {

@@ -1,5 +1,6 @@
 # Project Roadmap
 
+- **Public API contract ([spec](specs/901-public-api-contract.md), #901)**: every `/v1` route is defined once, and that definition serves it and generates `/v1/openapi.json`. CI refuses an outdated spec and a breaking change. It has governance actions and their votes, DReps, the constitution and analytics (#903). Not deployed.
 - **GitHub activity for entities' code ([spec](specs/888-github-activity.md), #888, in review)**: a daily queue job reads a year of commits and versions for the public repositories in the entity catalogue, so the Body of work tab never waits for GitHub. Nothing is shown yet. Not deployed.
 - **Offline page and updates ([spec](specs/895-offline-page-and-updates.md), #895, in review)**: the push worker now also answers unreachable pages with an offline page, keeps static files for use without a connection, and waits for the reader before a new release takes over. Reopening visited pages offline is #897.
 - **Public API on its own pods (#900)**: `/v1` runs from the backend image on separate pods, with a read-only database role and pooler, an in-memory cache, capped gateway calls and a time limit per request. Off on Preview and in production until #906. Not deployed.

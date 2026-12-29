@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The public API answers with governance actions: `GET /v1/governance-actions` lists and searches them, and `GET /v1/governance-actions/{id}` gives one with its votes and the text its author wrote. `GET /v1/openapi.json` describes every route. It is not switched on yet (#901)
+- The public API answers with DReps, votes, the constitution and analytics: `GET /v1/dreps` lists and searches DReps, `/v1/dreps/{id}` gives one and `/v1/dreps/{id}/votes` its votes. `/v1/governance-actions/{id}/votes` lists who voted on an action. `/v1/constitution` gives the text in force and `/v1/constitution/versions` every other version. `/v1/analytics/…` has the figures on governance actions, delegation, voting bodies and DReps. A name that does not match the chain is marked, and a missing figure is null with the reason. It is not switched on yet (#903)
 - Opening 1694.io without a connection shows a page in your language with a retry button instead of the browser's error, also in the installed app. A banner says when you are offline, and "A new version is available" lets you choose when to load a new release, after asking about unsaved work (#895)
 - A daily job reads a year of commits and versions from GitHub for the code that belongs to an organisation in the entity catalogue. It covers public repositories and their default branch, leaves out forks, and keeps the last figures when GitHub cannot be read. Nothing shows on the site yet (#888)
 

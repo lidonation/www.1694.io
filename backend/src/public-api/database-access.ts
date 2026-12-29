@@ -10,6 +10,8 @@ export const READABLE_TABLES = [
   'funding_groups',
   'funding_cycles',
   'funding_cycle_actions',
+  'constitution_texts',
+  'committee_member_names',
 ];
 
 /** Whether the database has every migration of this image. A newer one is fine. */
