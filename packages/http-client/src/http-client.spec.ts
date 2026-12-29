@@ -236,3 +236,37 @@ describe('HttpClient.fetch', () => {
     });
   });
 });
+
+describe('MemoryHttpCacheStore with a size limit', () => {
+  const answer = (body: string) => ({
+    status: 200,
+    statusText: 'OK',
+    headers: {},
+    body,
+    binary: false,
+  });
+
+  it('drops the least recently used answers and never grows past the limit', async () => {
+    const store = new MemoryHttpCacheStore(Date.now, 5000);
+    const body = 'x'.repeat(900);
+    await store.set('a', answer(body), 60);
+    await store.set('b', answer(body), 60);
+    await store.get('a');
+    await store.set('c', answer(body), 60);
+    expect([...store.entries.keys()]).toEqual(['a', 'c']);
+    expect(store.bytes).toBeLessThanOrEqual(5000);
+
+    await store.set('a', answer('short'), 60);
+    await store.set('huge', answer('x'.repeat(5000)), 60);
+    expect([...store.entries.keys()]).toEqual(['c', 'a']);
+  });
+
+  it('frees the space of an expired answer', async () => {
+    let now = 0;
+    const store = new MemoryHttpCacheStore(() => now, 5000);
+    await store.set('a', answer('x'), 1);
+    now = 2000;
+    expect(await store.get('a')).toBeNull();
+    expect(store.bytes).toBe(0);
+  });
+});

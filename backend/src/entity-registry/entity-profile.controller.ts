@@ -5,6 +5,7 @@ import {
   type EntityPageQuery,
 } from './entity-profile.contract';
 import { CatalystProposalsService } from './catalyst-proposals.service';
+import { EntityAwardsService } from './entity-awards.service';
 import { EntityProfileService } from './entity-profile.service';
 
 @Controller('entities')
@@ -12,6 +13,7 @@ export class EntityProfileController {
   constructor(
     private readonly profiles: EntityProfileService,
     private readonly catalyst: CatalystProposalsService,
+    private readonly entityAwards: EntityAwardsService,
   ) {}
   @Header('Cache-Control', 'no-store')
   @Get(':slug')
@@ -38,6 +40,11 @@ export class EntityProfileController {
   @Get(':slug/catalyst-proposals')
   catalystProposals(@Param('slug') slug: string) {
     return this.catalyst.read(slug);
+  }
+  @Header('Cache-Control', 'no-store')
+  @Get(':slug/awards')
+  awards(@Param('slug') slug: string) {
+    return this.entityAwards.read(slug);
   }
   @Header('Cache-Control', 'no-store')
   @Get(':slug/record')

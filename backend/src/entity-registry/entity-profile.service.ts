@@ -10,6 +10,9 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource, type EntityManager } from 'typeorm';
 import { z } from 'zod';
 import { catalystGroupsFor, hasCatalystProposals } from './catalyst-groups';
+import type { EntityFunds } from './entity-funds.contract';
+import { awardedTotals } from './entity-totals';
+import { CatalystProposalsService } from './catalyst-proposals.service';
 import { EntityFundsService } from './entity-funds.service';
 import { readPublicLinks } from '../entity-wallet-links/entity-wallet-links.public';
 import { entityNetwork } from './entity-network';
@@ -93,6 +96,7 @@ export class EntityProfileService {
     private readonly gateway: GatewayActions,
     @Optional() private readonly fundingGroups?: FundingGroupsService,
     @Optional() private readonly upstream?: SyncedProposalsReader,
+    @Optional() private readonly catalyst?: CatalystProposalsService,
   ) {}
 
   private network() {
@@ -263,20 +267,33 @@ export class EntityProfileService {
   }
 
   async read(slug: string): Promise<EntityProfile | EntityRedirect> {
-    const { ties, ...found } = await this.db.transaction(
+    const { ties, allFunds, ...found } = await this.db.transaction(
       'REPEATABLE READ',
       (m) => this.readStored(m, slug),
     );
-    return 'redirected' in found || !ties
-      ? found
-      : { ...found, proposals: await this.proposalPage(ties, preview) };
+    if ('redirected' in found || !ties) return found;
+    const [proposals, catalyst] = await Promise.all([
+      this.proposalPage(ties, preview),
+      this.catalyst?.funding([found.slug]),
+    ]);
+    const totals = awardedTotals(allFunds, catalyst?.get(found.slug));
+    return {
+      ...found,
+      proposals,
+      ...(totals ? { awardedTotals: totals } : {}),
+    };
   }
 
   /** Everything of the profile but its proposals, whose ties it hands over. */
   private async readStored(
     m: EntityManager,
     slug: string,
-  ): Promise<(EntityProfile | EntityRedirect) & { ties?: ProposalTies }> {
+  ): Promise<
+    (EntityProfile | EntityRedirect) & {
+      ties?: ProposalTies;
+      allFunds?: EntityFunds;
+    }
+  > {
     const e = await this.resolve(m, slug);
     if (e.slug !== slug) return { slug: e.slug, redirected: true };
     const details = await m.query<Detail[]>(
@@ -367,6 +384,11 @@ export class EntityProfileService {
           { updated_at: chain.updatedAt, epoch: chain.epoch },
           chainEpoch,
         ).stale !== false);
+    let figures: EntityProfile['funds'];
+    if (funds?.kind === 'figures') {
+      const { awards: _awards, ...rest } = funds;
+      figures = rest;
+    }
     const rawLogo = get<unknown>('logo');
     const parsedLogo = rawLogo
       ? publicEntityLogoSchema.safeParse(rawLogo.value)
@@ -406,7 +428,7 @@ export class EntityProfileService {
       },
       governanceActions,
       ...(ties ? { ties } : {}),
-      ...(funds?.kind === 'figures' ? { funds } : {}),
+      ...(figures ? { funds: figures, allFunds: funds ?? undefined } : {}),
       linkedWallets: await readPublicLinks(
         m,
         e.id,

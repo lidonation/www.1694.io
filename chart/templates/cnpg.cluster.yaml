@@ -75,6 +75,20 @@ spec:
 
   superuserSecret:
     name: www-1694-cnpg-superuser
+{{- if ($.Values.publicApi | default dict).enabled }}
+
+  # The public API's login (#900). It owns nothing; the grants Job in
+  # cnpg.public-api.yaml lists what it reads. The limit is the pooler's, twice:
+  # a rolling update runs two poolers for a moment.
+  managed:
+    roles:
+      - name: public_api
+        ensure: present
+        login: true
+        connectionLimit: {{ mul 2 (int $.Values.publicApi.pooler.poolSize) }}
+        passwordSecret:
+          name: "{{ $.Chart.Name }}-public-api-database"
+{{- end }}
 {{- if .Values.cnpg.backup.enabled }}
 
   # Off-site WAL archive and base backups on Backblaze B2 through the

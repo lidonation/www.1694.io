@@ -249,6 +249,7 @@ describe('governance action preference activation (#424)', () => {
             );
           },
         });
+        cy.get('header[data-header-hydrated=true]').should('exist');
         cy.get('[data-wallet-trigger]:visible').click();
         cy.contains('[role=menuitem]', 'Preferences').click();
         cy.contains(

@@ -10,6 +10,7 @@ import { DataSource, type EntityManager } from 'typeorm';
 import { consumeEntityClaimRate } from '../entity-claims/entity-claim-rate';
 import { EntityMessages } from '../entity-messages/entity-messages';
 import { entityNetworkSchema } from '../entity-registry/entity-registry.schema';
+import { DROP_UNHELD_WORK_LINKS_SQL } from '../entity-registry/entity-work.sql';
 import {
   actionSummary,
   readActionDisplay,
@@ -283,6 +284,7 @@ export class ActionTiesService {
           args,
         );
         if (!removed) throw new NotFoundException();
+        await m.query(DROP_UNHELD_WORK_LINKS_SQL, [entityId]);
         // Write the entity lock row as well: a concurrent repeatable-read importer must retry rather than see a stale tombstone snapshot.
         await m.query(
           'UPDATE entities SET approved_claim_count=approved_claim_count WHERE id=$1',

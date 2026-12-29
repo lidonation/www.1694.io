@@ -4,7 +4,8 @@ import { Module, type INestApplication } from '@nestjs/common';
 @Module({})
 class TestDatabaseModule {}
 import { Test } from '@nestjs/testing';
-import { ConfigService } from '@nestjs/config';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { HttpService } from '@nestjs/axios';
 import { getDataSourceToken } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { randomUUID } from 'node:crypto';
@@ -71,6 +72,13 @@ const gateway = {
   exports: [GatewayActions],
 })
 class TestGatewayModule {}
+import { FundingGroupsModule } from '../src/funding-groups/funding-groups.module';
+import { FundingGroupsService } from '../src/funding-groups/funding-groups.service';
+@Module({
+  providers: [FundingGroupsService],
+  exports: [FundingGroupsService],
+})
+class TestFundingGroupsModule {}
 import { EntityProfileService } from '../src/entity-registry/entity-profile.service';
 import { EntitySuppliedFigures1796410000000 } from '../src/migrations/1796410000000-EntitySuppliedFigures';
 import { EntityFundsService } from '../src/entity-registry/entity-funds.service';
@@ -83,6 +91,7 @@ import { EntityRecordTemplates1796424200000 } from '../src/migrations/1796424200
 import { EntityReviewAudit1796421000000 } from '../src/migrations/1796421000000-EntityReviewAudit';
 import { EntityWalletLinks1796424000000 } from '../src/migrations/1796424000000-EntityWalletLinks';
 import { EntityTieRoles1797001008000 } from '../src/migrations/1797001008000-EntityTieRoles';
+import { BudgetUpstreamStorage1797001009000 } from '../src/migrations/1797001009000-BudgetUpstreamStorage';
 import type {
   EntityProfile,
   EntityPage,
@@ -117,6 +126,7 @@ beforeAll(async () => {
     await new EntitySuppliedFigures1796410000000().up(r);
     await migration.up(r);
     await new EntityTieRoles1797001008000().up(r);
+    await new BudgetUpstreamStorage1797001009000().up(r);
     await r.commitTransaction();
   } catch (e) {
     await r.rollbackTransaction();
@@ -209,9 +219,13 @@ beforeAll(async () => {
       {
         global: true,
         module: TestDatabaseModule,
-        providers: [{ provide: getDataSourceToken(), useValue: db }],
-        exports: [getDataSourceToken()],
+        providers: [
+          { provide: getDataSourceToken(), useValue: db },
+          { provide: HttpService, useValue: {} },
+        ],
+        exports: [getDataSourceToken(), HttpService],
       },
+      ConfigModule.forRoot({ isGlobal: true, ignoreEnvFile: true }),
       EntityProfileModule,
     ],
   })
@@ -219,6 +233,8 @@ beforeAll(async () => {
     .useModule(TestGovernanceModule)
     .overrideModule(GatewayActionsModule)
     .useModule(TestGatewayModule)
+    .overrideModule(FundingGroupsModule)
+    .useModule(TestFundingGroupsModule)
     .overrideProvider(getDataSourceToken())
     .useValue(db)
     .overrideProvider(ConfigService)
@@ -356,11 +372,24 @@ it('R8 R10 publishes only safe public entries, newest first with an id tie-break
 });
 it('R9 unknown slugs remain 404 after a successful read; retired slugs point to canonical on every route', async () => {
   await get('solo').expect(200);
-  for (const suffix of ['', '/record', '/governance-actions', '/proposals']) {
+  for (const suffix of [
+    '',
+    '/record',
+    '/governance-actions',
+    '/proposals',
+    '/awards',
+  ]) {
     await get(`missing${suffix}`).expect(404);
     const res = await get(`old-solo${suffix}`).expect(200);
     expect(res.body).toEqual({ slug: 'solo', redirected: true });
   }
+});
+it('#887 lists no award for an ordinary proposal, and points a group to its page', async () => {
+  const solo = await get('solo/awards').expect(200);
+  expect(solo.headers['cache-control']).toBe('no-store');
+  expect(solo.body).toEqual({ kind: 'awards', awards: [], sources: [] });
+  const group = await get('intersect/awards').expect(200);
+  expect(group.body).toEqual({ kind: 'on group page', groups: ['intersect'] });
 });
 it('R2 empty actions are an observed empty list, not another entity', async () => {
   const r = await get('empty').expect(200);

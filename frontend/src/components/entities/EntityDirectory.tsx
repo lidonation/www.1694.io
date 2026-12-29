@@ -37,7 +37,9 @@ function figureFor(
   row: EntityListRow,
   reason: (key: string) => string,
 ): EntityCardFigure {
-  const { awarded: figure, paidInUsdm } = row;
+  const { awarded: figure, awardedTotals, paidInUsdm } = row;
+  if (awardedTotals?.totals.length)
+    return { kind: 'totals', totals: awardedTotals.totals };
   // A request that was never enacted awards a true zero, which is no ada amount either.
   const hasAda = figure.kind === 'amount' || figure.kind === 'on group page';
   if (!hasAda && paidInUsdm?.kind === 'amount')
@@ -313,6 +315,7 @@ export function EntityDirectory({
                     governanceActions={row.governanceActionsCount}
                     proposals={row.offChainProposalsCount}
                     catalyst={linksCatalyst(row)}
+                    missing={row.awardedTotals?.missing}
                     figure={figureFor(row, (reason) => t(`reasons.${reason}`))}
                   />
                 ))}

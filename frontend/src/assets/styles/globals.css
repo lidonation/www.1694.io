@@ -126,12 +126,6 @@ html {
   color: var(--text-primary);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  html:has([data-analytics]) {
-    scroll-behavior: smooth;
-  }
-}
-
 /* Preferences: text size scales every rem; browser zoom still applies on top. */
 html[data-text-size='large'] {
   font-size: 112.5%;
@@ -976,7 +970,8 @@ table.dreps-table .drep_always_no_confidence > td {
 /*
  * Global motion tokens. Placeholders pulse at --motion-pulse-*; any region
  * marked [data-grow] eases height changes with --motion-grow-* (see
- * src/lib/liquidGrowth.ts). Reuse these on new pages instead of new timings.
+ * src/lib/liquidGrowth.ts), and links to a place on the same page scroll with
+ * them (src/lib/liquidScroll.ts). Reuse these on new pages instead of new timings.
  */
 :root {
   --motion-pulse-duration: 1.6s;

@@ -4,6 +4,7 @@
 | --- | --- | --- |
 | `frontend` (Next.js) | Serves the site | 1 on Preview, 2 in production |
 | `backend` (NestJS) | Answers API requests and webhooks, and nothing else | 2 on Preview, 1 in production |
+| `public-api` (the backend image, `src/public-api/main.js`) | Answers `/v1` for other people's apps, and nothing else | 2 where it is on; off in production until #906 |
 | `queue-backend` (NestJS, BullMQ) | Runs every [recurring job](../recurring-jobs.md) and the [queue dashboard](../queue-dashboard.md) | 1 on Preview, 2 in production |
 
 PostgreSQL holds what must last. Redis holds queues, shared caches and short locks. Chain data is
@@ -26,6 +27,23 @@ in memory, and the log of handle request counts.
 The check cannot see a `setTimeout` that keeps setting itself, or a promise nobody waits for. Both
 are fine when a request starts them and they end, such as a cache read again after it expired. Work
 that repeats without a request goes in the queue.
+
+## The public API stands apart
+
+`/v1` on the API host goes to the `public-api` pods, and every other path goes to the `backend`. Heavy use
+of `/v1` then fills only its own pods. The design and its limits are in the
+[spec](../specs/900-public-api-pods.md).
+
+- **Database:** its own pooler and a role that reads only the tables in
+  `backend/src/public-api/database-access.ts`. A Job grants that access on each deploy.
+- **Redis:** none. Upstream answers are cached in the pod's memory, up to a fixed size.
+- **Migrations:** none. The pods wait until the backend has applied them.
+- **Full:** a `503` with `Retry-After`. The site's own routes have no such limit.
+- **Sign-in:** none. Any website may read `/v1`, and cookies are dropped.
+
+To run it locally, build the backend and start `node src/public-api/main.js` in `dist`, with
+`CARDANO_NETWORK`, `CARDANO_API_URL`, `CARDANO_API_PROJECT_ID`, `CARDANO_DAILY_LIMIT` and the `DATABASE_*`
+settings.
 
 ## Two backend pods
 

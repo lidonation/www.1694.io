@@ -93,9 +93,20 @@ export const installHttpCache = (
   const instance = ref as unknown as AxiosInstance;
   if (installed.has(instance)) return;
   installed.add(instance);
-  const transport: AxiosAdapter = axios.getAdapter(
+  const direct: AxiosAdapter = axios.getAdapter(
     instance.defaults.adapter ?? axios.defaults.adapter,
   );
+  const { gate } = settings;
+  const transport: AxiosAdapter = gate
+    ? (config) =>
+        gate.run(() =>
+          direct({
+            ...config,
+            // axios reads 0 as no timeout.
+            timeout: Math.min(config.timeout || Infinity, gate.timeoutMs),
+          }),
+        )
+    : direct;
   const inflight = new Map<string, Promise<AxiosResponse>>();
   instance.defaults.adapter = async (config) => {
     const decision = cacheDecision(config, instance.getUri(config), settings);
@@ -195,14 +206,28 @@ export class HttpClient {
   }
 }
 
+const buffered = async (response: Response) => {
+  const body = await response.arrayBuffer();
+  return new Response(NULL_BODY_STATUSES.has(response.status) ? null : body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers: response.headers,
+  });
+};
+
 async function cachedFetch(
   input: string | URL,
   init: HttpFetchInit | undefined,
   store?: HttpCacheStore,
   settings?: HttpCacheSettings,
 ): Promise<Response> {
+  const gate = settings?.gate;
   if (init === undefined) init = {};
-  const { upstream, cache: cacheOption, timeoutMs, ...fetchInit } = init;
+  const { upstream, cache: cacheOption, ...options } = init;
+  const { timeoutMs: ownTimeoutMs, ...fetchInit } = options;
+  const timeoutMs = gate
+    ? Math.min(ownTimeoutMs ?? Infinity, gate.timeoutMs)
+    : ownTimeoutMs;
   const mode = typeof cacheOption === 'string' ? cacheOption : undefined;
   const cache: HttpCacheOptions | undefined =
     mode === undefined
@@ -246,7 +271,11 @@ async function cachedFetch(
       signal: rest.signal ? AbortSignal.any([rest.signal, timeout]) : timeout,
     };
   } else if (Object.keys(init).length === 0) call = undefined;
-  const response = call ? await fetch(input, call) : await fetch(input);
+  const send = () => (call ? fetch(input, call) : fetch(input));
+  // The slot is held until the whole body is here, not only the headers.
+  const response = gate
+    ? await gate.run(async () => buffered(await send()))
+    : await send();
   if (
     !decision ||
     response.status < 200 ||

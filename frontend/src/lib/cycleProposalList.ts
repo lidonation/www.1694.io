@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { grantSchema, trackRecordSchema } from './grantRecord';
 import { agreementSchema } from '@/lib/agreement';
+import { entityAttributionSchema } from './entityAttribution';
 import { memberRequestSchema } from '@/lib/memberRequest';
 import {
   syncedProposalId,
@@ -90,6 +91,8 @@ export const cycleProposalListSchema = z.object({
           note: z.string(),
         })
         .nullable(),
+      /** The entity behind the vendor; anything malformed leaves the plain name. */
+      entity: entityAttributionSchema.nullish().catch(null),
       requested: figure,
       awarded: figure,
       paid: figure,

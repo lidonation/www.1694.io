@@ -4081,7 +4081,7 @@
     "distributionUnknown": "Chưa nhập ngày phân phối.",
     "distributionLink": "Giao dịch phân phối",
     "recipientName": "Tên người nhận",
-    "vendor": "Nhà cung cấp: {vendor}",
+    "vendor": "Nhà cung cấp: <vendor></vendor>",
     "requested": "Đã yêu cầu",
     "awarded": "Đã trao",
     "paid": "Đã trả",
@@ -5168,6 +5168,13 @@
       "copied": "Đã sao chép địa chỉ stake",
       "viewAddress": "Xem địa chỉ",
       "viewAddressName": "Xem địa chỉ {address} trên {destination}. Rời 1694.io, mở trong thẻ mới"
+    },
+    "awards": {
+      "missing": {
+        "unpublished": "Một số khoản được trao chưa công bố số tiền.",
+        "shared": "Không tính các khoản được trao chung với tổ chức khác.",
+        "catalyst": "Hiện chưa bao gồm số tiền từ Project Catalyst."
+      }
     }
   },
   "entityDirectory": {
@@ -5186,7 +5193,7 @@
     "allProfiles": "Tất cả hồ sơ",
     "nameSort": "Tên: A đến Z",
     "proposalsSort": "Nhiều đề xuất nhất trước",
-    "awardedSort": "Số tiền được cấp lớn nhất trước",
+    "awardedSort": "Nhiều ada được trao nhất trước",
     "count": "{count, number} tổ chức",
     "filteredCount": "{count, number} trong số {total, number} tổ chức",
     "unknownDate": "không có ngày",
@@ -5295,9 +5302,6 @@
       "milestones": "Cột mốc đã hoàn thành",
       "milestonesValue": "{completed} trên {total}",
       "stablecoin": "Thanh toán bằng stablecoin, nên tiến độ được hiển thị theo số cột mốc đã hoàn thành.",
-      "paidInUsdm": "Đã trả bằng USDM",
-      "paidInUsdmNote": "Số tiền đã thanh toán đến nay theo các thỏa thuận, bằng một stablecoin đô la Mỹ. Số tiền không được quy đổi sang ada.",
-      "excludesSharedAgreements": "{count, plural, other {Không tính # thỏa thuận được chia sẻ với tổ chức khác.}}",
       "reasons": {
         "return-shared-by-cycle": "Khoản hoàn trả được thực hiện cho nhiều đề xuất cùng lúc nên không thể chia cho từng đề xuất.",
         "return-shared-by-group": "Khoản hoàn trả được thực hiện cho cả nhóm nên không thể chia cho các đề xuất của nhóm.",
@@ -5312,7 +5316,9 @@
       "sharedNote": "Các dự án này cũng chi trả cho hành động của bên khác. Mỗi số tiền là của toàn bộ dự án và không nằm trong các tổng ở trên.",
       "sharedPaid": "Đã trả cho toàn bộ dự án",
       "sharedLink": "Xem dự án trên Sundae",
-      "sharedLinkOf": "Xem dự án trên Sundae: {project}"
+      "sharedLinkOf": "Xem dự án trên Sundae: {project}",
+      "allPrograms": "Được trao từ mọi chương trình",
+      "allProgramsNote": "Tổng các khoản rút ngân quỹ, chương trình tài trợ ngoài chuỗi và Project Catalyst. Mỗi loại tiền được cộng riêng và không quy đổi."
     },
     "wallets": {
       "title": "Ví đã liên kết",

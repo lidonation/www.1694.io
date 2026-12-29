@@ -154,6 +154,34 @@ const usdmShape = z.object({
     .optional()
     .describe('Why there is no amount.'),
 });
+const currencySuffix = { ADA: 'Ada', USD: 'Usd', USDM: 'Usdm' } as const;
+const allProgramsShape = z.object({
+  amountAda: adaAmountSchema.optional(),
+  amountUsd: z.string().optional(),
+  amountUsdm: z.string().optional(),
+});
+/** Every program together, in each currency; absent for a group and from an older API. */
+const awardedTotals = z
+  .object({
+    totals: z.array(z.object({ ticker: z.string(), amount: z.string() })),
+    missing: z.array(z.string()).optional(),
+  })
+  .transform(({ totals, missing }) => {
+    const amounts = Object.entries(currencySuffix).flatMap(
+      ([currency, suffix]) =>
+        totals
+          .filter(({ ticker }) => ticker === currency)
+          .map(({ amount }) => [`amount${suffix}`, amount]),
+    );
+    return {
+      allPrograms: amounts.length
+        ? (Object.fromEntries(amounts) as z.input<typeof allProgramsShape>)
+        : undefined,
+      // An amount in a currency not listed above is not shown, so it is said.
+      incomplete:
+        missing?.length || amounts.length < totals.length ? true : undefined,
+    };
+  });
 const usdmPayments = z
   .discriminatedUnion('kind', [
     z.object({
@@ -189,6 +217,7 @@ const listResponse = z.object({
       governanceActionsCount: count,
       offChainProposalsCount: count,
       awarded: figure,
+      awardedTotals: awardedTotals.optional(),
       paidInUsdm: usdmPayments.optional(),
     }),
   ),
@@ -206,7 +235,7 @@ const sorts = {
 export const listEntities = defineTool({
   name: 'list_entities',
   description:
-    'Lists the organisations, companies, projects and people that asked for Cardano treasury funds, six per page, with the ada awarded to each, what agreements paid it in USDM, and how many governance actions and budget proposals they have. The largest award comes first. Use get_entity for what the funds were for. An entity has its page at /cardano-treasury-funded-entities/{entity}, after the language in the address.',
+    'Lists the organisations, companies, projects and people that asked for Cardano treasury funds, six per page, with what all programs awarded each, Project Catalyst included, and how many governance actions and budget proposals they have. The most ada comes first. Use get_entity for what the funds were for. An entity has its page at /cardano-treasury-funded-entities/{entity}, after the language in the address.',
   annotations,
   input: z.object({
     query: z
@@ -220,7 +249,9 @@ export const listEntities = defineTool({
     sort: z
       .enum(['awarded', 'name', 'budget_proposals'])
       .default('awarded')
-      .describe('Largest award first, A to Z, or most proposals first.'),
+      .describe(
+        'Most ada over all programs first, A to Z, or most proposals first.',
+      ),
     page: pageInput,
   }),
   output: z.object({
@@ -239,14 +270,24 @@ export const listEntities = defineTool({
         budgetProposals: count,
         awarded: figureShape
           .omit({ milestones: true, readAt: true })
+          .optional()
           .describe(
-            'All treasury funds and grants. on_group_page: see get_funding_group.',
+            'Without allPrograms: all treasury funds and grants. on_group_page: see get_funding_group.',
           ),
+        allPrograms: allProgramsShape
+          .optional()
+          .describe(
+            'Awarded by the treasury, other programs and Project Catalyst together, per currency.',
+          ),
+        incomplete: z
+          .boolean()
+          .optional()
+          .describe('Some awards are not counted.'),
         paidUsdm: z
           .string()
           .optional()
           .describe(
-            'Paid under agreements in USDM, a US dollar token. In no ada amount. See get_entity.',
+            'Without allPrograms: paid under agreements in USDM, a US dollar token. In no ada amount. See get_entity.',
           ),
       }),
     ),
@@ -282,8 +323,11 @@ export const listEntities = defineTool({
         kind: row.kind,
         governanceActions: row.governanceActionsCount,
         budgetProposals: row.offChainProposalsCount,
-        awarded: row.awarded,
-        paidUsdm: row.paidInUsdm?.amount,
+        // One headline figure, as on the entity's card: six rows have no room for more.
+        ...(row.awardedTotals?.allPrograms
+          ? { allPrograms: row.awardedTotals.allPrograms }
+          : { awarded: row.awarded, paidUsdm: row.paidInUsdm?.amount }),
+        incomplete: row.awardedTotals?.incomplete,
       })),
     });
     // Names share the room that is left, so a full page always fits.
@@ -481,7 +525,6 @@ const catalystResponse = z.object({
 });
 type Catalyst = z.output<typeof catalystResponse>;
 
-const currencySuffix = { ADA: 'Ada', USD: 'Usd', USDM: 'Usdm' } as const;
 /** An amount under the name of its currency; currencies are never added up. */
 const inCurrency = <Name extends string>(
   name: Name,

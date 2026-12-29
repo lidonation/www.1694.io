@@ -27,6 +27,8 @@ import {
   type EntitySharedProject,
   type EntityUsdmPayments,
   type NotAttributableReason,
+  type AwardedTotals,
+  type AwardsGap,
   type TokenAmount,
 } from './entity-funds.contract';
 
@@ -78,7 +80,7 @@ export type SuppliedFigure = {
 
 /** An agreement paid in USDM. It has no ada figure, so it is no part of the ada totals. */
 export type UsdmAgreement = {
-  agreement: Pick<Agreement, 'payments' | 'source'>;
+  agreement: Pick<Agreement, 'total' | 'payments' | 'source'>;
   /** Other entities are tied to it too. */
   shared: boolean;
 };
@@ -125,7 +127,7 @@ export function fromReturnFigure(
 }
 
 /** Exact sum of two decimal strings. */
-function addDecimals(a: string, b: string): string {
+export function addDecimals(a: string, b: string): string {
   const places = Math.max(...[a, b].map((n) => n.split('.')[1]?.length ?? 0));
   const scaled = (n: string) => {
     const [whole, fraction = ''] = n.split('.');
@@ -137,7 +139,7 @@ function addDecimals(a: string, b: string): string {
   return digits.slice(0, cut) + (fraction && `.${fraction}`);
 }
 
-function addTokens(amounts: readonly TokenAmount[]): TokenAmount[] {
+export function addTokens(amounts: readonly TokenAmount[]): TokenAmount[] {
   const sums = new Map<string, string>();
   for (const { ticker, amount } of amounts)
     sums.set(ticker, addDecimals(sums.get(ticker) ?? '0', amount));
@@ -432,6 +434,47 @@ function usdmPayments(agreements: UsdmAgreement[]): EntityUsdmPayments {
   };
 }
 
+/** An agreement priced as a whole was awarded that price; otherwise, what it paid so far. */
+const agreementAwarded = (agreement: UsdmAgreement['agreement']) =>
+  Math.max(agreement.total ?? 0, agreementPaid(agreement));
+
+function programAwards(
+  parts: FundsPart[],
+  awarded: EntityFigure,
+  agreements: UsdmAgreement[],
+): AwardedTotals {
+  // The entity's own figure stands in for all of its ada awards.
+  const supplied =
+    awarded.kind === 'amount' && awarded.source.kind === 'entity';
+  const figures = supplied ? [] : parts.map((p) => p.awarded);
+  const ada = supplied
+    ? BigInt(awarded.amount)
+    : figures.reduce(
+        (sum, f) => ('lovelace' in f ? sum + f.lovelace : sum),
+        0n,
+      );
+  const missing: AwardsGap[] = [];
+  if (figures.some((f) => f.availability === 'not published'))
+    missing.push('unpublished');
+  if (
+    figures.some((f) => f.availability === 'not attributable') ||
+    agreements.some((a) => a.shared)
+  )
+    missing.push('shared');
+  return {
+    totals: addTokens([
+      ...(ada ? [{ ticker: 'ADA', amount: decimalAmount(ada, 6) }] : []),
+      ...agreements
+        .filter((a) => !a.shared)
+        .map(({ agreement }) => ({
+          ticker: 'USDM',
+          amount: String(agreementAwarded(agreement)),
+        })),
+    ]),
+    ...(missing.length ? { missing } : {}),
+  };
+}
+
 /**
  * An entity's three totals. One unpublished part makes the total unpublished rather than
  * the sum of the others. The entity's own figure fills only a total nobody else published.
@@ -468,6 +511,7 @@ export function entityFunds(
   return {
     kind: 'figures',
     ...funds,
+    awards: programAwards(parts, funds.awarded, agreements),
     ...(projects.shared.length
       ? { sharedProjects: projects.shared.map(sharedProject) }
       : {}),

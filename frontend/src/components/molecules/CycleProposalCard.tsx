@@ -44,6 +44,7 @@ import {
   MemberRequestFigures,
   MemberRequestOutcome,
 } from '@/components/budget/MemberRequest';
+import { VendorChip } from '@/components/entities/VendorChip';
 import { TrackRecordBadge } from '@/components/budget/TrackRecordCard';
 
 export function Amount({
@@ -380,6 +381,7 @@ export function CycleProposalCard({
   const t = useProposalCardTranslations();
   const titleId = useId();
   const href = proposalCycleHref(proposal.id, proposal.group, proposal.cycle);
+  const { vendor, entity: vendorEntity } = proposal;
   return (
     <article
       aria-labelledby={titleId}
@@ -403,9 +405,16 @@ export function CycleProposalCard({
         <h3 id={titleId} className="type-title-sm line-clamp-2">
           {proposal.title}
         </h3>
-        {proposal.vendor && (
+        {vendor && (
           <p className="type-body-small text-text-secondary">
-            {t('vendor', { vendor: proposal.vendor.value })}
+            {t.rich('vendor', {
+              vendor: () =>
+                vendorEntity ? (
+                  <VendorChip name={vendor.value} entity={vendorEntity} />
+                ) : (
+                  vendor.value
+                ),
+            })}
           </p>
         )}
         {proposal.trackRecord && (

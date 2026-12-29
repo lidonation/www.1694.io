@@ -9,12 +9,19 @@ import { useAdaFormatter } from '@/components/formatting/Values';
 import { Link } from '@/components/ui/Link';
 import { entityPath } from '@/lib/entityRoutes';
 import { lovelaceAdaValue } from '@/lib/valueFormatters';
+import { AwardedAmounts, AwardsMissing } from './AwardedTotals';
 import { EntityStatusBadge } from './EntityStatusBadge';
 import { EntityTile } from './EntityTile';
 import type { EntityCardFigure, EntityCardProps } from './entity.types';
 import { useEntityTranslations } from './useEntityTranslations';
 
-function CardFigure({ figure }: { figure: EntityCardFigure }) {
+function CardFigure({
+  figure,
+  missing,
+}: {
+  figure: EntityCardFigure;
+  missing: EntityCardProps['missing'];
+}) {
   const t = useEntityTranslations();
   const ada = useAdaFormatter();
   if (figure.kind === 'group')
@@ -24,6 +31,9 @@ function CardFigure({ figure }: { figure: EntityCardFigure }) {
       <p className="type-caption text-text-secondary">
         {t(figure.kind === 'usdm' ? 'card.paidInUsdm' : 'card.awarded')}
       </p>
+      {figure.kind === 'totals' && (
+        <AwardedAmounts totals={figure.totals} className="type-title-md" />
+      )}
       {figure.kind === 'awarded' && (
         <p className="type-title-md">
           {ada(lovelaceAdaValue(figure.lovelace), 'list')}
@@ -48,6 +58,7 @@ function CardFigure({ figure }: { figure: EntityCardFigure }) {
           badgeOnly
         />
       )}
+      <AwardsMissing missing={missing} />
     </div>
   );
 }
@@ -57,6 +68,7 @@ export function EntityCard({
   governanceActions,
   proposals,
   figure,
+  missing,
   headingLevel = 2,
   catalyst,
 }: EntityCardProps) {
@@ -100,7 +112,7 @@ export function EntityCard({
           <dd className="type-title-sm">{format.number(proposals)}</dd>
         </div>
       </dl>
-      {figure && <CardFigure figure={figure} />}
+      {figure && <CardFigure figure={figure} missing={missing} />}
       {catalyst && (
         <CatalystSummaryStrip slug={entity.slug} name={entity.name} />
       )}

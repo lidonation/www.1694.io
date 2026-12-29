@@ -5,6 +5,33 @@
     "preserveExistingAppEnv": {
       "type": "boolean"
     },
+    "publicApi": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "replicaCount": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "limits": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "maxRequests": { "type": "integer", "minimum": 1, "maximum": 1000 },
+            "requestTimeoutMs": { "type": "integer", "minimum": 1000, "maximum": 60000 },
+            "gatewayConcurrency": { "type": "integer", "minimum": 1, "maximum": 100 },
+            "databasePoolSize": { "type": "integer", "minimum": 1, "maximum": 20 },
+            "cacheMaxBytes": { "type": "integer", "minimum": 1048576, "maximum": 1073741824 }
+          }
+        },
+        "pooler": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "poolSize": { "type": "integer", "minimum": 1, "maximum": 20 }
+          }
+        },
+        "resources": { "type": "object" }
+      }
+    },
     "analytics": {
       "type": "object",
       "properties": {

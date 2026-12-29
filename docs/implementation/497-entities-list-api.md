@@ -25,8 +25,13 @@ additional guides; checked-in specs and the explicit ticket supply the contract.
   chain zero, Not published (no amount), or Not attributable (reason key). An
   organisation also serving as a group instead returns the shared
   `{kind: 'on group page', groups: string[]}` reference. No second money type.
-  `paidInUsdm` stands beside it when USDM agreements paid the entity, and never
-  changes the order (#884).
+  `paidInUsdm` stands beside it when USDM agreements paid the entity (#884).
+  `awardedTotals` adds every program, Project Catalyst included: one exact decimal
+  per currency, never converted, and `missing` names what it leaves out
+  (`unpublished`, `shared`, `catalyst`). It is absent for a group. The awarded order
+  uses it: all ada, then USD and USDM together, then a true zero.
+  Catalyst and treasury reads are held in memory and refreshed behind the answer (15 and 5
+  minutes). A page waits two seconds at most for Catalyst amounts never read.
 - R5: Oldest public-record observation date across the directory, never import or
   request time, unaffected by filters or entity-authored edits. Reuse actionFreshness
   and its >2 observed epochs rule. The historical record has no epoch; stale is

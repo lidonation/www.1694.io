@@ -69,6 +69,13 @@ export interface CatalystFundingTotal {
   received: number;
 }
 
+/** What Project Catalyst awarded an entity, one amount per currency. */
+export interface CatalystFunding {
+  totals: CatalystFundingTotal[];
+  /** A funded proposal has no amount, or one in a currency we do not know. */
+  unpublished: boolean;
+}
+
 export interface CatalystProposalsSummary {
   total: number;
   funded: number;
@@ -138,6 +145,26 @@ export function toCatalystProposal(row: UpstreamProposal): CatalystProposal {
     paid: completion === 'did-not-finish' ? row.amount_received : null,
     received: row.amount_received ?? 0,
     url,
+  };
+}
+
+/**
+ * What the rows were awarded. A proposal shown one by one falls back to 0 and to ada,
+ * which a total must not count as published.
+ */
+export function catalystFunding(
+  rows: readonly UpstreamProposal[],
+): CatalystFunding {
+  const known = rows.filter(
+    (row) =>
+      row.amount_requested !== null &&
+      currencies.some((currency) => currency === row.currency),
+  );
+  return {
+    totals: summarise(known.map(toCatalystProposal)).funding,
+    unpublished: rows.some(
+      (row) => row.funding_status === 'funded' && !known.includes(row),
+    ),
   };
 }
 

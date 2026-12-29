@@ -36,7 +36,9 @@ import { EntityActionTies1796424700000 } from '../migrations/1796424700000-Entit
 import { EntityDetails1796423000000 } from '../migrations/1796423000000-EntityDetails';
 import { EntityReviewQueues1796424400000 } from '../migrations/1796424400000-EntityReviewQueues';
 import { EntityWalletLinkTransactions1796424500000 } from '../migrations/1796424500000-EntityWalletLinkTransactions';
+import { EntityTieRoles1797001008000 } from '../migrations/1797001008000-EntityTieRoles';
 import { EntityDRepLinks1798200838000 } from '../migrations/1798200838000-EntityDRepLinks';
+import { EntityWorkRecords1798452000000 } from '../migrations/1798452000000-EntityWorkRecords';
 import { ActionTiesService } from './action-ties.service';
 import { EntityLookupService } from './entity-lookup.service';
 import { EntityMergeService } from './entity-merge.service';
@@ -190,7 +192,9 @@ describe.skipIf(!url)(
         await new EntityWalletLinkTransactions1796424500000().up(r);
         await new EntityClaimEnded1796424600000().up(r);
         await new EntityActionTies1796424700000().up(r);
+        await new EntityTieRoles1797001008000().up(r);
         await new EntityDRepLinks1798200838000().up(r);
+        await new EntityWorkRecords1798452000000().up(r);
       } finally {
         await r.release();
       }
@@ -344,8 +348,21 @@ describe.skipIf(!url)(
       ).toEqual([{ ref: tied }, { ref: unknown }]);
     });
 
-    it('unties with the action’s title in the message', async () => {
+    it('unties with the action’s title in the message, and drops the work links it paid for', async () => {
+      await db.query(
+        `INSERT INTO entity_work_items(entity_id,kind,ref,basis,recorded_on,evidence)
+        VALUES('ent_kijani','leaderboard_app','kijani','public_record','2026-12-29','Own site')`,
+      );
+      await db.query(
+        `INSERT INTO entity_work_links(entity_id,kind,ref,network,award_source,award_id,status,basis,recorded_on,evidence)
+        SELECT 'ent_kijani','leaderboard_app','kijani','preview','cardano_treasury',a,'suggested','public_record','2026-12-29','Own report'
+        FROM unnest($1::text[]) a`,
+        [[tied, unknown]],
+      );
       await ties.untie('ent_kijani', tied, 'Wrong entity', reviewer);
+      expect(await db.query('SELECT award_id FROM entity_work_links')).toEqual([
+        { award_id: unknown },
+      ]);
       expect(await messages()).toMatchObject([
         {
           key: 'action_untied',

@@ -413,74 +413,72 @@ describe('entity profile', () => {
     ).toBeVisible();
   });
 
-  test('funds: what USDM agreements paid stands beside the ada totals, in its own currency', async () => {
-    const report = { url: 'https://example.org', readAt: '2026-12-28' };
-    const record = { ...report, name: 'Payment record in the transaction' };
+  test('funds: USDM is in the total of every program, with no card of its own', async () => {
     const paidInUsdm: NonNullable<Profile['funds']>['paidInUsdm'] = {
       kind: 'amount',
       currency: 'USDM',
       amount: '791390.75',
-      source: {
-        kind: 'reported',
-        reports: [
-          { ...report, name: 'Amaru treasury journal 2025' },
-          record,
-          { ...record, url: 'https://example.org/2' },
-        ],
-        readAt: '2026-12-28',
-      },
-      excludesShared: 1,
+      source: { kind: 'reported', reports: [], readAt: '2026-12-28' },
     };
+    const usdm = { ticker: 'USDM', amount: '791390.75' };
     const funds = () =>
       document.querySelector('[data-entity-section="funds"]') as HTMLElement;
     const headings = () =>
       within(funds())
         .getAllByRole('heading', { level: 3 })
         .map((heading) => heading.textContent);
+    const all = 'Awarded by all programs';
     const ada = ['Awarded', 'Distributed', 'Returned to the treasury'];
 
-    const beside = profile({
+    const both = profile({
       ...kijani,
+      awardedTotals: { totals: [{ ticker: 'ADA', amount: '5' }, usdm] },
       funds: { ...kijani.funds!, paidInUsdm },
     });
-    expect(headings()).toEqual([...ada, 'Paid in USDM']);
-    const usdm = within(funds()).getByRole('region', { name: 'Paid in USDM' });
+    expect(headings()).toEqual([all, ...ada]);
     expect(
-      within(usdm).getByRole('figure', { name: /: 791,390\.75 USDM$/ }),
+      within(funds()).getByRole('region', { name: all }),
     ).toHaveTextContent('791,390.75 USDM');
-    expect(within(usdm).getByText('USDM')).toHaveAttribute('translate', 'no');
-    expect(usdm).toHaveTextContent(
-      /Amaru treasury journal 2025, Payment record in the transaction · read 28\sDecember/,
-    );
-    expect(usdm).toHaveTextContent(
-      'Leaves out 1 agreement shared with another entity.',
-    );
-    expect(usdm).not.toHaveTextContent('₳');
-    await expectNoAxeViolations(beside.container);
-    beside.unmount();
+    expect(within(funds()).getAllByText('USDM')).toHaveLength(1);
+    await expectNoAxeViolations(both.container);
+    both.unmount();
 
     const only = profile({
       ...kijani,
+      awardedTotals: { totals: [usdm] },
       funds: { ...kijani.funds!, paidInUsdm, onlyUsdm: true },
     });
-    expect(headings()).toEqual(['Paid in USDM']);
+    expect(headings()).toEqual([all]);
     expect(within(funds()).queryByText('Not published')).toBeNull();
     only.unmount();
 
     const shared = profile({
       ...kijani,
+      awardedTotals: { totals: [], missing: ['shared'] },
       funds: {
         ...kijani.funds!,
         paidInUsdm: {
           kind: 'not attributable',
           reason: 'shared-between-entities',
         },
+        onlyUsdm: true,
       },
     });
+    expect(headings()).toEqual([all]);
     expect(
-      within(funds()).getByRole('region', { name: 'Paid in USDM' }),
+      within(funds()).getByRole('region', { name: all }),
     ).toHaveTextContent('Not attributable');
     shared.unmount();
+
+    const unread = profile({
+      ...kijani,
+      awardedTotals: { totals: [], missing: ['unpublished', 'catalyst'] },
+    });
+    expect(headings()).toEqual(ada);
+    expect(funds()).toHaveTextContent(
+      'Project Catalyst amounts are not included right now.',
+    );
+    unread.unmount();
 
     profile(kijani);
     expect(headings()).toEqual(ada);

@@ -1,0 +1,105 @@
+{{- if and (.Values.publicApi | default dict).enabled .Values.cnpg.enabled }}
+{{- /* The role's password: made once, then kept by every upgrade (as in secret.redis.yaml). */}}
+{{- $name := printf "%s-public-api-database" .Chart.Name }}
+{{- $existing := lookup "v1" "Secret" .Values.namespace $name | default dict }}
+{{- $password := dig "data" "password" "" $existing | default (randAlphaNum 48 | b64enc) }}
+apiVersion: v1
+kind: Secret
+type: kubernetes.io/basic-auth
+metadata:
+  name: {{ $name | quote }}
+  namespace: {{ .Values.namespace }}
+  labels:
+    # CloudNativePG updates the role when the password changes.
+    cnpg.io/reload: "true"
+data:
+  username: {{ "public_api" | b64enc }}
+  password: {{ $password }}
+---
+# Apart from the app's pooler, so /v1 can never take one of its connections.
+apiVersion: postgresql.cnpg.io/v1
+kind: Pooler
+metadata:
+  name: "{{ $.Chart.Name }}-public-api-pooler"
+  namespace: {{ .Values.namespace }}
+  labels:
+    app.kubernetes.io/name: "{{ $.Chart.Name }}-public-api-pooler"
+    app.kubernetes.io/component: pooler
+    app.kubernetes.io/part-of: {{ $.Chart.Name }}
+spec:
+  cluster:
+    name: www-1694-cnpg-cluster
+  instances: 1
+  type: rw
+  pgbouncer:
+    poolMode: transaction
+    parameters:
+      max_client_conn: "50"
+      default_pool_size: {{ int .Values.publicApi.pooler.poolSize | quote }}
+      max_db_connections: {{ int .Values.publicApi.pooler.poolSize | quote }}
+      # A client that waits longer than this for a connection is refused.
+      query_wait_timeout: "5"
+      query_timeout: "10"
+      server_idle_timeout: "600"
+      client_idle_timeout: "300"
+  template:
+    spec:
+      nodeSelector:
+        worker: "true"
+      containers:
+        - name: pgbouncer
+          {{- with include "www-1694.poolerLogEnv" . }}
+          env: {{- . | nindent 12 }}
+          {{- end }}
+          resources:
+            requests:
+              memory: "32Mi"
+              cpu: "10m"
+            limits:
+              memory: "128Mi"
+              cpu: "200m"
+  monitoring:
+    enablePodMonitor: true
+---
+# Gives the role its read access, after the backend's migrations. A Job's template
+# cannot change, so each release has its own.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: "{{ $.Chart.Name }}-public-api-grants-{{ .Release.Revision }}"
+  namespace: {{ .Values.namespace }}
+  labels:
+    app.kubernetes.io/component: public-api-grants
+    app.kubernetes.io/part-of: {{ $.Chart.Name }}
+spec:
+  backoffLimit: 3
+  activeDeadlineSeconds: 1800
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: public-api-grants
+        app.kubernetes.io/part-of: {{ $.Chart.Name }}
+    spec:
+      restartPolicy: OnFailure
+      automountServiceAccountToken: false
+      containers:
+        - name: grants
+          image: "{{ include "www-1694.backendImage" . }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          command: ["node", "src/public-api/grant-read-access.js"]
+          env:
+            {{- include "www-1694.databaseEnv" . | nindent 12 }}
+            - name: PUBLIC_API_DATABASE_ROLE
+              value: public_api
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "50m"
+            limits:
+              memory: "512Mi"
+              cpu: "500m"
+{{- end }}

@@ -72,8 +72,33 @@ const moveKeyed = (table: string, keys: string[]) => {
   ];
 };
 
+const [moveWork, dropWork] = moveKeyed('entity_work_items', ['kind', 'ref']);
+/** An item that moves takes its links along; one that both entries have gains the links it lacks. */
+const MERGE_WORK_SQL = [
+  moveWork,
+  // Of one link on both entries, a confirmed one is worth more than a suggestion.
+  `UPDATE entity_work_links s SET status=g.status,reviewer=g.reviewer,reviewed_on=g.reviewed_on,
+      basis=g.basis,recorded_on=g.recorded_on,evidence=g.evidence
+    FROM entity_work_links g WHERE g.entity_id=$1 AND s.entity_id=$2 AND g.kind=s.kind AND g.ref=s.ref
+      AND g.network=s.network AND g.award_source=s.award_source AND g.award_id=s.award_id
+      AND g.status='confirmed' AND s.status='suggested'`,
+  ...moveKeyed('entity_work_links', [
+    'kind',
+    'ref',
+    'network',
+    'award_source',
+    'award_id',
+  ]),
+  ...moveKeyed('entity_work_left_out', ['ref', 'repository']),
+  dropWork,
+];
+
 export const MERGE_TIES_SQL = [
   ...moveKeyed('entity_untied_actions', ['network', 'action_ref']),
+  // Of one action on both entries, the tie that received the money is kept over one that administers it.
+  `UPDATE entity_governance_actions s SET role=g.role,basis=g.basis,recorded_on=g.recorded_on,evidence=g.evidence
+    FROM entity_governance_actions g WHERE g.entity_id=$1 AND s.entity_id=$2 AND g.network=s.network
+      AND g.action_ref=s.action_ref AND g.role='recipient' AND s.role='administrator'`,
   ...moveKeyed('entity_governance_actions', ['network', 'action_ref']),
   ...moveKeyed('entity_proposals', [
     'network',
@@ -82,6 +107,7 @@ export const MERGE_TIES_SQL = [
   ]),
   ...moveKeyed('entity_groups', ['group_slug']),
   ...moveKeyed('entity_dreps', ['network', 'drep_id']),
+  ...MERGE_WORK_SQL,
 ];
 
 /**

@@ -5,6 +5,11 @@ import {
   Optional,
   ServiceUnavailableException,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { DataSource } from 'typeorm';
+import { proposalEntitySource } from '../entity-registry/entity-attribution.contract';
+import { readProposalEntities } from '../entity-registry/entity-attribution.reader';
 import { GrantTrackRecordReader } from '../funding-groups/grant-track-record.reader';
 import { TreasuryFiguresService } from '../treasury-contracts/treasury-figures.service';
 import { trackRecord } from '../funding-groups/grant-rounds';
@@ -39,6 +44,8 @@ export class CycleProposalsService {
     @Optional() private readonly upstream?: SyncedProposalsReader,
     @Optional() private readonly tracks?: GrantTrackRecordReader,
     @Optional() private readonly treasury?: TreasuryFiguresService,
+    @Optional() @InjectDataSource() private readonly db?: DataSource,
+    @Optional() private readonly config?: ConfigService,
   ) {}
 
   private async resolve(query: Query) {
@@ -273,13 +280,36 @@ export class CycleProposalsService {
       cycleLabel: scope.cycle?.label ?? null,
       recordState: scope.cycle ? 'imported' : 'no-cycle',
       readAt,
-      data: await this.withTrackRecords(rows.slice((page - 1) * 12, page * 12)),
+      data: await this.withEntities(
+        await this.withTrackRecords(rows.slice((page - 1) * 12, page * 12)),
+        scope.group.slug,
+        scope.cycle?.slug,
+      ),
       total: rows.length,
       current_page: page,
       per_page: 12,
       last_page: Math.max(1, Math.ceil(rows.length / 12)),
       cycleTotals,
     };
+  }
+
+  /** Adds the entity behind each row, so its vendor can show a logo and link to its page. */
+  private async withEntities<T extends { id: string }>(
+    rows: T[],
+    group: string,
+    cycle: string | undefined,
+  ) {
+    if (!this.db || !cycle) return rows;
+    const entities = await readProposalEntities(
+      this.db,
+      this.config?.get<string>('CARDANO_NETWORK'),
+      [group, proposalEntitySource(group, cycle)],
+      rows.map((row) => row.id),
+    );
+    return rows.map((row) => ({
+      ...row,
+      entity: entities.get(row.id) ?? null,
+    }));
   }
 
   /** Adds a reviewed grant-history summary to linked rows; the detail page carries the full list. */

@@ -1,0 +1,270 @@
+import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { InjectDataSource } from '@nestjs/typeorm';
+import { DataSource } from 'typeorm';
+import { proposalListRowSchema } from '../actions-proposals/proposal-list.contract';
+import {
+  actionStatus,
+  GatewayActions,
+  mapBounded,
+} from '../governance/gateway-actions';
+import { GovernanceService } from '../governance/governance.service';
+import { indexedAction } from '../governance-actions/action-record';
+import { actionTreasury } from '../governance-actions/governance-action-funding';
+import { publicActionType } from '../governance-actions/governance-actions.schemas';
+import { readTreasuryRecord } from '../treasury-contracts/treasury-record.reader';
+import { hasCatalystProposals } from './catalyst-groups';
+import { CatalystProposalsService } from './catalyst-proposals.service';
+import {
+  byNewestDate,
+  catalystAwards,
+  GROUP_SOURCES,
+  inSourceOrder,
+  roundAward,
+  sourceSummary,
+  treasuryAward,
+  type Round,
+  type SourceRead,
+} from './entity-awards';
+import type {
+  AwardSource,
+  AwardSourceSummary,
+  EntityAwards,
+} from './entity-awards.contract';
+import {
+  AWARD_ACTION_ROUNDS_SQL,
+  AWARD_ACTION_TIES_SQL,
+  AWARD_PROPOSAL_TIES_SQL,
+} from './entity-awards.sql';
+import { readOwners } from './entity-funds.service';
+import { entityNetwork, type EntityNetwork } from './entity-network';
+import type { EntityRedirect } from './entity-profile.contract';
+
+type ActionTie = { action_ref: string; role: 'recipient' | 'administrator' };
+type ProposalTie = {
+  source: string;
+  id: string;
+  shared: boolean;
+  /** Someone sent it to a budget process, so it is known although no round stores it. */
+  submitted: boolean;
+  matches: Array<{
+    row: { title?: string; action?: { id: string } | null };
+    cycle: string;
+    label: string;
+    readAt: string;
+  }>;
+};
+
+/** Everything an entity has been funded for, whoever paid (#887). */
+@Injectable()
+export class EntityAwardsService {
+  private readonly logger = new Logger(EntityAwardsService.name);
+
+  constructor(
+    @InjectDataSource() private readonly db: DataSource,
+    private readonly config: ConfigService,
+    private readonly governance: GovernanceService,
+    private readonly gateway: GatewayActions,
+    private readonly catalyst: CatalystProposalsService,
+  ) {}
+
+  async read(slug: string): Promise<EntityAwards | EntityRedirect> {
+    const [entity] = await this.db.query<
+      Array<{ id: string; slug: string; groups: string[] }>
+    >(
+      `SELECT e.id,e.slug,ARRAY(SELECT g.group_slug FROM entity_groups g WHERE g.entity_id=e.id ORDER BY g.group_slug) AS groups
+      FROM entities e WHERE e.id=entity_by_slug($1)`,
+      [slug],
+    );
+    if (!entity) throw new NotFoundException('Unknown entity');
+    if (entity.slug !== slug) return { slug: entity.slug, redirected: true };
+    if (entity.groups.length)
+      return { kind: 'on group page', groups: entity.groups };
+
+    const network = entityNetwork(this.config);
+    const [actions, proposals] = await Promise.all([
+      this.db.query<ActionTie[]>(AWARD_ACTION_TIES_SQL, [entity.id, network]),
+      this.db.query<ProposalTie[]>(AWARD_PROPOSAL_TIES_SQL, [
+        entity.id,
+        network,
+      ]),
+    ]);
+    // A reviewer types the group of a tie, so a misspelt one must not hide an award quietly.
+    const unlisted = proposals.flatMap(({ source }) =>
+      Object.hasOwn(GROUP_SOURCES, source) ? [] : [source],
+    );
+    if (unlisted.length)
+      this.logger.warn(
+        `Awards of ${slug} leave out ties to unknown groups: ${[...new Set(unlisted)].join(', ')}`,
+      );
+    const reads = await Promise.all([
+      this.attempt(slug, 'cardano-treasury', () =>
+        this.treasury(entity.id, network, actions, proposals),
+      ),
+      ...Object.entries(GROUP_SOURCES).map(([group, source]) =>
+        this.attempt(slug, source, () =>
+          roundAwards(
+            group,
+            source,
+            proposals.filter((tie) => tie.source === group),
+          ),
+        ),
+      ),
+      ...(hasCatalystProposals(slug)
+        ? [
+            this.attempt(slug, 'project-catalyst', async () => {
+              const { rows, readAt } = await this.catalyst.readRows(slug);
+              const awards = catalystAwards(rows);
+              return awards.length
+                ? { source: 'project-catalyst' as const, readAt, awards }
+                : null;
+            }),
+          ]
+        : []),
+    ]);
+    const listed = reads.filter((read) => read !== null).sort(inSourceOrder);
+    return {
+      kind: 'awards',
+      awards: listed
+        .flatMap((read) => ('awards' in read ? read.awards : []))
+        .sort(byNewestDate),
+      sources: listed.map((read) =>
+        'awards' in read ? sourceSummary(read) : read,
+      ),
+    };
+  }
+
+  /** A source that cannot be read is named, and the others still answer. */
+  private async attempt(
+    slug: string,
+    source: AwardSource,
+    read: () => SourceRead | null | Promise<SourceRead | null>,
+  ): Promise<
+    | SourceRead
+    | null
+    | Extract<AwardSourceSummary, { availability: 'unavailable' }>
+  > {
+    try {
+      return await read();
+    } catch (error) {
+      this.logger.warn(
+        `Awards from ${source} unavailable for ${slug}: ${error instanceof Error ? error.message : 'unknown error'}`,
+      );
+      return { source, availability: 'unavailable' };
+    }
+  }
+
+  /**
+   * Enacted withdrawals the entity received, tied to it directly or through the budget proposal
+   * that asked for them. Each counts once, and one it only administers is not its own.
+   */
+  private async treasury(
+    entityId: string,
+    network: EntityNetwork,
+    actions: ActionTie[],
+    proposals: ProposalTie[],
+  ): Promise<SourceRead | null> {
+    const administered = new Set(
+      actions.flatMap((t) => (t.role === 'administrator' ? t.action_ref : [])),
+    );
+    const budgetTitles = new Map(
+      proposals.flatMap(({ matches }) =>
+        matches.flatMap(({ row }) =>
+          row.action ? [[row.action.id, row.title ?? null] as const] : [],
+        ),
+      ),
+    );
+    const refs = [
+      ...new Set([...actions.map((t) => t.action_ref), ...budgetTitles.keys()]),
+    ].filter((ref) => !administered.has(ref));
+    if (!refs.length) return null;
+
+    const [found, chainEpoch, point] = await Promise.all([
+      this.gateway.byIds(refs),
+      this.governance.getChainEpoch(),
+      this.gateway.point(),
+    ]);
+    const unknown = refs.filter((ref) => !found.has(ref));
+    if (unknown.length)
+      throw new Error(`the chain does not have ${unknown.join(', ')}`);
+    const enacted = refs.filter((ref) => {
+      const action = found.get(ref);
+      return (
+        publicActionType.get(action.governance_type) ===
+          'treasury-withdrawal' &&
+        actionStatus(action, chainEpoch) === 'enacted'
+      );
+    });
+    if (!enacted.length) return null;
+
+    const [rounds, owners, record, records] = await Promise.all([
+      this.db.query<
+        Array<{
+          action_id: string;
+          group: string;
+          cycle: string;
+          label: string;
+        }>
+      >(AWARD_ACTION_ROUNDS_SQL, [enacted]),
+      readOwners(this.db, network, enacted),
+      // The treasury contracts are read on Mainnet only.
+      network === 'mainnet' ? readTreasuryRecord(this.db, enacted) : null,
+      mapBounded(enacted, (ref) =>
+        indexedAction(
+          this.gateway,
+          { action: found.get(ref), ...point },
+          chainEpoch,
+        ),
+      ),
+    ]);
+    const roundOf = new Map(
+      rounds.map(({ action_id, group, cycle, label }): [string, Round] => [
+        action_id,
+        { label, page: { group, cycle } },
+      ]),
+    );
+    return {
+      source: 'cardano-treasury',
+      readAt: point.updatedAt,
+      awards: enacted.map((ref, i) =>
+        treasuryAward(
+          ref,
+          records[i],
+          actionTreasury(records[i], record),
+          roundOf.get(ref) ?? null,
+          budgetTitles.get(ref) ?? null,
+          owners.get(ref) !== entityId,
+        ),
+      ),
+    };
+  }
+}
+
+/** The awards in one group's own rounds. A row that carries an action is a treasury withdrawal. */
+function roundAwards(
+  group: string,
+  source: AwardSource,
+  ties: ProposalTie[],
+): SourceRead | null {
+  const found = ties.flatMap(({ id, shared, submitted, matches }) => {
+    // Asked for in a budget process, and in no round: it was not funded.
+    if (!matches.length && submitted) return [];
+    if (matches.length !== 1)
+      throw new Error(`the record ${id} is missing or ambiguous`);
+    const [{ row, cycle, label, readAt }] = matches;
+    if (row.action) return [];
+    const award = roundAward(
+      source,
+      proposalListRowSchema.parse(row),
+      { label, page: { group, cycle } },
+      shared,
+    );
+    return award ? [{ award, readAt }] : [];
+  });
+  if (!found.length) return null;
+  return {
+    source,
+    readAt: found.map(({ readAt }) => readAt).sort()[0],
+    awards: found.map(({ award }) => award),
+  };
+}

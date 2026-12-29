@@ -8,6 +8,7 @@ import { DataSource } from 'typeorm';
 import type { Reviewer, ReviewTie } from './entity-review.contract';
 import { EntityReviewWriter } from './entity-review.writer';
 import type { EntityPageQuery } from '../entity-registry/entity-profile.contract';
+import { DROP_UNHELD_WORK_LINKS_SQL } from '../entity-registry/entity-work.sql';
 
 @Injectable()
 export class EntityReviewService {
@@ -96,6 +97,7 @@ export class EntityReviewService {
           [entityId, reviewer.network, tie.proposalSource, tie.proposalId],
         );
         if (!rows.length) throw new NotFoundException();
+        await m.query(DROP_UNHELD_WORK_LINKS_SQL, [entityId]);
       },
     );
   }

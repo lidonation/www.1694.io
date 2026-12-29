@@ -3,12 +3,14 @@ import {
   HttpException,
   Injectable,
   Logger,
+  OnApplicationBootstrap,
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
+import { inBatches } from 'src/common/in-batches';
 import {
-  proposalListSchema,
+  proposalListRowSchema,
   type ProposalListRow,
 } from 'src/actions-proposals/proposal-list.contract';
 import {
@@ -57,6 +59,8 @@ const unknownPart: FundsPart = {
  * kept briefly so a busy page does not spend the gateway budget, and at most a few run at once.
  */
 const PART_TTL_MS = 5 * 60 * 1000;
+/** An older read still answers for this long, while the service reads it again. */
+const PART_KEEP_MS = 60 * 60 * 1000;
 const PART_CONCURRENCY = 6;
 export type EntityFundsCache = Map<
   string,
@@ -72,6 +76,8 @@ export async function readEntityFunds(
   chainEpoch: number | null,
   /** Recent action reads, kept by the service; a direct call reads everything. */
   partCache: EntityFundsCache = new Map(),
+  /** Takes the refs answered from an older read; without it they are read again now. */
+  onStale?: (refs: string[], chainEpoch: number | null) => void,
 ): Promise<Map<string, EntityFunds>> {
   const ids = [...new Set(entityIds)];
   const result = new Map<string, EntityFunds>();
@@ -101,19 +107,23 @@ export async function readEntityFunds(
           proposal_id: string;
           shared: boolean;
           submitted: boolean;
-          lists: unknown[];
+          rows: unknown[];
         }>
       >(
-        `SELECT p.entity_id,p.proposal_id,EXISTS(SELECT 1 FROM entity_proposals o WHERE o.network=p.network
+        // Each round of the tied groups is opened once, however many proposals are tied to it.
+        `WITH listed AS MATERIALIZED (
+        SELECT c.group_slug,r AS row,r->>'id' AS id,COALESCE(r->'detail'->'legacyIds','[]'::jsonb) AS legacy_ids
+        FROM funding_cycles c
+        CROSS JOIN LATERAL jsonb_array_elements(COALESCE(c.record->'proposalList'->'rows','[]'::jsonb)) r
+        WHERE c.group_slug IN (SELECT t.proposal_source FROM entity_proposals t
+          WHERE t.entity_id=ANY($1::text[]) AND t.network=$2))
+      SELECT p.entity_id,p.proposal_id,EXISTS(SELECT 1 FROM entity_proposals o WHERE o.network=p.network
         AND o.proposal_source=p.proposal_source AND o.proposal_id=p.proposal_id AND o.entity_id<>p.entity_id) AS shared,
       EXISTS(SELECT 1 FROM budget_upstream_proposal u WHERE u.group_slug=p.proposal_source
         AND (u.module_proposal_id=p.proposal_id OR u.ballot_proposal_id=p.proposal_id)
         AND u.payload->>'draft' IS DISTINCT FROM 'true') AS submitted,
-      ARRAY(SELECT c.record->'proposalList' FROM funding_cycles c
-        WHERE c.group_slug=p.proposal_source AND EXISTS(
-          SELECT 1 FROM jsonb_array_elements(COALESCE(c.record->'proposalList'->'rows','[]'::jsonb)) r
-          WHERE r->>'id'=p.proposal_id OR COALESCE(r->'detail'->'legacyIds','[]'::jsonb) ? p.proposal_id)
-        ORDER BY c.position) AS lists
+      ARRAY(SELECT l.row FROM listed l WHERE l.group_slug=p.proposal_source
+        AND (l.id=p.proposal_id OR l.legacy_ids ? p.proposal_id)) AS rows
       FROM entity_proposals p WHERE p.entity_id=ANY($1::text[]) AND p.network=$2
         AND NOT EXISTS(SELECT 1 FROM entity_groups g WHERE g.entity_id=p.entity_id)
       ORDER BY p.entity_id,p.proposal_source,p.proposal_id`,
@@ -156,41 +166,25 @@ export async function readEntityFunds(
     ),
   ];
   const now = Date.now();
-  const cacheKey = (ref: string) => `${network}:${chainEpoch}:${ref}`;
   const actionParts = new Map<string, FundsPart | null>();
+  const stale: string[] = [];
   for (const ref of refs) {
-    const hit = partCache.get(cacheKey(ref));
-    if (hit && now - hit.at < PART_TTL_MS) actionParts.set(ref, hit.part);
+    const hit = partCache.get(partKey(network, chainEpoch, ref));
+    if (!hit || now - hit.at >= (onStale ? PART_KEEP_MS : PART_TTL_MS))
+      continue;
+    actionParts.set(ref, hit.part);
+    if (now - hit.at >= PART_TTL_MS) stale.push(ref);
   }
-  const missing = refs.filter((ref) => !actionParts.has(ref));
-  const tied = missing.length
-    ? await gatewayRead(() => gateway.byIds(missing))
-    : new Map<string, GatewayAction>();
-  const readPart = async (ref: string): Promise<FundsPart | null> => {
-    const part = await readActionPart(
-      db,
-      gateway,
-      ref,
-      tied.get(ref.toLowerCase()) ?? null,
-      chainEpoch,
-      network,
-    );
-    // An action the gateway could not place is read again next time.
-    if (part !== unknownPart)
-      partCache.set(cacheKey(ref), { at: Date.now(), part });
-    return part;
-  };
-  if (db instanceof DataSource) {
-    for (let i = 0; i < missing.length; i += PART_CONCURRENCY) {
-      const batch = missing.slice(i, i + PART_CONCURRENCY);
-      const parts = await Promise.all(
-        batch.map(async (ref) => [ref, await readPart(ref)] as const),
-      );
-      for (const [ref, part] of parts) actionParts.set(ref, part);
-    }
-  } else {
-    for (const ref of missing) actionParts.set(ref, await readPart(ref));
-  }
+  if (stale.length) onStale?.(stale, chainEpoch);
+  const read = await readActionParts(
+    db,
+    gateway,
+    refs.filter((ref) => !actionParts.has(ref)),
+    network,
+    chainEpoch,
+    partCache,
+  );
+  for (const [ref, part] of read) actionParts.set(ref, part);
   const actionTiesOf = groupBy(actionTies);
   const suppliedOf = groupBy(supplied);
   // Only an action that moves treasury money (or is not indexed yet) stands in for its proposals.
@@ -274,6 +268,45 @@ export async function readEntityFunds(
   return result;
 }
 
+const partKey = (
+  network: EntityNetwork,
+  chainEpoch: number | null,
+  ref: string,
+) => `${network}:${chainEpoch}:${ref}`;
+
+/** Reads each action from the gateway and keeps it; a transaction reads one at a time. */
+async function readActionParts(
+  db: Pick<DataSource, 'query'>,
+  gateway: GatewayActions,
+  refs: string[],
+  network: EntityNetwork,
+  chainEpoch: number | null,
+  partCache: EntityFundsCache,
+): Promise<Map<string, FundsPart | null>> {
+  const parts = new Map<string, FundsPart | null>();
+  if (!refs.length) return parts;
+  const tied = await gatewayRead(() => gateway.byIds(refs));
+  const size = db instanceof DataSource ? PART_CONCURRENCY : 1;
+  await inBatches(refs, size, async (ref) => {
+    const part = await readActionPart(
+      db,
+      gateway,
+      ref,
+      tied.get(ref.toLowerCase()) ?? null,
+      chainEpoch,
+      network,
+    );
+    parts.set(ref, part);
+    // An action the gateway could not place is read again next time.
+    if (part !== unknownPart)
+      partCache.set(partKey(network, chainEpoch, ref), {
+        at: Date.now(),
+        part,
+      });
+  });
+  return parts;
+}
+
 /** Every action that shares a project or a whole contract with this part. */
 const actionsBehind = ({ distributed, contracts = [] }: FundsPart) => [
   ...(distributed.availability === 'projects'
@@ -283,7 +316,7 @@ const actionsBehind = ({ distributed, contracts = [] }: FundsPart) => [
 ];
 
 /** The entity each action belongs to. Absent when nobody, or more than one, is tied to it. */
-async function readOwners(
+export async function readOwners(
   db: Pick<DataSource, 'query'>,
   network: EntityNetwork,
   refs: string[],
@@ -310,21 +343,14 @@ async function readOwners(
 }
 
 /** The one stored row a tie names, or undefined when no cycle lists it. */
-function tiedRow(tie: {
-  proposal_id: string;
-  lists: unknown[];
-}): ProposalListRow | undefined {
-  const rows = tie.lists.flatMap((list) => {
-    const parsed = proposalListSchema.safeParse(list);
+function tiedRow(tie: { rows: unknown[] }): ProposalListRow | undefined {
+  const rows = tie.rows.map((row) => {
+    const parsed = proposalListRowSchema.safeParse(row);
     if (!parsed.success)
       throw new ServiceUnavailableException(
         'The cycle proposal snapshot is invalid.',
       );
-    return parsed.data.rows.filter(
-      (r) =>
-        r.id === tie.proposal_id ||
-        r.detail?.legacyIds.includes(tie.proposal_id),
-    );
+    return parsed.data;
   });
   if (rows.length > 1)
     throw new ServiceUnavailableException('Proposal membership is ambiguous.');
@@ -391,14 +417,28 @@ async function readActionPart(
 }
 
 @Injectable()
-export class EntityFundsService {
+export class EntityFundsService implements OnApplicationBootstrap {
   private readonly partCache: EntityFundsCache = new Map();
+  /** The refs being read again behind an answer. */
+  private readonly refreshing = new Set<string>();
 
   constructor(
     @InjectDataSource() private readonly db: DataSource,
     private readonly governance: GovernanceService,
     private readonly gateway: GatewayActions,
   ) {}
+
+  /** Reads every action once at the start, so the first directory page does not wait for them. */
+  onApplicationBootstrap() {
+    void this.db
+      .query<Array<{ id: string }>>('SELECT id FROM entities')
+      .then((rows) => this.read(rows.map(({ id }) => id)))
+      .catch((error: unknown) =>
+        logger.warn(
+          `Entity funds were not read at the start: ${error instanceof Error ? error.message : 'unknown error'}`,
+        ),
+      );
+  }
 
   async read(
     entityIds: string[],
@@ -412,6 +452,34 @@ export class EntityFundsService {
       network,
       snapshot ? snapshot.chainEpoch : await this.governance.getChainEpoch(),
       this.partCache,
+      (refs, chainEpoch) => void this.refresh(refs, network, chainEpoch),
     );
+  }
+
+  /** Outside any caller's transaction, which has ended by the time this reads. */
+  private async refresh(
+    refs: string[],
+    network: EntityNetwork,
+    chainEpoch: number | null,
+  ) {
+    const due = refs.filter((ref) => !this.refreshing.has(ref));
+    if (!due.length) return;
+    for (const ref of due) this.refreshing.add(ref);
+    try {
+      await readActionParts(
+        this.db,
+        this.gateway,
+        due,
+        network,
+        chainEpoch,
+        this.partCache,
+      );
+    } catch (error) {
+      logger.warn(
+        `Entity funds keep an older read: ${error instanceof Error ? error.message : 'unknown error'}`,
+      );
+    } finally {
+      for (const ref of due) this.refreshing.delete(ref);
+    }
   }
 }

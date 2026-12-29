@@ -1,6 +1,7 @@
 import {
   actionStatus,
   type ActionWithdrawal,
+  type ActionWithPoint,
   type GatewayActions,
 } from 'src/governance/gateway-actions';
 import { anchorText } from './action-text';
@@ -16,8 +17,15 @@ export async function readActionRecord(
   chainEpoch: number | null,
 ): Promise<IndexedAction | null> {
   const match = await gateway.findWithPoint(ref);
-  if (!match) return null;
-  const { action, updatedAt, epoch } = match;
+  return match && indexedAction(gateway, match, chainEpoch);
+}
+
+/** The record of an action that is already read, with what it withdrew and says about itself. */
+export async function indexedAction(
+  gateway: GatewayActions,
+  { action, updatedAt, epoch }: ActionWithPoint,
+  chainEpoch: number | null,
+): Promise<IndexedAction> {
   const epochs = [
     ...new Set(
       [

@@ -52,15 +52,15 @@ test('back to top appears once the list is well above the view, then scrolls to 
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(
     () => ({ top, height: 0 }) as DOMRect,
   );
-  const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+  const scroll = vi.spyOn(HTMLElement.prototype, 'scrollIntoView');
   renderUi(<List />);
   const name = 'Back to top of list';
   expect(screen.queryByRole('button', { name })).toBeNull();
   top = -2000;
   fireEvent.scroll(window);
   fireEvent.click(screen.getByRole('button', { name }));
-  expect(scrollTo).toHaveBeenCalledWith(
-    expect.objectContaining({ top: window.scrollY - 2000 - 50 - 16 }),
-  );
-  expect(screen.getByTestId('list')).toHaveFocus();
+  const list = screen.getByTestId('list');
+  expect(scroll.mock.contexts).toEqual([list]);
+  expect(list).toHaveStyle({ scrollMarginTop: '66px' });
+  expect(list).toHaveFocus();
 });

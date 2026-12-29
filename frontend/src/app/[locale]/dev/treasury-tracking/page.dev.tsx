@@ -100,6 +100,13 @@ export default function TreasuryTrackingFixture() {
         <div key={String(onlyUsdm)} data-card="usdm">
           <EntityFundsFigures
             entity={{ name: 'Sample', slug: 'sample', status: 'claimed' }}
+            awards={{
+              totals: [
+                ...(onlyUsdm ? [] : [{ ticker: 'ADA', amount: '8436929.5' }]),
+                { ticker: 'USDM', amount: '791390.75' },
+              ],
+              missing: ['shared'],
+            }}
             funds={{
               kind: 'figures',
               awarded: {
