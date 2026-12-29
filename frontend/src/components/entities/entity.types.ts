@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import type { entityKinds } from '@/lib/entityDirectory';
+import type { AwardedTotals } from '@/lib/entityProfile';
 
 export type EntityKind = (typeof entityKinds)[number];
 
@@ -20,6 +21,8 @@ export type EntityReference = {
 
 /** The card's one headline figure (spec 17 section 5). */
 export type EntityCardFigure =
+  /** Every program, in each currency. */
+  | { kind: 'totals'; totals: AwardedTotals['totals'] }
   | { kind: 'awarded'; lovelace: string }
   | { kind: 'usdm'; amount: string }
   | { kind: 'not-published' }
@@ -31,6 +34,8 @@ export type EntityCardProps = {
   governanceActions: number;
   proposals: number;
   figure?: EntityCardFigure;
+  /** What the figure leaves out. */
+  missing?: AwardedTotals['missing'];
   headingLevel?: 2 | 3;
   /** Whether the entity has Project Catalyst proposals to read. */
   catalyst?: boolean;

@@ -27,6 +27,14 @@ const paidInUsdm = {
   source: { kind: 'reported', reports: [], readAt: '2026-12-28' },
   excludesShared: 1,
 };
+const awardedTotals = {
+  totals: [
+    { ticker: 'ADA', amount: '4500000000.123456' },
+    { ticker: 'USD', amount: '184000000.25' },
+    { ticker: 'USDM', amount: '791390.75' },
+  ],
+  missing: ['unpublished', 'catalyst'],
+};
 const size = (result: unknown) => JSON.stringify(result).length;
 const long = '"\\\n\u0001'.repeat(100);
 
@@ -120,6 +128,36 @@ describe('list_entities', () => {
     expect(result?.entities[1]).not.toHaveProperty('paidUsdm');
   });
 
+  test('gives every program together, and says when some awards are not counted', async () => {
+    const [first, second, ...others] = recorded.list.data;
+    const { result } = await list(
+      {},
+      {
+        ...recorded.list,
+        data: [
+          { ...first, awardedTotals },
+          { ...second, awardedTotals: { totals: [] } },
+          ...others,
+        ],
+      },
+    );
+    expect(result?.entities[0]).toMatchObject({
+      allPrograms: {
+        amountAda: '4500000000.123456',
+        amountUsd: '184000000.25',
+        amountUsdm: '791390.75',
+      },
+      incomplete: true,
+    });
+    expect(result?.entities[0]).not.toHaveProperty('awarded');
+    // Nothing to add up, and an API older than the totals: the entity's own figure.
+    for (const row of [result?.entities[1], result?.entities[2]]) {
+      expect(row?.awarded).toHaveProperty('amountAda');
+      expect(row).not.toHaveProperty('allPrograms');
+      expect(row).not.toHaveProperty('incomplete');
+    }
+  });
+
   test('fits six long names', async () => {
     const data = recorded.list.data.map((row) => ({
       ...row,
@@ -132,6 +170,7 @@ describe('list_entities', () => {
         excludesShared: 3,
       },
       paidInUsdm,
+      awardedTotals,
     }));
     const { outcome, result } = await list({}, { ...recorded.list, data });
     expect(outcome.status).toBe('ok');

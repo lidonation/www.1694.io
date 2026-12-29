@@ -403,6 +403,14 @@ export function catalystProposalIdsFor(slug: string): readonly string[] {
     : [];
 }
 
+/** Every entity with something to read on Catalyst Explorer. */
+export const catalystSlugs: readonly string[] = [
+  ...new Set([
+    ...Object.keys(catalystGroups),
+    ...Object.keys(catalystProposalLinks),
+  ]),
+];
+
 /** Whether Catalyst Explorer has anything to read for the entity. */
 export function hasCatalystProposals(slug: string): boolean {
   return (

@@ -5168,6 +5168,13 @@
       "copied": "Stake address copied",
       "viewAddress": "View address",
       "viewAddressName": "View address {address} on {destination}. Leaves 1694.io, opens in a new tab"
+    },
+    "awards": {
+      "missing": {
+        "unpublished": "Some awards have no published amount.",
+        "shared": "Leaves out awards shared with another entity.",
+        "catalyst": "Project Catalyst amounts are not included right now."
+      }
     }
   },
   "entityDirectory": {
@@ -5186,7 +5193,7 @@
     "allProfiles": "All profiles",
     "nameSort": "Name: A to Z",
     "proposalsSort": "Most proposals first",
-    "awardedSort": "Largest amount awarded first",
+    "awardedSort": "Most ada awarded first",
     "count": "{count, number} entities",
     "filteredCount": "{count, number} of {total, number} entities",
     "unknownDate": "date unavailable",
@@ -5295,9 +5302,6 @@
       "milestones": "Milestones completed",
       "milestonesValue": "{completed} of {total}",
       "stablecoin": "Paid in a stablecoin, so progress is shown as milestones completed.",
-      "paidInUsdm": "Paid in USDM",
-      "paidInUsdmNote": "Paid so far under agreements, in a US dollar stablecoin. It is not converted to ada.",
-      "excludesSharedAgreements": "{count, plural, one {Leaves out # agreement shared with another entity.} other {Leaves out # agreements shared with other entities.}}",
       "reasons": {
         "return-shared-by-cycle": "The return was made for several proposals at once, so it cannot be split between them.",
         "return-shared-by-group": "The return was made for the whole group, so it cannot be split between its proposals.",
@@ -5312,7 +5316,9 @@
       "sharedNote": "These projects also pay for actions of others. Each amount is for the whole project, and is not in the totals above.",
       "sharedPaid": "Paid to the whole project",
       "sharedLink": "View project on Sundae",
-      "sharedLinkOf": "View project on Sundae: {project}"
+      "sharedLinkOf": "View project on Sundae: {project}",
+      "allPrograms": "Awarded by all programs",
+      "allProgramsNote": "Treasury withdrawals, off-chain funding programs and Project Catalyst together. Each currency is added up on its own, and nothing is converted."
     },
     "wallets": {
       "title": "Linked wallets",
