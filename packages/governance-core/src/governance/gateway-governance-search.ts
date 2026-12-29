@@ -173,6 +173,14 @@ async function readNumberedSearch<T extends SearchFilters>(
   }
 }
 
+export const MAX_SEARCH_LENGTH = 128;
+
+/** Whether the gateway accepts these words, already trimmed. */
+export const isSearchText = (q: string) =>
+  [...q].length <= MAX_SEARCH_LENGTH &&
+  /(?:[\p{Alphabetic}\p{N}].*){2}/su.test(q) &&
+  !/\p{Cc}/u.test(q);
+
 /** Read one proposal page when the window fits; keep cursor mode for other consumers. */
 export async function searchGovernance<T extends SearchFilters>(
   gateway: Pick<BlockfrostService, 'readGatewayGovernance'>,
@@ -181,11 +189,7 @@ export async function searchGovernance<T extends SearchFilters>(
   range?: { offset: number; size: number },
 ) {
   const q = input.trim();
-  if (
-    [...q].length > 128 ||
-    !/(?:[\p{Alphabetic}\p{N}].*){2}/su.test(q) ||
-    /\p{Cc}/u.test(q)
-  )
+  if (!isSearchText(q))
     throw new BadRequestException(
       'Search requires 2–128 characters, including at least two letters or numbers.',
     );

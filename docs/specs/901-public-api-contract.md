@@ -54,8 +54,19 @@ The votes of an action need the committee, so the pods get the app's `COMMITTEE_
 `COMMITTEE_EPOCH_SEMANTICS`. While those are unset, `GET /v1/governance-actions/{id}` answers `503`. The log
 names each source that failed and why.
 
+The parameters that an action changes decide who votes on it and the thresholds. When they cannot be read, the
+answer is `503` too.
+
 These pods cannot reach IPFS. The site tries IPFS for a document the gateway has not read; here such a document
 has the state `unavailable` and the title is null.
+
+## Status of an action
+
+After the last voting epoch the chain can still ratify an action. Until it records an outcome, both routes say
+`pending`; the site's own record already says `expired`. Once an expired action is removed, the list says
+`dropped`, and the single record says `expired` with a date in `dropped`.
+
+Committee ballots are counted by seat, with the seats that did not vote, as on the site.
 
 ## What may change in `/v1`
 

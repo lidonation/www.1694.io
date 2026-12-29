@@ -1,5 +1,9 @@
 import { z } from 'zod';
 import {
+  isSearchText,
+  MAX_SEARCH_LENGTH,
+} from '../governance/gateway-governance-search';
+import {
   governanceActionStatusSchema,
   governanceActionsQuerySchema,
   governanceActionTypeSchema,
@@ -97,7 +101,9 @@ const listItem = z
 const record = z
   .object({
     ...summary,
-    status: governanceActionStatusSchema,
+    status: governanceActionStatusSchema.describe(
+      '`pending`: voting closed and the chain has not recorded the outcome. `expired`: closed without approval, also after the chain removed it. The list says `dropped` for those.',
+    ),
     lastVotingEpoch: point
       .nullable()
       .describe(
@@ -106,7 +112,11 @@ const record = z
     ratified: point.nullable().describe('Null unless it was ratified.'),
     enacted: point.nullable().describe('Null unless it was enacted.'),
     expired: point.nullable().describe('Null unless it expired.'),
-    dropped: point.nullable().describe('Null unless it was dropped.'),
+    dropped: point
+      .nullable()
+      .describe(
+        'When the chain removed it without enacting it. An expired action has this too, once it is removed.',
+      ),
     depositLovelace: lovelace.nullable(),
     votes: z.object({
       state: z
@@ -172,9 +182,14 @@ export const listGovernanceActions = defineRoute({
     type: type.describe('Only actions of this type.'),
     q: z
       .string()
-      .max(512)
+      .max(MAX_SEARCH_LENGTH, { abort: true })
+      .refine((q) => !q.trim() || isSearchText(q.trim()), {
+        message: 'Use at least two letters or numbers',
+      })
       .default('')
-      .describe('Words to find, or a governance action ID.'),
+      .describe(
+        'Words to find, with at least two letters or numbers, or a governance action ID.',
+      ),
     sort: sort.describe(
       '`ending`: voting closes soonest. `withdrawal`: largest treasury withdrawal.',
     ),

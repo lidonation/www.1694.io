@@ -66,7 +66,12 @@ export class PublicGovernanceActionsController {
   ): Promise<RouteAnswer<typeof getGovernanceAction>> {
     const found = await findAction(id, this.governance, this.gateway);
     const { action } = found;
+    // The changed parameters decide who votes and the thresholds. The tally goes on
+    // without them, so a failed read must stop here. It then reads them from the cache.
+    if (action.type === 'parameter-change')
+      await this.gateway.description(action);
     const tallies = await this.votes.tallies([action.id], {
+      includeCommitteeNonVoters: true,
       includeUnavailable: true,
     });
     const tally = tallies.get(action.id);
@@ -78,6 +83,9 @@ export class PublicGovernanceActionsController {
     )
       throw unavailable('Votes');
     const { lifecycle, votes, anchor, ...facts } = actionFacts(found, tally);
+    // Voting closed, but the chain can still ratify it. The site says expired.
+    const undecided =
+      facts.status === 'expired' && action.expired_epoch === null;
     return {
       data: {
         id: facts.id,
@@ -85,14 +93,14 @@ export class PublicGovernanceActionsController {
         certIndex: action.cert_index,
         type: facts.type,
         title: facts.title,
-        status: facts.status,
+        status: undecided ? 'pending' : facts.status,
         submitted: lifecycle.submission,
         withdrawalLovelace: action.withdrawal_total_lovelace,
         lastVotingEpoch: epochPoint(action, action.expiration_epoch, 'end'),
         ratified: lifecycle.ratification,
         enacted: lifecycle.enactment,
-        expired: lifecycle.expiry,
-        dropped: lifecycle.drop,
+        expired: undecided ? null : lifecycle.expiry,
+        dropped: epochPoint(action, action.dropped_epoch),
         depositLovelace: action.deposit_lovelace,
         votes: {
           state:

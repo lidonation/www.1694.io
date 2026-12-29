@@ -569,7 +569,9 @@ export class GatewayActions {
   }
 
   /** The action's on-chain body (`governance_description`). */
-  async description(action: GatewayAction): Promise<unknown> {
+  async description(
+    action: Pick<GatewayAction, 'tx_hash' | 'cert_index'>,
+  ): Promise<unknown> {
     const key = `description:${actionRef(action)}`;
     const cached = await this.cached<{ value: unknown }>(key);
     if (cached) return cached.value;

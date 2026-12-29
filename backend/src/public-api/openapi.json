@@ -91,11 +91,11 @@
             "name": "q",
             "in": "query",
             "required": false,
-            "description": "Words to find, or a governance action ID.",
+            "description": "Words to find, with at least two letters or numbers, or a governance action ID.",
             "schema": {
               "default": "",
               "type": "string",
-              "maxLength": 512
+              "maxLength": 128
             }
           },
           {
@@ -920,7 +920,8 @@
               "enacted",
               "expired",
               "dropped"
-            ]
+            ],
+            "description": "`pending`: voting closed and the chain has not recorded the outcome. `expired`: closed without approval, also after the chain removed it. The list says `dropped` for those."
           },
           "lastVotingEpoch": {
             "anyOf": [
@@ -975,7 +976,7 @@
                 "type": "null"
               }
             ],
-            "description": "Null unless it was dropped."
+            "description": "When the chain removed it without enacting it. An expired action has this too, once it is removed."
           },
           "depositLovelace": {
             "anyOf": [

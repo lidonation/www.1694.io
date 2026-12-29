@@ -86,6 +86,24 @@ const tally = {
   notVoted: { drep: { count: 7, lovelace: '300' } },
 };
 
+/** Nine committee ballots, one of them from a member without a seat. */
+const committee = {
+  ...tally.tallies[0],
+  body: 'committee',
+  yes: 6,
+  no: 2,
+  abstain: 1,
+  yesStakeLovelace: null,
+  noStakeLovelace: null,
+  abstainStakeLovelace: null,
+  yesPercentage: 75,
+  threshold: 66.7,
+  seatedYes: 6,
+  // The ledger counts a silent seat as No.
+  seatedNo: 2,
+  seatedAbstain: 1,
+};
+
 type Body = { data?: unknown; issues?: unknown };
 
 /** The gateway as `/v1` sees it: `broken` names the reads that fail. */
@@ -139,6 +157,11 @@ function fakeGateway(broken: Set<string>, rows: () => GatewayAction[]) {
         });
       },
     ),
+    getProposal: vi.fn(async () => {
+      await Promise.resolve();
+      check('proposal detail');
+      return { governance_description: null };
+    }),
     getProposalWithdrawals: vi.fn(async () => {
       await Promise.resolve();
       check('withdrawals');
@@ -315,6 +338,61 @@ describe('governance actions on /v1', () => {
     expect(JSON.stringify(data)).not.toContain('not for the public');
   });
 
+  it('counts the committee by seat, as the site does', async () => {
+    tallies.mockImplementation(
+      (_: unknown, options: { includeCommitteeNonVoters?: boolean }) =>
+        Promise.resolve(
+          new Map([
+            [
+              ID,
+              {
+                ...tally,
+                tallies: [committee],
+                ...(options.includeCommitteeNonVoters && {
+                  committeeDidNotVote: 1,
+                }),
+              },
+            ],
+          ]),
+        ),
+    );
+    const { body } = await get(`/v1/governance-actions/${ID}`);
+    expect(body.data).toMatchObject({
+      votes: {
+        bodies: [
+          { body: 'committee', yes: 6, no: 1, abstain: 1, didNotVote: 1 },
+        ],
+      },
+    });
+  });
+
+  it('does not call an action expired before the chain does', async () => {
+    const undecided = { ...action, ratified_epoch: null, enacted_epoch: null };
+    rows = [undecided];
+    const { body } = await get(`/v1/governance-actions/${ID}`);
+    expect(body.data).toMatchObject({
+      status: 'pending',
+      expired: null,
+      dropped: null,
+    });
+
+    rows = [{ ...undecided, expired_epoch: 98, dropped_epoch: 99 }];
+    const { body: removed } = await get(`/v1/governance-actions/${ID}`);
+    expect(removed.data).toMatchObject({
+      status: 'expired',
+      expired: { epoch: 98 },
+      dropped: { epoch: 99 },
+    });
+  });
+
+  it('answers 503 when the parameters an action changes cannot be read', async () => {
+    rows = [{ ...action, governance_type: 'parameter_change' }];
+    broken.add('proposal detail');
+    expect((await get(`/v1/governance-actions/${ID}`)).status).toBe(503);
+    broken.clear();
+    expect((await get(`/v1/governance-actions/${ID}`)).status).toBe(200);
+  });
+
   it('answers an empty list only when nothing matches', async () => {
     rows = [];
     const { status, body } = await get('/v1/governance-actions');
@@ -375,6 +453,8 @@ describe('governance actions on /v1', () => {
     ['status=open', 'status'],
     ['type=treasury', 'type'],
     ['sort=random', 'sort'],
+    ['q=a', 'q'],
+    [`q=${'a'.repeat(129)}`, 'q'],
   ])('refuses ?%s and names the input', async (query, name) => {
     const { status, headers, body } = await get(
       `/v1/governance-actions?${query}`,
