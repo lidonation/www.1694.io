@@ -1,8 +1,10 @@
 import { Suspense, type ReactNode } from 'react';
+import { AppNotices } from './AppNotices';
 import { SiteNotice } from './SiteDisplay';
 import { ShellFooter, ShellHeader } from './shellParts';
 import { ReportProvider } from '@/components/reports/ReportProvider';
 import { ActionPageNavigation } from '@/components/governance/ActionPageNavigation';
+import { SavedCopyNotice } from '@/components/offline/SavedCopyNotice';
 import { Container } from './Container';
 import { RouteCloud } from './RouteCloud';
 import { RecentVisitTracker } from '@/components/search/RecentVisitTracker';
@@ -31,6 +33,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           <ShellHeader />
         </Suspense>
         <SiteNotice />
+        <SavedCopyNotice />
         <ReportProvider>
           <main
             id="content"
@@ -56,9 +59,13 @@ export function AppShell({ children }: { children: ReactNode }) {
             <ShellFooter />
           </Suspense>
         </ReportProvider>
-        <Suspense fallback={null}>
-          <TransactionTracker />
-        </Suspense>
+        {/* Sticky, not fixed: at the end of the page it rests below the footer. */}
+        <div className="shell-dock pointer-events-none sticky z-20 print:hidden">
+          <AppNotices />
+          <Suspense fallback={null}>
+            <TransactionTracker />
+          </Suspense>
+        </div>
       </div>
     </>
   );

@@ -23,6 +23,7 @@ import { EntityMerges1796425500000 } from '../migrations/1796425500000-EntityMer
 import { EntityTieRoles1797001008000 } from '../migrations/1797001008000-EntityTieRoles';
 import { BudgetUpstreamStorage1797001009000 } from '../migrations/1797001009000-BudgetUpstreamStorage';
 import { EntityDRepLinks1798200838000 } from '../migrations/1798200838000-EntityDRepLinks';
+import { entityFunds, type FundsPart } from './entity-funds';
 import { EntityFundsService } from './entity-funds.service';
 import { EntityProfileService } from './entity-profile.service';
 
@@ -49,14 +50,18 @@ describe.skipIf(!url)('entity profile reads and the connection pool', () => {
         connectionTimeoutMillis: 10_000,
       },
     }).initialize();
-  const serviceOn = (pool: DataSource) => {
+  const serviceOn = (
+    pool: DataSource,
+    gateway = {} as never,
+    funds?: Pick<EntityFundsService, 'read'>,
+  ) => {
     const governance = { getChainEpoch: () => Promise.resolve(601) } as never;
-    const gateway = {} as never;
     return new EntityProfileService(
       pool,
       new ConfigService({ CARDANO_NETWORK: 'mainnet' }),
       governance,
-      new EntityFundsService(pool, governance, gateway),
+      (funds as EntityFundsService) ??
+        new EntityFundsService(pool, governance, gateway),
       gateway,
       new FundingGroupsService(pool),
       new SyncedProposalsReader(pool),
@@ -122,6 +127,77 @@ describe.skipIf(!url)('entity profile reads and the connection pool', () => {
     await expect(
       service.proposals('pool', { page: 1, pageSize: 3 }),
     ).resolves.toMatchObject(page);
+  });
+
+  it('names the actions behind the awards, and keeps an award whose title is unknown (#908)', async () => {
+    db = await connect(1);
+    const known = `${'1'.repeat(64)}#0`;
+    const unknown = `${'2'.repeat(64)}#0`;
+    const award = (id: string, lovelace: bigint): FundsPart => {
+      const awarded = {
+        availability: 'measured' as const,
+        lovelace,
+        readAt: '2026-12-01',
+        source: null,
+        verified: true,
+      };
+      return {
+        awarded,
+        distributed: awarded,
+        returned: awarded,
+        from: { kind: 'action', id, title: null },
+      };
+    };
+    const [tx_hash] = known.split('#');
+    const gateway = {
+      byIds: vi.fn(() =>
+        Promise.resolve(
+          new Map([
+            [
+              known,
+              {
+                tx_hash,
+                cert_index: 0,
+                governance_type: 'treasury_withdrawals',
+                status: 'enacted',
+                submitted_at: null,
+                expiration: 606,
+                anchor_url: 'https://example.org/1.jsonld',
+                anchor_hash: 'hash1',
+              },
+            ],
+          ]),
+        ),
+      ),
+      anchor: vi.fn(() =>
+        Promise.resolve({
+          state: 'match',
+          document: { body: { title: 'Fund the node' } },
+        }),
+      ),
+    };
+    const funds = entityFunds([
+      award(known, 1_000_000n),
+      award(unknown, 2_000_000n),
+    ]);
+    const profile = await serviceOn(db, gateway as never, {
+      read: () => Promise.resolve(new Map([['ent_pool', funds]])),
+    }).read('pool');
+    const ada = (amount: string) => ({ ticker: 'ADA', amount });
+    expect(profile).toMatchObject({
+      awardedTotals: { totals: [ada('3')] },
+      awardItems: [
+        { kind: 'action', id: unknown, title: null, amount: ada('2') },
+        {
+          kind: 'action',
+          id: known,
+          title: 'Fund the node',
+          amount: ada('1'),
+        },
+      ],
+    });
+    expect(profile).not.toHaveProperty('chainEpoch');
+    expect(profile).not.toHaveProperty('funds.awards');
   });
 
   it('more reads than connections all finish', async () => {

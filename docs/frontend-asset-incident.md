@@ -25,6 +25,9 @@ of the December 2026 incident, not a confirmed account of its initial trigger.
   in `frontend/public/`, with a 404 marked `Cache-Control: no-store` (the
   rewrites in `frontend/next.config.js`). A 404 cached before that change
   stays at the edge until it is purged.
+* The service worker ([spec](specs/895-offline-page-and-updates.md)) asks the network
+  for every build file and uses its own copy only without a connection, so it can
+  neither hide a repaired file nor keep an error.
 * As a second guard, a Cloudflare Cache Rule can refuse to store errors. Scope
   it to `www.1694.io` and paths starting with `/_next/static/`. Preserve origin
   TTLs for successful hashed assets, set an Edge TTL override of **No store**

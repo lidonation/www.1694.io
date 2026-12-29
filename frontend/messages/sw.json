@@ -5318,7 +5318,20 @@
       "sharedLink": "Tazama mradi kwenye Sundae",
       "sharedLinkOf": "Tazama mradi kwenye Sundae: {project}",
       "allPrograms": "Kilichotolewa na programu zote",
-      "allProgramsNote": "Fedha zilizotolewa kwenye hazina, programu za ufadhili nje ya mnyororo na Project Catalyst kwa pamoja. Kila sarafu imejumlishwa peke yake, na hakuna kilichobadilishwa."
+      "allProgramsNote": "Fedha zilizotolewa kwenye hazina, programu za ufadhili nje ya mnyororo na Project Catalyst kwa pamoja. Kila sarafu imejumlishwa peke yake, na hakuna kilichobadilishwa.",
+      "breakdown": {
+        "show": "Kinachounda jumla hii",
+        "showOf": "Kinachounda jumla hii: {metric}",
+        "action": "Hatua ya utawala",
+        "proposal": "Pendekezo nje ya mnyororo",
+        "entity": "Imeripotiwa na {name}",
+        "catalyst": "Mapendekezo ya Project Catalyst",
+        "notCounted": {
+          "unpublished": "Haijahesabiwa: hakuna kiasi kilichochapishwa",
+          "shared": "Haijahesabiwa: inashirikiwa na taasisi nyingine",
+          "catalyst": "Haijahesabiwa: kiasi hakikuweza kusomwa"
+        }
+      }
     },
     "wallets": {
       "title": "Pochi zilizounganishwa",
@@ -8501,6 +8514,27 @@
         "app": "Programu yako ya AI huona mazungumzo yako yote. Sera ya faragha ya mtengenezaji wake ndiyo inayotumika kwa hilo."
       }
     }
+  },
+  "offlinePage": {
+    "title": "1694.io haipatikani",
+    "body": "Angalia muunganisho wako wa intaneti, kisha ujaribu tena.",
+    "retry": "Jaribu tena"
+  },
+  "appNotices": {
+    "offlineTitle": "Hauko mtandaoni",
+    "offlineBody": "Unachokiona huenda kimepitwa na wakati, na baadhi ya mambo hayatafanya kazi hadi uunganishwe tena.",
+    "updateTitle": "Toleo jipya linapatikana",
+    "updateBody": "Pakia ukurasa upya ili ulitumie.",
+    "reload": "Pakia ukurasa upya",
+    "later": "Baadaye",
+    "savedTitle": "Ilihifadhiwa {time}",
+    "savedBody": "Unasoma nakala iliyohifadhiwa kwenye kifaa hiki.",
+    "savedOld": "Huenda imepitwa na wakati.",
+    "savedHidden": "Kura, kiasi cha fedha na takwimu nyingine ni za zamani mno kuonyeshwa. Unganisha mtandao ili kuzisasisha.",
+    "savedStale": "Baadhi ya takwimu zilikuwa tayari zimepitwa na wakati zilipohifadhiwa.",
+    "savedUpdate": "Sasisha",
+    "savedUpdateFailed": "Bado hakuna muunganisho. Jaribu tena baadaye.",
+    "needsConnection": "Inahitaji muunganisho"
   },
   "fundingFigures": {
     "requested": "Kilichoombwa",

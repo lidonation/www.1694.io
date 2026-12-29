@@ -94,6 +94,16 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
           router?.push(href);
         });
       },
+      requestReload(prepare) {
+        const asked = !!blockingGuard();
+        request(undefined, () =>
+          prepare(() => {
+            // Work started since then has not been asked about.
+            suppressUnload.current = asked;
+            location.reload();
+          }),
+        );
+      },
       register(guard) {
         guards.current.add(guard);
         setHasGuards(true);
@@ -110,7 +120,7 @@ export function UnsavedChangesProvider({ children }: { children: ReactNode }) {
         guards.current.forEach((guard) => guard.markSaved());
       },
     }),
-    [request, router],
+    [blockingGuard, request, router],
   );
   const guardedRouter = useMemo(
     () =>

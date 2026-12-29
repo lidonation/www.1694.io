@@ -1,4 +1,6 @@
 import { ConfigService } from '@nestjs/config';
+import type { RuntimeConfigService } from 'src/runtime-config/runtime-config.service';
+import { runtimeSetting } from 'src/runtime-config/runtime-settings.contract';
 import { z } from 'zod';
 import { proxyList } from '../common/validation/env.schema';
 
@@ -43,3 +45,19 @@ export const publicApiLimit = (
   config: ConfigService,
   name: keyof typeof limits,
 ): number => limits[name].parse(config.get(name));
+
+/**
+ * The app's switches as they were deployed. These pods do not read the live
+ * settings, so a change made there reaches them with the next deploy.
+ */
+export const deployedSettings = (
+  config: ConfigService,
+): Pick<RuntimeConfigService, 'isEnabled'> => ({
+  isEnabled(id) {
+    const env = new Proxy(
+      {},
+      { get: (_, key) => config.get<string>(String(key)) },
+    );
+    return runtimeSetting(id).baseline(env, config.get('CARDANO_NETWORK'));
+  },
+});

@@ -896,6 +896,10 @@ test.each([
       </NextIntlClientProvider>,
     );
     expect(screen.getByText(title)).toBeVisible();
+    // A comparison without its texts never replaces a good saved copy.
+    expect(window.document.querySelector('[data-offline-copy]') !== null).toBe(
+      state !== 'unavailable',
+    );
     expect(errors.mock.calls.flat().join(' ')).not.toMatch(
       /cannot (contain|be a descendant)/,
     );

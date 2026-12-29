@@ -1,0 +1,16 @@
+/*
+  A saved page whose figures are too old to show (#897). The service worker sets
+  the attribute in the HTML, so nothing old is painted first. Only what is marked
+  as text stays: a figure nobody marked is hidden, not shown.
+*/
+html[data-saved-old]
+  main
+  *:not([data-offline-text], [data-offline-text] *, :has([data-offline-text])) {
+  display: none !important;
+}
+/* Without `:has()` the text cannot be told apart, so nothing is shown. */
+@supports not selector(:has(*)) {
+  html[data-saved-old] main {
+    display: none;
+  }
+}

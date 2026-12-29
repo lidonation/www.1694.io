@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Field, FieldLabel, FieldDescription } from '@ui-sdk/react/field';
 import { FileInputDropzone } from '@ui-sdk/react/file-input';
 import { ComposerImageUpload } from '@/components/molecules/ComposerImageUpload';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 import { cx } from '@/components/ui/classes';
 import { MarkdownEditor } from '@/components/editor/MarkdownEditor';
@@ -240,7 +241,7 @@ export function ProposalCommentComposer({
           </p>
           <div className="gap-space-2 flex flex-wrap items-center">
             {canPublish && (
-              <Button
+              <OnlineButton
                 type="submit"
                 disabled={uploading}
                 pending={pending}
@@ -248,16 +249,16 @@ export function ProposalCommentComposer({
                 data-agent-confirm={t('publish')}
               >
                 {t(error ? 'retry' : 'publish')}
-              </Button>
+              </OnlineButton>
             )}
             {!canPublish && error !== 'closed' && (
-              <Button
+              <OnlineButton
                 pending={signing}
                 pendingLabel={t('signing')}
                 onClick={() => void signIn()}
               >
                 {t('govtoolSignIn')}
-              </Button>
+              </OnlineButton>
             )}
             {!!text.trim() && (
               <Button

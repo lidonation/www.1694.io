@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useLocale } from 'next-intl';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { SingleChoiceQuestion } from '@/components/surveys/SingleChoiceQuestion';
@@ -344,7 +345,7 @@ export function PollResponse({
           })}
         </p>
         {identity()}
-        <Button
+        <OnlineButton
           disabled={!choice || unchangedChoice}
           onClick={(event) => {
             setOperation(changing ? 'change' : 'new');
@@ -352,7 +353,7 @@ export function PollResponse({
           }}
         >
           {t(changing ? 'changeReviewButton' : 'reviewButton')}
-        </Button>
+        </OnlineButton>
         {changing ? (
           <Button
             variant="text"
@@ -392,7 +393,7 @@ export function PollResponse({
         {!isClosed && !canChange ? <p>{t('changeUnavailable')}</p> : null}
         {!isClosed && !canWithdraw ? <p>{t('withdrawUnavailable')}</p> : null}
         {canChange ? (
-          <Button
+          <OnlineButton
             variant="secondary"
             onClick={() => {
               setOperation('change');
@@ -402,10 +403,10 @@ export function PollResponse({
             }}
           >
             {t('changeButton')}
-          </Button>
+          </OnlineButton>
         ) : null}
         {canWithdraw ? (
-          <Button
+          <OnlineButton
             variant="text"
             onClick={(event) => {
               setOperation('withdraw');
@@ -414,10 +415,10 @@ export function PollResponse({
             }}
           >
             {t('withdrawButton')}
-          </Button>
+          </OnlineButton>
         ) : null}
         {e?.reason === 'govtool_sign_in_needed' && !isClosed ? (
-          <Button onClick={signIn}>{t('govtoolSignIn')}</Button>
+          <OnlineButton onClick={signIn}>{t('govtoolSignIn')}</OnlineButton>
         ) : null}
         <Button href={resultHref} variant="text">
           {t(isClosed ? 'finalResult' : 'result')}
@@ -431,10 +432,10 @@ export function PollResponse({
           {isClosed ? t('closedReadOnly') : (e?.reasonText ?? t('unavailable'))}
         </p>
         {e?.reason === 'signed_out' && !isClosed ? (
-          <Button onClick={onSignIn}>{t('signIn')}</Button>
+          <OnlineButton onClick={onSignIn}>{t('signIn')}</OnlineButton>
         ) : null}
         {e?.reason === 'govtool_sign_in_needed' && !isClosed ? (
-          <Button onClick={signIn}>{t('govtoolSignIn')}</Button>
+          <OnlineButton onClick={signIn}>{t('govtoolSignIn')}</OnlineButton>
         ) : null}
         {(!e ||
           e.reason === 'unavailable' ||
@@ -493,13 +494,13 @@ export function PollResponse({
           <>
             {displayState === 'review' ? (
               <>
-                <Button
+                <OnlineButton
                   data-agent-confirm={t(copy.publish)}
                   disabled={!canAct || !choice}
                   onClick={send}
                 >
                   {t(copy.publish)}
-                </Button>
+                </OnlineButton>
                 <Button variant="text" onClick={close}>
                   {t('back')}
                 </Button>
@@ -507,13 +508,13 @@ export function PollResponse({
             ) : null}
             {displayState === 'withdraw' ? (
               <>
-                <Button
+                <OnlineButton
                   data-agent-confirm={t('withdrawConfirm')}
                   onClick={send}
                   disabled={!canWithdraw}
                 >
                   {t('withdrawConfirm')}
-                </Button>
+                </OnlineButton>
                 <Button variant="text" onClick={close}>
                   {t('keepResponse')}
                 </Button>
@@ -538,7 +539,7 @@ export function PollResponse({
               </Button>
             ) : null}
             {displayState === 'ended' ? (
-              <Button onClick={signIn}>{t('govtoolSignIn')}</Button>
+              <OnlineButton onClick={signIn}>{t('govtoolSignIn')}</OnlineButton>
             ) : null}
             {displayState &&
             ![

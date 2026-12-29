@@ -1,6 +1,6 @@
 {
   "name": "frontend",
-  "version": "2.57.0",
+  "version": "2.58.0",
   "private": true,
   "scripts": {
     "dev": "next dev --webpack",
@@ -44,6 +44,8 @@
     "test:poll-response-browser": "node scripts/test-poll-response-browser.mjs",
     "test:production-smoke": "cypress run --browser chrome --config-file cypress.production-smoke.config.ts",
     "test:entities-directory-browser": "node scripts/test-entities-directory-browser.mjs",
+    "test:offline-browser": "node scripts/test-offline-browser.mjs",
+    "test:saved-pages-browser": "node scripts/test-saved-pages-browser.mjs",
     "test:mbo-directory": "node scripts/test-mbo-directory.mjs"
   },
   "dependencies": {

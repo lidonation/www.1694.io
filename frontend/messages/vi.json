@@ -5318,7 +5318,20 @@
       "sharedLink": "Xem dự án trên Sundae",
       "sharedLinkOf": "Xem dự án trên Sundae: {project}",
       "allPrograms": "Được trao từ mọi chương trình",
-      "allProgramsNote": "Tổng các khoản rút ngân quỹ, chương trình tài trợ ngoài chuỗi và Project Catalyst. Mỗi loại tiền được cộng riêng và không quy đổi."
+      "allProgramsNote": "Tổng các khoản rút ngân quỹ, chương trình tài trợ ngoài chuỗi và Project Catalyst. Mỗi loại tiền được cộng riêng và không quy đổi.",
+      "breakdown": {
+        "show": "Các khoản tạo nên tổng này",
+        "showOf": "Các khoản tạo nên tổng này: {metric}",
+        "action": "Hành động quản trị",
+        "proposal": "Đề xuất ngoài chuỗi",
+        "entity": "Do {name} báo cáo",
+        "catalyst": "Các đề xuất Project Catalyst",
+        "notCounted": {
+          "unpublished": "Không tính: chưa công bố số tiền",
+          "shared": "Không tính: được chia sẻ với tổ chức khác",
+          "catalyst": "Không tính: không đọc được số tiền"
+        }
+      }
     },
     "wallets": {
       "title": "Ví đã liên kết",
@@ -8501,6 +8514,27 @@
         "app": "Ứng dụng AI của bạn thấy toàn bộ cuộc trò chuyện. Chính sách quyền riêng tư của nhà cung cấp ứng dụng áp dụng cho việc đó."
       }
     }
+  },
+  "offlinePage": {
+    "title": "Không thể kết nối tới 1694.io",
+    "body": "Hãy kiểm tra kết nối internet của bạn rồi thử lại.",
+    "retry": "Thử lại"
+  },
+  "appNotices": {
+    "offlineTitle": "Bạn đang ngoại tuyến",
+    "offlineBody": "Nội dung bạn thấy có thể đã cũ và một số chức năng sẽ không hoạt động cho đến khi bạn kết nối lại.",
+    "updateTitle": "Đã có phiên bản mới",
+    "updateBody": "Tải lại trang để sử dụng.",
+    "reload": "Tải lại trang",
+    "later": "Để sau",
+    "savedTitle": "Đã lưu lúc {time}",
+    "savedBody": "Bạn đang đọc bản sao được lưu trên thiết bị này.",
+    "savedOld": "Nội dung có thể đã cũ.",
+    "savedHidden": "Phiếu bầu, số tiền và các số liệu khác đã quá cũ để hiển thị. Hãy kết nối để cập nhật.",
+    "savedStale": "Một số số liệu đã cũ ngay từ khi được lưu.",
+    "savedUpdate": "Cập nhật",
+    "savedUpdateFailed": "Vẫn chưa có kết nối. Hãy thử lại sau.",
+    "needsConnection": "Cần có kết nối"
   },
   "fundingFigures": {
     "requested": "Đã yêu cầu",

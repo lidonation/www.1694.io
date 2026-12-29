@@ -13,6 +13,8 @@ export const READABLE_TABLES = [
   // The live `public-api` switch.
   'runtime_config_revision',
   'runtime_config_source',
+  'constitution_texts',
+  'committee_member_names',
 ];
 
 /** Whether the database has every migration of this image. A newer one is fine. */

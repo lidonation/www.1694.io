@@ -129,11 +129,13 @@ cache:
         - ci/check-cardano-settings.sh
         - ci/prepare-cardano-env.sh
         - ci/prepare-community-feedback-env.sh
+        - ci/add-github-read-token.sh
         - ci/select-kube-context.sh
         - .dockerignore
         - backend/src/activity/activity.types.ts
         - backend/src/common/drep-votes.types.ts
         - backend/src/common/drep-timeline.contract.ts
+        - backend/src/common/offline-allowlist.contract.ts
         - packages/action-surveys/src/transaction-attribution.contract.ts
         - backend/src/attachment/upload-contract.ts
         - backend/src/interactions/source-ceiling.ts
@@ -173,6 +175,7 @@ cache:
         - ci/check-cardano-settings.sh
         - ci/prepare-cardano-env.sh
         - ci/prepare-community-feedback-env.sh
+        - ci/add-github-read-token.sh
         - ci/select-kube-context.sh
         - .dockerignore
       interruptible: false
@@ -201,6 +204,7 @@ cache:
         - ci/check-cardano-settings.sh
         - ci/prepare-cardano-env.sh
         - ci/prepare-community-feedback-env.sh
+        - ci/add-github-read-token.sh
         - ci/select-kube-context.sh
         - .dockerignore
       interruptible: false
@@ -228,6 +232,7 @@ cache:
         - ci/check-cardano-settings.sh
         - ci/prepare-cardano-env.sh
         - ci/prepare-community-feedback-env.sh
+        - ci/add-github-read-token.sh
         - ci/select-kube-context.sh
         - ci/resolve-service-tags.sh
         - ci/resolve-release-version.sh
@@ -235,6 +240,7 @@ cache:
         - backend/src/activity/activity.types.ts
         - backend/src/common/drep-votes.types.ts
         - backend/src/common/drep-timeline.contract.ts
+        - backend/src/common/offline-allowlist.contract.ts
         - packages/action-surveys/src/transaction-attribution.contract.ts
         - backend/src/attachment/upload-contract.ts
         - backend/src/interactions/source-ceiling.ts
@@ -403,6 +409,7 @@ app-preview:
 
       sh ci/prepare-cardano-env.sh "$ENV_FILE_QUEUE" queue-backend/.env.production
       cp queue-backend/.env.production ./chart/queue_env
+      sh ci/add-github-read-token.sh ./chart/queue_env
 
       if [ -n "$GLOBAL_ENV_FILE" ]; then cp "$GLOBAL_ENV_FILE" ./chart/global_env; else touch ./chart/global_env; fi
 
@@ -514,6 +521,7 @@ production:
 
       sh ci/prepare-cardano-env.sh "$ENV_FILE_QUEUE" queue-backend/.env.production
       cp queue-backend/.env.production ./chart/queue_env
+      sh ci/add-github-read-token.sh ./chart/queue_env
 
       if [ -n "$GLOBAL_ENV_FILE" ]; then cp "$GLOBAL_ENV_FILE" ./chart/global_env; else touch ./chart/global_env; fi
 
@@ -666,6 +674,7 @@ test_deploy_config:
     - sh ci/tests/chart-budget-upstream.test.sh
     - sh ci/tests/chart-claim-mail.test.sh
     - sh ci/tests/community-feedback-env.test.sh
+    - sh ci/tests/add-github-read-token.test.sh
     - sh ci/tests/chart-voting-center-wallet.test.sh
     - sh ci/tests/chart-adder-notifications.test.sh
     - sh ci/tests/chart-govtool-archive.test.sh

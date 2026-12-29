@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useAuth } from '@/context/authContext';
 import { sessionGeneration } from '@/auth/sessionState';
 import { Link } from '@/navigation';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { Badge } from '@/components/ui/Badge';
@@ -193,7 +194,9 @@ function NoteReader({
           </p>
           <div className="gap-space-3 flex flex-wrap">
             {!signedIn && (
-              <Button onClick={() => requestSignIn()}>{t('signIn')}</Button>
+              <OnlineButton onClick={() => requestSignIn()}>
+                {t('signIn')}
+              </OnlineButton>
             )}
             <Button href={allNotes} variant="secondary">
               {t('allNotes')}

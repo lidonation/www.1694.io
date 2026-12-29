@@ -25,6 +25,7 @@ import {
 import { locateDRepGovAction } from '@/services/requests/getDRepGovActionsVotes';
 import { VoteRationaleEntry, VotesOwnerBand } from './OwnerVoteRationale';
 import { BudgetBallotRows } from './BudgetBallotRows';
+import { useSavedView } from '@/lib/offline/savedView';
 import { useDrepBudgetBallots } from '@/hooks/useDrepBudgetBallots';
 import { VoteSplitBar } from './VoteSplitBar';
 import { GovernanceReferenceCard } from '@/components/governance/GovernanceReferenceCard';
@@ -334,7 +335,9 @@ export function VotesComposition({
     );
   const rows = data?.data ?? [];
   const current = !placeholder && data;
-  const freshness = votesFreshness(data, now);
+  // A saved copy is judged as it was when it was saved (#897).
+  const saved = useSavedView();
+  const freshness = votesFreshness(data, saved?.savedAt ?? now);
   const filtered = Object.keys(state.filters).length > 0;
   const pageEnd = Boolean(
     current && rows.length === 0 && state.page > Math.max(1, data.totalPages),

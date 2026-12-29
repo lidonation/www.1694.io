@@ -1,10 +1,10 @@
 import type { GovernanceSession } from '@/auth/governanceSession';
 import axiosInstance from '@/services/axiosInstance';
+import { WORKER } from '@/lib/appWorker';
 import { responseStatus } from '@/services/requests/votingCenter';
 import { sessionBody, settingBody } from './notificationSession';
 
 const PATH = '/voting-center/push/browser';
-const WORKER = '/push-worker.js';
 
 /** Why the browser itself did not connect; the API's refusals keep their HTTP status. */
 export type BrowserPushReason = 'blocked' | 'dismissed' | 'refused';

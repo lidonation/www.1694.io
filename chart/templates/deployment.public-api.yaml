@@ -20,6 +20,8 @@ spec:
       maxUnavailable: 0
   template:
     metadata:
+      annotations:
+        checksum/analytics: {{ include (print $.Template.BasePath "/configmap.analytics.yaml") . | sha256sum | quote }}
       labels: {{- include "www-1694.publicApi.labels" . | nindent 8 }}
     spec:
       automountServiceAccountToken: false
@@ -56,6 +58,15 @@ spec:
               valueFrom:
                 secretKeyRef:
                   name: "{{ $.Chart.Name }}-backend-secrets"
+                  key: {{ . }}
+                  optional: true
+            {{- end }}
+            {{- /* The app's switches for the delegation figures. A figure that is off is null in /v1, with the reason. */}}
+            {{- range list "DELEGATION_COUNT_ENABLED" "DELEGATION_SIZES_ENABLED" "DELEGATION_MOVEMENTS_ENABLED" "DELEGATION_STAKE_ENABLED" "PREVIEW_DELEGATION_STAKE_ENABLED" }}
+            - name: {{ . }}
+              valueFrom:
+                configMapKeyRef:
+                  name: "{{ $.Chart.Name }}-analytics"
                   key: {{ . }}
                   optional: true
             {{- end }}

@@ -5318,7 +5318,20 @@
       "sharedLink": "在 Sundae 上查看项目",
       "sharedLinkOf": "在 Sundae 上查看项目：{project}",
       "allPrograms": "所有项目授予总额",
-      "allProgramsNote": "国库提款、链下资助项目与 Project Catalyst 的合计。各币种分别相加，不做换算。"
+      "allProgramsNote": "国库提款、链下资助项目与 Project Catalyst 的合计。各币种分别相加，不做换算。",
+      "breakdown": {
+        "show": "此合计的构成",
+        "showOf": "此合计的构成：{metric}",
+        "action": "治理行动",
+        "proposal": "链下提案",
+        "entity": "由 {name} 报告",
+        "catalyst": "Project Catalyst 提案",
+        "notCounted": {
+          "unpublished": "未计入：未公布金额",
+          "shared": "未计入：与其他实体共享",
+          "catalyst": "未计入：无法读取金额"
+        }
+      }
     },
     "wallets": {
       "title": "已关联钱包",
@@ -8501,6 +8514,27 @@
         "app": "你的 AI 应用可以看到你的全部对话，这适用其开发商的隐私政策。"
       }
     }
+  },
+  "offlinePage": {
+    "title": "无法连接 1694.io",
+    "body": "请检查您的网络连接，然后重试。",
+    "retry": "重试"
+  },
+  "appNotices": {
+    "offlineTitle": "您已离线",
+    "offlineBody": "您看到的内容可能不是最新的，部分功能在重新连接之前无法使用。",
+    "updateTitle": "有新版本可用",
+    "updateBody": "重新加载页面即可使用。",
+    "reload": "重新加载页面",
+    "later": "稍后",
+    "savedTitle": "保存于 {time}",
+    "savedBody": "您正在阅读保存在此设备上的副本。",
+    "savedOld": "内容可能已过时。",
+    "savedHidden": "投票、金额等数据太旧，无法显示。请连接网络以更新。",
+    "savedStale": "部分数据在保存时就已不是最新。",
+    "savedUpdate": "更新",
+    "savedUpdateFailed": "仍无法连接。请稍后重试。",
+    "needsConnection": "需要网络连接"
   },
   "fundingFigures": {
     "requested": "申请额",

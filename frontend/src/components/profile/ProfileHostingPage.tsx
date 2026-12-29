@@ -32,6 +32,7 @@ import { postPreparedProfileMetadata } from '@/services/requests/postPreparedPro
 import { postMetadata } from '@/services/requests/postMetadata';
 import { getSingleDRepViaVoterId } from '@/services/requests/getSingleDrepViaVoterId';
 import { getSessionClaimedProfiles } from '@/services/requests/getSessionClaimedProfiles';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 import { ProfileHostingView } from './ProfileHostingView';
 import { ProfileRoleSigning } from './ProfileRoleSigning';
@@ -209,7 +210,9 @@ export default function ProfileHostingPage() {
       <section className="gap-space-4 p-space-5 flex flex-col">
         <h1 className="type-title-xl">{t('sessionTitle')}</h1>
         <p>{t('sessionBody')}</p>
-        <Button onClick={() => requestSignIn()}>{t('signIn')}</Button>
+        <OnlineButton onClick={() => requestSignIn()}>
+          {t('signIn')}
+        </OnlineButton>
       </section>
     );
   if (owner.network !== CONFIGURED_NETWORK_ID)

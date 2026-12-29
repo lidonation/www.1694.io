@@ -18,6 +18,7 @@ vi.mock('@/components/profiles/ProfilePageClient', () => ({
 // Never settles, so the page must render without waiting for the markup.
 vi.mock('@/lib/profileMetadata', () => ({
   profileTabGraph: () => new Promise(() => {}),
+  loadPublicDRep: () => new Promise(() => {}),
 }));
 
 const show = () =>

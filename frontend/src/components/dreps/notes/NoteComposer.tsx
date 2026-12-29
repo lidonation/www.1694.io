@@ -26,6 +26,7 @@ import { useAccountDraftKey } from '@/hooks/useAccountDraftKey';
 import { useUnsavedChanges } from '@/hooks/useUnsavedChanges';
 import { useGlobalNotifications } from '@/context/globalNotificationContext';
 import { sessionGeneration } from '@/auth/sessionState';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 import { Tabs } from '@/components/ui/Tabs';
 import { Modal } from '@/components/ui/Modal';
@@ -1013,7 +1014,7 @@ export function NoteComposer({
           }}
         />
         <div className="gap-space-3 flex flex-wrap items-center">
-          <Button
+          <OnlineButton
             type="submit"
             pending={busy}
             disabled={conflict}
@@ -1022,7 +1023,7 @@ export function NoteComposer({
             data-agent-confirm={t('publishConfirm')}
           >
             {actionLabel}
-          </Button>
+          </OnlineButton>
           {edit && (
             <DeleteNote
               id={edit.id}

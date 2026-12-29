@@ -11,6 +11,7 @@ import {
 import { Textarea } from '@ui-sdk/react/textarea';
 import { Field } from '@/components/ui/Field';
 import { Checkbox } from '@/components/ui/Checkbox';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 import { Alert } from '@/components/ui/Alert';
 import { inputBase } from '@/components/ui/classes';
@@ -250,7 +251,7 @@ export function EntityClaimForm({
             </div>
           </dl>
           <div className="gap-space-3 flex flex-wrap">
-            <Button
+            <OnlineButton
               type="submit"
               disabled={!codeReady}
               pending={pending}
@@ -258,7 +259,7 @@ export function EntityClaimForm({
               data-agent-confirm={t('send')}
             >
               {t('send')}
-            </Button>
+            </OnlineButton>
             <Button
               variant="secondary"
               disabled={pending}
@@ -365,9 +366,9 @@ export function EntityClaimForm({
           </UiField>
           <p className="type-body-small">{t('required')}</p>
           <div>
-            <Button type="submit" disabled={!codeReady}>
+            <OnlineButton type="submit" disabled={!codeReady}>
               {t('continue')}
-            </Button>
+            </OnlineButton>
           </div>
         </>
       )}

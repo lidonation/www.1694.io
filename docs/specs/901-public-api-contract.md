@@ -56,8 +56,63 @@ The votes of an action need the committee, so the pods get the app's `COMMITTEE_
 `COMMITTEE_EPOCH_SEMANTICS`. While those are unset, `GET /v1/governance-actions/{id}` answers `503`. The log
 names each source that failed and why.
 
+The parameters that an action changes decide who votes on it and the thresholds. When they cannot be read, the
+answer is `503` too.
+
 These pods cannot reach IPFS. The site tries IPFS for a document the gateway has not read; here such a document
 has the state `unavailable` and the title is null.
+
+## Status of an action
+
+After the last voting epoch the chain can still ratify an action. Until it records an outcome, both routes say
+`pending`; the site's own record already says `expired`. Once an expired action is removed, the list says
+`dropped`, and the single record says `expired` with a date in `dropped`.
+
+Committee ballots are counted by seat, with the seats that did not vote, as on the site.
+
+## DReps, votes, the constitution and analytics (#903)
+
+| Route | What it reads |
+| --- | --- |
+| `/v1/dreps`, `/v1/dreps/{id}` | The gateway's DRep directory, the same rows for both. Search also uses the gateway's search |
+| `/v1/dreps/{id}/votes` | The gateway's voting record of one DRep |
+| `/v1/governance-actions/{id}/votes` | The reader behind the site's list of votes, with `committee_member_names` |
+| `/v1/constitution`, `/v1/constitution/versions`, `/v1/constitution/versions/{id}` | The site's history, the ledger through Koios, and the texts in `constitution_texts` |
+| `/v1/analytics/…` | The readers behind the site's Analytics page |
+
+### DReps
+
+- A DRep is looked up by DRep ID only, in CIP-129 or CIP-105 form. The automatic options are not DReps.
+- There is no list of delegators, no page for an ada holder, no claimed account and no timeline. Counts and
+  totals are given.
+- From a DRep's document only the name, the three statements and the address of the picture come out. Its email
+  and payment addresses do not.
+- When a document does not match its hash on chain, only its name is given, with `nameVerified: false`, as in
+  [unverified DRep names](unverified-drep-names.md). The pod reads that document from the DRep's own address.
+  Such a read does not use a gateway slot; it stops after 2.5 seconds and is kept for 30 minutes.
+- `/v1/dreps` has one order, by voting power, because that changes once in an epoch. Live stake changes
+  between two pages.
+- The names the queue recovers from IPFS are in Redis, so a search of `/v1/dreps` does not find them.
+
+### The constitution
+
+The ID of a version is its governance action, or `interim`. The site's own IDs, such as `2.4`, are given by hand
+later on, and an ID that changes would break people's links. Without the ledger nobody can say which version is in
+force, so these routes answer `503`.
+
+### Missing figures
+
+Analytics differ from the rule for failed reads. A period has many figures, and one that is missing must not
+hide the others.
+
+- Each group of figures has `state`, `reasons`, `latestEpoch` and `updatedAt`.
+- A figure for an epoch has a row for every epoch of the period, with null where it is missing.
+- The reasons are the codes the site uses, plus `before_first_record`, `proposals_behind` and
+  `source_unavailable`. New codes can be added, so the spec does not list them as fixed values.
+- The site shows a default threshold when the chain's is not known. `/v1` gives null.
+- A period has at most 100 epochs. The site allows 4,096, but each epoch can take a gateway call.
+- The pods follow the switches for the delegation figures as they were deployed. A change in the live settings
+  reaches them with the next deploy.
 
 ## What may change in `/v1`
 
@@ -84,7 +139,9 @@ Before the first release with a spec there is nothing to compare, so the check p
 
 | Requirement | Test |
 | --- | --- |
-| R1, R2, R3, R5, R6 | `backend/src/public-api/governance-actions.http.spec.ts` |
+| R1 | `backend/src/public-api/routes.http.spec.ts` |
+| R2, R3, R5, R6 | `backend/src/public-api/governance-actions.http.spec.ts` |
 | R4 | The same file, `stake-address.spec.ts` and `openapi.spec.ts` |
+| #903 | `dreps.http.spec.ts`, `constitution.http.spec.ts` and `analytics.http.spec.ts` in the same folder |
 | R7 | `openapi.spec.ts` and `ci/tests/check-public-api-spec.test.mjs` |
 | R8 | `openapi.spec.ts` |

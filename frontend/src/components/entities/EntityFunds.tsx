@@ -18,9 +18,11 @@ import type {
 import { recordHandoff } from '@/lib/external/recordHandoff';
 import type {
   AwardedTotals,
+  AwardItem,
   EntityFunds,
   EntityFundsFigure,
 } from '@/lib/entityProfile';
+import { AwardBreakdown } from './AwardBreakdown';
 import { AwardedAmounts, AwardsMissing } from './AwardedTotals';
 
 type Metric = 'awarded' | 'distributed' | 'returned';
@@ -193,8 +195,21 @@ function Figure({
 const box =
   'bg-surface-raised border-border-subtle rounded-large p-space-5 gap-space-3 flex min-w-0 flex-col border wrap-anywhere';
 
+/** Project Catalyst and other currencies are only in the total of every program. */
+const isAdaAward = (item: AwardItem) =>
+  item.kind !== 'catalyst' &&
+  ('amount' in item ? item.amount.ticker : item.ticker) === 'ADA';
+
 /** The directory's figure for the entity: every program together, Project Catalyst included. */
-function AllPrograms({ awards }: { awards: AwardedTotals }) {
+function AllPrograms({
+  awards,
+  items,
+  entity,
+}: {
+  awards: AwardedTotals;
+  items: AwardItem[];
+  entity: string;
+}) {
   const t = useTranslations('entityProfile.funds');
   const id = useId();
   return (
@@ -217,6 +232,7 @@ function AllPrograms({ awards }: { awards: AwardedTotals }) {
       )}
       <p className="type-body-small">{t('allProgramsNote')}</p>
       <AwardsMissing missing={awards.missing} />
+      <AwardBreakdown items={items} metric={t('allPrograms')} entity={entity} />
     </section>
   );
 }
@@ -225,10 +241,12 @@ function AllPrograms({ awards }: { awards: AwardedTotals }) {
 export function EntityFundsFigures({
   funds,
   awards,
+  awardItems = [],
   entity,
 }: {
   funds: EntityFunds;
   awards?: AwardedTotals;
+  awardItems?: AwardItem[];
   entity: StubEntity;
 }) {
   const t = useTranslations('entityProfile.funds');
@@ -238,13 +256,22 @@ export function EntityFundsFigures({
   // Agreements in USDM always paid something, so with no total they are all shared.
   const allPrograms =
     awards && (awards.totals.length > 0 || paidInUsdm) ? awards : undefined;
+  // A missing ada total is explained by the total of every program, where there is one.
+  const adaItems =
+    funds.awarded.kind === 'amount' || !allPrograms
+      ? awardItems.filter(isAdaAward)
+      : [];
   // With nothing in ada, the total of every program says it all.
   const metrics: Metric[] =
     onlyUsdm && allPrograms ? [] : ['awarded', 'distributed', 'returned'];
   return (
     <>
       {allPrograms ? (
-        <AllPrograms awards={allPrograms} />
+        <AllPrograms
+          awards={allPrograms}
+          items={awardItems}
+          entity={entity.name}
+        />
       ) : (
         // The figures below explain themselves, but not that Project Catalyst is unknown.
         <AwardsMissing
@@ -287,6 +314,13 @@ export function EntityFundsFigures({
                     metric={label}
                     figure={figure as EntityFundsFigure}
                     entity={entity}
+                  />
+                )}
+                {metric === 'awarded' && (
+                  <AwardBreakdown
+                    items={adaItems}
+                    metric={label}
+                    entity={entity.name}
                   />
                 )}
               </section>

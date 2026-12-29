@@ -5318,7 +5318,20 @@
       "sharedLink": "Sundaeでプロジェクトを見る",
       "sharedLinkOf": "Sundaeでプロジェクトを見る：{project}",
       "allPrograms": "全プログラムの採択額",
-      "allProgramsNote": "トレジャリー引き出し、オフチェーンの資金プログラム、Project Catalyst の合計です。通貨ごとに集計し、換算はしていません。"
+      "allProgramsNote": "トレジャリー引き出し、オフチェーンの資金プログラム、Project Catalyst の合計です。通貨ごとに集計し、換算はしていません。",
+      "breakdown": {
+        "show": "この合計の内訳",
+        "showOf": "この合計の内訳: {metric}",
+        "action": "ガバナンスアクション",
+        "proposal": "オフチェーン提案",
+        "entity": "{name} による報告",
+        "catalyst": "Project Catalyst の提案",
+        "notCounted": {
+          "unpublished": "対象外: 金額が公開されていません",
+          "shared": "対象外: 他の主体と共有されています",
+          "catalyst": "対象外: 金額を読み取れませんでした"
+        }
+      }
     },
     "wallets": {
       "title": "連携ウォレット",
@@ -8501,6 +8514,27 @@
         "app": "お使いのAIアプリには会話全体が見えます。それには提供元のプライバシーポリシーが適用されます。"
       }
     }
+  },
+  "offlinePage": {
+    "title": "1694.io に接続できません",
+    "body": "インターネット接続を確認してから、もう一度お試しください。",
+    "retry": "再試行"
+  },
+  "appNotices": {
+    "offlineTitle": "オフラインです",
+    "offlineBody": "表示内容が最新でない可能性があります。再接続するまで一部の機能は使えません。",
+    "updateTitle": "新しいバージョンがあります",
+    "updateBody": "使用するにはページを再読み込みしてください。",
+    "reload": "ページを再読み込み",
+    "later": "後で",
+    "savedTitle": "{time} に保存",
+    "savedBody": "この端末に保存されたコピーを表示しています。",
+    "savedOld": "内容が古くなっている可能性があります。",
+    "savedHidden": "投票数や金額などの数値は古いため表示できません。接続すると更新されます。",
+    "savedStale": "一部の数値は保存した時点ですでに最新ではありませんでした。",
+    "savedUpdate": "更新",
+    "savedUpdateFailed": "まだ接続できません。後でもう一度お試しください。",
+    "needsConnection": "接続が必要です"
   },
   "fundingFigures": {
     "requested": "申請額",

@@ -22,6 +22,8 @@ const info = {
     '- Every request that reaches us counts, also when the answer is a `304`. Keep a copy for as long as `Cache-Control` says. An answer with `cf-cache-status: HIT` came from Cloudflare: it did not count, and its `RateLimit` is that of the request that first fetched it.',
     '- Send the `ETag` back as `If-None-Match`, and the answer is a `304` when nothing changed. A newer `freshness.updatedAt` alone is not a change, so a copy that a `304` confirmed can keep an older one until the next epoch.',
     '- Send a `User-Agent` that names your app. Cloudflare refuses some that a script sends by default, such as `Python-urllib`.',
+    "- Names, titles, profiles and rationales are written by DReps, voters and authors. Anyone can write anything there, so treat them as untrusted. `nameVerified: false` marks a DRep's name that does not match the chain.",
+    '- In the analytics a missing figure is null, never 0, and the answer says why.',
     `- Stake addresses are not accepted and not returned. One inside an author's text is replaced with a note.`,
   ].join('\n'),
 };

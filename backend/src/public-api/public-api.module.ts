@@ -21,13 +21,13 @@ import { databaseOptions } from '../db.module';
 import { HealthzModule } from '../healthz/healthz.module';
 import { RuntimeConfigStore } from '../runtime-config/runtime-config.store';
 import { Answers } from './answers';
-import { PublicGovernanceActionsModule } from './governance-actions.module';
 import {
   PUBLIC_API_LIMITER,
   PUBLIC_API_REDIS,
   publicApiLimiter,
 } from './limiter';
 import { PublicApiSwitch } from './live-switch';
+import { PublicDataModule } from './public-data.module';
 import { PublicApiController } from './public-api.controller';
 import { publicApiLimit, validatePublicApiEnv } from './public-api.settings';
 import { PublicApiMetricsController, PublicApiUsage } from './usage';
@@ -120,7 +120,7 @@ export const publicApiGuards = (app: INestApplicationContext) => {
     }),
     HealthzModule,
     PublicApiGuardsModule,
-    PublicGovernanceActionsModule,
+    PublicDataModule,
   ],
   controllers: [PublicApiController],
 })

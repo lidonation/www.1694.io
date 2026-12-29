@@ -2,6 +2,7 @@ import axios from 'axios';
 import { urls } from '@/constants';
 import { clearLegacyGovtoolStorage } from '@/auth/govtoolStorage';
 import { endSession, sessionGeneration } from '@/auth/sessionState';
+import { isOfflineRoute } from '@/lib/offline/rules';
 
 declare module 'axios' {
   interface InternalAxiosRequestConfig {
@@ -41,6 +42,9 @@ axiosInstance.interceptors.request.use((config) => {
     config.baseURL === baseURL && requiresSession(config.url, config.method)
       ? sessionGeneration()
       : null;
+  // These answers may be kept on the device, so they never see the session.
+  if (config.baseURL === baseURL && isOfflineRoute(config.url, config.method))
+    config.withCredentials = false;
   clearLegacyGovtoolStorage();
   return config;
 });

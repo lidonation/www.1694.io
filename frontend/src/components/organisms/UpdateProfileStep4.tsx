@@ -28,6 +28,7 @@ import type {
 } from '@/lib/profileReview.types';
 import { useProfileValidationMessage } from '@/hooks/useProfileValidationMessage';
 import { sourceLanguage } from '@/lib/sourceLanguage';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 import { StatePanel } from '@/components/ui/StatePanel';
 import SubmitMetadataModal from '../atoms/SubmitMetadataModal';
@@ -63,7 +64,9 @@ export default function UpdateProfileStep4() {
     return (
       <StatePanel headingLevel={1} title={t('sessionTitle')}>
         <p>{t('sessionBody')}</p>
-        <Button onClick={() => requestSignIn()}>{t('signIn')}</Button>
+        <OnlineButton onClick={() => requestSignIn()}>
+          {t('signIn')}
+        </OnlineButton>
       </StatePanel>
     );
   if (owner.network !== CONFIGURED_NETWORK_ID)

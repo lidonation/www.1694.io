@@ -120,6 +120,10 @@ const numberedPage = capture.extend({
   data: z.array(pinnedRow).max(DREP_DIRECTORY_PAGE_SIZE),
   pagination: gatewayPagination,
 });
+const singleRow = capture.extend({
+  freshness: z.enum(['current', 'stale']).optional(),
+  data: z.array(pinnedRow).max(1),
+});
 const figures = capture.extend({
   freshness: z.enum(['current', 'stale']),
   data: z.object({
@@ -486,6 +490,33 @@ export async function getPinnedDRepPage(
     // page last validated for this exact query, if one was saved recently.
     return getLastGood();
   }
+}
+
+/**
+ * One DRep's directory row by its CIP-129 ID, or null when the chain has no such
+ * credential. Any failed or inconsistent read throws.
+ */
+export async function getPinnedDRep(gateway: DirectoryGateway, id: string) {
+  const { data, network, epoch, updated_at } = singleRow.parse(
+    await gateway.readGatewayGovernance(
+      route,
+      { drep: id },
+      AbortSignal.timeout(readTimeoutMs),
+    ),
+  );
+  validateRows(data);
+  const [row] = data;
+  if (
+    network !== gateway.gatewayDrepDirectorySnapshotNetwork ||
+    (row && row.drep_id !== id)
+  )
+    throw new Error('Inconsistent gateway directory row');
+  if (!row) return null;
+  return {
+    row,
+    chainEpoch: epoch,
+    updatedAt: new Date(updated_at).toISOString(),
+  };
 }
 
 async function loadFigures(
