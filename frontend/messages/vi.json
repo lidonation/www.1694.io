@@ -8519,7 +8519,8 @@
   "offlinePage": {
     "title": "Không thể kết nối tới 1694.io",
     "body": "Hãy kiểm tra kết nối internet của bạn rồi thử lại.",
-    "retry": "Thử lại"
+    "retry": "Thử lại",
+    "saved": "Xem các mục đã lưu để đọc ngoại tuyến"
   },
   "appNotices": {
     "offlineTitle": "Bạn đang ngoại tuyến",
@@ -8536,6 +8537,41 @@
     "savedUpdate": "Cập nhật",
     "savedUpdateFailed": "Vẫn chưa có kết nối. Hãy thử lại sau.",
     "needsConnection": "Cần có kết nối"
+  },
+  "savedItems": {
+    "title": "Đã lưu để đọc ngoại tuyến",
+    "intro": "Các đề xuất và DRep bạn đã chọn giữ trên thiết bị này. Bạn có thể đọc mà không cần kết nối.",
+    "save": "Lưu để đọc ngoại tuyến",
+    "savingStart": "Đang lưu…",
+    "saving": "Đã lưu {done} trên {total}…",
+    "saveAgain": "Lưu lại",
+    "tryAgain": "Thử lại",
+    "savedAt": "Đã lưu để đọc ngoại tuyến lúc {time}",
+    "missing": "Không thể đọc một số lý do bỏ phiếu từ trang web của tác giả, nên chúng không có trong bản sao này.",
+    "gone": "Bản sao không còn trên thiết bị này. Có thể trang web đã được cập nhật, bản sao đã quá cũ hoặc trình duyệt của bạn đã xóa nó.",
+    "seeAll": "Xem mọi mục đã lưu",
+    "update": "Cập nhật",
+    "updateItem": "Cập nhật {title}",
+    "remove": "Xóa",
+    "removeItem": "Xóa {title}",
+    "removed": "Đã xóa khỏi thiết bị này.",
+    "removeFailed": "Không thể xóa. Hãy thử lại.",
+    "proposal": "Đề xuất",
+    "drep": "DRep",
+    "failed": "Không thể lưu một phần của trang này nên trang chưa sẵn sàng để đọc ngoại tuyến. Hãy kiểm tra kết nối rồi thử lại.",
+    "earlierKept": "Bản sao trước đó vẫn còn.",
+    "full": "Thiết bị này không đủ dung lượng. Hãy xóa các trang đã lưu hoặc giải phóng dung lượng rồi thử lại.",
+    "blocked": "Trình duyệt của bạn không cho phép trang web này lưu trang. Cửa sổ riêng tư và một số cài đặt quyền riêng tư ngăn việc này.",
+    "release": "Đã có phiên bản mới của trang web. Hãy tải lại trang và chấp nhận phiên bản mới, rồi lưu lại.",
+    "blockedTitle": "Không thể lưu gì ở đây",
+    "emptyTitle": "Chưa lưu gì",
+    "emptyBody": "Mở một đề xuất hoặc một DRep rồi chọn “Lưu để đọc ngoại tuyến”.",
+    "clearedTitle": "Trình duyệt đã xóa các trang bạn lưu",
+    "clearedBody": "Trình duyệt có thể làm vậy khi sắp hết dung lượng. Hãy mở một đề xuất hoặc một DRep để lưu lại.",
+    "removeAll": "Xóa tất cả",
+    "removeAllTitle": "Xóa tất cả trang đã lưu?",
+    "removeAllBody": "Thao tác này xóa mọi trang được giữ trên thiết bị này, kể cả những trang bạn chỉ xem qua. Bản nháp của bạn vẫn còn.",
+    "cancel": "Hủy"
   },
   "fundingFigures": {
     "requested": "Đã yêu cầu",

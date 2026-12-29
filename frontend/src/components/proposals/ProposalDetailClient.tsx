@@ -3,18 +3,20 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { getProposalDetail } from '@/services/requests/getProposalDetail';
 import {
   catalystRecordSchema,
+  proposalTitle,
   type ProposalDetailResult,
   type ProposalSlots,
 } from '@/lib/proposalDetail';
+import { useCycleFreshness } from '@/hooks/useCycleFreshness';
 import { useUserParticipationQuery } from '@/hooks/useUserCatalystParticipationQuery';
 import { savedPageTime } from '@/lib/offline/savedView';
 import { UnreachableError } from '@/lib/offline/rules';
-import axiosInstance from '@/services/axiosInstance';
 import { ProposalPage } from './ProposalPage';
 import { ProposalDecision } from './ProposalDecision';
 import { ProposalResponse } from './ProposalResponse';
 import ProposalComments from './ProposalComments';
 import { OfflineCopy, OfflineGone } from '@/components/offline/OfflineCopy';
+import { SaveForOffline } from '@/components/offline/SaveForOffline';
 import { OnlinePart } from '@/components/offline/OnlineOnly';
 import { useCommentTranslations } from './useCommentTranslations';
 import { ArchivedBudgetComments } from './ArchivedBudgetComments';
@@ -59,20 +61,7 @@ export function ProposalDetailClient({
     detail?.document?.attributes.creator?.data?.attributes.govtool_username ??
     '';
   const catalyst = useUserParticipationQuery(username);
-  const freshness = useQuery({
-    queryKey: ['cycle-freshness', record?.group.slug, record?.cycle.slug],
-    enabled: record?.cycle.state === 'open',
-    queryFn: async () =>
-      (
-        await axiosInstance.get<{ stale: boolean }>(
-          '/actions-proposals/freshness',
-          { params: { group: record!.group.slug, cycle: record!.cycle.slug } },
-        )
-      ).data,
-    retry: false,
-    refetchOnWindowFocus: false,
-    staleTime: 60_000,
-  });
+  const freshness = useCycleFreshness(record);
   const metrics = catalystRecordSchema.safeParse(catalyst.data);
   const response =
     detail && !detail.archive ? (
@@ -107,6 +96,14 @@ export function ProposalDetailClient({
         canonicalUrl={canonicalUrl}
         catalyst={metrics.success ? metrics.data : undefined}
         slots={{
+          save: detail && (
+            <SaveForOffline
+              key={id}
+              kind="proposal"
+              id={id}
+              title={proposalTitle(detail)}
+            />
+          ),
           comments,
           response,
           ownResponse: response,

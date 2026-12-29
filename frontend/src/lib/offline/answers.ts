@@ -31,10 +31,10 @@ import {
 } from './store';
 
 /** Answers of another release may have another shape, so they are dropped. */
-const releaseOf = () =>
+export const releaseOf = () =>
   `${readPublicEnv('releaseVersion')}+${readPublicEnv('buildNumber')}`;
 
-function isExpired({ key, data, savedAt, release }: SavedAnswer) {
+export function isExpired({ key, data, savedAt, release }: SavedAnswer) {
   const rule = offlineAnswer(key);
   return (
     !rule ||

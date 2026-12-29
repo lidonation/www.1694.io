@@ -47,7 +47,9 @@ Each page is allowed in all six languages. The path must match exactly.
 | Constitution      | `/learn/cardano-governance-constitution` | `version`, `from`, `to`  |
 | Action types      | `/learn/cardano-governance-action-types` | None                     |
 | AI agents         | `/learn/ai-agents`                       | None                     |
+| Saved list        | `/saved`                                 | None                     |
 
+- `/saved` ([#898](898-save-for-offline.md)) holds nothing about the reader. The server sends the same empty list to everyone, and the browser fills it in from the device. It keeps as long as learn text.
 - `/dreps/list`, `/dreps/notes`, `/dreps/register` and `/dreps/workflow` are not DRep profiles, although they fit the pattern. Use [`drepSiblingRoutes`](../../frontend/src/lib/profileTabs.ts) to tell them apart.
 - An address with any other query parameter is not saved. A parameter can carry a token or change the content. The one exception is `_rsc`, which Next.js adds to its own page data requests.
 - Save only a `200` response to a `GET`, from our own origin, that arrived in full, was not redirected and sets no cookie.

@@ -160,7 +160,8 @@ export type ProposalSlots = Partial<
     | 'decision'
     | 'mandate'
     | 'onchain'
-    | 'comments',
+    | 'comments'
+    | 'save',
     import('react').ReactNode
   >
 >;

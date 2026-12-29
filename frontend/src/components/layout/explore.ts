@@ -14,6 +14,7 @@ export const exploreDestinations = {
   votingBodies: '/analytics/voting-bodies',
   record: '/voting-center/record',
   myDonations: accountDestinations.myDonations,
+  saved: '/saved',
   sitemap: '/sitemap',
 } as const;
 
@@ -45,6 +46,7 @@ export const exploreLabels = {
   constitution: 'shell.constitution',
   record: 'votingCenter.record.title',
   myDonations: 'myDonations.title',
+  saved: 'savedItems.title',
   sitemap: 'footer.sitemap',
 } as const satisfies Record<ExploreDestination, string>;
 
@@ -70,6 +72,7 @@ export const exploreIcons = {
   constitution: 'scroll-text',
   record: 'history',
   myDonations: 'heart',
+  saved: 'download',
   sitemap: 'map',
 } as const satisfies Record<ExploreDestination, IconName>;
 
@@ -117,7 +120,7 @@ export const exploreGroups = [
 export const exploreOwnPages = {
   key: 'yours',
   label: 'shell.exploreMenu.yours',
-  items: ['home', 'record', 'myDonations'],
+  items: ['home', 'record', 'myDonations', 'saved'],
 } as const satisfies ExploreGroup;
 
 /** The one destination a path belongs to: its longest matching parent. */

@@ -1,9 +1,11 @@
 import { openDB, type IDBPDatabase } from 'idb';
+import type { Locale } from '@/constants/locales';
 
 /**
  * What the service worker and every tab share (#897): the saved answers, the
- * number that a wipe raises, the last signed-in account, and a sign-out the
- * server has not confirmed. `push-worker.js` opens the same database.
+ * number that a wipe raises, the last signed-in account, a sign-out the server
+ * has not confirmed, and the items a person chose to keep (#898).
+ * `push-worker.js` opens the same database, so its version stays.
  */
 export const OFFLINE_DB = '1694-offline';
 export const PAGE_CACHES = '1694-pages-';
@@ -14,6 +16,23 @@ export type SavedAnswer = {
   data: unknown;
   savedAt: number;
   release: string;
+};
+
+/** A proposal or DRep that a person chose to keep (#898). */
+export type SavedItem = {
+  /** Its page, as the worker saves it. One item for each language. */
+  url: string;
+  kind: 'proposal' | 'drep';
+  id: string;
+  locale: Locale;
+  title: string;
+  /** Every address and answer it needs. */
+  pages: string[];
+  answers: string[];
+  /** The list page in the same language, kept with it. */
+  list: string;
+  /** Files of other sites that could not be read, such as a rationale. */
+  missing: boolean;
 };
 
 let connection: Promise<IDBPDatabase> | undefined;
@@ -59,6 +78,54 @@ export async function deleteAnswer(hash: string) {
   await (await open()).delete('answers', hash);
 }
 
+export async function savedItems(): Promise<SavedItem[]> {
+  return (await (await open()).get('state', 'chosen')) ?? [];
+}
+
+/** Changes the list, unless a wipe came after `wipe` was read. */
+export async function changeSavedItems(
+  change: (items: SavedItem[]) => SavedItem[],
+  wipe?: number,
+) {
+  const tx = (await open()).transaction('state', 'readwrite');
+  if (wipe === undefined || ((await tx.store.get('wipe')) ?? 0) === wipe)
+    await tx.store.put(change((await tx.store.get('chosen')) ?? []), 'chosen');
+  await tx.done;
+}
+
+/**
+ * Remembers outside the database that something was chosen. Browsers that run
+ * out of space delete the database, but many leave this.
+ */
+const KEEPS = '1694.keeps-items';
+export function setKeepsItems(keeps: boolean) {
+  try {
+    if (keeps) localStorage.setItem(KEEPS, '1');
+    else localStorage.removeItem(KEEPS);
+  } catch {
+    // Storage is blocked: nothing was saved either.
+  }
+}
+export function keepsItems() {
+  try {
+    return localStorage.getItem(KEEPS) !== null;
+  } catch {
+    return false;
+  }
+}
+
+/** Deletes everything saved for reading, visited or chosen. Nobody signs out. */
+export async function clearSaved() {
+  const tx = (await open()).transaction(['state', 'answers'], 'readwrite');
+  await Promise.all([
+    tx.objectStore('state').delete('chosen'),
+    tx.objectStore('answers').clear(),
+  ]);
+  await tx.done;
+  setKeepsItems(false);
+  await deleteSavedPages();
+}
+
 /** Deletes the answers `isExpired` names. */
 export async function tidyAnswers(isExpired: (answer: SavedAnswer) => boolean) {
   const tx = (await open()).transaction('answers', 'readwrite');
@@ -79,6 +146,7 @@ export async function wipeStored(): Promise<number> {
   await Promise.all([
     state.put(next, 'wipe'),
     state.delete('account'),
+    state.delete('chosen'),
     tx.objectStore('answers').clear(),
   ]);
   await tx.done;

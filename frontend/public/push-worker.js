@@ -1,6 +1,6 @@
 // One worker for the whole site: web push notifications (#769), the offline page,
-// static files kept for use without a connection, and updates (#895), and
-// visited public pages (#897).
+// static files kept for use without a connection, and updates (#895), visited
+// public pages (#897) and chosen ones (#898).
 // `/api/push-worker` fills in the three marks below when it serves this file.
 const VERSION = '__WORKER_VERSION__';
 const OFFLINE_PAGE = '__OFFLINE_PAGE__';
@@ -20,6 +20,8 @@ const PAGES = PAGES_PREFIX + VERSION;
 const COPY = 'X-1694-Copy';
 /** A page opened again this soon is not fetched again. */
 const FRESH_MS = 60_000;
+/** Pages kept for an item reach its list only at the end; none takes longer. */
+const KEEPING_MS = 60 * 60_000;
 
 // A new version waits until the person agrees to it, or closes every tab.
 // Not inside `waitUntil`: Chrome then more often delays the change by a minute.
@@ -31,7 +33,22 @@ self.addEventListener('message', (event) => {
   else if (type === 'visited')
     event.waitUntil(inTurn(() => save(url, files ?? [])));
   else if (type === 'tidy') event.waitUntil(inTurn(tidy));
+  // A person chose to keep this page and waits for the outcome (#898).
+  else if (type === 'keep')
+    event.waitUntil(answer(event, () => save(url, files ?? [], true)));
 });
+
+/** Runs `task` in turn and tells the page how it ended. */
+const answer = ({ ports: [port] }, task) =>
+  inTurn(async () => {
+    try {
+      port.postMessage(await task());
+    } catch ({ name }) {
+      port.postMessage({
+        state: name === 'QuotaExceededError' ? 'full' : 'failed',
+      });
+    }
+  });
 
 /** One at a time, so tidying never takes a file a page is being saved with. */
 let work = Promise.resolve();
@@ -73,7 +90,12 @@ async function answerPage(event) {
   } catch {
     const saved = await savedAnswer(event.request.url).catch(() => null);
     if (saved) return saved;
-    return new Response(OFFLINE_PAGE, {
+    const chosen = await chosenPages().catch(() => new Set());
+    // Someone who kept pages for this moment gets the way to them.
+    const page = chosen.size
+      ? OFFLINE_PAGE.replace('id="saved" hidden', 'id="saved"')
+      : OFFLINE_PAGE;
+    return new Response(page, {
       status: 503,
       headers: {
         'Content-Type': 'text/html; charset=utf-8',
@@ -193,6 +215,14 @@ function readState(key) {
 }
 /** Raised by a sign-out or an account change. Copies from before it are void. */
 const wipeNumber = async () => (await readState('wipe')) ?? 0;
+/** The addresses a person chose to keep. `store.ts` writes the list (#898). */
+const chosenPages = async () =>
+  new Set(
+    ((await readState('chosen')) ?? []).flatMap(({ pages, list }) => [
+      ...pages,
+      list,
+    ]),
+  );
 
 const copyOf = (response) => {
   try {
@@ -205,17 +235,23 @@ const inHtml = (html, name) =>
   html.match(new RegExp(`<[^>]*\\sdata-offline-${name}="([^"]*)"`))?.[1];
 
 /**
- * Saves a visited page and every file it needs, or nothing at all. The page is
- * asked for again without cookies, so nothing personal can be in it.
+ * Saves a page and every file it needs, or nothing at all. The page is asked
+ * for again without cookies, so nothing personal can be in it. `chosen`: always
+ * read anew, and tidied only once the page has listed all it keeps.
  */
-async function save(address, files) {
+async function save(address, files, chosen = false) {
+  const failed = { state: 'failed' };
   const page = listedPage(address);
-  if (!page) return;
+  if (!page) return failed;
   const wipe = await wipeNumber();
   const pages = await caches.open(PAGES);
   const before = await pages.match(page.url);
   const earlier = before && copyOf(before);
-  if (earlier?.wipe === wipe && Math.abs(Date.now() - earlier.at) < FRESH_MS)
+  if (
+    !chosen &&
+    earlier?.wipe === wipe &&
+    Math.abs(Date.now() - earlier.at) < FRESH_MS
+  )
     return;
   const response = await fetch(page.url, {
     credentials: 'omit',
@@ -228,17 +264,14 @@ async function save(address, files) {
   const at = Date.now();
   if (isGone(response)) {
     await pages.delete(page.url);
-    return;
+    return failed;
   }
-  if (response.status !== 200) return;
+  if (response.status !== 200) return failed;
   const html = await response.text();
   // Its main content was found, and it belongs to the release of this worker.
-  if (
-    inHtml(html, 'copy') === undefined ||
-    !isThisRelease(html) ||
-    !html.trimEnd().endsWith('</html>')
-  )
-    return;
+  if (inHtml(html, 'copy') === undefined || !html.trimEnd().endsWith('</html>'))
+    return failed;
+  if (!isThisRelease(html)) return { state: 'release' };
   const needed = new Set(
     [...filesIn(html), ...files]
       .map((file) => new URL(file, self.location.origin).href)
@@ -258,13 +291,18 @@ async function save(address, files) {
       deadline: Date.parse(inHtml(html, 'deadline')) || null,
       hides: html.includes('data-offline-text'),
       files: [...needed],
+      keeping: chosen,
     }),
   );
-  if ((await wipeNumber()) !== wipe) return;
+  if ((await wipeNumber()) !== wipe) return failed;
   // Replaces the earlier copy, which stays when there is no room for this one.
   await pages.put(page.url, new Response(html, { headers }));
-  if ((await wipeNumber()) !== wipe) await pages.delete(page.url);
-  await tidy();
+  if ((await wipeNumber()) !== wipe) {
+    await pages.delete(page.url);
+    return failed;
+  }
+  if (!chosen) await tidy();
+  return { state: 'saved', missing: inHtml(html, 'missing') !== undefined };
 }
 
 const isGone = ({ status }) => status === 404 || status === 410;
@@ -328,11 +366,19 @@ async function tidy() {
     else copies.push({ request, copy });
   }
   copies.sort((a, b) => b.copy.at - a.copy.at);
+  // Pages a person chose are kept beside the limit for visited ones, also while
+  // the rest of their item is still being saved.
+  const chosen = await chosenPages();
+  const isChosen = ({ request, copy }) =>
+    chosen.has(request.url) || (copy.keeping && now - copy.at < KEEPING_MS);
+  const visited = copies.filter((copy) => !isChosen(copy));
   await Promise.all(
-    copies.slice(RULES.limit).map(({ request }) => pages.delete(request)),
+    visited.slice(RULES.limit).map(({ request }) => pages.delete(request)),
   );
   const needed = new Set(
-    copies.slice(0, RULES.limit).flatMap(({ copy }) => copy.files),
+    [...copies.filter(isChosen), ...visited.slice(0, RULES.limit)].flatMap(
+      ({ copy }) => copy.files,
+    ),
   );
   await Promise.all(
     requests
@@ -358,6 +404,12 @@ async function savedAnswer(address) {
   const standIn = standInFor(address);
   if (standIn && (await savedPage(standIn)))
     return Response.redirect(standIn.url, 302);
+  const list = /^\/[a-z]{2}\/saved$/;
+  if (list.test(new URL(address).pathname))
+    // The list names the same items in every language, but is kept in theirs.
+    for (const url of await chosenPages())
+      if (list.test(new URL(url).pathname) && (await savedPage({ url })))
+        return Response.redirect(url, 302);
   return null;
 }
 

@@ -3,6 +3,7 @@ import {
   savedAccount,
   setSavedAccount,
   wipeNumber,
+  setKeepsItems,
   wipeStored,
 } from './store';
 
@@ -23,6 +24,7 @@ const notify = (elsewhere: boolean) => {
  */
 export async function wipeSavedData(): Promise<void> {
   notify(false);
+  setKeepsItems(false);
   try {
     known = await wipeStored();
     if (typeof BroadcastChannel !== 'undefined') {

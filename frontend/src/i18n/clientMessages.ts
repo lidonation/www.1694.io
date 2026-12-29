@@ -30,6 +30,7 @@ export const shellNamespaces = [
   'ownership',
   'preferences',
   'roleSignIn',
+  'savedItems',
   'sessionEnded',
   'shell',
   'signedMessage',

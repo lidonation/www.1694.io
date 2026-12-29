@@ -186,7 +186,7 @@ test('the drawer leads with Pulse and offers every page in its groups', async ()
       '/learn/cardano-governance-constitution',
       '/sitemap',
     ],
-    'Your pages': ['', '/voting-center/record', '/my-donations'],
+    'Your pages': ['', '/voting-center/record', '/my-donations', '/saved'],
   };
   for (const [name, paths] of Object.entries(groups)) {
     const heading = within(nav).getByRole('button', { name });

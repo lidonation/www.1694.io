@@ -62,6 +62,7 @@
   "proposal-detail-status/page.tsx",
   "review/[[...parts]]/page.tsx",
   "roadmap/page.tsx",
+  "saved/page.tsx",
   "sitemap/page.tsx",
   "survey-route-status/page.tsx",
   "transactions/[hash]/page.tsx",

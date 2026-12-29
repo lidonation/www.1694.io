@@ -15,7 +15,7 @@ export const offlineAges = {
   live: { hide: DAY, warn: DAY, remove: 30 * DAY },
 } as const;
 
-/** Pages opened most recently that stay on the device. */
+/** Pages opened most recently that stay on the device. Chosen ones do not count. */
 export const offlinePageLimit = 50;
 
 export type OfflinePage = {
@@ -56,6 +56,8 @@ export const offlinePages: readonly OfflinePage[] = [
     kind: 'learn',
   },
   { path: '/learn/ai-agents', query: [], kind: 'learn' },
+  // The list of chosen pages (#898). It is empty until the browser fills it in.
+  { path: '/saved', query: [], kind: 'learn' },
 ];
 
 /** Links to a DRep open a tab that is never saved, so the Profile tab stands in. */

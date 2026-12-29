@@ -8519,7 +8519,8 @@
   "offlinePage": {
     "title": "1694.io ist nicht erreichbar",
     "body": "Prüfen Sie Ihre Internetverbindung und versuchen Sie es dann erneut.",
-    "retry": "Erneut versuchen"
+    "retry": "Erneut versuchen",
+    "saved": "Offline Gespeichertes ansehen"
   },
   "appNotices": {
     "offlineTitle": "Sie sind offline",
@@ -8536,6 +8537,41 @@
     "savedUpdate": "Aktualisieren",
     "savedUpdateFailed": "Noch keine Verbindung. Versuchen Sie es später erneut.",
     "needsConnection": "Benötigt eine Verbindung"
+  },
+  "savedItems": {
+    "title": "Offline gespeichert",
+    "intro": "Vorschläge und DReps, die Sie auf diesem Gerät behalten möchten. Sie können sie ohne Verbindung lesen.",
+    "save": "Offline speichern",
+    "savingStart": "Wird gespeichert…",
+    "saving": "{done} von {total} gespeichert…",
+    "saveAgain": "Erneut speichern",
+    "tryAgain": "Erneut versuchen",
+    "savedAt": "Offline gespeichert am {time}",
+    "missing": "Einige Abstimmungsbegründungen konnten nicht von den Websites ihrer Verfasser geladen werden und fehlen in dieser Kopie.",
+    "gone": "Die Kopie ist nicht mehr auf diesem Gerät. Möglicherweise wurde die Website aktualisiert, die Kopie war zu alt oder Ihr Browser hat sie gelöscht.",
+    "seeAll": "Alles Gespeicherte ansehen",
+    "update": "Aktualisieren",
+    "updateItem": "{title} aktualisieren",
+    "remove": "Entfernen",
+    "removeItem": "{title} entfernen",
+    "removed": "Von diesem Gerät entfernt.",
+    "removeFailed": "Das konnte nicht entfernt werden. Versuchen Sie es erneut.",
+    "proposal": "Vorschlag",
+    "drep": "DRep",
+    "failed": "Ein Teil dieser Seite konnte nicht gespeichert werden. Sie ist daher offline nicht lesbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+    "earlierKept": "Die frühere Kopie ist noch vorhanden.",
+    "full": "Auf diesem Gerät ist nicht genug Speicherplatz. Entfernen Sie gespeicherte Seiten oder schaffen Sie Platz und versuchen Sie es dann erneut.",
+    "blocked": "Ihr Browser erlaubt dieser Website nicht, Seiten aufzubewahren. Private Fenster und manche Datenschutzeinstellungen verhindern es.",
+    "release": "Eine neue Version der Website ist verfügbar. Laden Sie die Seite neu, übernehmen Sie die neue Version und speichern Sie dann erneut.",
+    "blockedTitle": "Hier kann nichts gespeichert werden",
+    "emptyTitle": "Noch nichts gespeichert",
+    "emptyBody": "Öffnen Sie einen Vorschlag oder einen DRep und wählen Sie „Offline speichern“.",
+    "clearedTitle": "Ihr Browser hat Ihre gespeicherten Seiten gelöscht",
+    "clearedBody": "Browser können das tun, wenn der Speicherplatz knapp wird. Öffnen Sie einen Vorschlag oder einen DRep, um ihn erneut zu speichern.",
+    "removeAll": "Alles entfernen",
+    "removeAllTitle": "Alle gespeicherten Seiten entfernen?",
+    "removeAllBody": "Dadurch wird jede Seite gelöscht, die auf diesem Gerät liegt, auch Seiten, die Sie nur besucht haben. Ihre Entwürfe bleiben erhalten.",
+    "cancel": "Abbrechen"
   },
   "fundingFigures": {
     "requested": "Beantragt",

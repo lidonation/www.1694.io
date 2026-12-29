@@ -15,6 +15,8 @@ export interface VotesState {
 export interface VotesOpening {
   request: string;
   failed?: boolean;
+  /** A rationale could not be read from its author's site. */
+  incomplete?: boolean;
   page?: DRepGovActionsVotes;
   location?: DRepVoteLocation;
   rationales: Record<string, unknown>;

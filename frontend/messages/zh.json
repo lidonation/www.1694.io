@@ -8519,7 +8519,8 @@
   "offlinePage": {
     "title": "无法连接 1694.io",
     "body": "请检查您的网络连接，然后重试。",
-    "retry": "重试"
+    "retry": "重试",
+    "saved": "查看离线保存的内容"
   },
   "appNotices": {
     "offlineTitle": "您已离线",
@@ -8536,6 +8537,41 @@
     "savedUpdate": "更新",
     "savedUpdateFailed": "仍无法连接。请稍后重试。",
     "needsConnection": "需要网络连接"
+  },
+  "savedItems": {
+    "title": "已离线保存",
+    "intro": "您选择保留在此设备上的提案和 DRep。没有网络连接也可以阅读。",
+    "save": "离线保存",
+    "savingStart": "正在保存…",
+    "saving": "已保存 {done}/{total}…",
+    "saveAgain": "重新保存",
+    "tryAgain": "重试",
+    "savedAt": "已于 {time} 离线保存",
+    "missing": "部分投票理由无法从其作者的网站读取，因此不在此副本中。",
+    "gone": "副本已不在此设备上。可能是网站已更新、副本过旧，或浏览器已将其删除。",
+    "seeAll": "查看所有已保存内容",
+    "update": "更新",
+    "updateItem": "更新{title}",
+    "remove": "移除",
+    "removeItem": "移除{title}",
+    "removed": "已从此设备移除。",
+    "removeFailed": "未能移除。请重试。",
+    "proposal": "提案",
+    "drep": "DRep",
+    "failed": "此页面有一部分未能保存，因此还不能离线阅读。请检查网络连接，然后重试。",
+    "earlierKept": "之前的副本仍然保留。",
+    "full": "此设备空间不足。请移除已保存的页面或释放空间，然后重试。",
+    "blocked": "您的浏览器不允许本网站保存页面。隐私窗口和某些隐私设置会阻止保存。",
+    "release": "网站有新版本可用。请重新加载页面并接受新版本，然后重新保存。",
+    "blockedTitle": "此处无法保存",
+    "emptyTitle": "尚未保存任何内容",
+    "emptyBody": "打开一个提案或 DRep，然后选择“离线保存”。",
+    "clearedTitle": "浏览器删除了您保存的页面",
+    "clearedBody": "空间不足时，浏览器可能会这样做。请打开提案或 DRep 重新保存。",
+    "removeAll": "全部移除",
+    "removeAllTitle": "移除所有已保存的页面？",
+    "removeAllBody": "这会删除此设备上保留的所有页面，包括您只是浏览过的页面。您的草稿会保留。",
+    "cancel": "取消"
   },
   "fundingFigures": {
     "requested": "申请额",

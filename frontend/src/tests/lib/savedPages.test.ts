@@ -5,7 +5,12 @@ import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { offlineStandIn } from '../../../../backend/src/common/offline-allowlist.contract';
 import { profileTabs } from '@/lib/profileTabs';
 import { workerRules } from '@/lib/offline/rules';
-import { deleteSavedPages, wipeStored } from '@/lib/offline/store';
+import {
+  changeSavedItems,
+  deleteSavedPages,
+  wipeStored,
+  type SavedItem,
+} from '@/lib/offline/store';
 
 // The service worker's saved pages (#897), run as the browser runs them.
 const source = readFileSync(
@@ -58,7 +63,7 @@ beforeEach(() => {
   vi.stubGlobal('caches', fakeCaches);
   const filled = source
     .replace('__WORKER_VERSION__', 'v3')
-    .replace('__OFFLINE_PAGE__', 'the offline page')
+    .replace('__OFFLINE_PAGE__', 'the offline page <a id="saved" hidden>')
     .replace("'__OFFLINE_RULES__'", () => JSON.stringify(workerRules(release)));
   new Function('self', 'caches', 'fetch', filled)(
     {
@@ -152,6 +157,7 @@ test('refuses every other page of the site, and one nobody has listed', async ()
     '/learn/cardano-governance-constitution',
     '/learn/cardano-governance-action-types',
     '/learn/ai-agents',
+    '/saved',
   ]);
   const routes = readdirSync(app, { recursive: true, encoding: 'utf8' })
     .filter((file) => /(^|\/)page(\.dev)?\.(tsx|jsx)$/.test(file))
@@ -392,7 +398,7 @@ test('an old page that cannot hide its figures is not opened', async () => {
   await visit(proposal);
   expect(await isSaved(proposal)).toBe(true);
   vi.advanceTimersByTime(DAY);
-  expect(await (await open(proposal)).text()).toBe('the offline page');
+  expect(await (await open(proposal)).text()).toMatch(/^the offline page/);
 });
 
 test('keeps the 50 pages opened most recently', async () => {
@@ -441,4 +447,115 @@ test('a page that arrives after the wipe is not saved', async () => {
   arrive(new Response(html()));
   await visiting;
   expect(await isSaved(proposal)).toBe(false);
+});
+
+/** What the page hears back after asking to keep an address (#898). */
+async function keep(url: string) {
+  const postMessage = vi.fn();
+  handlers.message({
+    data: { type: 'keep', url, files: [] },
+    ports: [{ postMessage }],
+    waitUntil: (work: Promise<unknown>) => waiting.push(work),
+  });
+  await Promise.all(waiting);
+  return postMessage.mock.calls[0][0] as { state: string; missing?: boolean };
+}
+const choose = (...urls: string[]) =>
+  changeSavedItems(
+    () =>
+      [
+        { pages: urls.map((url) => site + url), list: `${site}/en/saved` },
+      ] as SavedItem[],
+  );
+
+test('tells whether a chosen page was saved', async () => {
+  serve(html());
+  expect(await keep(proposal)).toEqual({ state: 'saved', missing: false });
+  serve(html({ extra: ' data-offline-missing=""' }));
+  expect(await keep(proposal)).toEqual({ state: 'saved', missing: true });
+  serve(() => new Response('', { status: 503 }));
+  expect((await keep(proposal)).state).toBe('failed');
+  serve(html({ env: { ...release, buildNumber: '8' } }));
+  expect((await keep(proposal)).state).toBe('release');
+  network.mockImplementation(offline);
+  expect((await keep(proposal)).state).toBe('failed');
+  expect((await keep('/en/dreps/list')).state).toBe('failed');
+  expect(await isSaved(proposal)).toBe(true);
+});
+
+test('says when the device is full', async () => {
+  serve(html());
+  await visit(proposal);
+  const pages = stores.get('1694-pages-v3')!;
+  vi.spyOn(pages, 'put').mockRejectedValue(
+    new DOMException('', 'QuotaExceededError'),
+  );
+  expect((await keep(proposal)).state).toBe('full');
+});
+
+test('reads a chosen page anew, also right after a visit', async () => {
+  serve(html());
+  await visit(proposal);
+  vi.advanceTimersByTime(1000);
+  await keep(proposal);
+  expect(await (await open(proposal)).text()).toContain(
+    `data-saved-at="${Date.now()}"`,
+  );
+});
+
+test('chosen pages stay beside the 50 visited ones, but not past their age', async () => {
+  const action = (n: number) => `/en/cardano-governance-actions/a${n}`;
+  serve(html());
+  await keep(proposal);
+  await choose(proposal);
+  for (let n = 0; n < 52; n++) {
+    vi.advanceTimersByTime(1000);
+    await visit(action(n));
+  }
+  const saved = [...stores.get('1694-pages-v3')!.files.keys()].filter(
+    (url) => !url.includes('/_next/'),
+  );
+  expect(saved).toHaveLength(51);
+  expect(saved).toContain(site + proposal);
+  expect(saved).not.toContain(site + action(1));
+  vi.advanceTimersByTime(30 * DAY);
+  await send({ type: 'tidy' });
+  expect(stores.get('1694-pages-v3')!.files.size).toBe(0);
+});
+
+test('pages kept for an item that is not listed yet stay beside the 50', async () => {
+  const votes = (n: number) => `/en/dreps/drep1abc/votes?page=${n}`;
+  serve(html());
+  await visit(proposal);
+  for (let n = 1; n <= 60; n++) {
+    vi.advanceTimersByTime(1000);
+    await keep(votes(n));
+  }
+  await send({ type: 'tidy' });
+  for (const path of [proposal, votes(1), votes(60)])
+    expect(await isSaved(path)).toBe(true);
+  // The item was never listed, so they count like any other page.
+  vi.advanceTimersByTime(HOUR);
+  await send({ type: 'tidy' });
+  expect(await isSaved(votes(1))).toBe(false);
+  expect(await isSaved(votes(60))).toBe(true);
+});
+
+test('the list opens offline in a language it was not saved in', async () => {
+  serve(html());
+  await keep('/en/saved');
+  await choose(proposal);
+  const answer = await open('/de/saved');
+  expect(answer.status).toBe(302);
+  expect(answer.headers.get('Location')).toBe(`${site}/en/saved`);
+});
+
+test('the offline page links to the list only when something was chosen', async () => {
+  const link = 'id="saved" hidden';
+  await changeSavedItems(() => []);
+  expect(await (await open('/en')).text()).toContain(link);
+  await choose(proposal);
+  const page = await (await open('/en')).text();
+  expect(page).not.toContain(link);
+  expect(page).toContain('id="saved"');
 });

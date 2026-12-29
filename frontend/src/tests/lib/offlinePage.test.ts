@@ -37,6 +37,10 @@ test.each(locales.variants)('is written in the language of /%s', async (l) => {
   expect(buttons).toHaveLength(1);
   expect(buttons[0].textContent).toBe(copy.retry);
   expect(buttons[0].getAttribute('onclick')).toBe('location.reload()');
+  const link = document.querySelector('a')!;
+  expect(link.textContent).toBe(copy.saved);
+  expect(link.getAttribute('href')).toBe(`/${l}/saved`);
+  expect(link.hidden).toBe(true);
 });
 
 test('uses the saved language and theme where the address has none', () => {
@@ -55,7 +59,10 @@ test('tries again by itself once the connection is back', () => {
 });
 
 test('needs no other file and follows the design tokens', () => {
-  expect(html).not.toMatch(/\b(src|href)=|url\(|@import/);
+  // The one link goes to a page, not to a file.
+  expect(html.replace(' href="/en/saved"', '')).not.toMatch(
+    /\b(src|href)=|url\(|@import/,
+  );
   const tokens = readFileSync('src/assets/styles/tokens.css', 'utf8');
   const [light, dark] = html.split("[data-theme='dark']");
   const [lightTokens, darkTokens] = tokens.split("[data-theme='dark'] {");

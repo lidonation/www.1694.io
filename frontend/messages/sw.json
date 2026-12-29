@@ -8519,7 +8519,8 @@
   "offlinePage": {
     "title": "1694.io haipatikani",
     "body": "Angalia muunganisho wako wa intaneti, kisha ujaribu tena.",
-    "retry": "Jaribu tena"
+    "retry": "Jaribu tena",
+    "saved": "Tazama ulivyohifadhi kwa matumizi nje ya mtandao"
   },
   "appNotices": {
     "offlineTitle": "Hauko mtandaoni",
@@ -8536,6 +8537,41 @@
     "savedUpdate": "Sasisha",
     "savedUpdateFailed": "Bado hakuna muunganisho. Jaribu tena baadaye.",
     "needsConnection": "Inahitaji muunganisho"
+  },
+  "savedItems": {
+    "title": "Zilizohifadhiwa kwa matumizi nje ya mtandao",
+    "intro": "Mapendekezo na DReps uliochagua kuweka kwenye kifaa hiki. Unaweza kuyasoma bila muunganisho.",
+    "save": "Hifadhi usome nje ya mtandao",
+    "savingStart": "Inahifadhi…",
+    "saving": "Imehifadhi {done} kati ya {total}…",
+    "saveAgain": "Hifadhi tena",
+    "tryAgain": "Jaribu tena",
+    "savedAt": "Ilihifadhiwa kwa matumizi nje ya mtandao {time}",
+    "missing": "Baadhi ya sababu za kura hazikuweza kusomwa kutoka tovuti za waandishi wake, kwa hiyo hazimo kwenye nakala hii.",
+    "gone": "Nakala haipo tena kwenye kifaa hiki. Huenda tovuti ilisasishwa, nakala ilikuwa ya zamani mno, au kivinjari chako kiliifuta.",
+    "seeAll": "Tazama vyote ulivyohifadhi",
+    "update": "Sasisha",
+    "updateItem": "Sasisha {title}",
+    "remove": "Ondoa",
+    "removeItem": "Ondoa {title}",
+    "removed": "Imeondolewa kwenye kifaa hiki.",
+    "removeFailed": "Haikuweza kuondolewa. Jaribu tena.",
+    "proposal": "Pendekezo",
+    "drep": "DRep",
+    "failed": "Sehemu ya ukurasa huu haikuweza kuhifadhiwa, kwa hiyo bado hauwezi kusomwa nje ya mtandao. Angalia muunganisho wako kisha ujaribu tena.",
+    "earlierKept": "Nakala ya awali bado ipo.",
+    "full": "Hakuna nafasi ya kutosha kwenye kifaa hiki. Ondoa kurasa zilizohifadhiwa au ongeza nafasi, kisha ujaribu tena.",
+    "blocked": "Kivinjari chako hakiruhusu tovuti hii kuhifadhi kurasa. Madirisha ya faragha na baadhi ya mipangilio ya faragha huzuia hilo.",
+    "release": "Toleo jipya la tovuti linapatikana. Pakia ukurasa upya na ukubali toleo jipya, kisha uhifadhi tena.",
+    "blockedTitle": "Hakuna kinachoweza kuhifadhiwa hapa",
+    "emptyTitle": "Bado hujahifadhi chochote",
+    "emptyBody": "Fungua pendekezo au DRep kisha uchague “Hifadhi usome nje ya mtandao”.",
+    "clearedTitle": "Kivinjari chako kilifuta kurasa ulizohifadhi",
+    "clearedBody": "Vivinjari vinaweza kufanya hivi nafasi inapopungua. Fungua pendekezo au DRep ili kuihifadhi tena.",
+    "removeAll": "Ondoa vyote",
+    "removeAllTitle": "Uondoe kurasa zote zilizohifadhiwa?",
+    "removeAllBody": "Hii inafuta kila ukurasa uliowekwa kwenye kifaa hiki, pamoja na kurasa ulizotembelea tu. Rasimu zako zinabaki.",
+    "cancel": "Ghairi"
   },
   "fundingFigures": {
     "requested": "Kilichoombwa",
