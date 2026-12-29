@@ -84,6 +84,7 @@ describe('allowlist coverage', () => {
       'agent-tools',
       'entity-claim-entry',
       'mcp-server',
+      'public-api',
       'sitemap',
       'treasury-drep-turnout',
     ]);

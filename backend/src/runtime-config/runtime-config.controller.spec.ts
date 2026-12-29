@@ -88,7 +88,7 @@ test('the public projection carries only frontend settings and no secrets', asyn
     schema: 1,
     revision: 1,
     status: 'fresh',
-    overrides: { 'mcp-server': false, 'treasury-drep-turnout': false },
+    overrides: { 'mcp-server': false, 'public-api': false, 'treasury-drep-turnout': false },
   });
   expect(JSON.stringify(response.body)).not.toMatch(
     /token|RUNTIME_CONFIG|reason|claim-mail/i,

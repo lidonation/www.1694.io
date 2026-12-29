@@ -127,7 +127,7 @@ describe.skipIf(!url)('runtime config sync (PostgreSQL)', () => {
       schema: 1,
       revision: null,
       status: 'env',
-      overrides: { 'mcp-server': false, 'treasury-drep-turnout': true },
+      overrides: { 'mcp-server': false, 'public-api': false, 'treasury-drep-turnout': true },
     });
     expect(service.isEnabled('treasury-drep-turnout')).toBe(true);
     expect(service.isEnabled('claim-mail')).toBe(true);

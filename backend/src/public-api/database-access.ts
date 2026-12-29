@@ -10,6 +10,9 @@ export const READABLE_TABLES = [
   'funding_groups',
   'funding_cycles',
   'funding_cycle_actions',
+  // The live `public-api` switch.
+  'runtime_config_revision',
+  'runtime_config_source',
 ];
 
 /** Whether the database has every migration of this image. A newer one is fine. */
