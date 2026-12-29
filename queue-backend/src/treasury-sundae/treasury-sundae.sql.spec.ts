@@ -21,6 +21,7 @@ import { TreasuryBalanceCheck1798420000000 } from '../../../backend/src/migratio
 import { TreasurySundae1798448400000 } from '../../../backend/src/migrations/1798448400000-TreasurySundae';
 import { loadTreasuryLedger } from '../../../backend/test/treasury-ledger';
 import { DifferenceAlerts } from './difference-alerts';
+import { matchMilestones } from '../../../backend/src/treasury-contracts/milestone-evidence';
 import { SundaeClient } from './sundae.client';
 import { SundaeStore } from './sundae.store';
 import { TreasurySundaeWorker } from './treasury-sundae.worker';
@@ -267,6 +268,32 @@ describe.skipIf(!url)('the daily Sundae comparison (#874, Postgres)', () => {
       ],
       approvals: expect.any(Array),
     });
+  });
+
+  it('places every milestone of a project we track on its own chain position', async () => {
+    await run();
+    const projects = await db.query<
+      {
+        id: string;
+        chain: { id: string; position: number; claimFrom: string }[];
+        published: { id: string; number: number; claimFrom: string }[];
+      }[]
+    >(
+      `SELECT p.project_id AS id,s.milestones AS published,(
+         SELECT jsonb_agg(jsonb_build_object('id',m.label,'position',m.position,'claimFrom',m.claim_from)
+           ORDER BY m.position,m.asset)
+         FROM treasury_milestone m WHERE m.instance_id=p.instance_id AND m.funding_output=p.funding_output) AS chain
+       FROM treasury_sundae_project s JOIN treasury_project p USING(instance_id,project_id)`,
+    );
+    const placed = projects.map(({ id, chain, published }) => {
+      const matched = matchMilestones(chain, published);
+      // No text is lost, and none is shown twice.
+      expect(new Set(matched.values()).size, id).toBe(published.length);
+      expect(matched.size, id).toBe(published.length);
+      return [...matched].filter(([position, m]) => m.number !== position);
+    });
+    expect(projects).toHaveLength(69);
+    expect(placed.flat()).toHaveLength(11);
   });
 
   it('alerts again when a gap changes, and closes a difference that is gone', async () => {

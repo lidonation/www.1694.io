@@ -9,6 +9,7 @@ import {
   actionDistribution,
   publicDistribution,
 } from 'src/treasury-contracts/action-distribution';
+import type { SundaeReading } from 'src/treasury-contracts/milestone-evidence';
 import type { TreasuryRecord } from 'src/treasury-contracts/treasury-record.reader';
 import type { FundingGroup } from 'src/funding-groups/funding-groups.schema';
 import { MAINNET_NET_CHANGE_LIMIT } from 'src/analytics/net-change-limit';
@@ -210,6 +211,7 @@ export function actionTreasury(
   record: TreasuryRecord | null,
   network?: string,
   tracking: ActionTracking | null = null,
+  sundae: SundaeReading | null = null,
 ): ActionTreasury | null {
   if (action.type !== 'treasury-withdrawal') return null;
   const paidTo = {
@@ -246,7 +248,7 @@ export function actionTreasury(
     distributed: published(live?.paid, untracked),
     returned: published(live?.returned, untracked),
     distribution: live && {
-      ...publicDistribution(live),
+      ...publicDistribution(live, sundae),
       noMatchedContract: published(live.noMatchedContract, untracked),
     },
     tracking,
