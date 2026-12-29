@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+## [v2.57.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.57.0) 2026-12-29
+
 ### Added
 
 - The Cardano entities directory shows what each organisation was awarded by every program together: treasury withdrawals, off-chain funding programs and Project Catalyst. There is one amount per currency, such as ada, US dollars and USDM, and nothing is converted. The card says when an amount is not published or not included. "Most ada awarded first" orders by these totals, and dollars decide between entities with the same ada. An organisation's page shows the same totals above its other figures, in place of the separate "Paid in USDM" card
