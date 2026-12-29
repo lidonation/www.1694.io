@@ -4765,6 +4765,7 @@
       "contractsUnit": "{asset} · 每个纪元",
       "contractsOut": "资金流出",
       "contractsIn": "资金流入：{asset}",
+      "contractsOtherIn": "其他收入：{asset}",
       "contractsHeld": "纪元末持有",
       "contractsHeldPlot": "每个纪元末持有：{asset}",
       "contractsSentence": "在这些纪元中，已支付给供应商 {paid}，直接转出 {sentOut}，退回 {returned}。纪元 {epoch} 中合约持有 {held}。",

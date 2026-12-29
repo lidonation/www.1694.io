@@ -50,6 +50,10 @@ cycles for the same group count once. An action with contradictory cross-group
 links is retained in `noGroupLinked` with a partial warning; it is never counted
 twice. Groups plus unlinked always equal enacted in the selected period.
 
+`distribution` (#877) is what the treasury contracts did with the enacted money.
+It is read from our own tables, not from the gateway. Its rules are in
+[on-chain treasury tracking](864-treasury-tracking.md#treasury-analytics).
+
 ## Requirements and slices
 
 - R1: validated independent analytics route, epoch defaults and clamp.

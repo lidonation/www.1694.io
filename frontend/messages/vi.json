@@ -4765,6 +4765,7 @@
       "contractsUnit": "{asset} · mỗi epoch",
       "contractsOut": "Tiền ra",
       "contractsIn": "Tiền vào: {asset}",
+      "contractsOtherIn": "Các khoản vào khác: {asset}",
       "contractsHeld": "Đang giữ vào cuối epoch",
       "contractsHeldPlot": "Số tiền giữ vào cuối mỗi epoch: {asset}",
       "contractsSentence": "Trong các epoch này, {paid} đã trả cho nhà cung cấp, {sentOut} đã gửi đi trực tiếp và {returned} đã được hoàn về. Các hợp đồng giữ {held} trong epoch {epoch}.",

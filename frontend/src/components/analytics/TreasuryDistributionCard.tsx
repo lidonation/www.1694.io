@@ -219,9 +219,6 @@ export function DistributionChart({
       view={view}
       onRetry={retry}
       embedded={rest.embedded}
-      plotLabel={
-        rest.embedded || view === 'table' ? undefined : t('contractsOut')
-      }
       beforeChart={rest.beforeChart}
       sentence={() => rest.sentence}
     >
@@ -250,6 +247,9 @@ export function DistributionChart({
         <div className="gap-space-2 mb-space-3 flex min-w-0 flex-col">
           {ada && <Coverage coverage={coverage} />}
           {reading && <TrackingReading reading={reading} />}
+          {view === 'chart' && rows.length > 0 && (
+            <p className="type-label mt-space-3">{t('contractsOut')}</p>
+          )}
         </div>
       ),
       children: (
@@ -258,7 +258,7 @@ export function DistributionChart({
           {view === 'chart' && rows.length > 0 && (
             <>
               {plot(
-                t('contractsIn', { asset }),
+                t(ada ? 'contractsIn' : 'contractsOtherIn', { asset }),
                 'bars',
                 ada ? ['received', 'otherIn'] : ['otherIn'],
                 { embedded: true },

@@ -4765,6 +4765,7 @@
       "contractsUnit": "{asset} · エポックごと",
       "contractsOut": "流出",
       "contractsIn": "流入：{asset}",
+      "contractsOtherIn": "その他の入金：{asset}",
       "contractsHeld": "エポック終了時の保有額",
       "contractsHeldPlot": "各エポック終了時の保有額：{asset}",
       "contractsSentence": "これらのエポックで、ベンダーへの支払いは{paid}、直接送金は{sentOut}、返還は{returned}でした。エポック{epoch}のコントラクトの保有額は{held}です。",

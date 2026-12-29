@@ -161,6 +161,7 @@ test('each asset has its own card, with the coverage beside the ada figures', as
   // Tokens never came from the Cardano treasury, and carry their own name.
   expect(card('USDM')).toHaveTextContent('2.5 USDM was paid to vendors');
   expect(card('USDM')).not.toHaveTextContent('₳');
+  expect(card('USDM')).toHaveTextContent('Other money in: USDM');
   expect(card('USDM')).not.toHaveTextContent('Received from');
   expect(
     screen.getByText('Treasury contract', { selector: 'dt' }),

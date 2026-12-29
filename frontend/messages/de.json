@@ -4765,6 +4765,7 @@
       "contractsUnit": "{asset} · pro Epoche",
       "contractsOut": "Abflüsse",
       "contractsIn": "Zuflüsse: {asset}",
+      "contractsOtherIn": "Andere Eingänge: {asset}",
       "contractsHeld": "Am Ende der Epoche gehalten",
       "contractsHeldPlot": "Am Ende jeder Epoche gehalten: {asset}",
       "contractsSentence": "In diesen Epochen wurden {paid} an Anbieter bezahlt, {sentOut} direkt versendet und {returned} zurückgezahlt. In Epoche {epoch} hielten die Verträge {held}.",

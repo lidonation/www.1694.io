@@ -1561,6 +1561,7 @@
       "contractsUnit": "{asset} · per epoch",
       "contractsOut": "Money out",
       "contractsIn": "Money in: {asset}",
+      "contractsOtherIn": "Other money in: {asset}",
       "contractsHeld": "Held at the end of the epoch",
       "contractsHeldPlot": "Held at the end of each epoch: {asset}",
       "contractsSentence": "{paid} was paid to vendors, {sentOut} was sent out directly and {returned} was returned over these epochs. The contracts held {held} in epoch {epoch}.",

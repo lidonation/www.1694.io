@@ -4765,6 +4765,7 @@
       "contractsUnit": "{asset} · kwa kila epoch",
       "contractsOut": "Fedha zilizotoka",
       "contractsIn": "Fedha zilizoingia: {asset}",
+      "contractsOtherIn": "Fedha nyingine zilizoingia: {asset}",
       "contractsHeld": "Zilizoshikiliwa mwishoni mwa epoch",
       "contractsHeldPlot": "Zilizoshikiliwa mwishoni mwa kila epoch: {asset}",
       "contractsSentence": "Katika epoch hizi, {paid} zililipwa kwa wauzaji, {sentOut} zilitumwa moja kwa moja na {returned} zilirudishwa. Mikataba ilishikilia {held} katika epoch {epoch}.",
