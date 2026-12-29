@@ -34,7 +34,7 @@ the launch.
 | CPU, memory for each pod | 500m, 512Mi | `publicApi.resources` | The request cap or time limit answers |
 | Requests at once, each pod | 200. Many can wait for the same read | `publicApi.limits.maxRequests` | `503` at once |
 | Time for each request | 10 s | `publicApi.limits.requestTimeoutMs` | `503` |
-| Outbound calls at once, each pod | 4 | `publicApi.limits.gatewayConcurrency` | Waits up to 2 s with at most 32 others, then `503` |
+| Outbound calls at once, each pod | 1, so the site keeps most of [the gateway's slots](906-public-api-load-test.md#room-in-the-gateway) | `publicApi.limits.gatewayConcurrency` | Waits up to 2 s with at most 32 others, then `503` |
 | Database connections, each pod | 4 | `publicApi.limits.databasePoolSize` | Waits up to 2 s, then `503` |
 | Connections to PostgreSQL, all pods | 5 | `publicApi.pooler.poolSize` | The pooler refuses after 5 s |
 | Connections of the role | twice the pooler's, for a rolling update | in the chart | PostgreSQL refuses |
@@ -90,4 +90,5 @@ falls through to the app backend and also answers 404. The role stays in Postgre
 2. `/healthz/live` on the same host still comes from the app backend.
 3. Scale `www-1694-public-api` to 0. `/v1` fails and the site works as before. Scale it back.
 
-The site's speed while every public ceiling is full is measured on Preview in #906.
+The site's speed while every public ceiling is full is measured with the
+[load test](906-public-api-load-test.md).
