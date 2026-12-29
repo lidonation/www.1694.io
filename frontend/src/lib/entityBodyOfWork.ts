@@ -220,7 +220,8 @@ export function orderRows(rows: readonly WorkRow[], order: WorkOrder) {
     if (order === 'commits') return byCommits(a, b);
     if (order === 'latest') {
       const [first, second] = [latestOf(a), latestOf(b)];
-      return first === second ? byCommits(a, b) : second > first ? 1 : -1;
+      if (first === second) return byCommits(a, b);
+      return second > first ? 1 : -1;
     }
     return (
       workKinds.indexOf(a.kind) - workKinds.indexOf(b.kind) || byCommits(a, b)
