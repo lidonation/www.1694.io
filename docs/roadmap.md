@@ -1,5 +1,6 @@
 # Project Roadmap
 
+- **Public API limits, caching and off switch ([spec](specs/902-public-api-limits.md), #902)**: a limit for each client, answers that browsers and Cloudflare can cache, a live off switch, and counts by route. Two Cloudflare rules are [set by hand](runbooks/public-api-cloudflare.md). Not deployed.
 - **Public API contract ([spec](specs/901-public-api-contract.md), #901)**: every `/v1` route is defined once, and that definition serves it and generates `/v1/openapi.json`. CI refuses an outdated spec and a breaking change. Governance actions are the first data. Not deployed.
 - **Public API on its own pods (#900)**: `/v1` runs from the backend image on separate pods, with a read-only database role and pooler, an in-memory cache, capped gateway calls and a time limit per request. Off on Preview and in production until #906. Not deployed.
 - **Home performance on slow phones ([spec](specs/home-mobile-performance.md), in review)**: the page hydrates in short tasks instead of one long one and no longer ships the English message catalogue. Lighthouse blocking time falls from 798 to 316 ms at PageSpeed-like CPU speed. Not deployed.

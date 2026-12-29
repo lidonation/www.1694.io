@@ -32,6 +32,8 @@ The routes run on the pods of [#900](900-public-api-pods.md).
 | Dates | ISO 8601 in UTC |
 | Null | There is none, or it is not known. The field's description says which |
 
+Every answer can also have the limits, the cache time and the `ETag` of [#902](902-public-api-limits.md).
+
 The largest page is 50, although the site's own list allows 100. A title and an amount each take a gateway
 call, and a pod makes four at a time. The limit can be raised later without breaking anyone, but not lowered.
 
