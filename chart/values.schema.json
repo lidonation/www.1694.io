@@ -10,7 +10,15 @@
       "additionalProperties": false,
       "properties": {
         "enabled": { "type": "boolean" },
+        "switchedOn": { "type": "boolean" },
         "replicaCount": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "redis": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "maxmemory": { "type": "string", "pattern": "^[0-9]+mb$" }
+          }
+        },
         "limits": {
           "type": "object",
           "additionalProperties": false,

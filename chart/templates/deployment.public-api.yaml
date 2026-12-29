@@ -60,6 +60,25 @@ spec:
                   optional: true
             {{- end }}
             {{- include "www-1694.publicApi.databaseEnv" . | nindent 12 }}
+            - name: PUBLIC_API_ENABLED
+              value: {{ .Values.publicApi.switchedOn | quote }}
+            {{- /* The live setting counts only where the app reads it from the CMS too. */}}
+            - name: PUBLIC_API_LIVE_SETTINGS
+              value: {{ .Values.backend.runtimeConfig.sourceUrl | empty | not | quote }}
+            {{- /* The same edge as /mcp. */}}
+            - name: PUBLIC_API_TRUSTED_PROXIES
+              value: {{ .Values.backend.mcpTrustedProxies | quote }}
+            - name: REDIS_HOST
+              value: "{{ $.Chart.Name }}-public-api-redis"
+            - name: REDIS_PORT
+              value: "6379"
+            {{- range $name, $key := dict "REDIS_PASSWORD" "password" "PUBLIC_API_CLIENT_KEY" "client-key" }}
+            - name: {{ $name }}
+              valueFrom:
+                secretKeyRef:
+                  name: "{{ $.Chart.Name }}-public-api-redis"
+                  key: {{ $key }}
+            {{- end }}
             {{- with .Values.publicApi.limits }}
             - name: PUBLIC_API_MAX_REQUESTS
               value: {{ int64 .maxRequests | quote }}
