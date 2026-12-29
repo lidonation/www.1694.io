@@ -114,7 +114,8 @@ publicApi:
     # Many can wait for one read, so this is far above what a pod reads at once.
     maxRequests: 200
     requestTimeoutMs: 10000
-    gatewayConcurrency: 4
+    # A gateway pod reads 3 records, 3 lists and 2 histories at once, for the site too (#906).
+    gatewayConcurrency: 1
     databasePoolSize: 4
     cacheMaxBytes: 67108864
   pooler:
@@ -123,6 +124,9 @@ publicApi:
   # Counts requests for the limit of each client. When full it forgets the counts that end soonest.
   redis:
     maxmemory: "128mb"
+  alerts:
+    # Requests per second to the app's own routes on the API host, for 10 minutes. They have no limit.
+    directTrafficPerSecond: 50
   resources:
     requests:
       cpu: 50m

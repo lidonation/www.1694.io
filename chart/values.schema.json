@@ -19,6 +19,13 @@
             "maxmemory": { "type": "string", "pattern": "^[0-9]+mb$" }
           }
         },
+        "alerts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "directTrafficPerSecond": { "type": "integer", "minimum": 1 }
+          }
+        },
         "limits": {
           "type": "object",
           "additionalProperties": false,
