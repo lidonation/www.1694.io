@@ -26,6 +26,13 @@ export interface RouteDefinition<
   output: Output;
   /** How long anyone may keep the answer. */
   cacheSeconds: number;
+  /** A longer time for an answer that will not change any more. */
+  final?: {
+    cacheSeconds: number;
+    /** Completes "or for … seconds once" in the reference. */
+    description: string;
+    when(answer: z.output<Output>): boolean;
+  };
   /** Set when another record can have replaced this one: says where the answer leads. */
   redirect?: string;
   /** Email and payment addresses in the texts of the answer are replaced with a note. */

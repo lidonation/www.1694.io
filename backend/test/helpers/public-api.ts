@@ -13,6 +13,11 @@ import { ConstitutionLedgerService } from '../../src/constitution/constitution-l
 import { MetadataFetcher } from '../../src/drep/metadata-fetcher';
 import { resetProfileMetricsCache } from '../../src/governance/profile-metrics';
 import { PublicApiController } from '../../src/public-api/public-api.controller';
+import {
+  AnswersModule,
+  forgetAnswers,
+  openGuards,
+} from '../../src/public-api/public-api.fixture';
 import { configurePublicApi } from '../../src/public-api/public-api.http';
 import { PublicDataModule } from '../../src/public-api/public-data.module';
 import { PUBLIC_ROUTES } from '../../src/public-api/routes';
@@ -37,13 +42,13 @@ export type GatewayAnswers = Record<
 >;
 
 /** The gateway's envelope. A numbered page has no `next_cursor`. */
-const envelope = (data: unknown, more: object = {}) => ({
+const envelope = (updated: string, data: unknown, more: object = {}) => ({
   source: 'dbsync',
   network: 'preview',
   epoch: TIP_EPOCH,
   slot: 1,
   block_height: 1,
-  updated_at: UPDATED,
+  updated_at: updated,
   data,
   next_cursor: null as string | null,
   ...more,
@@ -74,6 +79,9 @@ export async function servePublicApi(answers: GatewayAnswers) {
   vi.stubEnv('CARDANO_NETWORK', 'preview');
   vi.stubEnv('COMMITTEE_SNAPSHOT_NETWORK', 'preview');
   resetProfileMetricsCache();
+  let updated = UPDATED;
+  /** Paths asked before, whose answer may be a kept one. */
+  const asked = new Set<string>();
   /** Routes that fail, by their start. `… 404` answers that nothing is there. */
   const broken = new Set<string>();
   const read = (route: string) => {
@@ -106,15 +114,15 @@ export async function servePublicApi(answers: GatewayAnswers) {
       await Promise.resolve();
       const data = answer(route, query);
       return data !== null && typeof data === 'object' && 'data' in data
-        ? envelope(data.data, data)
-        : envelope(data);
+        ? envelope(updated, data.data, data)
+        : envelope(updated, data);
     }),
     getGatewayDrepVotingData: vi.fn(
       async (route: string, query: string, id: string) => {
         await Promise.resolve();
         return {
           epoch: TIP_EPOCH,
-          updated_at: UPDATED,
+          updated_at: updated,
           history: 'verified',
           ...(answer(
             `${route}/${id}`,
@@ -150,6 +158,7 @@ export async function servePublicApi(answers: GatewayAnswers) {
   const testing = await Test.createTestingModule({
     imports: [
       DatabaseModule,
+      AnswersModule,
       DiscoveryModule,
       ConfigModule.forRoot({
         isGlobal: true,
@@ -181,7 +190,11 @@ export async function servePublicApi(answers: GatewayAnswers) {
   const app: INestApplication = testing.createNestApplication({
     bodyParser: false,
   });
-  configurePublicApi(app, { maxRequests: 10, requestTimeoutMs: 5000 });
+  configurePublicApi(app, {
+    maxRequests: 200,
+    requestTimeoutMs: 5000,
+    ...openGuards,
+  });
   await app.listen(0, '127.0.0.1');
   const { port } = (app.getHttpServer() as Server).address() as AddressInfo;
 
@@ -193,26 +206,37 @@ export async function servePublicApi(answers: GatewayAnswers) {
     ledger,
     documents,
     /** Checks any answer for stake addresses, and a good one against its definition. */
-    async get(path: string) {
-      const response = await fetch(`http://127.0.0.1:${port}${path}`);
+    async get(path: string, headers: Record<string, string> = {}) {
+      const response = await fetch(`http://127.0.0.1:${port}${path}`, {
+        headers,
+      });
       const text = await response.text();
       expect(hasStakeAddress(text)).toBe(false);
       if (response.status === 200) {
-        const [url] = path.split('?');
-        const { output, cacheSeconds } = PUBLIC_ROUTES.find((route) =>
-          new RegExp(`^${route.path.replace('{id}', '[^/]+')}$`).test(url),
+        const [url, search] = path.split('?');
+        const { output, query, cacheSeconds, final } = PUBLIC_ROUTES.find(
+          (route) =>
+            new RegExp(`^${route.path.replace('{id}', '[^/]+')}$`).test(url),
         );
-        const answer: unknown = JSON.parse(text);
+        const answer = JSON.parse(text) as Record<string, unknown>;
         // The same after the schema has picked from it again: nothing extra got out.
         expect(output.parse(answer)).toEqual(answer);
-        expect(response.headers.get('cache-control')).toBe(
-          `public, max-age=${cacheSeconds}`,
+        const known = [...new URLSearchParams(search).keys()].every((name) =>
+          Object.hasOwn(query.shape, name),
         );
+        const [, scope, age] = response.headers
+          .get('cache-control')
+          .match(/^(public|private), max-age=(\d+)$/);
+        expect(scope).toBe(known ? 'public' : 'private');
+        const seconds = final?.when(answer) ? final.cacheSeconds : cacheSeconds;
+        if (asked.has(path)) expect(Number(age)).toBeLessThanOrEqual(seconds);
+        else expect(Number(age)).toBe(seconds);
+        asked.add(path);
       }
       return {
         status: response.status,
         headers: response.headers,
-        body: JSON.parse(text) as {
+        body: (text ? JSON.parse(text) : null) as {
           data?: unknown;
           page?: { totalItems: number; totalPages: number };
           issues?: unknown;
@@ -220,6 +244,15 @@ export async function servePublicApi(answers: GatewayAnswers) {
           freshness?: unknown;
         },
       };
+    },
+    /** Moves the gateway's `updated_at`. */
+    setUpdated(value: string) {
+      updated = value;
+    },
+    /** Drops the kept answers, so the next request reads its source again. */
+    forget() {
+      forgetAnswers(app);
+      asked.clear();
     },
     async close() {
       await app.close();

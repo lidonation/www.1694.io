@@ -11,26 +11,31 @@ import type { NextFunction, Request, Response } from 'express';
 import { GatewayGovernanceUnavailable } from 'src/action-surveys/shared/gateway-governance';
 import { ProviderDeferred } from 'src/blockfrost/request-budget';
 import { OutboundBusyError } from 'src/common/http/shared/outbound-gate';
+import type { ClientLimiter, ClientUse } from 'src/common/client-limiter';
+import { placeOf } from 'src/common/error-place';
 import type { ErrorAnswer } from './contract';
+import { rateLimitHeaders } from './limiter';
 import { RecordReplaced } from './public-route';
 import { hasStakeAddress, withoutStakeAddresses } from './stake-address';
+import type { PublicApiUsage } from './usage';
 
 const METHODS = ['GET', 'HEAD', 'OPTIONS'];
 const MAX_RETRY_AFTER_SECONDS = 60;
 const SOURCE_RETRY_AFTER_SECONDS = 5;
 
-export interface PublicApiHttpLimits {
+export interface PublicApiHttpOptions {
   maxRequests: number;
   requestTimeoutMs: number;
+  /** The live off switch. */
+  isOn: () => Promise<boolean>;
+  limiter: Pick<ClientLimiter, 'count'>;
+  usage: Pick<PublicApiUsage, 'record'>;
 }
 
 function unavailable(res: Response, retryAfterSeconds: number) {
   res
     .status(503)
-    .set({
-      'Retry-After': String(retryAfterSeconds),
-      'Cache-Control': 'no-store',
-    })
+    .set('Retry-After', String(retryAfterSeconds))
     .json({
       statusCode: 503,
       message: 'The API is busy or a source is unavailable. Try again later.',
@@ -108,11 +113,7 @@ export class PublicApiExceptionFilter implements ExceptionFilter {
       return;
     }
     const status = error instanceof HttpException ? error.getStatus() : 500;
-    if (status >= 500)
-      this.logger.error(
-        'Request failed',
-        error instanceof Error ? error.stack : error,
-      );
+    if (status >= 500) this.logger.error(`Request failed: ${placeOf(error)}`);
     if (!(error instanceof HttpException) || status >= 500) {
       res.status(status).json({
         statusCode: status,
@@ -132,45 +133,69 @@ export class PublicApiExceptionFilter implements ExceptionFilter {
   }
 }
 
+const refuse = (res: Response, statusCode: number, message: string) =>
+  res.status(statusCode).json({ statusCode, message } satisfies ErrorAnswer);
+
 /** Any site may read, nobody is signed in, and a full pod says so at once. */
 export function configurePublicApi(
   app: INestApplication,
-  { maxRequests, requestTimeoutMs }: PublicApiHttpLimits,
+  { maxRequests, requestTimeoutMs, isOn, limiter, usage }: PublicApiHttpOptions,
 ) {
   app.enableCors({
     origin: '*',
     methods: METHODS,
     credentials: false,
-    exposedHeaders: ['Retry-After'],
+    exposedHeaders: ['ETag', 'RateLimit', 'RateLimit-Policy', 'Retry-After'],
+    // `If-None-Match` needs a preflight; a browser keeps the answer this long.
+    maxAge: 24 * 60 * 60,
   });
   app.useGlobalFilters(new PublicApiExceptionFilter());
 
+  const logger = new Logger('PublicApi');
+  /** So an outage of the limit is logged once, not for every request. */
+  let limitFailed = false;
   let active = 0;
-  app.use((req: Request, res: Response, next: NextFunction) => {
-    delete req.headers.cookie;
-    delete req.headers.authorization;
+
+  /** Whether the client may go on. If not, it has its answer. */
+  async function withinLimit(req: Request, res: Response): Promise<boolean> {
+    let use: ClientUse;
+    try {
+      use = await limiter.count(req);
+      limitFailed = false;
+    } catch (error) {
+      if (!limitFailed)
+        logger.warn(
+          `/v1 answers 503, its limit cannot be read: ${placeOf(error).split('\n')[0]}`,
+        );
+      limitFailed = true;
+      // Without the limit one client could take the API from everyone else.
+      if (!res.headersSent) unavailable(res, SOURCE_RETRY_AFTER_SECONDS);
+      return false;
+    }
+    if (res.headersSent) return false;
+    res.set(rateLimitHeaders(use.windows));
+    if (use.wait === 0) return true;
+    res.set('Retry-After', String(use.wait));
+    refuse(res, 429, `Too many requests. Try again in ${use.wait} seconds.`);
+    return false;
+  }
+
+  async function admit(req: Request, res: Response, next: NextFunction) {
+    if (!(await isOn())) {
+      refuse(res, 404, 'The public API is switched off');
+      return;
+    }
+    if (!(await withinLimit(req, res))) return;
     if (!METHODS.includes(req.method)) {
-      res
-        .status(405)
-        .set('Allow', METHODS.join(', '))
-        .json({
-          statusCode: 405,
-          message: 'Method not allowed',
-        } satisfies ErrorAnswer);
+      refuse(res.set('Allow', METHODS.join(', ')), 405, 'Method not allowed');
       return;
     }
     if (namesStakeAddress(req.originalUrl)) {
-      res.status(400).json({
-        statusCode: 400,
-        message: 'Stake addresses are not accepted',
-      } satisfies ErrorAnswer);
+      refuse(res, 400, 'Stake addresses are not accepted');
       return;
     }
-    // A busy pod is still a healthy one.
-    if (req.path.startsWith('/healthz/')) {
-      next();
-      return;
-    }
+    // The client left while it was counted: `close` will not come again.
+    if (res.closed) return;
     if (active >= maxRequests) {
       unavailable(res, 1);
       return;
@@ -185,5 +210,28 @@ export function configurePublicApi(
       active--;
     });
     next();
+  }
+
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    delete req.headers.cookie;
+    delete req.headers.authorization;
+    // Only the cluster reaches these. A busy pod is still a healthy one.
+    if (/^\/(healthz\/|metrics$)/.test(req.path)) {
+      next();
+      return;
+    }
+    const started = performance.now();
+    const { path } = req;
+    res.once('close', () =>
+      usage.record(
+        path,
+        res.writableFinished ? String(res.statusCode) : 'aborted',
+        performance.now() - started,
+      ),
+    );
+    // Cloudflare keeps an error for minutes unless it is told not to. A good
+    // answer replaces this with its own time.
+    res.set('Cache-Control', 'no-store');
+    admit(req, res, next).catch(next);
   });
 }

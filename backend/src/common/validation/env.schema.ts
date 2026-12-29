@@ -25,7 +25,7 @@ const seconds = (min: number, max: number) =>
       message: `Expected ${min}-${max} seconds`,
     });
 const text = unsetIfEmpty(z.string().min(1));
-const proxyList = unsetIfEmpty(
+export const proxyList = unsetIfEmpty(
   z.string().refine((value) => {
     try {
       trustedProxies(value);

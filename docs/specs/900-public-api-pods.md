@@ -4,8 +4,9 @@ Other people's apps call `/v1` on the API host. Heavy use of `/v1` must not take
 connections, memory or gateway capacity from 1694.io. The limits come from separation, so the site's own
 routes get no new limits.
 
-The routes and what they promise are in [#901](901-public-api-contract.md). #902 adds the limit per
-visitor, HTTP caching and the live off switch, and #906 the load test and the launch.
+The routes and what they promise are in [#901](901-public-api-contract.md). The limit for each visitor,
+caching, the live off switch and the counts are in [#902](902-public-api-limits.md). #906 has the load test and
+the launch.
 
 ## Requirements
 
@@ -17,8 +18,8 @@ visitor, HTTP caching and the live off switch, and #906 the load test and the la
   simultaneous outbound calls, a cap on simultaneous requests and a time limit per request. A full
   ceiling answers `503` with `Retry-After`. A wait is always limited in length and in time.
 - **R4.** The database role can only read, and only the tables listed in the code.
-- **R5.** The public pods do not use the shared Redis. Upstream answers are cached in memory, up to a
-  fixed size.
+- **R5.** The public pods do not use the app's Redis. They count requests in a small one of their own. Upstream
+  answers are cached in memory, up to a fixed size.
 - **R6.** The public pods run no migrations. They wait until the schema and their read access are ready.
 - **R7.** Any website may call `/v1` with `GET`, `HEAD` or `OPTIONS`, never with cookies.
 - **R8.** Gateway credentials stay on the server: no answer or error contains them.
@@ -31,7 +32,7 @@ visitor, HTTP caching and the live off switch, and #906 the load test and the la
 | --- | --- | --- | --- |
 | Pods | 2 | `publicApi.replicaCount` | |
 | CPU, memory for each pod | 500m, 512Mi | `publicApi.resources` | The request cap or time limit answers |
-| Requests at once, each pod | 50 | `publicApi.limits.maxRequests` | `503` at once |
+| Requests at once, each pod | 200. Many can wait for the same read | `publicApi.limits.maxRequests` | `503` at once |
 | Time for each request | 10 s | `publicApi.limits.requestTimeoutMs` | `503` |
 | Outbound calls at once, each pod | 4 | `publicApi.limits.gatewayConcurrency` | Waits up to 2 s with at most 32 others, then `503` |
 | Database connections, each pod | 4 | `publicApi.limits.databasePoolSize` | Waits up to 2 s, then `503` |
@@ -67,8 +68,9 @@ migrations as `public_api` and waits until none is missing and every listed tabl
 
 `publicApi.enabled` is off in the chart. #906 turns it on: on Preview with the CI/CD variable
 `PREVIEW_PUBLIC_API_ENABLED=true` and a deploy, and in production with `publicApi.enabled: true` in
-`chart/values.prod.yaml`. Turned off, `/v1` falls through to the app backend and answers 404. The role
-stays in PostgreSQL and nothing uses it.
+`chart/values.prod.yaml`. That starts the pods. They answer `404` until the live `public-api` setting, or
+`publicApi.switchedOn`, turns `/v1` on ([#902](902-public-api-limits.md#the-off-switch)). Without the pods `/v1`
+falls through to the app backend and also answers 404. The role stays in PostgreSQL and nothing uses it.
 
 ## Test cases
 
@@ -84,7 +86,7 @@ stays in PostgreSQL and nothing uses it.
 
 ## Checks on Preview once it is on
 
-1. `curl -i https://preview-api.1694.io/v1` answers 200 with `Access-Control-Allow-Origin: *`.
+1. Turn the `public-api` setting on. `curl -i https://preview-api.1694.io/v1` answers 200 with `Access-Control-Allow-Origin: *`.
 2. `/healthz/live` on the same host still comes from the app backend.
 3. Scale `www-1694-public-api` to 0. `/v1` fails and the site works as before. Scale it back.
 

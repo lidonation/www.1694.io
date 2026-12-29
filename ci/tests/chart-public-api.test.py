@@ -11,6 +11,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 NAME = 'www-1694-public-api'
 POOLER = 'www-1694-public-api-pooler'
+REDIS = 'www-1694-public-api-redis'
 
 
 def render(environment, *extra):
@@ -124,7 +125,7 @@ class PublicApiChart(unittest.TestCase):
                 self.assertEqual(env[key]['valueFrom']['configMapKeyRef'], {
                     'name': 'www-1694-analytics', 'key': key, 'optional': True})
             for key, value in {
-                'PUBLIC_API_MAX_REQUESTS': '50',
+                'PUBLIC_API_MAX_REQUESTS': '200',
                 'PUBLIC_API_REQUEST_TIMEOUT_MS': '10000',
                 'PUBLIC_API_GATEWAY_CONCURRENCY': '4',
                 'PUBLIC_API_DATABASE_POOL_SIZE': '4',
@@ -134,7 +135,7 @@ class PublicApiChart(unittest.TestCase):
             budget = one(docs, 'PodDisruptionBudget', NAME)
             self.assertEqual(budget['spec']['selector'], deployment['spec']['selector'])
 
-    def test_pods_hold_no_app_secret_and_no_redis_address(self):
+    def test_pods_hold_no_app_secret_and_not_the_apps_redis(self):
         for docs in self.on():
             pod = one(docs, 'Deployment', NAME)['spec']['template']['spec']
             self.assertIs(pod['automountServiceAccountToken'], False)
@@ -143,7 +144,10 @@ class PublicApiChart(unittest.TestCase):
                 self.assertEqual(container['securityContext'], {
                     'allowPrivilegeEscalation': False, 'capabilities': {'drop': ['ALL']}})
                 env = environment_of(container)
-                self.assertFalse([key for key in env if key.startswith('REDIS')])
+                redis = {key: entry for key, entry in env.items() if key.startswith('REDIS')}
+                self.assertEqual(redis.get('REDIS_HOST', {'value': REDIS})['value'], REDIS)
+                for key in {'REDIS_PASSWORD', 'PUBLIC_API_CLIENT_KEY'} & env.keys():
+                    self.assertEqual(env[key]['valueFrom']['secretKeyRef']['name'], REDIS)
                 self.assertEqual(env['DATABASE_HOST']['value'], POOLER)
                 for key in ('DATABASE_USERNAME', 'DATABASE_PASSWORD'):
                     self.assertEqual(env[key]['valueFrom']['secretKeyRef']['name'], f'{NAME}-database')
@@ -151,7 +155,63 @@ class PublicApiChart(unittest.TestCase):
                 self.assertLessEqual(secrets, {
                     'DATABASE_USERNAME', 'DATABASE_PASSWORD', 'DATABASE_NAME',
                     'CARDANO_API_PROJECT_ID', 'CARDANO_DAILY_LIMIT',
+                    'REDIS_PASSWORD', 'PUBLIC_API_CLIENT_KEY',
                     'COMMITTEE_SNAPSHOT_NETWORK', 'COMMITTEE_EPOCH_SEMANTICS'})
+
+    def test_counts_live_in_a_small_redis_of_their_own(self):
+        for docs in self.on():
+            deployment = one(docs, 'Deployment', REDIS)['spec']
+            # Two would count apart, so one client could send twice as much.
+            self.assertEqual((deployment['replicas'], deployment['strategy']), (1, {'type': 'Recreate'}))
+            labels = deployment['template']['metadata']['labels']
+            container, = deployment['template']['spec']['containers']
+            settings = container['command'][-1]
+            self.assertIn('requirepass $REDIS_PASSWORD\n', settings)
+            self.assertIn('maxmemory 128mb\nmaxmemory-policy volatile-ttl\n', settings)
+            self.assertEqual(container['resources']['limits']['memory'], '256Mi')
+            self.assertEqual(one(docs, 'Service', REDIS)['spec']['selector'], labels)
+            secret = one(docs, 'Secret', REDIS)['data']
+            self.assertNotEqual(secret['password'], secret['client-key'])
+
+            policy = one(docs, 'NetworkPolicy', REDIS)['spec']
+            self.assertEqual(policy['podSelector']['matchLabels'], labels)
+            self.assertEqual(policy['policyTypes'], ['Ingress', 'Egress'])
+            self.assertNotIn('egress', policy)
+            source, = [s for rule in policy['ingress'] for s in rule['from']]
+            public = one(docs, 'Deployment', NAME)['spec']['template']['metadata']['labels']
+            self.assertEqual(source, {'podSelector': {'matchLabels': public}})
+
+    def test_the_switch_is_off_and_live_only_with_a_cms(self):
+        settings = ('backend.runtimeConfig={"sourceUrl":"http://cms:3000/runtime-config/current","readTokenSecret":"t"}',
+                    'publicApi.switchedOn=true')
+        cases = [(self.docs['on', 'preview'], 'false', 'false'), (self.docs['on', 'production'], 'false', 'false'),
+                 (documents('preview', ON, *settings), 'true', 'true')]
+        for docs, enabled, live in cases:
+            pods = [environment_of(one(docs, 'Deployment', name)['spec']['template']['spec']['containers'][0])
+                    for name in (NAME, 'www-1694-backend')]
+            # The site tells visitors what the pods do.
+            self.assertEqual([env['PUBLIC_API_ENABLED']['value'] for env in pods], [enabled, enabled])
+            self.assertEqual(pods[0]['PUBLIC_API_LIVE_SETTINGS']['value'], live)
+
+    def test_clients_are_told_apart_behind_the_edge(self):
+        for docs in self.on():
+            pods = [environment_of(one(docs, 'Deployment', name)['spec']['template']['spec']['containers'][0])
+                    for name in (NAME, 'www-1694-backend')]
+            hops = pods[0]['PUBLIC_API_TRUSTED_PROXIES']['value']
+            self.assertEqual(hops, pods[1]['MCP_TRUSTED_PROXIES']['value'])
+            self.assertIn('173.245.48.0/20', hops.split(','))
+
+    def test_prometheus_reads_the_counts_and_the_api_host_does_not_serve_them(self):
+        for docs in self.on():
+            pods = one(docs, 'Deployment', NAME)['spec']['template']
+            monitor = one(docs, 'PodMonitor', NAME)['spec']
+            self.assertEqual(monitor['selector']['matchLabels'], pods['metadata']['labels'])
+            endpoint, = monitor['podMetricsEndpoints']
+            self.assertEqual(endpoint['path'], '/metrics')
+            self.assertIn(endpoint['port'], [p['name'] for p in pods['spec']['containers'][0]['ports']])
+            rule, = one(docs, 'NetworkPolicy', NAME)['spec']['ingress']
+            self.assertEqual([s['namespaceSelector']['matchLabels']['kubernetes.io/metadata.name'] for s in rule['from']],
+                             ['traefik', 'cattle-monitoring-system'])
 
     def test_pods_wait_for_the_schema_and_never_migrate(self):
         for docs in self.on():
@@ -199,7 +259,7 @@ class PublicApiChart(unittest.TestCase):
             self.assertEqual(env['PUBLIC_API_DATABASE_ROLE']['value'], 'public_api')
             self.assertIn('activeDeadlineSeconds', job['spec'])
 
-    def test_the_network_keeps_public_pods_off_redis_and_the_app(self):
+    def test_the_network_keeps_public_pods_off_the_app_and_its_redis(self):
         for docs in self.on():
             labels = one(docs, 'Deployment', NAME)['spec']['template']['metadata']['labels']
             redis = one(docs, 'NetworkPolicy', 'www-1694-redis')['spec']
@@ -213,7 +273,7 @@ class PublicApiChart(unittest.TestCase):
             self.assertFalse([t for t in targets if 'ipBlock' in t])
             self.assertEqual(
                 [t['podSelector']['matchLabels'] for t in targets if 'namespaceSelector' not in t],
-                [{'cnpg.io/poolerName': POOLER}])
+                [{'cnpg.io/poolerName': POOLER}, {'app': 'public-api-redis', 'service': 'public-api-redis'}])
 
     def test_a_half_configured_release_is_refused(self):
         for extra, message in [(('cnpg.enabled=false',), 'cnpg.enabled'),

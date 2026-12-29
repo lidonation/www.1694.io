@@ -35,6 +35,7 @@ import { grantReadAccess } from './database-access';
 import { getEntity, listEntities } from './entities.routes';
 import { PublicEntityDataModule } from './entity-data.module';
 import { getFundingGroup, listFundingGroups } from './funding-groups.routes';
+import { AnswersModule, forgetAnswers, openGuards } from './public-api.fixture';
 import { configurePublicApi } from './public-api.http';
 import { publicApiHttpOptions } from './public-api.module';
 import { hasStakeAddress } from './stake-address';
@@ -162,6 +163,8 @@ describe.skipIf(!url)('entities, funding, treasury and surveys on /v1', () => {
     return target.href;
   };
   const get = async (path: string) => {
+    // These tests are about the data: each request must read its source.
+    forgetAnswers(app);
     const response = await fetch(origin + path, { redirect: 'manual' });
     const text = await response.text();
     expect(hasStakeAddress(text)).toBe(false);
@@ -370,6 +373,7 @@ describe.skipIf(!url)('entities, funding, treasury and surveys on /v1', () => {
         }),
         HttpClientModule.forRoot(publicApiHttpOptions),
         TypeOrmModule.forRoot({ type: 'postgres', url: at(role) }),
+        AnswersModule,
         PublicEntityDataModule,
       ],
     })
@@ -381,7 +385,11 @@ describe.skipIf(!url)('entities, funding, treasury and surveys on /v1', () => {
       .useValue({ getChainEpoch: () => Promise.resolve(EPOCH) })
       .compile();
     app = testing.createNestApplication({ bodyParser: false });
-    configurePublicApi(app, { maxRequests: 50, requestTimeoutMs: 30_000 });
+    configurePublicApi(app, {
+      maxRequests: 50,
+      requestTimeoutMs: 30_000,
+      ...openGuards,
+    });
     await app.listen(0, '127.0.0.1');
     origin = `http://127.0.0.1:${((app.getHttpServer() as Server).address() as AddressInfo).port}`;
   });

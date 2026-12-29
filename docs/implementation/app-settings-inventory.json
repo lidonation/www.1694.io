@@ -143,6 +143,32 @@
       }
     },
     {
+      "id": "public-api",
+      "keys": [
+        "PUBLIC_API_ENABLED",
+        "PUBLIC_API_LIVE_SETTINGS"
+      ],
+      "consumers": [
+        "backend/src/public-api/live-switch.ts",
+        "chart/templates/deployment.backend.yaml",
+        "chart/templates/deployment.public-api.yaml",
+        "packages/runtime-config/src/runtime-settings.contract.ts"
+      ],
+      "scope": "Preview and Mainnet",
+      "default": "Off in source and Helm.",
+      "unset": "Off unless exactly true.",
+      "timing": "Published runtime revisions; the public pods read them from the database every 15 seconds",
+      "coupling": "The pods come from publicApi.enabled; without them this has no effect.",
+      "risk": "Other people's apps lose or gain /v1; no private data is involved.",
+      "owner": "Public web",
+      "disposition": "live",
+      "decision": "Move the public API switch, beside the MCP one.",
+      "migration": {
+        "issue": 902,
+        "acceptance": "Test same-image off/on: /v1 answers 404 when off and data when on; the site and /mcp do not change."
+      }
+    },
+    {
       "id": "treasury-drep-turnout",
       "keys": [
         "TREASURY_DREP_TURNOUT_ENABLED"
@@ -1258,15 +1284,17 @@
     {
       "id": "public-api-pods",
       "owner": "Platform Operations",
-      "decision": "Deployment only: they create the public API's pods, database role and route, and set the ceilings of each pod (docs/specs/900-public-api-pods.md). The live off switch is #902.",
+      "decision": "Deployment only: they create the public API's pods, database role and route, and set the ceilings of each pod (docs/specs/900-public-api-pods.md). The live off switch is public-api.",
       "keys": [
         "PREVIEW_PUBLIC_API_ENABLED",
         "PUBLIC_API_CACHE_MAX_BYTES",
+        "PUBLIC_API_CLIENT_KEY",
         "PUBLIC_API_DATABASE_POOL_SIZE",
         "PUBLIC_API_DATABASE_ROLE",
         "PUBLIC_API_GATEWAY_CONCURRENCY",
         "PUBLIC_API_MAX_REQUESTS",
-        "PUBLIC_API_REQUEST_TIMEOUT_MS"
+        "PUBLIC_API_REQUEST_TIMEOUT_MS",
+        "PUBLIC_API_TRUSTED_PROXIES"
       ]
     }
   ]

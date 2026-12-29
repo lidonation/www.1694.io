@@ -204,6 +204,7 @@ describe('DReps on /v1', () => {
       page: { totalItems: 1, totalPages: 1 },
     });
     rows = [];
+    api.forget();
     expect((await get('/v1/dreps?q=ada')).status).toBe(503);
   });
 
@@ -414,7 +415,7 @@ describe('DReps on /v1', () => {
     for (const id of [drepId('99'), unregistered, broken]) {
       const { status, headers, body } = await get(`/v1/dreps/${id}${end}`);
       expect([id, status]).toEqual([id, 404]);
-      expect(headers.get('cache-control')).toBeNull();
+      expect(headers.get('cache-control')).toBe('no-store');
       expect(errorAnswer.parse(body)).toEqual(body);
     }
   });

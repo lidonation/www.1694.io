@@ -112,6 +112,16 @@ export const runtimeSettings = [
     baseline: exactlyTrue('MCP_SERVER_ENABLED'),
   },
   {
+    id: 'public-api',
+    kind: 'switch',
+    failSafe: 'last-known-good',
+    networks: both,
+    public: true,
+    owner: 'Public web',
+    description: "Data for other people's apps, at /v1 on the API.",
+    baseline: exactlyTrue('PUBLIC_API_ENABLED'),
+  },
+  {
     id: 'treasury-drep-turnout',
     kind: 'switch',
     failSafe: 'last-known-good',

@@ -112,7 +112,8 @@ describe('governance actions on /v1', () => {
   let api: PublicApi;
   let broken: Set<string>;
   let tallies: MockInstance;
-  const get = (path: string) => api.get(path);
+  const get = (path: string, headers?: Record<string, string>) =>
+    api.get(path, headers);
 
   beforeEach(async () => {
     rows = [action];
@@ -162,7 +163,10 @@ describe('governance actions on /v1', () => {
       .mockResolvedValue(new Map([[ID, tally]]) as never);
   });
 
-  afterEach(() => api.close());
+  afterEach(async () => {
+    vi.useRealTimers();
+    await api.close();
+  });
 
   it('lists actions with exact amounts and no stake address', async () => {
     const { body } = await get('/v1/governance-actions?pageSize=5');
@@ -261,6 +265,7 @@ describe('governance actions on /v1', () => {
     });
 
     rows = [{ ...undecided, expired_epoch: 98, dropped_epoch: 99 }];
+    api.forget();
     const { body: removed } = await get(`/v1/governance-actions/${ID}`);
     expect(removed.data).toMatchObject({
       status: 'expired',
@@ -303,9 +308,94 @@ describe('governance actions on /v1', () => {
     expect(errorAnswer.parse(body)).toEqual(body);
   });
 
+  it('keeps no failed read', async () => {
+    broken.add('proposals');
+    expect((await get('/v1/governance-actions')).status).toBe(503);
+    broken.clear();
+    expect((await get('/v1/governance-actions')).status).toBe(200);
+  });
+
+  it('answers 304 with the same ETag until the record changes', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    const path = `/v1/governance-actions/${ID}`;
+    rows = [{ ...action, status: 'active', enacted_epoch: null }];
+    const first = await get(path);
+    const etag = first.headers.get('etag');
+    const again = () => get(path, { 'If-None-Match': etag });
+    const later = () => vi.advanceTimersByTime(24 * 60 * 60 * 1000);
+
+    // A newer block says nothing new about the action.
+    api.setUpdated('2026-12-28T10:01:00.000Z');
+    later();
+    const unchanged = await again();
+    expect(unchanged.status).toBe(304);
+    expect(unchanged.headers.get('etag')).toBe(etag);
+    expect(unchanged.headers.get('cache-control')).toMatch(/^public, max-age=/);
+
+    tallies.mockResolvedValue(
+      new Map([[ID, { ...tally, tallies: [{ ...tally.tallies[0], yes: 5 }] }]]),
+    );
+    later();
+    const changed = await again();
+    expect(changed.status).toBe(200);
+    expect(changed.headers.get('etag')).not.toBe(etag);
+    expect(changed.body.data).toMatchObject({
+      votes: { bodies: [{ yes: 5 }] },
+    });
+  });
+
+  it('reads the source once for 100 identical requests at once', async () => {
+    const answers = await Promise.all(
+      // The order of the inputs does not make it another question.
+      Array.from({ length: 100 }, (_, n) =>
+        get(
+          `/v1/governance-actions?${n % 2 ? 'page=1&pageSize=7' : 'pageSize=7'}`,
+        ),
+      ),
+    );
+    expect(new Set(answers.map(({ status }) => status))).toEqual(
+      new Set([200]),
+    );
+    const lists = api.chain.readGatewayGovernance.mock.calls.filter(
+      ([route, query]) => route === 'proposals' && query?.ids === undefined,
+    );
+    expect(lists).toHaveLength(1);
+  });
+
+  it('says how long is left of an answer it kept', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    await get('/v1/governance-actions');
+    vi.advanceTimersByTime(45_000);
+    const { headers } = await get('/v1/governance-actions');
+    expect(headers.get('cache-control')).toBe('public, max-age=15');
+  });
+
+  it.each([
+    ['is open', { status: 'active', enacted_epoch: null }, {}],
+    ['has votes that can still change', {}, { tallyState: 'open' }],
+  ])('keeps an action for a minute when it %s', async (_, row, votes) => {
+    rows = [{ ...action, ...row }];
+    tallies.mockResolvedValue(new Map([[ID, { ...tally, ...votes }]]));
+    const { headers } = await get(`/v1/governance-actions/${ID}`);
+    expect(headers.get('cache-control')).toBe('public, max-age=60');
+  });
+
+  it.each(['utm_source', 'constructor'])(
+    'answers ?%s, which it does not know, but shared caches must not keep it',
+    async (name) => {
+      const plain = await get('/v1/governance-actions');
+      const { status, headers, body } = await get(
+        `/v1/governance-actions?${name}=x`,
+      );
+      expect(status).toBe(200);
+      expect(body).toEqual(plain.body);
+      expect(headers.get('cache-control')).toMatch(/^private, max-age=/);
+    },
+  );
+
   it('says so when the gateway has no document for an action', async () => {
     broken.add('anchors 404');
-    const { status, body } = await get(`/v1/governance-actions/${ID}`);
+    const { status, headers, body } = await get(`/v1/governance-actions/${ID}`);
     expect(status).toBe(200);
     expect(body.data).toMatchObject({
       title: null,
@@ -315,6 +405,8 @@ describe('governance actions on /v1', () => {
         abstract: null,
       },
     });
+    // It may still be found.
+    expect(headers.get('cache-control')).toBe('public, max-age=60');
   });
 
   it.each([
@@ -344,7 +436,7 @@ describe('governance actions on /v1', () => {
       `/v1/governance-actions?${query}`,
     );
     expect(status).toBe(400);
-    expect(headers.get('cache-control')).toBeNull();
+    expect(headers.get('cache-control')).toBe('no-store');
     expect(errorAnswer.parse(body)).toEqual(body);
     expect(body.issues).toEqual([
       expect.objectContaining({ location: 'query', path: name }),

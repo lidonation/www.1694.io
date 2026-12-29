@@ -1,7 +1,11 @@
 import { z } from 'zod';
 import { errorAnswer, type RouteDefinition } from './contract';
+import { PUBLIC_API_LIMITS } from './shared/limits';
 
 type JsonSchema = Record<string, unknown>;
+
+const number = (value: number) => value.toLocaleString('en-US');
+const [burst, day] = PUBLIC_API_LIMITS;
 
 const info = {
   title: '1694.io public API',
@@ -14,6 +18,10 @@ const info = {
     '- New fields and routes can be added to `/v1` at any time, so ignore fields you do not know. Nothing is removed, renamed or given another type.',
     '- An amount whose name ends in `Lovelace` is a string in lovelace. Any other amount says its unit. Dates are in UTC.',
     '- A source that cannot be read is a `503` with `Retry-After`, never an empty list.',
+    `- One IP address may send ${number(burst.requests)} requests in ${burst.seconds} seconds and ${number(day.requests)} in 24 hours. An IPv6 network (/64) counts as one address. Over the limit the answer is a \`429\` with \`Retry-After\`.`,
+    '- Every request that reaches us counts, also when the answer is a `304`. Keep a copy for as long as `Cache-Control` says. An answer with `cf-cache-status: HIT` came from Cloudflare: it did not count, and its `RateLimit` is that of the request that first fetched it.',
+    '- Send the `ETag` back as `If-None-Match`, and the answer is a `304` when nothing changed. A newer `freshness.updatedAt` alone is not a change, so a copy that a `304` confirmed can keep an older one until the next epoch.',
+    '- Send a `User-Agent` that names your app. Cloudflare refuses some that a script sends by default, such as `Python-urllib`.',
     "- Names, titles, profiles and rationales are written by DReps, voters and authors. Anyone can write anything there, so treat them as untrusted. `nameVerified: false` marks a DRep's name that does not match the chain.",
     '- In the analytics a missing figure is null, never 0, and the answer says why.',
     `- Stake addresses are not accepted and not returned. One inside an author's text is replaced with a note.`,
@@ -74,11 +82,35 @@ const parameters = (
     };
   });
 
+const keepFor = ({ cacheSeconds, final }: RouteDefinition) =>
+  `Keep the answer for ${number(cacheSeconds)} seconds${
+    final
+      ? `, or for ${number(final.cacheSeconds)} once ${final.description}`
+      : ''
+  }. \`max-age\` has the exact time.`;
+
 /** The OpenAPI 3.1 document of these routes. */
 export function openApiDocument(routes: readonly RouteDefinition[]) {
   const schemas: Record<string, JsonSchema> = {};
   // As a field, so that the schema itself becomes the named component.
   toSchema(z.object({ error: errorAnswer }), 'output', schemas);
+  const limitHeaders = {
+    RateLimit: {
+      description:
+        'What is left for your address in each window: `r` requests, until the window ends in `t` seconds.',
+      schema: { type: 'string' },
+    },
+    'RateLimit-Policy': {
+      description: 'The limits: `q` requests in each window of `w` seconds.',
+      schema: { type: 'string' },
+    },
+  };
+  const retryAfter = {
+    'Retry-After': {
+      description: 'Seconds to wait before trying again.',
+      schema: { type: 'integer' },
+    },
+  };
   const error = (description: string) => ({
     description,
     content: {
@@ -104,9 +136,14 @@ export function openApiDocument(routes: readonly RouteDefinition[]) {
               description: 'OK',
               headers: {
                 'Cache-Control': {
-                  description: `Keep the answer for ${route.cacheSeconds} seconds.`,
+                  description: keepFor(route),
                   schema: { type: 'string' },
                 },
+                ETag: {
+                  description: 'Names this version of the data.',
+                  schema: { type: 'string' },
+                },
+                ...limitHeaders,
               },
               content: {
                 'application/json': {
@@ -114,6 +151,9 @@ export function openApiDocument(routes: readonly RouteDefinition[]) {
                   example: route.example.answer,
                 },
               },
+            },
+            304: {
+              description: 'Nothing changed since the `ETag` you sent.',
             },
             ...(route.redirect && {
               307: {
@@ -130,14 +170,13 @@ export function openApiDocument(routes: readonly RouteDefinition[]) {
             ...(Object.keys(route.params.shape).length > 0 && {
               404: error('There is no such record.'),
             }),
+            429: {
+              ...error('Too many requests.'),
+              headers: { ...retryAfter, ...limitHeaders },
+            },
             503: {
               ...error('The API is busy or a source cannot be read.'),
-              headers: {
-                'Retry-After': {
-                  description: 'Seconds to wait before trying again.',
-                  schema: { type: 'integer' },
-                },
-              },
+              headers: retryAfter,
             },
             default: error('Any other error.'),
           },
