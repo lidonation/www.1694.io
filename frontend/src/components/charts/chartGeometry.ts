@@ -1,5 +1,13 @@
-import { adaValue } from '@/lib/valueFormatters';
-import type { ChartModel, ChartValue, ChartUnit } from './chart.types';
+import { adaValue, moneyValue } from '@/lib/valueFormatters';
+import type {
+  ChartModel,
+  ChartToken,
+  ChartValue,
+  ChartUnit,
+} from './chart.types';
+
+export const isChartToken = (unit: ChartUnit): unit is ChartToken =>
+  unit === 'USDM' || unit === 'USDCx';
 
 export function chartNumber(value: ChartValue): number {
   if (typeof value === 'string' && !/^-?\d+(\.\d+)?$/.test(value))
@@ -24,6 +32,15 @@ export function formatChartValue(
       compact ? 'short' : 'full',
       compact ? 'headline' : 'signing',
     );
+  if (isChartToken(unit)) {
+    const amount = moneyValue(value, {
+      locale,
+      currency: unit,
+      context: compact ? 'headline' : 'signing',
+    });
+    // The axis is too narrow for a ticker, which the card's unit line gives.
+    return compact ? amount : `${amount}\u00a0${unit}`;
+  }
   const text = new Intl.NumberFormat(locale, {
     maximumFractionDigits: 6,
     ...(compact

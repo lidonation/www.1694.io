@@ -8,4 +8,5 @@ export default routeMessagesLayout([
   'networkDRepVotingPowerHistory',
   'profileFrame',
   'treasuryDRepTurnout',
+  'treasuryTracking',
 ]);

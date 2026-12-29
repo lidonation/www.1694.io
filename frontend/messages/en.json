@@ -1556,7 +1556,20 @@
       "d5b": "A limit agreed through an info action on how much may be withdrawn over its epochs. It is not a protocol parameter.",
       "d6": "Donation",
       "d6b": "Ada sent to the treasury in a transaction, plus deposits that cannot be returned. Each row distinguishes Donation from Deposit not returned.",
-      "depositsDefinition": "Stake address, DRep and governance action deposits. They are returned to their owners and are not treasury money."
+      "depositsDefinition": "Stake address, DRep and governance action deposits. They are returned to their owners and are not treasury money.",
+      "contracts": "Treasury contract payouts and returns: {asset}",
+      "contractsUnit": "{asset} · per epoch",
+      "contractsOut": "Money out",
+      "contractsIn": "Money in: {asset}",
+      "contractsHeld": "Held at the end of the epoch",
+      "contractsHeldPlot": "Held at the end of each epoch: {asset}",
+      "contractsSentence": "{paid} was paid to vendors, {sentOut} was sent out directly and {returned} was returned over these epochs. The contracts held {held} in epoch {epoch}.",
+      "contractsCoverage": "Up to epoch {epoch}, {share} of the {enacted} enacted went to contracts we track. {wallets} went to ordinary wallets, which these figures leave out.",
+      "contractsCoverageUnknown": "{amount} went to contracts we do not recognise yet.",
+      "contractsCoverageMissing": "The share of enacted money that went to these contracts is not available.",
+      "contractsNoTotal": "There are no totals while the figures of these contracts are not available:",
+      "d7": "Treasury contract",
+      "d7b": "A contract that receives enacted withdrawals and pays them out. “Paid to vendors” is money released by a milestone; “Sent out directly” left without one. “Other money in” is mostly what a swap brought back, so it is not counted as received. Transfers between these contracts are left out."
     },
     "dreps": {
       "population": {

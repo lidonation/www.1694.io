@@ -387,7 +387,7 @@ export class AnalyticsService {
       }
     });
     return {
-      rows: rows.filter((r): r is WithdrawalAction => r !== null),
+      rows: rows.filter((r) => r !== null),
       missing,
     };
   }

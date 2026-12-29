@@ -181,7 +181,7 @@ describe.skipIf(!url)('treasury contracts over time (#877, Postgres)', () => {
       reasons: ['contracts_behind'],
       source: { latestEpoch: READ_EPOCH, readAt: READ_AT.toISOString() },
     });
-    const { series } = part.data!.assets[0];
+    const { series } = part.data.assets[0];
     expect(series[0].epoch).toBe(part.onRecordFrom);
     expect(series.at(-1)?.epoch).toBe(READ_EPOCH);
     expect((await read(508, 509)).flows).toMatchObject({ status: 'complete' });
@@ -234,7 +234,7 @@ describe.skipIf(!url)('treasury contracts over time (#877, Postgres)', () => {
     });
     const wallet = enactedActions
       .flatMap(({ withdrawals }) => withdrawals)
-      .find(({ address }) => address.startsWith('stake1u'))!.address;
+      .find(({ address }) => address.startsWith('stake1u')).address;
     const added = await read(508, READ_EPOCH, [
       ...payouts,
       { epoch: 676, recipients: [{ address: wallet, amountLovelace: '7' }] },
@@ -259,7 +259,7 @@ describe.skipIf(!url)('treasury contracts over time (#877, Postgres)', () => {
       [hash, `${'a'.repeat(64)}#0`],
     );
     const { coverage, flows: part } = await read();
-    expect(BigInt(coverage.data!.unrecognised)).toBeGreaterThan(0n);
+    expect(BigInt(coverage.data.unrecognised)).toBeGreaterThan(0n);
     expect(coverage.data).toMatchObject({
       enacted: '804427136000000',
       wallets: '52350000000000',

@@ -18,10 +18,15 @@ import { ExternalLink } from '@/components/ui/ExternalLink';
 import { Link } from '@/components/ui/Link';
 import { entityPath } from '@/lib/entityRoutes';
 import { recordHandoff } from '@/lib/external/recordHandoff';
-import type { AnalyticsContent, AnalyticsView } from './analytics.types';
+import type {
+  AnalyticsChart,
+  AnalyticsContent,
+  AnalyticsView,
+} from './analytics.types';
 import type {
   AnalyticsPart,
   TreasuryAnalytics as Response,
+  TreasuryDistribution,
 } from './treasury.types';
 import {
   limitProgress,
@@ -32,6 +37,13 @@ import {
   treasuryRows,
 } from './treasuryModel';
 import { useTreasuryTranslations } from './useTreasuryTranslations';
+import {
+  DISTRIBUTION_ASSETS,
+  DistributionChart,
+  DistributionProblem,
+  assetLabel,
+} from './TreasuryDistributionCard';
+import { CONFIGURED_NETWORK } from '@/constants/urls';
 import { seriesColors } from '@/components/charts/SeriesMark';
 
 type T = ReturnType<typeof useTreasuryTranslations>;
@@ -86,10 +98,40 @@ export function useTreasuryContent(
   const observed = observedSeries?.length
     ? lovelaceTotal(observedSeries.map(({ amount }) => amount))
     : null;
-  const definitions = DEFINITIONS.map(([term, description]) => ({
+  const tracked = data
+    ? Boolean(data.distribution)
+    : CONFIGURED_NETWORK === 'mainnet';
+  const definitions = [
+    ...DEFINITIONS,
+    ...(tracked ? ([['d7', 'd7b']] as const) : []),
+  ].map(([term, description]) => ({
     term: t(term),
     description: t(description),
   }));
+  const distributionCharts = DISTRIBUTION_ASSETS.map(
+    (ticker): AnalyticsChart => {
+      const id = `treasury-contracts-${ticker.toLowerCase()}`;
+      const asset = assetLabel(ticker);
+      return {
+        id,
+        title: t('contracts', { asset }),
+        unit: t('contractsUnit', { asset }),
+        source: id,
+        firstEpoch: 0,
+        fullWidth: ticker === 'ADA',
+        render: ({ view }) =>
+          data?.distribution ? (
+            <DistributionCard
+              ticker={ticker}
+              data={data}
+              distribution={data.distribution}
+              view={view}
+              retry={retry}
+            />
+          ) : null,
+      };
+    },
+  );
   return {
     figures: [
       {
@@ -115,18 +157,72 @@ export function useTreasuryContent(
       },
     ],
     definitions,
-    charts: CARD_IDS.map((id) => ({
-      id: `treasury-${id}`,
-      title: t(id),
-      unit: t('epochUnit'),
-      source: `treasury-${id}`,
-      firstEpoch: 0,
-      render: ({ view }) =>
-        data ? (
-          <TreasuryCard id={id} data={data} view={view} retry={retry} />
-        ) : null,
-    })),
+    charts: CARD_IDS.flatMap((id): AnalyticsChart[] => {
+      const card: AnalyticsChart = {
+        id: `treasury-${id}`,
+        title: t(id),
+        unit: t('epochUnit'),
+        source: `treasury-${id}`,
+        firstEpoch: 0,
+        render: ({ view }) =>
+          data ? (
+            <TreasuryCard id={id} data={data} view={view} retry={retry} />
+          ) : null,
+      };
+      return id === 'withdrawals' && tracked
+        ? [card, ...distributionCharts]
+        : [card];
+    }),
   };
+}
+
+function DistributionCard({
+  ticker,
+  data: { period, network },
+  distribution,
+  view,
+  retry,
+}: {
+  ticker: (typeof DISTRIBUTION_ASSETS)[number];
+  data: Response;
+  distribution: TreasuryDistribution;
+  view: AnalyticsView;
+  retry: () => void;
+}) {
+  const t = useTreasuryTranslations();
+  const { flows } = distribution;
+  const asset = flows.data?.assets.find((held) => held.ticker === ticker);
+  if (asset)
+    return (
+      <DistributionChart
+        ticker={ticker}
+        asset={asset}
+        distribution={distribution}
+        period={period}
+        network={network}
+        view={view}
+        retry={retry}
+        sourceCaption={sourceLine(flows, t)}
+      />
+    );
+  const label = assetLabel(ticker);
+  return (
+    <FigureCard
+      title={t('contracts', { asset: label })}
+      unit={t('contractsUnit', { asset: label })}
+      definition={t('d7b')}
+      part={{ ...flows, status: 'unavailable' }}
+      retry={retry}
+      sentence=""
+      problem={
+        distribution.reading ? (
+          <DistributionProblem distribution={distribution} />
+        ) : undefined
+      }
+    >
+      {null}
+    </FigureCard>
+  );
 }
 
 export function TreasuryCard({
@@ -686,6 +782,7 @@ function FigureCard({
   children,
   curated,
   retry,
+  problem,
 }: {
   title: string;
   unit: string;
@@ -695,6 +792,8 @@ function FigureCard({
   children: ReactNode;
   curated?: boolean;
   retry: () => void;
+  /** Says why the part is unavailable, when it is not a request that failed. */
+  problem?: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const t = useTreasuryTranslations();
@@ -725,12 +824,14 @@ function FigureCard({
         </div>
       ) : null}
       {part.status === 'unavailable' ? (
-        <StatePanel
-          title={t('unavailable', { source: part.source.name })}
-          actions={[{ children: t('retry'), onClick: retry }]}
-        >
-          {part.reasons.join(' · ')}
-        </StatePanel>
+        (problem ?? (
+          <StatePanel
+            title={t('unavailable', { source: part.source.name })}
+            actions={[{ children: t('retry'), onClick: retry }]}
+          >
+            {part.reasons.join(' · ')}
+          </StatePanel>
+        ))
       ) : (
         <>
           {children}

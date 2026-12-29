@@ -46,7 +46,7 @@ export interface DistributionRecord {
 /** An enacted withdrawal and the reward accounts it paid. */
 export interface EnactedPayout {
   epoch: number;
-  recipients: readonly { address: string; amountLovelace: string }[];
+  recipients: { address: string; amountLovelace: string }[];
 }
 
 /** One statement, so that a run that saves in between cannot mix two readings. */
@@ -94,10 +94,7 @@ function seriesOf(
   from: number,
   to: number,
 ): TreasuryDistributionPoint[] {
-  const own = Map.groupBy(
-    movements.filter(({ asset }) => asset === unit),
-    ({ epoch }) => epoch,
-  );
+  const own = movements.filter(({ asset }) => asset === unit);
   const series: TreasuryDistributionPoint[] = [];
   let held = 0n;
   for (let epoch = first; epoch <= to; epoch++) {
@@ -109,7 +106,7 @@ function seriesOf(
       depositOut: 0n,
       returned: 0n,
     };
-    for (const { kind, amount } of own.get(epoch) ?? []) {
+    for (const { kind, amount } of own.filter((m) => m.epoch === epoch)) {
       const value = BigInt(amount);
       held += isIn(kind) ? value : -value;
       // A move between contracts has no figure of its own; both sides cancel in `held`.
@@ -226,7 +223,7 @@ export function treasuryDistribution(
     };
 
   // A total is as old as its oldest part, so no series goes past that reading.
-  const readEpoch = Math.min(...known.map((c) => c.readEpoch!));
+  const readEpoch = Math.min(...known.map((c) => c.readEpoch));
   const first = movements.length
     ? Math.min(...movements.map(({ epoch }) => epoch))
     : null;
@@ -244,7 +241,7 @@ export function treasuryDistribution(
       source: {
         name: FLOWS_SOURCE,
         latestEpoch: readEpoch,
-        readAt: reading!.readAt,
+        readAt: reading.readAt,
         readAtKind: 'successful_sync',
       },
       onRecordFrom: first,
