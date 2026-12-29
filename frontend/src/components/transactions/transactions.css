@@ -2,17 +2,6 @@
   grid-template-columns: repeat(20, minmax(0, 1fr));
 }
 
-/* On a ballot page the fixed dock owns the bottom edge. */
-.tx-tracker {
-  margin-bottom: var(--ballot-dock-height, 0px);
-  inset-block-end: var(--ballot-dock-height, 0px);
-}
-
-/* Both sit in the same corner, so the button moves above the tracker. */
-body:has(.tx-tracker) [data-back-to-top] {
-  inset-block-end: calc(11rem + var(--ballot-dock-height, 0px));
-}
-
 /* Without motion the first segment stays lit, so waiting still looks different. */
 .tx-bar[data-chasing] > :first-child {
   background-color: var(--action-primary);

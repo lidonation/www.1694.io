@@ -8502,6 +8502,19 @@
       }
     }
   },
+  "offlinePage": {
+    "title": "1694.io haipatikani",
+    "body": "Angalia muunganisho wako wa intaneti, kisha ujaribu tena.",
+    "retry": "Jaribu tena"
+  },
+  "appNotices": {
+    "offlineTitle": "Hauko mtandaoni",
+    "offlineBody": "Unachokiona huenda kimepitwa na wakati, na baadhi ya mambo hayatafanya kazi hadi uunganishwe tena.",
+    "updateTitle": "Toleo jipya linapatikana",
+    "updateBody": "Pakia ukurasa upya ili ulitumie.",
+    "reload": "Pakia ukurasa upya",
+    "later": "Baadaye"
+  },
   "fundingFigures": {
     "requested": "Kilichoombwa",
     "awarded": "Zilizotolewa",

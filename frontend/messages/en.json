@@ -8502,6 +8502,19 @@
       }
     }
   },
+  "offlinePage": {
+    "title": "1694.io cannot be reached",
+    "body": "Check your internet connection, then try again.",
+    "retry": "Try again"
+  },
+  "appNotices": {
+    "offlineTitle": "You are offline",
+    "offlineBody": "What you see may be out of date, and some things will not work until you reconnect.",
+    "updateTitle": "A new version is available",
+    "updateBody": "Reload the page to use it.",
+    "reload": "Reload page",
+    "later": "Later"
+  },
   "fundingFigures": {
     "requested": "Requested",
     "awarded": "Awarded",

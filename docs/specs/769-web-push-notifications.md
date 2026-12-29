@@ -30,7 +30,7 @@ Part of the "Notification delivery" milestone. Extends the
 ## Security
 
 - The server posts only to the push services of Google, Mozilla, Microsoft and Apple, over HTTPS on the default port, and follows no redirect. Any other endpoint is refused, so a subscription cannot point the server at an internal address.
-- The service worker opens only links on its own origin, in a tab that already shows the page if there is one. It has no fetch handler and caches nothing.
+- The service worker opens only links on its own origin, in a tab that already shows the page if there is one. Since #895 it also answers failed page requests with an offline page and keeps static files, but never a page, an API answer or a push message; see [offline page and updates](895-offline-page-and-updates.md).
 - Replacing the VAPID key disconnects every browser: the old subscriptions can be neither read nor used, and are removed at their next message.
 
 ## Limits kept

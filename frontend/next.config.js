@@ -39,6 +39,10 @@ const nextConfig = {
   // Runs only when no file matches, and before `[locale]/[...rest]`.
   async rewrites() {
     return {
+      // Before the file in `public`: the route fills in the release (#895).
+      beforeFiles: [
+        { source: '/push-worker.js', destination: '/api/push-worker' },
+      ],
       afterFiles: assetFolders.map((folder) => ({
         source: `/${folder}/:path*`,
         destination: '/api/missing-asset',

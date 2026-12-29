@@ -27,6 +27,7 @@ function mount() {
         register: () => () => {},
         open: vi.fn(),
         requestHandoff: vi.fn(),
+        requestReload: vi.fn(),
         markSaved: vi.fn(),
       }}
     >

@@ -8502,6 +8502,19 @@
       }
     }
   },
+  "offlinePage": {
+    "title": "1694.io に接続できません",
+    "body": "インターネット接続を確認してから、もう一度お試しください。",
+    "retry": "再試行"
+  },
+  "appNotices": {
+    "offlineTitle": "オフラインです",
+    "offlineBody": "表示内容が最新でない可能性があります。再接続するまで一部の機能は使えません。",
+    "updateTitle": "新しいバージョンがあります",
+    "updateBody": "使用するにはページを再読み込みしてください。",
+    "reload": "ページを再読み込み",
+    "later": "後で"
+  },
   "fundingFigures": {
     "requested": "申請額",
     "awarded": "採択額",
