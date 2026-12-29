@@ -53,6 +53,7 @@ export const entityNamespaces = [
   'entityParts',
   'entityProfile',
   'entityOwnership',
+  'entityBodyOfWork',
   'entityRecord',
   'entityClaim',
   'entityDispute',

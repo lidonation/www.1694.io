@@ -524,7 +524,7 @@ function Head({ profile }: { profile: Profile }) {
   );
 }
 
-/** The head, stale notice and Profile/Record tabs shared by both public tabs. */
+/** The head, stale notice and tabs shared by every entity tab. */
 export function EntityProfileHeader({ profile }: { profile: Profile }) {
   const t = useProfileTranslations();
   const locale = useLocale();
@@ -543,6 +543,7 @@ export function EntityProfileHeader({ profile }: { profile: Profile }) {
         label={t('tabs.label')}
         items={[
           { label: t('tabs.profile'), href: base },
+          { label: t('tabs.bodyOfWork'), href: `${base}/body-of-work` },
           { label: t('tabs.record'), href: `${base}/record` },
           ...(access?.isManager
             ? [

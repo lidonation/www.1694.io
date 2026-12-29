@@ -5233,6 +5233,7 @@
     "tabs": {
       "label": "Bereiche der Organisation",
       "profile": "Profil",
+      "bodyOfWork": "Geleistete Arbeit",
       "record": "Protokoll"
     },
     "loading": "Profil der Organisation wird geladen…",
@@ -5346,6 +5347,148 @@
       "title": "Stimmt auf dieser Seite etwas nicht?",
       "link": "Einspruch einlegen",
       "body": "Eine Person bei Lido Nation bearbeitet jeden Einspruch."
+    }
+  },
+  "entityBodyOfWork": {
+    "loading": "Geleistete Arbeit wird geladen…",
+    "failed": {
+      "title": "Die geleistete Arbeit konnte nicht geladen werden",
+      "body": "Unser Datenbestand hat nicht geantwortet. Versuchen Sie es gleich noch einmal.",
+      "retry": "Erneut versuchen"
+    },
+    "empty": {
+      "title": "Noch nichts erfasst",
+      "body": "Für {name} sind keine Förderung, kein Code und keine App erfasst. Das heißt nicht, dass {name} nichts geleistet hat: Bisher hat nur niemand etwas mit dieser Seite verknüpft."
+    },
+    "suggest": {
+      "title": "Fehlt eine Arbeit oder ist etwas falsch?",
+      "body": "Nennen Sie uns das Repository oder die App, die zugehörige Förderung und einen öffentlichen Link als Beleg. Im Moment läuft das über das Einwandformular. Eine Person bei Lido Nation liest es, und hier ändert sich nichts, bevor es geprüft ist.",
+      "link": "Arbeit vorschlagen"
+    },
+    "use": {
+      "title": "Auf Cardano genutzt",
+      "lead": "Transaktionen jeder App in der Rangliste von cardano.org. Zwei Apps werden nie zusammengezählt, weil eine Transaktion beide nutzen kann.",
+      "none": "Hier ist keine App von {name} in der Rangliste von cardano.org erfasst. Die Rangliste zählt Apps, deshalb kommen Bibliotheken, Werkzeuge und Dienste darin nicht vor.",
+      "last30": "Transaktionen in 30 Tagen",
+      "last365": "Transaktionen in 365 Tagen",
+      "rank": "Rang in 30 Tagen",
+      "rankValue": "Nr. {rank, number}",
+      "notListed": "Nicht aufgeführt",
+      "notTracked": "cardano.org hat keine Zahlen zu dieser App. Das sagt nichts darüber aus, wie viel sie genutzt wird.",
+      "notRead": "Die Zahlen dieser App haben wir noch nicht gelesen.",
+      "shared": "Diese App ist gemeinschaftlich: Ihre Zahlen enthalten auch die Arbeit anderer.",
+      "trend": "Transaktionen in den 30 Tagen vor jedem Datum",
+      "trendText": "Von {first} am {from} auf {last} am {to}. Der Höchstwert war {peak} am {peakOn}.",
+      "numbers": "Zahlen anzeigen",
+      "snapshot": "Datum",
+      "awards": "Mit dieser App verknüpfte Förderungen"
+    },
+    "cards": {
+      "title": "Woher die Förderung kam",
+      "lead": "Wählen Sie eine Quelle, um in der Tabelle nur ihre Förderungen zu sehen. Die Quellen werden nicht zusammengezählt, weil ausgezahlt, bewilligt, bezahlt und erhalten Verschiedenes bedeuten.",
+      "awards": "{count, plural, one {# Förderung} other {# Förderungen}}",
+      "notPublished": "{count, plural, one {Betrag von # Förderung nicht veröffentlicht} other {Betrag von # Förderungen nicht veröffentlicht}}",
+      "shared": "{count, plural, one {# mit einer anderen Organisation geteilte Förderung ist nicht in der Summe} other {# mit anderen Organisationen geteilte Förderungen sind nicht in der Summe}}",
+      "unread": "Diese Quelle konnten wir gerade nicht lesen."
+    },
+    "sources": {
+      "treasury": "Cardano-Treasury",
+      "about": {
+        "cardano-treasury": "On-Chain in Kraft getretene Auszahlungen",
+        "intersect-grants": "Zuschüsse der Komitees",
+        "alphagrowth": "Zuschüsse von Cardano PRIME",
+        "cardano-builder-dao": "Förderrunden für Mitglieder",
+        "amaru": "Zahlungen aus den Amaru-Treasurys",
+        "project-catalyst": "Durch eine Community-Abstimmung geförderte Vorschläge"
+      }
+    },
+    "amount": {
+      "withdrawn": "{amount} ausgezahlt",
+      "awarded": "{amount} bewilligt",
+      "paid": "{amount} bezahlt",
+      "received": "{amount} erhalten",
+      "reached": "{amount} bisher bei der Organisation angekommen",
+      "notPublished": "Betrag nicht veröffentlicht"
+    },
+    "status": {
+      "enacted": "In Kraft",
+      "paid": "Bezahlt",
+      "complete": "Abgeschlossen",
+      "in-progress": "Laufend",
+      "closed": "Beendet",
+      "awarded": "Bewilligt",
+      "unknown": "Stand nicht veröffentlicht",
+      "completed": "Abgeschlossen",
+      "open": "Laufend",
+      "did-not-finish": "Nicht abgeschlossen",
+      "not-started": "Nicht begonnen"
+    },
+    "award": {
+      "none": "Keine Förderung verknüpft",
+      "noTitle": "Titel noch nicht verfügbar",
+      "unread": "Die Angaben zu dieser Förderung konnten wir gerade nicht lesen.",
+      "shared": "Mit einer anderen Organisation geteilt, daher in keiner Summe enthalten.",
+      "suggested": "Vorgeschlagene Verknüpfung, Prüfung steht aus",
+      "organisation": "Mit ganz <organisation></organisation> verknüpft, nicht nur mit diesem Repository",
+      "also": "Auch verknüpft mit {work}",
+      "app": "der App {name}",
+      "more": "{count, plural, one {# weitere Förderung} other {# weitere Förderungen}}"
+    },
+    "filter": {
+      "label": "Angezeigte Zeilen",
+      "all": "Alle ({count, number})",
+      "linked": "Gefördert, Arbeit verknüpft ({count, number})",
+      "unlinked": "Gefördert, nichts verknüpft ({count, number})",
+      "unfunded": "Keine Förderung verknüpft ({count, number})"
+    },
+    "order": {
+      "label": "Reihenfolge der Zeilen",
+      "funded": "Geförderte zuerst",
+      "commits": "Meiste Commits",
+      "latest": "Neuester Commit"
+    },
+    "week": {
+      "label": "Woche zum Ablesen",
+      "reading": "Woche ab {date}: {commits, plural, =0 {keine Commits} one {# Commit} other {# Commits}} in {repositories, plural, =0 {den eigenen Repositorys der Organisation} one {# eigenen Repository der Organisation} other {# eigenen Repositorys der Organisation}}{versions, plural, =0 {} one {, # Version} other {, # Versionen}}.",
+      "note": "Wochen beginnen am Montag (UTC). Die letzte ist vielleicht noch nicht vorbei. Gemeinschaftliche Repositorys zählen nicht mit."
+    },
+    "table": {
+      "title": "Code und Förderung",
+      "lead": "Jedes Repository mit den verknüpften Förderungen, danach Förderungen ohne verknüpfte Arbeit. Es zählen nur Commits auf dem Hauptbranch öffentlicher Repositorys. Im Wochenstreifen bedeutet ein dunkleres Feld mehr Commits, und ein Punkt steht für eine Version.",
+      "total": "{commits} Commits in 12 Monaten in {count, plural, one {# eigenen Repository} other {# eigenen Repositorys}} der Organisation. Gemeinschaftliche Repositorys zählen nicht mit.",
+      "work": "Arbeit",
+      "funding": "Förderung",
+      "activity": "Letzte 12 Monate",
+      "commits": "Anzahl Commits",
+      "noWork": "Noch keine Arbeit verknüpft",
+      "noActivity": "Kein Repository, dessen Aktivität wir zeigen können",
+      "shared": "Gemeinschaftliches Repository: Die Commits zählen alle Mitwirkenden",
+      "missing": "GitHub zeigt dieses Repository seit dem {date} nicht mehr. Die Zahlen stammen aus der Zeit davor.",
+      "notRead": "Die Aktivität dieses Repositorys haben wir noch nicht gelesen.",
+      "activeWeeks": "Commits in {count, number} von {weeks, number} Wochen",
+      "noCommits": "Keine Commits auf dem Hauptbranch in 12 Monaten",
+      "versions": "{count, plural, one {# Version} other {# Versionen}}",
+      "chosenWeek": "Gewählte Woche: {commits, plural, =0 {keine Commits} one {# Commit} other {# Commits}}{versions, plural, =0 {} one {, # Version} other {, # Versionen}}",
+      "chosenWeekNotRead": "Gewählte Woche: noch nicht gelesen",
+      "commitsUnit": "{count, plural, one {Commit} other {Commits}}",
+      "lastCommit": "Letzter Commit {date}",
+      "count": "{count, plural, one {# Zeile} other {# Zeilen}}",
+      "countFrom": "{count, plural, one {# Zeile} other {# Zeilen}} mit einer Förderung von {source}",
+      "noneFromSource": "Keine Zeile hier hat eine Förderung aus dieser Quelle. Ihre Förderungen sind mit einer App weiter oben verknüpft.",
+      "showAll": "Alle {count, number} anzeigen",
+      "nothing": "Hier gibt es weder ein Repository noch eine Förderung."
+    },
+    "from": {
+      "title": "Woher diese Angaben kommen",
+      "read": "Gelesen am {date}",
+      "notRead": "Noch nicht gelesen",
+      "unavailable": "Konnte gerade nicht gelesen werden, daher fehlen die Förderungen hier",
+      "outOfDate": "Diese Quelle hätte inzwischen neu gelesen werden müssen. Die Zahlen können veraltet sein.",
+      "github": "Öffentliche Repositorys ohne Forks: Commits und Versionen",
+      "repositoriesNotRead": "{count, plural, one {# Repository wurde noch nicht gelesen} other {# Repositorys wurden noch nicht gelesen}}",
+      "leaderboard": "App-Rangliste, {days, number} Tage",
+      "leaderboardAbout": "Transaktionen und Rang jeder App",
+      "generated": "Zahlen von {source} vom {date}"
     }
   },
   "entityRecord": {

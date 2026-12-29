@@ -238,7 +238,7 @@ test('with a second manager: the dialog says who still manages it and what this 
   expect(
     screen.queryByRole('region', { name: 'Who manages this profile' }),
   ).toBeNull();
-  expect(tabs()).toHaveLength(2);
+  expect(tabs()).toHaveLength(3);
   expect(screen.getByText('Claimed · wallet linked')).toBeVisible();
   expect(
     screen.getByRole('link', { name: 'Ask to manage this profile' }),
@@ -290,7 +290,7 @@ test('the last manager is warned first; after it the profile reads Not claimed, 
     );
   });
   await screen.findByRole('heading', { name: 'Is this you?' });
-  expect(tabs()).toHaveLength(2);
+  expect(tabs()).toHaveLength(3);
   expect(screen.queryByRole('form', { name: 'Edit details' })).toBeNull();
   expect(
     screen.getByRole('link', { name: 'Claim this profile' }),
@@ -327,7 +327,7 @@ test('a failed stop changes nothing and keeps the dialog; Keep managing closes i
     'Nothing changed: you still manage Kijani Labs. Try again.',
   );
   expect(screen.getByRole('form', { name: 'Edit details' })).toBeVisible();
-  expect(tabs()).toHaveLength(4);
+  expect(tabs()).toHaveLength(5);
   fireEvent.click(
     within(dialog).getByRole('button', { name: 'Keep managing' }),
   );
@@ -365,5 +365,5 @@ test('a manager already removed elsewhere gets the server’s answer, not a stal
   );
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(screen.queryByText('Could not stop managing')).toBeNull();
-  expect(tabs()).toHaveLength(2);
+  expect(tabs()).toHaveLength(3);
 });

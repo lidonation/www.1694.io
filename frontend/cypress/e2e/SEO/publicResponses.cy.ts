@@ -22,6 +22,8 @@ const parse = (html: string) =>
   new DOMParser().parseFromString(html, 'text/html');
 const describedEntity = '/cardano-treasury-funded-entities/kijani-described';
 const entityRecord = '/en/cardano-treasury-funded-entities/kijani-labs/record';
+const entityWork =
+  '/en/cardano-treasury-funded-entities/kijani-labs/body-of-work';
 const group = '/cardano-mbos-groups/intersect';
 const proposalPage = '/cardano-governance-proposals/20';
 const grantPage = `/cardano-governance-proposals/${grant.record.id}`;
@@ -246,14 +248,14 @@ const cases: { path: string; expected: ResponseExpectation }[] = [
       description: true,
     },
   },
-  {
-    path: entityRecord,
+  ...[entityRecord, entityWork].map((path) => ({
+    path,
     expected: {
       status: 200,
-      canonical: `${origin}${entityRecord}`,
+      canonical: `${origin}${path}`,
       indexable: true,
     },
-  },
+  })),
   // 0 is an open survey, 1 has a document that does not match, 5 is sealed.
   ...[`/en${survey(0)}`, `/en${survey(1)}`, `/de${survey(5)}`].map((path) => ({
     path,
@@ -447,6 +449,7 @@ const actionPath = '/cardano-governance-actions';
 const actionPage = `/en${actionPath}/${action.record.id}`;
 const trails: Record<string, { label: string; levels: number }> = {
   [entityRecord]: { label: 'Kijani Labs', levels: 3 },
+  [entityWork]: { label: 'Kijani Labs', levels: 3 },
   // Only the Profile tab describes the DRep.
   ...Object.fromEntries(
     otherTabs.map((path) => [

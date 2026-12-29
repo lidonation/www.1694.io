@@ -23,6 +23,7 @@ export function createEntitiesBrowserFixture() {
     profile: entityProfile,
     managed,
     described,
+    work,
     record,
   } = entityProfileData();
   let count = 512;
@@ -38,6 +39,8 @@ export function createEntitiesBrowserFixture() {
       };
       if (url.pathname === `/entities/${entityProfile.slug}/record`)
         return json(200, record);
+      if (url.pathname === `/entities/${entityProfile.slug}/body-of-work`)
+        return json(200, work);
       if (url.pathname === `/entities/${entityProfile.slug}`)
         return json(200, entityProfile);
       if (url.pathname === `/entities/${managed.slug}`)

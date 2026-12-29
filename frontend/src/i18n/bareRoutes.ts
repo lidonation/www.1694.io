@@ -26,6 +26,7 @@ export const bareRoutePatterns = [
   '/cardano-mbos-groups/[slug]',
   '/cardano-treasury-funded-entities',
   '/cardano-treasury-funded-entities/[slug]',
+  '/cardano-treasury-funded-entities/[slug]/body-of-work',
   '/cardano-treasury-funded-entities/[slug]/record',
   '/cardano-treasury-funded-entities/[slug]/edit',
   '/cardano-treasury-funded-entities/[slug]/wallets',
