@@ -305,7 +305,20 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
     );
     expect((await read(['ent_mix', 'ent_unknown'])).get('ent_mix')).toEqual({
       kind: 'figures',
-      awards: { totals: [{ ticker: 'ADA', amount: '250' }] },
+      awards: {
+        totals: [{ ticker: 'ADA', amount: '250' }],
+        // The legacy ID leads to the row that replaced it, and its page.
+        items: [
+          ['p-chain', '100'],
+          ['p-new', '100'],
+          ['p-report', '50'],
+        ].map(([id, amount]) => ({
+          kind: 'proposal',
+          id,
+          title: id,
+          amount: { ticker: 'ADA', amount },
+        })),
+      },
       awarded: {
         kind: 'amount',
         amount: '250000000',
@@ -418,7 +431,17 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
     await tieProposal('ent_action', await groupOf('ent_action'), 'p-carried');
     expect((await read(['ent_action'])).get('ent_action')).toEqual({
       kind: 'figures',
-      awards: { totals: [{ ticker: 'ADA', amount: '5000' }] },
+      awards: {
+        totals: [{ ticker: 'ADA', amount: '5000' }],
+        items: [
+          {
+            kind: 'action',
+            id: enacted,
+            title: null,
+            amount: { ticker: 'ADA', amount: '5000' },
+          },
+        ],
+      },
       awarded: {
         kind: 'amount',
         amount: '5000000000',
@@ -450,7 +473,14 @@ describe.skipIf(!databaseUrl)('entity funds PostgreSQL', () => {
     const funds = await read(['ent_first', 'ent_solo']);
     expect(funds.get('ent_first')).toEqual({
       kind: 'figures',
-      awards: { totals: [], missing: ['shared'] },
+      awards: {
+        totals: [],
+        missing: ['shared'],
+        items: [
+          { kind: 'action', id: sharedAction, title: null },
+          { kind: 'proposal', id: 'p-report', title: 'p-report' },
+        ].map((item) => ({ ...item, ticker: 'ADA', notCounted: 'shared' })),
+      },
       awarded: shared,
       distributed: shared,
       returned: shared,

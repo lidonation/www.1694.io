@@ -5318,7 +5318,20 @@
       "sharedLink": "View project on Sundae",
       "sharedLinkOf": "View project on Sundae: {project}",
       "allPrograms": "Awarded by all programs",
-      "allProgramsNote": "Treasury withdrawals, off-chain funding programs and Project Catalyst together. Each currency is added up on its own, and nothing is converted."
+      "allProgramsNote": "Treasury withdrawals, off-chain funding programs and Project Catalyst together. Each currency is added up on its own, and nothing is converted.",
+      "breakdown": {
+        "show": "What makes up this total",
+        "showOf": "What makes up this total: {metric}",
+        "action": "Governance action",
+        "proposal": "Off-chain proposal",
+        "entity": "Reported by {name}",
+        "catalyst": "Project Catalyst proposals",
+        "notCounted": {
+          "unpublished": "Not counted: no published amount",
+          "shared": "Not counted: shared with another entity",
+          "catalyst": "Not counted: the amounts could not be read"
+        }
+      }
     },
     "wallets": {
       "title": "Linked wallets",
