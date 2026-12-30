@@ -1,4 +1,6 @@
 import { expect, it } from 'vitest';
+import unfunded from '../funding-groups/data/unfunded-2025-proposals-2026-12-30.json';
+import links from '../funding-groups/data/budget-action-links-2026-12-18.json';
 import lists from '../funding-groups/data/proposal-lists-2026-11-19.json';
 import { proposalListRowSchema } from './proposal-list.contract';
 import {
@@ -113,4 +115,54 @@ it('skips an invalid synced record without hiding the rest of the cycle', () => 
   expect(result.details.has('a'.repeat(24))).toBe(true);
   expect(result.skipped).toBe(1);
   expect(invalid).toEqual(['b'.repeat(24)]);
+});
+
+const projected = (id: string) =>
+  projectSyncedProposals([ballotRecord(id, null)], source, cycle).rows[0];
+
+it('reads the requested ada of a 2025 proposal from GovTool, with its source', () => {
+  // MLabs Maintenance & Enhancement: Atlas PAB
+  expect(projected('680d1b64565577986442d28e').requested).toMatchObject({
+    availability: 'reported',
+    value: 83478,
+    unit: 'ADA',
+    source: {
+      name: 'GovTool',
+      url: 'https://gov.tools/budget-proposals-2025/45.json',
+      readAt: '2026-12-30',
+    },
+  });
+});
+
+it('says not published when GovTool has no amount for a checked proposal', () => {
+  // Comprehensive Educational Comic: Universe of Cardano
+  expect(projected('680d1b63565577986442d1e8').requested.availability).toBe(
+    'not published',
+  );
+});
+
+it('says not awarded only for proposals checked against every withdrawal', () => {
+  const checked = projected('680d1b64565577986442d28e');
+  expect(checked.awarded.availability).toBe('not awarded');
+  expect(checked.paid.availability).toBe('not awarded');
+  const unchecked = projected('a'.repeat(24));
+  expect(unchecked.requested.availability).toBe('not imported');
+  expect(unchecked.awarded.availability).toBe('not imported');
+  expect(unchecked.paid.availability).toBe('not imported');
+});
+
+it('lists each unfunded proposal once, and none that has a treasury withdrawal', () => {
+  const ids = unfunded.proposals.map(({ upstreamId }) => upstreamId);
+  const linked = Object.values(links.cycles)
+    .flat()
+    .map(({ upstreamId }) => upstreamId);
+  expect(new Set(ids).size).toBe(ids.length);
+  expect(ids.filter((id) => linked.includes(id))).toEqual([]);
+  expect(
+    unfunded.proposals.every(
+      ({ govtoolId, requestedAda }) =>
+        (govtoolId === null) === (requestedAda === null) &&
+        (requestedAda === null || requestedAda > 0),
+    ),
+  ).toBe(true);
 });

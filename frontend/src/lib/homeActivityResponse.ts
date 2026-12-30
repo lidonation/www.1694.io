@@ -1,6 +1,10 @@
 import { z } from 'zod';
 import { HOME_ACTIVITY_LIMIT } from '../../types/activity';
-import { TIMELINE_NOTE_PREVIEW_LENGTH } from '../../../backend/src/activity/activity.types';
+import {
+  ACTIVITY_KINDS,
+  ACTIVITY_TREASURY_EVENTS,
+  TIMELINE_NOTE_PREVIEW_LENGTH,
+} from '../../../backend/src/activity/activity.types';
 
 export const homeActivityResponse = z.object({
   chainEpoch: z.number().int().nonnegative().nullable().optional(),
@@ -8,7 +12,8 @@ export const homeActivityResponse = z.object({
     .array(
       z.object({
         id: z.string(),
-        kind: z.enum(['vote', 'note', 'delegation']),
+        // One kind that is not listed would cost the page its whole feed.
+        kind: z.enum(ACTIVITY_KINDS).exclude(['delegation_group']),
         cursor: z.string(),
         time: z.string(),
         timestamp: z.string(),
@@ -36,6 +41,41 @@ export const homeActivityResponse = z.object({
         title: z.string().optional(),
         amountAda: z.string().nullable().optional(),
         stakeAddress: z.string().optional(),
+        donationLovelace: z.string().optional(),
+        poll: z
+          .object({
+            txHash: z.string(),
+            index: z.number().int().nonnegative(),
+            title: z.string(),
+          })
+          .optional(),
+        ballot: z
+          .object({
+            id: z.string(),
+            title: z.string(),
+            href: z.string(),
+            voted: z.number().int().nonnegative(),
+            total: z.number().int().nonnegative(),
+          })
+          .optional(),
+        treasury: z
+          .object({
+            event: z.enum(ACTIVITY_TREASURY_EVENTS),
+            txHash: z.string(),
+            amounts: z
+              .array(z.object({ asset: z.string(), amount: z.string() }))
+              .nullable(),
+            unknownTokens: z.number().int().positive().optional(),
+            unavailable: z.enum(['unbalanced', 'not-read']).optional(),
+            milestones: z.number().int().positive().optional(),
+            sources: z.array(
+              z.object({
+                name: z.string().nullable(),
+                actions: z.array(z.string()),
+              }),
+            ),
+          })
+          .optional(),
       }),
     )
     .max(HOME_ACTIVITY_LIMIT),

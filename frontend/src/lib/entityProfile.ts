@@ -56,7 +56,9 @@ const fundingAmountSchema = z.union([
     value: z.number().finite().nonnegative(),
     currency: z.enum(['ADA', 'USDM']),
   }),
-  z.object({ availability: z.enum(['not published', 'not imported']) }),
+  z.object({
+    availability: z.enum(['not published', 'not imported', 'not awarded']),
+  }),
 ]);
 export const entityProposalSchema = z.object({
   id: z.string().min(1),

@@ -1274,6 +1274,7 @@
     "cip1694": "CIP-1694",
     "actionTypes": "Aina za hatua za utawala",
     "aiAgents": "Mawakala wa AI",
+    "api": "API",
     "notes": "Maelezo",
     "mbos": "MBO na Vikundi",
     "entities": "Mashirika ya Cardano",
@@ -3785,6 +3786,9 @@
     "unimportedName": "{metric}: bado haijaingizwa",
     "unpublishedExplanation": "Shirika halijachapisha takwimu hii.",
     "unimportedExplanation": "Takwimu hii bado haijaingizwa.",
+    "notAwarded": "Hakuna tuzo kwenye mnyororo",
+    "notAwardedName": "{metric}: hakuna tuzo kwenye mnyororo",
+    "notAwardedExplanation": "Hakuna utoaji wa hazina unaolipa pendekezo hili.",
     "linkWallet": "Unganisha pochi ya shirika",
     "claimToPublish": "Je, wewe ni {name}? Dai wasifu huu ili kuichapisha",
     "linkForTransparency": "Unganisha pochi kwa uwazi",
@@ -3861,6 +3865,18 @@
     "treasuryDonation": "Mchango kwa hazina",
     "treasuryDonationOrigin": "Mnyororo wa Cardano",
     "readingDonations": "Mapigo huonyesha hadi michango 200 ya hivi karibuni kwa hazina wakati hakuna kichujio.",
+    "treasuryPaid": "{count, plural, =0 {Hatua muhimu zimelipwa} one {Hatua muhimu # imelipwa} other {Hatua muhimu # zimelipwa}}",
+    "treasuryPaused": "Malipo ya hatua muhimu yamesitishwa",
+    "treasuryResumed": "Malipo ya hatua muhimu yameendelea tena",
+    "treasuryReturned": "Zilizorudishwa hazina ya Cardano",
+    "treasurySentOut": "Zilizotumwa moja kwa moja",
+    "treasuryUnknownTokens": "{count, plural, one {tokeni # tusiyoitambua} other {tokeni # tusizozitambua}}",
+    "treasuryUnbalanced": "Ukaguzi wa mwisho ulionyesha kwamba hesabu za mkataba huu hazilingani, kwa hiyo takwimu zake hazionyeshwi.",
+    "treasuryNotRead": "Takwimu hizi bado hazijasomwa kutoka kwenye mnyororo.",
+    "treasuryContract": "Mkataba wa hazina",
+    "treasuryAction": "{count, plural, one {Tazama hatua ya utawala} other {Tazama hatua ya utawala {number} kati ya {count}}}",
+    "treasuryActionName": "{count, plural, one {Tazama hatua ya utawala ya {name}} other {Tazama hatua ya utawala {number} kati ya {count} ya {name}}}",
+    "readingTreasury": "Pia huonyesha mkataba wa hazina unapolipa, kusitisha, kurudisha au kutuma fedha.",
     "title": "Mapigo ya Utawala",
     "description": "Kura, maelezo na ukabidhi wa kila DRep, kadiri zinavyorekodiwa. Mpya kwanza.",
     "source": "Chanzo:",
@@ -5313,6 +5329,8 @@
       "title": "Fedha",
       "awarded": "Zilizotolewa",
       "distributed": "Zilizosambazwa",
+      "distributedShare": "{share} ya <awarded></awarded> zilizotolewa",
+      "distributedShareAdaOnly": "Inahesabu ada pekee. Malipo kwa sarafu nyingine hayamo katika sehemu hii.",
       "returned": "Zilizorejeshwa hazinani",
       "milestones": "Hatua zilizokamilika",
       "milestonesValue": "{completed} kati ya {total}",
@@ -8005,6 +8023,7 @@
       "constitution": "Katiba",
       "actionTypes": "Aina za hatua za utawala",
       "aiAgents": "Mawakala wa AI",
+      "api": "API",
       "votingCenter": "Kituo cha Kupiga Kura",
       "vote": "Piga kura",
       "record": "Rekodi ya upigaji kura",
@@ -8036,6 +8055,7 @@
       "constitution": "Kanuni zinazotumika",
       "actionTypes": "Kila aina hufanya nini na nani hupiga kura",
       "aiAgents": "Unganisha Claude, ChatGPT na nyingine",
+      "api": "Data ya utawala kwa programu yako",
       "votingCenter": "Kura zako mahali pamoja",
       "writeNote": "Chapisha kwa waliokukabidhi kura",
       "claimProfile": "Dai na ueleze DRep yako",
@@ -8527,6 +8547,109 @@
         "count": "Tunahesabu mara ambazo kila zana inatumiwa, kama ilifanya kazi na ilichukua muda gani.",
         "address": "Ili kutekeleza kikomo, tunahifadhi anwani yako ya IP kwa umbo lililofichwa kwa sekunde {seconds, number}. Upangishaji wetu pia hurekodi anwani ya IP na wakati wa kila ombi, kama ilivyo kwa kila ukurasa, na hufuta rekodi hiyo baada ya muda maalum.",
         "app": "Programu yako ya AI huona mazungumzo yako yote. Sera ya faragha ya mtengenezaji wake ndiyo inayotumika kwa hilo."
+      }
+    },
+    "api": "Unatengeneza programu yako mwenyewe? Soma data hiyo hiyo kwa <link>API ya 1694.io</link>."
+  },
+  "apiDocsPage": {
+    "title": "API ya 1694.io",
+    "lead": "Soma data ya utawala wa Cardano kutoka 1694.io katika programu yako mwenyewe. Ni bure, na huhitaji ufunguo.",
+    "home": "Mwanzo",
+    "learn": "Jifunze",
+    "off": {
+      "title": "API imezimwa kwa sasa",
+      "body": "Haijibu ikiwa imezimwa. Orodha ya endpoint itarudi itakapowashwa tena."
+    },
+    "first": {
+      "title": "Ombi lako la kwanza",
+      "address": "Kila anwani huanza na <code>{base}</code>. Huhitaji ufunguo wala akaunti."
+    },
+    "browser": {
+      "title": "Maombi kutoka kwenye kivinjari",
+      "any": "Tovuti yoyote inaweza kuita API kutoka kwenye kivinjari. Vidakuzi havitumiki kamwe, kwa hiyo usiweke <code>credentials</code>.",
+      "script": "Kutoka kwenye seva au skripti, tuma <code>User-Agent</code> inayotaja programu yako. Baadhi ya zile za kawaida hukataliwa."
+    },
+    "limits": {
+      "title": "Mipaka",
+      "rate": "Kila anwani ya IP inaweza kutuma maombi {burst, number} ndani ya sekunde {seconds, number}, na {day, number} ndani ya saa {hours, number}. Majibu huonyesha yaliyobaki katika <code>RateLimit</code>.",
+      "over": "Ukizidi kikomo, jibu ni <code>429</code>. Subiri idadi ya sekunde iliyo katika <code>Retry-After</code>, kisha ujaribu tena."
+    },
+    "cache": {
+      "title": "Hifadhi nakala",
+      "keep": "Hifadhi kila jibu kwa muda ambao <code>Cache-Control</code> inasema.",
+      "again": "Kisha rudisha <code>ETag</code> yake kama <code>If-None-Match</code>. Ikiwa hakuna kilichobadilika, utapata <code>304</code> fupi. Bado inahesabiwa kama ombi."
+    },
+    "paging": {
+      "title": "Kurasa na makosa",
+      "pages": "Orodha hupokea <code>page</code> na <code>pageSize</code>.",
+      "errors": "Kosa lina <code>statusCode</code> na <code>message</code>. Ikiwa ingizo limekataliwa, <code>issues</code> husema ni lipi."
+    },
+    "fresh": {
+      "title": "Data ni ya karibuni kiasi gani",
+      "updated": "<code>freshness.updatedAt</code> husema ni lini tulisoma data mara ya mwisho. <code>stale</code> ni kweli ikiwa data iko nyuma ya mnyororo kwa zaidi ya epoki mbili."
+    },
+    "values": {
+      "title": "Maana ya thamani",
+      "units": "Kiasi katika sehemu zinazoishia na <code>Lovelace</code> ni maandishi, kwa lovelace. Tarehe ni za UTC.",
+      "untrusted": "DRep, wapiga kura na waandishi ndio huandika majina, vichwa na sababu. Mtu yeyote anaweza kuandika chochote hapo, kwa hiyo usiyaamini maandishi hayo moja kwa moja."
+    },
+    "stake": {
+      "title": "Anwani za stake",
+      "body": "Huwezi kutafuta anwani ya stake, na majibu hayana anwani hiyo kamwe."
+    },
+    "terms": {
+      "title": "Kutumia data",
+      "beta": "API iko katika toleo la beta.",
+      "credit": "Tafadhali itaje 1694.io kama chanzo, pamoja na <link>kiungo cha tovuti</link>.",
+      "scope": "Ni <code>/v1</code> pekee inayotegemezwa. Anwani nyingine kwenye mwenyeji huyo ni za programu yetu na zinaweza kubadilika wakati wowote.",
+      "notice": "Tunatoa taarifa siku 90 kabla ya mabadiliko yanayoweza kuvuruga programu yako. Sehemu mpya zinaweza kuongezwa wakati wowote, kwa hiyo puuza zile usizozijua."
+    },
+    "changelog": {
+      "title": "Kumbukumbu ya mabadiliko",
+      "about": "Mabadiliko, na taarifa kabla ya yale yasiyooana, huorodheshwa hapa.",
+      "first": "Toleo {version}: toleo la kwanza."
+    },
+    "examples": {
+      "request": "Mfano wa ombi",
+      "language": "Lugha",
+      "copy": "Nakili",
+      "copied": "Imenakiliwa",
+      "answer": "Mfano wa jibu",
+      "unchanged": "Uliza tena bila nakala mpya",
+      "overLimit": "Ukizidi kikomo",
+      "document": "API nzima kama faili ya OpenAPI"
+    },
+    "reference": {
+      "loading": "Inapakia endpoint…",
+      "failed": {
+        "title": "Endpoint hazikupakia",
+        "body": "Utangulizi bado unatumika. Kagua muunganisho wako na ujaribu tena.",
+        "retry": "Jaribu tena"
+      },
+      "filter": {
+        "label": "Tafuta endpoint",
+        "found": "{count, plural, =0 {Hakuna endpoint inayolingana.} one {Endpoint # inalingana.} other {Endpoint # zinalingana.}}"
+      }
+    },
+    "tryIt": {
+      "title": "Ijaribu",
+      "send": "Tuma ombi",
+      "again": "Tuma tena",
+      "unset": "Haijawekwa",
+      "status": "Hali {status}",
+      "left": "{count, plural, one {Limebaki ombi #} other {Yamebaki maombi #}}",
+      "answer": "Jibu",
+      "answered": "API imejibu kwa hali {status}.",
+      "wait": {
+        "limit": "Umefikia kikomo",
+        "busy": "API ina shughuli nyingi",
+        "over": "Unaweza kutuma tena.",
+        "seconds": "{seconds, plural, one {Unaweza kutuma tena baada ya sekunde #.} other {Unaweza kutuma tena baada ya sekunde #.}}",
+        "minutes": "{minutes, plural, one {Unaweza kutuma tena baada ya dakika #.} other {Unaweza kutuma tena baada ya dakika #.}}"
+      },
+      "failed": {
+        "title": "Hakuna jibu",
+        "body": "API haikufikiwa. Kagua muunganisho wako na ujaribu tena."
       }
     }
   },

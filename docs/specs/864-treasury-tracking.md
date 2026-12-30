@@ -93,7 +93,7 @@ These do not change what the instance holds.
 
 ### Events that move no money
 
-`paused` and `resumed` (`Adjudicate`), `changed` (`Modify`), `evidence` (a vendor `Withdraw` that pays nothing) and `reorganized` (`Reorganize`, or `Malformed`). They are stored with their transaction and date. A small ada top-up in one of these is `other_in`.
+`paused` and `resumed` (`Adjudicate`), `changed` (`Modify`), `evidence` (a vendor `Withdraw` that pays nothing) and `reorganized` (`Reorganize`, or `Malformed`). They are stored with their transaction and date. A pause or resume also stores the amount of the milestones it is about, by asset (#876), and no figure adds that up. A small ada top-up in one of these is `other_in`.
 
 ### Details that decide an amount
 
@@ -335,6 +335,20 @@ Built in #872.
 - An entity's Distributed adds up the projects matched to its actions, each once. Ada and each token are separate amounts. An entity paid only in stablecoins shows milestones completed, with the amount paid beside it.
 - **A project behind several actions** is the entity's own when it is the only entity tied to every one of them, as TxPipe, Vacuumlabs and MLabs are. It is then counted once. When any of the actions belongs to somebody else, or to nobody we know, the project is listed whole under "Shared projects", with the date it was read, and is in no total.
 - An entity's page shows a whole contract only when every action that paid it is that entity's, as for Blink Labs and HLabs. The DeFi Liquidity Budget has no entity yet, so no page shows its row.
+
+### Pulse
+
+Built in #876. [`TreasuryActivityReader`](../../backend/src/activity/treasury-activity.ts) reads the saved movements for the site-wide activity feed, which Pulse and the home page show.
+
+- The feed has `paid`, `paused`, `resumed`, `returned` and `sent_out`. The rest is upkeep, stays inside the contracts, or is a small top-up.
+- **One transaction gives one item for each kind.** Its amounts are added up by asset, and all its projects are named. Milestones paid together are one item with their number.
+- The time is the block's. Items appear with the run that saves them, up to 15 minutes later, and a rolled-back transaction leaves the feed after the run that removes it. A page that is already open does not get an item that is older than its newest event. It shows after a reload.
+- **Left out:** projects marked as tests, and direct sends under 25 ada, USDM or USDCx. On 27 December 2026 that was six transactions of 14 or less; the next was 47 ada. Under 25 ada beside another asset is what the output needs, and is not shown.
+- An item links to a governance action only when a person confirmed the match: every action of the project, or the one action that alone paid the contract. A suggested match for a second action, or a match to another project of the contract, is enough to leave the link out. Otherwise it names the project or contract and has no action link.
+- A return is a treasury donation as well. The feed shows the return and leaves out the donation with the same transaction.
+- While a contract does not balance, its items stay, with "Not available" and the reason in place of the amount.
+- The items belong to no kind, DRep or action, so a filtered feed has none of them. Only a site on Mainnet has them.
+- Nothing here sends a notification. If that is added, it goes through the existing queue jobs and leaves out old transactions.
 
 ### Treasury analytics
 

@@ -47,6 +47,7 @@ const UNPUBLISHED_NAMES: Readonly<Record<string, string>> = {
     'Amaru 2026: middleware',
 };
 
+/** What a contract published as its name, or else what its group calls it. */
 export const contractName = (instanceId: string, label: string | null) =>
   label ?? UNPUBLISHED_NAMES[instanceId] ?? null;
 

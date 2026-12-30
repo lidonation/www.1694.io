@@ -16,6 +16,7 @@ export const footerExploreLinks = [
   { key: 'cip1694', href: routes.cip1694 },
   { key: 'actionTypes', href: actionTypesPath },
   { key: 'aiAgents', href: '/learn/ai-agents' },
+  { key: 'api', href: '/learn/api' },
   { key: 'notes', href: '/dreps/notes' },
   { key: 'mbos', href: '/cardano-mbos-groups' },
   { key: 'entities', href: entityDirectoryPath },

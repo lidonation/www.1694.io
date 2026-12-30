@@ -27,7 +27,7 @@ const figure = z.union([
     note: text,
   }),
   z.object({
-    availability: z.enum(['not published', 'not imported']),
+    availability: z.enum(['not published', 'not imported', 'not awarded']),
     reason: text,
   }),
 ]);

@@ -87,6 +87,15 @@ const cases: { path: string; expected: ResponseExpectation }[] = [
       description: true,
     },
   },
+  {
+    path: '/en/learn/api',
+    expected: {
+      status: 200,
+      canonical: `${origin}/en/learn/api`,
+      indexable: true,
+      description: true,
+    },
+  },
   // Its translations are unreviewed, so it must publish no markup.
   {
     path: '/de/learn/ai-agents',
@@ -361,6 +370,7 @@ const editorialPaths = [
   '/en/roadmap',
   `/en${actionTypesPath}`,
   '/en/learn/ai-agents',
+  '/en/learn/api',
 ];
 
 // Match the name and the address, so a node without the shared `@id` is caught.
@@ -790,15 +800,17 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
               },
             ),
           );
-        } else if (path === '/en/learn/ai-agents') {
-          const canonical = `${origin}/en/learn/ai-agents`;
+        } else if (path === '/en/learn/ai-agents' || path === '/en/learn/api') {
+          const canonical = `${origin}${path}`;
+          const messages =
+            path === '/en/learn/api' ? english.apiDocsPage : english.agentsPage;
           const root = pageRoot(document);
           // The loading page streams first, with a heading of its own.
           const heading = Array.from(root.querySelectorAll('h1')).find(
-            (title) => title.textContent === english.agentsPage.title,
+            (title) => title.textContent === messages.title,
           );
           const lead = heading?.nextElementSibling?.textContent;
-          expect(lead).to.equal(english.agentsPage.lead);
+          expect(lead).to.equal(messages.lead);
           expect(data).to.deep.equal(
             expectedGraph(
               document,
@@ -810,7 +822,7 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
                 breadcrumb: { '@id': `${canonical}#breadcrumbs` },
               },
               expectedPublisher(document),
-              expectedBreadcrumb(root, canonical, english.agentsPage.title),
+              expectedBreadcrumb(root, canonical, messages.title),
             ),
           );
         } else if (path === '/en/learn/cip-1694') {

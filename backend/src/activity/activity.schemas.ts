@@ -8,6 +8,7 @@ import {
   ACTIVITY_CATEGORIES,
   ACTIVITY_KINDS,
   ACTIVITY_LIMIT,
+  ACTIVITY_TREASURY_EVENTS,
   TIMELINE_NOTE_PREVIEW_LENGTH,
 } from './activity.types';
 import { decodeActivityCursor } from './activity.cursor';
@@ -115,6 +116,30 @@ export const activityItemSchema = z.object({
       voted: z.number().int().nonnegative(),
       total: z.number().int().nonnegative(),
     })
+    .optional(),
+  treasury: z
+    .object({
+      event: z.enum(ACTIVITY_TREASURY_EVENTS),
+      txHash: z.string().regex(/^[0-9a-f]{64}$/),
+      amounts: z
+        .array(
+          z.object({
+            asset: z.string(),
+            amount: z.string().regex(/^\d+(\.\d+)?$/),
+          }),
+        )
+        .nullable(),
+      unknownTokens: z.number().int().positive().optional(),
+      unavailable: z.enum(['unbalanced', 'not-read']).optional(),
+      milestones: z.number().int().positive().optional(),
+      sources: z.array(
+        z.object({ name: z.string().nullable(), actions: z.array(z.string()) }),
+      ),
+    })
+    .refine(
+      ({ amounts, unavailable }) => (amounts === null) === !!unavailable,
+      'Missing amounts need a reason',
+    )
     .optional(),
   action: z
     .object({
