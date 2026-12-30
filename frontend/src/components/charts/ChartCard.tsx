@@ -12,7 +12,12 @@ import {
 import { Table, type TableColumn } from '@/components/ui/Table';
 import { focusRing, cx } from '@/components/ui/classes';
 import type { ChartCardProps, ChartRow, ChartValue } from './chart.types';
-import { chartRows, chartGeometry, formatChartValue } from './chartGeometry';
+import {
+  chartRows,
+  chartGeometry,
+  formatChartValue,
+  isChartToken,
+} from './chartGeometry';
 import { SeriesMark, seriesColors } from './SeriesMark';
 import { useChartTranslations } from './useChartTranslations';
 import { ChartReading } from './chartReading';
@@ -63,7 +68,15 @@ export function ChartCard(props: ChartCardProps) {
   const format = (value: ChartValue | null) =>
     formatChartValue(value, unit, locale);
   const display = (value: ChartValue | null) =>
-    unit === 'ada' ? <Money value={value} context="signing" /> : format(value);
+    unit === 'ada' || isChartToken(unit) ? (
+      <Money
+        value={value}
+        currency={unit === 'ada' ? 'ADA' : unit}
+        context="signing"
+      />
+    ) : (
+      format(value)
+    );
   const date = (value: string) =>
     new Intl.DateTimeFormat(locale, {
       day: 'numeric',
@@ -426,11 +439,13 @@ export function ChartCard(props: ChartCardProps) {
             {label}: {t('missing', { epoch })}
           </p>
         ))}
-      {props.recordStartKnown !== false && period.from < props.onRecordFrom && (
-        <p className="type-caption text-text-secondary mt-space-2">
-          {t('missing', { epoch: props.onRecordFrom })}
-        </p>
-      )}
+      {props.recordStartKnown !== false &&
+        props.recordNotice !== false &&
+        period.from < props.onRecordFrom && (
+          <p className="type-caption text-text-secondary mt-space-2">
+            {t('missing', { epoch: props.onRecordFrom })}
+          </p>
+        )}
       {props.stale && (
         <p className="type-caption text-status-warning mt-space-2">
           {t('stale', {

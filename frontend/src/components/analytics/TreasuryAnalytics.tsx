@@ -54,7 +54,14 @@ export function TreasuryAnalytics() {
       refreshingFailed: treasury.isError,
       unavailableSources: [
         ...new Set(
-          parts
+          [
+            ...parts,
+            // A site that does not track the contracts has nothing that failed.
+            ...(response.distribution &&
+            response.distribution.reading?.state !== 'off'
+              ? [response.distribution.flows]
+              : []),
+          ]
             .filter((p) => p.status === 'unavailable')
             .map((p) => p.source.name),
         ),

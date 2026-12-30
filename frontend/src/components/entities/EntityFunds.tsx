@@ -1,8 +1,9 @@
 'use client';
 
 import { useId } from 'react';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Money } from '@/components/formatting/Money';
+import { RateBar } from '@/components/atoms/RateBar';
 import { FigureBySource } from '@/components/budget/FigureBySource';
 import { FigureStub } from '@/components/budget/FigureStub';
 import { TreasuryContractRows } from '@/components/budget/TreasuryContracts';
@@ -192,6 +193,44 @@ function Figure({
   );
 }
 
+/**
+ * Distributed ada against awarded ada. Drawn only when both totals cover the same awards;
+ * the share is rounded down, so an unfinished payout never reads 100%.
+ */
+function DistributedShare({ awarded, distributed }: EntityFunds) {
+  const t = useTranslations('entityProfile.funds');
+  const locale = useLocale();
+  if (
+    awarded.kind !== 'amount' ||
+    (distributed.kind !== 'amount' && distributed.kind !== 'zero') ||
+    awarded.excludesShared !== distributed.excludesShared
+  )
+    return null;
+  const total = BigInt(awarded.amount);
+  const paid = BigInt(distributed.amount);
+  if (total === BigInt(0) || paid > total) return null;
+  const share = new Intl.NumberFormat(locale, {
+    style: 'percent',
+    maximumFractionDigits: 1,
+  }).format(Number((paid * BigInt(1000)) / total) / 1000);
+  return (
+    <div data-distributed-share className="gap-space-2 flex min-w-0 flex-col">
+      <RateBar value={Number(paid)} max={Number(total)} />
+      <p className="type-body-small">
+        {t.rich('distributedShare', {
+          share,
+          awarded: () => <Money lovelace={awarded.amount} context="signing" />,
+        })}
+      </p>
+      {!!distributed.tokens?.length && (
+        <p className="type-body-small text-text-secondary">
+          {t('distributedShareAdaOnly')}
+        </p>
+      )}
+    </div>
+  );
+}
+
 const box =
   'bg-surface-raised border-border-subtle rounded-large p-space-5 gap-space-3 flex min-w-0 flex-col border wrap-anywhere [&_[data-money]]:wrap-normal';
 
@@ -315,6 +354,7 @@ export function EntityFundsFigures({
                     entity={entity}
                   />
                 )}
+                {metric === 'distributed' && <DistributedShare {...funds} />}
                 {metric === 'awarded' && (
                   <AwardBreakdown
                     items={adaItems}

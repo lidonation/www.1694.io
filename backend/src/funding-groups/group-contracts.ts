@@ -47,6 +47,10 @@ const UNPUBLISHED_NAMES: Readonly<Record<string, string>> = {
     'Amaru 2026: middleware',
 };
 
+/** What a contract published as its name, or else what its group calls it. */
+export const contractName = (instanceId: string, label: string | null) =>
+  label ?? UNPUBLISHED_NAMES[instanceId] ?? null;
+
 /** The contracts of every cycle of one group. */
 export const groupInstances = (group: string) =>
   Object.entries(CYCLE_CONTRACTS)
@@ -64,7 +68,7 @@ export function groupContracts(
     const figures = contractFigures(record, id);
     return {
       ...figures,
-      name: figures.label ?? UNPUBLISHED_NAMES[id] ?? null,
+      name: contractName(id, figures.label),
       cycle,
     };
   });

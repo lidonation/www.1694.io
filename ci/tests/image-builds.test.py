@@ -60,6 +60,23 @@ class ImageBuilds(unittest.TestCase):
         self.assertIn(f'npm install -g pnpm@{pins.pop()}', script)
         self.assertNotRegex(script, r'\byarn\b')
 
+    def test_frontend_rebuilds_when_a_file_its_image_copies_changes(self):
+        config = yaml.load((ROOT / '.gitlab-ci.yml').read_text(), Loader=Loader)
+        patterns = [pattern for rule in config['.frontend_build_rules']['rules']
+                    for pattern in rule.get('changes', [])]
+        text = (ROOT / 'frontend/Dockerfile').read_text()
+        copied = [source.removeprefix('./').rstrip('/')
+                  for line in re.findall(r'^COPY (?!--from)(.+)$', text, re.M)
+                  for source in line.split()[:-1] if not source.startswith('--')]
+        self.assertIn('packages/public-api/src/limits.ts', copied)
+        for source in copied:
+            with self.subTest(source=source):
+                self.assertTrue(any(
+                    pattern in (source, f'{source}/*', f'{source}/**/*')
+                    or (pattern.endswith('/**/*') and source.startswith(pattern[:-4]))
+                    or (pattern.endswith('/*') and str(Path(source).parent) == pattern[:-2])
+                    for pattern in patterns))
+
     def test_backend_builds_without_runtime_file_variables(self):
         config = yaml.load((ROOT / '.gitlab-ci.yml').read_text(), Loader=Loader)
         for job, component in [('build_backend', 'backend'), ('build_queue_backend', 'queue-backend')]:

@@ -1274,6 +1274,7 @@
     "cip1694": "CIP-1694",
     "actionTypes": "Governance action types",
     "aiAgents": "AI agents",
+    "api": "API",
     "notes": "Notes",
     "mbos": "MBOs & Groups",
     "entities": "Cardano Entities",
@@ -1556,7 +1557,21 @@
       "d5b": "A limit agreed through an info action on how much may be withdrawn over its epochs. It is not a protocol parameter.",
       "d6": "Donation",
       "d6b": "Ada sent to the treasury in a transaction, plus deposits that cannot be returned. Each row distinguishes Donation from Deposit not returned.",
-      "depositsDefinition": "Stake address, DRep and governance action deposits. They are returned to their owners and are not treasury money."
+      "depositsDefinition": "Stake address, DRep and governance action deposits. They are returned to their owners and are not treasury money.",
+      "contracts": "Treasury contract payouts and returns: {asset}",
+      "contractsUnit": "{asset} · per epoch",
+      "contractsOut": "Money out",
+      "contractsIn": "Money in: {asset}",
+      "contractsOtherIn": "Other money in: {asset}",
+      "contractsHeld": "Held at the end of the epoch",
+      "contractsHeldPlot": "Held at the end of each epoch: {asset}",
+      "contractsSentence": "{paid} was paid to vendors, {sentOut} was sent out directly and {returned} was returned over these epochs. The contracts held {held} in epoch {epoch}.",
+      "contractsCoverage": "Up to epoch {epoch}, {share} of the {enacted} enacted went to contracts we track. {wallets} went to ordinary wallets, which these figures leave out.",
+      "contractsCoverageUnknown": "{amount} went to contracts we do not recognise yet.",
+      "contractsCoverageMissing": "The share of enacted money that went to these contracts is not available.",
+      "contractsNoTotal": "There are no totals while the figures of these contracts are not available:",
+      "d7": "Treasury contract",
+      "d7b": "A contract that receives enacted withdrawals and pays them out. “Paid to vendors” is money released by a milestone; “Sent out directly” left without one. “Other money in” is mostly what a swap brought back, so it is not counted as received. Transfers between these contracts are left out."
     },
     "dreps": {
       "population": {
@@ -4052,6 +4067,18 @@
     "treasuryDonation": "Treasury donation",
     "treasuryDonationOrigin": "Cardano chain",
     "readingDonations": "Pulse includes up to 200 recent treasury donations in the unfiltered feed.",
+    "treasuryPaid": "{count, plural, =0 {Milestones paid} one {# milestone paid} other {# milestones paid}}",
+    "treasuryPaused": "Milestone payments paused",
+    "treasuryResumed": "Milestone payments resumed",
+    "treasuryReturned": "Returned to the Cardano treasury",
+    "treasurySentOut": "Sent out directly",
+    "treasuryUnknownTokens": "{count, plural, one {# token we do not recognise} other {# tokens we do not recognise}}",
+    "treasuryUnbalanced": "The last check found that this contract does not balance, so its figures are not shown.",
+    "treasuryNotRead": "These figures have not been read from the chain yet.",
+    "treasuryContract": "Treasury contract",
+    "treasuryAction": "{count, plural, one {View governance action} other {View governance action {number} of {count}}}",
+    "treasuryActionName": "{count, plural, one {View governance action for {name}} other {View governance action {number} of {count} for {name}}}",
+    "readingTreasury": "It also shows when a treasury contract pays, pauses, returns or sends out money.",
     "title": "Governance Pulse",
     "description": "Votes, notes and delegations from every DRep, as they are recorded. Newest first.",
     "source": "Source:",
@@ -4377,6 +4404,9 @@
     "unimportedName": "{metric}: not imported yet",
     "unpublishedExplanation": "The organisation has not published this figure.",
     "unimportedExplanation": "This figure has not been imported yet.",
+    "notAwarded": "No award on chain",
+    "notAwardedName": "{metric}: no award on chain",
+    "notAwardedExplanation": "No treasury withdrawal pays this proposal.",
     "linkWallet": "Link the organisation's wallet",
     "claimToPublish": "Are you {name}? Claim this profile to publish it",
     "linkForTransparency": "Link a wallet for transparency",
@@ -4849,6 +4879,29 @@
     "transactionOf": "View transaction: {milestone}",
     "lastChange": "View last change",
     "lastChangeOf": "View last change: {milestone}",
+    "evidence": {
+      "show": "Evidence and approvals",
+      "showPaused": "Reason for the pause and evidence",
+      "source": "From Sundae, read on <date></date>",
+      "nothing": "Sundae publishes nothing about this milestone.",
+      "unavailable": "The evidence could not be read from Sundae. The figures above come from the chain and are not affected.",
+      "nonePublished": "None published",
+      "notRequired": "No evidence is required for this milestone.",
+      "description": "Description",
+      "criteria": "Acceptance criteria",
+      "evidence": "Evidence",
+      "file": "Evidence file",
+      "submitted": "Submitted on <date></date>",
+      "approvals": "Approvals",
+      "approved": "Approved on <date></date>",
+      "rejected": "Rejected on <date></date>",
+      "signer": "Signer’s key hash",
+      "copySigner": "Copy the signer’s key hash",
+      "pause": "Reason for the pause",
+      "earlierPause": "Reason for an earlier pause",
+      "toResume": "Needed to resume",
+      "resumed": "Why it resumed"
+    },
     "shared": "This project also pays for {count, plural, one {another action} other {# other actions}}, so its figures are not this action’s alone.",
     "wholeContract": "Whole contract:",
     "wholeContractNote": "These figures are for the whole contract, not for this action alone.",
@@ -5300,6 +5353,8 @@
       "title": "Funds",
       "awarded": "Awarded",
       "distributed": "Distributed",
+      "distributedShare": "{share} of <awarded></awarded> awarded",
+      "distributedShareAdaOnly": "Counts ada only. Payments in other currencies are not in this share.",
       "returned": "Returned to the treasury",
       "milestones": "Milestones completed",
       "milestonesValue": "{completed} of {total}",
@@ -8180,6 +8235,7 @@
       "constitution": "Constitution",
       "actionTypes": "Governance action types",
       "aiAgents": "AI agents",
+      "api": "API",
       "votingCenter": "Voting Center",
       "vote": "Vote",
       "record": "Voting record",
@@ -8211,6 +8267,7 @@
       "constitution": "The rules in force",
       "actionTypes": "What each type does and who votes",
       "aiAgents": "Connect Claude, ChatGPT and others",
+      "api": "Governance data for your own app",
       "votingCenter": "Your votes in one place",
       "writeNote": "Publish to your delegators",
       "claimProfile": "Claim and describe your DRep",
@@ -8702,6 +8759,109 @@
         "count": "We count how often each tool is used, whether it worked and how long it took.",
         "address": "To apply the limit, we keep a scrambled form of your IP address for {seconds, number} seconds. Our hosting also logs the IP address and time of each request, as it does for every page, and deletes the log after a limited time.",
         "app": "Your AI app sees your whole conversation. Its maker’s privacy policy applies to that."
+      }
+    },
+    "api": "Building an app of your own? Read the same data with the <link>1694.io API</link>."
+  },
+  "apiDocsPage": {
+    "title": "1694.io API",
+    "lead": "Read Cardano governance data from 1694.io in your own app. It is free, and you need no key.",
+    "home": "Home",
+    "learn": "Learn",
+    "off": {
+      "title": "The API is turned off right now",
+      "body": "It does not answer while it is off. The list of endpoints returns when it is back on."
+    },
+    "first": {
+      "title": "Your first request",
+      "address": "Every address starts with <code>{base}</code>. You need no key and no account."
+    },
+    "browser": {
+      "title": "Calls from a browser",
+      "any": "Any website can call the API from the browser. Cookies are never used, so leave out <code>credentials</code>.",
+      "script": "From a server or a script, send a <code>User-Agent</code> that names your app. Some default ones are refused."
+    },
+    "limits": {
+      "title": "Limits",
+      "rate": "Each IP address can send {burst, number} requests in {seconds, number} seconds, and {day, number} in {hours, number} hours. Answers say what is left in <code>RateLimit</code>.",
+      "over": "Over the limit, the answer is a <code>429</code>. Wait for the number of seconds in <code>Retry-After</code>, then try again."
+    },
+    "cache": {
+      "title": "Keep a copy",
+      "keep": "Keep each answer for as long as <code>Cache-Control</code> says.",
+      "again": "Then send its <code>ETag</code> back as <code>If-None-Match</code>. If nothing changed, you get a short <code>304</code>. It still counts as a request."
+    },
+    "paging": {
+      "title": "Pages and errors",
+      "pages": "Lists take <code>page</code> and <code>pageSize</code>.",
+      "errors": "An error has a <code>statusCode</code> and a <code>message</code>. If an input was refused, <code>issues</code> says which one."
+    },
+    "fresh": {
+      "title": "How fresh the data is",
+      "updated": "<code>freshness.updatedAt</code> says when we last read the data. <code>stale</code> is true when it is more than two epochs behind the chain."
+    },
+    "values": {
+      "title": "What the values mean",
+      "units": "Amounts in fields that end in <code>Lovelace</code> are text, in lovelace. Dates are in UTC.",
+      "untrusted": "DReps, voters and authors write the names, titles and rationales. Anyone can write anything there, so treat them as untrusted."
+    },
+    "stake": {
+      "title": "Stake addresses",
+      "body": "You cannot look up a stake address, and answers never contain one."
+    },
+    "terms": {
+      "title": "Using the data",
+      "beta": "The API is in beta.",
+      "credit": "Please credit 1694.io, with a <link>link to the site</link>.",
+      "scope": "Only <code>/v1</code> is supported. Other addresses on the same host belong to our app and can change at any time.",
+      "notice": "We give 90 days’ notice before a change that can break your app. New fields can appear at any time, so ignore the ones you do not know."
+    },
+    "changelog": {
+      "title": "Changelog",
+      "about": "Changes, and the notice before a breaking one, are listed here.",
+      "first": "Version {version}: the first version."
+    },
+    "examples": {
+      "request": "Example request",
+      "language": "Language",
+      "copy": "Copy",
+      "copied": "Copied",
+      "answer": "Example answer",
+      "unchanged": "Ask again without a new copy",
+      "overLimit": "Over the limit",
+      "document": "The whole API as an OpenAPI file"
+    },
+    "reference": {
+      "loading": "Loading the endpoints…",
+      "failed": {
+        "title": "The endpoints did not load",
+        "body": "The introduction still applies. Check your connection and try again.",
+        "retry": "Try again"
+      },
+      "filter": {
+        "label": "Find an endpoint",
+        "found": "{count, plural, =0 {No endpoint matches.} one {# endpoint matches.} other {# endpoints match.}}"
+      }
+    },
+    "tryIt": {
+      "title": "Try it",
+      "send": "Send request",
+      "again": "Send again",
+      "unset": "Not set",
+      "status": "Status {status}",
+      "left": "{count, plural, one {# request left} other {# requests left}}",
+      "answer": "Answer",
+      "answered": "The API answered with status {status}.",
+      "wait": {
+        "limit": "You have reached the limit",
+        "busy": "The API is busy",
+        "over": "You can send again.",
+        "seconds": "{seconds, plural, one {You can send again in # second.} other {You can send again in # seconds.}}",
+        "minutes": "{minutes, plural, one {You can send again in # minute.} other {You can send again in # minutes.}}"
+      },
+      "failed": {
+        "title": "No answer",
+        "body": "The API could not be reached. Check your connection and try again."
       }
     }
   },

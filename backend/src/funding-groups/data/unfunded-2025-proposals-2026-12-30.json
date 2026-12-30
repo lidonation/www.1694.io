@@ -1,0 +1,935 @@
+{
+  "readAt": "2026-12-30",
+  "proposals": [
+    {
+      "upstreamId": "680d1b63565577986442d126",
+      "title": "Blockchain Adoption Map for Brazilian Agribusiness",
+      "govtoolId": "706",
+      "requestedAda": 330.75
+    },
+    {
+      "upstreamId": "680d1b63565577986442d129",
+      "title": "Cardano Integration Pilot: Increasing Liquidity & Transactions from the on-boarding of traditional business.",
+      "govtoolId": "16",
+      "requestedAda": 757576
+    },
+    {
+      "upstreamId": "680d1b63565577986442d12e",
+      "title": "DRep Incentivization Framework",
+      "govtoolId": "14",
+      "requestedAda": 514976
+    },
+    {
+      "upstreamId": "680d1b63565577986442d132",
+      "title": "Cardano's Planetary Public Good Network of DAOs supported by AGI Agents & RWA Infrastructure",
+      "govtoolId": null,
+      "requestedAda": null
+    },
+    {
+      "upstreamId": "680d1b63565577986442d134",
+      "title": "Atlas PAB - Chainlink Oracle Integration",
+      "govtoolId": "583",
+      "requestedAda": 102941
+    },
+    {
+      "upstreamId": "680d1b63565577986442d136",
+      "title": "Atlas PAB: Aiken and Governance Integration",
+      "govtoolId": "587",
+      "requestedAda": 154412
+    },
+    {
+      "upstreamId": "680d1b63565577986442d138",
+      "title": "Atlas PAB: Hydra and L2 Integration (Midgard, Midnight, ZkFold)",
+      "govtoolId": "589",
+      "requestedAda": 132353
+    },
+    {
+      "upstreamId": "680d1b63565577986442d13a",
+      "title": "Atlas PAB: Integration with Masumi AI Agent Protocol",
+      "govtoolId": "593",
+      "requestedAda": 102941
+    },
+    {
+      "upstreamId": "680d1b63565577986442d13c",
+      "title": "Atlas PAB: Native Bitcoin (BTC) Integration Layer",
+      "govtoolId": "607",
+      "requestedAda": 396826
+    },
+    {
+      "upstreamId": "680d1b63565577986442d13e",
+      "title": "Cardano x Killer Whales show, media incubator & KOL partnership and Techstack on Cardano",
+      "govtoolId": "66",
+      "requestedAda": 1000000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d140",
+      "title": "Rewards Calculation Service (RCS) for Cardano",
+      "govtoolId": "158",
+      "requestedAda": 2063200
+    },
+    {
+      "upstreamId": "680d1b63565577986442d142",
+      "title": "Digital Dancer ID – Empowering the Global Dance Community on the Cardano Blockchain 💃",
+      "govtoolId": "691",
+      "requestedAda": 941.16
+    },
+    {
+      "upstreamId": "680d1b63565577986442d144",
+      "title": "A Holistic Product Research Program: Complement to the community proposal - Understanding Cardano’s Users, Opportunities, and Obstacles",
+      "govtoolId": "669",
+      "requestedAda": 520000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d146",
+      "title": "Cardano 2030 Vision: Complement to the community proposal - A Futures Weaving Process",
+      "govtoolId": "668",
+      "requestedAda": 400000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d148",
+      "title": "Enhancing the Project Catalyst Award System",
+      "govtoolId": "686",
+      "requestedAda": 215000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d14e",
+      "title": "Cash Grab",
+      "govtoolId": "682",
+      "requestedAda": 6969696
+    },
+    {
+      "upstreamId": "680d1b63565577986442d152",
+      "title": "Cardano Maintenance and Roadmap Delivery Proposal: Secure Ada Network Infrastructure for the enTire cardano communitY",
+      "govtoolId": "296",
+      "requestedAda": 22606000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d154",
+      "title": "Growth & Marketing Committee (GMC) Budget Proposal",
+      "govtoolId": "316",
+      "requestedAda": 5059200
+    },
+    {
+      "upstreamId": "680d1b63565577986442d156",
+      "title": "LIQWID: A FULLY OPEN-SOURCE CARDANO PUBLIC GOOD",
+      "govtoolId": "621",
+      "requestedAda": 7215384
+    },
+    {
+      "upstreamId": "680d1b63565577986442d158",
+      "title": "Cardano Governance Workstreams",
+      "govtoolId": "400",
+      "requestedAda": 2277369
+    },
+    {
+      "upstreamId": "680d1b63565577986442d15a",
+      "title": "Enhancing Project Catalyst through a MEAL Framework & After-Action Review",
+      "govtoolId": "670",
+      "requestedAda": 215000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d15c",
+      "title": "Grants & Funding Mechanisms: Ecosystem Assessment",
+      "govtoolId": "666",
+      "requestedAda": 72500
+    },
+    {
+      "upstreamId": "680d1b63565577986442d15e",
+      "title": "Cardano VC & AI Launchpad (Powered by Antler)",
+      "govtoolId": null,
+      "requestedAda": null
+    },
+    {
+      "upstreamId": "680d1b63565577986442d160",
+      "title": "GreenRewards: Cardano for Climate Action in Africa",
+      "govtoolId": "646",
+      "requestedAda": 259000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d164",
+      "title": "USDX on Cardano",
+      "govtoolId": "563",
+      "requestedAda": 2000000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d166",
+      "title": "The Ledger: Red Silence – Pioneering Decentralized Sci-Fi Media 🎬",
+      "govtoolId": "579",
+      "requestedAda": 7160000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d168",
+      "title": "Decoding the Future: Strategic Market Intelligence for the Cardano Ecosystem",
+      "govtoolId": "229",
+      "requestedAda": 1000000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d16a",
+      "title": "Communicating the Future We’re Building, Block by Block",
+      "govtoolId": "228",
+      "requestedAda": 1200000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d16c",
+      "title": "Genius X – Cardano Accelerator Program",
+      "govtoolId": "640",
+      "requestedAda": 500000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d16e",
+      "title": "Cardano VigilADA: A Multi-Layered ML Framework for Real-Time On-Chain Anomaly Detection and Agentic Analysis",
+      "govtoolId": "639",
+      "requestedAda": 2912000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d174",
+      "title": "Shadow: A Permissionless Copy Trading Protocol for Cardano",
+      "govtoolId": "635",
+      "requestedAda": 200000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d176",
+      "title": "YieldBridge — Regulated Private-Credit Tokens on Cardano",
+      "govtoolId": "634",
+      "requestedAda": 576398.18
+    },
+    {
+      "upstreamId": "680d1b63565577986442d178",
+      "title": "Cardano Constitutional Committee Formation and Governance Training with the SanchoNet Education Network",
+      "govtoolId": "426",
+      "requestedAda": 500000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d17a",
+      "title": "First Regulated & Licensed RWA Exchange on Cardano (with products from UBS, Invesco etc.) - DigiFT",
+      "govtoolId": "165",
+      "requestedAda": 6000000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d17c",
+      "title": "Business Growth Initiative for Cardano Startups",
+      "govtoolId": "631",
+      "requestedAda": 169200
+    },
+    {
+      "upstreamId": "680d1b63565577986442d17e",
+      "title": "Amplify Cardano: Community-Led Marketing Fund by Rare Network",
+      "govtoolId": "381",
+      "requestedAda": 1000000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d180",
+      "title": "Amplify Cardano: Community-Led Events Fund by Rare Network",
+      "govtoolId": "29",
+      "requestedAda": 1000000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d182",
+      "title": "Marketing Infrastructure for Cardano",
+      "govtoolId": "313",
+      "requestedAda": 242800
+    },
+    {
+      "upstreamId": "680d1b63565577986442d188",
+      "title": "LegalTech and Crypto Arbitration & Mediation Center - Dispute Resolution on the Blockchain and bridging the gap between the traditional legal industry and Cardano's Ecosystem",
+      "govtoolId": "606",
+      "requestedAda": 950000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d18a",
+      "title": "Cardano DIA Oracle Integration",
+      "govtoolId": "508",
+      "requestedAda": 207500
+    },
+    {
+      "upstreamId": "680d1b63565577986442d18c",
+      "title": "Application Level Message Protocol",
+      "govtoolId": "377",
+      "requestedAda": 1280000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d18e",
+      "title": "From Roadmap to Reality: Strategic Decisions for a Purpose-Driven Cardano",
+      "govtoolId": "615",
+      "requestedAda": 206115
+    },
+    {
+      "upstreamId": "680d1b63565577986442d190",
+      "title": "Cardano User Growth: Unifying the Ecosystem for Mass Adoption",
+      "govtoolId": "614",
+      "requestedAda": 3091732
+    },
+    {
+      "upstreamId": "680d1b63565577986442d194",
+      "title": "Cardano for Institutions: Decentralizing Government & Public Infrastructures",
+      "govtoolId": "612",
+      "requestedAda": 4744993
+    },
+    {
+      "upstreamId": "680d1b63565577986442d196",
+      "title": "Cardano Unlocked: Breaking the Language Barrier in Code and Story",
+      "govtoolId": "611",
+      "requestedAda": 2294851
+    },
+    {
+      "upstreamId": "680d1b63565577986442d198",
+      "title": "Zk Voting in Aiken",
+      "govtoolId": "610",
+      "requestedAda": 237500
+    },
+    {
+      "upstreamId": "680d1b63565577986442d19a",
+      "title": "LedgerSync: Financial Data Infrastructure for Cardano",
+      "govtoolId": "609",
+      "requestedAda": 175000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d19c",
+      "title": "Comprehensive A.I. and DeFAI Infrastructure for Cardano - FUKU AI",
+      "govtoolId": "183",
+      "requestedAda": 4200000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d19e",
+      "title": "Global Brand Strategy, Creative Campaign & Global Creative Asset Catalogue",
+      "govtoolId": "234",
+      "requestedAda": 3000000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1a0",
+      "title": "Membership & Community Committee (MCC) - Global Community Hubs Expansion Program",
+      "govtoolId": "220",
+      "requestedAda": 766800
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1a4",
+      "title": "DecSocial Embedded Wallets",
+      "govtoolId": "2",
+      "requestedAda": 4000000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1a8",
+      "title": "Unlocking 10%+ Yield: Bringing Real-World Assets to Cardano with InsurToken",
+      "govtoolId": "167",
+      "requestedAda": 4150000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1aa",
+      "title": "**Regulated Private Credit RWA products on Cardano**",
+      "govtoolId": "569",
+      "requestedAda": 3000000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1ac",
+      "title": "Incentivized Waste Sorting and Recycling Platform",
+      "govtoolId": "591",
+      "requestedAda": 189200
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1ae",
+      "title": "Leveling the Pitch: Blockchain Solutions for Fair and Open Football Careers in Africa",
+      "govtoolId": "590",
+      "requestedAda": 242000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1b0",
+      "title": "The DRep Collective: Preparing for CIP-1007 Extended DRep Credentials, Ecosystem Mapping, & Collective Governance NFTs",
+      "govtoolId": "588",
+      "requestedAda": 1000000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1b2",
+      "title": "Bridging Knowledge and Innovation: The Ultimate Cardano Video Series / 知識と イノベーション を繋ぐ:  究極のCardanoビデオシリーズ",
+      "govtoolId": "160",
+      "requestedAda": 1000000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1b4",
+      "title": "Cardano Governance MCP: natural language access to governance data",
+      "govtoolId": "580",
+      "requestedAda": 153130
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1b6",
+      "title": "\"Transforming Governance: Cardano Blockchain for Professional Transparency and Accountability\"",
+      "govtoolId": "578",
+      "requestedAda": 232600
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1b8",
+      "title": "CL Web3 Grants Hub – Impact & Data-Driven Analytics for Catalyst",
+      "govtoolId": "575",
+      "requestedAda": 141368
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1ba",
+      "title": "Cardano Builder Support System by Areta",
+      "govtoolId": "576",
+      "requestedAda": 1648778
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1bc",
+      "title": "Broadcast-Blockchain Infrastructure Platform",
+      "govtoolId": "248",
+      "requestedAda": 1500000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1be",
+      "title": "Cardano Project Hermes",
+      "govtoolId": "570",
+      "requestedAda": 366000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1c0",
+      "title": "USDA (and Cardano) integration to African startups by Haske & Kepple",
+      "govtoolId": "325",
+      "requestedAda": 2400000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1c2",
+      "title": "Indonesian Cardano Community: DeFi & On-chain Governance Workshop 2025",
+      "govtoolId": null,
+      "requestedAda": null
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1c6",
+      "title": "A Global Product Vision Initiative; Cardano 2025-2030 - An African Perspective.",
+      "govtoolId": "21",
+      "requestedAda": 943416
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1c8",
+      "title": "Cardano 3D World Hub – Onboarding, Education, and Community",
+      "govtoolId": "65",
+      "requestedAda": 259600
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1ca",
+      "title": "Open-Source Composable Smart Contracts Audit Funding",
+      "govtoolId": "553",
+      "requestedAda": 250000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1cc",
+      "title": "The Cardano community's open-source tool for participation in its governance: Cardano Govtool",
+      "govtoolId": "552",
+      "requestedAda": 2000000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1ce",
+      "title": "Unlock BTC Liquidity with Cardano Smart Contracts",
+      "govtoolId": "551",
+      "requestedAda": 400000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1d0",
+      "title": "Community Centric Partnerships for Africa, LATAM, Middle East and Oceania",
+      "govtoolId": "544",
+      "requestedAda": 2666667
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1d2",
+      "title": "Crypto Inheritance and Recovery Dapp - GenWealth",
+      "govtoolId": "10",
+      "requestedAda": 393850
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1d4",
+      "title": "Phoenix 2.0: Rebuilding Relationships and Establishing a Robust Foundation for Cardano in Japan",
+      "govtoolId": "539",
+      "requestedAda": 132000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1d6",
+      "title": "Deploy XPort, Wanchain's cross-chain data transfer protocol, to Cardano",
+      "govtoolId": "72",
+      "requestedAda": 617200
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1da",
+      "title": "ADAspending.com - Cardano Treasury Explorer - An open data source for tracking treasury spending on the Cardano blockchain",
+      "govtoolId": "173",
+      "requestedAda": 485650
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1dc",
+      "title": "2025 Marketing Program Management, Reporting & Measurement (ROI)",
+      "govtoolId": "233",
+      "requestedAda": 960000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1de",
+      "title": "2025 Market Research, Testing and Strategic Planning",
+      "govtoolId": "271",
+      "requestedAda": 1000000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1e0",
+      "title": "Cardano Rising: Japan Delegation to Rare Evo for Media and Enterprise Impact",
+      "govtoolId": "525",
+      "requestedAda": 199333
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1e2",
+      "title": "Zekret",
+      "govtoolId": "522",
+      "requestedAda": 1587300
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1e4",
+      "title": "Create a space for Grassroots communites and small Projects to network & support each other",
+      "govtoolId": "8",
+      "requestedAda": 100000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1e6",
+      "title": "Cardano Treasury Audit",
+      "govtoolId": "519",
+      "requestedAda": 300000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1e8",
+      "title": "Comprehensive Educational Comic: Universe of Cardano",
+      "govtoolId": null,
+      "requestedAda": null
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1ea",
+      "title": "Cardano DEFI Workshop 2025: Learning Comprehensive Blockchain and DeFi in Cardano Ecosystem with MCU",
+      "govtoolId": null,
+      "requestedAda": null
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1ee",
+      "title": "Andamio: Cardano Threat Intelligence",
+      "govtoolId": "512",
+      "requestedAda": 424000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1f0",
+      "title": "Cardano Community Bounties pilot Program (2025–2026)",
+      "govtoolId": "510",
+      "requestedAda": 243394
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1f2",
+      "title": "Developing Hydra Hub – Node Distribution System",
+      "govtoolId": "506",
+      "requestedAda": 580000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1f4",
+      "title": "Emil Frey Group: Tokenized Vehicle Identities & Maintenance Logs - Guaranteed minimum of 40,000 vehicles up to millions",
+      "govtoolId": "184",
+      "requestedAda": 1800000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1f8",
+      "title": "Governance Space - Whitelabel for DAOs + Institutions + Projects. All-in-One Governance Platform Enhancement and Maintenance",
+      "govtoolId": "494",
+      "requestedAda": 298740
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1fa",
+      "title": "ada.eco: Building Cardano’s Human Interface",
+      "govtoolId": "493",
+      "requestedAda": 1904649
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1fc",
+      "title": "dgghh",
+      "govtoolId": "490",
+      "requestedAda": 33
+    },
+    {
+      "upstreamId": "680d1b63565577986442d1fe",
+      "title": "Membership and Community Committee (MCC) - Global University Education Program",
+      "govtoolId": "489",
+      "requestedAda": 783333
+    },
+    {
+      "upstreamId": "680d1b63565577986442d200",
+      "title": "Intelligent Contracts: A Cardano Layer 2 Toolkit Powered by Beneficial AI",
+      "govtoolId": "22",
+      "requestedAda": 900000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d206",
+      "title": "Tokenised Real-World Assets on Cardano",
+      "govtoolId": "480",
+      "requestedAda": 3840000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d208",
+      "title": "Indigenous DAO Toolkit",
+      "govtoolId": "95",
+      "requestedAda": 2291088
+    },
+    {
+      "upstreamId": "680d1b63565577986442d20a",
+      "title": "Daedalus 2025 Service Enhancement",
+      "govtoolId": "59",
+      "requestedAda": 760000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d20c",
+      "title": "Cardano Governance Body Bot",
+      "govtoolId": "19",
+      "requestedAda": 181538
+    },
+    {
+      "upstreamId": "680d1b63565577986442d210",
+      "title": "Cardano Francophone Corner",
+      "govtoolId": "455",
+      "requestedAda": 250000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d212",
+      "title": "Andamio — Powering Contributor Readiness Across Cardano Projects",
+      "govtoolId": "410",
+      "requestedAda": 298000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d216",
+      "title": "SyncGovHub: An intelligent Transparent, and Action-Oriented Platform for Cardano Governance",
+      "govtoolId": "444",
+      "requestedAda": 345000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d218",
+      "title": "test",
+      "govtoolId": null,
+      "requestedAda": null
+    },
+    {
+      "upstreamId": "680d1b63565577986442d21a",
+      "title": "Cardano Privacy Layer",
+      "govtoolId": "425",
+      "requestedAda": 570000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d21c",
+      "title": "Extended UPLC Converter",
+      "govtoolId": "61",
+      "requestedAda": 242639
+    },
+    {
+      "upstreamId": "680d1b63565577986442d21e",
+      "title": "Cardano Institutional and Community Hub & Intersect Membership Hub in KSA",
+      "govtoolId": "328",
+      "requestedAda": 630500
+    },
+    {
+      "upstreamId": "680d1b63565577986442d220",
+      "title": "FusionFi Core: Lending, Stablecoin & Multisig Infrastructure for Cardano",
+      "govtoolId": "327",
+      "requestedAda": 1666667
+    },
+    {
+      "upstreamId": "680d1b63565577986442d224",
+      "title": "Quality Assurance: On-Chain & Off-Chain Audit",
+      "govtoolId": "57",
+      "requestedAda": 500000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d226",
+      "title": "Real World Investment for Treasury Growth",
+      "govtoolId": "139",
+      "requestedAda": 550000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d228",
+      "title": "Business Lead Generation on Cardano",
+      "govtoolId": "26",
+      "requestedAda": 300000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d22a",
+      "title": "Cardano Japan Renaissance",
+      "govtoolId": "363",
+      "requestedAda": 187950
+    },
+    {
+      "upstreamId": "680d1b63565577986442d22c",
+      "title": "Intersect Membership Hub in Africa and Dubai (Nigeria, Cameroon and Dubai)",
+      "govtoolId": "337",
+      "requestedAda": 898166
+    },
+    {
+      "upstreamId": "680d1b63565577986442d22e",
+      "title": "Cardano Community Hub in Africa (Nigeria, Kenya and Cameroon)",
+      "govtoolId": "339",
+      "requestedAda": 971050
+    },
+    {
+      "upstreamId": "680d1b63565577986442d230",
+      "title": "ADA/USDA Liquidity Improvement in Africa / アフリカにおけるADA/USDA 流動性向上計画",
+      "govtoolId": "329",
+      "requestedAda": 984000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d232",
+      "title": "Sandsphere Core SDG RWA Platform",
+      "govtoolId": "319",
+      "requestedAda": 1670000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d238",
+      "title": "Japanese government local currencies. AIRA: A Decentralized Platform for Revitalizing Regions through Tokenized Points Economies. Transact, Buy, Earn, Invest, Donate.",
+      "govtoolId": null,
+      "requestedAda": null
+    },
+    {
+      "upstreamId": "680d1b63565577986442d23c",
+      "title": "Autonomous Agent Testing SDK",
+      "govtoolId": "18",
+      "requestedAda": 250000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d23e",
+      "title": "KuberIDE Platform Maintenance & Developer Experience Enhancement",
+      "govtoolId": "13",
+      "requestedAda": 100000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d240",
+      "title": "Cardano Test Wallet with Private Network Support",
+      "govtoolId": "15",
+      "requestedAda": 165000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d242",
+      "title": "Cardano cUSD: A Next-Generation Decentralized Stablecoin Protocol",
+      "govtoolId": "237",
+      "requestedAda": 200000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d246",
+      "title": "UTxO Alliance Support",
+      "govtoolId": "48",
+      "requestedAda": 133334
+    },
+    {
+      "upstreamId": "680d1b63565577986442d248",
+      "title": "EchoCatalyst",
+      "govtoolId": "49",
+      "requestedAda": 300000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d24a",
+      "title": "EchoFeed",
+      "govtoolId": "47",
+      "requestedAda": 155556
+    },
+    {
+      "upstreamId": "680d1b63565577986442d24c",
+      "title": "EchoChain",
+      "govtoolId": "46",
+      "requestedAda": 464445
+    },
+    {
+      "upstreamId": "680d1b63565577986442d250",
+      "title": "urble by Brick Towers - Providing self-custodial Swiss Banking Services",
+      "govtoolId": "23",
+      "requestedAda": 320000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d252",
+      "title": "Project Catalyst dRep Analysis Framework",
+      "govtoolId": "185",
+      "requestedAda": 91665
+    },
+    {
+      "upstreamId": "680d1b63565577986442d254",
+      "title": "Cardano Cross-Chain Interoperability Protocol Integration",
+      "govtoolId": "175",
+      "requestedAda": 200000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d258",
+      "title": "HandlePay (Cardano and Bitcoin)",
+      "govtoolId": null,
+      "requestedAda": null
+    },
+    {
+      "upstreamId": "680d1b63565577986442d25a",
+      "title": "Cardano QuestHub: Platform for Decentralized Contribution, Tokenized Earning, and On-Chain Reputation",
+      "govtoolId": "74",
+      "requestedAda": 252684
+    },
+    {
+      "upstreamId": "680d1b63565577986442d25e",
+      "title": "Philippine Cardano Community re-onboarding project",
+      "govtoolId": "130",
+      "requestedAda": 59167
+    },
+    {
+      "upstreamId": "680d1b63565577986442d260",
+      "title": "Cardano Stable Index (CSI): A Diversified, On-Chain Basket of Native Stablecoins",
+      "govtoolId": "153",
+      "requestedAda": 2040000
+    },
+    {
+      "upstreamId": "680d1b63565577986442d264",
+      "title": "Cardano Blockchain Developer Certification in Latin America",
+      "govtoolId": "34",
+      "requestedAda": 186700
+    },
+    {
+      "upstreamId": "680d1b63565577986442d266",
+      "title": "Enhancing Efficiency, Transparency, and Community Participation in Intersect",
+      "govtoolId": "37",
+      "requestedAda": 158480
+    },
+    {
+      "upstreamId": "680d1b63565577986442d268",
+      "title": "GeoSpace API",
+      "govtoolId": "7",
+      "requestedAda": 109800
+    },
+    {
+      "upstreamId": "680d1b64565577986442d26a",
+      "title": "Connecting Blockchain to Policymakers and Businesses",
+      "govtoolId": "38",
+      "requestedAda": 256800
+    },
+    {
+      "upstreamId": "680d1b64565577986442d26e",
+      "title": "Catalyst Reboot: A DRep-Led ROI Engine for Cardano",
+      "govtoolId": "123",
+      "requestedAda": 250000
+    },
+    {
+      "upstreamId": "680d1b64565577986442d270",
+      "title": "Hydra Hexcore – An Automated Deployment & Management Solution for Multi-Hydra Party",
+      "govtoolId": "70",
+      "requestedAda": 160000
+    },
+    {
+      "upstreamId": "680d1b64565577986442d272",
+      "title": "Full Stack dApp Education",
+      "govtoolId": "88",
+      "requestedAda": 114933
+    },
+    {
+      "upstreamId": "680d1b64565577986442d274",
+      "title": "Cardano Builders Community (CBC)",
+      "govtoolId": "50",
+      "requestedAda": 272033
+    },
+    {
+      "upstreamId": "680d1b64565577986442d278",
+      "title": "Cryptofluency: Increasing Cardano Ecosystem Liquidity through Multi-Faceted Marketing & Engagement Campaigns",
+      "govtoolId": "76",
+      "requestedAda": 250000
+    },
+    {
+      "upstreamId": "680d1b64565577986442d27a",
+      "title": "Greek Cardano Embassy",
+      "govtoolId": "73",
+      "requestedAda": 385000
+    },
+    {
+      "upstreamId": "680d1b64565577986442d282",
+      "title": "OLi AI Tutor",
+      "govtoolId": "67",
+      "requestedAda": 386000
+    },
+    {
+      "upstreamId": "680d1b64565577986442d284",
+      "title": "Extended Symbolic",
+      "govtoolId": "62",
+      "requestedAda": 404338
+    },
+    {
+      "upstreamId": "680d1b64565577986442d286",
+      "title": "Web3 Festival: Music, Food & Blockchain Onboarding",
+      "govtoolId": "55",
+      "requestedAda": 307333
+    },
+    {
+      "upstreamId": "680d1b64565577986442d288",
+      "title": "Inkuba Blockchain Center",
+      "govtoolId": "54",
+      "requestedAda": 135000
+    },
+    {
+      "upstreamId": "680d1b64565577986442d28c",
+      "title": "MLabs Core Tool Maintenance & Enhancement: Cardano Transaction Library (CTL)",
+      "govtoolId": "52",
+      "requestedAda": 139130
+    },
+    {
+      "upstreamId": "680d1b64565577986442d28e",
+      "title": "MLabs Maintenance & Enhancement: Atlas PAB",
+      "govtoolId": "45",
+      "requestedAda": 83478
+    },
+    {
+      "upstreamId": "680d1b64565577986442d290",
+      "title": "MLabs Core Tool Maintenance & Enhancement: CLB",
+      "govtoolId": "44",
+      "requestedAda": 45217
+    },
+    {
+      "upstreamId": "680d1b64565577986442d292",
+      "title": "MLabs Core Tool Maintenance & Enhancement: Ply",
+      "govtoolId": "43",
+      "requestedAda": 45217
+    },
+    {
+      "upstreamId": "680d1b64565577986442d29c",
+      "title": "Open Hydra Education: Multilingual Access for All",
+      "govtoolId": "35",
+      "requestedAda": 81800
+    },
+    {
+      "upstreamId": "680d1b64565577986442d29e",
+      "title": "A.L.B.A. Network",
+      "govtoolId": "33",
+      "requestedAda": 100000
+    },
+    {
+      "upstreamId": "680d1b64565577986442d2a0",
+      "title": "Cardano SME Toolkit",
+      "govtoolId": "30",
+      "requestedAda": 293600
+    },
+    {
+      "upstreamId": "680d1b64565577986442d2a2",
+      "title": "Daedalus Maintenance and Enhancement Proposal",
+      "govtoolId": "20",
+      "requestedAda": 1164000
+    },
+    {
+      "upstreamId": "680d1b64565577986442d2a4",
+      "title": "Empowering Cardano SPOs: New Revenue Through Decentralized Storage",
+      "govtoolId": "17",
+      "requestedAda": 533334
+    },
+    {
+      "upstreamId": "680d1b64565577986442d2a6",
+      "title": "Fractar - Latin America RWA Franchise Model",
+      "govtoolId": "12",
+      "requestedAda": 1491071
+    },
+    {
+      "upstreamId": "680d1b64565577986442d2a8",
+      "title": "Cardano Curation Short-Form Video Marketing Initiative",
+      "govtoolId": "11",
+      "requestedAda": 80800
+    },
+    {
+      "upstreamId": "680d1b64565577986442d2ac",
+      "title": "Starstream: next gen VM",
+      "govtoolId": "4",
+      "requestedAda": 2000000
+    },
+    {
+      "upstreamId": "680d1b64565577986442d2ae",
+      "title": "Create an end to end fund management platform for real estate where builders, investors and verifiers can work together to innovate this industry",
+      "govtoolId": "3",
+      "requestedAda": 1268656
+    }
+  ]
+}

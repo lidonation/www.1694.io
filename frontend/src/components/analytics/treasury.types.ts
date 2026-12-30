@@ -1,3 +1,5 @@
+import type { TreasuryReading } from '@/lib/treasuryTracking';
+
 /** The period the API served, which may be clamped from the requested one. */
 export interface TreasuryPeriod {
   from: number;
@@ -115,6 +117,51 @@ export interface TreasuryGroupData {
   total: string;
 }
 
+/** All treasury contracts together in one epoch, in the asset's smallest unit. */
+export interface TreasuryDistributionPoint {
+  epoch: number;
+  received: string;
+  otherIn: string;
+  paid: string;
+  sentOut: string;
+  depositOut: string;
+  returned: string;
+  held: string;
+}
+
+export interface TreasuryDistributionAsset {
+  unit: string;
+  ticker: string;
+  decimals: number;
+  series: TreasuryDistributionPoint[];
+}
+
+/** Where every enacted withdrawal went, up to the end of `throughEpoch`. */
+export interface TreasuryDistributionCoverage {
+  throughEpoch: number;
+  enacted: string;
+  contracts: string;
+  wallets: string;
+  unrecognised: string;
+}
+
+/** What the treasury contracts did with the money enacted for them (#877). */
+export interface TreasuryDistribution {
+  /** Null data while any contract is unavailable, never the sum of the rest. */
+  flows: AnalyticsPart<{
+    assets: TreasuryDistributionAsset[];
+    uncollected: string | null;
+  }>;
+  /** Null when the figures could not be read at all. */
+  reading: TreasuryReading | null;
+  unavailable: {
+    instanceId: string;
+    name: string | null;
+    reading: TreasuryReading;
+  }[];
+  coverage: AnalyticsPart<TreasuryDistributionCoverage>;
+}
+
 export interface TreasuryAnalytics {
   network: 'mainnet' | 'preview';
   chainEpoch: number | null;
@@ -138,6 +185,8 @@ export interface TreasuryAnalytics {
   netChangeLimit: AnalyticsPart<TreasuryLimitData>;
   byGroup: AnalyticsPart<TreasuryGroupData>;
   byRecipient: AnalyticsPart<TreasuryRecipientData>;
+  /** Null off Mainnet. Absent from an older API. */
+  distribution?: TreasuryDistribution | null;
 }
 
 export type TreasuryDonorWallet = TreasuryDonation['wallets'][number];

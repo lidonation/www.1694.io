@@ -41,6 +41,7 @@ import {
   publicDistribution,
 } from './action-distribution';
 import { TreasuryFiguresService } from './treasury-figures.service';
+import { readSundaeEvidence, type SundaeMilestone } from './milestone-evidence';
 import { readTreasuryRecord } from './treasury-record.reader';
 
 const url = process.env.FUNDING_TEST_DATABASE_URL;
@@ -82,6 +83,8 @@ describe.skipIf(!url)('live treasury figures (#870, Postgres)', () => {
       } as unknown as IndexedAction,
       await readTreasuryRecord(db, [ref]),
       'mainnet',
+      null,
+      await readSundaeEvidence(db, ref),
     );
   };
   const contract = (columns: string, instance = intersect2025) =>
@@ -149,6 +152,7 @@ describe.skipIf(!url)('live treasury figures (#870, Postgres)', () => {
           awarded: BigInt(awardOf(ref)),
           enacted: true,
         }),
+        null,
       );
       return {
         figures,
@@ -176,6 +180,104 @@ describe.skipIf(!url)('live treasury figures (#870, Postgres)', () => {
     expect(removed.links).toEqual([undefined]);
     expect(removed).toEqual(never);
     expect({ ...listed, links: [] }).toEqual({ ...never, links: [] });
+  });
+
+  it('gives the text of Sundae to the milestone it is about, and says when there is none', async () => {
+    const ref = actionOf('ER-0004a-25');
+    const read = async () => {
+      const { distribution } = await action(ref);
+      return distribution.contracts[0];
+    };
+    await db.query('TRUNCATE treasury_sundae_reading CASCADE');
+    const never = await read();
+    expect(never.evidence).toBeNull();
+
+    const text = (number: number, id: string, claimFrom: string) =>
+      ({
+        id,
+        number,
+        claimFrom,
+        description: null,
+        acceptanceCriteria: `Criteria ${number}`,
+        requiresEvidence: true,
+        pauseReason: 'No form submitted',
+        pauseResolution: 'Submit the form',
+        resumeReason: null,
+        completions: [
+          {
+            date: '2026-05-01T10:00:00.000Z',
+            description: 'Report',
+            evidence: [{ label: 'Form', url: 'javascript:alert(1)' }],
+          },
+        ],
+        approvals: [
+          {
+            decision: 'Approved',
+            reason: null,
+            signerKeyHash: 'ab'.repeat(28),
+            date: '2026-05-02T10:00:00Z',
+          },
+        ],
+      }) satisfies SundaeMilestone;
+    await loadSundaeReading(db, [
+      {
+        instanceId: intersect2025,
+        projectId: 'ER-0004a-25',
+        milestones: [
+          // Positions 9 and 15 share this label and date: the number decides.
+          text(15, 'm-8', '2026-02-28T00:00:00.000Z'),
+          // Sundae's number is wrong here, and position 2 is another milestone.
+          text(2, 'm-10', '2025-11-30T00:00:00.000Z'),
+          // The contract has no such date for this label.
+          text(1, 'm-0', '2020-01-01T00:00:00.000Z'),
+        ],
+      },
+    ]);
+    const { evidence, ...listed } = await read();
+    expect(evidence.readAt).toMatch(/^\d{4}-.*Z$/);
+    expect(
+      evidence.milestones.map((m) => [m.position, m.acceptanceCriteria]),
+    ).toEqual([
+      [11, 'Criteria 2'],
+      [15, 'Criteria 15'],
+    ]);
+    expect(evidence.milestones[0]).toEqual({
+      position: 11,
+      description: null,
+      acceptanceCriteria: 'Criteria 2',
+      evidenceRequired: true,
+      pauseReason: 'No form submitted',
+      pauseResolution: 'Submit the form',
+      resumeReason: null,
+      submissions: [
+        {
+          date: '2026-05-01T10:00:00.000Z',
+          description: 'Report',
+          files: [{ label: 'Form', url: 'javascript:alert(1)' }],
+        },
+      ],
+      approvals: [
+        {
+          decision: 'Approved',
+          reason: null,
+          signerKeyHash: 'ab'.repeat(28),
+          date: '2026-05-02T10:00:00Z',
+        },
+      ],
+    });
+    // Nothing else on the project changes with it.
+    const { evidence: _, projectUrl: __, ...before } = never;
+    const { projectUrl: ___, ...after } = listed;
+    expect(after).toEqual(before);
+
+    // Another project of the same reading brings nothing here.
+    await loadSundaeReading(db, [
+      { instanceId: intersect2025, projectId: 'EC-0001-25' },
+    ]);
+    expect((await read()).evidence).toEqual({
+      readAt: expect.any(String),
+      milestones: [],
+    });
   });
 
   describe('a funding cycle', () => {

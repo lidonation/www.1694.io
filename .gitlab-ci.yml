@@ -146,6 +146,8 @@ cache:
         - packages/og-kit/src/format.ts
         - packages/og-queue/src/og-types.ts
         - packages/runtime-config/src/runtime-settings.contract.ts
+        # Limits of the public API, which its page states (#905).
+        - packages/public-api/src/limits.ts
         # Agent tools catalogue (#845), imported directly.
         - packages/agent-tools/src/*
         - packages/governance-core/src/common/validation/primitives.ts

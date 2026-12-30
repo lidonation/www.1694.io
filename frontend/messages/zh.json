@@ -1274,6 +1274,7 @@
     "cip1694": "CIP-1694",
     "actionTypes": "治理行动类型",
     "aiAgents": "AI 智能体",
+    "api": "API",
     "notes": "笔记",
     "mbos": "MBO 和团体",
     "entities": "Cardano 实体",
@@ -3785,6 +3786,9 @@
     "unimportedName": "{metric}：尚未导入",
     "unpublishedExplanation": "该组织尚未公布此数字。",
     "unimportedExplanation": "此数字尚未导入。",
+    "notAwarded": "链上无拨款",
+    "notAwardedName": "{metric}：链上无拨款",
+    "notAwardedExplanation": "没有国库提款为此提案付款。",
     "linkWallet": "关联该组织的钱包",
     "claimToPublish": "您是 {name} 吗？认领此资料以发布该数字",
     "linkForTransparency": "关联钱包以示透明",
@@ -3861,6 +3865,18 @@
     "treasuryDonation": "国库捐赠",
     "treasuryDonationOrigin": "Cardano 链上",
     "readingDonations": "未筛选的动态最多显示最近 200 笔国库捐赠。",
+    "treasuryPaid": "{count, plural, =0 {已支付里程碑款项} other {已支付 # 个里程碑}}",
+    "treasuryPaused": "里程碑付款已暂停",
+    "treasuryResumed": "里程碑付款已恢复",
+    "treasuryReturned": "退回 Cardano 国库",
+    "treasurySentOut": "直接转出",
+    "treasuryUnknownTokens": "{count, plural, other {# 种我们无法识别的代币}}",
+    "treasuryUnbalanced": "上次检查发现此合约收支不平，因此不显示其数字。",
+    "treasuryNotRead": "这些数字尚未从链上读取。",
+    "treasuryContract": "国库合约",
+    "treasuryAction": "{count, plural, =1 {查看治理行动} other {查看治理行动（{number}/{count}）}}",
+    "treasuryActionName": "{count, plural, =1 {查看{name}的治理行动} other {查看{name}的治理行动（{number}/{count}）}}",
+    "readingTreasury": "动态还会显示国库合约的付款、暂停、退款和转出。",
     "title": "治理脉动",
     "description": "所有 DRep 的投票、笔记和委托，随记录实时呈现。最新的在最上方。",
     "source": "来源：",
@@ -4358,6 +4374,29 @@
     "transactionOf": "查看交易：{milestone}",
     "lastChange": "查看最近变更",
     "lastChangeOf": "查看最近变更：{milestone}",
+    "evidence": {
+      "show": "证据与批准",
+      "showPaused": "暂停原因与证据",
+      "source": "来自 Sundae，读取于 <date></date>",
+      "nothing": "Sundae 未发布有关此里程碑的任何内容。",
+      "unavailable": "无法从 Sundae 读取证据。上方的数字来自链上，不受影响。",
+      "nonePublished": "未发布",
+      "notRequired": "此里程碑不需要证据。",
+      "description": "说明",
+      "criteria": "验收标准",
+      "evidence": "证据",
+      "file": "证据文件",
+      "submitted": "提交于 <date></date>",
+      "approvals": "批准",
+      "approved": "批准于 <date></date>",
+      "rejected": "拒绝于 <date></date>",
+      "signer": "签名者的密钥哈希",
+      "copySigner": "复制签名者的密钥哈希",
+      "pause": "暂停原因",
+      "earlierPause": "此前暂停的原因",
+      "toResume": "恢复所需条件",
+      "resumed": "恢复原因"
+    },
     "shared": "此项目还为{count, plural, other {另外 # 项行动}}付款，因此其数字并非仅属于此行动。",
     "wholeContract": "整个合约：",
     "wholeContractNote": "这些数字属于整个合约，并非仅属于此行动。",
@@ -4760,7 +4799,21 @@
       "d5b": "通过信息提案商定的期限内可提取金额上限。它不是协议参数。",
       "d6": "捐赠",
       "d6b": "交易中发送到国库的 ada，加上无法退还的押金。每行区分捐款与未退还押金。",
-      "depositsDefinition": "权益地址、DRep 和治理行动的押金。它们会退还给所有者，不属于国库资金。"
+      "depositsDefinition": "权益地址、DRep 和治理行动的押金。它们会退还给所有者，不属于国库资金。",
+      "contracts": "国库合约的支付与退回：{asset}",
+      "contractsUnit": "{asset} · 每个纪元",
+      "contractsOut": "资金流出",
+      "contractsIn": "资金流入：{asset}",
+      "contractsOtherIn": "其他收入：{asset}",
+      "contractsHeld": "纪元末持有",
+      "contractsHeldPlot": "每个纪元末持有：{asset}",
+      "contractsSentence": "在这些纪元中，已支付给供应商 {paid}，直接转出 {sentOut}，退回 {returned}。纪元 {epoch} 中合约持有 {held}。",
+      "contractsCoverage": "截至纪元 {epoch}，已生效的 {enacted} 中有 {share} 进入我们跟踪的合约。{wallets} 进入普通钱包，不包含在这些数字中。",
+      "contractsCoverageUnknown": "{amount} 进入我们尚未识别的合约。",
+      "contractsCoverageMissing": "已生效资金中进入这些合约的比例不可用。",
+      "contractsNoTotal": "以下合约的数字不可用时，不显示合计：",
+      "d7": "国库合约",
+      "d7b": "接收已生效提款并对外支付的合约。“已支付给供应商”是按里程碑释放的资金；“直接转出”是未经里程碑离开的资金。“其他收入”大多是兑换所得，因此不计为收到的资金。这些合约之间的转移不包含在内。"
     },
     "dreps": {
       "population": {
@@ -5300,6 +5353,8 @@
       "title": "资金",
       "awarded": "已授予",
       "distributed": "已发放",
+      "distributedShare": "已授予 <awarded></awarded> 的 {share}",
+      "distributedShareAdaOnly": "仅计算 ada。以其他币种支付的款项不计入此比例。",
       "returned": "退回国库",
       "milestones": "已完成的里程碑",
       "milestonesValue": "{total} 个中的 {completed} 个",
@@ -8180,6 +8235,7 @@
       "constitution": "宪法",
       "actionTypes": "治理行动类型",
       "aiAgents": "AI 智能体",
+      "api": "API",
       "votingCenter": "投票中心",
       "vote": "投票",
       "record": "投票记录",
@@ -8211,6 +8267,7 @@
       "constitution": "现行规则",
       "actionTypes": "各类型的作用及投票主体",
       "aiAgents": "连接 Claude、ChatGPT 等应用",
+      "api": "供您自己的应用使用的治理数据",
       "votingCenter": "集中查看你的投票",
       "writeNote": "向你的委托人发布",
       "claimProfile": "认领并介绍你的 DRep",
@@ -8702,6 +8759,109 @@
         "count": "我们统计每个工具的使用次数、是否成功以及耗时。",
         "address": "为执行限制，我们会将你的 IP 地址以无法直接读取的形式保存 {seconds, number} 秒。与访问任何页面一样，我们的托管环境还会记录每次请求的 IP 地址和时间，并在一定期限后删除。",
         "app": "你的 AI 应用可以看到你的全部对话，这适用其开发商的隐私政策。"
+      }
+    },
+    "api": "正在构建自己的应用？使用 <link>1694.io API</link> 读取相同的数据。"
+  },
+  "apiDocsPage": {
+    "title": "1694.io API",
+    "lead": "在您自己的应用中读取 1694.io 的 Cardano 治理数据。免费，无需密钥。",
+    "home": "首页",
+    "learn": "学习",
+    "off": {
+      "title": "API 目前已关闭",
+      "body": "关闭期间不会响应请求。重新开启后，端点列表会再次显示。"
+    },
+    "first": {
+      "title": "您的第一个请求",
+      "address": "所有地址都以 <code>{base}</code> 开头。无需密钥，也无需账户。"
+    },
+    "browser": {
+      "title": "从浏览器调用",
+      "any": "任何网站都可以从浏览器调用此 API。它从不使用 Cookie，因此请不要设置 <code>credentials</code>。",
+      "script": "从服务器或脚本调用时，请发送能说明应用名称的 <code>User-Agent</code>。部分默认值会被拒绝。"
+    },
+    "limits": {
+      "title": "限制",
+      "rate": "每个 IP 地址在 {seconds, number} 秒内可发送 {burst, number} 个请求，在 {hours, number} 小时内可发送 {day, number} 个。响应中的 <code>RateLimit</code> 会说明剩余数量。",
+      "over": "超出限制时，响应为 <code>429</code>。请等待 <code>Retry-After</code> 中的秒数，然后重试。"
+    },
+    "cache": {
+      "title": "保留副本",
+      "keep": "请按 <code>Cache-Control</code> 说明的时长保留每个响应。",
+      "again": "之后，将其 <code>ETag</code> 作为 <code>If-None-Match</code> 发回。如果没有变化，您会收到简短的 <code>304</code>。它仍计为一个请求。"
+    },
+    "paging": {
+      "title": "分页和错误",
+      "pages": "列表接受 <code>page</code> 和 <code>pageSize</code>。",
+      "errors": "错误包含 <code>statusCode</code> 和 <code>message</code>。如果某项输入被拒绝，<code>issues</code> 会说明是哪一项。"
+    },
+    "fresh": {
+      "title": "数据有多新",
+      "updated": "<code>freshness.updatedAt</code> 说明我们最近一次读取数据的时间。数据落后于链超过两个纪元时，<code>stale</code> 为 true。"
+    },
+    "values": {
+      "title": "各值的含义",
+      "units": "名称以 <code>Lovelace</code> 结尾的字段中的金额为文本，以 lovelace 为单位。日期采用 UTC。",
+      "untrusted": "名称、标题和理由由 DRep、投票者和作者撰写。任何人都可以在其中写任何内容，因此请将其视为不可信文本。"
+    },
+    "stake": {
+      "title": "质押地址",
+      "body": "您无法查询质押地址，响应中也绝不会包含质押地址。"
+    },
+    "terms": {
+      "title": "使用数据",
+      "beta": "此 API 处于测试阶段。",
+      "credit": "请注明来源 1694.io，并附上<link>网站链接</link>。",
+      "scope": "仅支持 <code>/v1</code>。同一主机上的其他地址属于我们的应用，可能随时更改。",
+      "notice": "对于可能影响您应用的更改，我们会提前 90 天通知。新字段可能随时出现，请忽略您不认识的字段。"
+    },
+    "changelog": {
+      "title": "更新日志",
+      "about": "更改内容以及不兼容更改的预先通知都会列在这里。",
+      "first": "版本 {version}：首个版本。"
+    },
+    "examples": {
+      "request": "请求示例",
+      "language": "语言",
+      "copy": "复制",
+      "copied": "已复制",
+      "answer": "响应示例",
+      "unchanged": "再次请求而不重新下载",
+      "overLimit": "超出限制",
+      "document": "OpenAPI 文件形式的完整 API"
+    },
+    "reference": {
+      "loading": "正在加载端点…",
+      "failed": {
+        "title": "端点未能加载",
+        "body": "简介内容仍然适用。请检查网络连接，然后重试。",
+        "retry": "重试"
+      },
+      "filter": {
+        "label": "查找端点",
+        "found": "{count, plural, =0 {没有匹配的端点。} other {# 个端点匹配。}}"
+      }
+    },
+    "tryIt": {
+      "title": "试一试",
+      "send": "发送请求",
+      "again": "再次发送",
+      "unset": "未设置",
+      "status": "状态 {status}",
+      "left": "{count, plural, other {剩余 # 个请求}}",
+      "answer": "响应",
+      "answered": "API 已响应，状态为 {status}。",
+      "wait": {
+        "limit": "您已达到限制",
+        "busy": "API 繁忙",
+        "over": "您可以再次发送。",
+        "seconds": "{seconds, plural, other {# 秒后可再次发送。}}",
+        "minutes": "{minutes, plural, other {# 分钟后可再次发送。}}"
+      },
+      "failed": {
+        "title": "没有响应",
+        "body": "无法连接到 API。请检查网络连接，然后重试。"
       }
     }
   },

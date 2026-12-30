@@ -34,7 +34,17 @@ const kinds = {
   poll_response: 'survey_response',
   treasury_donation: 'treasury_donation',
   budget_ballot_vote: 'budget_ballot',
+  treasury_movement: 'treasury_movement',
 } as const;
+
+/** What a treasury contract can do in the feed. */
+const treasuryEvents = [
+  'paid',
+  'paused',
+  'resumed',
+  'returned',
+  'sent_out',
+] as const;
 
 const second = z
   .string()
@@ -74,6 +84,17 @@ const activityResponse = z.object({
       title: z.string().optional(),
       amountAda: adaDecimal.nullish(),
       donationLovelace: lovelaceAsAda.optional(),
+      treasury: z
+        .object({
+          event: z.enum(treasuryEvents),
+          txHash: z.string().regex(/^[0-9a-f]{64}$/),
+          amounts: z
+            .array(z.object({ asset: z.string(), amount: z.string() }))
+            .nullable(),
+          unknownTokens: z.int().positive().optional(),
+          sources: z.array(z.object({ name: z.string().nullable() })),
+        })
+        .optional(),
     }),
   ),
 });
@@ -81,6 +102,10 @@ type Event = z.output<typeof activityResponse>['items'][number];
 
 const described = (title: string | null | undefined) =>
   title?.trim() ? oneLine(title, 80) : undefined;
+
+/** The projects or contracts the money came from. */
+const treasuryNames = ({ treasury }: Event) =>
+  treasury?.sources.flatMap(({ name }) => name ?? []).join(', ') || undefined;
 
 const eventFields = (event: Event) => ({
   at: event.timestamp,
@@ -103,11 +128,16 @@ const eventFields = (event: Event) => ({
     event.action?.title ??
       event.poll?.title ??
       event.ballot?.title ??
+      treasuryNames(event) ??
       event.title,
   ),
   proposalsVoted: event.ballot?.voted,
   proposals: event.ballot?.total,
   amountAda: event.donationLovelace ?? event.amountAda ?? undefined,
+  treasuryEvent: event.treasury?.event,
+  amounts: event.treasury?.amounts?.length ? event.treasury.amounts : undefined,
+  unknownTokens: event.treasury?.unknownTokens,
+  transactionId: event.treasury?.txHash,
 });
 
 type Filters = {
@@ -135,7 +165,7 @@ const confirmExists = ({ drepId, actionId }: Filters, api: PublicFetcher) =>
 export const getActivity = defineTool({
   name: 'get_activity',
   description:
-    'Lists recent Cardano governance events, newest first: DRep votes, delegations, DRep notes, surveys, budget ballots and treasury donations. Most events are delegations, so name a kind to see others. Donations have no kind; get_governance_stats has their total. Filter by DRep or action. Delegators and survey voters are not named. An action has its page at /cardano-governance-actions/{actionId} and a DRep at /dreps/{id}, after the language in the address.',
+    'Lists recent Cardano governance events, newest first: DRep votes, delegations, notes, surveys, budget ballots, and treasury donations and movements. Most events are delegations, so name a kind to see others. Treasury events have no kind; get_governance_stats has the donation total. Filter by DRep or action. Delegators and survey voters are not named. An action has its page at /cardano-governance-actions/{actionId} and a DRep at /dreps/{id}, after the language in the address.',
   annotations: { readOnly: true, untrustedContent: true },
   input: z.object({
     kind: z
@@ -181,10 +211,24 @@ export const getActivity = defineTool({
         title: z
           .string()
           .optional()
-          .describe('Of the action, survey, note or ballot.'),
+          .describe('Of the action, survey, note, ballot or funded project.'),
         proposalsVoted: count.optional(),
         proposals: count.optional().describe('Proposals on the ballot.'),
         amountAda: adaAmountSchema.optional().describe('Left out if unknown.'),
+        treasuryEvent: z
+          .enum(treasuryEvents)
+          .optional()
+          .describe(
+            'What a treasury contract did. sent_out is not a vendor payment.',
+          ),
+        amounts: z
+          .array(z.object({ asset: z.string(), amount: z.string() }))
+          .optional()
+          .describe('Of a treasury event, by asset. Left out if unknown.'),
+        unknownTokens: count
+          .optional()
+          .describe('More tokens moved, which amounts does not name.'),
+        transactionId: z.string().optional(),
       }),
     ),
     nextCursor: z.string().optional().describe('Give it to get older events.'),

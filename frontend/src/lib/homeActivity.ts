@@ -18,6 +18,7 @@ export function homeTimelineEntry(item: ActivityItem): TimelineApiEntry {
     preview: item.preview,
     ...(item.poll ? { poll: item.poll } : {}),
     ...(item.ballot ? { ballot: item.ballot } : {}),
+    ...(item.treasury ? { treasury: item.treasury } : {}),
     stake_address: item.stakeAddress,
     total_stake: amount
       ? (

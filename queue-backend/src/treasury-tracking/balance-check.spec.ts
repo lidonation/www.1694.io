@@ -41,7 +41,10 @@ describe('the balance of a contract on Mainnet', () => {
 
   it('fails without any one of its movements, in ada or a stablecoin', () => {
     expect(problem()).toBeNull();
-    const money = ledger.movements.filter(({ asset }) => asset);
+    // A pause or resume has an amount, but moves nothing.
+    const money = ledger.movements.filter(
+      ({ asset, kind }) => asset && kind !== 'paused' && kind !== 'resumed',
+    );
     expect(new Set(money.map(({ asset }) => asset)).size).toBe(3);
     expect(new Set(money.map(({ kind }) => kind))).toContain('funded');
     for (const lost of money)

@@ -16,7 +16,14 @@ import { ConfigService } from '@nestjs/config';
 import { DataSource } from 'typeorm';
 import request from 'supertest';
 import type { Server } from 'node:http';
-import type { ActivityPage } from '../src/activity/activity.types';
+import type {
+  ActivityPage,
+  ActivityTreasuryEvent,
+} from '../src/activity/activity.types';
+import type {
+  TreasuryActivity,
+  TreasuryActivityReader,
+} from '../src/activity/treasury-activity';
 import type { BlockfrostService } from '../src/blockfrost/blockfrost.service';
 import { timelineVoteReferenceSql } from '../src/governance/timeline.queries';
 import {
@@ -303,6 +310,130 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
     ).toBe(false);
     expect(recent).toHaveBeenCalledTimes(reads);
   });
+
+  it('merges treasury movements into the feed, and pages them without gaps or repeats', async () => {
+    const hash = (n: number) => String(n).padStart(64, '0');
+    const row = (event: ActivityTreasuryEvent, n: number, at: string) => ({
+      id: `${event}:${hash(n)}`,
+      at,
+      treasury: {
+        event,
+        txHash: hash(n),
+        amounts: [{ asset: 'ADA', amount: '190000' }],
+        sources: [{ name: 'Ledger', actions: [`${hash(9)}#0`] }],
+      },
+    });
+    // Ties with each other, with the seeded votes and notes, and an older epoch.
+    const treasury: TreasuryActivity[] = [
+      row('paid', 1, '2026-11-25T10:00:00.000Z'),
+      row('paused', 1, '2026-11-25T10:00:00.000Z'),
+      row('paid', 2, '2026-11-25T10:00:00.000Z'),
+      row('returned', 3, '2026-11-25T09:59:59.000Z'),
+      ...Array.from({ length: 9 }, (_, i) =>
+        row('sent_out', 10 + i, `2026-11-1${i}T08:00:00.000Z`),
+      ),
+    ];
+    const read = vi.fn(() => Promise.resolve(treasury));
+    const donation = (transaction: string) => ({
+      transaction,
+      occurredAt: '2026-11-25T09:59:59Z',
+      epoch: 650,
+      amount: '190000000000',
+    });
+    service = new ActivityService(
+      runtimeFixture(new ConfigService()),
+      source,
+      new ConfigService(),
+      gatewayAtEpoch(650) as unknown as BlockfrostService,
+      fakeActivity(seededDrepVotes(source), seededDelegations(source)),
+      seededGateway(source),
+      seededDrepNames(source),
+      {
+        recent: () =>
+          Promise.resolve({ rows: [donation(hash(3)), donation(hash(4))] }),
+      } as unknown as GatewayTreasuryDonations,
+      undefined,
+      undefined,
+      { read } as unknown as TreasuryActivityReader,
+    );
+    for (const view of [{}, { groupSmallDelegations: 'true' }]) {
+      const all = await feed({ ...view, limit: '100' });
+      expect(
+        all.items
+          .filter(({ kind }) => kind === 'treasury_movement')
+          .map(({ id }) => id)
+          .sort(),
+      ).toEqual(treasury.map(({ id }) => id).sort());
+      expect(
+        all.items.find(({ id }) => id === `paid:${hash(1)}`),
+      ).toMatchObject({
+        kind: 'treasury_movement',
+        drep: null,
+        timestamp: '2026-11-25T10:00:00.000000Z',
+        treasury: treasury[0].treasury,
+      });
+      // What a contract gave back is one event, not a return and a donation.
+      expect(
+        ids(all.items).filter((id) => id.startsWith('treasury_donation')),
+      ).toEqual([`treasury_donation:${hash(4)}`]);
+      for (const epoch of all.epochs)
+        expect(
+          all.items.filter((item) => item.epoch === epoch.epoch).length,
+        ).toBeLessThanOrEqual(epoch.count);
+      let page = await feed({ ...view, limit: '2' });
+      expect(page.headCursor).toBe(all.headCursor);
+      const walked = [...page.items];
+      while (page.nextCursor) {
+        page = await feed({ ...view, limit: '2', cursor: page.nextCursor });
+        walked.push(...page.items);
+      }
+      expect(walked).toEqual(all.items);
+      const reverse = [...page.items];
+      while (page.prevCursor) {
+        page = await feed({
+          ...view,
+          limit: '2',
+          cursor: page.prevCursor,
+          loadDirection: 'newer',
+        });
+        reverse.unshift(...page.items);
+      }
+      expect(reverse).toEqual(all.items);
+      for (const [i, item] of all.items.entries())
+        expect(
+          (await feed({ ...view, limit: '2', at: item.cursor })).items,
+        ).toEqual(all.items.slice(i, i + 2));
+    }
+    // A new payout reaches an open page once.
+    const { headCursor } = await feed({ limit: '1' });
+    treasury.push(row('paid', 5, '2026-11-26T00:00:00.000Z'));
+    const arrived = await head(headCursor);
+    expect(ids(arrived.items)).toEqual([`treasury_movement:paid:${hash(5)}`]);
+    expect(arrived.items[0].treasury.event).toBe('paid');
+    expect((await head(arrived.headCursor)).items).toEqual([]);
+    // Rolled back: it is gone, and a shared link opens what came after it.
+    const gone = (await feed({ limit: '100' })).items.find(
+      ({ id }) => id === `paid:${hash(2)}`,
+    );
+    treasury.splice(2, 1);
+    const reopened = await feed({ limit: '1', at: gone.cursor });
+    expect(reopened.relocated).toBe(true);
+    expect(ids(reopened.items)).not.toContain(ids([gone])[0]);
+    // It belongs to no kind, DRep or action.
+    read.mockClear();
+    for (const filter of [
+      { category: 'n' },
+      { drep: 'drep1' },
+      { action: ACTION },
+      { type: 'info_action' },
+    ])
+      expect(
+        (await feed(filter)).items.some(
+          ({ kind }) => kind === 'treasury_movement',
+        ),
+      ).toBe(false);
+    expect(read).not.toHaveBeenCalled();
+  }, 60_000);
 
   it('finds the notes of a DRep by either encoding of its ID', async () => {
     const hash = Buffer.alloc(28, 7);
