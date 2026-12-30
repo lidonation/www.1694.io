@@ -20,9 +20,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A daily job reads a year of commits and versions from GitHub for the code that belongs to an organisation in the entity catalogue. It covers public repositories and their default branch, leaves out forks, and keeps the last figures when GitHub cannot be read. Nothing shows on the site yet (#888)
 - A daily job reads the transactions and rank of every app on the cardano.org leaderboard, over 30 and 365 days, and keeps each dated snapshot. The 30-day history since January 2026 is included. Nothing shows on the site yet (#889)
 - One request returns an entity's body of work: its repositories and apps with the awards linked to them, the awards without linked work, the totals of each funding source and the date each source was read. Nothing shows on the site yet (#890)
+- Pulse and the home page show when a treasury contract pays milestones, pauses or resumes them, returns money to the Cardano treasury or sends it out directly. Each item has its amount, its project and its transaction, and links to the governance action when the match is confirmed. Test projects and very small sends are left out, and no notifications are sent (#876)
 
 ### Fixed
 
+- The home page no longer falls back to a slower load when a treasury donation, survey or budget ballot is among the latest activity
 - The voting center shows each action's title, type and requested ada when you cast votes, instead of its transaction hash
 - An entity's page shows the ada each treasury withdrawal asks for
 - An entity's page shows its awarded total once, and large amounts no longer break in the middle of a number

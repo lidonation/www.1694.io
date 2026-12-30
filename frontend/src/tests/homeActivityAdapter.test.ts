@@ -1,6 +1,8 @@
 import { expect, test } from 'vitest';
 import { homeTimelineEntry, homeVoteReference } from '@/lib/homeActivity';
+import { homeActivityResponse } from '@/lib/homeActivityResponse';
 import type { ActivityItem } from '../../types/activity';
+import { ACTIVITY_KINDS } from '../../../backend/src/activity/activity.types';
 const item: ActivityItem = {
   id: 'n',
   kind: 'delegation',
@@ -33,4 +35,38 @@ test('optional public activity fields never manufacture status or fetch an unver
   expect(reference.found).toBe(false);
   expect(reference.status).toBe('unknown');
   expect(reference.rationale).toBeNull();
+});
+test('the server-rendered page accepts every kind the feed can send, with what each one shows', () => {
+  const treasury = {
+    event: 'paid' as const,
+    txHash: 'a'.repeat(64),
+    amounts: [{ asset: 'ADA', amount: '190000' }],
+    milestones: 3,
+    sources: [{ name: 'Ledger maintenance', actions: [] }],
+  };
+  const items: ActivityItem[] = ACTIVITY_KINDS.filter(
+    (kind) => kind !== 'delegation_group',
+  ).map((kind) => ({
+    ...item,
+    kind,
+    ...(kind === 'treasury_movement' ? { treasury } : {}),
+    ...(kind === 'treasury_donation' ? { donationLovelace: '92100000' } : {}),
+  }));
+  const page = {
+    nextCursor: null,
+    prevCursor: null,
+    relocated: false,
+    count: items.length,
+    updatedGroups: [],
+    headCursor: null,
+  };
+  // The page holds seven items at most, so the kinds go in two parts.
+  const parsed = [items.slice(0, 4), items.slice(4)].flatMap(
+    (part) => homeActivityResponse.parse({ ...page, items: part }).items,
+  );
+  expect(parsed).toEqual(items);
+  expect(homeTimelineEntry(parsed.at(-1) as ActivityItem)).toMatchObject({
+    type: 'treasury_movement',
+    treasury,
+  });
 });

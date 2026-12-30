@@ -77,9 +77,29 @@ describe('get_activity', () => {
       drep: null,
       donationLovelace: '92100000',
     };
+    const payout = {
+      ...delegations.items[0],
+      kind: 'treasury_movement',
+      drep: null,
+      treasury: {
+        event: 'paid',
+        txHash: 'c'.repeat(64),
+        amounts: [{ asset: 'USDM', amount: '190000' }],
+        milestones: 3,
+        sources: [{ name: 'Ledger maintenance', actions: [] }],
+      },
+    };
+    const unnamed = {
+      ...payout,
+      treasury: { ...payout.treasury, amounts: [], unknownTokens: 2 },
+    };
     const other = await read(
       {},
-      { ...events, items: [response, donation], nextCursor: null },
+      {
+        ...events,
+        items: [response, donation, payout, unnamed],
+        nextCursor: null,
+      },
     );
     expect(other.result).toMatchObject({
       events: [
@@ -88,8 +108,20 @@ describe('get_activity', () => {
           surveyId: `${response.poll?.txHash}/${response.poll?.index}`,
         },
         { kind: 'treasury_donation', amountAda: '92.1' },
+        {
+          kind: 'treasury_movement',
+          treasuryEvent: 'paid',
+          title: 'Ledger maintenance',
+          amounts: [{ asset: 'USDM', amount: '190000' }],
+          transactionId: 'c'.repeat(64),
+        },
+        { kind: 'treasury_movement', unknownTokens: 2 },
       ],
     });
+    // An empty list would read as a payment of nothing.
+    expect(
+      (other.result as { events: object[] }).events.at(-1),
+    ).not.toHaveProperty('amounts');
     // The other tools take these IDs as they are.
     const { surveyId } = (other.result as unknown as Shown).events[0];
     for (const [tool, id] of [
