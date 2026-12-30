@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Proposals of the 2025 Cardano Budget that were never funded show the ada they asked for, read from GovTool, and "No award on chain" instead of "Not imported yet"
 - An entity's page shows how much of its awarded ada has been distributed, as a bar and a percentage. There is no bar when the two totals do not cover the same awards
 - The footer links to every review screen for signed-in accounts on the reviewers' list, and to nobody else
 - The public API answers with governance actions: `GET /v1/governance-actions` lists and searches them, and `GET /v1/governance-actions/{id}` gives one with its votes and the text its author wrote. `GET /v1/openapi.json` describes every route. It is not switched on yet (#901)

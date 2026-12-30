@@ -3,6 +3,7 @@
 import { useId, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { useFigureTranslations } from '@/components/budget/useFigureTranslations';
 import {
   Collapsible,
   CollapsiblePanel,
@@ -30,15 +31,18 @@ const dimensions = [
 
 function Figure({ figure }: { figure: MboProposalFigure }) {
   const t = useTranslations('mboDetail');
+  const figures = useFigureTranslations();
   if (!('value' in figure))
     return (
       <>
         <p>
-          {t(
-            figure.availability === 'not published'
-              ? 'notPublished'
-              : 'notImported',
-          )}
+          {figure.availability === 'not awarded'
+            ? figures('notAwarded')
+            : t(
+                figure.availability === 'not published'
+                  ? 'notPublished'
+                  : 'notImported',
+              )}
         </p>
         <p lang="en" translate="no" className="text-text-secondary">
           {figure.reason}

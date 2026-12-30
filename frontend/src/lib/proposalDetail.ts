@@ -67,7 +67,7 @@ const figure = z.union([
     unit: z.literal('ADA'),
   }),
   z.object({
-    availability: z.enum(['not published', 'not imported']),
+    availability: z.enum(['not published', 'not imported', 'not awarded']),
     reason: z.string(),
   }),
 ]);

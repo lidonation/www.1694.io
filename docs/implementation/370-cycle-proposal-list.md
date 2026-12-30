@@ -59,3 +59,11 @@ Switching the browser group drops `pollYesShare` and `pollResponses` only when t
 For shared-host verification, bound Vitest worker concurrency rather than relaxing timeout assertions. Enable the documented disposable SQL fixture databases before running the backend suite; mandatory timeline/claim suites fail without them. Never use application or production databases for these tests.
 
 Browser checks can use Next's custom-server API with the existing config and a separate `conf.distDir` under ignored `out/` to avoid racing a production build's `.next` directory. Keep that harness disposable. Scope the search to the visible Proposal controls form and select Group by name: a pending route can retain hidden outgoing inputs, and registry controls can arrive after the initial list request.
+
+## Unfunded proposals of the 2025 Cardano Budget
+
+Ekklesia published no amounts for the 2025 ballot. `unfunded-2025-proposals-2026-12-30.json` lists the 155 proposals without a treasury withdrawal and the ada each asked for in GovTool's public archive, matched by exact title ignoring case and punctuation. 147 have an amount; seven are not in the archive under the same title and one has a zero there, so those eight read "not published".
+
+All 155 were checked by title and amount against the 112 treasury withdrawals on chain on 30 December 2026. None pays them, so their awarded and distributed figures are `not awarded` instead of `not imported`. A proposal that is not in the file keeps `not imported`.
+
+Deploy the frontend before the backend: an older frontend rejects a list that contains `not awarded`.
