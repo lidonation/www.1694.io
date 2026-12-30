@@ -12,8 +12,10 @@ printf 'CARDANO_API_URL=https://wrong.example/api/v0\nCARDANO_API_PROJECT_ID=wro
 for env_file in backend frontend global queue; do
   printf 'TREASURY_DREP_TURNOUT_ENABLED=legacy\nPREVIEW_DELEGATION_STAKE_ENABLED=legacy\nDELEGATION_STAKE_ENABLED=legacy\n' >> "$tmp/chart/${env_file}_env"
 done
+# The public API has its own test, chart-public-api.test.py.
 render() {
   helm template www-1694 "$tmp/chart" \
+    --set publicApi.enabled=false \
     --set-string ipfs.clusterApiUrl=dummy,ipfs.clusterApiUser=dummy,ipfs.clusterApiPassword=dummy,ipfs.gatewayUrl=dummy "$@"
 }
 document() {
