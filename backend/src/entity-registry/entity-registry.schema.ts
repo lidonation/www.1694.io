@@ -141,6 +141,14 @@ const work = z.discriminatedUnion('kind', [
   }),
 ]);
 export type EntityWork = z.infer<typeof work>;
+/** Code and leaderboard apps are looked for separately: a company can have one without the other. */
+export const workTypeOf = (kind: EntityWork['kind']) =>
+  kind === 'leaderboard_app' ? 'leaderboard_app' : 'code';
+const nothingFound = z.strictObject({
+  type: z.enum(['code', 'leaderboard_app']),
+  recordedOn: date,
+  lookedIn: text,
+});
 const drep = z.union([
   z.strictObject({ ...tie, drepId: text }),
   // Catalogues up to v3 kept no evidence for a link.
@@ -303,6 +311,8 @@ export const entityCatalogueSchema = z
           dreps: z.array(drep),
           // Optional without a default: the checksum of an older catalogue must not change.
           work: z.array(work).optional(),
+          /** We looked and found no work of this type. Absent means that nobody has looked. */
+          nothingFound: z.array(nothingFound).optional(),
         }),
       )
       .min(1),
@@ -367,6 +377,16 @@ export const entityCatalogueSchema = z
             `${e.slug} repository left out of ${w.ref}`,
           );
       }
+      unique(
+        (e.nothingFound ?? []).map((n) => n.type),
+        `${e.slug} "nothing found"`,
+      );
+      for (const { type } of e.nothingFound ?? [])
+        if (e.work?.some((w) => workTypeOf(w.kind) === type))
+          ctx.addIssue({
+            code: 'custom',
+            message: `${e.slug} has both ${type} and "nothing found" for it`,
+          });
       const leftOut = new Set(
         (e.work ?? []).flatMap((w) =>
           w.kind === 'github_organisation'

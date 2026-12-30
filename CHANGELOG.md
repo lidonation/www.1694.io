@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Every entity has a Body of work tab. It shows how much its apps are used on Cardano, what each funding source gave it, and its code with the awards linked to it and a year of commits. Awards can be filtered by source, any one week can be read out, and each source has the date it was read (#891)
 - Pulse and the home page show when a treasury contract pays milestones, pauses or resumes them, returns money to the Cardano treasury or sends it out directly. Each item has its amount, its project and its transaction, and links to the governance action when the match is confirmed. Test projects and very small sends are left out, and no notifications are sent (#876)
 - Treasury analytics shows what the treasury contracts received, paid to vendors, sent out directly, returned and still hold, for each epoch, with ada, USDM and USDCx apart and a table of every figure. It says how much of the enacted money these contracts received, and names any contract whose figures are not available (#877)
+- The entity catalogue records the public code and cardano.org leaderboard apps of all 173 entities, each with the page that proves it. Where we found none, it says when and where we looked, so that differs from an entity nobody has checked. The Body of work tab shows the code and apps; that nothing was found does not show yet (#893)
 
 ### Fixed
 
