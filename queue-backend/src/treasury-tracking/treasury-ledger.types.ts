@@ -76,7 +76,7 @@ export type MovementKind =
   // Inside one instance
   | 'funded'
   | 'cancelled'
-  // Events that move no money
+  // Events that move no money. A pause or resume has the amount of its milestones.
   | 'paused'
   | 'resumed'
   | 'changed'

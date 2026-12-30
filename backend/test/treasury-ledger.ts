@@ -7,6 +7,7 @@ import { TreasuryContract1798390000000 } from '../src/migrations/1798390000000-T
 import { TreasuryMovements1798410000000 } from '../src/migrations/1798410000000-TreasuryMovements';
 import { TreasuryBalanceCheck1798420000000 } from '../src/migrations/1798420000000-TreasuryBalanceCheck';
 import { TreasurySundae1798448400000 } from '../src/migrations/1798448400000-TreasurySundae';
+import { TreasuryPauseAmounts1798581600000 } from '../src/migrations/1798581600000-TreasuryPauseAmounts';
 import matches from '../src/treasury-matches/data/action-matches-2026-12-27.json';
 import type { TreasuryRecord } from '../src/treasury-contracts/treasury-record.reader';
 
@@ -45,6 +46,7 @@ export async function createTreasuryTables(db: DataSource): Promise<void> {
       new TreasuryMovements1798410000000(),
       new TreasuryBalanceCheck1798420000000(),
       new TreasurySundae1798448400000(),
+      new TreasuryPauseAmounts1798581600000(),
     ])
       await migration.up(queryRunner);
   });

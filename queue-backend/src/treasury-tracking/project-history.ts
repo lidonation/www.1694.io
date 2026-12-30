@@ -38,7 +38,7 @@ interface OpenOutput {
 export interface ProjectChange {
   kind: MovementKind;
   fundingOutput: string | null;
-  /** Null for an event that moves no money. */
+  /** For a pause or resume, the milestones it is about. Null when an event has no amount. */
   amounts: Amounts | null;
 }
 
@@ -100,6 +100,11 @@ export function changeOf(
 
 const positive = (amounts: Amounts): Amounts =>
   new Map([...amounts].filter(([, amount]) => amount > 0n));
+/** What milestones are worth together; null for payouts of nothing, so that the event itself is kept. */
+const amountOf = (milestones: readonly Milestone[]): Amounts | null => {
+  const amounts = positive(sum(milestones));
+  return amounts.size ? amounts : null;
+};
 const keyOf = (amounts: Amounts) =>
   [...amounts]
     .filter(([, amount]) => amount)
@@ -253,8 +258,8 @@ export function followProjects(
       milestones: [] as Milestone[],
     }));
     const left = new Set(before);
-    let paused = false;
-    let resumed = false;
+    const paused: Milestone[] = [];
+    const resumed: Milestone[] = [];
     // An unchanged payout first, then one whose status alone changed.
     for (const sameStatus of [true, false])
       for (const { payouts, milestones } of lists)
@@ -270,8 +275,7 @@ export function followProjects(
           left.delete(match);
           milestones[i] = match;
           if (match.paused === payout.paused) return;
-          if (payout.paused) paused = true;
-          else resumed = true;
+          (payout.paused ? paused : resumed).push(match);
           match.paused = payout.paused;
           match.changedTx = tx.txHash;
         });
@@ -328,8 +332,8 @@ export function followProjects(
     ].filter(({ amounts }) => amounts.size);
     if (isWithdraw && !paid.size) changes.push(did('evidence'));
     if (isModify) changes.push(did('changed'));
-    if (paused) changes.push(did('paused'));
-    if (resumed) changes.push(did('resumed'));
+    if (paused.length) changes.push(did('paused', amountOf(paused)));
+    if (resumed.length) changes.push(did('resumed', amountOf(resumed)));
     return changes;
   }
 

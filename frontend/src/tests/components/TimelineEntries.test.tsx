@@ -124,6 +124,100 @@ describe('Timeline entries', () => {
     ).toHaveAttribute('href', expect.stringContaining('ab'.repeat(32)));
     await expectNoAxeViolations(container);
   });
+  const movement = (treasury: Partial<TimelineApiEntry['treasury']>) => ({
+    id: 'treasury_movement:paid:test',
+    type: 'treasury_movement',
+    ...at,
+    treasury: {
+      event: 'paid' as const,
+      txHash: 'cd'.repeat(32),
+      amounts: [{ asset: 'ADA', amount: '190000' }],
+      sources: [{ name: 'Ledger maintenance', actions: [] }],
+      ...treasury,
+    },
+  });
+  test('a treasury payout shows its milestones, amount, project, action and transaction', async () => {
+    const action = `${'ef'.repeat(32)}#3`;
+    const { container } = show(
+      movement({
+        milestones: 6,
+        sources: [{ name: 'Ledger maintenance', actions: [action] }],
+      }),
+    );
+    expect(
+      screen.getByRole('heading', { name: '6 milestones paid' }),
+    ).toBeVisible();
+    expect(screen.getByText('Cardano chain')).toBeVisible();
+    expect(screen.getByText(/190,000|190K/)).toBeVisible();
+    expect(screen.getByText('Ledger maintenance')).toHaveAttribute(
+      'translate',
+      'no',
+    );
+    expect(
+      screen.getByRole('link', {
+        name: 'View governance action for Ledger maintenance',
+      }),
+    ).toHaveAttribute(
+      'href',
+      `/cardano-governance-actions/${encodeURIComponent(action)}`,
+    );
+    expect(
+      screen.getByRole('link', { name: /6 milestones paid/ }),
+    ).toHaveAttribute('href', expect.stringContaining('cd'.repeat(32)));
+    await expectNoAxeViolations(container);
+  });
+  test.each([
+    ['paused', 'Milestone payments paused'],
+    ['resumed', 'Milestone payments resumed'],
+    ['returned', 'Returned to the Cardano treasury'],
+    ['sent_out', 'Sent out directly'],
+  ] as const)(
+    'a treasury %s names its project without a link to an action',
+    async (event, title) => {
+      show(
+        movement({
+          event,
+          amounts: [{ asset: 'USDM', amount: '18000' }],
+          unknownTokens: 1,
+          sources: [{ name: null, actions: [] }],
+        }),
+      );
+      expect(screen.getByRole('heading', { name: title })).toBeVisible();
+      expect(screen.getByText('Treasury contract')).toBeVisible();
+      expect(screen.getByText(/USDM/)).toBeVisible();
+      expect(screen.getByText('1 token we do not recognise')).toBeVisible();
+      // Only the transaction.
+      expect(screen.getAllByRole('link')).toHaveLength(1);
+    },
+  );
+  test('a treasury item without figures says why, and never shows zero', () => {
+    const { container } = show(
+      movement({ amounts: null, unavailable: 'unbalanced' }),
+    );
+    expect(
+      screen.getByRole('heading', { name: 'Milestones paid' }),
+    ).toBeVisible();
+    expect(screen.getByText('Not available')).toBeVisible();
+    expect(screen.getByText(/does not balance/)).toBeVisible();
+    expect(container.textContent).not.toMatch(/₳|\b0\b/);
+  });
+  test('actions that share a project are told apart', () => {
+    show(
+      movement({
+        sources: [
+          {
+            name: 'Shared',
+            actions: ['a', 'b'].map((c) => `${c.repeat(64)}#0`),
+          },
+        ],
+      }),
+    );
+    expect(
+      screen.getByRole('link', {
+        name: 'View governance action 2 of 2 for Shared',
+      }),
+    ).toHaveTextContent('View governance action 2 of 2');
+  });
   test('notes are non-chain h4 previews with audience and contextual destination, never interpreted as HTML', async () => {
     const { container } = show({
       id: 'note-42',
