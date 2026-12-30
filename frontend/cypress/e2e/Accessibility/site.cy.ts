@@ -13,6 +13,7 @@ const cases = [
   },
   { name: 'CIP-1694', path: '/en/learn/cip-1694', ready: '.cip-markdown' },
   { name: 'AI agents', path: '/en/learn/ai-agents', ready: 'article h1' },
+  { name: 'API', path: '/en/learn/api', ready: 'article h1' },
   {
     name: 'entities',
     path: '/en/cardano-treasury-funded-entities',

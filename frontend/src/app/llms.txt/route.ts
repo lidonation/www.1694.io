@@ -26,6 +26,11 @@ export async function GET() {
       '/learn/ai-agents',
       'server address, setup steps, tools, limits and privacy',
     ),
+    link(
+      '1694.io API',
+      '/learn/api',
+      'the same public data over HTTP for your own app, with every endpoint, the limits and the terms',
+    ),
     '',
     '## Records',
     '',

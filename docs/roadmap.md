@@ -1,5 +1,6 @@
 # Project Roadmap
 
+- **Public API docs page ([spec](specs/905-api-docs-page.md), #905, in review)**: `/learn/api` shows an introduction, the terms and every endpoint in the site's own theme, with a form that sends real requests. Built on Scalar, which only this page loads. It says that the API is off until #906. Not deployed.
 - **Public API limits, caching and off switch ([spec](specs/902-public-api-limits.md), #902)**: a limit for each client, answers that browsers and Cloudflare can cache, a live off switch, and counts by route. Two Cloudflare rules are [set by hand](runbooks/public-api-cloudflare.md). Not deployed.
 - **Entities, funding, treasury and surveys on the public API ([spec](specs/904-public-api-entities-funding.md), #904)**: `/v1` gives the entities with their awards and proposals, the funding groups, budget proposals with their poll result, treasury totals by epoch and surveys with their final result. Project Catalyst awards are not included. Not deployed.
 - **Public API contract ([spec](specs/901-public-api-contract.md), #901)**: every `/v1` route is defined once, and that definition serves it and generates `/v1/openapi.json`. CI refuses an outdated spec and a breaking change. It has governance actions and their votes, DReps, the constitution and analytics (#903). Not deployed.

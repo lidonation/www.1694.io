@@ -152,6 +152,7 @@
         "backend/src/public-api/live-switch.ts",
         "chart/templates/deployment.backend.yaml",
         "chart/templates/deployment.public-api.yaml",
+        "frontend/src/app/[locale]/learn/api/page.tsx",
         "packages/runtime-config/src/runtime-settings.contract.ts"
       ],
       "scope": "Preview and Mainnet",

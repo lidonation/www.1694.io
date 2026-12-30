@@ -1,0 +1,88 @@
+/*
+ * Scalar's variables, mapped once to the design tokens (#905). The tokens
+ * change with `data-theme`, so every theme reaches the reference by itself.
+ * Do not add a fixed colour here; apiDocsStyles.test.ts refuses it.
+ */
+.scalar-app,
+.scalar-app .light-mode,
+.scalar-app .dark-mode {
+  --scalar-background-1: var(--surface-page);
+  --scalar-background-2: var(--surface-sunken);
+  --scalar-background-3: var(--border-subtle);
+  --scalar-background-accent: var(--state-hover);
+  --scalar-color-1: var(--text-primary);
+  --scalar-color-2: var(--text-secondary);
+  --scalar-color-3: var(--text-secondary);
+  --scalar-color-accent: var(--action-primary);
+  --scalar-border-color: var(--border-subtle);
+  --scalar-color-green: var(--status-success);
+  --scalar-color-red: var(--status-danger);
+  --scalar-color-yellow: var(--status-warning);
+  --scalar-color-orange: var(--accent-text);
+  --scalar-color-blue: var(--action-primary);
+  --scalar-color-purple: var(--status-info);
+  --scalar-button-1: var(--action-primary);
+  --scalar-button-1-hover: var(--action-primary-hover);
+  --scalar-button-1-color: var(--action-on-primary);
+  --scalar-link-color: var(--action-primary);
+  --scalar-link-color-hover: var(--action-primary-hover);
+  --scalar-scrollbar-color: var(--border-control);
+  --scalar-scrollbar-color-active: var(--text-secondary);
+  --scalar-sidebar-background-1: var(--surface-page);
+  --scalar-sidebar-color-1: var(--text-primary);
+  --scalar-sidebar-color-2: var(--text-secondary);
+  --scalar-sidebar-color-active: var(--action-primary);
+  --scalar-sidebar-item-hover-background: var(--state-hover);
+  --scalar-sidebar-item-active-background: var(--state-hover);
+  --scalar-sidebar-border-color: var(--border-subtle);
+  --scalar-sidebar-item-hover-color: var(--text-primary);
+  --scalar-sidebar-indent-border: var(--border-subtle);
+  --scalar-sidebar-indent-border-hover: var(--border-control);
+  --scalar-sidebar-indent-border-active: var(--action-primary);
+  --scalar-sidebar-search-background: var(--surface-raised);
+  --scalar-sidebar-search-color: var(--text-secondary);
+  --scalar-sidebar-search-border-color: var(--border-control);
+  --scalar-tooltip-background: var(--surface-raised);
+  --scalar-tooltip-color: var(--text-primary);
+  --scalar-color-query: var(--status-info);
+  --scalar-color-alert: var(--status-warning);
+  --scalar-color-danger: var(--status-danger);
+  --scalar-background-alert: var(--status-warning-bg);
+  --scalar-background-danger: var(--status-danger-bg);
+  /* Scalar darkens or lightens these for one theme, so they are named too. */
+  --scalar-code-comment: var(--text-secondary);
+  --scalar-code-punctuation: var(--text-secondary);
+  --scalar-code-keyword: var(--status-info);
+  --scalar-code-string: var(--status-success);
+  --scalar-code-number: var(--accent-text);
+  --scalar-code-function: var(--accent-text);
+  --scalar-code-builtin: var(--action-primary);
+  --scalar-code-type: var(--text-primary);
+  --scalar-code-parameter: var(--status-danger);
+  --scalar-code-property: var(--action-primary);
+  --scalar-code-addition: var(--status-success);
+  --scalar-code-deletion: var(--status-danger);
+  --scalar-font: var(--font-family-sans);
+  --scalar-font-code: var(--font-family-mono);
+  --scalar-shadow-1: none;
+  --scalar-shadow-2: 0 0 0 1px var(--border-control);
+}
+
+/* Our introduction stands in for the document's own title and description. */
+.introduction-section > [data-site-panel] ~ * {
+  display: none;
+}
+.introduction-section:has(> [data-site-panel]) {
+  padding: 0;
+}
+
+/* "Try it" grows with its answer, so this column scrolls with the page. */
+.operation-layout .examples:has([data-site-panel]) {
+  position: static;
+  max-height: none;
+}
+
+/* In one column, the examples follow the whole explanation. */
+.operation-layout .examples {
+  order: 7;
+}

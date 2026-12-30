@@ -79,6 +79,7 @@ export function sitemapGroups(external: External): readonly SitemapGroup[] {
         { key: 'constitution', href: routes.constitution },
         { key: 'actionTypes', href: actionTypesPath },
         { key: 'aiAgents', href: '/learn/ai-agents' },
+        { key: 'api', href: '/learn/api' },
       ],
     },
     {

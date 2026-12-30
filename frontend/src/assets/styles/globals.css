@@ -395,6 +395,12 @@ table.dreps-table .drep_always_no_confidence > td {
   }
 }
 
+/* A page that brings its own columns, such as the API reference. */
+.shell-container:has([data-wide-page]) {
+  width: 100%;
+  max-width: none;
+}
+
 .shell-skip-link {
   position: fixed;
   inset-block-start: 16px;

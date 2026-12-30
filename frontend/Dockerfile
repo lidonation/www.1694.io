@@ -13,6 +13,7 @@ RUN apk add --no-cache libc6-compat
 WORKDIR /app
 
 COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
+COPY frontend/patches ./patches
 
 RUN pnpm install --frozen-lockfile
 
@@ -43,6 +44,8 @@ COPY packages/og-kit/src/format.ts /packages/og-kit/src/format.ts
 COPY packages/og-queue/src/og-types.ts /packages/og-queue/src/og-types.ts
 # Runtime settings contract shared with the backends and the CMS (#727).
 COPY packages/runtime-config/src/runtime-settings.contract.ts /packages/runtime-config/src/runtime-settings.contract.ts
+# Limits of the public API, which its page states (#905).
+COPY packages/public-api/src/limits.ts /packages/public-api/src/limits.ts
 # Agent tools catalogue (#845). Its zod import resolves through tsconfig.json.
 COPY packages/agent-tools/src/activity-tools.ts /packages/agent-tools/src/activity-tools.ts
 COPY packages/agent-tools/src/budget-tools.ts /packages/agent-tools/src/budget-tools.ts
