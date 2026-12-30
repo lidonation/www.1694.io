@@ -4799,7 +4799,21 @@
       "d5b": "Kikomo kilichokubaliwa kupitia hatua ya taarifa kuhusu kiasi kinachoweza kuondolewa katika epoch zake. Si kigezo cha itifaki.",
       "d6": "Mchango",
       "d6b": "Ada iliyotumwa hazinani katika muamala, pamoja na amana zisizoweza kurudishwa. Kila safu hutofautisha Mchango na Amana isiyorudishwa.",
-      "depositsDefinition": "Amana za anwani za stake, DRep na hatua za utawala. Hurudishwa kwa wamiliki wake na si pesa za hazina."
+      "depositsDefinition": "Amana za anwani za stake, DRep na hatua za utawala. Hurudishwa kwa wamiliki wake na si pesa za hazina.",
+      "contracts": "Malipo na marejesho ya mikataba ya hazina: {asset}",
+      "contractsUnit": "{asset} · kwa kila epoch",
+      "contractsOut": "Fedha zilizotoka",
+      "contractsIn": "Fedha zilizoingia: {asset}",
+      "contractsOtherIn": "Fedha nyingine zilizoingia: {asset}",
+      "contractsHeld": "Zilizoshikiliwa mwishoni mwa epoch",
+      "contractsHeldPlot": "Zilizoshikiliwa mwishoni mwa kila epoch: {asset}",
+      "contractsSentence": "Katika epoch hizi, {paid} zililipwa kwa wauzaji, {sentOut} zilitumwa moja kwa moja na {returned} zilirudishwa. Mikataba ilishikilia {held} katika epoch {epoch}.",
+      "contractsCoverage": "Hadi epoch {epoch}, {share} ya {enacted} zilizotekelezwa zilienda kwa mikataba tunayofuatilia. {wallets} zilienda kwa pochi za kawaida, ambazo hazimo katika takwimu hizi.",
+      "contractsCoverageUnknown": "{amount} zilienda kwa mikataba ambayo bado hatuitambui.",
+      "contractsCoverageMissing": "Sehemu ya fedha zilizotekelezwa iliyoenda kwa mikataba hii haipatikani.",
+      "contractsNoTotal": "Hakuna jumla wakati takwimu za mikataba hii hazipatikani:",
+      "d7": "Mkataba wa hazina",
+      "d7b": "Mkataba unaopokea uondoaji uliotekelezwa na kuulipa. “Zilizolipwa kwa wauzaji” ni fedha zilizotolewa na hatua muhimu; “Zilizotumwa moja kwa moja” zilitoka bila hatua hiyo. “Fedha nyingine zilizoingia” mara nyingi ni matokeo ya kubadilisha sarafu, kwa hiyo hazihesabiwi kama zilizopokelewa. Uhamisho kati ya mikataba hii haujajumuishwa."
     },
     "dreps": {
       "population": {

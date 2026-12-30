@@ -4799,7 +4799,21 @@
       "d5b": "Giới hạn được thống nhất qua hành động thông tin về số tiền có thể rút trong các epoch của nó. Đây không phải tham số giao thức.",
       "d6": "Quyên góp",
       "d6b": "Ada gửi vào ngân quỹ trong giao dịch, cộng tiền đặt cọc không thể hoàn trả. Mỗi dòng phân biệt Quyên góp với Tiền đặt cọc không được hoàn trả.",
-      "depositsDefinition": "Tiền đặt cọc của địa chỉ cổ phần, DRep và hành động quản trị. Chúng được trả lại cho chủ sở hữu và không phải tiền ngân quỹ."
+      "depositsDefinition": "Tiền đặt cọc của địa chỉ cổ phần, DRep và hành động quản trị. Chúng được trả lại cho chủ sở hữu và không phải tiền ngân quỹ.",
+      "contracts": "Chi trả và hoàn trả của hợp đồng ngân quỹ: {asset}",
+      "contractsUnit": "{asset} · mỗi epoch",
+      "contractsOut": "Tiền ra",
+      "contractsIn": "Tiền vào: {asset}",
+      "contractsOtherIn": "Các khoản vào khác: {asset}",
+      "contractsHeld": "Đang giữ vào cuối epoch",
+      "contractsHeldPlot": "Số tiền giữ vào cuối mỗi epoch: {asset}",
+      "contractsSentence": "Trong các epoch này, {paid} đã trả cho nhà cung cấp, {sentOut} đã gửi đi trực tiếp và {returned} đã được hoàn về. Các hợp đồng giữ {held} trong epoch {epoch}.",
+      "contractsCoverage": "Tính đến epoch {epoch}, {share} trong số {enacted} đã ban hành được chuyển vào các hợp đồng chúng tôi theo dõi. {wallets} được chuyển vào ví thông thường và không nằm trong các số liệu này.",
+      "contractsCoverageUnknown": "{amount} được chuyển vào các hợp đồng chúng tôi chưa nhận ra.",
+      "contractsCoverageMissing": "Chưa có tỷ lệ số tiền đã ban hành được chuyển vào các hợp đồng này.",
+      "contractsNoTotal": "Không có tổng khi số liệu của các hợp đồng sau chưa có:",
+      "d7": "Hợp đồng ngân quỹ",
+      "d7b": "Hợp đồng nhận các khoản rút đã ban hành và chi trả chúng. “Đã trả cho nhà cung cấp” là tiền được giải ngân theo cột mốc; “Gửi đi trực tiếp” là tiền rời đi mà không qua cột mốc. “Các khoản vào khác” phần lớn là tiền thu về từ việc hoán đổi nên không được tính là đã nhận. Không tính các khoản chuyển giữa những hợp đồng này."
     },
     "dreps": {
       "population": {

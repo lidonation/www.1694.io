@@ -362,6 +362,19 @@ Built in #876. [`TreasuryActivityReader`](../../backend/src/activity/treasury-ac
 - The items belong to no kind, DRep or action, so a filtered feed has none of them. Only a site on Mainnet has them.
 - Nothing here sends a notification. If that is added, it goes through the existing queue jobs and leaves out old transactions.
 
+### Treasury analytics
+
+Built in #877. `GET /analytics/treasury` has a `distribution` block, and the Treasury tab draws one card each for ada, USDM and USDCx from it.
+
+- **Every tracked contract, by epoch:** `received`, `otherIn`, `paid`, `sentOut`, `depositOut`, `returned`, and `held` at the end of the epoch. The same flows add up to the group pages plus the contracts in no group. `held` in an epoch follows from all movements up to it, so it does not depend on the period chosen.
+- Moves between contracts have no figure here. Each contract is read on its own, so while only one side of a move is recorded it changes `held` until the next run.
+- The series start at the first movement and stop at the epoch of the oldest reading. A longer period is `partial` with the reason `contracts_behind`, and each card says at which epoch its figures end.
+- `flows.data` is null while any contract is unavailable. `unavailable` names each one with its reading, and the cards show those names in place of the charts.
+- The stablecoins have no `received`: the Cardano treasury pays in ada, so what arrives is `otherIn`.
+- **Coverage** adds up every enacted withdrawal to the end of the period by the address it paid: a contract we track, an ordinary wallet, or a script we do not know. It needs no reviewed match, so a new withdrawal counts at once. It is unavailable while any enacted amount is missing, and `partial` with the reason `proposals_behind` while the list of proposals ends before the period does. On 27 December 2026 it was ₳752,077,136 of ₳804,427,136, or 93.5%.
+- `uncollected` is given only for a period that reaches the reading, because the past amount is not kept.
+- `distribution` is null off Mainnet, and Preview has no such cards.
+
 ## Preview
 
 The funded contracts are on Mainnet, so **Preview reads the Mainnet contracts, read only**.

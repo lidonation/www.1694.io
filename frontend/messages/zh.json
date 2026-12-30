@@ -4799,7 +4799,21 @@
       "d5b": "通过信息提案商定的期限内可提取金额上限。它不是协议参数。",
       "d6": "捐赠",
       "d6b": "交易中发送到国库的 ada，加上无法退还的押金。每行区分捐款与未退还押金。",
-      "depositsDefinition": "权益地址、DRep 和治理行动的押金。它们会退还给所有者，不属于国库资金。"
+      "depositsDefinition": "权益地址、DRep 和治理行动的押金。它们会退还给所有者，不属于国库资金。",
+      "contracts": "国库合约的支付与退回：{asset}",
+      "contractsUnit": "{asset} · 每个纪元",
+      "contractsOut": "资金流出",
+      "contractsIn": "资金流入：{asset}",
+      "contractsOtherIn": "其他收入：{asset}",
+      "contractsHeld": "纪元末持有",
+      "contractsHeldPlot": "每个纪元末持有：{asset}",
+      "contractsSentence": "在这些纪元中，已支付给供应商 {paid}，直接转出 {sentOut}，退回 {returned}。纪元 {epoch} 中合约持有 {held}。",
+      "contractsCoverage": "截至纪元 {epoch}，已生效的 {enacted} 中有 {share} 进入我们跟踪的合约。{wallets} 进入普通钱包，不包含在这些数字中。",
+      "contractsCoverageUnknown": "{amount} 进入我们尚未识别的合约。",
+      "contractsCoverageMissing": "已生效资金中进入这些合约的比例不可用。",
+      "contractsNoTotal": "以下合约的数字不可用时，不显示合计：",
+      "d7": "国库合约",
+      "d7b": "接收已生效提款并对外支付的合约。“已支付给供应商”是按里程碑释放的资金；“直接转出”是未经里程碑离开的资金。“其他收入”大多是兑换所得，因此不计为收到的资金。这些合约之间的转移不包含在内。"
     },
     "dreps": {
       "population": {

@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Each milestone on a proposal or governance action page has a part that opens to show why it was paid or paused: its acceptance criteria, the evidence with links, who approved it and when, and the reason for a pause. The text comes from Sundae's treasury site and carries the date it was read. Evidence that is not required is told apart from evidence that is missing (#875)
 - One request returns an entity's body of work: its repositories and apps with the awards linked to them, the awards without linked work, the totals of each funding source and the date each source was read. Nothing shows on the site yet (#890)
 - Pulse and the home page show when a treasury contract pays milestones, pauses or resumes them, returns money to the Cardano treasury or sends it out directly. Each item has its amount, its project and its transaction, and links to the governance action when the match is confirmed. Test projects and very small sends are left out, and no notifications are sent (#876)
+- Treasury analytics shows what the treasury contracts received, paid to vendors, sent out directly, returned and still hold, for each epoch, with ada, USDM and USDCx apart and a table of every figure. It says how much of the enacted money these contracts received, and names any contract whose figures are not available (#877)
 
 ### Fixed
 

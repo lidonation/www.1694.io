@@ -15,12 +15,20 @@ import {
   type GatewayAction,
 } from '../governance/gateway-actions';
 import { gatewayFailureReason } from '../governance/gateway-failure';
+import { epochCalendar } from '../common/epoch-calendar';
 import { clampedPeriod } from './analytics-period';
 import { GatewayTreasuryDonations } from './gateway-treasury-donations';
 import { GatewayTreasuryFlow } from './gateway-treasury-flow';
 import { MAINNET_NET_CHANGE_LIMIT } from './net-change-limit';
 import { TREASURY_GROUPS_SQL, TREASURY_RECIPIENTS_SQL } from './analytics.sql';
 import { ACTIONS_ON_RECORD_FROM, GatewayTreasury } from './gateway-treasury';
+import {
+  DISTRIBUTION_SOURCE,
+  readDistributionRecord,
+  treasuryDistribution,
+  unreadDistribution,
+  type EnactedPayout,
+} from './treasury-distribution';
 import type { TreasuryQuery } from './analytics.schemas';
 import type {
   AnalyticsPart,
@@ -42,6 +50,7 @@ export type WithdrawalAction = {
   expiredEpoch: number | null;
   expiration: number | null;
   amount: string;
+  recipients: EnactedPayout['recipients'];
 };
 type RecipientRow = { action: string; slug: string; name: string };
 type GroupRow = {
@@ -170,6 +179,7 @@ export class AnalyticsService {
       flow,
       donations,
       recipientResult,
+      distributionResult,
     ] = await Promise.all([
       this.treasuryReader.pots(from, to),
       this.settle(
@@ -183,6 +193,12 @@ export class AnalyticsService {
         RECIPIENT_SOURCE,
         this.db.query<RecipientRow[]>(TREASURY_RECIPIENTS_SQL, [network]),
       ),
+      network === 'mainnet'
+        ? this.settle(
+            DISTRIBUTION_SOURCE,
+            readDistributionRecord(this.db, epochCalendar(this.config)),
+          )
+        : null,
     ]);
 
     const latestPot = potRows.at(-1);
@@ -289,6 +305,24 @@ export class AnalyticsService {
             },
             proposals ? proposalReasons : ['withdrawals_unavailable'],
           );
+    // The treasury contracts are on Mainnet, so no other network has figures (#864, "Preview").
+    let distribution: TreasuryAnalytics['distribution'] = null;
+    if (distributionResult)
+      distribution = distributionResult.ok
+        ? treasuryDistribution(
+            distributionResult.value,
+            complete
+              ? proposals.flatMap(({ enactedEpoch, recipients }) =>
+                  enactedEpoch === null
+                    ? []
+                    : [{ epoch: enactedEpoch, recipients }],
+                )
+              : null,
+            from,
+            to,
+            proposalTo,
+          )
+        : unreadDistribution('source_read_failed');
     return {
       network,
       chainEpoch,
@@ -317,6 +351,7 @@ export class AnalyticsService {
         proposalReasons,
         network === 'mainnet' ? 571 : governanceStart,
       ),
+      distribution,
     };
   }
 
@@ -330,7 +365,8 @@ export class AnalyticsService {
     let missing = 0;
     const rows = await mapBounded(actions, async (a) => {
       try {
-        const amount = (await this.actions.withdrawals(a)).reduce(
+        const recipients = await this.actions.withdrawals(a);
+        const amount = recipients.reduce(
           (n, w) => n + BigInt(w.amountLovelace),
           0n,
         );
@@ -343,6 +379,7 @@ export class AnalyticsService {
           expiredEpoch: a.expired_epoch,
           expiration: a.expiration,
           amount: amount.toString(),
+          recipients,
         } satisfies WithdrawalAction;
       } catch (error) {
         missing++;
@@ -351,7 +388,7 @@ export class AnalyticsService {
       }
     });
     return {
-      rows: rows.filter((r): r is WithdrawalAction => r !== null),
+      rows: rows.filter((r) => r !== null),
       missing,
     };
   }

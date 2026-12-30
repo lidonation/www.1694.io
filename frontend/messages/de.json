@@ -4799,7 +4799,21 @@
       "d5b": "Ein per Info-Aktion vereinbartes Limit für Auszahlungen während seiner Epochen. Es ist kein Protokollparameter.",
       "d6": "Spende",
       "d6b": "In einer Transaktion an die Treasury gesendetes ada sowie nicht rückzahlbare Einlagen. Jede Zeile unterscheidet Spenden von nicht zurückgegebenen Einlagen.",
-      "depositsDefinition": "Einlagen von Stake-Adressen, DReps und Governance-Aktionen. Sie werden an ihre Eigentümer zurückgegeben und sind kein Treasury-Geld."
+      "depositsDefinition": "Einlagen von Stake-Adressen, DReps und Governance-Aktionen. Sie werden an ihre Eigentümer zurückgegeben und sind kein Treasury-Geld.",
+      "contracts": "Auszahlungen und Rückzahlungen der Treasury-Verträge: {asset}",
+      "contractsUnit": "{asset} · pro Epoche",
+      "contractsOut": "Abflüsse",
+      "contractsIn": "Zuflüsse: {asset}",
+      "contractsOtherIn": "Andere Eingänge: {asset}",
+      "contractsHeld": "Am Ende der Epoche gehalten",
+      "contractsHeldPlot": "Am Ende jeder Epoche gehalten: {asset}",
+      "contractsSentence": "In diesen Epochen wurden {paid} an Anbieter bezahlt, {sentOut} direkt versendet und {returned} zurückgezahlt. In Epoche {epoch} hielten die Verträge {held}.",
+      "contractsCoverage": "Bis Epoche {epoch} gingen {share} der in Kraft gesetzten {enacted} an Verträge, die wir verfolgen. {wallets} gingen an gewöhnliche Wallets und fehlen in diesen Zahlen.",
+      "contractsCoverageUnknown": "{amount} gingen an Verträge, die wir noch nicht erkennen.",
+      "contractsCoverageMissing": "Der Anteil des in Kraft gesetzten Geldes, der an diese Verträge ging, ist nicht verfügbar.",
+      "contractsNoTotal": "Es gibt keine Summen, solange die Zahlen dieser Verträge nicht verfügbar sind:",
+      "d7": "Treasury-Vertrag",
+      "d7b": "Ein Vertrag, der in Kraft gesetzte Auszahlungen erhält und weitergibt. „An Anbieter bezahlt“ ist Geld, das ein Meilenstein freigegeben hat; „Direkt versendet“ ist ohne Meilenstein abgeflossen. „Andere Eingänge“ stammen meist aus einem Tausch und zählen deshalb nicht als erhalten. Übertragungen zwischen diesen Verträgen sind nicht enthalten."
     },
     "dreps": {
       "population": {
