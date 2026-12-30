@@ -58,6 +58,7 @@ export const groups: Record<string, Record<string, Listing>> = {
     app_leaderboard_snapshots: { title: 'generated_on', description: 'Each dated set of 30-day and 365-day figures read from the cardano.org leaderboard.' },
     app_leaderboard_figures: { title: 'name', description: 'Transactions and rank of each app in those figures. An edit to the latest set is undone by the next reading.' },
     entity_work_left_out: { title: 'repository', description: 'Repositories an organisation holds that are not counted as its work.' },
+    entity_work_not_found: { title: 'work_type', description: 'Entities for which we looked for code or leaderboard apps and found none, with the date and where we looked.' },
     entity_records: { title: 'change' },
     entity_imports: { title: 'version' },
     entity_merges: { title: 'entity_id' },

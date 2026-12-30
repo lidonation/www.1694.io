@@ -5427,6 +5427,7 @@
       "title": "在 Cardano 上的使用",
       "lead": "cardano.org 排行榜上各应用的交易数。一笔交易可能同时使用两个应用，因此从不相加。",
       "none": "此处没有 {name} 在 cardano.org 排行榜上的应用记录。排行榜只统计应用，因此不包括代码库、工具和服务。",
+      "addApp": "如果 {name} 在 Cardano 主网上运营应用，请查看如何<add>在 cardano.org 上列出应用</add>以及<count>让其交易被统计</count>。",
       "last30": "30 天交易数",
       "last365": "365 天交易数",
       "rank": "30 天排名",

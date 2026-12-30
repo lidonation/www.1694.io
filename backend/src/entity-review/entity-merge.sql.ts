@@ -1,3 +1,4 @@
+import { WORK_FOUND_SQL } from '../entity-registry/entity-work.sql';
 import { REVIEW_ENTITY_SQL } from './review-entity';
 
 /**
@@ -98,6 +99,12 @@ const MERGE_WORK_SQL = [
   ]),
   ...moveKeyed('entity_work_left_out', ['ref', 'repository']),
   dropWork,
+  // Of two searches that found nothing, the later one is kept.
+  `UPDATE entity_work_not_found s SET recorded_on=g.recorded_on,looked_in=g.looked_in
+    FROM entity_work_not_found g WHERE g.entity_id=$1 AND s.entity_id=$2 AND g.work_type=s.work_type
+      AND g.recorded_on>s.recorded_on`,
+  ...moveKeyed('entity_work_not_found', ['work_type']),
+  `DELETE FROM entity_work_not_found n WHERE n.entity_id IN ($1,$2) AND ${WORK_FOUND_SQL}`,
 ];
 
 export const MERGE_TIES_SQL = [

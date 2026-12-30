@@ -63,10 +63,12 @@ import { EntityReviewQueues1796424400000 } from '../src/migrations/1796424400000
 import { EntityWalletLinkTransactions1796424500000 } from '../src/migrations/1796424500000-EntityWalletLinkTransactions';
 import { EntityClaimEnded1796424600000 } from '../src/migrations/1796424600000-EntityClaimEnded';
 import { EntityActionTies1796424700000 } from '../src/migrations/1796424700000-EntityActionTies';
+import { seedEntityCatalogue } from '../src/entity-registry/entity-registry.seed';
 import { EntityMerges1796425500000 } from '../src/migrations/1796425500000-EntityMerges';
 import { EntityMergeMoves1796425600000 } from '../src/migrations/1796425600000-EntityMergeMoves';
 import { EntityTieRoles1797001008000 } from '../src/migrations/1797001008000-EntityTieRoles';
 import { EntityWorkRecords1798452000000 } from '../src/migrations/1798452000000-EntityWorkRecords';
+import { EntityWorkNotFound1798583000000 } from '../src/migrations/1798583000000-EntityWorkNotFound';
 
 @Module({
   providers: [
@@ -111,6 +113,7 @@ const SNAPSHOT_TABLES = [
   'entity_work_items',
   'entity_work_left_out',
   'entity_work_links',
+  'entity_work_not_found',
   'entity_claims',
   'entity_claim_codes',
   'entity_tie_requests',
@@ -327,6 +330,7 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
         EntityTieRoles1797001008000,
         EntityDRepLinks1798200838000,
         EntityWorkRecords1798452000000,
+        EntityWorkNotFound1798583000000,
         EntityWorkRequests1798610400000,
       ])
         await new migration().up(r);
@@ -602,6 +606,11 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
         VALUES($1,'github_repository','one/'||$2,'preview','first-group','p-1','suggested','public_record','2026-12-29','Milestone report')`,
         [unclaimed.id, unclaimed.slug],
       );
+      await db.query(
+        `INSERT INTO entity_work_not_found(entity_id,work_type,recorded_on,looked_in)
+        VALUES($1,'code','2026-12-30','Own site'),($2,'leaderboard_app','2026-12-30','cardano.org')`,
+        [claimed.id, unclaimed.id],
+      );
       await link(claimed, 1);
       await link(unclaimed, 3);
       await tieRequest(claimed, amaClaim, 7);
@@ -705,6 +714,8 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
           ['entity_dreps', 2],
           ['entity_work_items', 3],
           ['entity_work_links', 1],
+          // Both have code, so only the app that was not found is left.
+          ['entity_work_not_found', 1],
           ['entity_figures', 1],
           ['entity_disputes', 1],
           ['entity_wallet_links', 2],
@@ -1122,6 +1133,65 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
       }
     });
 
+    it('takes a later import of work for the entry that went, and stops one of its ties', async () => {
+      const goes = await entry('Import Org', 10);
+      const stays = await entry('Import Organisation', 20);
+      await merge(goes.slug, stays.slug).expect(200);
+      const sourced = {
+        basis: 'public_record',
+        recordedOn: '2026-12-30',
+        evidence: 'Own site',
+      };
+      const [identity] = await db.query<{ kind: string }[]>(
+        'SELECT id,slug,kind FROM entities WHERE id=$1',
+        [goes.id],
+      );
+      const load = (lists: object) =>
+        seedEntityCatalogue(db, {
+          version: randomUUID(),
+          entities: [
+            {
+              ...identity,
+              details: [
+                {
+                  field: 'name',
+                  value: 'Import Org',
+                  source: 'public_record',
+                  recordedOn: '2026-12-30',
+                  evidence: 'Own site',
+                },
+              ],
+              actions: [],
+              proposals: [],
+              groups: [],
+              dreps: [],
+              ...lists,
+            },
+          ],
+        });
+      await load({
+        work: [{ kind: 'github_organisation', ref: 'import-org', ...sourced }],
+        nothingFound: [
+          {
+            type: 'leaderboard_app',
+            recordedOn: '2026-12-30',
+            lookedIn: 'cardano.org',
+          },
+        ],
+      });
+      for (const table of ['entity_work_items', 'entity_work_not_found'])
+        expect(
+          await db.query(
+            `SELECT entity_id FROM ${table} WHERE entity_id IN ($1,$2)`,
+            [goes.id, stays.id],
+          ),
+          table,
+        ).toEqual([{ entity_id: stays.id }]);
+      await expect(load({ groups: ['first-group'] })).rejects.toThrow(
+        'This entry was merged into another',
+      );
+    });
+
     it('leaves both entries as they were when the merge fails halfway', async () => {
       const goes = await entry('Halfway Org', 10);
       const stays = await entry('Halfway Organisation', 20);
@@ -1158,12 +1228,14 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
     await r.connect();
     try {
       await r.startTransaction();
+      await new EntityWorkNotFound1798583000000().down(r);
       await new EntityWorkRecords1798452000000().down(r);
       await new EntityMergeMoves1796425600000().down(r);
       await new EntityMerges1796425500000().down(r);
       await new EntityMerges1796425500000().up(r);
       await new EntityMergeMoves1796425600000().up(r);
       await new EntityWorkRecords1798452000000().up(r);
+      await new EntityWorkNotFound1798583000000().up(r);
       await r.rollbackTransaction();
     } finally {
       await r.release();

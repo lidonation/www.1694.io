@@ -18,6 +18,7 @@ import {
 import type { WorkKind } from '../entity-registry/entity-registry.schema';
 import {
   ADD_REVIEWED_WORK_SQL,
+  DROP_FOUND_WORK_SQL,
   REVIEWED_WORK_LINK_SQL,
 } from '../entity-registry/entity-work.sql';
 import type {
@@ -240,6 +241,7 @@ export class WorkRequestsService {
       today,
       evidence,
     ]);
+    await m.query(DROP_FOUND_WORK_SQL, [entityId]);
     if (!award) {
       if (!added.length)
         throw new ConflictException('This is on record already');

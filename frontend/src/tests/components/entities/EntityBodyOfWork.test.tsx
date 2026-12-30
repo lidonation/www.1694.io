@@ -388,6 +388,23 @@ test('an entity without an app gets a note instead', async () => {
   expect(section('use')).toHaveTextContent(
     'No app of Kijani Labs on the cardano.org leaderboard is on record here.',
   );
+  const guides = within(section('use'));
+  expect(
+    guides.getByRole('link', { name: /list the app on cardano\.org/ }),
+  ).toHaveAttribute('href', 'https://cardano.org/docs/get-involved/add-app/');
+  expect(
+    guides.getByRole('link', { name: /get its transactions counted/ }),
+  ).toHaveAttribute(
+    'href',
+    'https://cardano.org/docs/get-involved/tx-rankings/',
+  );
+});
+
+test('an entity with an app is not told how to add one', async () => {
+  await view(work);
+  expect(
+    within(section('use')).queryByRole('link', { name: /on cardano\.org/ }),
+  ).toBeNull();
 });
 
 test('nothing on record is said plainly, and only managers get the way to suggest work', async () => {

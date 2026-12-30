@@ -5427,6 +5427,7 @@
       "title": "Được sử dụng trên Cardano",
       "lead": "Số giao dịch của từng ứng dụng trên bảng xếp hạng của cardano.org. Không bao giờ cộng hai ứng dụng với nhau, vì một giao dịch có thể dùng cả hai.",
       "none": "Chưa có ứng dụng nào của {name} trên bảng xếp hạng của cardano.org được ghi nhận ở đây. Bảng xếp hạng chỉ tính ứng dụng, nên thư viện, công cụ và dịch vụ không xuất hiện.",
+      "addApp": "Nếu {name} vận hành ứng dụng trên mainnet của Cardano, hãy xem cách <add>đưa ứng dụng lên cardano.org</add> và <count>để giao dịch của ứng dụng được tính</count>.",
       "last30": "Giao dịch trong 30 ngày",
       "last365": "Giao dịch trong 365 ngày",
       "rank": "Thứ hạng trong 30 ngày",

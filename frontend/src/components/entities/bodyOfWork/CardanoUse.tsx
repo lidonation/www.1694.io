@@ -3,6 +3,7 @@
 import { useFormatter, useTranslations } from 'next-intl';
 import { ChartDataTable } from '@/components/charts/ChartDataTable';
 import { cx, focusRing, raisedPanel } from '@/components/ui/classes';
+import { Link } from '@/components/ui/Link';
 import type {
   AwardWork,
   EntityBodyOfWork,
@@ -14,6 +15,7 @@ import { WorkAwards } from './WorkAwards';
 import { WorkSection } from './WorkSection';
 
 type Point = WorkApp['trend'][number];
+const GUIDES = 'https://cardano.org/docs/get-involved';
 const width = 600;
 const height = 120;
 
@@ -203,9 +205,26 @@ export function CardanoUse({
           </ul>
         </>
       ) : (
-        <p className="type-body-small text-text-secondary">
-          {t('none', { name })}
-        </p>
+        <>
+          <p className="type-body-small text-text-secondary">
+            {t('none', { name })}
+          </p>
+          <p className="type-body-small text-text-secondary">
+            {t.rich('addApp', {
+              name,
+              add: (text) => (
+                <Link href={`${GUIDES}/add-app/`} external>
+                  {text}
+                </Link>
+              ),
+              count: (text) => (
+                <Link href={`${GUIDES}/tx-rankings/`} external>
+                  {text}
+                </Link>
+              ),
+            })}
+          </p>
+        </>
       )}
     </WorkSection>
   );

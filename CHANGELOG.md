@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- An entity without an app on the cardano.org leaderboard gets links to cardano.org's guides on listing an app and having its transactions counted
 - Proposals of the 2025 Cardano Budget show what their proposers wrote: the problem, the benefit, the deliverables, the people and time, the maintenance, their experience and their links
 - Proposals of the 2025 Cardano Budget that were never funded show the ada they asked for, read from GovTool, and "No award on chain" instead of "Not imported yet"
 - An entity's page shows how much of its awarded ada has been distributed, as a bar and a percentage. There is no bar when the two totals do not cover the same awards
@@ -27,6 +28,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - People who manage an entity can suggest a missing repository or app from its Body of work tab, with the award that paid for it, or report a wrong link to an award. A reviewer at Lido Nation decides in the Ties queue. Nothing shows before that, an approved change is on the Record tab, and the manager is told either way (#892)
 - Pulse and the home page show when a treasury contract pays milestones, pauses or resumes them, returns money to the Cardano treasury or sends it out directly. Each item has its amount, its project and its transaction, and links to the governance action when the match is confirmed. Test projects and very small sends are left out, and no notifications are sent (#876)
 - Treasury analytics shows what the treasury contracts received, paid to vendors, sent out directly, returned and still hold, for each epoch, with ada, USDM and USDCx apart and a table of every figure. It says how much of the enacted money these contracts received, and names any contract whose figures are not available (#877)
+- The entity catalogue records the public code and cardano.org leaderboard apps of all 173 entities, each with the page that proves it. Where we found none, it says when and where we looked, so that differs from an entity nobody has checked. The Body of work tab shows the code and apps; that nothing was found does not show yet (#893)
 
 ### Fixed
 

@@ -51,6 +51,7 @@ import { EntityDRepLinks1798200838000 } from '../migrations/1798200838000-Entity
 import { EntityWorkRecords1798452000000 } from '../migrations/1798452000000-EntityWorkRecords';
 import { GithubRepositories1798509600000 } from '../migrations/1798509600000-GithubRepositories';
 import { AppLeaderboard1798570800000 } from '../migrations/1798570800000-AppLeaderboard';
+import { EntityWorkNotFound1798583000000 } from '../migrations/1798583000000-EntityWorkNotFound';
 import { EntityWorkRequests1798610400000 } from '../migrations/1798610400000-EntityWorkRequests';
 import type {
   ReviewWorkRequest,
@@ -182,6 +183,7 @@ describe.skipIf(!url)('requests about work (PostgreSQL)', () => {
       new EntityWorkRecords1798452000000(),
       new GithubRepositories1798509600000(),
       new AppLeaderboard1798570800000(),
+      new EntityWorkNotFound1798583000000(),
       new EntityWorkRequests1798610400000(),
     ])
       await db.transaction((tx) => migration.up(tx.queryRunner));
@@ -244,7 +246,7 @@ describe.skipIf(!url)('requests about work (PostgreSQL)', () => {
       new WorkRequestsService(db, awards, writer),
     );
     await db.query(`
-      TRUNCATE entity_tie_requests,entity_claims,entity_messages,entity_claim_rate_event,entity_work_items,
+      TRUNCATE entity_tie_requests,entity_claims,entity_messages,entity_claim_rate_event,entity_work_items,entity_work_not_found,
         entity_work_repositories,github_repositories CASCADE;
       DELETE FROM entity_untied_actions;
       DELETE FROM entity_governance_actions WHERE entity_id='ent_txpipe';
@@ -359,9 +361,15 @@ describe.skipIf(!url)('requests about work (PostgreSQL)', () => {
   });
 
   it('takes a repository without an award once, unless it is listed already', async () => {
+    await db.query(`INSERT INTO entity_work_not_found(entity_id,work_type,recorded_on,looked_in)
+      VALUES('ent_txpipe','code','2026-12-30','GitHub'),('ent_txpipe','leaderboard_app','2026-12-30','cardano.org')`);
     const { id } = await submit(suggest());
     await approve(id);
     expect(await links()).toEqual([]);
+    // Code was found after all; that there is no app still holds.
+    expect(
+      await db.query('SELECT work_type FROM entity_work_not_found'),
+    ).toEqual([{ work_type: 'leaderboard_app' }]);
     expect(await records()).toMatchObject([
       { key: 'work_added', params: { work: 'txpipe/pallas' } },
     ]);
