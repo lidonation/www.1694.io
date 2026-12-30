@@ -30,6 +30,19 @@ test('a missing amount says why and is never zero', () => {
   expect(figure('Distributed')).toBe('Not imported yet');
 });
 
+test('a proposal that no withdrawal pays says so instead of promising an import', () => {
+  show(
+    <FundingFigures
+      requested={fundingFigure({ value: 83478 })}
+      awarded={fundingFigure({ availability: 'not awarded' })}
+      distributed={fundingFigure({ availability: 'not awarded' })}
+    />,
+  );
+  expect(figure('Requested')).toBe('₳ 83,478.00');
+  expect(figure('Awarded')).toBe('No award on chain');
+  expect(figure('Distributed')).toBe('No award on chain');
+});
+
 const treasury = (over: object) =>
   ({
     withdrawals: [
