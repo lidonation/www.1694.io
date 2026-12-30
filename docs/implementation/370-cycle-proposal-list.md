@@ -67,3 +67,5 @@ Ekklesia published no amounts for the 2025 ballot. `unfunded-2025-proposals-2026
 All 155 were checked by title and amount against the 112 treasury withdrawals on chain on 30 December 2026. None pays them, so their awarded and distributed figures are `not awarded` instead of `not imported`. A proposal that is not in the file keeps `not imported`.
 
 Deploy the frontend before the backend: an older frontend rejects a list that contains `not awarded`.
+
+The 2025 ballot also holds what each proposer wrote on Ekklesia's form. The reader maps its introduction to `upstreamText.summary`, its six answers to `upstreamText.answers` and its links to `upstreamText.links`. Text with an unexpected shape is left out and never drops the proposal. The ballot has no cost breakdown, so that cell still says the text is not imported.

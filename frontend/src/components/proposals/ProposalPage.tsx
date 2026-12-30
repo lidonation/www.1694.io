@@ -4,7 +4,7 @@ import { SplitReadingRail } from '@/components/layout/SplitReadingRail';
 import { PlaceholderPanel } from '@/components/ui/ShapedLoader';
 import { Skeleton } from '@/components/ui/LoadingPlaceholder';
 import { AttributedEntityLine } from '@/components/entities/AttributedEntityLine';
-import { useState, type ReactNode } from 'react';
+import { Fragment, useState, type ReactNode } from 'react';
 import { useFormatter, useLocale } from 'next-intl';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
@@ -61,7 +61,19 @@ import { useDetailTranslations } from './useDetailTranslations';
 import { raisedPanel as panel } from '@/components/ui/classes';
 
 export type PollState = 'loading' | 'none' | 'available' | 'failed';
-const fields = ['problem', 'benefit', 'costs', 'links', 'who'] as const;
+const fields = [
+  'problem',
+  'benefit',
+  'deliverables',
+  'resourcing',
+  'maintenance',
+  'costs',
+  'links',
+  'who',
+] as const;
+type Field = (typeof fields)[number];
+/** Only the 2025 ballot asked for these, so a proposal without them has no empty heading. */
+const ballotOnly = ['deliverables', 'resourcing', 'maintenance'] as const;
 
 const detailGrid =
   'gap-space-6 grid min-w-0 items-start shell:grid-cols-[minmax(0,1fr)_300px] wide:grid-cols-[160px_minmax(0,1fr)_416px]';
@@ -131,6 +143,10 @@ export function ProposalPage({
   )
     ? publicAmount(costing?.amount_in_preferred_currency)
     : undefined;
+  const handles =
+    attributes?.bd_proposal_ownership?.data?.attributes.social_handles;
+  const experience =
+    detailFields?.experience ?? record?.upstreamText?.answers?.experience;
   const contract =
     detailFields?.contract_type_name?.data?.attributes.contract_type_name;
   const rate =
@@ -149,8 +165,23 @@ export function ProposalPage({
     fallbackPoll = { status: 'failed', retry: onRetry };
   const grant = record?.kind === 'grant' ? record.grant : null;
   const hasPollMechanism = !grant && supportsPoll(record?.group);
-  let contents: readonly string[] = fields;
-  if (onchain && record) contents = proposalOnchainSections(record);
+  const answers = record?.upstreamText?.answers;
+  const ballotFields = ballotOnly.filter((name) => answers?.[name]);
+  const answered: Field[] = answers
+    ? [
+        ...(['problem', 'benefit'] as const).filter((name) => answers[name]),
+        ...ballotFields,
+        ...(record?.upstreamText?.links?.length ? (['links'] as const) : []),
+        ...(answers.experience ? (['who'] as const) : []),
+      ]
+    : [];
+  let contents: readonly string[] = fields.filter(
+    (name) =>
+      !(ballotOnly as readonly Field[]).includes(name) ||
+      (ballotFields as readonly Field[]).includes(name),
+  );
+  if (onchain && record)
+    contents = [...proposalOnchainSections(record), ...answered];
   // Grants and unpaid member requests are one section, so they need no contents list.
   else if (grant || request) contents = [];
   const closed = record?.cycle.state === 'closed';
@@ -161,7 +192,12 @@ export function ProposalPage({
   if (copyState === 'copied') copyMessage = t('copied');
   else if (copyState === 'failed') copyMessage = t('copyFailed');
   const sourceLinks =
-    attributes?.bd_further_information?.data?.attributes.proposal_links ?? [];
+    attributes?.bd_further_information?.data?.attributes.proposal_links ??
+    record?.upstreamText?.links?.map(({ name, url }) => ({
+      prop_link: url,
+      prop_link_text: name,
+    })) ??
+    [];
   const text = (value: string | null | undefined) =>
     value ? (
       <div translate="no" data-offline-text="">
@@ -171,13 +207,40 @@ export function ProposalPage({
     ) : (
       <p className="text-text-secondary type-body-small">{t('textMissing')}</p>
     );
-  const heading = (name: (typeof fields)[number], children: ReactNode) => (
+  const heading = (name: Field, children: ReactNode) => (
     <section id={name} className="space-y-space-4 scroll-mt-24">
       <h2 data-offline-text="" id={`${name}-title`} className="type-title-md">
         {t(name)}
       </h2>
       {children}
     </section>
+  );
+  const answerSections = ballotFields.map((name) => (
+    <Fragment key={name}>{heading(name, text(answers?.[name]))}</Fragment>
+  ));
+  const linkSection = heading(
+    'links',
+    sourceLinks.length ? (
+      <ul className="space-y-space-3">
+        {sourceLinks.map((source, i) => (
+          <li key={`${source.prop_link}-${i}`}>
+            {source.prop_link && httpsDestination(source.prop_link) ? (
+              <Link external href={source.prop_link}>
+                {source.prop_link_text || source.prop_link}
+              </Link>
+            ) : (
+              <span translate="no">
+                {[source.prop_link_text, source.prop_link]
+                  .filter(Boolean)
+                  .join(' — ')}
+              </span>
+            )}
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p className="type-body-small text-text-secondary">{t('notPublished')}</p>
+    ),
   );
   const crumbs = proposalTrail(t, title, record);
   return (
@@ -521,9 +584,9 @@ export function ProposalPage({
                         className="type-body-small text-action-primary underline focus-visible:outline-2"
                         href={`#${name}`}
                       >
-                        {onchain
-                          ? ot(name as (typeof onchainSections)[number])
-                          : t(name as (typeof fields)[number])}
+                        {(fields as readonly string[]).includes(name)
+                          ? t(name as Field)
+                          : ot(name as (typeof onchainSections)[number])}
                       </a>
                     </li>
                   ))}
@@ -572,13 +635,28 @@ export function ProposalPage({
                     {request && <MemberRequestDetails request={request} />}
                     {agreement && <AgreementDetails agreement={agreement} />}
                     {slots.onchain ?? <ProposalOnchain record={record} />}
+                    {answers?.problem &&
+                      heading('problem', text(answers.problem))}
+                    {answers?.benefit &&
+                      heading('benefit', text(answers.benefit))}
+                    {answerSections}
+                    {answered.includes('links') && linkSection}
+                    {answers?.experience &&
+                      heading('who', text(answers.experience))}
                   </div>
                 ) : request ? (
                   <MemberRequestDetails request={request} />
                 ) : (
                   <>
-                    {heading('problem', text(summary?.problem_statement))}
-                    {heading('benefit', text(summary?.proposal_benefit))}
+                    {heading(
+                      'problem',
+                      text(summary?.problem_statement ?? answers?.problem),
+                    )}
+                    {heading(
+                      'benefit',
+                      text(summary?.proposal_benefit ?? answers?.benefit),
+                    )}
+                    {answerSections}
                     {heading(
                       'costs',
                       <div
@@ -631,43 +709,13 @@ export function ProposalPage({
                         </table>
                       </div>,
                     )}
-                    {heading(
-                      'links',
-                      sourceLinks.length ? (
-                        <ul className="space-y-space-3">
-                          {sourceLinks.map((source, i) => (
-                            <li key={`${source.prop_link}-${i}`}>
-                              {source.prop_link &&
-                              httpsDestination(source.prop_link) ? (
-                                <Link external href={source.prop_link}>
-                                  {source.prop_link_text || source.prop_link}
-                                </Link>
-                              ) : (
-                                <span translate="no">
-                                  {[source.prop_link_text, source.prop_link]
-                                    .filter(Boolean)
-                                    .join(' — ')}
-                                </span>
-                              )}
-                            </li>
-                          ))}
-                        </ul>
-                      ) : (
-                        <p className="type-body-small text-text-secondary">
-                          {t('notPublished')}
-                        </p>
-                      ),
-                    )}
+                    {linkSection}
                     {heading(
                       'who',
                       <>
                         {proposer && <p translate="no">{proposer}</p>}
-                        {text(
-                          attributes?.bd_proposal_ownership?.data?.attributes
-                            .social_handles,
-                        )}
-                        {detailFields?.experience &&
-                          text(detailFields.experience)}
+                        {(handles || !experience) && text(handles)}
+                        {experience && text(experience)}
                       </>,
                     )}
                   </>
