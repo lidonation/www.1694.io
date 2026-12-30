@@ -51,6 +51,8 @@ export type ChartCardProps = ChartModel & {
   dataThroughEpoch?: number;
   curated?: boolean;
   recordStartKnown?: boolean;
+  /** Off when an embedded plot repeats its parent card's part. */
+  recordNotice?: boolean;
   tableColumns?: readonly TableColumn<ChartRow>[];
   averageLabel?: string;
   coverage?: readonly { label: string; epoch: number }[];

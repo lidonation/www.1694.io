@@ -216,7 +216,7 @@ function DistributionCard({
       sentence=""
       problem={
         distribution.reading ? (
-          <DistributionProblem distribution={distribution} />
+          <DistributionProblem ticker={ticker} distribution={distribution} />
         ) : undefined
       }
     >

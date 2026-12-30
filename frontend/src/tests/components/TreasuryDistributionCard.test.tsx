@@ -118,10 +118,16 @@ function distribution(): TreasuryDistribution {
 function page(
   change: (own: TreasuryDistribution) => void = () => {},
   query = 'from=670&to=671',
+  period: Partial<Response['period']> = {},
 ) {
   const own = distribution();
   change(own);
-  const data: Response = { ...treasuryFixture(), distribution: own };
+  const fixture = treasuryFixture();
+  const data: Response = {
+    ...fixture,
+    period: { ...fixture.period, ...period },
+    distribution: own,
+  };
   window.history.replaceState(null, '', `/en/analytics?${query}`);
   vi.mocked(useTreasuryAnalytics).mockReturnValue({
     data,
@@ -228,9 +234,28 @@ test('a contract without figures is named with its reason, and nothing is added 
     expect(own.queryByText(/was paid to vendors/)).not.toBeInTheDocument();
     expect(card(asset).querySelector('[data-chart-svg]')).toBeNull();
   }
-  // Where the money went is still known.
+  // Where the money went is still known. It is ada, so only that card says it.
   expect(card('ada')).toHaveTextContent('93.5%');
+  expect(card('USDM')).not.toHaveTextContent('93.5%');
   await expectNoAxeViolations(card('ada'));
+});
+
+test('figures that stop before the chosen period say so, once for each card', () => {
+  page(
+    (own) => {
+      own.flows.status = 'partial';
+      own.flows.reasons = ['contracts_behind'];
+      own.flows.source.latestEpoch = 670;
+      for (const asset of own.flows.data!.assets) asset.series.pop();
+    },
+    'from=560&to=671',
+    { from: 560 },
+  );
+  for (const asset of ['ada', 'USDM', 'USDCx']) {
+    const own = within(card(asset));
+    expect(own.getAllByText(/^Figures end at epoch 670/)).toHaveLength(1);
+    expect(own.getAllByText('Not on record before epoch 576')).toHaveLength(1);
+  }
 });
 
 test('coverage names unknown contracts and never rounds a gap up to 100%', () => {

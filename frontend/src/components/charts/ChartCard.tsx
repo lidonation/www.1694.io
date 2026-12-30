@@ -439,11 +439,13 @@ export function ChartCard(props: ChartCardProps) {
             {label}: {t('missing', { epoch })}
           </p>
         ))}
-      {props.recordStartKnown !== false && period.from < props.onRecordFrom && (
-        <p className="type-caption text-text-secondary mt-space-2">
-          {t('missing', { epoch: props.onRecordFrom })}
-        </p>
-      )}
+      {props.recordStartKnown !== false &&
+        props.recordNotice !== false &&
+        period.from < props.onRecordFrom && (
+          <p className="type-caption text-text-secondary mt-space-2">
+            {t('missing', { epoch: props.onRecordFrom })}
+          </p>
+        )}
       {props.stale && (
         <p className="type-caption text-status-warning mt-space-2">
           {t('stale', {

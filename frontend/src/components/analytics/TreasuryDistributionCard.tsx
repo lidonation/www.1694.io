@@ -81,8 +81,10 @@ function Coverage({ coverage }: Pick<TreasuryDistribution, 'coverage'>) {
 
 /** Names each contract whose figures are missing, in place of a total of the others. */
 export function DistributionProblem({
+  ticker,
   distribution: { reading, unavailable, coverage },
 }: {
+  ticker: Ticker;
   distribution: TreasuryDistribution;
 }) {
   const t = useTreasuryTranslations();
@@ -115,7 +117,7 @@ export function DistributionProblem({
           </li>
         ))}
       </ul>
-      <Coverage coverage={coverage} />
+      {ticker === 'ADA' && <Coverage coverage={coverage} />}
     </div>
   );
 }
@@ -201,7 +203,7 @@ export function DistributionChart({
       kind={kind}
       stepped={kind === 'line'}
       startAtZero
-      unit={ticker === 'ADA' ? 'ada' : ticker}
+      unit={asset}
       unitDescription={t('contractsUnit', { asset })}
       definition={t('d7b')}
       definitionsHref="#analytics-definitions"
@@ -219,6 +221,9 @@ export function DistributionChart({
       view={view}
       onRetry={retry}
       embedded={rest.embedded}
+      // The card says these once for its three plots.
+      recordNotice={!rest.embedded}
+      stale={!rest.embedded && flows.status === 'partial'}
       beforeChart={rest.beforeChart}
       sentence={() => rest.sentence}
     >
