@@ -161,6 +161,10 @@ describe('entity profile', () => {
         .map((a) => [a.textContent, a.getAttribute('href')]),
     ).toEqual([
       ['Profile', '/en/cardano-treasury-funded-entities/kijani-labs'],
+      [
+        'Body of work',
+        '/en/cardano-treasury-funded-entities/kijani-labs/body-of-work',
+      ],
       ['Record', '/en/cardano-treasury-funded-entities/kijani-labs/record'],
     ]);
     expect(screen.queryByText('Is this you?')).toBeNull();

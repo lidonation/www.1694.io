@@ -4,6 +4,7 @@ export default routeMessagesLayout([
   'budgetFigures',
   'catalystProposals',
   'directory',
+  'entityBodyOfWork',
   'entityClaim',
   'entityDirectory',
   'entityDispute',

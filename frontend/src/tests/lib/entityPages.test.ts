@@ -58,7 +58,7 @@ beforeEach(() => {
 });
 
 test('the claim page is a 404 until enabled, then renders its read, moves a retired alias and is never indexed', async () => {
-  expect(Object.keys(pages)).toHaveLength(7);
+  expect(Object.keys(pages)).toHaveLength(8);
   const load = Object.entries(pages).find(([path]) =>
     path.endsWith('/claim/page.tsx'),
   )![1];
@@ -168,7 +168,11 @@ test('public tabs link the stored funded entity card; owner tabs and aliases kee
     height: 630,
     alt: 'Kijani Labs',
   };
-  for (const suffix of ['[slug]/page.tsx', '/record/page.tsx']) {
+  for (const suffix of [
+    '[slug]/page.tsx',
+    '/body-of-work/page.tsx',
+    '/record/page.tsx',
+  ]) {
     const metadata = await (await load(suffix)).generateMetadata({ params });
     expect(metadata.openGraph?.images).toEqual([card]);
     expect(metadata.twitter?.images).toEqual([card]);
@@ -192,38 +196,43 @@ test('public tabs link the stored funded entity card; owner tabs and aliases kee
   ]);
 });
 
-test('record page keeps its canonical tab and alias redirect', async () => {
-  const load = Object.entries(pages).find(([path]) =>
-    path.endsWith('/record/page.tsx'),
-  )![1];
-  const page = (await load()) as {
-    default: (props: {
-      params: Promise<object>;
-    }) => Promise<{ props: { tab: string } }>;
-    generateMetadata: (props: {
-      params: Promise<object>;
-    }) => Promise<{ alternates?: { canonical: string }; robots: unknown }>;
-  };
-  const params = Promise.resolve({ locale: 'ja', slug: 'kijani-labs' });
-  lookup.mockResolvedValue({ status: 'found', value: fixture });
-  expect((await client<{ tab: string }>(page.default({ params }))).tab).toBe(
-    'record',
-  );
-  expect((await page.generateMetadata({ params })).alternates?.canonical).toBe(
-    'https://www.1694.io/ja/cardano-treasury-funded-entities/kijani-labs/record',
-  );
-  lookup.mockResolvedValue({ status: 'moved', slug: 'kijani' });
-  await expect(page.default({ params })).rejects.toThrow(
-    'NEXT_REDIRECT;/ja/cardano-treasury-funded-entities/kijani/record',
-  );
-  for (const status of ['failed', 'not-found']) {
-    lookup.mockResolvedValue({ status });
-    expect((await page.generateMetadata({ params })).robots).toEqual({
-      index: false,
-      follow: true,
-    });
-  }
-});
+test.each(['record', 'body-of-work'])(
+  '%s page keeps its canonical tab and alias redirect',
+  async (tab) => {
+    const load = Object.entries(pages).find(([path]) =>
+      path.endsWith(`/${tab}/page.tsx`),
+    )![1];
+    const page = (await load()) as {
+      default: (props: {
+        params: Promise<object>;
+      }) => Promise<{ props: { tab: string } }>;
+      generateMetadata: (props: {
+        params: Promise<object>;
+      }) => Promise<{ alternates?: { canonical: string }; robots: unknown }>;
+    };
+    const params = Promise.resolve({ locale: 'ja', slug: 'kijani-labs' });
+    lookup.mockResolvedValue({ status: 'found', value: fixture });
+    expect((await client<{ tab: string }>(page.default({ params }))).tab).toBe(
+      tab,
+    );
+    expect(
+      (await page.generateMetadata({ params })).alternates?.canonical,
+    ).toBe(
+      `https://www.1694.io/ja/cardano-treasury-funded-entities/kijani-labs/${tab}`,
+    );
+    lookup.mockResolvedValue({ status: 'moved', slug: 'kijani' });
+    await expect(page.default({ params })).rejects.toThrow(
+      `NEXT_REDIRECT;/ja/cardano-treasury-funded-entities/kijani/${tab}`,
+    );
+    for (const status of ['failed', 'not-found']) {
+      lookup.mockResolvedValue({ status });
+      expect((await page.generateMetadata({ params })).robots).toEqual({
+        index: false,
+        follow: true,
+      });
+    }
+  },
+);
 
 test('dispute page supplies the profile and a validated subject without reading a session, and is always noindex', async () => {
   const load = Object.entries(pages).find(([path]) =>
@@ -373,13 +382,16 @@ test('the profile tab names its entity, once for every language', async () => {
   });
 });
 
-test('the record tab describes the page, not the entity', async () => {
-  lookup.mockResolvedValue({ status: 'found', value: fixture });
-  const html = await markup('record/');
-  expect(html).toContain('"BreadcrumbList"');
-  expect(html).not.toContain('mainEntity');
-  expect(html).not.toContain('"Organization"');
-});
+test.each(['record/', 'body-of-work/'])(
+  '%s describes the page, not the entity',
+  async (tab) => {
+    lookup.mockResolvedValue({ status: 'found', value: fixture });
+    const html = await markup(tab);
+    expect(html).toContain('"BreadcrumbList"');
+    expect(html).not.toContain('mainEntity');
+    expect(html).not.toContain('"Organization"');
+  },
+);
 
 test.each(['edit/', 'wallets/', 'claim/', 'dispute/'])(
   '%s publishes no markup',

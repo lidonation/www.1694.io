@@ -5286,6 +5286,7 @@
     "tabs": {
       "label": "Sehemu za taasisi",
       "profile": "Wasifu",
+      "bodyOfWork": "Kazi zilizofanywa",
       "record": "Kumbukumbu"
     },
     "loading": "Inapakia wasifu wa taasisi…",
@@ -5401,6 +5402,150 @@
       "title": "Kuna kosa kwenye ukurasa huu?",
       "link": "Wasilisha malalamiko",
       "body": "Mtu wa Lido Nation hushughulikia kila malalamiko."
+    }
+  },
+  "entityBodyOfWork": {
+    "loading": "Inapakia kazi zilizofanywa…",
+    "failed": {
+      "title": "Hatukuweza kupakia kazi zilizofanywa",
+      "body": "Rekodi yetu haikujibu. Jaribu tena baada ya muda mfupi.",
+      "retry": "Jaribu tena"
+    },
+    "empty": {
+      "title": "Bado hakuna kilichorekodiwa",
+      "body": "Hatuna ufadhili, msimbo wala programu iliyorekodiwa ya {name}. Hii haimaanishi kwamba {name} haijafanya kazi: ina maana kwamba hakuna aliyeunganisha kazi yoyote na ukurasa huu bado."
+    },
+    "suggest": {
+      "title": "Je, kuna kazi inayokosekana au yenye makosa?",
+      "body": "Tuambie ni hazina ipi ya msimbo au programu ipi, ufadhili unaohusika, na kiungo cha umma kinachothibitisha. Kwa sasa hili linapitia fomu ya pingamizi. Mtu wa Lido Nation huisoma, na hakuna kinachobadilika hapa hadi ikaguliwe.",
+      "link": "Pendekeza kazi"
+    },
+    "use": {
+      "title": "Matumizi kwenye Cardano",
+      "lead": "Miamala ya kila programu kwenye orodha ya viwango ya cardano.org. Programu mbili hazijumlishwi kamwe, kwa sababu muamala mmoja unaweza kutumia zote mbili.",
+      "none": "Hakuna programu ya {name} kwenye orodha ya viwango ya cardano.org iliyorekodiwa hapa. Orodha hiyo huhesabu programu, kwa hiyo maktaba za msimbo, zana na huduma hazionekani.",
+      "last30": "Miamala katika siku 30",
+      "last365": "Miamala katika siku 365",
+      "rank": "Nafasi katika siku 30",
+      "rankValue": "Na. {rank, number}",
+      "notListed": "Haijaorodheshwa",
+      "notTracked": "cardano.org haina takwimu za programu hii. Hilo halisemi lolote kuhusu inavyotumika.",
+      "notRead": "Bado hatujasoma takwimu za programu hii.",
+      "shared": "Programu hii ni ya pamoja: takwimu zake zinahesabu pia kazi ya wengine.",
+      "trend": "Miamala katika siku 30 kabla ya kila tarehe",
+      "trendText": "Kutoka {first} tarehe {from} hadi {last} tarehe {to}. Ya juu zaidi ilikuwa {peak} tarehe {peakOn}.",
+      "numbers": "Onyesha takwimu",
+      "snapshot": "Tarehe",
+      "awards": "Ufadhili uliounganishwa na programu hii"
+    },
+    "cards": {
+      "title": "Ufadhili ulikotoka",
+      "lead": "Chagua chanzo ili kuona ufadhili wake tu kwenye jedwali. Vyanzo havijumlishwi pamoja, kwa sababu kutolewa hazina, kuidhinishwa, kulipwa na kupokelewa vina maana tofauti.",
+      "awards": "{count, plural, one {Ufadhili #} other {Ufadhili #}}",
+      "notPublished": "{count, plural, one {Kiasi cha ufadhili # hakijachapishwa} other {Kiasi cha ufadhili # hakijachapishwa}}",
+      "shared": "{count, plural, one {Ufadhili # wa pamoja na taasisi nyingine haumo kwenye jumla} other {Ufadhili # wa pamoja na taasisi nyingine haumo kwenye jumla}}",
+      "unread": "Hatukuweza kusoma chanzo hiki kwa sasa."
+    },
+    "sources": {
+      "treasury": "Hazina ya Cardano",
+      "about": {
+        "cardano-treasury": "Utoaji uliotekelezwa kwenye mnyororo",
+        "intersect-grants": "Ruzuku za kamati",
+        "alphagrowth": "Ruzuku za Cardano PRIME",
+        "cardano-builder-dao": "Awamu za ufadhili kwa wanachama",
+        "amaru": "Malipo kutoka hazina za Amaru",
+        "project-catalyst": "Mapendekezo yaliyofadhiliwa kwa kura ya jamii"
+      }
+    },
+    "amount": {
+      "withdrawn": "{amount} zimetolewa hazina",
+      "awarded": "{amount} zimeidhinishwa",
+      "paid": "{amount} zimelipwa",
+      "received": "{amount} zimepokelewa",
+      "reached": "{amount} zimefika kwa taasisi hadi sasa",
+      "notPublished": "Kiasi hakijachapishwa"
+    },
+    "status": {
+      "enacted": "Imetekelezwa",
+      "paid": "Imelipwa",
+      "complete": "Imekamilika",
+      "in-progress": "Inaendelea",
+      "closed": "Imefungwa",
+      "awarded": "Imeidhinishwa",
+      "unknown": "Hali haijachapishwa",
+      "completed": "Imekamilika",
+      "open": "Inaendelea",
+      "did-not-finish": "Haikukamilika",
+      "not-started": "Haijaanza"
+    },
+    "award": {
+      "none": "Hakuna ufadhili uliounganishwa",
+      "onGroupPage": "Ufadhili wa taasisi hii uko kwenye ukurasa wa kikundi chake",
+      "noTitle": "Kichwa bado hakipatikani",
+      "unread": "Hatukuweza kusoma maelezo ya ufadhili huu kwa sasa.",
+      "shared": "Ni wa pamoja na taasisi nyingine, kwa hiyo kiasi hakimo kwenye jumla yoyote.",
+      "suggested": "Kiungo kilichopendekezwa, kinasubiri kukaguliwa",
+      "organisation": "Umeunganishwa na <organisation></organisation> yote, si hazina hii ya msimbo pekee",
+      "also": "Pia umeunganishwa na {work}",
+      "app": "programu {name}",
+      "more": "{count, plural, one {Ufadhili # zaidi} other {Ufadhili # zaidi}}"
+    },
+    "filter": {
+      "label": "Safu za kuonyesha",
+      "all": "Zote ({count, number})",
+      "linked": "Zenye ufadhili na kazi ({count, number})",
+      "unlinked": "Zenye ufadhili, bila kazi ({count, number})",
+      "unfunded": "Bila ufadhili uliounganishwa ({count, number})"
+    },
+    "order": {
+      "label": "Mpangilio wa safu",
+      "funded": "Zenye ufadhili kwanza",
+      "commits": "Commit nyingi zaidi",
+      "latest": "Commit ya karibuni"
+    },
+    "week": {
+      "label": "Wiki ya kusoma",
+      "reading": "Wiki ya {date}: {commits, plural, =0 {hakuna commit} one {commit #} other {commit #}} katika {repositories, plural, =0 {hazina za msimbo za taasisi yenyewe} one {hazina # ya msimbo ya taasisi yenyewe} other {hazina # za msimbo za taasisi yenyewe}}{versions, plural, =0 {} one {, toleo #} other {, matoleo #}}.",
+      "notRead": "Wiki ya {date}: bado haijasomwa.",
+      "note": "Wiki huanza Jumatatu (UTC). Ya mwisho huenda bado haijaisha. Hazina za msimbo za pamoja hazihesabiwi."
+    },
+    "table": {
+      "title": "Msimbo na ufadhili",
+      "lead": "Kila hazina ya msimbo pamoja na ufadhili uliounganishwa nayo, kisha ufadhili usio na kazi iliyounganishwa. Commit za tawi kuu la hazina za umma pekee ndizo zinazohesabiwa. Kwenye ukanda wa wiki, rangi yenye nguvu zaidi ina maana ya commit nyingi zaidi, na nukta inaonyesha toleo.",
+      "total": "Commit {commits} katika miezi 12 kwenye {count, plural, one {hazina # ya msimbo} other {hazina # za msimbo}} za taasisi yenyewe. Hazina za pamoja hazihesabiwi.",
+      "work": "Kazi",
+      "funding": "Ufadhili",
+      "activity": "Miezi 12 iliyopita",
+      "commits": "Idadi ya commit",
+      "noWork": "Bado hakuna kazi iliyounganishwa",
+      "noActivity": "Hakuna hazina ya msimbo ya kuonyesha shughuli zake",
+      "shared": "Hazina ya msimbo ya pamoja: commit zake zinahesabu wachangiaji wote",
+      "missing": "GitHub haijaonyesha hazina hii tangu {date}. Takwimu ni za kabla ya hapo.",
+      "notRead": "Bado hatujasoma shughuli za hazina hii ya msimbo.",
+      "activeWeeks": "Kuna commit katika wiki {count, number} kati ya {weeks, number}",
+      "noCommits": "Hakuna commit kwenye tawi kuu katika miezi 12",
+      "versions": "{count, plural, one {toleo #} other {matoleo #}}",
+      "chosenWeek": "Wiki iliyochaguliwa: {commits, plural, =0 {hakuna commit} one {commit #} other {commit #}}{versions, plural, =0 {} one {, toleo #} other {, matoleo #}}",
+      "chosenWeekNotRead": "Wiki iliyochaguliwa: bado haijasomwa",
+      "commitsUnit": "{count, plural, one {commit} other {commit}}",
+      "lastCommit": "Commit ya mwisho {date}",
+      "count": "{count, plural, one {Safu #} other {Safu #}}",
+      "countFrom": "{count, plural, one {Safu #} other {Safu #}} zenye ufadhili kutoka {source}",
+      "noneFromSource": "Hakuna safu hapa yenye ufadhili kutoka chanzo hiki. Ufadhili wake umeunganishwa na programu iliyo hapo juu.",
+      "showAll": "Onyesha zote {count, number}",
+      "nothing": "Hakuna hazina ya msimbo wala ufadhili wa kuorodhesha hapa."
+    },
+    "from": {
+      "title": "Taarifa hizi zinatoka wapi",
+      "read": "Ilisomwa {date}",
+      "notRead": "Bado haijasomwa",
+      "unavailable": "Haikuweza kusomwa kwa sasa, kwa hiyo ufadhili wake haupo hapa",
+      "outOfDate": "Ilipaswa kusomwa tena kufikia sasa, kwa hiyo takwimu zinaweza kuwa za zamani.",
+      "github": "Hazina za msimbo za umma bila nakala (fork): commit na matoleo",
+      "repositoriesNotRead": "{count, plural, one {Hazina # ya msimbo bado haijasomwa} other {Hazina # za msimbo bado hazijasomwa}}",
+      "leaderboard": "Orodha ya viwango vya programu, siku {days, number}",
+      "leaderboardAbout": "Miamala na nafasi ya kila programu",
+      "generated": "Takwimu za {source} za {date}"
     }
   },
   "entityRecord": {

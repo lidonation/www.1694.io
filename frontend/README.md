@@ -1053,8 +1053,8 @@ Passing tests and draft translations are not approval or a deployment.
 ### Entity route infrastructure (#501)
 
 The canonical family is `/cardano-treasury-funded-entities`: directory, `[slug]`,
-`[slug]/record`, `[slug]/edit`, `[slug]/wallets`, `[slug]/claim` and
-`[slug]/dispute`. The old `/cardano-funded-entities` family redirects with 308
+`[slug]/body-of-work`, `[slug]/record`, `[slug]/edit`, `[slug]/wallets`,
+`[slug]/claim` and `[slug]/dispute`. The old `/cardano-funded-entities` family redirects with 308
 before locale or static-file handling, preserving the path and query for GET
 and HEAD. The label remains Cardano Entities, in the footer and mobile menu
 only.

@@ -137,12 +137,12 @@ const tabs = () =>
   ).getAllByRole('link');
 
 test.each([
-  ['not_signed_in', undefined, 'Is this you?', 2],
-  ['no_claim', undefined, 'Is this you?', 2],
-  ['managed_by_another', undefined, 'You do not manage this profile', 2],
-  ['claim', 'submitted', 'Your claim was sent', 2],
-  ['claim', 'in_review', 'Your claim is being checked', 2],
-  ['claim', 'declined', 'Your claim was declined', 2],
+  ['not_signed_in', undefined, 'Is this you?', 3],
+  ['no_claim', undefined, 'Is this you?', 3],
+  ['managed_by_another', undefined, 'You do not manage this profile', 3],
+  ['claim', 'submitted', 'Your claim was sent', 3],
+  ['claim', 'in_review', 'Your claim is being checked', 3],
+  ['claim', 'declined', 'Your claim was declined', 3],
 ])(
   '%s %s renders the private/public band and never mounts an owner form',
   async (state, ownState, title, count) => {
@@ -209,7 +209,7 @@ test('a signed-in account on a managed profile may ask to manage it too, never c
     screen.getByRole('link', { name: 'Ask to manage this profile' }),
   ).toHaveAttribute('href', expect.stringMatching(/\/kijani-labs\/claim$/));
   expect(screen.queryByRole('link', { name: 'Claim this profile' })).toBeNull();
-  expect(tabs()).toHaveLength(2);
+  expect(tabs()).toHaveLength(3);
   await expectNoAxeViolations(container);
 });
 test('a removed manager reads the warning alert with the reason in place of the band', async () => {
@@ -232,7 +232,7 @@ test('a removed manager reads the warning alert with the reason in place of the 
     screen.queryByRole('heading', { name: 'You do not manage this profile' }),
   ).toBeNull();
   expect(screen.queryByRole('heading', { name: 'Is this you?' })).toBeNull();
-  expect(tabs()).toHaveLength(2);
+  expect(tabs()).toHaveLength(3);
   await expectNoAxeViolations(container);
 });
 test('a removed last manager also gets the visitor band with Claim this profile', async () => {
@@ -244,7 +244,7 @@ test('a removed last manager also gets the visitor band with Claim this profile'
     screen.getByRole('link', { name: 'Claim this profile' }),
   ).toBeVisible();
   expect(screen.queryByRole('form')).toBeNull();
-  expect(tabs()).toHaveLength(2);
+  expect(tabs()).toHaveLength(3);
 });
 test('the visitor band offers no claim entry while public claim entry is off', async () => {
   reply(removal);
@@ -277,7 +277,7 @@ test('a manager is told the date another account asked, never who, and who was a
       alert(name)!.compareDocumentPosition(band) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
-  expect(tabs()).toHaveLength(4);
+  expect(tabs()).toHaveLength(5);
   await expectNoAxeViolations(container);
 });
 test('a manager with no waiting claim and no later manager sees neither alert', async () => {
@@ -293,7 +293,7 @@ test('approved server answer alone mounts owner children', async () => {
   expect(screen.queryByRole('form')).toBeNull();
   await screen.findByRole('form', { name: 'Owner form' });
 });
-test('manager gets four tabs and both actions on the profile', async () => {
+test('manager gets five tabs and both actions on the profile', async () => {
   reply(manager);
   render(
     <EntityOwnershipProvider claimsEnabled slug="kijani-labs" claimed>
@@ -306,7 +306,7 @@ test('manager gets four tabs and both actions on the profile', async () => {
     { wrapper: Wrapper },
   );
   await screen.findByRole('heading', { name: 'Your claim was approved' });
-  expect(tabs()).toHaveLength(4);
+  expect(tabs()).toHaveLength(5);
   expect(screen.getAllByRole('link', { name: 'Edit details' })).toHaveLength(2);
   expect(screen.getByRole('link', { name: 'Link a wallet' })).toHaveAttribute(
     'href',
@@ -335,13 +335,13 @@ test('failed recheck hides manager actions; retry is agent-operable and announce
   await screen.findByRole('heading', {
     name: 'Could not check who manages this profile',
   });
-  expect(tabs()).toHaveLength(2);
+  expect(tabs()).toHaveLength(3);
   fail = false;
   await act(async () => {
     await createAgent().act({ steps: [{ ref: 'Try again', action: 'press' }] });
   });
   await screen.findByRole('heading', { name: 'Your claim was approved' });
-  expect(tabs()).toHaveLength(4);
+  expect(tabs()).toHaveLength(5);
   expect(
     container.querySelector('[data-entity-ownership-announcement]'),
   ).toHaveAttribute('aria-live', 'polite');
@@ -518,7 +518,7 @@ test('anonymous pending band is neutral and claimed visitors have no band in the
   await screen.findByRole('heading', {
     name: 'A claim on this profile is being checked.',
   });
-  expect(tabs()).toHaveLength(2);
+  expect(tabs()).toHaveLength(3);
   expect(screen.queryByText(/private@example/)).toBeNull();
   expect(screen.queryByRole('link', { name: 'Claim this profile' })).toBeNull();
   rerender(
@@ -531,7 +531,7 @@ test('anonymous pending band is neutral and claimed visitors have no band in the
     </EntityOwnershipProvider>,
   );
   expect(container.querySelector('[data-ownership-state]')).toBeNull();
-  expect(tabs()).toHaveLength(2);
+  expect(tabs()).toHaveLength(3);
 });
 
 test('window focus keeps a settled manager answer instead of tearing down owner children', async () => {

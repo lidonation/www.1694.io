@@ -5286,6 +5286,7 @@
     "tabs": {
       "label": "Entity sections",
       "profile": "Profile",
+      "bodyOfWork": "Body of work",
       "record": "Record"
     },
     "loading": "Loading the entity profile…",
@@ -5401,6 +5402,150 @@
       "title": "Something wrong on this page?",
       "link": "Raise a dispute",
       "body": "A person at Lido Nation handles every dispute."
+    }
+  },
+  "entityBodyOfWork": {
+    "loading": "Loading the body of work…",
+    "failed": {
+      "title": "We could not load the body of work",
+      "body": "Our record did not answer. Try again in a moment.",
+      "retry": "Try again"
+    },
+    "empty": {
+      "title": "Nothing on record yet",
+      "body": "We have no award, code or app on record for {name}. That does not mean that {name} has done no work: it means nobody has linked any to this page yet."
+    },
+    "suggest": {
+      "title": "Is some work missing or wrong?",
+      "body": "Tell us which repository or app it is, the award it belongs to, and a public link that shows it. For now this goes through the dispute form. A person at Lido Nation reads it, and nothing changes here until it is checked.",
+      "link": "Suggest work"
+    },
+    "use": {
+      "title": "Used on Cardano",
+      "lead": "Transactions of each app on the cardano.org leaderboard. Two apps are never added together, because one transaction can use both.",
+      "none": "No app of {name} on the cardano.org leaderboard is on record here. The leaderboard counts apps, so libraries, tools and services do not appear on it.",
+      "last30": "Transactions in 30 days",
+      "last365": "Transactions in 365 days",
+      "rank": "Rank in 30 days",
+      "rankValue": "No. {rank, number}",
+      "notListed": "Not listed",
+      "notTracked": "cardano.org has no figures for this app. That says nothing about how much it is used.",
+      "notRead": "We have not read the figures of this app yet.",
+      "shared": "This app is shared: its figures also count the work of others.",
+      "trend": "Transactions in the 30 days before each date",
+      "trendText": "From {first} on {from} to {last} on {to}. The highest was {peak} on {peakOn}.",
+      "numbers": "Show the numbers",
+      "snapshot": "Date",
+      "awards": "Awards linked to this app"
+    },
+    "cards": {
+      "title": "Where the funding came from",
+      "lead": "Choose a source to see only its awards in the table. Sources are not added together, because withdrawn, awarded, paid and received mean different things.",
+      "awards": "{count, plural, one {# award} other {# awards}}",
+      "notPublished": "{count, plural, one {Amount not published for # award} other {Amount not published for # awards}}",
+      "shared": "{count, plural, one {# award shared with another entity is not in the total} other {# awards shared with other entities are not in the total}}",
+      "unread": "We could not read this source just now."
+    },
+    "sources": {
+      "treasury": "Cardano treasury",
+      "about": {
+        "cardano-treasury": "Withdrawals enacted on chain",
+        "intersect-grants": "Committee grants",
+        "alphagrowth": "Cardano PRIME grants",
+        "cardano-builder-dao": "Funding rounds for members",
+        "amaru": "Payments from the Amaru treasuries",
+        "project-catalyst": "Proposals funded by a community vote"
+      }
+    },
+    "amount": {
+      "withdrawn": "{amount} withdrawn",
+      "awarded": "{amount} awarded",
+      "paid": "{amount} paid",
+      "received": "{amount} received",
+      "reached": "{amount} has reached the entity so far",
+      "notPublished": "Amount not published"
+    },
+    "status": {
+      "enacted": "Enacted",
+      "paid": "Paid",
+      "complete": "Completed",
+      "in-progress": "In progress",
+      "closed": "Closed",
+      "awarded": "Awarded",
+      "unknown": "Status not published",
+      "completed": "Completed",
+      "open": "In progress",
+      "did-not-finish": "Did not finish",
+      "not-started": "Not started"
+    },
+    "award": {
+      "none": "No funding linked",
+      "onGroupPage": "This entity’s awards are on its group page",
+      "noTitle": "Title not available yet",
+      "unread": "We could not read the details of this award just now.",
+      "shared": "Shared with another entity, so the amount is in no total.",
+      "suggested": "Suggested link, waiting for a check",
+      "organisation": "Linked to all of <organisation></organisation>, not to this repository alone",
+      "also": "Also linked to {work}",
+      "app": "the app {name}",
+      "more": "{count, plural, one {# more award} other {# more awards}}"
+    },
+    "filter": {
+      "label": "Rows to show",
+      "all": "All ({count, number})",
+      "linked": "Funded, work linked ({count, number})",
+      "unlinked": "Funded, nothing linked ({count, number})",
+      "unfunded": "No funding linked ({count, number})"
+    },
+    "order": {
+      "label": "Order of the rows",
+      "funded": "Funded first",
+      "commits": "Most commits",
+      "latest": "Latest commit"
+    },
+    "week": {
+      "label": "Week to read out",
+      "reading": "Week of {date}: {commits, plural, =0 {no commits} one {# commit} other {# commits}} in {repositories, plural, =0 {the entity’s own repositories} one {# of the entity’s own repositories} other {# of the entity’s own repositories}}{versions, plural, =0 {} one {, # version} other {, # versions}}.",
+      "notRead": "Week of {date}: not read yet.",
+      "note": "Weeks start on Monday (UTC). The last one may not be over yet. Shared repositories are left out."
+    },
+    "table": {
+      "title": "Code and funding",
+      "lead": "Each repository with the awards linked to it, then awards with no work linked. Only commits on the main branch of public repositories count. In the weekly strip, a stronger colour means more commits and a dot marks a version.",
+      "total": "{commits} commits in 12 months in {count, plural, one {# repository} other {# repositories}} of the entity’s own. Shared repositories are left out.",
+      "work": "Work",
+      "funding": "Funding",
+      "activity": "Last 12 months",
+      "commits": "Commits",
+      "noWork": "No work linked yet",
+      "noActivity": "No repository to show activity for",
+      "shared": "Shared repository: its commits count every contributor",
+      "missing": "GitHub has not shown this repository since {date}. The figures are from before that.",
+      "notRead": "We have not read the activity of this repository yet.",
+      "activeWeeks": "Commits in {count, number} of {weeks, number} weeks",
+      "noCommits": "No commits on the main branch in 12 months",
+      "versions": "{count, plural, one {# version} other {# versions}}",
+      "chosenWeek": "Chosen week: {commits, plural, =0 {no commits} one {# commit} other {# commits}}{versions, plural, =0 {} one {, # version} other {, # versions}}",
+      "chosenWeekNotRead": "Chosen week: not read yet",
+      "commitsUnit": "{count, plural, one {commit} other {commits}}",
+      "lastCommit": "Last commit {date}",
+      "count": "{count, plural, one {# row} other {# rows}}",
+      "countFrom": "{count, plural, one {# row} other {# rows}} with an award from {source}",
+      "noneFromSource": "No row here has an award from this source. Its awards are linked to an app above.",
+      "showAll": "Show all {count, number}",
+      "nothing": "No repository and no award to list here."
+    },
+    "from": {
+      "title": "Where this comes from",
+      "read": "Read on {date}",
+      "notRead": "Not read yet",
+      "unavailable": "Could not be read just now, so its awards are missing here",
+      "outOfDate": "It should have been read again by now, so the figures can be behind.",
+      "github": "Public repositories without forks: commits and versions",
+      "repositoriesNotRead": "{count, plural, one {# repository has not been read yet} other {# repositories have not been read yet}}",
+      "leaderboard": "App leaderboard, {days, number} days",
+      "leaderboardAbout": "Transactions and rank of each app",
+      "generated": "Figures by {source} of {date}"
     }
   },
   "entityRecord": {

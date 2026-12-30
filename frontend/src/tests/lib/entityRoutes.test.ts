@@ -22,6 +22,7 @@ test.each(entityRoutePages)(
     );
     const titles = {
       profile: 'Kijani Labs · Cardano Entities · 1694.io',
+      'body-of-work': 'Body of work · Kijani Labs · Cardano Entities · 1694.io',
       record: 'Record · Kijani Labs · Cardano Entities · 1694.io',
       edit: 'Edit details · Kijani Labs · Cardano Entities · 1694.io',
       wallets: 'Linked wallets · Kijani Labs · Cardano Entities · 1694.io',
@@ -30,7 +31,7 @@ test.each(entityRoutePages)(
     };
     expect(frame.metadata.title).toEqual({ absolute: titles[page] });
     expect(frame.metadata.robots).toEqual({
-      index: ['profile', 'record'].includes(page),
+      index: ['profile', 'body-of-work', 'record'].includes(page),
       follow: true,
     });
   },
