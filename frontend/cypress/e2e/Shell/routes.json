@@ -17,6 +17,7 @@
   "cardano-governance-surveys/page.tsx",
   "cardano-mbos-groups/[slug]/page.tsx",
   "cardano-mbos-groups/page.tsx",
+  "cardano-treasury-funded-entities/[slug]/body-of-work/page.tsx",
   "cardano-treasury-funded-entities/[slug]/claim/page.tsx",
   "cardano-treasury-funded-entities/[slug]/dispute/page.tsx",
   "cardano-treasury-funded-entities/[slug]/edit/page.tsx",

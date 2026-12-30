@@ -5286,6 +5286,7 @@
     "tabs": {
       "label": "实体栏目",
       "profile": "资料",
+      "bodyOfWork": "工作成果",
       "record": "记录"
     },
     "loading": "正在加载实体资料…",
@@ -5401,6 +5402,150 @@
       "title": "此页面有误？",
       "link": "提出异议",
       "body": "每项异议都由 Lido Nation 的工作人员处理。"
+    }
+  },
+  "entityBodyOfWork": {
+    "loading": "正在加载工作成果…",
+    "failed": {
+      "title": "无法加载工作成果",
+      "body": "我们的记录没有响应。请稍后再试。",
+      "retry": "重试"
+    },
+    "empty": {
+      "title": "尚无记录",
+      "body": "我们尚未记录 {name} 的资助、代码或应用。这并不表示 {name} 没有做过工作，只是还没有人把工作关联到此页面。"
+    },
+    "suggest": {
+      "title": "有遗漏或错误的工作吗？",
+      "body": "请告诉我们是哪个代码库或应用、对应的资助，以及可供核实的公开链接。目前通过异议表单提交。Lido Nation 的工作人员会阅读，核实之前此页面不会更改。",
+      "link": "建议工作"
+    },
+    "use": {
+      "title": "在 Cardano 上的使用",
+      "lead": "cardano.org 排行榜上各应用的交易数。一笔交易可能同时使用两个应用，因此从不相加。",
+      "none": "此处没有 {name} 在 cardano.org 排行榜上的应用记录。排行榜只统计应用，因此不包括代码库、工具和服务。",
+      "last30": "30 天交易数",
+      "last365": "365 天交易数",
+      "rank": "30 天排名",
+      "rankValue": "第 {rank, number} 名",
+      "notListed": "未列出",
+      "notTracked": "cardano.org 没有此应用的数据。这并不说明其使用量。",
+      "notRead": "我们尚未读取此应用的数据。",
+      "shared": "此应用为共有：数据也包含他人的工作。",
+      "trend": "各日期前 30 天的交易数",
+      "trendText": "从{from}的 {first} 到{to}的 {last}。最高为{peakOn}的 {peak}。",
+      "numbers": "显示数据",
+      "snapshot": "日期",
+      "awards": "关联到此应用的资助"
+    },
+    "cards": {
+      "title": "资金来源",
+      "lead": "选择一个来源，表格将只显示该来源的资助。提取、授予、支付和收到的含义不同，因此各来源不相加。",
+      "awards": "{count, plural, other {# 项资助}}",
+      "notPublished": "{count, plural, other {# 项资助未公布金额}}",
+      "shared": "{count, plural, other {# 项与其他实体共有的资助未计入合计}}",
+      "unread": "目前无法读取此来源。"
+    },
+    "sources": {
+      "treasury": "Cardano 国库",
+      "about": {
+        "cardano-treasury": "已在链上生效的提取",
+        "intersect-grants": "委员会资助",
+        "alphagrowth": "Cardano PRIME 资助",
+        "cardano-builder-dao": "面向成员的资助轮次",
+        "amaru": "来自 Amaru 资金库的付款",
+        "project-catalyst": "经社区投票获得资助的提案"
+      }
+    },
+    "amount": {
+      "withdrawn": "已提取 {amount}",
+      "awarded": "已授予 {amount}",
+      "paid": "已支付 {amount}",
+      "received": "已收到 {amount}",
+      "reached": "迄今已有 {amount} 到达该实体",
+      "notPublished": "未公布金额"
+    },
+    "status": {
+      "enacted": "已生效",
+      "paid": "已支付",
+      "complete": "已完成",
+      "in-progress": "进行中",
+      "closed": "已结束",
+      "awarded": "已授予",
+      "unknown": "未公布状态",
+      "completed": "已完成",
+      "open": "进行中",
+      "did-not-finish": "未完成",
+      "not-started": "未开始"
+    },
+    "award": {
+      "none": "未关联资助",
+      "onGroupPage": "该实体的资助见其团体页面",
+      "noTitle": "标题暂不可用",
+      "unread": "目前无法读取此资助的详情。",
+      "shared": "与其他实体共有，因此金额不计入任何合计。",
+      "suggested": "建议的关联，等待核实",
+      "organisation": "关联到整个 <organisation></organisation>，而非仅此代码库",
+      "also": "还关联到 {work}",
+      "app": "应用 {name}",
+      "more": "{count, plural, other {另外 # 项资助}}"
+    },
+    "filter": {
+      "label": "显示的行",
+      "all": "全部 ({count, number})",
+      "linked": "有资助且已关联工作 ({count, number})",
+      "unlinked": "有资助但未关联工作 ({count, number})",
+      "unfunded": "未关联资助 ({count, number})"
+    },
+    "order": {
+      "label": "行的顺序",
+      "funded": "有资助的在前",
+      "commits": "提交最多",
+      "latest": "最近提交"
+    },
+    "week": {
+      "label": "要查看的一周",
+      "reading": "{date}起的一周：{repositories, plural, =0 {该实体自有代码库} other {# 个自有代码库}}中{commits, plural, =0 {没有提交} other {有 # 次提交}}{versions, plural, =0 {} other {，# 个版本}}。",
+      "notRead": "{date}起的一周：尚未读取。",
+      "note": "每周从星期一（UTC）开始。最后一周可能尚未结束。不含共有代码库。"
+    },
+    "table": {
+      "title": "代码与资助",
+      "lead": "先列出各代码库及其关联的资助，再列出未关联工作的资助。只统计公开代码库主分支上的提交。在每周条带中，颜色越鲜明表示提交越多，圆点表示一个版本。",
+      "total": "12 个月内，该实体的 {count, plural, other {# 个}}自有代码库共有 {commits} 次提交。不含共有代码库。",
+      "work": "工作",
+      "funding": "资助",
+      "activity": "过去 12 个月",
+      "commits": "提交数",
+      "noWork": "尚未关联工作",
+      "noActivity": "没有可显示活动的代码库",
+      "shared": "共有代码库：提交数包含所有贡献者",
+      "missing": "自{date}起，GitHub 不再显示此代码库。数据为此前的数据。",
+      "notRead": "我们尚未读取此代码库的活动。",
+      "activeWeeks": "{weeks, number} 周中有 {count, number} 周有提交",
+      "noCommits": "12 个月内主分支没有提交",
+      "versions": "{count, plural, other {# 个版本}}",
+      "chosenWeek": "所选周：{commits, plural, =0 {没有提交} other {# 次提交}}{versions, plural, =0 {} other {，# 个版本}}",
+      "chosenWeekNotRead": "所选周：尚未读取",
+      "commitsUnit": "{count, plural, other {次提交}}",
+      "lastCommit": "最近提交：{date}",
+      "count": "{count, plural, other {# 行}}",
+      "countFrom": "{count, plural, other {# 行}}含有来自 {source} 的资助",
+      "noneFromSource": "此处没有来自该来源的资助。其资助关联到上方的应用。",
+      "showAll": "显示全部 {count, number} 行",
+      "nothing": "此处没有可列出的代码库或资助。"
+    },
+    "from": {
+      "title": "信息来源",
+      "read": "读取于{date}",
+      "notRead": "尚未读取",
+      "unavailable": "目前无法读取，因此此处缺少其资助",
+      "outOfDate": "此来源本应已再次读取，数据可能已过时。",
+      "github": "公开代码库（不含复刻）：提交和版本",
+      "repositoriesNotRead": "{count, plural, other {# 个代码库尚未读取}}",
+      "leaderboard": "应用排行榜，{days, number} 天",
+      "leaderboardAbout": "各应用的交易数和排名",
+      "generated": "{source} {date}的数据"
     }
   },
   "entityRecord": {

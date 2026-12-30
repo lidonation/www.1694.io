@@ -5286,6 +5286,7 @@
     "tabs": {
       "label": "Các phần của tổ chức",
       "profile": "Hồ sơ",
+      "bodyOfWork": "Công việc đã làm",
       "record": "Nhật ký"
     },
     "loading": "Đang tải hồ sơ tổ chức…",
@@ -5401,6 +5402,150 @@
       "title": "Trang này có gì sai không?",
       "link": "Gửi khiếu nại",
       "body": "Một người tại Lido Nation xử lý mọi khiếu nại."
+    }
+  },
+  "entityBodyOfWork": {
+    "loading": "Đang tải công việc đã làm…",
+    "failed": {
+      "title": "Không tải được công việc đã làm",
+      "body": "Hồ sơ của chúng tôi không phản hồi. Hãy thử lại sau giây lát.",
+      "retry": "Thử lại"
+    },
+    "empty": {
+      "title": "Chưa có gì được ghi nhận",
+      "body": "Chúng tôi chưa ghi nhận khoản tài trợ, mã nguồn hay ứng dụng nào của {name}. Điều đó không có nghĩa là {name} chưa làm gì: chỉ là chưa ai liên kết công việc nào với trang này."
+    },
+    "suggest": {
+      "title": "Có công việc nào bị thiếu hoặc sai?",
+      "body": "Hãy cho chúng tôi biết kho mã hoặc ứng dụng nào, khoản tài trợ liên quan và một liên kết công khai để chứng minh. Hiện tại việc này được gửi qua biểu mẫu phản đối. Một người ở Lido Nation sẽ đọc, và trang này không thay đổi cho đến khi được kiểm tra.",
+      "link": "Đề xuất công việc"
+    },
+    "use": {
+      "title": "Được sử dụng trên Cardano",
+      "lead": "Số giao dịch của từng ứng dụng trên bảng xếp hạng của cardano.org. Không bao giờ cộng hai ứng dụng với nhau, vì một giao dịch có thể dùng cả hai.",
+      "none": "Chưa có ứng dụng nào của {name} trên bảng xếp hạng của cardano.org được ghi nhận ở đây. Bảng xếp hạng chỉ tính ứng dụng, nên thư viện, công cụ và dịch vụ không xuất hiện.",
+      "last30": "Giao dịch trong 30 ngày",
+      "last365": "Giao dịch trong 365 ngày",
+      "rank": "Thứ hạng trong 30 ngày",
+      "rankValue": "Hạng {rank, number}",
+      "notListed": "Không có trong danh sách",
+      "notTracked": "cardano.org không có số liệu cho ứng dụng này. Điều đó không nói lên mức độ sử dụng.",
+      "notRead": "Chúng tôi chưa đọc số liệu của ứng dụng này.",
+      "shared": "Ứng dụng này là của chung: số liệu tính cả công việc của bên khác.",
+      "trend": "Giao dịch trong 30 ngày trước mỗi ngày",
+      "trendText": "Từ {first} vào {from} đến {last} vào {to}. Cao nhất là {peak} vào {peakOn}.",
+      "numbers": "Hiển thị số liệu",
+      "snapshot": "Ngày",
+      "awards": "Các khoản tài trợ liên kết với ứng dụng này"
+    },
+    "cards": {
+      "title": "Nguồn tài trợ",
+      "lead": "Chọn một nguồn để chỉ xem các khoản tài trợ của nguồn đó trong bảng. Các nguồn không được cộng với nhau, vì đã rút, đã cấp, đã trả và đã nhận có nghĩa khác nhau.",
+      "awards": "{count, plural, other {# khoản tài trợ}}",
+      "notPublished": "{count, plural, other {# khoản không công bố số tiền}}",
+      "shared": "{count, plural, other {# khoản chung với tổ chức khác không nằm trong tổng}}",
+      "unread": "Hiện chúng tôi không đọc được nguồn này."
+    },
+    "sources": {
+      "treasury": "Ngân quỹ Cardano",
+      "about": {
+        "cardano-treasury": "Các khoản rút đã ban hành trên chuỗi",
+        "intersect-grants": "Tài trợ của các ủy ban",
+        "alphagrowth": "Tài trợ Cardano PRIME",
+        "cardano-builder-dao": "Các vòng tài trợ cho thành viên",
+        "amaru": "Khoản trả từ các ngân quỹ của Amaru",
+        "project-catalyst": "Đề xuất được tài trợ qua bỏ phiếu cộng đồng"
+      }
+    },
+    "amount": {
+      "withdrawn": "Đã rút {amount}",
+      "awarded": "Đã cấp {amount}",
+      "paid": "Đã trả {amount}",
+      "received": "Đã nhận {amount}",
+      "reached": "{amount} đã đến tổ chức cho tới nay",
+      "notPublished": "Số tiền không được công bố"
+    },
+    "status": {
+      "enacted": "Đã ban hành",
+      "paid": "Đã trả",
+      "complete": "Đã hoàn thành",
+      "in-progress": "Đang thực hiện",
+      "closed": "Đã đóng",
+      "awarded": "Đã cấp",
+      "unknown": "Trạng thái không được công bố",
+      "completed": "Đã hoàn thành",
+      "open": "Đang thực hiện",
+      "did-not-finish": "Không hoàn thành",
+      "not-started": "Chưa bắt đầu"
+    },
+    "award": {
+      "none": "Chưa liên kết tài trợ",
+      "onGroupPage": "Các khoản tài trợ của tổ chức này nằm trên trang nhóm",
+      "noTitle": "Chưa có tiêu đề",
+      "unread": "Hiện chúng tôi không đọc được chi tiết của khoản tài trợ này.",
+      "shared": "Chung với tổ chức khác, nên số tiền không nằm trong tổng nào.",
+      "suggested": "Liên kết được đề xuất, đang chờ kiểm tra",
+      "organisation": "Liên kết với toàn bộ <organisation></organisation>, không chỉ kho mã này",
+      "also": "Cũng liên kết với {work}",
+      "app": "ứng dụng {name}",
+      "more": "{count, plural, other {Thêm # khoản tài trợ}}"
+    },
+    "filter": {
+      "label": "Hàng hiển thị",
+      "all": "Tất cả ({count, number})",
+      "linked": "Có tài trợ, có công việc ({count, number})",
+      "unlinked": "Có tài trợ, chưa liên kết công việc ({count, number})",
+      "unfunded": "Chưa liên kết tài trợ ({count, number})"
+    },
+    "order": {
+      "label": "Thứ tự các hàng",
+      "funded": "Có tài trợ trước",
+      "commits": "Nhiều commit nhất",
+      "latest": "Commit mới nhất"
+    },
+    "week": {
+      "label": "Tuần cần xem",
+      "reading": "Tuần từ {date}: {commits, plural, =0 {không có commit} other {# commit}} trong {repositories, plural, =0 {các kho mã riêng của tổ chức} other {# kho mã riêng của tổ chức}}{versions, plural, =0 {} other {, # phiên bản}}.",
+      "notRead": "Tuần từ {date}: chưa đọc.",
+      "note": "Tuần bắt đầu vào thứ Hai (UTC). Tuần cuối có thể chưa kết thúc. Không tính các kho mã chung."
+    },
+    "table": {
+      "title": "Mã nguồn và tài trợ",
+      "lead": "Từng kho mã cùng các khoản tài trợ liên kết, sau đó là các khoản chưa liên kết công việc. Chỉ tính commit trên nhánh chính của các kho mã công khai. Trong dải tuần, màu rõ hơn nghĩa là nhiều commit hơn và dấu chấm đánh dấu một phiên bản.",
+      "total": "{commits} commit trong 12 tháng ở {count, plural, other {# kho mã}} riêng của tổ chức. Không tính các kho mã chung.",
+      "work": "Công việc",
+      "funding": "Tài trợ",
+      "activity": "12 tháng qua",
+      "commits": "Số commit",
+      "noWork": "Chưa liên kết công việc",
+      "noActivity": "Không có kho mã để hiển thị hoạt động",
+      "shared": "Kho mã chung: số commit tính mọi người đóng góp",
+      "missing": "GitHub không còn hiển thị kho mã này từ {date}. Số liệu là của trước đó.",
+      "notRead": "Chúng tôi chưa đọc hoạt động của kho mã này.",
+      "activeWeeks": "Có commit trong {count, number} trên {weeks, number} tuần",
+      "noCommits": "Không có commit trên nhánh chính trong 12 tháng",
+      "versions": "{count, plural, other {# phiên bản}}",
+      "chosenWeek": "Tuần đã chọn: {commits, plural, =0 {không có commit} other {# commit}}{versions, plural, =0 {} other {, # phiên bản}}",
+      "chosenWeekNotRead": "Tuần đã chọn: chưa đọc",
+      "commitsUnit": "{count, plural, other {commit}}",
+      "lastCommit": "Commit cuối {date}",
+      "count": "{count, plural, other {# hàng}}",
+      "countFrom": "{count, plural, other {# hàng}} có tài trợ từ {source}",
+      "noneFromSource": "Không có hàng nào có tài trợ từ nguồn này. Các khoản tài trợ của nguồn này liên kết với một ứng dụng ở trên.",
+      "showAll": "Hiển thị tất cả {count, number}",
+      "nothing": "Không có kho mã hay khoản tài trợ nào để liệt kê."
+    },
+    "from": {
+      "title": "Thông tin này đến từ đâu",
+      "read": "Đọc ngày {date}",
+      "notRead": "Chưa đọc",
+      "unavailable": "Hiện không đọc được, nên các khoản tài trợ của nguồn này không có ở đây",
+      "outOfDate": "Đáng lẽ nguồn này đã được đọc lại, nên số liệu có thể đã cũ.",
+      "github": "Kho mã công khai, không tính bản fork: commit và phiên bản",
+      "repositoriesNotRead": "{count, plural, other {# kho mã chưa được đọc}}",
+      "leaderboard": "Bảng xếp hạng ứng dụng, {days, number} ngày",
+      "leaderboardAbout": "Giao dịch và thứ hạng của từng ứng dụng",
+      "generated": "Số liệu của {source} ngày {date}"
     }
   },
   "entityRecord": {

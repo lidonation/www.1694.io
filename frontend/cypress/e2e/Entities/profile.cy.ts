@@ -176,6 +176,7 @@ const managerAnswer = (managers: object[], extra: object = {}) => ({
   secondManager: null,
   ...extra,
 });
+// Profile, Body of work and Record; a manager also gets Edit details and Linked wallets.
 const sectionLinks = () => cy.get('nav[aria-label="Entity sections"] a');
 const fitsAt = (width: number) =>
   cy
@@ -226,7 +227,7 @@ describe('more than one manager (#620)', () => {
           'Kijani Labs is managed by accounts whose claims a person at Lido Nation approved. If you also work for Kijani Labs, you can ask to manage it too: your claim is checked the same way, and no one loses access.',
         );
         cy.contains('main a', 'Claim this profile').should('not.exist');
-        sectionLinks().should('have.length', 2);
+        sectionLinks().should('have.length', 3);
         cy.injectAxe();
         motionSettled();
         cy.checkA11y('main', wcagAaScan);
@@ -257,7 +258,7 @@ describe('more than one manager (#620)', () => {
             'Joseph Mwangi, CTO, manages Kijani Labs with you from 5 December 2026.',
           );
         cy.contains('h2', 'Your claim was approved').should('be.visible');
-        sectionLinks().should('have.length', 4);
+        sectionLinks().should('have.length', 5);
         cy.injectAxe();
         motionSettled();
         cy.checkA11y('main', wcagAaScan);
@@ -283,7 +284,7 @@ describe('more than one manager (#620)', () => {
             'Removed by Lido Nation on 5 December 2026. The reason, in the reviewer’s words: “Raised in a dispute: Amina left Kijani Labs in November.”',
           );
         cy.contains('h2', 'You do not manage this profile').should('not.exist');
-        sectionLinks().should('have.length', 2);
+        sectionLinks().should('have.length', 3);
         cy.injectAxe();
         motionSettled();
         cy.checkA11y('main', wcagAaScan);
@@ -338,7 +339,7 @@ describe('more than one manager (#620)', () => {
       cy.wait('@leave');
       cy.location('pathname').should('equal', managedPath);
       cy.contains('h2', 'You do not manage this profile').should('be.visible');
-      sectionLinks().should('have.length', 2);
+      sectionLinks().should('have.length', 3);
       cy.get('main form').should('not.exist');
       cy.contains('main', 'Claimed · wallet linked').should('be.visible');
       // No full page load happened.
@@ -409,7 +410,7 @@ describe('more than one manager (#620)', () => {
         'have.length',
         2,
       );
-      sectionLinks().should('have.length', 2);
+      sectionLinks().should('have.length', 3);
       waitForReveal();
       motionSettled();
       cy.checkA11y('main', wcagAaScan);
