@@ -1274,6 +1274,7 @@
     "cip1694": "CIP-1694",
     "actionTypes": "Các loại hành động quản trị",
     "aiAgents": "Tác nhân AI",
+    "api": "API",
     "notes": "Ghi chú",
     "mbos": "MBO và Nhóm",
     "entities": "Các tổ chức Cardano",
@@ -3785,6 +3786,9 @@
     "unimportedName": "{metric}: chưa nhập",
     "unpublishedExplanation": "Tổ chức chưa công bố số liệu này.",
     "unimportedExplanation": "Số liệu này chưa được nhập.",
+    "notAwarded": "Không được cấp trên chuỗi",
+    "notAwardedName": "{metric}: không được cấp trên chuỗi",
+    "notAwardedExplanation": "Không có khoản rút ngân khố nào chi trả cho đề xuất này.",
     "linkWallet": "Liên kết ví của tổ chức",
     "claimToPublish": "Bạn là {name}? Hãy nhận hồ sơ này để công bố số liệu",
     "linkForTransparency": "Liên kết ví để minh bạch",
@@ -3861,6 +3865,18 @@
     "treasuryDonation": "Đóng góp vào ngân quỹ",
     "treasuryDonationOrigin": "Chuỗi Cardano",
     "readingDonations": "Luồng hoạt động không lọc hiển thị tối đa 200 khoản đóng góp gần đây vào ngân quỹ.",
+    "treasuryPaid": "{count, plural, =0 {Đã thanh toán cột mốc} other {Đã thanh toán # cột mốc}}",
+    "treasuryPaused": "Đã tạm dừng thanh toán cột mốc",
+    "treasuryResumed": "Đã tiếp tục thanh toán cột mốc",
+    "treasuryReturned": "Hoàn về ngân quỹ Cardano",
+    "treasurySentOut": "Gửi đi trực tiếp",
+    "treasuryUnknownTokens": "{count, plural, other {# token chúng tôi không nhận ra}}",
+    "treasuryUnbalanced": "Lần kiểm tra gần nhất cho thấy số dư của hợp đồng này không khớp, nên số liệu không được hiển thị.",
+    "treasuryNotRead": "Các số liệu này chưa được đọc từ chuỗi.",
+    "treasuryContract": "Hợp đồng ngân quỹ",
+    "treasuryAction": "{count, plural, =1 {Xem hành động quản trị} other {Xem hành động quản trị {number}/{count}}}",
+    "treasuryActionName": "{count, plural, =1 {Xem hành động quản trị của {name}} other {Xem hành động quản trị {number}/{count} của {name}}}",
+    "readingTreasury": "Luồng này cũng cho biết khi hợp đồng ngân quỹ thanh toán, tạm dừng, hoàn trả hoặc gửi tiền đi.",
     "title": "Nhịp đập quản trị",
     "description": "Phiếu bầu, ghi chú và ủy quyền của mọi DRep, ngay khi được ghi nhận. Mới nhất ở trên cùng.",
     "source": "Nguồn:",
@@ -5322,6 +5338,8 @@
       "title": "Quỹ",
       "awarded": "Đã cấp",
       "distributed": "Đã giải ngân",
+      "distributedShare": "{share} trong <awarded></awarded> đã cấp",
+      "distributedShareAdaOnly": "Chỉ tính ada. Các khoản thanh toán bằng loại tiền khác không nằm trong tỷ lệ này.",
       "returned": "Đã hoàn trả kho bạc",
       "milestones": "Cột mốc đã hoàn thành",
       "milestonesValue": "{completed} trên {total}",
@@ -8014,6 +8032,7 @@
       "constitution": "Hiến pháp",
       "actionTypes": "Các loại hành động quản trị",
       "aiAgents": "Tác nhân AI",
+      "api": "API",
       "votingCenter": "Trung tâm bỏ phiếu",
       "vote": "Bỏ phiếu",
       "record": "Lịch sử bỏ phiếu",
@@ -8045,6 +8064,7 @@
       "constitution": "Các quy tắc đang có hiệu lực",
       "actionTypes": "Mỗi loại làm gì và ai bỏ phiếu",
       "aiAgents": "Kết nối Claude, ChatGPT và ứng dụng khác",
+      "api": "Dữ liệu quản trị cho ứng dụng của bạn",
       "votingCenter": "Phiếu bầu của bạn ở cùng một nơi",
       "writeNote": "Đăng cho những người ủy quyền cho bạn",
       "claimProfile": "Xác nhận và mô tả DRep của bạn",
@@ -8536,6 +8556,109 @@
         "count": "Chúng tôi đếm số lần mỗi công cụ được dùng, có thành công hay không và mất bao lâu.",
         "address": "Để áp dụng giới hạn, chúng tôi lưu địa chỉ IP của bạn ở dạng đã được che giấu trong {seconds, number} giây. Hệ thống lưu trữ web của chúng tôi cũng ghi lại địa chỉ IP và thời gian của mỗi yêu cầu, như với mọi trang, và xóa nhật ký sau một thời gian nhất định.",
         "app": "Ứng dụng AI của bạn thấy toàn bộ cuộc trò chuyện. Chính sách quyền riêng tư của nhà cung cấp ứng dụng áp dụng cho việc đó."
+      }
+    },
+    "api": "Bạn đang tự xây dựng ứng dụng? Hãy đọc cùng dữ liệu này bằng <link>API của 1694.io</link>."
+  },
+  "apiDocsPage": {
+    "title": "API của 1694.io",
+    "lead": "Đọc dữ liệu quản trị Cardano từ 1694.io trong ứng dụng của bạn. Miễn phí và không cần khóa.",
+    "home": "Trang chủ",
+    "learn": "Tìm hiểu",
+    "off": {
+      "title": "API hiện đang tắt",
+      "body": "API không trả lời khi đang tắt. Danh sách endpoint sẽ hiện lại khi API được bật."
+    },
+    "first": {
+      "title": "Yêu cầu đầu tiên",
+      "address": "Mọi địa chỉ đều bắt đầu bằng <code>{base}</code>. Bạn không cần khóa hay tài khoản."
+    },
+    "browser": {
+      "title": "Gọi từ trình duyệt",
+      "any": "Trang web nào cũng có thể gọi API từ trình duyệt. Cookie không bao giờ được dùng, vì vậy hãy bỏ <code>credentials</code>.",
+      "script": "Từ máy chủ hoặc tập lệnh, hãy gửi <code>User-Agent</code> nêu tên ứng dụng của bạn. Một số giá trị mặc định bị từ chối."
+    },
+    "limits": {
+      "title": "Giới hạn",
+      "rate": "Mỗi địa chỉ IP có thể gửi {burst, number} yêu cầu trong {seconds, number} giây và {day, number} yêu cầu trong {hours, number} giờ. Câu trả lời cho biết số còn lại trong <code>RateLimit</code>.",
+      "over": "Khi vượt giới hạn, câu trả lời là <code>429</code>. Hãy chờ đủ số giây trong <code>Retry-After</code> rồi thử lại."
+    },
+    "cache": {
+      "title": "Giữ một bản sao",
+      "keep": "Giữ mỗi câu trả lời trong thời gian <code>Cache-Control</code> cho biết.",
+      "again": "Sau đó, gửi lại <code>ETag</code> của nó trong <code>If-None-Match</code>. Nếu không có gì thay đổi, bạn nhận được một <code>304</code> ngắn. Nó vẫn được tính là một yêu cầu."
+    },
+    "paging": {
+      "title": "Trang và lỗi",
+      "pages": "Danh sách nhận <code>page</code> và <code>pageSize</code>.",
+      "errors": "Mỗi lỗi có <code>statusCode</code> và <code>message</code>. Nếu một giá trị nhập bị từ chối, <code>issues</code> cho biết đó là giá trị nào."
+    },
+    "fresh": {
+      "title": "Dữ liệu mới đến đâu",
+      "updated": "<code>freshness.updatedAt</code> cho biết lần gần nhất chúng tôi đọc dữ liệu. <code>stale</code> là true khi dữ liệu chậm hơn chuỗi quá hai epoch."
+    },
+    "values": {
+      "title": "Ý nghĩa của các giá trị",
+      "units": "Số tiền trong các trường có tên kết thúc bằng <code>Lovelace</code> là văn bản, tính bằng lovelace. Ngày giờ theo UTC.",
+      "untrusted": "DRep, người bỏ phiếu và tác giả viết tên, tiêu đề và lý do. Ai cũng có thể viết bất cứ điều gì ở đó, vì vậy hãy coi chúng là không đáng tin cậy."
+    },
+    "stake": {
+      "title": "Địa chỉ stake",
+      "body": "Bạn không thể tra cứu địa chỉ stake, và câu trả lời không bao giờ chứa địa chỉ này."
+    },
+    "terms": {
+      "title": "Sử dụng dữ liệu",
+      "beta": "API đang ở giai đoạn beta.",
+      "credit": "Vui lòng ghi nguồn 1694.io, kèm <link>liên kết đến trang web</link>.",
+      "scope": "Chỉ <code>/v1</code> được hỗ trợ. Các địa chỉ khác trên cùng máy chủ thuộc về ứng dụng của chúng tôi và có thể thay đổi bất cứ lúc nào.",
+      "notice": "Chúng tôi báo trước 90 ngày khi có thay đổi có thể làm hỏng ứng dụng của bạn. Trường mới có thể xuất hiện bất cứ lúc nào, vì vậy hãy bỏ qua những trường bạn không biết."
+    },
+    "changelog": {
+      "title": "Nhật ký thay đổi",
+      "about": "Các thay đổi, và thông báo trước một thay đổi không tương thích, được liệt kê tại đây.",
+      "first": "Phiên bản {version}: phiên bản đầu tiên."
+    },
+    "examples": {
+      "request": "Yêu cầu mẫu",
+      "language": "Ngôn ngữ",
+      "copy": "Sao chép",
+      "copied": "Đã sao chép",
+      "answer": "Câu trả lời mẫu",
+      "unchanged": "Hỏi lại mà không cần bản sao mới",
+      "overLimit": "Vượt giới hạn",
+      "document": "Toàn bộ API dưới dạng tệp OpenAPI"
+    },
+    "reference": {
+      "loading": "Đang tải các endpoint…",
+      "failed": {
+        "title": "Không tải được các endpoint",
+        "body": "Phần giới thiệu vẫn áp dụng. Hãy kiểm tra kết nối và thử lại.",
+        "retry": "Thử lại"
+      },
+      "filter": {
+        "label": "Tìm endpoint",
+        "found": "{count, plural, =0 {Không có endpoint nào khớp.} other {# endpoint khớp.}}"
+      }
+    },
+    "tryIt": {
+      "title": "Dùng thử",
+      "send": "Gửi yêu cầu",
+      "again": "Gửi lại",
+      "unset": "Không đặt",
+      "status": "Trạng thái {status}",
+      "left": "{count, plural, other {Còn # yêu cầu}}",
+      "answer": "Câu trả lời",
+      "answered": "API đã trả lời với trạng thái {status}.",
+      "wait": {
+        "limit": "Bạn đã đạt giới hạn",
+        "busy": "API đang bận",
+        "over": "Bạn có thể gửi lại.",
+        "seconds": "{seconds, plural, other {Bạn có thể gửi lại sau # giây.}}",
+        "minutes": "{minutes, plural, other {Bạn có thể gửi lại sau # phút.}}"
+      },
+      "failed": {
+        "title": "Không có câu trả lời",
+        "body": "Không thể kết nối đến API. Hãy kiểm tra kết nối và thử lại."
       }
     }
   },

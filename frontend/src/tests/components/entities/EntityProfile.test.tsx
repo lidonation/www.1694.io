@@ -680,6 +680,79 @@ describe('entity profile', () => {
     ).toHaveLength(1);
   });
 
+  const paidOut = (awarded: object, distributed: object) =>
+    profile({
+      ...kijani,
+      awardedTotals: undefined,
+      funds: {
+        kind: 'figures',
+        awarded,
+        distributed,
+        returned: { kind: 'not published' },
+      } as typeof kijani.funds,
+    });
+  const onChain = { kind: 'on chain', readAt: '2026-12-30' };
+  const paidShare = () => document.querySelector('[data-distributed-share]');
+
+  test('funds: a bar shows how much of the awarded ada was distributed', () => {
+    paidOut(
+      { kind: 'amount', amount: '3126000000000', source: onChain },
+      { kind: 'amount', amount: '2589420000000', source: onChain },
+    );
+    const distributed = screen.getByRole('region', { name: 'Distributed' });
+    expect(paidShare()).toHaveTextContent('82.8% of ₳ 3,126,000.00 awarded');
+    const bar = distributed.querySelector('progress')!;
+    expect(bar.value / bar.max).toBeCloseTo(0.8283, 4);
+    expect(paidShare()).not.toHaveTextContent('other currencies');
+  });
+
+  test('funds: the share leaves out payments in other currencies and says so', () => {
+    paidOut(
+      { kind: 'amount', amount: '100000000', source: onChain },
+      {
+        kind: 'amount',
+        amount: '48000000',
+        source: onChain,
+        tokens: [{ ticker: 'USDCx', amount: '9.5' }],
+      },
+    );
+    expect(paidShare()).toHaveTextContent(
+      'Counts ada only. Payments in other currencies are not in this share.',
+    );
+  });
+
+  test('funds: an almost complete payout is not rounded up to 100%', () => {
+    paidOut(
+      { kind: 'amount', amount: '100000000', source: onChain },
+      { kind: 'amount', amount: '99990000', source: onChain },
+    );
+    expect(paidShare()).toHaveTextContent('99.9% of');
+  });
+
+  const amount = (value: string, rest = {}) => ({
+    kind: 'amount',
+    amount: value,
+    source: onChain,
+    ...rest,
+  });
+  test.each([
+    ['no awarded amount', { kind: 'not published' }, amount('5')],
+    [
+      'nothing distributed is published',
+      amount('5'),
+      { kind: 'not published' },
+    ],
+    ['more was distributed than awarded', amount('5'), amount('6')],
+    [
+      'the two leave out different shared actions',
+      amount('5', { excludesShared: 1 }),
+      amount('4'),
+    ],
+  ])('funds: no bar when %s', (_, awarded, distributed) => {
+    paidOut(awarded, distributed);
+    expect(paidShare()).toBeNull();
+  });
+
   test('funds: actions shared with other recipients are named beside each total', () => {
     profile({
       ...kijani,

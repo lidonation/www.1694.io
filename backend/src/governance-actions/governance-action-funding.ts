@@ -30,6 +30,7 @@ function published<
   figure:
     | T
     | { availability: 'not imported' | 'not published'; reason: string }
+    | { availability: 'not awarded'; reason: string }
     | undefined,
   fallback: string,
 ): T | ReturnType<typeof unpublished> {

@@ -31,7 +31,10 @@ export interface EpochPoint {
 export type AnchorCheck = 'match' | 'mismatch' | 'unreachable';
 type Unpublished = { availability: 'not published'; reason: string };
 type Figure =
-  | Exclude<ProposalFigure, { availability: 'not published' | 'not imported' }>
+  | Exclude<
+      ProposalFigure,
+      { availability: 'not published' | 'not imported' | 'not awarded' }
+    >
   | Unpublished;
 type ReturnFigure =
   | Exclude<

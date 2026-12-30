@@ -1274,6 +1274,7 @@
     "cip1694": "CIP-1694",
     "actionTypes": "Arten von Governance-Aktionen",
     "aiAgents": "KI-Agenten",
+    "api": "API",
     "notes": "Notizen",
     "mbos": "MBOs & Gruppen",
     "entities": "Cardano-Organisationen",
@@ -3785,6 +3786,9 @@
     "unimportedName": "{metric}: noch nicht importiert",
     "unpublishedExplanation": "Die Organisation hat diese Zahl nicht veröffentlicht.",
     "unimportedExplanation": "Diese Zahl wurde noch nicht importiert.",
+    "notAwarded": "Keine Bewilligung auf der Chain",
+    "notAwardedName": "{metric}: keine Bewilligung auf der Chain",
+    "notAwardedExplanation": "Keine Auszahlung aus der Treasury finanziert diesen Vorschlag.",
     "linkWallet": "Wallet der Organisation verknüpfen",
     "claimToPublish": "Sind Sie {name}? Beanspruchen Sie dieses Profil, um die Zahl zu veröffentlichen",
     "linkForTransparency": "Für Transparenz ein Wallet verknüpfen",
@@ -3861,6 +3865,18 @@
     "treasuryDonation": "Spende an die Schatzkammer",
     "treasuryDonationOrigin": "Cardano-Blockchain",
     "readingDonations": "Der ungefilterte Puls zeigt bis zu 200 aktuelle Spenden an die Schatzkammer.",
+    "treasuryPaid": "{count, plural, =0 {Meilensteine bezahlt} one {# Meilenstein bezahlt} other {# Meilensteine bezahlt}}",
+    "treasuryPaused": "Meilensteinzahlungen pausiert",
+    "treasuryResumed": "Meilensteinzahlungen wieder aufgenommen",
+    "treasuryReturned": "An die Cardano-Treasury zurückgezahlt",
+    "treasurySentOut": "Direkt versendet",
+    "treasuryUnknownTokens": "{count, plural, one {# Token, den wir nicht kennen} other {# Token, die wir nicht kennen}}",
+    "treasuryUnbalanced": "Bei der letzten Prüfung ging die Rechnung dieses Vertrags nicht auf, daher werden seine Zahlen nicht angezeigt.",
+    "treasuryNotRead": "Diese Zahlen wurden noch nicht aus der Chain gelesen.",
+    "treasuryContract": "Treasury-Vertrag",
+    "treasuryAction": "{count, plural, one {Governance-Aktion ansehen} other {Governance-Aktion {number} von {count} ansehen}}",
+    "treasuryActionName": "{count, plural, one {Governance-Aktion für {name} ansehen} other {Governance-Aktion {number} von {count} für {name} ansehen}}",
+    "readingTreasury": "Er zeigt auch, wann ein Treasury-Vertrag Geld auszahlt, pausiert, zurückzahlt oder versendet.",
     "title": "Governance-Puls",
     "description": "Abstimmungen, Notizen und Delegationen aller DReps, sobald sie erfasst sind. Neueste zuerst.",
     "source": "Quelle:",
@@ -5322,6 +5338,8 @@
       "title": "Mittel",
       "awarded": "Bewilligt",
       "distributed": "Ausgezahlt",
+      "distributedShare": "{share} von <awarded></awarded> bewilligt",
+      "distributedShareAdaOnly": "Zählt nur Ada. Zahlungen in anderen Währungen sind in diesem Anteil nicht enthalten.",
       "returned": "An die Treasury zurückgegeben",
       "milestones": "Abgeschlossene Meilensteine",
       "milestonesValue": "{completed} von {total}",
@@ -8014,6 +8032,7 @@
       "constitution": "Verfassung",
       "actionTypes": "Arten von Governance-Aktionen",
       "aiAgents": "KI-Agenten",
+      "api": "API",
       "votingCenter": "Abstimmungszentrum",
       "vote": "Abstimmen",
       "record": "Abstimmungsverlauf",
@@ -8045,6 +8064,7 @@
       "constitution": "Die geltenden Regeln",
       "actionTypes": "Was jede Art bewirkt und wer abstimmt",
       "aiAgents": "Claude, ChatGPT und andere verbinden",
+      "api": "Governance-Daten für Ihre eigene App",
       "votingCenter": "Deine Stimmen an einem Ort",
       "writeNote": "Für deine Delegierenden veröffentlichen",
       "claimProfile": "Deinen DRep beanspruchen und beschreiben",
@@ -8536,6 +8556,109 @@
         "count": "Wir zählen, wie oft jedes Werkzeug genutzt wird, ob es funktioniert hat und wie lange es gedauert hat.",
         "address": "Für die Begrenzung speichern wir Ihre IP-Adresse {seconds, number} Sekunden lang in unkenntlich gemachter Form. Unser Hosting protokolliert außerdem wie bei jeder Seite die IP-Adresse und die Zeit jeder Anfrage und löscht das Protokoll nach begrenzter Zeit.",
         "app": "Ihre KI-App sieht Ihr gesamtes Gespräch. Dafür gilt die Datenschutzerklärung ihres Anbieters."
+      }
+    },
+    "api": "Bauen Sie eine eigene App? Lesen Sie dieselben Daten mit der <link>1694.io-API</link>."
+  },
+  "apiDocsPage": {
+    "title": "1694.io-API",
+    "lead": "Lesen Sie Cardano-Governance-Daten von 1694.io in Ihrer eigenen App. Das ist kostenlos, und Sie brauchen keinen Schlüssel.",
+    "home": "Startseite",
+    "learn": "Lernen",
+    "off": {
+      "title": "Die API ist gerade ausgeschaltet",
+      "body": "Solange sie aus ist, antwortet sie nicht. Die Liste der Endpunkte erscheint wieder, sobald sie an ist."
+    },
+    "first": {
+      "title": "Ihre erste Anfrage",
+      "address": "Jede Adresse beginnt mit <code>{base}</code>. Sie brauchen weder einen Schlüssel noch ein Konto."
+    },
+    "browser": {
+      "title": "Aufrufe aus dem Browser",
+      "any": "Jede Website kann die API aus dem Browser aufrufen. Cookies werden nie verwendet, lassen Sie <code>credentials</code> also weg.",
+      "script": "Senden Sie von einem Server oder Skript aus einen <code>User-Agent</code>, der Ihre App nennt. Manche Standardwerte werden abgelehnt."
+    },
+    "limits": {
+      "title": "Grenzen",
+      "rate": "Jede IP-Adresse kann {burst, number} Anfragen in {seconds, number} Sekunden senden und {day, number} in {hours, number} Stunden. Was übrig ist, steht in den Antworten unter <code>RateLimit</code>.",
+      "over": "Über der Grenze ist die Antwort ein <code>429</code>. Warten Sie so viele Sekunden, wie in <code>Retry-After</code> steht, und versuchen Sie es dann erneut."
+    },
+    "cache": {
+      "title": "Eine Kopie behalten",
+      "keep": "Behalten Sie jede Antwort so lange, wie <code>Cache-Control</code> angibt.",
+      "again": "Senden Sie danach ihren <code>ETag</code> als <code>If-None-Match</code> zurück. Hat sich nichts geändert, erhalten Sie ein kurzes <code>304</code>. Es zählt trotzdem als Anfrage."
+    },
+    "paging": {
+      "title": "Seiten und Fehler",
+      "pages": "Listen nehmen <code>page</code> und <code>pageSize</code> an.",
+      "errors": "Ein Fehler hat einen <code>statusCode</code> und eine <code>message</code>. Wurde eine Eingabe abgelehnt, steht in <code>issues</code>, welche."
+    },
+    "fresh": {
+      "title": "Wie aktuell die Daten sind",
+      "updated": "<code>freshness.updatedAt</code> sagt, wann wir die Daten zuletzt gelesen haben. <code>stale</code> ist wahr, wenn sie mehr als zwei Epochen hinter der Chain liegen."
+    },
+    "values": {
+      "title": "Was die Werte bedeuten",
+      "units": "Beträge in Feldern, die auf <code>Lovelace</code> enden, sind Text und stehen in Lovelace. Datumsangaben sind in UTC.",
+      "untrusted": "Namen, Titel und Begründungen schreiben DReps, Abstimmende und Autoren. Dort kann jeder alles schreiben. Behandeln Sie diese Texte als nicht vertrauenswürdig."
+    },
+    "stake": {
+      "title": "Stake-Adressen",
+      "body": "Sie können keine Stake-Adresse nachschlagen, und Antworten enthalten nie eine."
+    },
+    "terms": {
+      "title": "Die Daten verwenden",
+      "beta": "Die API ist in der Beta-Phase.",
+      "credit": "Bitte nennen Sie 1694.io als Quelle, mit einem <link>Link zur Website</link>.",
+      "scope": "Nur <code>/v1</code> wird unterstützt. Andere Adressen auf demselben Host gehören zu unserer App und können sich jederzeit ändern.",
+      "notice": "Eine Änderung, die Ihre App stören kann, kündigen wir 90 Tage vorher an. Neue Felder können jederzeit hinzukommen. Ignorieren Sie Felder, die Sie nicht kennen."
+    },
+    "changelog": {
+      "title": "Änderungsprotokoll",
+      "about": "Hier stehen die Änderungen und die Ankündigungen vor einer inkompatiblen Änderung.",
+      "first": "Version {version}: die erste Version."
+    },
+    "examples": {
+      "request": "Beispielanfrage",
+      "language": "Sprache",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "answer": "Beispielantwort",
+      "unchanged": "Erneut fragen, ohne neue Kopie",
+      "overLimit": "Über der Grenze",
+      "document": "Die ganze API als OpenAPI-Datei"
+    },
+    "reference": {
+      "loading": "Endpunkte werden geladen…",
+      "failed": {
+        "title": "Die Endpunkte wurden nicht geladen",
+        "body": "Die Einführung gilt weiterhin. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+        "retry": "Erneut versuchen"
+      },
+      "filter": {
+        "label": "Endpunkt suchen",
+        "found": "{count, plural, =0 {Kein Endpunkt passt.} one {# Endpunkt passt.} other {# Endpunkte passen.}}"
+      }
+    },
+    "tryIt": {
+      "title": "Ausprobieren",
+      "send": "Anfrage senden",
+      "again": "Erneut senden",
+      "unset": "Nicht gesetzt",
+      "status": "HTTP-Status {status}",
+      "left": "{count, plural, one {# Anfrage übrig} other {# Anfragen übrig}}",
+      "answer": "Antwort",
+      "answered": "Die API hat mit Status {status} geantwortet.",
+      "wait": {
+        "limit": "Sie haben die Grenze erreicht",
+        "busy": "Die API ist ausgelastet",
+        "over": "Sie können wieder senden.",
+        "seconds": "{seconds, plural, one {Sie können in # Sekunde wieder senden.} other {Sie können in # Sekunden wieder senden.}}",
+        "minutes": "{minutes, plural, one {Sie können in # Minute wieder senden.} other {Sie können in # Minuten wieder senden.}}"
+      },
+      "failed": {
+        "title": "Keine Antwort",
+        "body": "Die API war nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
       }
     }
   },

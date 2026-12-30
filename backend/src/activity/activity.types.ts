@@ -17,6 +17,7 @@ export const ACTIVITY_KINDS = [
   'poll_response',
   'treasury_donation',
   'budget_ballot_vote',
+  'treasury_movement',
 ] as const;
 export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
 /** Feed chips: votes on actions, delegations, notes, polls, Ekklesia budget ballots. */
@@ -30,6 +31,33 @@ export interface ActivityBallot {
   href: string;
   voted: number;
   total: number;
+}
+/** What the feed shows of the tracked treasury contracts (docs/specs/864-treasury-tracking.md). */
+export const ACTIVITY_TREASURY_EVENTS = [
+  'paid',
+  'paused',
+  'resumed',
+  'returned',
+  'sent_out',
+] as const;
+export type ActivityTreasuryEvent = (typeof ACTIVITY_TREASURY_EVENTS)[number];
+/** Everything of one kind that one transaction did with treasury money. */
+export interface ActivityTreasury {
+  event: ActivityTreasuryEvent;
+  txHash: string;
+  /** Decimal amounts by asset name. Null while they cannot be shown; `unavailable` says why. */
+  amounts: { asset: string; amount: string }[] | null;
+  /** Tokens we cannot name, whose amounts are not shown. */
+  unknownTokens?: number;
+  unavailable?: 'unbalanced' | 'not-read';
+  /** Milestones paid by a payout. */
+  milestones?: number;
+  /** The projects, or the contracts for money that no project had. */
+  sources: {
+    name: string | null;
+    /** Governance actions a person confirmed for it, as `txhash#index`. */
+    actions: string[];
+  }[];
 }
 export interface PollReference {
   txHash: string;
@@ -60,6 +88,7 @@ export interface ActivityItem extends ActivityPosition {
   action?: ActivityAction;
   poll?: PollReference;
   ballot?: ActivityBallot;
+  treasury?: ActivityTreasury;
   rationale?: ActivityRationale | null;
   /** The same bounded, tag-stripped preview as the DRep Timeline. */
   preview?: string;

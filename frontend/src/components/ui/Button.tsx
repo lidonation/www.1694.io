@@ -45,6 +45,7 @@ export function Button({
   disabled,
   children,
   pendingAnnouncement,
+  focusableWhenDisabled,
   ...props
 }: ButtonProps) {
   const t = useTranslations('common');
@@ -59,7 +60,7 @@ export function Button({
         {...props}
         render={render}
         disabled={disabled || busy}
-        focusableWhenDisabled={busy}
+        focusableWhenDisabled={busy || focusableWhenDisabled}
         aria-busy={busy || undefined}
         pendingAnnouncement={pendingAnnouncement ?? t('loading')}
         className={cx(

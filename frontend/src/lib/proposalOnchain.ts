@@ -14,7 +14,7 @@ export const proposalSource = z.object({
   readAt: readDate,
 });
 const missing = z.object({
-  availability: z.enum(['not published', 'not imported']),
+  availability: z.enum(['not published', 'not imported', 'not awarded']),
   reason: z.string(),
 });
 export const proposalFigure = z.union([

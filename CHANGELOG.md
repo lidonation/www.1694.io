@@ -9,19 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Proposals of the 2025 Cardano Budget that were never funded show the ada they asked for, read from GovTool, and "No award on chain" instead of "Not imported yet"
+- An entity's page shows how much of its awarded ada has been distributed, as a bar and a percentage. There is no bar when the two totals do not cover the same awards
 - The footer links to every review screen for signed-in accounts on the reviewers' list, and to nobody else
 - The public API answers with governance actions: `GET /v1/governance-actions` lists and searches them, and `GET /v1/governance-actions/{id}` gives one with its votes and the text its author wrote. `GET /v1/openapi.json` describes every route. It is not switched on yet (#901)
 - The public API has a limit of 20 requests in 10 seconds and 5,000 in 24 hours for each client, and each answer says how much is left. Answers can be cached: for a minute while an action can still change, and for an hour once it is finished. A client that sends the `ETag` back gets a short "nothing changed" answer. Operators can turn the API on or off without a deploy, with the `public-api` setting, which is off. Requests are counted by route and result, without addresses or input (#902)
 - The public API answers with DReps, votes, the constitution and analytics: `GET /v1/dreps` lists and searches DReps, `/v1/dreps/{id}` gives one and `/v1/dreps/{id}/votes` its votes. `/v1/governance-actions/{id}/votes` lists who voted on an action. `/v1/constitution` gives the text in force and `/v1/constitution/versions` every other version. `/v1/analytics/…` has the figures on governance actions, delegation, voting bodies and DReps. A name that does not match the chain is marked, and a missing figure is null with the reason. It is not switched on yet (#903)
 - The public API also gives the entities with their awards and proposals, the funding groups and their cycles, budget proposals with the result of their poll, treasury totals by epoch, and surveys with their final result. Each amount keeps its own unit, and names its source and the day it was read. Wallets, email addresses, voters and single survey answers are not in it (#904)
+- A page for developers at `/learn/api` explains the public API and lists every endpoint, with examples in cURL, JavaScript and Python, a filter, and a form that sends a real request. Over the limit it counts down until you can send again. It follows the site's theme, reads the endpoints from the API of its own deployment, and says so while the API is off. The introduction is in all six languages; the endpoints are in English (#905)
 - Opening 1694.io without a connection shows a page in your language with a retry button instead of the browser's error, also in the installed app. A banner says when you are offline, and "A new version is available" lets you choose when to load a new release, after asking about unsaved work (#895)
 - A daily job reads a year of commits and versions from GitHub for the code that belongs to an organisation in the entity catalogue. It covers public repositories and their default branch, leaves out forks, and keeps the last figures when GitHub cannot be read. Nothing shows on the site yet (#888)
 - A daily job reads the transactions and rank of every app on the cardano.org leaderboard, over 30 and 365 days, and keeps each dated snapshot. The 30-day history since January 2026 is included. Nothing shows on the site yet (#889)
 - Each milestone on a proposal or governance action page has a part that opens to show why it was paid or paused: its acceptance criteria, the evidence with links, who approved it and when, and the reason for a pause. The text comes from Sundae's treasury site and carries the date it was read. Evidence that is not required is told apart from evidence that is missing (#875)
 - One request returns an entity's body of work: its repositories and apps with the awards linked to them, the awards without linked work, the totals of each funding source and the date each source was read. Nothing shows on the site yet (#890)
+- Pulse and the home page show when a treasury contract pays milestones, pauses or resumes them, returns money to the Cardano treasury or sends it out directly. Each item has its amount, its project and its transaction, and links to the governance action when the match is confirmed. Test projects and very small sends are left out, and no notifications are sent (#876)
 
 ### Fixed
 
+- The home page no longer falls back to a slower load when a treasury donation, survey or budget ballot is among the latest activity
 - The voting center shows each action's title, type and requested ada when you cast votes, instead of its transaction hash
 - An entity's page shows the ada each treasury withdrawal asks for
 - An entity's page shows its awarded total once, and large amounts no longer break in the middle of a number

@@ -19,6 +19,7 @@ import { TreasuryContract1798390000000 } from '../../../backend/src/migrations/1
 import { TreasuryMovements1798410000000 } from '../../../backend/src/migrations/1798410000000-TreasuryMovements';
 import { TreasuryBalanceCheck1798420000000 } from '../../../backend/src/migrations/1798420000000-TreasuryBalanceCheck';
 import { TreasurySundae1798448400000 } from '../../../backend/src/migrations/1798448400000-TreasurySundae';
+import { TreasuryPauseAmounts1798581600000 } from '../../../backend/src/migrations/1798581600000-TreasuryPauseAmounts';
 import { loadTreasuryLedger } from '../../../backend/test/treasury-ledger';
 import { DifferenceAlerts } from './difference-alerts';
 import {
@@ -184,6 +185,7 @@ describe.skipIf(!url)('the daily Sundae comparison (#874, Postgres)', () => {
       // Down and up again: the way back has to work too.
       await new TreasurySundae1798448400000().down(queryRunner);
       await new TreasurySundae1798448400000().up(queryRunner);
+      await new TreasuryPauseAmounts1798581600000().up(queryRunner);
     });
     await loadTreasuryLedger(db);
     await db.query(

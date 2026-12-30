@@ -25,6 +25,7 @@ import proposal from '../../../cypress/fixtures/proposal-detail.json';
 import publicSeo from '../../../cypress/fixtures/publicSeo.json';
 import AboutDrepsPage from '@/app/[locale]/dreps/page';
 import AgentsRoute from '@/app/[locale]/learn/ai-agents/page';
+import ApiRoute from '@/app/[locale]/learn/api/page';
 import ActionPage from '@/app/[locale]/cardano-governance-actions/[id]/detail';
 import ActionVotesPage from '@/app/[locale]/cardano-governance-actions/[id]/votes/content';
 import ActionListPage, {
@@ -465,6 +466,12 @@ const pages: Record<
     path: '/learn/ai-agents',
     depth: 3,
     page: () => AgentsRoute({ params: at('en') }),
+  },
+  API: {
+    locale: 'en',
+    path: '/learn/api',
+    depth: 3,
+    page: () => ApiRoute({ params: at('en') }),
   },
   Constitution: {
     locale: 'de',

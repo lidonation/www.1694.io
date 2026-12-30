@@ -328,6 +328,25 @@ export function agentsPageData(
   });
 }
 
+/** The endpoints are left out: the browser reads them from the API. */
+export function apiDocsPageData(
+  locale: Locale,
+  indexable: boolean,
+  labels: { home: string; learn: string; title: string; lead: string },
+) {
+  return pageGraph({
+    locale,
+    path: '/learn/api',
+    indexable,
+    name: labels.title,
+    description: labels.lead,
+    inLanguage: locale,
+    publisher: sitePublisher,
+    trail: learnTrail(labels.home, labels.learn, labels.title),
+    mainEntity: 'none',
+  });
+}
+
 /** The project activity is left out: the browser loads it after the page. */
 export function roadmapData(
   locale: Locale,

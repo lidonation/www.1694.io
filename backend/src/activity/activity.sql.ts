@@ -42,6 +42,9 @@ const feedDonations = `jsonb_to_recordset($15::jsonb) AS t(id text,timestamp tim
 /** Frozen Ekklesia ballot entries, read from local data by the caller and already filtered by DRep. */
 const feedBallots = (parameter: number) =>
   `jsonb_to_recordset($${parameter}::jsonb) AS b(id text,drep_id text,at timestamptz,ballot jsonb)`;
+/** What the treasury contracts did, read from local data by the caller, who also adds the details. */
+const feedTreasury = (parameter: number) =>
+  `jsonb_to_recordset($${parameter}::jsonb) AS m(id text,at timestamptz)`;
 const votePredicate = `v.block_time IS NOT NULL AND ${kindEnabled('va')}`;
 const noteIdentity = `COALESCE(NULLIF(s."voterId",''),NULLIF(s.drep_bech32,''))`;
 /** The DRep filter ($11) holds every encoding of one ID: a signature keeps the one its wallet gave. */
@@ -124,6 +127,7 @@ export function activitySourceSql(
   drepFiltered = false,
   includePolls = false,
   ballotParameter: number | null = null,
+  treasuryParameter: number | null = null,
 ): string {
   const delegationSince = utcDay(since);
   let windowSql = '';
@@ -208,6 +212,14 @@ export function activitySourceSql(
       ${epochAt('b.at')}, b.drep_id, jsonb_build_object('ballot',b.ballot), NULL::numeric
     FROM ${feedBallots(ballotParameter)}`
     }
+    ${
+      treasuryParameter === null
+        ? ''
+        : `UNION ALL
+    SELECT (extract(epoch FROM m.at) * 1000000)::bigint, 'treasury_movement', m.id, m.at,
+      ${epochAt('m.at')}, NULL::text, '{}'::jsonb, NULL::numeric
+    FROM ${feedTreasury(treasuryParameter)}`
+    }
   ), filtered AS (
     SELECT * FROM raw_events WHERE kind <> 'delegation' OR $2::numeric IS NULL OR amount IS NULL OR amount >= $2::numeric
   ), groups AS (
@@ -232,6 +244,7 @@ export function activityLatestSql(
   drepFiltered = false,
   includePolls = false,
   ballotParameter: number | null = null,
+  treasuryParameter: number | null = null,
 ): string {
   return `SELECT * FROM (
     (SELECT (extract(epoch FROM v.block_time) * 1000000)::bigint AS time, 'vote'::text COLLATE "C" AS kind, v.id::text COLLATE "C" AS id
@@ -257,6 +270,12 @@ export function activityLatestSql(
         ? ''
         : `UNION ALL
     (SELECT (extract(epoch FROM b.at) * 1000000)::bigint, 'budget_ballot_vote', b.id FROM ${feedBallots(ballotParameter)})`
+    }
+    ${
+      treasuryParameter === null
+        ? ''
+        : `UNION ALL
+    (SELECT (extract(epoch FROM m.at) * 1000000)::bigint, 'treasury_movement', m.id FROM ${feedTreasury(treasuryParameter)})`
     }
   ) latest ORDER BY time DESC, kind DESC, id DESC LIMIT 1`;
 }

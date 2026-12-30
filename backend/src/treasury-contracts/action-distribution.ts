@@ -34,6 +34,9 @@ export type DistributionBasis =
   | 'unknown-contract'
   | 'not-enacted';
 
+/** An action is itself the award, so its figures are never "not awarded". */
+type ActionFigure = Exclude<ProposalFigure, { availability: 'not awarded' }>;
+
 export interface ActionDistribution {
   basis: DistributionBasis;
   reading: Reading | null;
@@ -43,8 +46,8 @@ export interface ActionDistribution {
   wholeContracts: ContractFigures[];
   /** Why there is no project to show. Null for a project that could be read. */
   reason: string | null;
-  paid: ProposalFigure;
-  noMatchedContract: ProposalFigure;
+  paid: ActionFigure;
+  noMatchedContract: ActionFigure;
   returned: ProposalDetailInput['returned'];
 }
 
@@ -317,7 +320,7 @@ export function actionDistribution(
   }
   const parts = addParts(found.map(projectAda));
   const source = chainSource(record, instanceIds, readAt);
-  const measured = (value: bigint, note: string): ProposalFigure => ({
+  const measured = (value: bigint, note: string): ActionFigure => ({
     availability: 'measured',
     value: adaNumber(value),
     unit: 'ADA',

@@ -6,6 +6,7 @@ import { cx } from '@/components/ui/classes';
 import { mobileDestinations } from '@/components/layout/mobile-menu.types';
 import { Link } from '@/components/ui/Link';
 import { FigureStub } from './FigureStub';
+import { missingFigureState } from './figureValues';
 import { NotAvailable } from './TreasuryTracking';
 import { useFigureTranslations } from './useFigureTranslations';
 
@@ -16,25 +17,26 @@ export type FundingFigure =
   | MoneyProps
   | {
       missing:
-        'not-published' | 'not-imported' | 'not-decided' | 'not-available';
+        | 'not-published'
+        | 'not-imported'
+        | 'not-awarded'
+        | 'not-decided'
+        | 'not-available';
     };
 
 /** The API's own words for an amount it may not have. */
 export function fundingFigure(
   figure:
     | { value: number; currency?: string }
-    | { availability: 'not published' | 'not imported' }
+    | { availability: 'not published' | 'not imported' | 'not awarded' }
     | undefined,
 ): FundingFigure {
   if (figure && 'value' in figure)
     return { value: figure.value, currency: figure.currency };
   return {
-    missing:
-      figure &&
-      'availability' in figure &&
-      figure.availability === 'not published'
-        ? 'not-published'
-        : 'not-imported',
+    missing: missingFigureState(
+      figure && 'availability' in figure ? figure.availability : 'not imported',
+    ),
   };
 }
 

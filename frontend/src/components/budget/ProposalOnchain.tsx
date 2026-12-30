@@ -37,6 +37,7 @@ import {
   TrackingUnavailable,
   WholeContracts,
 } from './TreasuryTracking';
+import { missingFigureState } from './figureValues';
 import { useOnchainTranslations } from './useOnchainTranslations';
 import { useTrackingTranslations } from './useTrackingTranslations';
 
@@ -52,11 +53,7 @@ export function ProposalFact({
   ) : (
     <FigureStub
       metric={label}
-      state={
-        figure?.availability === 'not published'
-          ? 'not-published'
-          : 'not-imported'
-      }
+      state={missingFigureState(figure?.availability ?? 'not imported')}
     />
   );
 }
