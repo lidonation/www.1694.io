@@ -5300,6 +5300,8 @@
       "title": "Mittel",
       "awarded": "Bewilligt",
       "distributed": "Ausgezahlt",
+      "distributedShare": "{share} von <awarded></awarded> bewilligt",
+      "distributedShareAdaOnly": "Zählt nur Ada. Zahlungen in anderen Währungen sind in diesem Anteil nicht enthalten.",
       "returned": "An die Treasury zurückgegeben",
       "milestones": "Abgeschlossene Meilensteine",
       "milestonesValue": "{completed} von {total}",

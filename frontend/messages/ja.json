@@ -5300,6 +5300,8 @@
       "title": "資金",
       "awarded": "採択額",
       "distributed": "分配額",
+      "distributedShare": "採択額 <awarded></awarded> の {share}",
+      "distributedShareAdaOnly": "ada のみを数えています。他の通貨での支払いはこの割合に含まれません。",
       "returned": "トレジャリーへの返還額",
       "milestones": "完了したマイルストーン",
       "milestonesValue": "{total} 件中 {completed} 件",

@@ -5300,6 +5300,8 @@
       "title": "资金",
       "awarded": "已授予",
       "distributed": "已发放",
+      "distributedShare": "已授予 <awarded></awarded> 的 {share}",
+      "distributedShareAdaOnly": "仅计算 ada。以其他币种支付的款项不计入此比例。",
       "returned": "退回国库",
       "milestones": "已完成的里程碑",
       "milestonesValue": "{total} 个中的 {completed} 个",

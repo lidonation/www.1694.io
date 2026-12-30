@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- An entity's page shows how much of its awarded ada has been distributed, as a bar and a percentage. There is no bar when the two totals do not cover the same awards
 - The footer links to every review screen for signed-in accounts on the reviewers' list, and to nobody else
 - The public API answers with governance actions: `GET /v1/governance-actions` lists and searches them, and `GET /v1/governance-actions/{id}` gives one with its votes and the text its author wrote. `GET /v1/openapi.json` describes every route. It is not switched on yet (#901)
 - The public API has a limit of 20 requests in 10 seconds and 5,000 in 24 hours for each client, and each answer says how much is left. Answers can be cached: for a minute while an action can still change, and for an hour once it is finished. A client that sends the `ETag` back gets a short "nothing changed" answer. Operators can turn the API on or off without a deploy, with the `public-api` setting, which is off. Requests are counted by route and result, without addresses or input (#902)
