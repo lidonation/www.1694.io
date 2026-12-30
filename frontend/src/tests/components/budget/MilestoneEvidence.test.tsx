@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { ProposalOnchain } from '@/components/budget/ProposalOnchain';
 import { ActionTreasury } from '@/components/governance/GovernanceActionFunding';
@@ -16,7 +16,10 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['Date'] });
   vi.setSystemTime('2026-12-28T12:00:00Z');
 });
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 const cards = ['action', 'proposal'] as const;
 /** The four milestones paid, ready, scheduled and paused, with what Sundae says of them. */
@@ -95,7 +98,7 @@ test.each(cards)(
         /^Submitted on September 2, 2026Signed acceptance form/,
       ),
       Approvals: expect.stringMatching(
-        /^Approved on September 2, 2026Evidence reviewed and approved\.Signed with key69463ff5…bbc434fd/,
+        /^Approved on September 2, 2026Evidence reviewed and approved\.Signer’s key hash69463ff5…bbc434fd/,
       ),
     });
     await expectNoAxeViolations(container);
@@ -131,6 +134,22 @@ test('text from Sundae is never markup, and only https and IPFS addresses are li
     ['Evidence file', undefined],
   ]);
   expect(row.innerHTML).not.toMatch(/javascript:|http:\/\/example/);
+});
+
+test("copying a signer's key hash does not say that an action ID was copied", async () => {
+  const writeText = vi.fn(() => Promise.resolve());
+  vi.stubGlobal('navigator', { ...navigator, clipboard: { writeText } });
+  show();
+  const row = open('Evidence and approvals MS-1');
+  await act(async () => {
+    fireEvent.click(
+      within(row).getByRole('button', { name: 'Copy the signer’s key hash' }),
+    );
+  });
+  expect(writeText).toHaveBeenCalledWith(
+    '69463ff5fe094dd65ef41de954edf61ce3cd6d3e9861060dbbc434fd',
+  );
+  expect(within(row).getByRole('status')).toHaveTextContent(/^Copied$/);
 });
 
 test('evidence that is not required is not the same as evidence that is missing', () => {

@@ -327,7 +327,7 @@ Built in #875. Each milestone has one closed part, from [`MilestoneEvidence`](..
 
 - It gives the pause reasons, description, acceptance criteria, evidence and approvals, under "From Sundae" and the date of the reading. That is a UTC day, as on the milestone's row.
 - The description is there because many milestones have their criteria in it and an empty criteria field: 131 of 585 on 28 December 2026.
-- An approval shows its date and the signing key, because Sundae names nobody. We do not say whose key it is.
+- An approval shows its date and the signer's key hash, because Sundae names nobody. We do not say whose key it is.
 - "Reason for the pause" belongs to a milestone that the chain says is paused. On any other it is "Reason for an earlier pause".
 - The text is plain text. An address is a link only when it is `https` or IPFS, and IPFS opens through our own gateway. Any other address is left out, and its name stays.
 - The API sends it as `evidence` on each contract of `distribution`, from [`milestone-evidence.ts`](../../backend/src/treasury-contracts/milestone-evidence.ts): null while Sundae has never been read, and no entry for a milestone that Sundae does not list. It has no part in any figure. The addresses in it are not checked.
