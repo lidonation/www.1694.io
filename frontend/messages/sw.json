@@ -5300,6 +5300,8 @@
       "title": "Fedha",
       "awarded": "Zilizotolewa",
       "distributed": "Zilizosambazwa",
+      "distributedShare": "{share} ya <awarded></awarded> zilizotolewa",
+      "distributedShareAdaOnly": "Inahesabu ada pekee. Malipo kwa sarafu nyingine hayamo katika sehemu hii.",
       "returned": "Zilizorejeshwa hazinani",
       "milestones": "Hatua zilizokamilika",
       "milestonesValue": "{completed} kati ya {total}",

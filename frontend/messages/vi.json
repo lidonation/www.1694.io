@@ -5300,6 +5300,8 @@
       "title": "Quỹ",
       "awarded": "Đã cấp",
       "distributed": "Đã giải ngân",
+      "distributedShare": "{share} trong <awarded></awarded> đã cấp",
+      "distributedShareAdaOnly": "Chỉ tính ada. Các khoản thanh toán bằng loại tiền khác không nằm trong tỷ lệ này.",
       "returned": "Đã hoàn trả kho bạc",
       "milestones": "Cột mốc đã hoàn thành",
       "milestonesValue": "{completed} trên {total}",

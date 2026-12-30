@@ -5300,6 +5300,8 @@
       "title": "Funds",
       "awarded": "Awarded",
       "distributed": "Distributed",
+      "distributedShare": "{share} of <awarded></awarded> awarded",
+      "distributedShareAdaOnly": "Counts ada only. Payments in other currencies are not in this share.",
       "returned": "Returned to the treasury",
       "milestones": "Milestones completed",
       "milestonesValue": "{completed} of {total}",
