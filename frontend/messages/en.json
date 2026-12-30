@@ -5451,6 +5451,7 @@
     "week": {
       "label": "Week to read out",
       "reading": "Week of {date}: {commits, plural, =0 {no commits} one {# commit} other {# commits}} in {repositories, plural, =0 {the entity’s own repositories} one {# of the entity’s own repositories} other {# of the entity’s own repositories}}{versions, plural, =0 {} one {, # version} other {, # versions}}.",
+      "notRead": "Week of {date}: not read yet.",
       "note": "Weeks start on Monday (UTC). The last one may not be over yet. Shared repositories are left out."
     },
     "table": {

@@ -5451,6 +5451,7 @@
     "week": {
       "label": "Woche zum Ablesen",
       "reading": "Woche ab {date}: {commits, plural, =0 {keine Commits} one {# Commit} other {# Commits}} in {repositories, plural, =0 {den eigenen Repositorys der Organisation} one {# eigenen Repository der Organisation} other {# eigenen Repositorys der Organisation}}{versions, plural, =0 {} one {, # Version} other {, # Versionen}}.",
+      "notRead": "Woche ab {date}: noch nicht gelesen.",
       "note": "Wochen beginnen am Montag (UTC). Die letzte ist vielleicht noch nicht vorbei. Gemeinschaftliche Repositorys zählen nicht mit."
     },
     "table": {

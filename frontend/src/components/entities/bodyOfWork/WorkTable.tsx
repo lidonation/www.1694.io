@@ -1,6 +1,6 @@
 'use client';
 
-import { useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import {
   Slider,
@@ -40,7 +40,11 @@ const previewRows = 15;
 const phoneRows = 5;
 const useWorkTranslations = () => useTranslations('entityBodyOfWork');
 
-function Work({ repository, awards }: Pick<WorkRow, 'repository' | 'awards'>) {
+// Every row is drawn again for each step of the slider, so what no week changes is memoized.
+const Work = memo(function Work({
+  repository,
+  awards,
+}: Pick<WorkRow, 'repository' | 'awards'>) {
   const t = useWorkTranslations();
   const date = useEntityDate();
   if (!repository)
@@ -85,7 +89,7 @@ function Work({ repository, awards }: Pick<WorkRow, 'repository' | 'awards'>) {
       )}
     </span>
   );
-}
+});
 
 function Activity({
   repository,
@@ -99,15 +103,18 @@ function Activity({
   highest: number;
 }) {
   const t = useWorkTranslations();
+  const weeks = useMemo(
+    () => repository && firstWeek && repositoryWeeks(repository, firstWeek),
+    [repository, firstWeek],
+  );
   if (!repository)
     return (
       <span className="type-body-small text-text-secondary">
         {t('table.noActivity')}
       </span>
     );
-  if (!repository.activity || !firstWeek)
+  if (!repository.activity || !weeks)
     return <span className="type-body-small">{t('table.notRead')}</span>;
-  const weeks = repositoryWeeks(repository, firstWeek);
   const { weeklyCommits, weeklyVersions, commits } = repository.activity;
   const reading = weeks[week];
   const versions = weeklyVersions.reduce((sum, n) => sum + n, 0);
@@ -134,7 +141,11 @@ function Activity({
   );
 }
 
-function Commits({ repository }: { repository?: WorkRepository }) {
+const Commits = memo(function Commits({
+  repository,
+}: {
+  repository?: WorkRepository;
+}) {
   const t = useWorkTranslations();
   const format = useFormatter();
   const date = useEntityDate();
@@ -155,7 +166,7 @@ function Commits({ repository }: { repository?: WorkRepository }) {
       )}
     </span>
   );
-}
+});
 
 function WeekSlider({
   work,
@@ -174,8 +185,13 @@ function WeekSlider({
     () => ownWeeks(work.repositories, firstWeek),
     [work.repositories, firstWeek],
   );
-  const reading = (at: number) =>
-    t('week.reading', { date: date(weekStart(firstWeek, at)), ...totals[at] });
+  const reading = (at: number) => {
+    const day = date(weekStart(firstWeek, at));
+    const total = totals[at];
+    return total
+      ? t('week.reading', { date: day, ...total })
+      : t('week.notRead', { date: day });
+  };
   return (
     <div className="gap-space-1 flex w-full max-w-2xl min-w-0 flex-col">
       <span aria-hidden="true" className="type-label">
@@ -269,9 +285,13 @@ export function WorkTable({
   for (const { kind } of rows) counts[kind]++;
   // Another source can have no row of the chosen kind.
   const kind = chosenKind !== 'all' && counts[chosenKind] ? chosenKind : 'all';
-  const matching = orderRows(
-    kind === 'all' ? rows : rows.filter((row) => row.kind === kind),
-    order,
+  const matching = useMemo(
+    () =>
+      orderRows(
+        kind === 'all' ? rows : rows.filter((row) => row.kind === kind),
+        order,
+      ),
+    [rows, kind, order],
   );
   const visible = expanded ? matching : matching.slice(0, previewRows);
   const showAll = () => {

@@ -5451,6 +5451,7 @@
     "week": {
       "label": "Wiki ya kusoma",
       "reading": "Wiki ya {date}: {commits, plural, =0 {hakuna commit} one {commit #} other {commit #}} katika {repositories, plural, =0 {hazina za msimbo za taasisi yenyewe} one {hazina # ya msimbo ya taasisi yenyewe} other {hazina # za msimbo za taasisi yenyewe}}{versions, plural, =0 {} one {, toleo #} other {, matoleo #}}.",
+      "notRead": "Wiki ya {date}: bado haijasomwa.",
       "note": "Wiki huanza Jumatatu (UTC). Ya mwisho huenda bado haijaisha. Hazina za msimbo za pamoja hazihesabiwi."
     },
     "table": {

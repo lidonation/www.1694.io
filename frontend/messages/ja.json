@@ -5451,6 +5451,7 @@
     "week": {
       "label": "数値を読む週",
       "reading": "{date}からの週: {repositories, plural, =0 {自らのリポジトリ} other {自らのリポジトリ #件}}で{commits, plural, =0 {コミットなし} other {コミット #件}}{versions, plural, =0 {} other {、バージョン #件}}。",
+      "notRead": "{date}からの週: まだ読み取っていません。",
       "note": "週は月曜日 (UTC) に始まります。最後の週はまだ終わっていないことがあります。共同リポジトリは含みません。"
     },
     "table": {

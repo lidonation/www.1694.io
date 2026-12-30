@@ -258,7 +258,10 @@ export function repositoryWeeks(
   });
 }
 
-/** Everything the entity's own repositories did in each week. Shared ones are not its work alone. */
+/**
+ * Everything the entity's own repositories did in each week. Shared ones are not its work alone.
+ * Null where none of them was read for that week yet, which is not "no commits".
+ */
 export function ownWeeks(
   repositories: readonly WorkRepository[],
   firstWeek: string,
@@ -268,6 +271,7 @@ export function ownWeeks(
     .map((repository) => repositoryWeeks(repository, firstWeek));
   return Array.from({ length: weeksInYear }, (_, week) => {
     const readings = own.flatMap((weeks) => weeks[week] ?? []);
+    if (own.length && !readings.length) return null;
     return {
       commits: readings.reduce((sum, { commits }) => sum + commits, 0),
       versions: readings.reduce((sum, { versions }) => sum + versions, 0),

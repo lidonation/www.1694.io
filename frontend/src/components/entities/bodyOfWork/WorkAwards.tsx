@@ -1,5 +1,6 @@
 'use client';
 
+import { memo } from 'react';
 import {
   Collapsible,
   CollapsiblePanel,
@@ -188,7 +189,7 @@ function Award({
 }
 
 /** Two awards, then the rest on request. Awards of the chosen source come first. */
-export function WorkAwards({
+export const WorkAwards = memo(function WorkAwards({
   awards,
   here,
   source,
@@ -240,4 +241,4 @@ export function WorkAwards({
       )}
     </div>
   );
-}
+});

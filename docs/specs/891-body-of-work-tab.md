@@ -24,8 +24,9 @@
 
 - **Every repository is listed**, also one without funding or commits. Leaving quiet ones out would make an entity look busier than it is. The table shows 15 rows before "Show all", and five on a phone.
 - **Weeks line up by date.** The table's year is the newest one that any repository was read for. A repository that was read earlier has no cells for the weeks since, and they read "not read yet", never "no commits". Its own commit total still covers its own 52 weeks.
-- **The week's total leaves out shared repositories**, as the API's yearly total does.
+- **The week's total leaves out shared repositories**, as the API's yearly total does. A week that none of the entity's own repositories was read for says "not read yet" there too.
 - **A link to a whole organisation** says so on each repository. It is not repeated under "Also linked to".
+- **A chosen source that a later read cannot reach** stops filtering, because its card is no longer a button.
 - **A chosen source** comes first in a row that has awards from several, so it is never hidden behind "more awards". The other awards of that row stay.
 - **An award that is only linked to an app** is in the app's card, not in the table. When a source has no other award, the table says where to look.
 - **An entity that is a funding group** has its awards on the group page, so its rows say that instead of "No funding linked", and the filter by funding is left out.

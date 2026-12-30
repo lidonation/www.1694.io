@@ -5451,6 +5451,7 @@
     "week": {
       "label": "Tuần cần xem",
       "reading": "Tuần từ {date}: {commits, plural, =0 {không có commit} other {# commit}} trong {repositories, plural, =0 {các kho mã riêng của tổ chức} other {# kho mã riêng của tổ chức}}{versions, plural, =0 {} other {, # phiên bản}}.",
+      "notRead": "Tuần từ {date}: chưa đọc.",
       "note": "Tuần bắt đầu vào thứ Hai (UTC). Tuần cuối có thể chưa kết thúc. Không tính các kho mã chung."
     },
     "table": {

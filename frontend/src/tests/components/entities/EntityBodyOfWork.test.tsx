@@ -1,4 +1,5 @@
 import {
+  act,
   fireEvent,
   render,
   screen,
@@ -43,9 +44,9 @@ const answer = (body: unknown, status = 200) =>
     'fetch',
     vi.fn(async () => new Response(JSON.stringify(body), { status })),
   );
-const withMessages = (ui: React.ReactNode) =>
+const withMessages = (ui: React.ReactNode, client = new QueryClient()) =>
   render(
-    <QueryClientProvider client={new QueryClient()}>
+    <QueryClientProvider client={client}>
       <NextIntlClientProvider
         locale="en"
         messages={en}
@@ -263,7 +264,7 @@ test('the slider reads out one week, by keyboard and in words', async () => {
   expect(row(/pragma-org\/amaru/)).toHaveTextContent('Chosen week: 90 commits');
 });
 
-test('ordering by latest commit moves the rows', async () => {
+test('ordering moves the rows', async () => {
   await view();
   fireEvent.click(screen.getByRole('button', { name: 'Most commits' }));
   expect(
@@ -274,6 +275,53 @@ test('ordering by latest commit moves the rows', async () => {
     expect.stringContaining('pragma-org/amaru'),
     expect.stringContaining('kijani/website'),
   ]);
+  fireEvent.click(screen.getByRole('button', { name: 'Latest commit' }));
+  expect(rows()[1].querySelector('a')).toHaveTextContent('kijani/indexer');
+});
+
+test('a week that was not read yet never reads as "no commits"', async () => {
+  const early = (repository: Work['repositories'][number]) => ({
+    ...repository,
+    activity: repository.activity && {
+      ...repository.activity,
+      firstWeek: '2025-12-22',
+    },
+  });
+  await view({
+    ...work,
+    repositories: work.repositories.map((repository) =>
+      repository.shared ? repository : early(repository),
+    ),
+  });
+  expect(screen.getByRole('slider')).toHaveAttribute(
+    'aria-valuetext',
+    'Week of 21 December 2026: not read yet.',
+  );
+});
+
+test('a chosen source that can no longer be read lets go of the table', async () => {
+  answer(work);
+  const client = new QueryClient();
+  withMessages(<EntityBodyOfWork profile={kijani} />, client);
+  fireEvent.click(await screen.findByRole('button', { name: /^Amaru/ }));
+  expect(rows()).toHaveLength(1);
+  answer({
+    ...work,
+    sources: {
+      ...work.sources,
+      funding: work.sources.funding.map((funding) =>
+        funding.source === 'amaru'
+          ? { source: 'amaru', availability: 'unavailable' }
+          : funding,
+      ),
+    },
+  });
+  await act(() => client.refetchQueries());
+  // Its card is no button now, so nothing could clear the filter.
+  await waitFor(() =>
+    expect(screen.queryByRole('button', { name: /^Amaru/ })).toBeNull(),
+  );
+  expect(rows()).toHaveLength(8);
 });
 
 test('a long table shows 15 rows, five on a phone, and moves focus to the first it reveals', async () => {

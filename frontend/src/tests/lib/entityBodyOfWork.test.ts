@@ -74,6 +74,24 @@ test("a week's figures leave out shared repositories", () => {
   expect(weeks[10]).toEqual({ commits: 0, versions: 0, repositories: 0 });
 });
 
+test('a week none of its own repositories was read for is unknown, not empty', () => {
+  const own = work.repositories.find(({ name }) => name === 'kijani/website')!;
+  const early = {
+    ...own,
+    activity: { ...own.activity!, firstWeek: '2025-12-22' },
+  };
+  const shared = work.repositories.find((repository) => repository.shared)!;
+  const weeks = ownWeeks([early, shared], '2025-12-29');
+  expect(weeks[50]).not.toBeNull();
+  expect(weeks[51]).toBeNull();
+  // Without a repository of its own there is nothing left to read.
+  expect(ownWeeks([shared], '2025-12-29')[51]).toEqual({
+    commits: 0,
+    versions: 0,
+    repositories: 0,
+  });
+});
+
 test('an award names all its work, but a link to an organisation names none', () => {
   const [treasury, catalyst, alpha] = work.repositories[0].awards.map(
     ({ award }) => award!,

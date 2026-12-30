@@ -46,9 +46,14 @@ function SuggestWork({ slug }: { slug: string }) {
 
 function Loaded({ work, name }: { work: EntityBodyOfWork; name: string }) {
   const t = useTranslations('entityBodyOfWork');
-  const [source, setSource] = useState<AwardSource>();
+  const [chosen, setChosen] = useState<AwardSource>();
   const rows = useMemo(() => workRows(work), [work]);
   const workOf = useMemo(() => workByAward(work), [work]);
+  // A later read can fail for the chosen source. Its card is no button then, so the filter must not stay.
+  const source = work.sources.funding.find(
+    (funding) => funding.source === chosen && funding.availability === 'read',
+  )?.source;
+  const sourceRows = useMemo(() => fromSource(rows, source), [rows, source]);
   if (nothingOnRecord(work))
     return (
       <StatePanel title={t('empty.title')} headingLevel={2}>
@@ -70,10 +75,10 @@ function Loaded({ work, name }: { work: EntityBodyOfWork; name: string }) {
       <FundingSourceCards
         sources={work.sources.funding}
         selected={source}
-        onSelect={setSource}
+        onSelect={setChosen}
       />
       <WorkTable
-        rows={fromSource(rows, source)}
+        rows={sourceRows}
         source={source}
         work={work}
         workOf={workOf}

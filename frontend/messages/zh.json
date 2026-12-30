@@ -5451,6 +5451,7 @@
     "week": {
       "label": "要查看的一周",
       "reading": "{date}起的一周：{repositories, plural, =0 {该实体自有代码库} other {# 个自有代码库}}中{commits, plural, =0 {没有提交} other {有 # 次提交}}{versions, plural, =0 {} other {，# 个版本}}。",
+      "notRead": "{date}起的一周：尚未读取。",
       "note": "每周从星期一（UTC）开始。最后一周可能尚未结束。不含共有代码库。"
     },
     "table": {
