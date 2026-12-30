@@ -5427,6 +5427,7 @@
       "title": "Used on Cardano",
       "lead": "Transactions of each app on the cardano.org leaderboard. Two apps are never added together, because one transaction can use both.",
       "none": "No app of {name} on the cardano.org leaderboard is on record here. The leaderboard counts apps, so libraries, tools and services do not appear on it.",
+      "addApp": "If {name} runs an app on Cardano mainnet, see how to <add>list the app on cardano.org</add> and <count>get its transactions counted</count>.",
       "last30": "Transactions in 30 days",
       "last365": "Transactions in 365 days",
       "rank": "Rank in 30 days",

@@ -5427,6 +5427,7 @@
       "title": "Auf Cardano genutzt",
       "lead": "Transaktionen jeder App in der Rangliste von cardano.org. Zwei Apps werden nie zusammengezählt, weil eine Transaktion beide nutzen kann.",
       "none": "Hier ist keine App von {name} in der Rangliste von cardano.org erfasst. Die Rangliste zählt Apps, deshalb kommen Bibliotheken, Werkzeuge und Dienste darin nicht vor.",
+      "addApp": "Betreibt {name} eine App im Cardano-Mainnet? Hier steht, wie man <add>die App auf cardano.org einträgt</add> und <count>ihre Transaktionen zählen lässt</count>.",
       "last30": "Transaktionen in 30 Tagen",
       "last365": "Transaktionen in 365 Tagen",
       "rank": "Rang in 30 Tagen",
