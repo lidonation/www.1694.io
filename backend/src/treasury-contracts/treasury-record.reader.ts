@@ -1,7 +1,7 @@
 import type { DataSource } from 'typeorm';
 
 /** The tracked contracts are on Mainnet, and every site reads them there (#864, "Preview"). */
-const NETWORK = 'mainnet';
+export const NETWORK = 'mainnet';
 
 /** Totals by asset, in its smallest unit. */
 export type AssetTotals = Record<string, string>;

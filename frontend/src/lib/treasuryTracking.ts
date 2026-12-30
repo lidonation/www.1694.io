@@ -14,6 +14,38 @@ const trackedMilestone = z.object({
   changedAt: instant,
   txHash: z.string().regex(/^[0-9a-f]{64}$/),
 });
+const words = z.string().nullable();
+/** What Sundae publishes about the milestones of one project (#875). */
+const projectEvidence = z.object({
+  readAt: instant,
+  // A milestone that Sundae does not list has no entry.
+  milestones: z.array(
+    z.object({
+      position: z.number().int().positive(),
+      description: words,
+      acceptanceCriteria: words,
+      evidenceRequired: z.boolean(),
+      pauseReason: words,
+      pauseResolution: words,
+      resumeReason: words,
+      submissions: z.array(
+        z.object({
+          date: instant,
+          description: words,
+          files: z.array(z.object({ label: words, url: words })),
+        }),
+      ),
+      approvals: z.array(
+        z.object({
+          decision: z.enum(['Approved', 'Rejected']),
+          reason: words,
+          signerKeyHash: z.string().regex(/^[0-9a-f]{56}$/),
+          date: instant,
+        }),
+      ),
+    }),
+  ),
+});
 /** What the chain adds to one contract entry of a proposal or an action. */
 export const trackedProjectFields = {
   /** The treasury contract. Two of them can use the same project ID. */
@@ -21,6 +53,8 @@ export const trackedProjectFields = {
   sharedWith: z.array(z.string()).optional().catch(undefined),
   // A list that cannot be read is left out; the totals beside it still stand.
   milestones: z.array(trackedMilestone).optional().catch(undefined),
+  /** Null, or left out when it cannot be read, says that Sundae could not be read. */
+  evidence: projectEvidence.nullish().catch(undefined),
 };
 
 const reading = z.object({
@@ -89,6 +123,8 @@ export const trackingFields = {
 };
 
 export type TrackedMilestone = z.infer<typeof trackedMilestone>;
+export type ProjectEvidence = z.infer<typeof projectEvidence>;
+export type MilestoneText = ProjectEvidence['milestones'][number];
 export type TreasuryReading = z.infer<typeof reading>;
 export type WholeContract = z.infer<typeof wholeContract>;
 export type LinkedContract = z.infer<typeof linkedContract>;
