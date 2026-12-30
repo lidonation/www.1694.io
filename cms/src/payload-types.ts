@@ -987,6 +987,13 @@ export interface AppEntityTieRequest {
   submitted_at?: string | null;
   state?: string | null;
   decided_at?: string | null;
+  kind?: string | null;
+  work_kind?: string | null;
+  work_ref?: string | null;
+  work_title?: string | null;
+  award_source?: string | null;
+  award_id?: string | null;
+  award_title?: string | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3303,6 +3310,13 @@ export interface AppEntityTieRequestsSelect<T extends boolean = true> {
   submitted_at?: T;
   state?: T;
   decided_at?: T;
+  kind?: T;
+  work_kind?: T;
+  work_ref?: T;
+  work_title?: T;
+  award_source?: T;
+  award_id?: T;
+  award_title?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

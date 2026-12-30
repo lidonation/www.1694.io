@@ -61,6 +61,12 @@ export type MergeBlocker =
       kind: 'wallet_links' | 'tie_requests' | 'untied_action';
       network: 'mainnet' | 'preview' | 'preprod';
       actionRef: string;
+    }
+  | {
+      /** Both entries have an open request about the same work (#892). */
+      kind: 'work_requests';
+      network: 'mainnet' | 'preview' | 'preprod';
+      work: string;
     };
 
 export type MergeComparison = {

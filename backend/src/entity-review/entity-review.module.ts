@@ -3,6 +3,8 @@ import {
   ReviewActionTiesController,
 } from './action-ties.controller';
 import { ActionTiesService } from './action-ties.service';
+import { WorkRequestsService } from './work-requests.service';
+import { EntityAwardsModule } from '../entity-registry/entity-awards.module';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { EntityReviewerPolicy } from '../auth/entity-reviewer.policy';
@@ -23,7 +25,7 @@ import { MatchReviewController } from '../treasury-matches/match-review.controll
 import { MatchReviewService } from '../treasury-matches/match-review.service';
 
 @Module({
-  imports: [ConfigModule, GatewayActionsModule],
+  imports: [ConfigModule, GatewayActionsModule, EntityAwardsModule],
   controllers: [
     EntityTieRequestsController,
     ReviewActionTiesController,
@@ -36,6 +38,7 @@ import { MatchReviewService } from '../treasury-matches/match-review.service';
   ],
   providers: [
     ActionTiesService,
+    WorkRequestsService,
     DRepLinksService,
     EntityReviewerPolicy,
     EntityReviewerGuard,

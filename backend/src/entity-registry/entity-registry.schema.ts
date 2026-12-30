@@ -109,6 +109,8 @@ const workItem = {
   shared: z.boolean().optional(),
   awards: z.array(award).optional(),
 };
+export const REPOSITORY_REF =
+  /^[a-z0-9][a-z0-9-]{0,38}\/(?!\.{1,2}$)[a-z0-9._-]{1,100}$/;
 // GitHub ignores case, so names are kept in lower case and one repository has one spelling.
 const work = z.discriminatedUnion('kind', [
   z.strictObject({
@@ -128,9 +130,7 @@ const work = z.discriminatedUnion('kind', [
   }),
   z.strictObject({
     kind: z.literal('github_repository'),
-    ref: z
-      .string()
-      .regex(/^[a-z0-9][a-z0-9-]{0,38}\/(?!\.{1,2}$)[a-z0-9._-]{1,100}$/),
+    ref: z.string().regex(REPOSITORY_REF),
     ...workItem,
   }),
   z.strictObject({
@@ -141,6 +141,12 @@ const work = z.discriminatedUnion('kind', [
   }),
 ]);
 export type EntityWork = z.infer<typeof work>;
+export const WORK_KINDS = [
+  'github_organisation',
+  'github_repository',
+  'leaderboard_app',
+] as const satisfies readonly EntityWork['kind'][];
+export type WorkKind = (typeof WORK_KINDS)[number];
 const drep = z.union([
   z.strictObject({ ...tie, drepId: text }),
   // Catalogues up to v3 kept no evidence for a link.

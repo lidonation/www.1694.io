@@ -1,3 +1,5 @@
+import { EntityAwardsModule } from '../entity-registry/entity-awards.module';
+import { fakeEntityAwardsModule } from '../../test/entity-awards.fake';
 import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import type { Server } from 'node:http';
@@ -205,6 +207,8 @@ describe.skipIf(!url)('the treasury match queue (#878, Postgres)', () => {
       imports: [EntityReviewModule],
       providers: [JwtStrategy, ConfigService],
     })
+      .overrideModule(EntityAwardsModule)
+      .useModule(fakeEntityAwardsModule())
       .overrideModule(GatewayActionsModule)
       .useModule(fakeGatewayModule(gateway))
       .overrideProvider(ConfigService)

@@ -55,6 +55,12 @@ export const translatedCopy: Record<Translation, Record<MessageKey, string>> = {
       'Eine Person hat am {date} die Verwaltung von {entity} aufgegeben.',
     last_manager_stopped:
       'Du hast die Verwaltung von {entity} am {date} aufgegeben. Das Profil wird nicht mehr verwaltet; du kannst es erneut beanspruchen.',
+    work_listed:
+      'Dein Vorschlag „{work}“ wurde genehmigt. Er steht jetzt unter „Geleistete Arbeit“.',
+    work_unlinked:
+      'Du hast eine falsche Verknüpfung gemeldet. „{work}“ ist unter „Geleistete Arbeit“ nicht mehr mit „{award}“ verknüpft.',
+    work_refused:
+      'Wir haben deine Anfrage zu „{work}“ geprüft und unter „Geleistete Arbeit“ nichts geändert. Die Begründung der prüfenden Person: „{reason}“.',
     merged: '{source} wurde am {date} mit {target} zusammengeführt.',
   },
   ja: {
@@ -93,6 +99,11 @@ export const translatedCopy: Record<Translation, Record<MessageKey, string>> = {
     manager_stopped_other: '{date}に{entity}の管理者1人が管理をやめました。',
     last_manager_stopped:
       'あなたは{date}に{entity}の管理をやめました。プロフィールに管理者はいません。再度申請できます。',
+    work_listed: 'ご提案の「{work}」が承認され、「活動実績」に記録されました。',
+    work_unlinked:
+      '誤ったリンクのご報告を受け、「活動実績」で「{work}」と「{award}」のリンクを解除しました。',
+    work_refused:
+      '「{work}」に関するご依頼を確認しましたが、「活動実績」は変更していません。審査担当者が記した理由：「{reason}」。',
     merged: '{source}は{date}に{target}へ統合されました。',
   },
   sw: {
@@ -131,6 +142,12 @@ export const translatedCopy: Record<Translation, Record<MessageKey, string>> = {
       'Msimamizi mmoja wa {entity} aliacha kuisimamia tarehe {date}.',
     last_manager_stopped:
       'Uliacha kusimamia {entity} tarehe {date}. Wasifu hauna msimamizi sasa; unaweza kuomba kuusimamia tena.',
+    work_listed:
+      'Pendekezo lako “{work}” limeidhinishwa. Sasa limerekodiwa kwenye “Kazi zilizofanywa”.',
+    work_unlinked:
+      'Uliripoti kiungo kisicho sahihi. “{work}” haijaunganishwa tena na “{award}” kwenye “Kazi zilizofanywa”.',
+    work_refused:
+      'Tulikagua ombi lako kuhusu “{work}” na hatukubadilisha chochote kwenye “Kazi zilizofanywa”. Sababu, kwa maneno ya mkaguzi: “{reason}”.',
     merged: '{source} iliunganishwa na {target} tarehe {date}.',
   },
   vi: {
@@ -168,6 +185,12 @@ export const translatedCopy: Record<Translation, Record<MessageKey, string>> = {
       'Một người quản lý {entity} đã ngừng quản lý ngày {date}.',
     last_manager_stopped:
       'Bạn đã ngừng quản lý {entity} ngày {date}. Hồ sơ hiện không có người quản lý; bạn có thể gửi yêu cầu quản lý lại.',
+    work_listed:
+      'Đề xuất “{work}” của bạn đã được chấp thuận và hiện có trong mục “Công việc đã làm”.',
+    work_unlinked:
+      'Bạn đã báo một liên kết sai. “{work}” không còn được liên kết với “{award}” trong mục “Công việc đã làm”.',
+    work_refused:
+      'Chúng tôi đã kiểm tra yêu cầu của bạn về “{work}” và không thay đổi gì trong mục “Công việc đã làm”. Lý do theo lời người xét duyệt: “{reason}”.',
     merged: '{source} đã được hợp nhất vào {target} ngày {date}.',
   },
   zh: {
@@ -202,6 +225,11 @@ export const translatedCopy: Record<Translation, Record<MessageKey, string>> = {
     manager_stopped_other: '{entity} 的一位管理员已于 {date} 停止管理。',
     last_manager_stopped:
       '你已于 {date} 停止管理 {entity}。该资料页目前无人管理，你可以重新申请认领。',
+    work_listed: '你建议的“{work}”已获批准，现已记录在“工作成果”中。',
+    work_unlinked:
+      '你报告了一个错误的关联。在“工作成果”中，“{work}”不再与“{award}”关联。',
+    work_refused:
+      '我们核查了你关于“{work}”的请求，未更改“工作成果”中的内容。审核人员给出的理由：“{reason}”。',
     merged: '{source} 已于 {date} 合并到 {target}。',
   },
 };

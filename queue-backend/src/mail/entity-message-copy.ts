@@ -43,6 +43,12 @@ const en = {
   manager_stopped_other: 'A manager of {entity} stopped managing it on {date}.',
   last_manager_stopped:
     'You stopped managing {entity} on {date}. The profile is not claimed now; you can claim it again.',
+  work_listed:
+    'Your suggestion "{work}" was approved. It is now on record in your Body of work.',
+  work_unlinked:
+    'You reported a wrong link. "{work}" is no longer linked to "{award}" in your Body of work.',
+  work_refused:
+    'We checked your request about "{work}" and changed nothing in your Body of work. The reason, in the reviewer\'s words: "{reason}".',
   merged: '{source} was merged into {target} on {date}.',
 };
 

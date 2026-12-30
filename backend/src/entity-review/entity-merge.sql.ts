@@ -33,31 +33,38 @@ const HELD_CLAIM = `state IN ('submitted','in_review','approved')`;
 /**
  * $1 and $2 the two entries, in either order: what needs a reviewer's decision before they
  * can be one entry. One account may manage both (the merge keeps one approval); any other
- * pair of its claims, two links in force or two open requests for one action, and a tie on
+ * pair of its claims, two links in force, two open requests for one action or one piece of work, and a tie on
  * one entry of an action the other untied, are left to the reviewer.
  */
 export const MERGE_BLOCKERS_SQL = `
   SELECT 'claims' AS kind,NULL AS network,NULL AS "actionRef",
-    ARRAY[a.id::text,b.id::text] AS "claimIds"
+    ARRAY[a.id::text,b.id::text] AS "claimIds",NULL AS work
   FROM entity_claims a JOIN entity_claims b ON b.stake_key=a.stake_key AND b.entity_id=$2
   WHERE a.entity_id=$1 AND a.${HELD_CLAIM} AND b.${HELD_CLAIM}
     AND (a.${OPEN_CLAIM} OR b.${OPEN_CLAIM})
 UNION ALL
-  SELECT 'wallet_links',a.network,a.action_ref,NULL
+  SELECT 'wallet_links',a.network,a.action_ref,NULL,NULL
   FROM entity_wallet_links a JOIN entity_wallet_links b
     ON b.entity_id=$2 AND b.network=a.network AND b.action_ref=a.action_ref
   WHERE a.entity_id=$1 AND a.state IN ('linked','waiting_for_person') AND b.state IN ('linked','waiting_for_person')
 UNION ALL
-  SELECT 'untied_action',t.network,t.action_ref,NULL
+  SELECT 'untied_action',t.network,t.action_ref,NULL,NULL
   FROM entity_governance_actions t JOIN entity_untied_actions u
     ON u.network=t.network AND u.action_ref=t.action_ref
   WHERE (t.entity_id=$1 AND u.entity_id=$2) OR (t.entity_id=$2 AND u.entity_id=$1)
 UNION ALL
-  SELECT 'tie_requests',a.network,a.action_ref,NULL
+  SELECT 'tie_requests',a.network,a.action_ref,NULL,NULL
   FROM entity_tie_requests a JOIN entity_tie_requests b
     ON b.entity_id=$2 AND b.network=a.network AND b.action_ref=a.action_ref AND b.state='open'
   WHERE a.entity_id=$1 AND a.state='open'
-ORDER BY 1,2,3,4`;
+UNION ALL
+  SELECT 'work_requests',a.network,NULL,NULL,a.work_title
+  FROM entity_tie_requests a JOIN entity_tie_requests b
+    ON b.entity_id=$2 AND b.network=a.network AND b.kind=a.kind AND b.state='open'
+      AND b.work_kind=a.work_kind AND b.work_ref=a.work_ref
+      AND (b.award_source,b.award_id) IS NOT DISTINCT FROM (a.award_source,a.award_id)
+  WHERE a.entity_id=$1 AND a.kind<>'action' AND a.state='open'
+ORDER BY 1,2,3,4,5`;
 
 /**
  * Each statement moves one table's rows from $1, the entry that goes, to $2, the entry that
