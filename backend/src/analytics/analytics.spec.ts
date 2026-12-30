@@ -251,9 +251,10 @@ describe('Treasury analytics from the Cardano gateway', () => {
     list = { ...list, epoch: 613 };
     const { distribution } = await read();
     // The 20 lovelace enacted in epoch 614 are not in it.
-    expect(distribution?.coverage.data).toMatchObject({
-      throughEpoch: 613,
-      enacted: '9007199254741010',
+    expect(distribution?.coverage).toMatchObject({
+      status: 'partial',
+      reasons: ['proposals_behind'],
+      data: { throughEpoch: 613, enacted: '9007199254741010' },
     });
     expect(distribution?.flows.status).toBe('complete');
   });

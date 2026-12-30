@@ -195,7 +195,7 @@ export function treasuryDistribution(
   payouts: readonly EnactedPayout[] | null,
   from: number,
   to: number,
-  /** Earlier than `to` while the list of proposals is behind the chain. */
+  /** Earlier than `to` while the list of proposals is behind the chain, so coverage is partial. */
   payoutsThrough = to,
 ): TreasuryDistribution {
   const known = contracts.flatMap(({ instanceId, ...contract }) =>
@@ -213,9 +213,10 @@ export function treasuryDistribution(
   }));
   const reading = combineReadings(read.map((contract) => contract.reading));
   const unavailable = read.filter((contract) => !isAvailable(contract.reading));
+  const behind = payoutsThrough < to ? ['proposals_behind'] : [];
   const coverage: TreasuryDistribution['coverage'] = payouts
     ? {
-        status: 'complete',
+        status: behind.length ? 'partial' : 'complete',
         source: {
           name: COVERAGE_SOURCE,
           latestEpoch: payoutsThrough,
@@ -223,7 +224,7 @@ export function treasuryDistribution(
           readAtKind: null,
         },
         onRecordFrom: null,
-        reasons: [],
+        reasons: behind,
         data: coverageOf(contracts, payouts, payoutsThrough),
       }
     : unavailablePart(COVERAGE_SOURCE, 'withdrawals_unavailable');
