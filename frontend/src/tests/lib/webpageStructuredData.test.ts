@@ -3,6 +3,7 @@ import type { BreadcrumbItem } from '@/components/ui/navigation.types';
 import {
   aboutDrepsData,
   agentsPageData,
+  apiDocsPageData,
   cipReaderData,
   homeData,
   listGraph,
@@ -380,15 +381,18 @@ test('About DReps describes the localized page, its breadcrumb and what a DRep i
   ]);
 });
 
-test('the AI agents page is described by its title, lead and trail', () => {
-  const url = 'https://www.1694.io/en/learn/ai-agents';
+test.each([
+  ['AI agents', 'ai-agents', agentsPageData],
+  ['API', 'api', apiDocsPageData],
+])('the %s page is described by its title, lead and trail', (_, path, data) => {
+  const url = `https://www.1694.io/en/learn/${path}`;
   const labels = {
     home: 'Home',
     learn: 'Learn',
     title: 'Connect',
     lead: 'Ask your app.',
   };
-  expect(agentsPageData('en', true, labels)?.['@graph']).toStrictEqual([
+  expect(data('en', true, labels)?.['@graph']).toStrictEqual([
     {
       '@type': 'WebPage',
       '@id': url,
@@ -414,7 +418,7 @@ test('the AI agents page is described by its title, lead and trail', () => {
       ],
     },
   ]);
-  expect(agentsPageData('de', false, labels)).toBeNull();
+  expect(data('de', false, labels)).toBeNull();
 });
 
 test('the roadmap is a page about the site, described by its title and lead', () => {

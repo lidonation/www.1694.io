@@ -60,6 +60,7 @@ describe('sitemap inventory', () => {
       expect.arrayContaining([
         '/en/roadmap',
         '/en/learn/ai-agents',
+        '/en/learn/api',
         '/en/learn/cardano-governance-action-types',
         `/en/dreps/${id}/votes`,
         `/en/dreps/${script}`,
