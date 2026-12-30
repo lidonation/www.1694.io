@@ -14,6 +14,7 @@ import {
   syncedProposalMetadata,
   syncedProposalPoll,
   syncedProposalText,
+  type BallotAnswers,
 } from './synced-proposal.contract';
 
 type Source = {
@@ -37,6 +38,28 @@ const text = z
   .trim()
   .nullish()
   .transform((value) => value || null);
+const answerKeys: Record<string, keyof BallotAnswers> = {
+  problem_statement: 'problem',
+  proposal_benefit: 'benefit',
+  deliverables: 'deliverables',
+  resourcing: 'resourcing',
+  experience: 'experience',
+  maintain_and_support: 'maintenance',
+};
+// The text is an extra: a shape that is not known must not drop the proposal.
+const ballotText = z.object({
+  details: text.catch(null),
+  collapsible: z
+    .object({
+      items: z.array(z.object({ id: z.string(), content: z.string() })),
+    })
+    .nullish()
+    .catch(null),
+  links: z
+    .array(z.object({ name: z.string(), url: z.string() }))
+    .nullish()
+    .catch(null),
+});
 const upstreamDocument = z.object({
   title: z.string().trim().min(1),
   summary: text,
@@ -54,6 +77,7 @@ const upstreamDocument = z.object({
     .nullish(),
   data: z
     .object({ upstream: z.object({ viewUrl: z.string() }).nullish() })
+    .extend(ballotText.shape)
     .nullish(),
 });
 const payloadSchema = z.object({
@@ -141,15 +165,22 @@ function project(record: StoredProposal, source: Source, cycle: FundingCycle) {
   const viewUrl = ballot?.data?.upstream?.viewUrl;
   const link =
     viewUrl && viewUrl.startsWith(`${moduleOrigin}/`) ? viewUrl : fallback;
+  const answers: BallotAnswers = {};
+  for (const { id: key, content } of ballot?.data?.collapsible?.items ?? [])
+    if (Object.hasOwn(answerKeys, key) && content.trim())
+      answers[answerKeys[key]] = content;
   const detail = syncedProposalText.parse({
     viewUrl: link,
-    summary: module?.summary ?? ballot?.summary ?? null,
+    summary:
+      module?.summary ?? ballot?.summary ?? ballot?.data?.details ?? null,
     rationale:
       module?.rationale ??
       module?.metaData?.rationale ??
       ballot?.rationale ??
       null,
     withdrawn: record.withdrawn,
+    ...(Object.keys(answers).length && { answers }),
+    ...(ballot?.data?.links?.length && { links: ballot.data.links }),
   });
   const provenance = {
     name: module ? 'Intersect proposal module' : 'Ekklesia',

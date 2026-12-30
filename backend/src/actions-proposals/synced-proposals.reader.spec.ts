@@ -166,3 +166,63 @@ it('lists each unfunded proposal once, and none that has a treasury withdrawal',
     ),
   ).toBe(true);
 });
+
+it("reads the proposer's own text and links from the ballot", () => {
+  const id = 'd'.repeat(24);
+  const item = (id: string, content: string) => ({ id, title: id, content });
+  const record = {
+    ...ballotRecord(id, null),
+    payload: {
+      ballot: {
+        title: 'Proposal',
+        data: {
+          details: 'What it is about.',
+          collapsible: {
+            items: [
+              item('problem_statement', 'The problem.'),
+              item('proposal_benefit', 'The benefit.'),
+              item('deliverables', 'The deliverables.'),
+              item('resourcing', 'The people.'),
+              item('experience', 'The experience.'),
+              item('maintain_and_support', 'The upkeep.'),
+              item('unknown', 'Ignored.'),
+            ],
+          },
+          links: [{ name: 'Site', url: 'https://example.org/' }],
+        },
+      },
+    },
+  };
+  expect(
+    projectSyncedProposals([record], source, cycle).details.get(id),
+  ).toMatchObject({
+    summary: 'What it is about.',
+    answers: {
+      problem: 'The problem.',
+      benefit: 'The benefit.',
+      deliverables: 'The deliverables.',
+      resourcing: 'The people.',
+      experience: 'The experience.',
+      maintenance: 'The upkeep.',
+    },
+    links: [{ name: 'Site', url: 'https://example.org/' }],
+  });
+});
+
+it('keeps a proposal whose ballot text has an unexpected shape', () => {
+  const id = 'e'.repeat(24);
+  const record = {
+    ...ballotRecord(id, null),
+    payload: {
+      ballot: { title: 'Proposal', data: { collapsible: 'text', links: 3 } },
+    },
+  };
+  const { rows, details, skipped } = projectSyncedProposals(
+    [record],
+    source,
+    cycle,
+  );
+  expect(skipped).toBe(0);
+  expect(rows).toHaveLength(1);
+  expect(details.get(id)).not.toHaveProperty('answers');
+});
