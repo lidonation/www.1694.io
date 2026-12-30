@@ -110,6 +110,10 @@ A new file goes live through a migration that calls `seedEntityCatalogueWith`, l
 
 An import stops, and changes nothing, when work held by two entities is not marked shared or a link names an award the entity does not hold.
 
+## Suggested links of 30 December 2026 (#894)
+
+[`entity-work-awards-2026-12-30.json`](../../backend/src/entity-registry/data/entity-work-awards-2026-12-30.json) suggests 51 links for 15 entities, for treasury withdrawals and Amaru only. A link is there when the award's title or document names the repository or its product. Nobody has confirmed any of them. The file also lists four treasury ties that a reviewer made on the live site, so that a new database accepts the links. To confirm one, list it in a new file as `confirmed`, with the reviewer and the date.
+
 ## With the reviewer tools
 
 - Removing an entity's action or proposal tie also removes the links to that award. A later import does not bring them back while the tie is gone. If a reviewer makes the tie again, list the links in a new file.

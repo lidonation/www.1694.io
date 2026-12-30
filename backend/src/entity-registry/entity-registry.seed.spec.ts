@@ -6,6 +6,7 @@ import initial from './data/public-record-2026-11-19.json';
 import v2 from './data/public-record-2026-12-21.json';
 import v3 from './data/public-record-2026-12-21-v3.json';
 import entityWork from './data/entity-work-2026-12-30.json';
+import workAwards from './data/entity-work-awards-2026-12-30.json';
 import drepLinks from './data/drep-links-2026-12-24.json';
 import { snapshotDrepAlias } from '../governance/delegator-stake.sql';
 import {
@@ -320,6 +321,8 @@ describe('entity public-record catalogue', () => {
       // Change this only until the file is merged; after that, corrections need a new file.
       'entity-work-2026-12-30':
         '6aefbba5c63d0535410cde1d26b0af7536948f83499dddf1157fc33ec6d34d95',
+      'entity-work-awards-2026-12-30':
+        '0d7292c3e6f5c2cadd34f9665c05e9a82d2121276937afb5a21097520be2013c',
       'orion-fund-2026-12-29':
         '3abe8d7e85bdee467f17535445372a53d1a79d63fe52c4a92ef862e63577306b',
       'prime-grantees-2026-12-27':
@@ -338,6 +341,25 @@ describe('entity public-record catalogue', () => {
         ),
         file,
       ).toBe(checksum);
+  });
+  it('the award links are suggestions, each to work the entity already has on record', () => {
+    const held = new Map(entityWork.entities.map((e) => [e.id, e.work ?? []]));
+    for (const { id, slug, work = [] } of validateEntityCatalogue(workAwards)
+      .entities)
+      for (const { ref, shared, awards = [] } of work) {
+        const record = held
+          .get(id)
+          ?.find((w) => w.ref === ref || w.ref === ref.split('/')[0]);
+        expect(record, `${slug} ${ref}`).toBeDefined();
+        expect(!!shared, `${slug} ${ref}`).toBe(
+          !!(record as { shared?: boolean }).shared,
+        );
+        expect(awards.length, `${slug} ${ref}`).toBeGreaterThan(0);
+        for (const { status, evidence } of awards) {
+          expect(status).toBe('suggested');
+          expect(evidence).toMatch(/https:\/\//);
+        }
+      }
   });
   it('the work catalogue answers for code and apps of every entity, with evidence that can be opened', () => {
     const catalogue = validateEntityCatalogue(entityWork);

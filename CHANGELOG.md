@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The Body of work tab suggests which repositories the treasury withdrawals and Amaru awards of 15 entities paid for. Each one says that it still waits for a check
 - An entity without an app on the cardano.org leaderboard gets links to cardano.org's guides on listing an app and having its transactions counted
 - Proposals of the 2025 Cardano Budget show what their proposers wrote: the problem, the benefit, the deliverables, the people and time, the maintenance, their experience and their links
 - Proposals of the 2025 Cardano Budget that were never funded show the ada they asked for, read from GovTool, and "No award on chain" instead of "Not imported yet"
