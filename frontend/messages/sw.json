@@ -5427,6 +5427,7 @@
       "title": "Matumizi kwenye Cardano",
       "lead": "Miamala ya kila programu kwenye orodha ya viwango ya cardano.org. Programu mbili hazijumlishwi kamwe, kwa sababu muamala mmoja unaweza kutumia zote mbili.",
       "none": "Hakuna programu ya {name} kwenye orodha ya viwango ya cardano.org iliyorekodiwa hapa. Orodha hiyo huhesabu programu, kwa hiyo maktaba za msimbo, zana na huduma hazionekani.",
+      "addApp": "Ikiwa {name} ina programu kwenye mainnet ya Cardano, angalia jinsi ya <add>kuorodhesha programu kwenye cardano.org</add> na <count>kufanya miamala yake ihesabiwe</count>.",
       "last30": "Miamala katika siku 30",
       "last365": "Miamala katika siku 365",
       "rank": "Nafasi katika siku 30",
