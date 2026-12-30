@@ -46,6 +46,22 @@ export const INSERT_WORK_LEFT_OUT_SQL = `INSERT INTO entity_work_left_out(entity
   FROM jsonb_to_recordset($2::jsonb) o(ref text,repository text,reason text,"recordedOn" date)
   ON CONFLICT DO NOTHING RETURNING 1`;
 
+/** Whether the entity of row `n` has work of the type that the row says was not found. */
+export const WORK_FOUND_SQL = `EXISTS(SELECT 1 FROM entity_work_items w WHERE w.entity_id=n.entity_id
+    AND (w.kind='leaderboard_app')=(n.work_type='leaderboard_app'))`;
+
+/** $1 entity: once it has work of a type, "nothing found" no longer holds for that type. */
+export const DROP_FOUND_WORK_SQL = `DELETE FROM entity_work_not_found n WHERE n.entity_id=$1 AND ${WORK_FOUND_SQL}`;
+
+/** $1 entity, $2 the types of work not found. Work already on record stays, and only a later search changes the date. */
+export const INSERT_WORK_NOT_FOUND_SQL = `INSERT INTO entity_work_not_found AS f(entity_id,work_type,recorded_on,looked_in)
+  SELECT n.entity_id,n.work_type,n.recorded_on,n.looked_in FROM (
+    SELECT $1::text AS entity_id,x.type AS work_type,x."recordedOn" AS recorded_on,x."lookedIn" AS looked_in
+    FROM jsonb_to_recordset($2::jsonb) x(type text,"recordedOn" date,"lookedIn" text)) n
+  WHERE NOT ${WORK_FOUND_SQL}
+  ON CONFLICT(entity_id,work_type) DO UPDATE SET recorded_on=EXCLUDED.recorded_on,looked_in=EXCLUDED.looked_in
+  WHERE EXCLUDED.recorded_on>f.recorded_on RETURNING 1`;
+
 const LINK_ROWS = `(SELECT x.kind,x.ref,x.network,x."awardSource" AS award_source,x."awardId" AS award_id,
     x.status,x.reviewer,x."reviewedOn" AS reviewed_on,x.basis,x."recordedOn" AS recorded_on,x.evidence
   FROM jsonb_to_recordset($2::jsonb) x(kind text,ref text,network text,"awardSource" text,"awardId" text,

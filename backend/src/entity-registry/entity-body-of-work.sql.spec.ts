@@ -22,6 +22,7 @@ import { EntityMerges1796425500000 } from '../migrations/1796425500000-EntityMer
 import { EntityTieRoles1797001008000 } from '../migrations/1797001008000-EntityTieRoles';
 import { BudgetUpstreamStorage1797001009000 } from '../migrations/1797001009000-BudgetUpstreamStorage';
 import { EntityWorkRecords1798452000000 } from '../migrations/1798452000000-EntityWorkRecords';
+import { EntityWorkNotFound1798583000000 } from '../migrations/1798583000000-EntityWorkNotFound';
 import { GithubRepositories1798509600000 } from '../migrations/1798509600000-GithubRepositories';
 import { AppLeaderboard1798570800000 } from '../migrations/1798570800000-AppLeaderboard';
 import { upstreamProposalSchema } from './catalyst-proposals.contract';
@@ -181,6 +182,7 @@ describe.skipIf(!url)("an entity's body of work (PostgreSQL)", () => {
       new EntityTieRoles1797001008000(),
       new BudgetUpstreamStorage1797001009000(),
       new EntityWorkRecords1798452000000(),
+      new EntityWorkNotFound1798583000000(),
       new GithubRepositories1798509600000(),
       new AppLeaderboard1798570800000(),
     ])
