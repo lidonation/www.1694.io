@@ -271,6 +271,21 @@ test('renders every keyed decision with immutable values as untranslated text', 
       { drepId: 'drep1example', reason: 'Not theirs' },
       'DRep drep1example no longer linked to this entity. Reason: "Not theirs"',
     ],
+    [
+      'work_added',
+      { work: 'kijani/tool' },
+      'kijani/tool added to the Body of work',
+    ],
+    [
+      'work_linked',
+      { work: 'kijani/tool', award: 'Training' },
+      'kijani/tool linked to the award "Training"',
+    ],
+    [
+      'work_unlinked',
+      { work: 'kijani/tool', award: 'Training' },
+      'kijani/tool no longer linked to the award "Training"',
+    ],
     ['manager_removed', {}, 'A manager was removed by Lido Nation'],
     ['manager_stopped', {}, 'A manager stopped managing the profile'],
     [

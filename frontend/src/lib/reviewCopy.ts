@@ -57,7 +57,7 @@ export const sectionIntros: Record<ReviewSection, string> = {
     'A new name, logo or website tells people who an entity is, so it shows only after you approve it. The old value stays on the profile until then. Decide each change on its own.',
   plutus:
     'The deposit of these actions returns to a script address. The transaction was found on chain, but only a person can tell whether the script lets the entity, and only the entity, spend from it. Publish the link or refuse it.',
-  ties: 'A manager asks here to tie a governance action that is not listed to their entity. A person checks it before anything is published.',
+  ties: 'A manager asks here to tie a governance action to their entity, to add work to its Body of work, or to remove a wrong link to an award. A person checks it before anything is published.',
   treasury:
     'Each enacted withdrawal is matched to the projects it paid, and the action page shows only what a person confirmed. Matching by title alone is often wrong, so check the contract or a payment first. Withdrawals with no match come first, oldest first.',
   entities:
@@ -82,7 +82,7 @@ export const emptyQueues: Record<
   },
   ties: {
     title: 'No tie is waiting',
-    body: 'A request appears here when a manager asks to tie an action that is not listed. Nothing was refused or tied by leaving this page.',
+    body: 'A request appears here when a manager asks to tie an action, suggests work or reports a wrong link. Nothing was refused or approved by leaving this page.',
   },
   claims: {
     title: 'No claim is waiting',

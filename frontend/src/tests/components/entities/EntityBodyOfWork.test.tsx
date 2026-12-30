@@ -396,15 +396,24 @@ test('nothing on record is said plainly, and only managers get the way to sugges
     screen.getByRole('heading', { level: 2, name: 'Nothing on record yet' }),
   ).toBeVisible();
   expect(screen.queryByRole('table')).toBeNull();
-  expect(screen.queryByRole('link', { name: 'Suggest work' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Suggest work' })).toBeNull();
   await expectNoAxeViolations(container);
   unmount();
   access.isManager = true;
   await view(nothing);
-  expect(screen.getByRole('link', { name: 'Suggest work' })).toHaveAttribute(
-    'href',
-    expect.stringMatching(/\/kijani-labs\/dispute\?subject=other$/),
-  );
+  expect(screen.getByRole('button', { name: 'Suggest work' })).toBeVisible();
+});
+
+test('closing the form gives focus back to the button', async () => {
+  access.isManager = true;
+  await view();
+  const button = screen.getByRole('button', { name: 'Suggest work' });
+  button.focus();
+  fireEvent.click(button);
+  const dialog = await screen.findByRole('dialog');
+  fireEvent.keyDown(dialog, { key: 'Escape' });
+  await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  await waitFor(() => expect(button).toHaveFocus());
 });
 
 test('an entity that is a funding group points to its group page and still shows its code', async () => {

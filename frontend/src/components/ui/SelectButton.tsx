@@ -34,7 +34,7 @@ function Item({ option }: { option: SelectOption }) {
     <SelectItem
       value={option.value}
       className={cx(
-        'type-body rounded-small gap-space-4 ps-space-4 pe-space-3 flex h-11 cursor-pointer items-center justify-between',
+        'type-body rounded-small gap-space-4 py-space-2 ps-space-4 pe-space-3 flex min-h-11 shrink-0 cursor-pointer items-center justify-between',
         'not-data-selected:data-highlighted:bg-state-hover data-selected:bg-surface-sunken data-selected:font-semibold',
         'ui-focus:outline-2 ui-focus:-outline-offset-2 ui-focus:outline-focus-ring',
       )}

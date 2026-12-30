@@ -35,13 +35,33 @@ vi.mock('@/navigation', async (original) => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
 }));
 afterEach(() => vi.unstubAllGlobals());
-function api(status = 200, list: unknown = [item]) {
+const suggestion = {
+  id,
+  kind: 'suggest_work',
+  submittedAt: '2026-12-30T10:00:00Z',
+  entity: kijani,
+  work: {
+    kind: 'github_repository',
+    ref: 'kijani/tool',
+    title: 'kijani/tool',
+    listed: false,
+    otherEntities: [{ id: 'ent_other', slug: 'other', name: 'Other Labs' }],
+  },
+  award: {
+    title: 'Training grant',
+    source: 'intersect-grants',
+    id: 'grant-1',
+    link: null,
+  },
+  evidenceUrl: 'https://example.test/report',
+};
+function api(status = 200, list: unknown = [item], detail: object = item) {
   const fetch = vi.fn(async (url, init) => {
     const path = new URL(url, 'http://api.test').pathname;
     if (path.endsWith('/queues'))
       return Response.json({ ...counts, ties: 1, total: 9 });
     if (init?.method === 'POST') return new Response('{}', { status });
-    if (path.endsWith(`/ties/${id}`)) return Response.json(item);
+    if (path.endsWith(`/ties/${id}`)) return Response.json(detail);
     if (path.endsWith('/ties'))
       return status === 503
         ? new Response(null, { status })
@@ -189,4 +209,78 @@ test('an action with a blank title shows its ID in the queue, not an empty cell'
   mount();
   const cells = await screen.findAllByText('gov_action1test');
   for (const cell of cells) expect(cell).not.toBeEmptyDOMElement();
+});
+
+test('a suggestion about work waits in the same queue and is added with one decision', async () => {
+  const fetch = api(200, [suggestion], suggestion);
+  const { unmount } = mount();
+  expect(
+    await screen.findAllByText('kijani/tool for Training grant'),
+  ).not.toHaveLength(0);
+  unmount();
+  const { container } = mount(true);
+  await screen.findByRole('heading', { name: 'Suggest work: Kijani Labs' });
+  expect(screen.getByRole('link', { name: /kijani\/tool/ })).toHaveAttribute(
+    'href',
+    'https://github.com/kijani/tool',
+  );
+  expect(screen.getByText('Intersect')).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Other Labs' })).toBeVisible();
+  expect(screen.getByText(/it is marked shared on every entity/)).toBeVisible();
+  fireEvent.click(
+    screen.getByRole('radio', { name: /Add it to the Body of work/ }),
+  );
+  expect(
+    screen.getByText(/kijani\/tool linked to the award "Training grant"/),
+  ).toBeVisible();
+  await expectNoAxeViolations(container);
+  fireEvent.click(screen.getByRole('button', { name: 'Save decision' }));
+  await screen.findByText('Work added');
+  expect(
+    JSON.parse(
+      fetch.mock.calls.find(([, init]) => init?.method === 'POST')![1].body,
+    ),
+  ).toEqual({ decision: 'tie' });
+});
+
+test('a report about a wrong link says what removing it does', async () => {
+  const report = {
+    ...suggestion,
+    kind: 'report_link',
+    award: { ...suggestion.award, link: 'confirmed' },
+  };
+  api(200, [report], report);
+  mount(true);
+  await screen.findByRole('heading', {
+    name: 'Report a wrong link: Kijani Labs',
+  });
+  expect(screen.getByText('Linked and confirmed')).toBeVisible();
+  expect(screen.queryByText(/marked shared/)).toBeNull();
+  fireEvent.click(screen.getByRole('radio', { name: /Remove the link/ }));
+  expect(
+    screen.getByText(/kijani\/tool no longer linked to the award/),
+  ).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Save decision' }));
+  expect(await screen.findAllByText('Link removed')).not.toHaveLength(0);
+});
+
+test('a request that cannot be approved any more can still be refused', async () => {
+  const fetch = api(200, [suggestion], suggestion);
+  mount(true);
+  await screen.findByRole('heading', { name: 'Suggest work: Kijani Labs' });
+  fireEvent.click(
+    screen.getByRole('radio', { name: /Add it to the Body of work/ }),
+  );
+  fetch.mockImplementationOnce(async () => new Response('{}', { status: 409 }));
+  fireEvent.click(screen.getByRole('button', { name: 'Save decision' }));
+  await screen.findByText('This request cannot be approved');
+  fireEvent.click(screen.getByRole('radio', { name: /Refuse/ }));
+  fireEvent.input(
+    screen.getByRole('textbox', {
+      name: 'Reason, if you refuse (the manager reads it)',
+    }),
+    { target: { value: 'It is listed already.' } },
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Save decision' }));
+  await screen.findByText('Request refused');
 });

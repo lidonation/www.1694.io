@@ -15,6 +15,7 @@ export default routeMessagesLayout([
   'entityProfile',
   'entityRecord',
   'entityTies',
+  'entityWorkRequest',
   'entityWalletTransaction',
   'entityWallets',
   'liveStakeObservation',
