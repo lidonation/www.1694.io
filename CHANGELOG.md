@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Proposals of the 2025 Cardano Budget show what their proposers wrote: the problem, the benefit, the deliverables, the people and time, the maintenance, their experience and their links
 - Proposals of the 2025 Cardano Budget that were never funded show the ada they asked for, read from GovTool, and "No award on chain" instead of "Not imported yet"
 - An entity's page shows how much of its awarded ada has been distributed, as a bar and a percentage. There is no bar when the two totals do not cover the same awards
 - The footer links to every review screen for signed-in accounts on the reviewers' list, and to nobody else
