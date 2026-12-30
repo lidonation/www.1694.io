@@ -28,6 +28,7 @@ import {
   trackedRef,
 } from '../treasury-contracts/action-distribution';
 import { requestedFigure } from './proposal-funding';
+import { readSundaeEvidence } from '../treasury-contracts/milestone-evidence';
 import { readTreasuryRecord } from '../treasury-contracts/treasury-record.reader';
 
 const missing = (reason: string) => ({
@@ -138,7 +139,7 @@ export class ProposalRecordService {
       row.upstream?.moduleId,
       row.upstream?.ekklesiaId,
     ].filter((value): value is string => Boolean(value));
-    const [action, mandateAction, entity, trackRecord, live] =
+    const [action, mandateAction, entity, trackRecord, live, sundae] =
       await Promise.all([
         row.action
           ? readIndexedAction(
@@ -162,9 +163,12 @@ export class ProposalRecordService {
               rowDistribution(row, record),
             )
           : Promise.resolve<null>(null),
+        ref ? readSundaeEvidence(this.db, ref) : Promise.resolve<null>(null),
       ]);
     // Without an action there is no contract to read: a lump-sum award or a grant.
-    const distribution = live ? publicDistribution(live) : contractProgress([]);
+    const distribution = live
+      ? publicDistribution(live, sundae)
+      : contractProgress([]);
     const sources = [
       ...(row.grant ? [row.grant.source] : []),
       ...(row.memberRequest ? [row.memberRequest.source] : []),

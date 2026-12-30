@@ -9,6 +9,7 @@ import { TreasuryBalanceCheck1798420000000 } from '../src/migrations/17984200000
 import { TreasurySundae1798448400000 } from '../src/migrations/1798448400000-TreasurySundae';
 import { TreasuryPauseAmounts1798581600000 } from '../src/migrations/1798581600000-TreasuryPauseAmounts';
 import matches from '../src/treasury-matches/data/action-matches-2026-12-27.json';
+import type { SundaeMilestone } from '../src/treasury-contracts/milestone-evidence';
 import type { TreasuryRecord } from '../src/treasury-contracts/treasury-record.reader';
 
 const LEDGER = join(__dirname, 'treasury-ledger-2026-12-27.json.gz');
@@ -101,16 +102,20 @@ export async function loadTreasuryLedger(
 /** Puts projects in the last good reading of Sundae's site, in place of any before it. */
 export async function loadSundaeReading(
   db: DataSource,
-  projects: readonly { instanceId: string; projectId: string }[],
+  projects: readonly {
+    instanceId: string;
+    projectId: string;
+    milestones?: readonly SundaeMilestone[];
+  }[],
 ): Promise<void> {
   await db.query('TRUNCATE treasury_sundae_reading CASCADE');
   await db.query(
     `INSERT INTO treasury_sundae_reading(network,read_at) VALUES('mainnet',now())`,
   );
-  for (const { instanceId, projectId } of projects)
+  for (const { instanceId, projectId, milestones = [] } of projects)
     await db.query(
       `INSERT INTO treasury_sundae_project(network,instance_id,project_id,milestones)
-       VALUES('mainnet',$1,$2,'[]')`,
-      [instanceId, projectId],
+       VALUES('mainnet',$1,$2,$3)`,
+      [instanceId, projectId, JSON.stringify(milestones)],
     );
 }

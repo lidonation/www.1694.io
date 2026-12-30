@@ -22,6 +22,7 @@ import {
   type ContractFigures,
   type Reading,
 } from './contract-figures';
+import { projectEvidence, type SundaeReading } from './milestone-evidence';
 import type { TreasuryProject, TreasuryRecord } from './treasury-record.reader';
 
 /** What the figures of an action rest on; every page state follows from this and the reading. */
@@ -359,13 +360,18 @@ export function actionDistribution(
 }
 
 /** The distribution block, word for word the same on the proposal and action endpoints. */
-export function publicDistribution(live: ActionDistribution) {
+export function publicDistribution(
+  live: ActionDistribution,
+  /** Null while Sundae has never been read. */
+  sundae: SundaeReading | null,
+) {
   const { contracts, adaParts, reason, basis, reading, wholeContracts } = live;
   return {
     ...contractProgress(
       contracts.map(({ onSundae, ...contract }) => ({
         ...contract,
         projectUrl: sundaeProjectUrl({ ...contract, onSundae }),
+        evidence: sundae && projectEvidence(sundae, contract),
       })),
       adaParts,
       reason ?? undefined,

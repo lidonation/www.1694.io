@@ -5,7 +5,7 @@ import { IconButton } from '@/components/ui/IconButton';
 import { shortenActionId } from '@/lib/governanceReference';
 import { useCopyOutcome } from '@/hooks/useCopyOutcome';
 
-/** The action's ID: shortened for reading, copied whole. */
+/** An ID, the action's unless `copyLabel` names another: shortened for reading, copied whole. */
 export function ActionId({
   id,
   displayId,
@@ -22,7 +22,9 @@ export function ActionId({
   const { outcome, copy } = useCopyOutcome();
 
   let message = outcome ? t(outcome) : '';
-  if (outcome === 'copied') message = copiedMessage ?? state('copied');
+  // An ID with its own copy label is not a governance action's.
+  if (outcome === 'copied' && (copiedMessage || !copyLabel))
+    message = copiedMessage ?? state('copied');
   if (!id) return null;
   return (
     <div className="gap-space-2 flex min-w-0 flex-wrap items-center">

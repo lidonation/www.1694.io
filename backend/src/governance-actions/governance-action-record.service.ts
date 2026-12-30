@@ -12,6 +12,7 @@ import { GovernanceService } from 'src/governance/governance.service';
 import { actionFacts, findAction } from './action-facts';
 import { readActionTracking } from '../treasury-matches/action-tracking.reader';
 import { actionTreasury, readActionFunding } from './governance-action-funding';
+import { readSundaeEvidence } from '../treasury-contracts/milestone-evidence';
 import { readTreasuryRecord } from '../treasury-contracts/treasury-record.reader';
 import { ActionForceService } from './action-force.service';
 import type { IndexedAction } from './governance-action-record.sql';
@@ -38,7 +39,7 @@ export class GovernanceActionRecordService {
     const { ref, action } = found;
 
     const network = this.config.get<string>('CARDANO_NETWORK');
-    const [tallies, funding, entity, turnout, force, tracking, contracts] =
+    const [tallies, funding, entity, turnout, force, tracking, live] =
       await Promise.all([
         this.votes.tallies([action.id], {
           includeCommitteeNonVoters: true,
@@ -56,9 +57,13 @@ export class GovernanceActionRecordService {
         network === 'mainnet' &&
         action.status === 'enacted' &&
         action.type === 'treasury-withdrawal'
-          ? readTreasuryRecord(this.db, [ref])
+          ? Promise.all([
+              readTreasuryRecord(this.db, [ref]),
+              readSundaeEvidence(this.db, ref),
+            ])
           : null,
       ]);
+    const [contracts, sundae] = live ?? [null, null];
     return {
       ...actionFacts(found, tallies.get(action.id)),
       isMandate: funding.origin.mandates.length > 0,
@@ -69,7 +74,7 @@ export class GovernanceActionRecordService {
         : {}),
       force,
       ...(turnout ? { turnout } : {}),
-      treasury: actionTreasury(action, contracts, network, tracking),
+      treasury: actionTreasury(action, contracts, network, tracking, sundae),
       origin: funding.origin,
       identity: {
         txHash: action.tx_hash,

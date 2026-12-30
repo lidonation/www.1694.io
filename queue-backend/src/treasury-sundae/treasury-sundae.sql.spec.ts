@@ -22,6 +22,11 @@ import { TreasurySundae1798448400000 } from '../../../backend/src/migrations/179
 import { TreasuryPauseAmounts1798581600000 } from '../../../backend/src/migrations/1798581600000-TreasuryPauseAmounts';
 import { loadTreasuryLedger } from '../../../backend/test/treasury-ledger';
 import { DifferenceAlerts } from './difference-alerts';
+import {
+  matchMilestones,
+  projectEvidence,
+  type SundaeReading,
+} from '../../../backend/src/treasury-contracts/milestone-evidence';
 import { SundaeClient } from './sundae.client';
 import { SundaeStore } from './sundae.store';
 import { TreasurySundaeWorker } from './treasury-sundae.worker';
@@ -63,6 +68,8 @@ const recorded = () =>
             status: string;
             value: { assetId: string; quantity: string }[];
             withdrawnAt: { unixMilli: string } | null;
+            completions: { evidence: unknown[] }[];
+            attestations: unknown[];
           }[];
         }[];
       }[];
@@ -269,6 +276,75 @@ describe.skipIf(!url)('the daily Sundae comparison (#874, Postgres)', () => {
       ],
       approvals: expect.any(Array),
     });
+  });
+
+  it('places every milestone of a project we track on its own chain position', async () => {
+    await run();
+    const projects = await db.query<
+      {
+        id: string;
+        chain: { id: string; position: number; claimFrom: string }[];
+        published: { id: string; number: number; claimFrom: string }[];
+      }[]
+    >(
+      `SELECT p.project_id AS id,s.milestones AS published,(
+         SELECT jsonb_agg(jsonb_build_object('id',m.label,'position',m.position,'claimFrom',m.claim_from)
+           ORDER BY m.position,m.asset)
+         FROM treasury_milestone m WHERE m.instance_id=p.instance_id AND m.funding_output=p.funding_output) AS chain
+       FROM treasury_sundae_project s JOIN treasury_project p USING(instance_id,project_id)`,
+    );
+    const placed = projects.map(({ id, chain, published }) => {
+      const matched = matchMilestones(chain, published);
+      // No text is lost, and none is shown twice.
+      expect(new Set(matched.values()).size, id).toBe(published.length);
+      expect(matched.size, id).toBe(published.length);
+      return [...matched].filter(([position, m]) => m.number !== position);
+    });
+    expect(projects).toHaveLength(69);
+    expect(placed.flat()).toHaveLength(11);
+  });
+
+  it('stores the evidence and approvals in the form that the pages read', async () => {
+    await run();
+    const [reading] = await db.query<SundaeReading[]>(
+      `SELECT read_at AS "readAt",(SELECT jsonb_agg(jsonb_build_object(
+         'instanceId',instance_id,'projectId',project_id,'milestones',milestones))
+         FROM treasury_sundae_project) AS projects FROM treasury_sundae_reading`,
+    );
+    const milestones = await db.query<
+      { id: string; position: number; claimFrom: string }[]
+    >(
+      `SELECT m.label AS id,m.position,m.claim_from AS "claimFrom"
+       FROM treasury_milestone m JOIN treasury_project p USING(instance_id,funding_output)
+       WHERE p.instance_id=$1 AND p.project_id='ER-0004a-25'`,
+      [intersect1],
+    );
+    const { milestones: shown } = projectEvidence(reading, {
+      id: 'ER-0004a-25',
+      instance: intersect1,
+      milestones,
+    } as never);
+    const sent = project(answer, 'ER-0004a-25').milestones;
+    expect(shown).toHaveLength(sent.length);
+    const count = (of: (m: (typeof sent)[number]) => unknown[]) =>
+      sent.flatMap(of).length;
+    const submissions = shown.flatMap((m) => m.submissions);
+    const files = submissions.flatMap((s) => s.files);
+    const approvals = shown.flatMap((m) => m.approvals);
+    expect(submissions).toHaveLength(count((m) => m.completions));
+    expect(files).toHaveLength(
+      count((m) => m.completions.flatMap((c) => c.evidence)),
+    );
+    expect(approvals).toHaveLength(count((m) => m.attestations));
+    for (const list of [submissions, files, approvals])
+      expect(list.length).toBeGreaterThan(0);
+    for (const { date } of [...submissions, ...approvals])
+      expect(Date.parse(date)).not.toBeNaN();
+    for (const { url } of files) expect(url).toMatch(/^(https|ipfs):/);
+    for (const { decision, signerKeyHash } of approvals) {
+      expect(decision).toBe('Approved');
+      expect(signerKeyHash).toMatch(/^[0-9a-f]{56}$/);
+    }
   });
 
   it('alerts again when a gap changes, and closes a difference that is gone', async () => {
