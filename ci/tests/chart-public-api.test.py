@@ -43,6 +43,7 @@ def environment_of(container):
 
 
 ON = 'publicApi.enabled=true'
+OFF = 'publicApi.enabled=false'
 LEGACY = ('httpRoute.enabled=false', 'httpRoute.listenerSet.enabled=false', 'ingress.enabled=true')
 
 
@@ -53,8 +54,9 @@ class PublicApiChart(unittest.TestCase):
             jobs = {
                 ('on', env): pool.submit(documents, env, ON) for env in ('preview', 'production')
             } | {
-                ('off', env): pool.submit(documents, env) for env in ('preview', 'production')
+                ('off', env): pool.submit(documents, env, OFF) for env in ('preview', 'production')
             } | {('legacy', 'preview'): pool.submit(documents, 'preview', ON, *LEGACY)}
+            jobs |= {('default', env): pool.submit(documents, env) for env in ('preview', 'production')}
             cls.docs = {key: job.result() for key, job in jobs.items()}
 
     def on(self):
@@ -62,7 +64,13 @@ class PublicApiChart(unittest.TestCase):
             with self.subTest(environment=environment):
                 yield self.docs['on', environment]
 
-    def test_off_by_default_and_adds_nothing(self):
+    def test_on_by_default_and_answering(self):
+        for environment in ('preview', 'production'):
+            for name in (NAME, 'www-1694-backend'):
+                pod = one(self.docs['default', environment], 'Deployment', name)['spec']['template']['spec']
+                self.assertEqual(environment_of(pod['containers'][0])['PUBLIC_API_ENABLED']['value'], 'true')
+
+    def test_off_adds_nothing(self):
         for environment in ('preview', 'production'):
             text = yaml.safe_dump_all(self.docs['off', environment])
             self.assertNotIn('public-api', text)
@@ -127,7 +135,7 @@ class PublicApiChart(unittest.TestCase):
             for key, value in {
                 'PUBLIC_API_MAX_REQUESTS': '200',
                 'PUBLIC_API_REQUEST_TIMEOUT_MS': '10000',
-                'PUBLIC_API_GATEWAY_CONCURRENCY': '4',
+                'PUBLIC_API_GATEWAY_CONCURRENCY': '1',
                 'PUBLIC_API_DATABASE_POOL_SIZE': '4',
                 'PUBLIC_API_CACHE_MAX_BYTES': '67108864',
             }.items():
@@ -181,10 +189,12 @@ class PublicApiChart(unittest.TestCase):
             public = one(docs, 'Deployment', NAME)['spec']['template']['metadata']['labels']
             self.assertEqual(source, {'podSelector': {'matchLabels': public}})
 
-    def test_the_switch_is_off_and_live_only_with_a_cms(self):
+    def test_the_switch_reaches_both_pods_and_is_live_only_with_a_cms(self):
         settings = ('backend.runtimeConfig={"sourceUrl":"http://cms:3000/runtime-config/current","readTokenSecret":"t"}',
                     'publicApi.switchedOn=true')
-        cases = [(self.docs['on', 'preview'], 'false', 'false'), (self.docs['on', 'production'], 'false', 'false'),
+        switched_off = 'publicApi.switchedOn=false'
+        cases = [(documents('preview', ON, switched_off), 'false', 'false'),
+                 (documents('production', ON, switched_off), 'false', 'false'),
                  (documents('preview', ON, *settings), 'true', 'true')]
         for docs, enabled, live in cases:
             pods = [environment_of(one(docs, 'Deployment', name)['spec']['template']['spec']['containers'][0])
@@ -282,11 +292,11 @@ class PublicApiChart(unittest.TestCase):
             self.assertNotEqual(result.returncode, 0)
             self.assertIn(message, result.stderr)
 
-    def test_preview_needs_the_variable_and_production_the_values_file(self):
+    def test_preview_can_be_switched_off_by_variable_and_production_by_the_values_file(self):
         jobs = re.split(r'(?m)^(?=[^\s#][^:\n]*:)', (ROOT / '.gitlab-ci.yml').read_text())
         preview, = [job for job in jobs if job.startswith('app-preview:')]
         production, = [job for job in jobs if job.startswith('production:')]
-        self.assertIn('--set publicApi.enabled="${PREVIEW_PUBLIC_API_ENABLED:-false}"', preview)
+        self.assertIn('--set publicApi.enabled="${PREVIEW_PUBLIC_API_ENABLED:-true}"', preview)
         self.assertNotIn('publicApi', production)
 
 

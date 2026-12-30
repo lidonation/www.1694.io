@@ -106,15 +106,16 @@ networkPolicy:
 # /v1 for other people's apps, on its own pods, pooler and read-only database
 # role (docs/specs/900-public-api-pods.md). Each limit counts for one pod.
 publicApi:
-  enabled: false
+  enabled: true
   # Whether the pods answer. The live `public-api` setting can change this without a deploy.
-  switchedOn: false
+  switchedOn: true
   replicaCount: 2
   limits:
     # Many can wait for one read, so this is far above what a pod reads at once.
     maxRequests: 200
     requestTimeoutMs: 10000
-    gatewayConcurrency: 4
+    # The gateway also serves the site, and reads only a few records at once for everyone.
+    gatewayConcurrency: 1
     databasePoolSize: 4
     cacheMaxBytes: 67108864
   pooler:

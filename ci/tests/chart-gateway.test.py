@@ -14,6 +14,8 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def render(production=False, extra=()):
     cmd = ['helm', 'template', 'test', str(ROOT / 'chart'), '--set', 'namespace=test-app']
+    # The public API has its own test, chart-public-api.test.py.
+    cmd += ['--set', 'publicApi.enabled=false']
     if production:
         cmd += ['-f', str(ROOT / 'chart/values.prod.yaml')]
     for key in ('clusterApiUrl', 'clusterApiUser', 'clusterApiPassword', 'gatewayUrl'):
@@ -56,6 +58,8 @@ class SharedGateway(unittest.TestCase):
                 if job == 'production':
                     self.assertLess(files.index('./chart/values.prod.yaml'), len(files) - 1)
                 render_command = ['helm', 'template', 'ci-routing', str(ROOT / 'chart')]
+                # Its generated password differs in every render.
+                render_command += ['--set', 'publicApi.enabled=false']
                 for filename in files:
                     render_command += ['-f', str(ROOT / filename)]
                 for key in ('clusterApiUrl', 'clusterApiUser', 'clusterApiPassword', 'gatewayUrl'):

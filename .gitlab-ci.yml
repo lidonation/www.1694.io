@@ -443,7 +443,7 @@ app-preview:
         --set backend.actionSentimentReadEnabled="${PREVIEW_ACTION_SENTIMENT_READ_ENABLED:-true}" \
         --set backend.actionTurnoutEnabled="${PREVIEW_GATEWAY_ACTION_TURNOUT:-true}" \
         --set backend.mcpServerEnabled="${PREVIEW_MCP_SERVER_ENABLED:-true}" \
-        --set publicApi.enabled="${PREVIEW_PUBLIC_API_ENABLED:-false}" \
+        --set publicApi.enabled="${PREVIEW_PUBLIC_API_ENABLED:-true}" \
         --set-string backend.votingCenterWalletSecret="${VOTING_CENTER_WALLET_SECRET:-}" \
         --set backend.adderNotificationsEnabled="${PREVIEW_ADDER_NOTIFICATIONS_ENABLED:-false}" \
         --set adderStream.enabled="${PREVIEW_ADDER_STREAM_ENABLED:-false}" \
