@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- The Body of work tab suggests which repositories and apps the Intersect, AlphaGrowth and Cardano Builder DAO awards paid for, and more of the treasury withdrawals. This adds 52 links for 32 entities, each still waiting for a check
 - The Body of work tab suggests which repositories the treasury withdrawals and Amaru awards of 15 entities paid for. Each one says that it still waits for a check
 - An entity without an app on the cardano.org leaderboard gets links to cardano.org's guides on listing an app and having its transactions counted
 - Proposals of the 2025 Cardano Budget show what their proposers wrote: the problem, the benefit, the deliverables, the people and time, the maintenance, their experience and their links
