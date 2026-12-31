@@ -186,10 +186,6 @@ export class EntityAwardsService {
       const unlisted = proposals.flatMap(({ source }) =>
         Object.hasOwn(GROUP_SOURCES, source) ? [] : [source],
       );
-      if (unlisted.length)
-        this.logger.warn(
-          `Awards of ${slug} leave out ties to unknown groups: ${[...new Set(unlisted)].join(', ')}`,
-        );
       const reads: SourceReader[] = [
         {
           source: 'cardano-treasury',
@@ -217,7 +213,10 @@ export class EntityAwardsService {
               : null;
           },
         });
-      return { id, slug, actions, proposals, reads };
+      const leftOut = unlisted.length
+        ? `Awards of ${slug} leave out ties to unknown groups: ${[...new Set(unlisted)].join(', ')}`
+        : null;
+      return { id, slug, actions, proposals, reads, leftOut };
     });
   }
 
@@ -227,10 +226,11 @@ export class EntityAwardsService {
   ): Promise<
     { awards: EntityAward[]; sources: AwardSourceSummary[] } & AwardNames
   > {
-    const [{ slug, actions, proposals, reads }] = await this.sourcesOf(
+    const [{ slug, actions, proposals, reads, leftOut }] = await this.sourcesOf(
       [entity],
       true,
     );
+    if (leftOut) this.logger.warn(leftOut);
     const answers = await Promise.all(
       reads.map(({ source, read }) => this.attempt(slug, source, read)),
     );
@@ -256,7 +256,7 @@ export class EntityAwardsService {
   ): Promise<Map<string, AwardReads>> {
     if (!entities.length) return new Map();
     const tied = await this.sourcesOf(entities, false);
-    const failures: string[] = [];
+    const failures = tied.flatMap(({ leftOut }) => leftOut ?? []);
     const now = Date.now();
     const administered = new Map(
       tied.map(({ id, actions }) => [id, administeredActions(actions)]),

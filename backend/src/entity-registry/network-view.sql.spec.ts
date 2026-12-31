@@ -49,7 +49,13 @@ const url =
 const sourced = {
   basis: 'public_record',
   recordedOn: '2026-12-31',
-  evidence: 'Named at https://example.test/team',
+  evidence: 'Named with a private note at https://example.test/team.',
+};
+/** The note stays in the database. */
+const source = {
+  basis: 'public_record',
+  recordedOn: '2026-12-31',
+  urls: ['https://example.test/team'],
 };
 const personId = (n: number) => `per_${n.toString(16).padStart(16, '0')}`;
 
@@ -535,7 +541,7 @@ describe.skipIf(!url)('the network of every entity', () => {
           source: {
             basis: 'public_record',
             recordedOn: '2026-12-31',
-            evidence: 'Named at https://example.test/portfolio',
+            urls: ['https://example.test/portfolio'],
           },
         },
       ]);
@@ -550,9 +556,10 @@ describe.skipIf(!url)('the network of every entity', () => {
           kind: 'person',
           slug: 'ada-example',
           name: 'Ada Example',
-          links: [{ url: 'https://example.test/ada', ...sourced }],
+          links: [{ url: 'https://example.test/ada', source }],
         },
       ]);
+      expect(JSON.stringify(view)).not.toContain('private note');
       expect(entity(view, 'grace-sample-works').person).toEqual({
         slug: 'grace-sample',
         links: [],

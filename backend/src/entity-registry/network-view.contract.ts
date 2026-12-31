@@ -8,13 +8,13 @@ import type { AwardedTotals } from './entity-funds.contract';
 /** `funder:<award source>`, `entity:<slug>` or `person:<slug>`, as the page's address names a node. */
 export type NodeId = `${'funder' | 'entity' | 'person'}:${string}`;
 
-/** Who said so, when it was written down, and the words and address they said it at. */
+/** Who said so, the day it was read, and where. */
 export type NetworkEvidence = {
   basis: string;
   recordedOn: string;
-  evidence: string;
+  urls: string[];
 };
-export type PublicLink = { url: string } & NetworkEvidence;
+export type PublicLink = { url: string; source: NetworkEvidence };
 
 export type FunderNode = {
   id: NodeId;

@@ -22,7 +22,7 @@ SELECT
     WHERE r.entity_id IN (SELECT id FROM listed) AND r.of_entity_id IN (SELECT id FROM listed)) AS relationships,
   (SELECT COALESCE(jsonb_agg(jsonb_build_object('slug',p.slug,'name',p.name,
       'entityId',(SELECT id FROM listed WHERE id=p.entity_id),
-      'links',(SELECT COALESCE(jsonb_agg(jsonb_build_object('url',k.url) || ${SOURCED_SQL('k')} ORDER BY k.url),'[]'::jsonb)
+      'links',(SELECT COALESCE(jsonb_agg(jsonb_build_object('url',k.url,'source',${SOURCED_SQL('k')}) ORDER BY k.url),'[]'::jsonb)
         FROM person_links k WHERE k.person_id=p.id),
       'roles',(SELECT jsonb_agg(jsonb_build_object('entityId',r.entity_id,'kind',r.kind,'startedOn',r.started_on,
           'endedOn',r.ended_on,'source',${SOURCED_SQL('r')}) ORDER BY r.entity_id,r.kind)

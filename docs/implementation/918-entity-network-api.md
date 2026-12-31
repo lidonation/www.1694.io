@@ -27,6 +27,8 @@ Every link joins two nodes of the reply.
 | `related` | Entity, entity | `from` is the `relation` of `to`, with its dates and source |
 | `role` | Person, entity | The role, its dates and its source |
 
+The `source` of a relationship, a role or a person's link has who said so (`basis`), the day it was read and the web addresses (`urls`). The rest of our evidence note stays in the database, because nobody checks its words for personal details.
+
 An entity has one `received` link for each source. For the single awards, call `GET /entities/:slug/awards`. `undated` counts the awards without a date, and `notPublished` those without an amount.
 
 ## Amounts

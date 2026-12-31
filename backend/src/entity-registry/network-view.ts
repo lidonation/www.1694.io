@@ -17,12 +17,13 @@ import type {
   RoleLink,
 } from './network-view.contract';
 
+type StoredSource = { basis: string; recordedOn: string; evidence: string };
 type Connection = {
   entityId: string;
   kind: string;
   startedOn: string | null;
   endedOn: string | null;
-  source: NetworkEvidence;
+  source: StoredSource;
 };
 /** What `NETWORK_RECORDS_SQL` gives. */
 export type NetworkRecords = {
@@ -40,7 +41,7 @@ export type NetworkRecords = {
     name: string;
     /** The listed entity that is this person. */
     entityId: string | null;
-    links: PublicLink[];
+    links: Array<{ url: string; source: StoredSource }>;
     roles: Connection[];
   }>;
 };
@@ -61,6 +62,22 @@ const nodeId = (entity: StoredEntity): NodeId => {
   const source = sourceOf(entity);
   return source ? funderId(source) : `entity:${entity.slug}`;
 };
+
+/** The end of a sentence, or of a bracket that opened before the address. */
+const withoutEnd = (url: string) =>
+  url.replace(url.includes('(') ? /[.,;:!?]+$/ : /[).,;:!?]+$/, '');
+
+/** Only the addresses in the evidence. Nobody checks its words for personal details. */
+const published = ({ evidence, ...source }: StoredSource): NetworkEvidence => ({
+  ...source,
+  urls: [
+    ...new Set((evidence.match(/https?:\/\/[^\s<>"]+/g) ?? []).map(withoutEnd)),
+  ],
+});
+const publicLinks = (
+  links: NetworkRecords['people'][number]['links'],
+): PublicLink[] =>
+  links.map(({ url, source }) => ({ url, source: published(source) }));
 
 function period(days: readonly (string | null)[]) {
   const dated = days.filter((day) => day !== null).sort();
@@ -192,7 +209,7 @@ export function networkView(
         awardedTotals: totals?.get(entity.id) ?? null,
         ...missing(entity.id),
         ...(person
-          ? { person: { slug: person.slug, links: person.links } }
+          ? { person: { slug: person.slug, links: publicLinks(person.links) } }
           : {}),
       };
     });
@@ -205,25 +222,27 @@ export function networkView(
       kind: 'person',
       slug: person.slug,
       name: person.name,
-      links: person.links,
+      links: publicLinks(person.links),
     }));
 
   const related = relationships.map(
-    ({ entityId, ofEntityId, kind, ...rest }): RelatedLink => ({
+    ({ entityId, ofEntityId, kind, source, ...rest }): RelatedLink => ({
       kind: 'related',
       from: idOf.get(entityId),
       to: idOf.get(ofEntityId),
       relation: kind,
       ...rest,
+      source: published(source),
     }),
   );
   const roles = people.flatMap((person) =>
-    person.roles.map(({ entityId, kind, ...rest }): RoleLink => ({
+    person.roles.map(({ entityId, kind, source, ...rest }): RoleLink => ({
       kind: 'role',
       from: personId(person),
       to: idOf.get(entityId),
       role: kind,
       ...rest,
+      source: published(source),
     })),
   );
   return {
