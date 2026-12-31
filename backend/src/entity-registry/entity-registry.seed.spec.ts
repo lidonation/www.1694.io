@@ -8,6 +8,7 @@ import v3 from './data/public-record-2026-12-21-v3.json';
 import entityWork from './data/entity-work-2026-12-30.json';
 import workAwards from './data/entity-work-awards-2026-12-30.json';
 import grantAwards from './data/entity-work-awards-2026-12-31.json';
+import relationships from './data/entity-relationships-2026-12-31.json';
 import drepLinks from './data/drep-links-2026-12-24.json';
 import { snapshotDrepAlias } from '../governance/delegator-stake.sql';
 import {
@@ -17,6 +18,20 @@ import {
 } from './entity-registry.seed';
 import { workTypeOf } from './entity-registry.schema';
 import { EntityRecordsRepository } from './entity-records.repository';
+
+type ListedEntity = { id: string; slug: string; kind: string };
+
+function entitiesInCatalogues(skipped = ''): ListedEntity[] {
+  const data = resolve(__dirname, 'data');
+  return readdirSync(data)
+    .filter((file) => file !== `${skipped}.json`)
+    .flatMap((file) => {
+      const { entities } = JSON.parse(
+        readFileSync(resolve(data, file), 'utf8'),
+      ) as { entities?: unknown };
+      return Array.isArray(entities) ? (entities as ListedEntity[]) : [];
+    });
+}
 
 describe('entity public-record catalogue', () => {
   it('pins historical bytes and preserves validated input exactly', () => {
@@ -319,9 +334,11 @@ describe('entity public-record catalogue', () => {
         '8cde8dd2fd84390e5f3cd5babd26e4d7636b0f315f904e63c092994bea60485c',
       'drep-links-2026-12-24':
         'cd302af2291a07b26670703849f8172f91221028e67c8a8338d8b8d19b85254a',
-      // Change this only until the file is merged; after that, corrections need a new file.
       'entity-work-2026-12-30':
         '6aefbba5c63d0535410cde1d26b0af7536948f83499dddf1157fc33ec6d34d95',
+      // Change this only until the file is merged; after that, corrections need a new file.
+      'entity-relationships-2026-12-31':
+        '33024273975bbbf2c24262f9d7b5f676f4ef7fca73b256be49a45e27f8af6c38',
       'entity-work-awards-2026-12-30':
         '0d7292c3e6f5c2cadd34f9665c05e9a82d2121276937afb5a21097520be2013c',
       'entity-work-awards-2026-12-31':
@@ -389,18 +406,55 @@ describe('entity public-record catalogue', () => {
       expect(isNew.sort()).toEqual(added);
     },
   );
+  it('the relationships catalogue joins known entities only, each with a source that names when it was read', () => {
+    const known = new Map(
+      entitiesInCatalogues(relationships.version).map(({ id, slug, kind }) => [
+        id,
+        { slug, kind },
+      ]),
+    );
+    const links: string[] = [];
+    for (const entry of validateEntityCatalogue(relationships).entities) {
+      const { id, slug, kind, details, relationships: related = [] } = entry;
+      expect({ slug, kind }, id).toEqual(known.get(id));
+      expect(details.map((d) => d.field)).toEqual(['name']);
+      for (const list of ['actions', 'proposals', 'groups', 'dreps'] as const)
+        expect(entry[list], `${id} ${list}`).toEqual([]);
+      expect(related.length, id).toBeGreaterThan(0);
+      for (const r of related) {
+        expect(known.has(r.of), r.of).toBe(true);
+        expect(r.evidence).toMatch(/https:\/\/.*Read 2026-12-31\.$/);
+        if (r.kind !== 'member')
+          links.push(`${slug} ${r.kind} ${known.get(r.of)?.slug}`);
+      }
+    }
+    expect(links.sort()).toEqual([
+      'draper-dragon investor fluidtokens',
+      'draper-dragon investor ikigai-technologies',
+      'draper-dragon investor lava',
+      'draper-dragon investor ledger',
+      'draper-dragon investor maestro',
+      'draper-dragon investor rare-network',
+      'draper-dragon investor strike-finance',
+      'emurgo investor maestro',
+      'emurgo investor nmkr',
+      'ensurable-systems subcontractor input-output',
+      'eryx subcontractor input-output',
+      'hlabs subcontractor input-output',
+      'lantr subcontractor input-output',
+      'midgard-labs subcontractor input-output',
+      'no-witness-labs subcontractor input-output',
+      'se7en-labs subcontractor input-output',
+      'txpipe subcontractor input-output',
+      'utxo-ag parent nmkr',
+      'vacuumlabs subcontractor input-output',
+    ]);
+  });
   it('the work catalogue answers for code and apps of every entity, with evidence that can be opened', () => {
     const catalogue = validateEntityCatalogue(entityWork);
     const listed = new Map(catalogue.entities.map((e) => [e.id, e]));
-    const data = resolve(__dirname, 'data');
-    for (const file of readdirSync(data)) {
-      const { entities } = JSON.parse(
-        readFileSync(resolve(data, file), 'utf8'),
-      ) as { entities?: unknown };
-      if (Array.isArray(entities))
-        for (const { id, slug, kind } of entities as typeof catalogue.entities)
-          expect(listed.get(id), id).toMatchObject({ slug, kind });
-    }
+    for (const { id, slug, kind } of entitiesInCatalogues())
+      expect(listed.get(id), id).toMatchObject({ slug, kind });
     for (const { slug, work = [], nothingFound = [] } of catalogue.entities) {
       const found = work.map((w) => workTypeOf(w.kind));
       expect(

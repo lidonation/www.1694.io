@@ -1,6 +1,6 @@
 # People and the relationships between entities (#915)
 
-The records behind the network view: which entities are connected, and which people hold a public role at one. This change stores, loads and removes the records. Nothing is shown yet: #918 serves them, and #916 and #917 collect them. The rules come from the [spec](../specs/911-entity-directory-views.md).
+The records behind the network view: which entities are connected, and which people hold a public role at one. This change stores, loads and removes the records. Nothing is shown yet: #918 serves them, [#916](916-entity-relationships.md) collected the first relationships, and #917 collects the people. The rules come from the [spec](../specs/911-entity-directory-views.md).
 
 ## Relationships
 
