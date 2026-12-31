@@ -25,6 +25,11 @@ const cases = [
     ready: '[data-entity-table] table',
   },
   {
+    name: 'payments before governance',
+    path: '/en/analytics/treasury-before-governance',
+    ready: 'dl [data-money]',
+  },
+  {
     name: 'DRep Timeline',
     path: `/en/dreps/${timelineId}/timeline`,
     ready: '[data-timeline-hydrated] [data-entry-id]',
@@ -231,6 +236,10 @@ for (const theme of ['light', 'dark']) {
           cy.viewport(1280, 900);
           if (page.name.startsWith('entities')) stubCatalyst();
           if (page.name === 'DRep Timeline') stubTimeline();
+          if (page.name === 'payments before governance')
+            cy.intercept('GET', `${api}/analytics/treasury-before-governance`, {
+              fixture: 'early-treasury.json',
+            });
           if (page.name === 'loading') {
             cy.fixture('drepresexample.json').then((sample) => {
               cy.intercept('GET', `${api}/dreps?*`, {

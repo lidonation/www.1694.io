@@ -29,6 +29,19 @@ export function learnTrail(
   ];
 }
 
+/** A page below Analytics that is not one of its tabs. */
+export function analyticsTrail(
+  home: string,
+  analytics: string,
+  title: string,
+): BreadcrumbItem[] {
+  return [
+    { label: home, href: headerDestinations.home },
+    { label: analytics, href: headerDestinations.analytics },
+    { label: title },
+  ];
+}
+
 export type ActionFrameLabels = {
   home: string;
   proposals: string;

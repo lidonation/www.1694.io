@@ -80,6 +80,7 @@ function fixedPaths(): string[] {
   const english = [
     '/sitemap',
     '/roadmap',
+    '/analytics/treasury-before-governance',
     '/learn/ai-agents',
     '/learn/api',
     '/learn/cip-1694',

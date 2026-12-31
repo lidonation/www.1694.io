@@ -4825,7 +4825,8 @@
       "contractsCoverageMissing": "Chưa có tỷ lệ số tiền đã ban hành được chuyển vào các hợp đồng này.",
       "contractsNoTotal": "Không có tổng khi số liệu của các hợp đồng sau chưa có:",
       "d7": "Hợp đồng ngân quỹ",
-      "d7b": "Hợp đồng nhận các khoản rút đã ban hành và chi trả chúng. “Đã trả cho nhà cung cấp” là tiền được giải ngân theo cột mốc; “Gửi đi trực tiếp” là tiền rời đi mà không qua cột mốc. “Các khoản vào khác” phần lớn là tiền thu về từ việc hoán đổi nên không được tính là đã nhận. Không tính các khoản chuyển giữa những hợp đồng này."
+      "d7b": "Hợp đồng nhận các khoản rút đã ban hành và chi trả chúng. “Đã trả cho nhà cung cấp” là tiền được giải ngân theo cột mốc; “Gửi đi trực tiếp” là tiền rời đi mà không qua cột mốc. “Các khoản vào khác” phần lớn là tiền thu về từ việc hoán đổi nên không được tính là đã nhận. Không tính các khoản chuyển giữa những hợp đồng này.",
+      "beforeGovernance": "Xem các khoản chi trước khi có quản trị"
     },
     "dreps": {
       "population": {
@@ -5162,6 +5163,64 @@
       "readingEpochOnly": "Epoch {epoch}.",
       "readingNone": "Chưa ghi nhận mục nào"
     }
+  },
+  "earlyTreasury": {
+    "title": "Các khoản chi từ ngân quỹ trước khi có quản trị",
+    "lead": "Những khoản đã rời ngân quỹ Cardano từ tháng 1 năm 2021 đến tháng 7 năm 2024, trước khi DRep có thể bỏ phiếu. Không khoản nào trong số này là hành động quản trị.",
+    "approval": {
+      "title": "Các khoản chi này được phê duyệt như thế nào",
+      "signed": "Chúng được thực hiện bằng chứng chỉ Move Instantaneous Rewards (MIR). Mỗi chứng chỉ cần chữ ký của năm trong bảy khóa genesis. Input Output, Cardano Foundation và EMURGO nắm giữ các khóa này. Không có cuộc bỏ phiếu quản trị nào.",
+      "ended": "Bản nâng cấp Chang đã chấm dứt các chứng chỉ này vào ngày 1 tháng 9 năm 2024. Từ đó, việc rút tiền từ ngân quỹ là một hành động quản trị do DRep và Ủy ban Hiến pháp bỏ phiếu."
+    },
+    "treasury": "Chi từ ngân quỹ",
+    "reserves": "Chi từ dự trữ",
+    "reservesBody": "Dự trữ là một quỹ riêng: lượng ada chưa được phát hành. Số tiền này chưa bao giờ nằm trong ngân quỹ nên không thuộc tổng số ở trên.",
+    "notListed": "Chúng tôi không liệt kê những người đã nhận các khoản chi nhỏ. Dữ liệu được đọc từ chuỗi qua cổng Cardano.",
+    "loading": "Đang tải các khoản chi…",
+    "empty": "Mạng này không có khoản chi nào từ trước khi có quản trị.",
+    "error": {
+      "title": "Không thể tải các khoản chi",
+      "body": "Cổng Cardano không phản hồi nên không có số tiền nào được hiển thị. Bản thân các khoản chi không thay đổi.",
+      "retry": "Thử lại"
+    },
+    "figures": {
+      "total": "Tổng đã chi",
+      "entries": "{count, plural, other {# mục}}",
+      "transfers": "{count, plural, other {# khoản chuyển lớn}}",
+      "wallets": "{count, plural, other {Đến # ví}}",
+      "small": "Các khoản chi nhỏ",
+      "rounds": "{payments, plural, other {# khoản chi}} trong {count, plural, other {# đợt}}",
+      "reservesTotal": "Tổng đã chi từ dự trữ",
+      "test": "Không tính một khoản chi thử nghiệm trong kỷ nguyên {epoch}"
+    },
+    "columns": {
+      "date": "Ngày (UTC)",
+      "purpose": "Mục đích",
+      "paid": "Đã chi",
+      "recipients": "Người nhận",
+      "transactions": "Giao dịch",
+      "source": "Nguồn"
+    },
+    "unconfirmed": "Mục đích chưa được xác nhận",
+    "test": "Thử nghiệm",
+    "seeReport": "Xem báo cáo điều tra",
+    "report": "Báo cáo điều tra",
+    "commissioned": "Do Input Output đặt thực hiện",
+    "noSource": "Chưa tìm thấy nguồn",
+    "what": {
+      "transfer": "{count, plural, other {Chuyển đến # ví}}",
+      "small": "{count, plural, other {Các khoản chi nhỏ đến # ví}}",
+      "payments": "{count, plural, other {Chi đến # ví}}"
+    },
+    "names": {
+      "transfer": "Khoản chuyển, kỷ nguyên {epoch}",
+      "small": "Các khoản chi nhỏ, kỷ nguyên {epoch}",
+      "reserves": "Chi từ dự trữ, kỷ nguyên {epoch}"
+    },
+    "transaction": "Giao dịch {hash}",
+    "transactionCount": "{count, plural, other {# giao dịch}}",
+    "transactionsOf": "Giao dịch: {entry}",
+    "alsoIn": "Cũng có trong: {entry}"
   },
   "entityParts": {
     "status": {
@@ -8322,7 +8381,8 @@
       "source": "Mã nguồn",
       "support": "Hỗ trợ",
       "translate": "Góp sức dịch thuật",
-      "roadmap": "Chúng tôi đang xây dựng gì"
+      "roadmap": "Chúng tôi đang xây dựng gì",
+      "earlyTreasury": "Các khoản chi trước khi có quản trị"
     },
     "descriptions": {
       "directory": "Tìm kiếm và so sánh các DRep",
@@ -8355,7 +8415,8 @@
       "lido": "Đơn vị xây dựng 1694.io",
       "source": "Kho mã nguồn công khai",
       "support": "Nhận trợ giúp",
-      "translate": "Duyệt bản dịch"
+      "translate": "Duyệt bản dịch",
+      "earlyTreasury": "Những khoản rời ngân quỹ trước khi DRep có thể bỏ phiếu"
     }
   },
   "transactionPage": {

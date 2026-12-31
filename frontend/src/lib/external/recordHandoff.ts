@@ -29,3 +29,12 @@ export function recordHandoff(
     return undefined;
   }
 }
+
+/** Empty for an address that cannot be read. */
+export function hostOf(url: string) {
+  try {
+    return new URL(url).host;
+  } catch {
+    return '';
+  }
+}

@@ -79,6 +79,7 @@ no `sameAs` until an official social profile is supplied.
 | Governance action types, English only | `WebPage`, `Organization`, `BreadcrumbList`, `CategoryCodeSet` with a `CategoryCode` for each type | `en` |
 | Roadmap, English only | `AboutPage`, `Organization` | `en` |
 | AI agents (#860), English only | `WebPage`, `Organization`, `BreadcrumbList` | `en` |
+| Treasury payments before governance (#927), English only | `WebPage`, `Organization`, `BreadcrumbList` | `en` |
 | CIP-1694 reader, ready | `WebPage`, `BreadcrumbList`, `TechArticle` with a `Comment` for each archived comment in the server HTML | `en`, the document's language |
 | Constitution, text read and verified | `WebPage`, `BreadcrumbList`, `Legislation` | `en`, the document's language |
 | Lists of DReps, public notes, governance actions, budget proposals, surveys, entities and groups | `CollectionPage`, `BreadcrumbList`, `ItemList` | page locale |
