@@ -90,6 +90,24 @@ describe('Treasury analytics from the Cardano gateway', () => {
   const cache = { get: vi.fn(), set: vi.fn() };
   const donationCache = { get: vi.fn(), set: vi.fn() };
   let service: AnalyticsService;
+  // One contract that collected 9 ada in epoch 613 and still holds it.
+  const distributionRecord = {
+    contracts: [
+      {
+        instanceId: '1'.repeat(56),
+        scriptHash: '2'.repeat(56),
+        label: 'Budget',
+        readAt: '2026-12-02T10:06:00+00:00',
+        readBlock: 1,
+        readEpoch: 615,
+        unbalancedSince: null,
+        uncollected: '0',
+      },
+    ],
+    movements: [
+      { epoch: 613, kind: 'withdrawal', asset: 'lovelace', amount: '9' },
+    ],
+  };
   const flowEnvelope = (data: unknown[]) => ({
     data,
     epoch: 615,
@@ -180,14 +198,81 @@ describe('Treasury analytics from the Cardano gateway', () => {
       },
       { action: `${hash('b')}#0`, slug: 'input-output', name: 'Input Output' },
     ];
-    db.query.mockImplementation((sql: string) =>
-      Promise.resolve(sql === TREASURY_RECIPIENTS_SQL ? recipients : groups),
-    );
+    db.query.mockImplementation((sql: string) => {
+      if (sql.includes('treasury_contract'))
+        return Promise.resolve([{ record: distributionRecord }]);
+      return Promise.resolve(
+        sql === TREASURY_RECIPIENTS_SQL ? recipients : groups,
+      );
+    });
   });
   afterEach(() => {
     vi.restoreAllMocks();
   });
   const read = (from = 612, to = 614) => service.treasury({ from, to });
+
+  it('serves the treasury contracts beside every other part, on Mainnet only', async () => {
+    const { distribution } = await read();
+    expect(distribution?.flows).toMatchObject({
+      status: 'complete',
+      onRecordFrom: 613,
+      data: {
+        assets: [
+          { ticker: 'ADA', series: [{ held: '9' }, { received: '0' }] },
+          { ticker: 'USDM' },
+          { ticker: 'USDCx' },
+        ],
+      },
+    });
+    expect(distribution?.coverage.status).toBe('complete');
+
+    config.set('CARDANO_NETWORK', 'preview');
+    db.query.mockClear();
+    expect((await read()).distribution).toBeNull();
+    expect(
+      db.query.mock.calls.some(([sql]) =>
+        String(sql).includes('treasury_contract'),
+      ),
+    ).toBe(false);
+  });
+
+  it('gives no coverage while an enacted amount is missing, and keeps the contract figures', async () => {
+    amounts.set('a', new Error('amount unavailable'));
+    const { distribution } = await read();
+    expect(distribution?.coverage).toMatchObject({
+      status: 'unavailable',
+      data: null,
+      reasons: ['withdrawals_unavailable'],
+    });
+    expect(distribution?.flows.status).toBe('complete');
+  });
+
+  it('covers withdrawals only as far as the list of proposals goes', async () => {
+    list = { ...list, epoch: 613 };
+    const { distribution } = await read();
+    // The 20 lovelace enacted in epoch 614 are not in it.
+    expect(distribution?.coverage).toMatchObject({
+      status: 'partial',
+      reasons: ['proposals_behind'],
+      data: { throughEpoch: 613, enacted: '9007199254741010' },
+    });
+    expect(distribution?.flows.status).toBe('complete');
+  });
+
+  it('keeps the other parts when the contract tables cannot be read', async () => {
+    db.query.mockImplementation((sql: string) =>
+      sql.includes('treasury_contract')
+        ? Promise.reject(new Error('relation is missing'))
+        : Promise.resolve([]),
+    );
+    const { distribution, pots } = await read();
+    expect(distribution?.flows).toMatchObject({
+      status: 'unavailable',
+      data: null,
+      reasons: ['source_read_failed'],
+    });
+    expect(pots.status).toBe('complete');
+  });
 
   it('returns both confirmed Preview donations without claiming full period coverage', async () => {
     config.set('CARDANO_NETWORK', 'preview');
@@ -370,8 +455,8 @@ describe('Treasury analytics from the Cardano gateway', () => {
       count: 1,
     });
     expect(db.query).toHaveBeenCalledWith(TREASURY_RECIPIENTS_SQL, ['mainnet']);
-    // One read each for groups and recipients, never one per action.
-    expect(db.query).toHaveBeenCalledTimes(2);
+    // One read each for groups, recipients and contracts, never one per action.
+    expect(db.query).toHaveBeenCalledTimes(3);
   });
 
   it('reports parts the gateway cannot supply as unavailable, never zero', async () => {

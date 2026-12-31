@@ -1274,6 +1274,7 @@
     "cip1694": "CIP-1694",
     "actionTypes": "Các loại hành động quản trị",
     "aiAgents": "Tác nhân AI",
+    "api": "API",
     "notes": "Ghi chú",
     "mbos": "MBO và Nhóm",
     "entities": "Các tổ chức Cardano",
@@ -3785,6 +3786,9 @@
     "unimportedName": "{metric}: chưa nhập",
     "unpublishedExplanation": "Tổ chức chưa công bố số liệu này.",
     "unimportedExplanation": "Số liệu này chưa được nhập.",
+    "notAwarded": "Không được cấp trên chuỗi",
+    "notAwardedName": "{metric}: không được cấp trên chuỗi",
+    "notAwardedExplanation": "Không có khoản rút ngân khố nào chi trả cho đề xuất này.",
     "linkWallet": "Liên kết ví của tổ chức",
     "claimToPublish": "Bạn là {name}? Hãy nhận hồ sơ này để công bố số liệu",
     "linkForTransparency": "Liên kết ví để minh bạch",
@@ -3861,6 +3865,18 @@
     "treasuryDonation": "Đóng góp vào ngân quỹ",
     "treasuryDonationOrigin": "Chuỗi Cardano",
     "readingDonations": "Luồng hoạt động không lọc hiển thị tối đa 200 khoản đóng góp gần đây vào ngân quỹ.",
+    "treasuryPaid": "{count, plural, =0 {Đã thanh toán cột mốc} other {Đã thanh toán # cột mốc}}",
+    "treasuryPaused": "Đã tạm dừng thanh toán cột mốc",
+    "treasuryResumed": "Đã tiếp tục thanh toán cột mốc",
+    "treasuryReturned": "Hoàn về ngân quỹ Cardano",
+    "treasurySentOut": "Gửi đi trực tiếp",
+    "treasuryUnknownTokens": "{count, plural, other {# token chúng tôi không nhận ra}}",
+    "treasuryUnbalanced": "Lần kiểm tra gần nhất cho thấy số dư của hợp đồng này không khớp, nên số liệu không được hiển thị.",
+    "treasuryNotRead": "Các số liệu này chưa được đọc từ chuỗi.",
+    "treasuryContract": "Hợp đồng ngân quỹ",
+    "treasuryAction": "{count, plural, =1 {Xem hành động quản trị} other {Xem hành động quản trị {number}/{count}}}",
+    "treasuryActionName": "{count, plural, =1 {Xem hành động quản trị của {name}} other {Xem hành động quản trị {number}/{count} của {name}}}",
+    "readingTreasury": "Luồng này cũng cho biết khi hợp đồng ngân quỹ thanh toán, tạm dừng, hoàn trả hoặc gửi tiền đi.",
     "title": "Nhịp đập quản trị",
     "description": "Phiếu bầu, ghi chú và ủy quyền của mọi DRep, ngay khi được ghi nhận. Mới nhất ở trên cùng.",
     "source": "Nguồn:",
@@ -4218,6 +4234,9 @@
     "rate": "Tỷ giá quy đổi do người đề xuất ghi nhận: {rate}",
     "problem": "Mô tả vấn đề",
     "benefit": "Lợi ích của đề xuất",
+    "deliverables": "Sản phẩm bàn giao",
+    "resourcing": "Nhân lực và thời gian",
+    "maintenance": "Bảo trì và hỗ trợ",
     "costs": "Chi tiết chi phí",
     "links": "Liên kết hỗ trợ",
     "who": "Ai đang đề xuất",
@@ -4358,6 +4377,29 @@
     "transactionOf": "Xem giao dịch: {milestone}",
     "lastChange": "Xem thay đổi gần nhất",
     "lastChangeOf": "Xem thay đổi gần nhất: {milestone}",
+    "evidence": {
+      "show": "Bằng chứng và phê duyệt",
+      "showPaused": "Lý do tạm dừng và bằng chứng",
+      "source": "Từ Sundae, đọc ngày <date></date>",
+      "nothing": "Sundae không công bố gì về cột mốc này.",
+      "unavailable": "Không thể đọc bằng chứng từ Sundae. Các số liệu ở trên lấy từ chuỗi và không bị ảnh hưởng.",
+      "nonePublished": "Chưa công bố",
+      "notRequired": "Cột mốc này không yêu cầu bằng chứng.",
+      "description": "Mô tả",
+      "criteria": "Tiêu chí nghiệm thu",
+      "evidence": "Bằng chứng",
+      "file": "Tệp bằng chứng",
+      "submitted": "Đã nộp ngày <date></date>",
+      "approvals": "Phê duyệt",
+      "approved": "Đã phê duyệt ngày <date></date>",
+      "rejected": "Đã từ chối ngày <date></date>",
+      "signer": "Mã băm khóa của người ký",
+      "copySigner": "Sao chép mã băm khóa của người ký",
+      "pause": "Lý do tạm dừng",
+      "earlierPause": "Lý do của lần tạm dừng trước",
+      "toResume": "Điều cần để tiếp tục",
+      "resumed": "Lý do tiếp tục"
+    },
     "shared": "Dự án này cũng chi trả cho {count, plural, other {# hành động khác}}, nên số liệu không chỉ thuộc về hành động này.",
     "wholeContract": "Toàn bộ hợp đồng:",
     "wholeContractNote": "Các số liệu này là của toàn bộ hợp đồng, không chỉ của hành động này.",
@@ -4760,7 +4802,21 @@
       "d5b": "Giới hạn được thống nhất qua hành động thông tin về số tiền có thể rút trong các epoch của nó. Đây không phải tham số giao thức.",
       "d6": "Quyên góp",
       "d6b": "Ada gửi vào ngân quỹ trong giao dịch, cộng tiền đặt cọc không thể hoàn trả. Mỗi dòng phân biệt Quyên góp với Tiền đặt cọc không được hoàn trả.",
-      "depositsDefinition": "Tiền đặt cọc của địa chỉ cổ phần, DRep và hành động quản trị. Chúng được trả lại cho chủ sở hữu và không phải tiền ngân quỹ."
+      "depositsDefinition": "Tiền đặt cọc của địa chỉ cổ phần, DRep và hành động quản trị. Chúng được trả lại cho chủ sở hữu và không phải tiền ngân quỹ.",
+      "contracts": "Chi trả và hoàn trả của hợp đồng ngân quỹ: {asset}",
+      "contractsUnit": "{asset} · mỗi epoch",
+      "contractsOut": "Tiền ra",
+      "contractsIn": "Tiền vào: {asset}",
+      "contractsOtherIn": "Các khoản vào khác: {asset}",
+      "contractsHeld": "Đang giữ vào cuối epoch",
+      "contractsHeldPlot": "Số tiền giữ vào cuối mỗi epoch: {asset}",
+      "contractsSentence": "Trong các epoch này, {paid} đã trả cho nhà cung cấp, {sentOut} đã gửi đi trực tiếp và {returned} đã được hoàn về. Các hợp đồng giữ {held} trong epoch {epoch}.",
+      "contractsCoverage": "Tính đến epoch {epoch}, {share} trong số {enacted} đã ban hành được chuyển vào các hợp đồng chúng tôi theo dõi. {wallets} được chuyển vào ví thông thường và không nằm trong các số liệu này.",
+      "contractsCoverageUnknown": "{amount} được chuyển vào các hợp đồng chúng tôi chưa nhận ra.",
+      "contractsCoverageMissing": "Chưa có tỷ lệ số tiền đã ban hành được chuyển vào các hợp đồng này.",
+      "contractsNoTotal": "Không có tổng khi số liệu của các hợp đồng sau chưa có:",
+      "d7": "Hợp đồng ngân quỹ",
+      "d7b": "Hợp đồng nhận các khoản rút đã ban hành và chi trả chúng. “Đã trả cho nhà cung cấp” là tiền được giải ngân theo cột mốc; “Gửi đi trực tiếp” là tiền rời đi mà không qua cột mốc. “Các khoản vào khác” phần lớn là tiền thu về từ việc hoán đổi nên không được tính là đã nhận. Không tính các khoản chuyển giữa những hợp đồng này."
     },
     "dreps": {
       "population": {
@@ -5233,6 +5289,7 @@
     "tabs": {
       "label": "Các phần của tổ chức",
       "profile": "Hồ sơ",
+      "bodyOfWork": "Công việc đã làm",
       "record": "Nhật ký"
     },
     "loading": "Đang tải hồ sơ tổ chức…",
@@ -5299,6 +5356,8 @@
       "title": "Quỹ",
       "awarded": "Đã cấp",
       "distributed": "Đã giải ngân",
+      "distributedShare": "{share} trong <awarded></awarded> đã cấp",
+      "distributedShareAdaOnly": "Chỉ tính ada. Các khoản thanh toán bằng loại tiền khác không nằm trong tỷ lệ này.",
       "returned": "Đã hoàn trả kho bạc",
       "milestones": "Cột mốc đã hoàn thành",
       "milestonesValue": "{completed} trên {total}",
@@ -5348,6 +5407,151 @@
       "body": "Một người tại Lido Nation xử lý mọi khiếu nại."
     }
   },
+  "entityBodyOfWork": {
+    "loading": "Đang tải công việc đã làm…",
+    "failed": {
+      "title": "Không tải được công việc đã làm",
+      "body": "Hồ sơ của chúng tôi không phản hồi. Hãy thử lại sau giây lát.",
+      "retry": "Thử lại"
+    },
+    "empty": {
+      "title": "Chưa có gì được ghi nhận",
+      "body": "Chúng tôi chưa ghi nhận khoản tài trợ, mã nguồn hay ứng dụng nào của {name}. Điều đó không có nghĩa là {name} chưa làm gì: chỉ là chưa ai liên kết công việc nào với trang này."
+    },
+    "suggest": {
+      "title": "Có công việc nào bị thiếu hoặc sai?",
+      "body": "Hãy đề xuất một kho mã hoặc ứng dụng, hoặc báo một liên kết sai. Một người ở Lido Nation sẽ kiểm tra, và trang này không thay đổi trước đó.",
+      "link": "Đề xuất công việc"
+    },
+    "use": {
+      "title": "Được sử dụng trên Cardano",
+      "lead": "Số giao dịch của từng ứng dụng trên bảng xếp hạng của cardano.org. Không bao giờ cộng hai ứng dụng với nhau, vì một giao dịch có thể dùng cả hai.",
+      "none": "Chưa có ứng dụng nào của {name} trên bảng xếp hạng của cardano.org được ghi nhận ở đây. Bảng xếp hạng chỉ tính ứng dụng, nên thư viện, công cụ và dịch vụ không xuất hiện.",
+      "addApp": "Nếu {name} vận hành ứng dụng trên mainnet của Cardano, hãy xem cách <add>đưa ứng dụng lên cardano.org</add> và <count>để giao dịch của ứng dụng được tính</count>.",
+      "last30": "Giao dịch trong 30 ngày",
+      "last365": "Giao dịch trong 365 ngày",
+      "rank": "Thứ hạng trong 30 ngày",
+      "rankValue": "Hạng {rank, number}",
+      "notListed": "Không có trong danh sách",
+      "notTracked": "cardano.org không có số liệu cho ứng dụng này. Điều đó không nói lên mức độ sử dụng.",
+      "notRead": "Chúng tôi chưa đọc số liệu của ứng dụng này.",
+      "shared": "Ứng dụng này là của chung: số liệu tính cả công việc của bên khác.",
+      "trend": "Giao dịch trong 30 ngày trước mỗi ngày",
+      "trendText": "Từ {first} vào {from} đến {last} vào {to}. Cao nhất là {peak} vào {peakOn}.",
+      "numbers": "Hiển thị số liệu",
+      "snapshot": "Ngày",
+      "awards": "Các khoản tài trợ liên kết với ứng dụng này"
+    },
+    "cards": {
+      "title": "Nguồn tài trợ",
+      "lead": "Chọn một nguồn để chỉ xem các khoản tài trợ của nguồn đó trong bảng. Các nguồn không được cộng với nhau, vì đã rút, đã cấp, đã trả và đã nhận có nghĩa khác nhau.",
+      "awards": "{count, plural, other {# khoản tài trợ}}",
+      "notPublished": "{count, plural, other {# khoản không công bố số tiền}}",
+      "shared": "{count, plural, other {# khoản chung với tổ chức khác không nằm trong tổng}}",
+      "unread": "Hiện chúng tôi không đọc được nguồn này."
+    },
+    "sources": {
+      "treasury": "Ngân quỹ Cardano",
+      "about": {
+        "cardano-treasury": "Các khoản rút đã ban hành trên chuỗi",
+        "intersect-grants": "Tài trợ của các ủy ban",
+        "alphagrowth": "Tài trợ Cardano PRIME",
+        "cardano-builder-dao": "Các vòng tài trợ cho thành viên",
+        "amaru": "Khoản trả từ các ngân quỹ của Amaru",
+        "project-catalyst": "Đề xuất được tài trợ qua bỏ phiếu cộng đồng"
+      }
+    },
+    "amount": {
+      "withdrawn": "Đã rút {amount}",
+      "awarded": "Đã cấp {amount}",
+      "paid": "Đã trả {amount}",
+      "received": "Đã nhận {amount}",
+      "reached": "{amount} đã đến tổ chức cho tới nay",
+      "notPublished": "Số tiền không được công bố"
+    },
+    "status": {
+      "enacted": "Đã ban hành",
+      "paid": "Đã trả",
+      "complete": "Đã hoàn thành",
+      "in-progress": "Đang thực hiện",
+      "closed": "Đã đóng",
+      "awarded": "Đã cấp",
+      "unknown": "Trạng thái không được công bố",
+      "completed": "Đã hoàn thành",
+      "open": "Đang thực hiện",
+      "did-not-finish": "Không hoàn thành",
+      "not-started": "Chưa bắt đầu"
+    },
+    "award": {
+      "none": "Chưa liên kết tài trợ",
+      "onGroupPage": "Các khoản tài trợ của tổ chức này nằm trên trang nhóm",
+      "noTitle": "Chưa có tiêu đề",
+      "unread": "Hiện chúng tôi không đọc được chi tiết của khoản tài trợ này.",
+      "shared": "Chung với tổ chức khác, nên số tiền không nằm trong tổng nào.",
+      "suggested": "Liên kết được đề xuất, đang chờ kiểm tra",
+      "organisation": "Liên kết với toàn bộ <organisation></organisation>, không chỉ kho mã này",
+      "also": "Cũng liên kết với {work}",
+      "app": "ứng dụng {name}",
+      "more": "{count, plural, other {Thêm # khoản tài trợ}}"
+    },
+    "filter": {
+      "label": "Hàng hiển thị",
+      "all": "Tất cả ({count, number})",
+      "linked": "Có tài trợ, có công việc ({count, number})",
+      "unlinked": "Có tài trợ, chưa liên kết công việc ({count, number})",
+      "unfunded": "Chưa liên kết tài trợ ({count, number})"
+    },
+    "order": {
+      "label": "Thứ tự các hàng",
+      "funded": "Có tài trợ trước",
+      "commits": "Nhiều commit nhất",
+      "latest": "Commit mới nhất"
+    },
+    "week": {
+      "label": "Tuần cần xem",
+      "reading": "Tuần từ {date}: {commits, plural, =0 {không có commit} other {# commit}} trong {repositories, plural, =0 {các kho mã riêng của tổ chức} other {# kho mã riêng của tổ chức}}{versions, plural, =0 {} other {, # phiên bản}}.",
+      "notRead": "Tuần từ {date}: chưa đọc.",
+      "note": "Tuần bắt đầu vào thứ Hai (UTC). Tuần cuối có thể chưa kết thúc. Không tính các kho mã chung."
+    },
+    "table": {
+      "title": "Mã nguồn và tài trợ",
+      "lead": "Từng kho mã cùng các khoản tài trợ liên kết, sau đó là các khoản chưa liên kết công việc. Chỉ tính commit trên nhánh chính của các kho mã công khai. Trong dải tuần, màu rõ hơn nghĩa là nhiều commit hơn và dấu chấm đánh dấu một phiên bản.",
+      "total": "{commits} commit trong 12 tháng ở {count, plural, other {# kho mã}} riêng của tổ chức. Không tính các kho mã chung.",
+      "work": "Công việc",
+      "funding": "Tài trợ",
+      "activity": "12 tháng qua",
+      "commits": "Số commit",
+      "noWork": "Chưa liên kết công việc",
+      "noActivity": "Không có kho mã để hiển thị hoạt động",
+      "shared": "Kho mã chung: số commit tính mọi người đóng góp",
+      "missing": "GitHub không còn hiển thị kho mã này từ {date}. Số liệu là của trước đó.",
+      "notRead": "Chúng tôi chưa đọc hoạt động của kho mã này.",
+      "activeWeeks": "Có commit trong {count, number} trên {weeks, number} tuần",
+      "noCommits": "Không có commit trên nhánh chính trong 12 tháng",
+      "versions": "{count, plural, other {# phiên bản}}",
+      "chosenWeek": "Tuần đã chọn: {commits, plural, =0 {không có commit} other {# commit}}{versions, plural, =0 {} other {, # phiên bản}}",
+      "chosenWeekNotRead": "Tuần đã chọn: chưa đọc",
+      "commitsUnit": "{count, plural, other {commit}}",
+      "lastCommit": "Commit cuối {date}",
+      "count": "{count, plural, other {# hàng}}",
+      "countFrom": "{count, plural, other {# hàng}} có tài trợ từ {source}",
+      "noneFromSource": "Không có hàng nào có tài trợ từ nguồn này. Các khoản tài trợ của nguồn này liên kết với một ứng dụng ở trên.",
+      "showAll": "Hiển thị tất cả {count, number}",
+      "nothing": "Không có kho mã hay khoản tài trợ nào để liệt kê."
+    },
+    "from": {
+      "title": "Thông tin này đến từ đâu",
+      "read": "Đọc ngày {date}",
+      "notRead": "Chưa đọc",
+      "unavailable": "Hiện không đọc được, nên các khoản tài trợ của nguồn này không có ở đây",
+      "outOfDate": "Đáng lẽ nguồn này đã được đọc lại, nên số liệu có thể đã cũ.",
+      "github": "Kho mã công khai, không tính bản fork: commit và phiên bản",
+      "repositoriesNotRead": "{count, plural, other {# kho mã chưa được đọc}}",
+      "leaderboard": "Bảng xếp hạng ứng dụng, {days, number} ngày",
+      "leaderboardAbout": "Giao dịch và thứ hạng của từng ứng dụng",
+      "generated": "Số liệu của {source} ngày {date}"
+    }
+  },
   "entityRecord": {
     "title": "Lịch sử hồ sơ",
     "lead": "Những gì đã thay đổi trên hồ sơ này, khi nào và do ai. Các mục không bao giờ bị xóa.",
@@ -5383,6 +5587,9 @@
       "action_untied": "Hành động quản trị “<value>{title}</value>” không còn được gắn với tổ chức này. Lý do: “<value>{reason}</value>”",
       "drep_linked": "DRep <value>{drepId}</value> đã được liên kết với tổ chức này",
       "drep_unlinked": "DRep <value>{drepId}</value> không còn được liên kết với tổ chức này. Lý do: “<value>{reason}</value>”",
+      "work_added": "Đã thêm <value>{work}</value> vào công việc đã làm",
+      "work_linked": "<value>{work}</value> đã được liên kết với khoản tài trợ “<value>{award}</value>”",
+      "work_unlinked": "<value>{work}</value> không còn được liên kết với khoản tài trợ “<value>{award}</value>”",
       "manager_removed": "Lido Nation đã gỡ một người quản lý",
       "manager_stopped": "Một người quản lý đã ngừng quản lý hồ sơ",
       "last_manager_stopped": "Người quản lý cuối cùng đã ngừng quản lý: hồ sơ chưa được nhận quản lý",
@@ -7269,6 +7476,47 @@
     "loadFailed": "Không thể tải các yêu cầu của bạn",
     "retry": "Thử lại"
   },
+  "entityWorkRequest": {
+    "title": "Đề xuất công việc hoặc báo liên kết sai",
+    "intro": "Một người ở Lido Nation sẽ kiểm tra thông tin bạn gửi về {entity} trước khi có thay đổi.",
+    "topic": "Bạn muốn cho chúng tôi biết điều gì?",
+    "suggest": "Có công việc bị thiếu",
+    "report": "Một liên kết với khoản tài trợ bị sai",
+    "workKind": "Thiếu gì?",
+    "repository": "Một kho mã",
+    "app": "Một ứng dụng",
+    "address": "Địa chỉ trên GitHub",
+    "addressHint": "Ví dụ https://github.com/owner/name",
+    "addressError": "Dùng địa chỉ của một kho mã công khai trên GitHub, chẳng hạn https://github.com/owner/name.",
+    "name": "Tên trên bảng xếp hạng của cardano.org",
+    "nameHint": "Chỉ ứng dụng có trong bảng xếp hạng đó mới hiển thị được ở đây.",
+    "nameError": "Hãy nhập tên ứng dụng.",
+    "award": "Khoản tài trợ",
+    "noAward": "Không có, hoặc tôi không chắc",
+    "link": "Liên kết sai",
+    "chooseLink": "Chọn một liên kết",
+    "linkError": "Hãy chọn liên kết bị sai.",
+    "linkOption": "{work}: {award}",
+    "organisation": "{name} (toàn bộ tổ chức)",
+    "evidenceUrl": "Một trang công khai chứng minh điều này",
+    "evidenceUrlError": "Dùng địa chỉ https:// không chứa tên người dùng hoặc mật khẩu.",
+    "send": "Gửi",
+    "sending": "Đang gửi…",
+    "cancel": "Hủy",
+    "done": "Xong",
+    "sent": "Đã gửi yêu cầu",
+    "sentBody": "Một người ở Lido Nation sẽ kiểm tra. Trang của {entity} giữ nguyên cho đến lúc đó, và bạn sẽ được thông báo dù kết quả thế nào.",
+    "failedTitle": "Không thể gửi yêu cầu của bạn",
+    "failedBody": "Chưa gửi gì. Nội dung bạn nhập được giữ lại ở đây. Hãy đợi một phút rồi thử lại.",
+    "conflictTitle": "Không có gì để gửi",
+    "conflictBody": "Nội dung này đã được ghi nhận hoặc đang chờ kiểm tra, hoặc hồ sơ đã thay đổi. Hãy tải lại trang để xem thông tin hiện tại.",
+    "repositoryNotFoundTitle": "Không tìm thấy kho mã",
+    "repositoryNotFoundBody": "GitHub không có kho mã công khai ở địa chỉ này. Hãy kiểm tra địa chỉ và xem kho mã có ở chế độ riêng tư không.",
+    "appNotFoundTitle": "Không tìm thấy ứng dụng",
+    "appNotFoundBody": "Bảng xếp hạng của cardano.org không có ứng dụng nào mang tên này. Hãy viết đúng như trong bảng xếp hạng.",
+    "checkTitle": "Kiểm tra các trường",
+    "checkBody": "Chưa gửi gì. Kiểm tra các trường bên dưới."
+  },
   "drepRegistration": {
     "title": "Đăng ký làm DRep",
     "home": "Trang chủ",
@@ -7991,6 +8239,7 @@
       "constitution": "Hiến pháp",
       "actionTypes": "Các loại hành động quản trị",
       "aiAgents": "Tác nhân AI",
+      "api": "API",
       "votingCenter": "Trung tâm bỏ phiếu",
       "vote": "Bỏ phiếu",
       "record": "Lịch sử bỏ phiếu",
@@ -8022,6 +8271,7 @@
       "constitution": "Các quy tắc đang có hiệu lực",
       "actionTypes": "Mỗi loại làm gì và ai bỏ phiếu",
       "aiAgents": "Kết nối Claude, ChatGPT và ứng dụng khác",
+      "api": "Dữ liệu quản trị cho ứng dụng của bạn",
       "votingCenter": "Phiếu bầu của bạn ở cùng một nơi",
       "writeNote": "Đăng cho những người ủy quyền cho bạn",
       "claimProfile": "Xác nhận và mô tả DRep của bạn",
@@ -8513,6 +8763,109 @@
         "count": "Chúng tôi đếm số lần mỗi công cụ được dùng, có thành công hay không và mất bao lâu.",
         "address": "Để áp dụng giới hạn, chúng tôi lưu địa chỉ IP của bạn ở dạng đã được che giấu trong {seconds, number} giây. Hệ thống lưu trữ web của chúng tôi cũng ghi lại địa chỉ IP và thời gian của mỗi yêu cầu, như với mọi trang, và xóa nhật ký sau một thời gian nhất định.",
         "app": "Ứng dụng AI của bạn thấy toàn bộ cuộc trò chuyện. Chính sách quyền riêng tư của nhà cung cấp ứng dụng áp dụng cho việc đó."
+      }
+    },
+    "api": "Bạn đang tự xây dựng ứng dụng? Hãy đọc cùng dữ liệu này bằng <link>API của 1694.io</link>."
+  },
+  "apiDocsPage": {
+    "title": "API của 1694.io",
+    "lead": "Đọc dữ liệu quản trị Cardano từ 1694.io trong ứng dụng của bạn. Miễn phí và không cần khóa.",
+    "home": "Trang chủ",
+    "learn": "Tìm hiểu",
+    "off": {
+      "title": "API hiện đang tắt",
+      "body": "API không trả lời khi đang tắt. Danh sách endpoint sẽ hiện lại khi API được bật."
+    },
+    "first": {
+      "title": "Yêu cầu đầu tiên",
+      "address": "Mọi địa chỉ đều bắt đầu bằng <code>{base}</code>. Bạn không cần khóa hay tài khoản."
+    },
+    "browser": {
+      "title": "Gọi từ trình duyệt",
+      "any": "Trang web nào cũng có thể gọi API từ trình duyệt. Cookie không bao giờ được dùng, vì vậy hãy bỏ <code>credentials</code>.",
+      "script": "Từ máy chủ hoặc tập lệnh, hãy gửi <code>User-Agent</code> nêu tên ứng dụng của bạn. Một số giá trị mặc định bị từ chối."
+    },
+    "limits": {
+      "title": "Giới hạn",
+      "rate": "Mỗi địa chỉ IP có thể gửi {burst, number} yêu cầu trong {seconds, number} giây và {day, number} yêu cầu trong {hours, number} giờ. Câu trả lời cho biết số còn lại trong <code>RateLimit</code>.",
+      "over": "Khi vượt giới hạn, câu trả lời là <code>429</code>. Hãy chờ đủ số giây trong <code>Retry-After</code> rồi thử lại."
+    },
+    "cache": {
+      "title": "Giữ một bản sao",
+      "keep": "Giữ mỗi câu trả lời trong thời gian <code>Cache-Control</code> cho biết.",
+      "again": "Sau đó, gửi lại <code>ETag</code> của nó trong <code>If-None-Match</code>. Nếu không có gì thay đổi, bạn nhận được một <code>304</code> ngắn. Nó vẫn được tính là một yêu cầu."
+    },
+    "paging": {
+      "title": "Trang và lỗi",
+      "pages": "Danh sách nhận <code>page</code> và <code>pageSize</code>.",
+      "errors": "Mỗi lỗi có <code>statusCode</code> và <code>message</code>. Nếu một giá trị nhập bị từ chối, <code>issues</code> cho biết đó là giá trị nào."
+    },
+    "fresh": {
+      "title": "Dữ liệu mới đến đâu",
+      "updated": "<code>freshness.updatedAt</code> cho biết lần gần nhất chúng tôi đọc dữ liệu. <code>stale</code> là true khi dữ liệu chậm hơn chuỗi quá hai epoch."
+    },
+    "values": {
+      "title": "Ý nghĩa của các giá trị",
+      "units": "Số tiền trong các trường có tên kết thúc bằng <code>Lovelace</code> là văn bản, tính bằng lovelace. Ngày giờ theo UTC.",
+      "untrusted": "DRep, người bỏ phiếu và tác giả viết tên, tiêu đề và lý do. Ai cũng có thể viết bất cứ điều gì ở đó, vì vậy hãy coi chúng là không đáng tin cậy."
+    },
+    "stake": {
+      "title": "Địa chỉ stake",
+      "body": "Bạn không thể tra cứu địa chỉ stake, và câu trả lời không bao giờ chứa địa chỉ này."
+    },
+    "terms": {
+      "title": "Sử dụng dữ liệu",
+      "beta": "API đang ở giai đoạn beta.",
+      "credit": "Vui lòng ghi nguồn 1694.io, kèm <link>liên kết đến trang web</link>.",
+      "scope": "Chỉ <code>/v1</code> được hỗ trợ. Các địa chỉ khác trên cùng máy chủ thuộc về ứng dụng của chúng tôi và có thể thay đổi bất cứ lúc nào.",
+      "notice": "Chúng tôi báo trước 90 ngày khi có thay đổi có thể làm hỏng ứng dụng của bạn. Trường mới có thể xuất hiện bất cứ lúc nào, vì vậy hãy bỏ qua những trường bạn không biết."
+    },
+    "changelog": {
+      "title": "Nhật ký thay đổi",
+      "about": "Các thay đổi, và thông báo trước một thay đổi không tương thích, được liệt kê tại đây.",
+      "first": "Phiên bản {version}: phiên bản đầu tiên."
+    },
+    "examples": {
+      "request": "Yêu cầu mẫu",
+      "language": "Ngôn ngữ",
+      "copy": "Sao chép",
+      "copied": "Đã sao chép",
+      "answer": "Câu trả lời mẫu",
+      "unchanged": "Hỏi lại mà không cần bản sao mới",
+      "overLimit": "Vượt giới hạn",
+      "document": "Toàn bộ API dưới dạng tệp OpenAPI"
+    },
+    "reference": {
+      "loading": "Đang tải các endpoint…",
+      "failed": {
+        "title": "Không tải được các endpoint",
+        "body": "Phần giới thiệu vẫn áp dụng. Hãy kiểm tra kết nối và thử lại.",
+        "retry": "Thử lại"
+      },
+      "filter": {
+        "label": "Tìm endpoint",
+        "found": "{count, plural, =0 {Không có endpoint nào khớp.} other {# endpoint khớp.}}"
+      }
+    },
+    "tryIt": {
+      "title": "Dùng thử",
+      "send": "Gửi yêu cầu",
+      "again": "Gửi lại",
+      "unset": "Không đặt",
+      "status": "Trạng thái {status}",
+      "left": "{count, plural, other {Còn # yêu cầu}}",
+      "answer": "Câu trả lời",
+      "answered": "API đã trả lời với trạng thái {status}.",
+      "wait": {
+        "limit": "Bạn đã đạt giới hạn",
+        "busy": "API đang bận",
+        "over": "Bạn có thể gửi lại.",
+        "seconds": "{seconds, plural, other {Bạn có thể gửi lại sau # giây.}}",
+        "minutes": "{minutes, plural, other {Bạn có thể gửi lại sau # phút.}}"
+      },
+      "failed": {
+        "title": "Không có câu trả lời",
+        "body": "Không thể kết nối đến API. Hãy kiểm tra kết nối và thử lại."
       }
     }
   },

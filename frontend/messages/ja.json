@@ -1274,6 +1274,7 @@
     "cip1694": "CIP-1694",
     "actionTypes": "ガバナンスアクションの種類",
     "aiAgents": "AIエージェント",
+    "api": "API",
     "notes": "ノート",
     "mbos": "MBO とグループ",
     "entities": "Cardano エンティティ",
@@ -3785,6 +3786,9 @@
     "unimportedName": "{metric}: 未取り込み",
     "unpublishedExplanation": "組織はこの数値を公開していません。",
     "unimportedExplanation": "この数値はまだ取り込まれていません。",
+    "notAwarded": "オンチェーンの採択なし",
+    "notAwardedName": "{metric}：オンチェーンの採択なし",
+    "notAwardedExplanation": "この提案に支払うトレジャリー引き出しはありません。",
     "linkWallet": "組織のウォレットをリンク",
     "claimToPublish": "{name} の方ですか？このプロフィールを申請して公開してください",
     "linkForTransparency": "透明性のためにウォレットを連携",
@@ -3861,6 +3865,18 @@
     "treasuryDonation": "トレジャリーへの寄付",
     "treasuryDonationOrigin": "Cardanoチェーン",
     "readingDonations": "フィルターを使用していない場合、トレジャリーへの最近の寄付を最大200件表示します。",
+    "treasuryPaid": "{count, plural, =0 {マイルストーンの支払い} other {マイルストーン#件の支払い}}",
+    "treasuryPaused": "マイルストーンの支払いを一時停止",
+    "treasuryResumed": "マイルストーンの支払いを再開",
+    "treasuryReturned": "Cardanoトレジャリーへの返還",
+    "treasurySentOut": "直接送金",
+    "treasuryUnknownTokens": "{count, plural, other {不明なトークン#種類}}",
+    "treasuryUnbalanced": "前回の確認でこのコントラクトの収支が一致しなかったため、数値を表示していません。",
+    "treasuryNotRead": "この数値はまだチェーンから取得されていません。",
+    "treasuryContract": "トレジャリーコントラクト",
+    "treasuryAction": "{count, plural, =1 {ガバナンスアクションを表示} other {ガバナンスアクションを表示（{number}/{count}）}}",
+    "treasuryActionName": "{count, plural, =1 {{name}のガバナンスアクションを表示} other {{name}のガバナンスアクションを表示（{number}/{count}）}}",
+    "readingTreasury": "トレジャリーコントラクトによる支払い、一時停止、返還、送金も表示します。",
     "title": "ガバナンス・パルス",
     "description": "すべてのDRepの投票、ノート、委任を記録された順に。新しいものが先頭です。",
     "source": "出典：",
@@ -4218,6 +4234,9 @@
     "rate": "提案者が記録した換算レート: {rate}",
     "problem": "課題の説明",
     "benefit": "提案のメリット",
+    "deliverables": "成果物",
+    "resourcing": "体制と期間",
+    "maintenance": "保守とサポート",
     "costs": "費用の内訳",
     "links": "関連リンク",
     "who": "提案者について",
@@ -4358,6 +4377,29 @@
     "transactionOf": "トランザクションを表示：{milestone}",
     "lastChange": "最後の変更を表示",
     "lastChangeOf": "最後の変更を表示：{milestone}",
+    "evidence": {
+      "show": "証拠と承認",
+      "showPaused": "一時停止の理由と証拠",
+      "source": "Sundaeより（<date></date> 取得）",
+      "nothing": "Sundaeはこのマイルストーンについて何も公開していません。",
+      "unavailable": "Sundaeから証拠を取得できませんでした。上の数値はチェーンから取得しており、影響はありません。",
+      "nonePublished": "公開されていません",
+      "notRequired": "このマイルストーンに証拠は必要ありません。",
+      "description": "説明",
+      "criteria": "受け入れ基準",
+      "evidence": "証拠",
+      "file": "証拠ファイル",
+      "submitted": "<date></date> に提出",
+      "approvals": "承認",
+      "approved": "<date></date> に承認",
+      "rejected": "<date></date> に却下",
+      "signer": "署名者の鍵ハッシュ",
+      "copySigner": "署名者の鍵ハッシュをコピー",
+      "pause": "一時停止の理由",
+      "earlierPause": "以前の一時停止の理由",
+      "toResume": "再開に必要なこと",
+      "resumed": "再開の理由"
+    },
     "shared": "このプロジェクトは{count, plural, other {ほかの#件のアクション}}の支払いも兼ねているため、数値はこのアクションだけのものではありません。",
     "wholeContract": "コントラクト全体：",
     "wholeContractNote": "この数値はコントラクト全体のもので、このアクションだけのものではありません。",
@@ -4760,7 +4802,21 @@
       "d5b": "対象エポック中に引き出せる額について情報アクションで合意された上限。プロトコルパラメータではありません。",
       "d6": "寄付",
       "d6b": "トランザクションでトレジャリーに送られたadaと、返還不能のデポジット。各行で寄付と返還されないデポジットを区別します。",
-      "depositsDefinition": "ステークアドレス、DRep、ガバナンスアクションのデポジット。所有者に返還されるもので、トレジャリー資金ではありません。"
+      "depositsDefinition": "ステークアドレス、DRep、ガバナンスアクションのデポジット。所有者に返還されるもので、トレジャリー資金ではありません。",
+      "contracts": "トレジャリーコントラクトの支払いと返還：{asset}",
+      "contractsUnit": "{asset} · エポックごと",
+      "contractsOut": "流出",
+      "contractsIn": "流入：{asset}",
+      "contractsOtherIn": "その他の入金：{asset}",
+      "contractsHeld": "エポック終了時の保有額",
+      "contractsHeldPlot": "各エポック終了時の保有額：{asset}",
+      "contractsSentence": "これらのエポックで、ベンダーへの支払いは{paid}、直接送金は{sentOut}、返還は{returned}でした。エポック{epoch}のコントラクトの保有額は{held}です。",
+      "contractsCoverage": "エポック{epoch}までに施行された{enacted}のうち、{share}は当サイトが追跡するコントラクトに入りました。{wallets}は通常のウォレットに支払われ、これらの数値には含まれません。",
+      "contractsCoverageUnknown": "{amount}は、まだ確認できていないコントラクトに支払われました。",
+      "contractsCoverageMissing": "施行された資金のうち、これらのコントラクトに入った割合は表示できません。",
+      "contractsNoTotal": "次のコントラクトの数値が利用できない間は、合計を表示しません：",
+      "d7": "トレジャリーコントラクト",
+      "d7b": "施行された引き出しを受け取り、支払うコントラクトです。「ベンダーへの支払い」はマイルストーンによって支払われた資金、「直接送金」はマイルストーンを経ずに出た資金です。「その他の入金」の多くは交換で戻った資金なので、受取額には数えません。これらのコントラクト間の移動は含みません。"
     },
     "dreps": {
       "population": {
@@ -5233,6 +5289,7 @@
     "tabs": {
       "label": "エンティティのセクション",
       "profile": "プロフィール",
+      "bodyOfWork": "活動実績",
       "record": "記録"
     },
     "loading": "エンティティのプロフィールを読み込み中…",
@@ -5299,6 +5356,8 @@
       "title": "資金",
       "awarded": "採択額",
       "distributed": "分配額",
+      "distributedShare": "採択額 <awarded></awarded> の {share}",
+      "distributedShareAdaOnly": "ada のみを数えています。他の通貨での支払いはこの割合に含まれません。",
       "returned": "トレジャリーへの返還額",
       "milestones": "完了したマイルストーン",
       "milestonesValue": "{total} 件中 {completed} 件",
@@ -5348,6 +5407,151 @@
       "body": "すべての異議は Lido Nation の担当者が対応します。"
     }
   },
+  "entityBodyOfWork": {
+    "loading": "活動実績を読み込んでいます…",
+    "failed": {
+      "title": "活動実績を読み込めませんでした",
+      "body": "記録から応答がありませんでした。少し待ってからもう一度お試しください。",
+      "retry": "再試行"
+    },
+    "empty": {
+      "title": "まだ記録がありません",
+      "body": "{name} の助成、コード、アプリはまだ記録されていません。{name} に実績がないという意味ではなく、このページにまだ何も関連付けられていないということです。"
+    },
+    "suggest": {
+      "title": "抜けている実績や誤りがありますか？",
+      "body": "リポジトリやアプリを提案するか、誤ったリンクを報告できます。Lido Nation の担当者が確認するまで、このページは変わりません。",
+      "link": "実績を提案する"
+    },
+    "use": {
+      "title": "Cardano での利用",
+      "lead": "cardano.org のランキングにある各アプリのトランザクション数です。1 件のトランザクションが両方を使うことがあるため、2 つのアプリの数は合計しません。",
+      "none": "cardano.org のランキングにある {name} のアプリは、ここには記録されていません。ランキングはアプリを数えるため、ライブラリ、ツール、サービスは載りません。",
+      "addApp": "{name} が Cardano メインネットでアプリを運営している場合は、<add>cardano.org にアプリを掲載する方法</add>と<count>トランザクションを集計してもらう方法</count>をご覧ください。",
+      "last30": "30 日間のトランザクション",
+      "last365": "365 日間のトランザクション",
+      "rank": "30 日間の順位",
+      "rankValue": "{rank, number} 位",
+      "notListed": "掲載なし",
+      "notTracked": "cardano.org にこのアプリの数値はありません。利用の多さとは関係ありません。",
+      "notRead": "このアプリの数値はまだ読み取っていません。",
+      "shared": "このアプリは共同のもので、数値には他者の活動も含まれます。",
+      "trend": "各日付までの 30 日間のトランザクション",
+      "trendText": "{from}の {first} から{to}の {last} へ。最高は{peakOn}の {peak} です。",
+      "numbers": "数値を表示",
+      "snapshot": "日付",
+      "awards": "このアプリに関連付けられた助成"
+    },
+    "cards": {
+      "title": "資金の出どころ",
+      "lead": "資金源を選ぶと、表にはその助成だけが表示されます。引き出し、採択、支払い、受領は意味が異なるため、資金源どうしは合計しません。",
+      "awards": "{count, plural, other {助成 #件}}",
+      "notPublished": "{count, plural, other {#件の助成は金額非公表}}",
+      "shared": "{count, plural, other {他のエンティティと共有の助成 #件は合計に含みません}}",
+      "unread": "現在この資金源を読み取れません。"
+    },
+    "sources": {
+      "treasury": "Cardano トレジャリー",
+      "about": {
+        "cardano-treasury": "オンチェーンで施行された引き出し",
+        "intersect-grants": "委員会の助成金",
+        "alphagrowth": "Cardano PRIME の助成金",
+        "cardano-builder-dao": "メンバー向けの資金ラウンド",
+        "amaru": "Amaru のトレジャリーからの支払い",
+        "project-catalyst": "コミュニティ投票で採択された提案"
+      }
+    },
+    "amount": {
+      "withdrawn": "{amount} 引き出し",
+      "awarded": "{amount} 採択",
+      "paid": "{amount} 支払い済み",
+      "received": "{amount} 受領",
+      "reached": "これまでに {amount} がエンティティに届きました",
+      "notPublished": "金額は非公表"
+    },
+    "status": {
+      "enacted": "施行済み",
+      "paid": "支払い済み",
+      "complete": "完了",
+      "in-progress": "進行中",
+      "closed": "終了",
+      "awarded": "採択済み",
+      "unknown": "状況は非公表",
+      "completed": "完了",
+      "open": "進行中",
+      "did-not-finish": "未完了",
+      "not-started": "未着手"
+    },
+    "award": {
+      "none": "関連付けられた資金なし",
+      "onGroupPage": "このエンティティの助成はグループページにあります",
+      "noTitle": "タイトルはまだありません",
+      "unread": "現在この助成の詳細を読み取れません。",
+      "shared": "他のエンティティと共有のため、どの合計にも含まれません。",
+      "suggested": "提案された関連付け（確認待ち）",
+      "organisation": "このリポジトリだけでなく <organisation></organisation> 全体に関連付けられています",
+      "also": "ほかの関連付け: {work}",
+      "app": "アプリ {name}",
+      "more": "{count, plural, other {ほか #件の助成}}"
+    },
+    "filter": {
+      "label": "表示する行",
+      "all": "すべて ({count, number})",
+      "linked": "資金あり・実績あり ({count, number})",
+      "unlinked": "資金あり・実績の関連付けなし ({count, number})",
+      "unfunded": "資金の関連付けなし ({count, number})"
+    },
+    "order": {
+      "label": "行の並び順",
+      "funded": "資金ありを先に",
+      "commits": "コミットが多い順",
+      "latest": "最新のコミット順"
+    },
+    "week": {
+      "label": "数値を読む週",
+      "reading": "{date}からの週: {repositories, plural, =0 {自らのリポジトリ} other {自らのリポジトリ #件}}で{commits, plural, =0 {コミットなし} other {コミット #件}}{versions, plural, =0 {} other {、バージョン #件}}。",
+      "notRead": "{date}からの週: まだ読み取っていません。",
+      "note": "週は月曜日 (UTC) に始まります。最後の週はまだ終わっていないことがあります。共同リポジトリは含みません。"
+    },
+    "table": {
+      "title": "コードと資金",
+      "lead": "各リポジトリと関連付けられた助成、続いて実績が関連付けられていない助成です。公開リポジトリのメインブランチのコミットだけを数えます。週ごとの帯では、色がはっきりしているほどコミットが多く、点はバージョンを示します。",
+      "total": "12 か月間に自らのリポジトリ{count, plural, other {#件}}で {commits} 件のコミット。共同リポジトリは含みません。",
+      "work": "実績",
+      "funding": "資金",
+      "activity": "過去 12 か月",
+      "commits": "コミット",
+      "noWork": "関連付けられた実績はまだありません",
+      "noActivity": "活動を表示するリポジトリはありません",
+      "shared": "共同リポジトリ: コミットは全参加者の分を数えています",
+      "missing": "{date}以降、GitHub にこのリポジトリは表示されていません。数値はそれ以前のものです。",
+      "notRead": "このリポジトリの活動はまだ読み取っていません。",
+      "activeWeeks": "{weeks, number} 週のうち {count, number} 週でコミットあり",
+      "noCommits": "12 か月間、メインブランチへのコミットなし",
+      "versions": "{count, plural, other {バージョン #件}}",
+      "chosenWeek": "選択した週: {commits, plural, =0 {コミットなし} other {コミット #件}}{versions, plural, =0 {} other {、バージョン #件}}",
+      "chosenWeekNotRead": "選択した週: まだ読み取っていません",
+      "commitsUnit": "{count, plural, other {件のコミット}}",
+      "lastCommit": "最終コミット {date}",
+      "count": "{count, plural, other {#行}}",
+      "countFrom": "{source} の助成がある行: {count, plural, other {#行}}",
+      "noneFromSource": "この資金源の助成がある行はありません。助成は上のアプリに関連付けられています。",
+      "showAll": "{count, number} 件すべて表示",
+      "nothing": "ここに表示するリポジトリも助成もありません。"
+    },
+    "from": {
+      "title": "情報の出どころ",
+      "read": "{date}に読み取り",
+      "notRead": "まだ読み取っていません",
+      "unavailable": "現在読み取れないため、助成がここに表示されていません",
+      "outOfDate": "すでに更新されているはずの時期を過ぎており、数値が古い可能性があります。",
+      "github": "フォークを除く公開リポジトリ: コミットとバージョン",
+      "repositoriesNotRead": "{count, plural, other {#件のリポジトリはまだ読み取っていません}}",
+      "leaderboard": "アプリのランキング、{days, number} 日間",
+      "leaderboardAbout": "各アプリのトランザクションと順位",
+      "generated": "{source} による{date}の数値"
+    }
+  },
   "entityRecord": {
     "title": "プロフィールの記録",
     "lead": "このプロフィールの変更内容、日時、変更者を表示します。記録は削除されません。",
@@ -5383,6 +5587,9 @@
       "action_untied": "ガバナンスアクション「<value>{title}</value>」とこの団体の関連付けが解除されました。理由：「<value>{reason}</value>」",
       "drep_linked": "DRep <value>{drepId}</value> がこの団体にリンクされました",
       "drep_unlinked": "DRep <value>{drepId}</value> とこの団体のリンクが解除されました。理由：「<value>{reason}</value>」",
+      "work_added": "<value>{work}</value> が活動実績に追加されました",
+      "work_linked": "<value>{work}</value> が助成「<value>{award}</value>」にリンクされました",
+      "work_unlinked": "<value>{work}</value> と助成「<value>{award}</value>」のリンクが解除されました",
       "manager_removed": "Lido Nation が管理者を1人削除しました",
       "manager_stopped": "管理者がプロフィールの管理を終了しました",
       "last_manager_stopped": "最後の管理者が管理を終了しました：このプロフィールは未申請です",
@@ -7269,6 +7476,47 @@
     "loadFailed": "依頼を読み込めませんでした",
     "retry": "再試行"
   },
+  "entityWorkRequest": {
+    "title": "実績を提案する、または誤ったリンクを報告する",
+    "intro": "{entity} についてお送りいただいた内容は、変更の前に Lido Nation の担当者が確認します。",
+    "topic": "お知らせの内容",
+    "suggest": "抜けている実績がある",
+    "report": "助成へのリンクが誤っている",
+    "workKind": "何が抜けていますか？",
+    "repository": "リポジトリ",
+    "app": "アプリ",
+    "address": "GitHub 上のアドレス",
+    "addressHint": "例：https://github.com/owner/name",
+    "addressError": "GitHub の公開リポジトリのアドレスを入力してください。例：https://github.com/owner/name",
+    "name": "cardano.org ランキングでの名前",
+    "nameHint": "ここに表示できるのは、このランキングにあるアプリだけです。",
+    "nameError": "アプリの名前を入力してください。",
+    "award": "助成",
+    "noAward": "助成なし、または不明",
+    "link": "誤ったリンク",
+    "chooseLink": "リンクを選択",
+    "linkError": "誤っているリンクを選択してください。",
+    "linkOption": "{work}：{award}",
+    "organisation": "{name}（組織全体）",
+    "evidenceUrl": "それを確認できる公開ページ",
+    "evidenceUrlError": "ユーザー名やパスワードを含まない https:// のアドレスを使用してください。",
+    "send": "送信",
+    "sending": "送信中…",
+    "cancel": "キャンセル",
+    "done": "完了",
+    "sent": "依頼を送信しました",
+    "sentBody": "Lido Nation の担当者が確認します。それまで {entity} のページは変わりません。どちらの結果も通知します。",
+    "failedTitle": "依頼を送信できませんでした",
+    "failedBody": "何も送信されていません。入力内容はここに残っています。1分待ってから、もう一度お試しください。",
+    "conflictTitle": "送信する内容がありません",
+    "conflictBody": "すでに記録済みか確認待ちであるか、記録が変更されています。ページを再読み込みして現在の内容をご確認ください。",
+    "repositoryNotFoundTitle": "リポジトリが見つかりません",
+    "repositoryNotFoundBody": "このアドレスには GitHub の公開リポジトリがありません。アドレスが正しいか、非公開でないかをご確認ください。",
+    "appNotFoundTitle": "アプリが見つかりません",
+    "appNotFoundBody": "cardano.org のランキングにこの名前のアプリはありません。ランキングのとおりに入力してください。",
+    "checkTitle": "入力内容をご確認ください",
+    "checkBody": "何も送信されていません。以下の項目をご確認ください。"
+  },
   "drepRegistration": {
     "title": "DRep として登録",
     "home": "ホーム",
@@ -7991,6 +8239,7 @@
       "constitution": "憲法",
       "actionTypes": "ガバナンスアクションの種類",
       "aiAgents": "AIエージェント",
+      "api": "API",
       "votingCenter": "投票センター",
       "vote": "投票する",
       "record": "投票履歴",
@@ -8022,6 +8271,7 @@
       "constitution": "現行のルール",
       "actionTypes": "各種類の内容と投票する主体",
       "aiAgents": "ClaudeやChatGPTなどを接続",
+      "api": "ご自分のアプリで使えるガバナンスデータ",
       "votingCenter": "自分の投票をまとめて確認",
       "writeNote": "委任者に向けて公開する",
       "claimProfile": "自分のDRepを登録申請して紹介する",
@@ -8513,6 +8763,109 @@
         "count": "各ツールの使用回数、成功したかどうか、かかった時間を集計します。",
         "address": "制限を適用するため、IPアドレスをそのままでは読めない形に変換して{seconds, number}秒間保存します。また、ホスティング環境では、すべてのページと同様に各リクエストのIPアドレスと時刻を記録し、一定期間後に削除します。",
         "app": "お使いのAIアプリには会話全体が見えます。それには提供元のプライバシーポリシーが適用されます。"
+      }
+    },
+    "api": "ご自分でアプリを作りますか？<link>1694.io API</link>で同じデータを読み取れます。"
+  },
+  "apiDocsPage": {
+    "title": "1694.io API",
+    "lead": "1694.ioのCardanoガバナンスデータを、ご自分のアプリで利用できます。無料で、キーは不要です。",
+    "home": "ホーム",
+    "learn": "学ぶ",
+    "off": {
+      "title": "APIは現在オフです",
+      "body": "オフの間は応答しません。オンに戻ると、エンドポイントの一覧が再び表示されます。"
+    },
+    "first": {
+      "title": "最初のリクエスト",
+      "address": "すべてのアドレスは<code>{base}</code>で始まります。キーもアカウントも不要です。"
+    },
+    "browser": {
+      "title": "ブラウザーからの呼び出し",
+      "any": "どのウェブサイトでも、ブラウザーからAPIを呼び出せます。Cookieは使わないため、<code>credentials</code>は指定しないでください。",
+      "script": "サーバーやスクリプトからは、アプリ名を示す<code>User-Agent</code>を送ってください。既定の値には拒否されるものがあります。"
+    },
+    "limits": {
+      "title": "制限",
+      "rate": "1つのIPアドレスから送れるリクエストは、{seconds, number}秒間に{burst, number}件、{hours, number}時間に{day, number}件までです。残りの件数は、応答の<code>RateLimit</code>で確認できます。",
+      "over": "制限を超えると<code>429</code>が返ります。<code>Retry-After</code>の秒数だけ待ってから、もう一度お試しください。"
+    },
+    "cache": {
+      "title": "コピーを保存する",
+      "keep": "各応答は、<code>Cache-Control</code>が示す期間、保存してください。",
+      "again": "その後は、応答の<code>ETag</code>を<code>If-None-Match</code>として送ってください。変更がなければ、短い<code>304</code>が返ります。これも1件のリクエストに数えます。"
+    },
+    "paging": {
+      "title": "ページとエラー",
+      "pages": "一覧では<code>page</code>と<code>pageSize</code>を指定できます。",
+      "errors": "エラーには<code>statusCode</code>と<code>message</code>が含まれます。入力が拒否された場合は、<code>issues</code>でどの入力かがわかります。"
+    },
+    "fresh": {
+      "title": "データの新しさ",
+      "updated": "<code>freshness.updatedAt</code>は、最後にデータを読み取った日時です。チェーンより2エポックを超えて遅れている場合、<code>stale</code>はtrueになります。"
+    },
+    "values": {
+      "title": "値の意味",
+      "units": "名前が<code>Lovelace</code>で終わるフィールドの金額は、lovelace単位の文字列です。日時はUTCです。",
+      "untrusted": "名前、タイトル、理由は、DRep、投票者、作成者が書いたものです。誰でも何でも書けるため、信頼できないテキストとして扱ってください。"
+    },
+    "stake": {
+      "title": "ステークアドレス",
+      "body": "ステークアドレスは検索できません。応答に含まれることもありません。"
+    },
+    "terms": {
+      "title": "データの利用について",
+      "beta": "このAPIはベータ版です。",
+      "credit": "出典として1694.ioを明記し、<link>サイトへのリンク</link>を付けてください。",
+      "scope": "サポート対象は<code>/v1</code>のみです。同じホストのほかのアドレスは当サイトのアプリ用で、予告なく変わることがあります。",
+      "notice": "アプリが動かなくなるおそれのある変更は、90日前にお知らせします。新しいフィールドはいつでも追加される可能性があるため、知らないフィールドは無視してください。"
+    },
+    "changelog": {
+      "title": "変更履歴",
+      "about": "変更内容と、互換性のない変更の予告をここに掲載します。",
+      "first": "バージョン{version}：最初のバージョン。"
+    },
+    "examples": {
+      "request": "リクエストの例",
+      "language": "言語",
+      "copy": "コピー",
+      "copied": "コピーしました",
+      "answer": "応答の例",
+      "unchanged": "保存したコピーを確認する",
+      "overLimit": "制限を超えた場合",
+      "document": "API全体のOpenAPIファイル"
+    },
+    "reference": {
+      "loading": "エンドポイントを読み込んでいます…",
+      "failed": {
+        "title": "エンドポイントを読み込めませんでした",
+        "body": "「はじめに」の内容はそのままご覧いただけます。接続を確認して、もう一度お試しください。",
+        "retry": "もう一度試す"
+      },
+      "filter": {
+        "label": "エンドポイントを探す",
+        "found": "{count, plural, =0 {一致するエンドポイントはありません。} other {#件のエンドポイントが一致しました。}}"
+      }
+    },
+    "tryIt": {
+      "title": "試す",
+      "send": "リクエストを送信",
+      "again": "もう一度送信",
+      "unset": "指定なし",
+      "status": "ステータス{status}",
+      "left": "{count, plural, other {残り#件}}",
+      "answer": "応答",
+      "answered": "APIがステータス{status}で応答しました。",
+      "wait": {
+        "limit": "制限に達しました",
+        "busy": "APIが混み合っています",
+        "over": "もう一度送信できます。",
+        "seconds": "{seconds, plural, other {#秒後にもう一度送信できます。}}",
+        "minutes": "{minutes, plural, other {#分後にもう一度送信できます。}}"
+      },
+      "failed": {
+        "title": "応答がありません",
+        "body": "APIに接続できませんでした。接続を確認して、もう一度お試しください。"
       }
     }
   },

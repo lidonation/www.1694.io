@@ -106,9 +106,9 @@ networkPolicy:
 # /v1 for other people's apps, on its own pods, pooler and read-only database
 # role (docs/specs/900-public-api-pods.md). Each limit counts for one pod.
 publicApi:
-  enabled: false
+  enabled: true
   # Whether the pods answer. The live `public-api` setting can change this without a deploy.
-  switchedOn: false
+  switchedOn: true
   replicaCount: 2
   limits:
     # Many can wait for one read, so this is far above what a pod reads at once.

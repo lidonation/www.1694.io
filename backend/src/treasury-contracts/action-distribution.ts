@@ -22,6 +22,7 @@ import {
   type ContractFigures,
   type Reading,
 } from './contract-figures';
+import { projectEvidence, type SundaeReading } from './milestone-evidence';
 import type { TreasuryProject, TreasuryRecord } from './treasury-record.reader';
 
 /** What the figures of an action rest on; every page state follows from this and the reading. */
@@ -33,6 +34,9 @@ export type DistributionBasis =
   | 'unknown-contract'
   | 'not-enacted';
 
+/** An action is itself the award, so its figures are never "not awarded". */
+type ActionFigure = Exclude<ProposalFigure, { availability: 'not awarded' }>;
+
 export interface ActionDistribution {
   basis: DistributionBasis;
   reading: Reading | null;
@@ -42,8 +46,8 @@ export interface ActionDistribution {
   wholeContracts: ContractFigures[];
   /** Why there is no project to show. Null for a project that could be read. */
   reason: string | null;
-  paid: ProposalFigure;
-  noMatchedContract: ProposalFigure;
+  paid: ActionFigure;
+  noMatchedContract: ActionFigure;
   returned: ProposalDetailInput['returned'];
 }
 
@@ -316,7 +320,7 @@ export function actionDistribution(
   }
   const parts = addParts(found.map(projectAda));
   const source = chainSource(record, instanceIds, readAt);
-  const measured = (value: bigint, note: string): ProposalFigure => ({
+  const measured = (value: bigint, note: string): ActionFigure => ({
     availability: 'measured',
     value: adaNumber(value),
     unit: 'ADA',
@@ -356,13 +360,18 @@ export function actionDistribution(
 }
 
 /** The distribution block, word for word the same on the proposal and action endpoints. */
-export function publicDistribution(live: ActionDistribution) {
+export function publicDistribution(
+  live: ActionDistribution,
+  /** Null while Sundae has never been read. */
+  sundae: SundaeReading | null,
+) {
   const { contracts, adaParts, reason, basis, reading, wholeContracts } = live;
   return {
     ...contractProgress(
       contracts.map(({ onSundae, ...contract }) => ({
         ...contract,
         projectUrl: sundaeProjectUrl({ ...contract, onSundae }),
+        evidence: sundae && projectEvidence(sundae, contract),
       })),
       adaParts,
       reason ?? undefined,

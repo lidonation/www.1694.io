@@ -1,3 +1,6 @@
+import { EntityWorkRequests1798610400000 } from '../migrations/1798610400000-EntityWorkRequests';
+import { EntityAwardsModule } from '../entity-registry/entity-awards.module';
+import { fakeEntityAwardsModule } from '../../test/entity-awards.fake';
 import { ENTITY_RECORD_SQL } from '../entity-registry/entity-profile.sql';
 import { publicEntityChanges } from '../entity-registry/entity-profile.contract';
 import 'reflect-metadata';
@@ -322,6 +325,7 @@ describe.skipIf(!url || !redisUrl)(
         await new EntityWalletLinkTransactions1796424500000().up(r);
         await new EntityClaimEnded1796424600000().up(r);
         await new EntityActionTies1796424700000().up(r);
+        await new EntityWorkRequests1798610400000().up(r);
       } finally {
         await r.release();
       }
@@ -355,6 +359,8 @@ describe.skipIf(!url || !redisUrl)(
           { provide: getDataSourceToken(), useValue: db },
         ],
       })
+        .overrideModule(EntityAwardsModule)
+        .useModule(fakeEntityAwardsModule())
         .overrideModule(AuthModule)
         .useModule(TestAuthModule)
         .overrideModule(BlockfrostModule)

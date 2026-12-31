@@ -17,6 +17,7 @@ Migration `1798452000000-EntityWorkRecords` adds:
   GitHub ignores case, so GitHub names are stored in lower case.
 
 - **`entity_work_left_out`**: repositories an organisation holds that do not count as its work, each with a reason. One file cannot both list and leave out a repository. Across files, a repository listed on its own counts.
+- **`entity_work_not_found`** (#893, migration `1798583000000-EntityWorkNotFound`): we looked and found nothing. One row per entity and `work_type`, `code` or `leaderboard_app`, with the date and where we looked. No row and no work means that nobody has looked.
 - **`entity_work_links`**: one work item joined to one award, `suggested` or `confirmed`. The database refuses a confirmed link without `reviewer` and `reviewed_on`, and a suggested link with either.
 
 Items and links carry `basis`, `recorded_on` and `evidence`, as a proposal tie does.
@@ -49,7 +50,7 @@ The figures of a leaderboard app are read every day into `app_leaderboard_figure
 
 ## In a catalogue file
 
-Each entity may have a `work` list. Catalogues without one load as before, with the same checksum.
+Each entity may have a `work` list. It may also have a `nothingFound` list, described below. Catalogues without them load as before, with the same checksum.
 
 ```json
 "work": [
@@ -85,6 +86,22 @@ Each entity may have a `work` list. Catalogues without one load as before, with 
 ]
 ```
 
+An entity can also say that nothing was found, separately for code and for leaderboard apps:
+
+```json
+"nothingFound": [
+  {
+    "type": "leaderboard_app",
+    "recordedOn": "2026-12-30",
+    "lookedIn": "cardano.org's lists of apps by transactions"
+  }
+]
+```
+
+- One file cannot give an entity both work and "nothing found" of the same type.
+- Work in a later file replaces "nothing found" of its type. Once there is work, "nothing found" in a later file is ignored.
+- A later search that still finds nothing updates the date and where we looked. An earlier one changes nothing.
+
 To link an award to one repository of a listed organisation, list that repository as an item too.
 
 This repository is public, so a reviewer's name in a catalogue file is public.
@@ -93,7 +110,24 @@ A new file goes live through a migration that calls `seedEntityCatalogueWith`, l
 
 An import stops, and changes nothing, when work held by two entities is not marked shared or a link names an award the entity does not hold.
 
+## Suggested links of 30 December 2026 (#894)
+
+[`entity-work-awards-2026-12-30.json`](../../backend/src/entity-registry/data/entity-work-awards-2026-12-30.json) suggests 51 links for 15 entities, for treasury withdrawals and Amaru only. A link is there when the award's title or document names the repository or its product. Nobody has confirmed any of them. The file also lists four treasury ties that a reviewer made on the live site, so that a new database accepts the links. To confirm one, list it in a new file as `confirmed`, with the reviewer and the date.
+
 ## With the reviewer tools
 
 - Removing an entity's action or proposal tie also removes the links to that award. A later import does not bring them back while the tie is gone. If a reviewer makes the tie again, list the links in a new file.
-- Merging two entities moves their work, links and left-out repositories. If both had the same link, a confirmed one is kept over a suggested one. If both were tied to the same action, a recipient tie is kept over an administrator tie.
+- Merging two entities moves their work, links and left-out repositories. "Nothing found" stays only when neither has work of that type, with the later of two dates. The work, or "nothing found", that an import has for an entry that was merged goes to the entry that stays. An action, proposal, group or DRep tie for a merged entry still stops the import, so list it under the entry that stays. If both had the same link, a confirmed one is kept over a suggested one. If both were tied to the same action, a recipient tie is kept over an administrator tie.
+- Approving a manager's request ([#892](../specs/892-suggest-work.md)) adds the work and a confirmed link, with basis `lido_nation` and the reviewer's stake address. When another entity holds the same work, both are marked shared.
+- Approving a report about a wrong link removes it, and keeps the work. A later import does not bring that link back. Only an approved request can.
+
+## The records of 30 December 2026 (#893)
+
+[`entity-work-2026-12-30.json`](../../backend/src/entity-registry/data/entity-work-2026-12-30.json) answers for all 173 entities, loaded by migration `1798585200000-EntityWorkCatalogue`. It links no work to an award; that is #894.
+
+- **What counts as proof.** The company points to the GitHub organisation, or the organisation points back to the company. A matching name alone is not enough. For an app, cardano.org or the registries behind its leaderboard give the company's address.
+- **Nothing found** also covers an organisation that holds no public repository of its own, only forks or none. `lookedIn` names it.
+- **Forks are not listed.** The daily job leaves them out by itself. Only repositories made to test something are in `leftOut`.
+- **Companies that mostly do other work.** For Ledger, Obsidian Systems, Protofire, Tweag and Vacuumlabs only the Cardano repositories are listed, one by one. Their organisations hold about 1,000 other repositories, which would hide the Cardano work and take the daily job over GitHub's limit of 5,000 requests an hour. Eternl's code is in the organisation of its maker, Tastenkunst, so it is listed the same way. A new Cardano repository of these companies needs a new file.
+- **Request limit.** The listed organisations hold about 3,000 repositories. On 30 December 2026 reading them once took an estimated 4,300 to 4,500 requests, so there is little room for more large organisations.
+- **Ledger's `app-cardano`** is a fork on GitHub, so the daily job does not read its activity.

@@ -1,3 +1,7 @@
+import { GithubRepositories1798509600000 } from '../src/migrations/1798509600000-GithubRepositories';
+import { EntityWorkRequests1798610400000 } from '../src/migrations/1798610400000-EntityWorkRequests';
+import { EntityAwardsModule } from '../src/entity-registry/entity-awards.module';
+import { fakeEntityAwardsModule } from './entity-awards.fake';
 import { EntityDRepLinks1798200838000 } from '../src/migrations/1798200838000-EntityDRepLinks';
 import { EntityWorkRecords1798452000000 } from '../src/migrations/1798452000000-EntityWorkRecords';
 import { EntityActionTies1796424700000 } from '../src/migrations/1796424700000-EntityActionTies';
@@ -161,7 +165,9 @@ describe.skipIf(!databaseUrl)(
         extra: { options: `-c search_path=${schema}` },
       }).initialize();
       await db.transaction(async (m) => {
-        await m.query('CREATE TABLE funding_groups(slug text PRIMARY KEY)');
+        await m.query(
+          `CREATE TABLE funding_groups(slug text PRIMARY KEY,record jsonb NOT NULL DEFAULT '{}')`,
+        );
         for (const slug of new Set(
           catalogue.entities.flatMap((e) => e.groups),
         )) {
@@ -182,6 +188,10 @@ describe.skipIf(!databaseUrl)(
         await new EntityTieRoles1797001008000().up(m as never);
         await new EntityDRepLinks1798200838000().up(m as never);
         await new EntityWorkRecords1798452000000().up(m as never);
+        await new GithubRepositories1798509600000().up(m as never);
+        await new EntityWorkRequests1798610400000().up(m as never);
+        await new EntityWorkRequests1798610400000().down(m as never);
+        await new EntityWorkRequests1798610400000().up(m as never);
         await m.query(
           'UPDATE entities SET approved_claim_count=1 WHERE id=$1',
           [id],
@@ -205,6 +215,13 @@ describe.skipIf(!databaseUrl)(
         imports: [EntityReviewModule],
         providers: [JwtStrategy, ConfigService],
       })
+        .overrideModule(EntityAwardsModule)
+        .useModule(
+          fakeEntityAwardsModule({
+            namesOf: () =>
+              Promise.resolve({ named: () => null, nameOf: () => null }),
+          }),
+        )
         .overrideModule(GatewayActionsModule)
         .useModule(
           fakeGatewayModule(gateway, undefined, undefined, gatewayDReps),
@@ -297,7 +314,8 @@ describe.skipIf(!databaseUrl)(
         http().post(path).set('Cookie', session).send(payload);
       await http().post(path).send(input).expect(401);
       await send(input, cookie(other, 2)).expect(404);
-      await send({ ...input, evidenceUrl: 'http://example.test' }).expect(400);
+      for (const evidenceUrl of ['http://example.test', 'our report'])
+        await send({ ...input, evidenceUrl }).expect(400);
       await send({ ...input, actionId: `${'f'.repeat(64)}#0` }).expect(404);
       const before = await counts();
       const submissions = await Promise.all([send(input), send(input)]);
@@ -408,6 +426,67 @@ describe.skipIf(!databaseUrl)(
           },
         },
       ]);
+    });
+    it('takes requests about work from managers only, and shows them to reviewers only', async () => {
+      const path = '/entities/intersect/tie-requests';
+      const input = {
+        kind: 'suggest_work',
+        work: {
+          kind: 'github_repository',
+          address: 'https://github.com/IntersectMBO/Plutus',
+        },
+        evidenceUrl: 'https://example.test/evidence',
+      };
+      await db.query('DELETE FROM entity_claim_rate_event');
+      const github = vi
+        .spyOn(globalThis, 'fetch')
+        .mockImplementation(() =>
+          Promise.resolve(new Response('', { status: 200 })),
+        );
+      const send = (payload: object, session = cookie(manager, 3)) =>
+        http().post(path).set('Cookie', session).send(payload);
+      await http().post(path).send(input).expect(401);
+      await send(input, cookie(other, 2)).expect(404);
+      for (const bad of [
+        { ...input, evidenceUrl: undefined },
+        { ...input, evidenceUrl: 'our report' },
+        { ...input, evidenceUrl: 'http://example.test' },
+        { ...input, kind: 'other' },
+        { ...input, extra: true },
+        { ...input, kind: 'report_link', work: { kind: 'other', ref: 'a/b' } },
+      ])
+        await send(bad).expect(400);
+      expect(github).not.toHaveBeenCalled();
+      const refused = await send({
+        ...input,
+        work: { ...input.work, address: 'https://example.test/a/b' },
+      }).expect(422);
+      expect(refused.body).toMatchObject({
+        message: expect.stringContaining('GitHub repository'),
+      });
+      const { body } = await send(input).expect(201);
+      github.mockRestore();
+      expect(body).toEqual({
+        id: expect.any(String),
+        kind: 'suggest_work',
+        submittedAt: expect.any(String),
+      });
+      const queue = '/entity-review/ties';
+      await http().get(queue).set('Cookie', cookie(manager, 3)).expect(404);
+      await http()
+        .get('/entity-review/queues')
+        .set('Cookie', cookie(reviewer))
+        .expect(200)
+        .expect((res) => expect(res.body).toMatchObject({ ties: 1 }));
+      const decision = (session: string) =>
+        http()
+          .post(`${queue}/${body.id}/decision`)
+          .set('Cookie', session)
+          .send({ decision: 'refuse', reason: 'Not theirs' });
+      await decision(cookie(manager, 3)).expect(404);
+      await decision(cookie(reviewer)).expect(200, { recordId: null });
+      await db.query('DELETE FROM entity_messages');
+      await db.query('DELETE FROM entity_claim_rate_event');
     });
     it('retires direct action writes but preserves proposal decisions and their audit', async () => {
       for (const method of ['post', 'delete'] as const) {

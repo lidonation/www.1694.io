@@ -24,6 +24,7 @@ import {
 import { TreasuryContract1798390000000 } from '../../../backend/src/migrations/1798390000000-TreasuryContract';
 import { TreasuryMovements1798410000000 } from '../../../backend/src/migrations/1798410000000-TreasuryMovements';
 import { TreasuryBalanceCheck1798420000000 } from '../../../backend/src/migrations/1798420000000-TreasuryBalanceCheck';
+import { TreasuryPauseAmounts1798581600000 } from '../../../backend/src/migrations/1798581600000-TreasuryPauseAmounts';
 import matches from '../../../backend/src/treasury-matches/data/action-matches-2026-12-27.json';
 import {
   RecordedGateway,
@@ -35,6 +36,8 @@ import { TransactionReader } from './transaction-reader';
 import { TransactionSync } from './transaction-sync';
 import { TreasuryLedgerStore } from './treasury-ledger.store';
 import type { TrackedInstance } from './treasury-ledger.types';
+import { BlockfrostModule } from '../blockfrost/blockfrost.module';
+import { TreasuryTrackingModule } from './treasury-tracking.module';
 import { TreasuryTrackingWorker } from './treasury-tracking.worker';
 
 const url = process.env.BUDGET_TEST_DATABASE_URL;
@@ -184,6 +187,9 @@ describe.skipIf(!url)('treasury contract transactions (#868, Postgres)', () => {
       await new TreasuryBalanceCheck1798420000000().up(queryRunner);
       await new TreasuryBalanceCheck1798420000000().down(queryRunner);
       await new TreasuryBalanceCheck1798420000000().up(queryRunner);
+      await new TreasuryPauseAmounts1798581600000().up(queryRunner);
+      await new TreasuryPauseAmounts1798581600000().down(queryRunner);
+      await new TreasuryPauseAmounts1798581600000().up(queryRunner);
     });
   });
   afterAll(async () => {
@@ -794,6 +800,27 @@ describe.skipIf(!url)('treasury contract transactions (#868, Postgres)', () => {
       expect(sent()).toEqual([]);
     });
     afterEach(() => vi.unstubAllGlobals());
+
+    it('sends nothing for the history of a contract, or for a new payout (#876)', async () => {
+      const payouts = () =>
+        movements(`kind='paid'`).then((rows) => [
+          ...new Set(rows.map(({ tx_hash }) => tx_hash)),
+        ]);
+      const all = await payouts();
+      const last = all.toSorted((a, b) => at(b) - at(a))[0];
+      await db.query('TRUNCATE treasury_contract CASCADE');
+      await start([blinkLabs], at(last));
+      await job();
+      expect(await payouts()).toHaveLength(all.length - 1);
+      gateway = new RecordedGateway(recording());
+      await job();
+      expect(await payouts()).toContain(last);
+      expect(slack).not.toHaveBeenCalled();
+      // The job has no queue, mailer or notifier that it could use.
+      expect(Reflect.getMetadata('imports', TreasuryTrackingModule)).toEqual([
+        BlockfrostModule,
+      ]);
+    });
 
     it.each<[string, () => Promise<string>]>([
       ['its last transaction', async () => (await own()).at(-1)],

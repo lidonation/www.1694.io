@@ -306,7 +306,11 @@ it('pauses and resumes milestones without moving money', () => {
         ]),
       ],
     );
-  expect([chain.did(2), chain.did(3)]).toEqual([['paused'], ['resumed']]);
+  // The amount is that of the milestone, and no other row says that money moved.
+  expect([chain.did(2), chain.did(3)]).toEqual([
+    ['paused 20 lovelace'],
+    ['resumed 20 lovelace'],
+  ]);
   expect(chain.states()).toEqual(['1 scheduled', '2 scheduled', '3 scheduled']);
 });
 

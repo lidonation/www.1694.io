@@ -271,6 +271,82 @@ test('renders synced Markdown and the Intersect link without rendering raw HTML'
   expect(container.querySelector('script')).toBeNull();
 });
 
+const proposerText = {
+  summary: 'What it is about.',
+  rationale: null,
+  viewUrl: 'https://intersect.ekklesia.vote/proposals/680d1b64565577986442d28e',
+  withdrawn: false,
+  answers: {
+    problem: 'The **problem**.',
+    benefit: 'The benefit.',
+    deliverables: 'The deliverables.',
+    resourcing: 'The people.',
+    experience: 'The experience.',
+    maintenance: 'The upkeep.',
+  },
+  links: [
+    { name: 'Site', url: 'https://example.org/' },
+    { name: 'Unsafe', url: 'javascript:alert(1)' },
+  ],
+};
+const withText = (record: object) =>
+  renderUi(
+    <ProposalPage
+      id="680d1b64565577986442d28e"
+      result={{
+        status: 'found',
+        value: detailFromEnvelope({
+          record: { ...envelope.record, ...record },
+        })!,
+      }}
+      onRetry={vi.fn()}
+      pollState="none"
+    />,
+  );
+const sectionText = (container: HTMLElement, id: string) =>
+  container.querySelector(`section#${id}`)?.textContent;
+
+test('shows what the proposer wrote on the ballot under its own headings', () => {
+  const { container } = withText({ upstreamText: proposerText });
+  expect(sectionText(container, 'problem')).toContain('The problem.');
+  expect(sectionText(container, 'benefit')).toContain('The benefit.');
+  expect(sectionText(container, 'deliverables')).toContain('The deliverables.');
+  expect(sectionText(container, 'resourcing')).toContain('The people.');
+  expect(sectionText(container, 'maintenance')).toContain('The upkeep.');
+  expect(sectionText(container, 'who')).toContain('The experience.');
+  expect(sectionText(container, 'who')).not.toContain('has not been imported');
+  expect(screen.getByRole('link', { name: /^Site/ })).toHaveAttribute(
+    'href',
+    'https://example.org/',
+  );
+  expect(screen.queryByRole('link', { name: /Unsafe/ })).toBeNull();
+  const contents = within(
+    screen.getByRole('navigation', { name: 'On this page' }),
+  );
+  expect(contents.getByRole('link', { name: 'Deliverables' })).toHaveAttribute(
+    'href',
+    '#deliverables',
+  );
+});
+
+test('a proposal without ballot text has no empty extra headings', () => {
+  const { container } = withText({});
+  expect(container.querySelector('section#problem')).not.toBeNull();
+  expect(container.querySelector('section#deliverables')).toBeNull();
+  expect(container.querySelector('section#resourcing')).toBeNull();
+  expect(container.querySelector('section#maintenance')).toBeNull();
+});
+
+test('a funded proposal also shows what its proposer wrote', () => {
+  const { container } = withText({
+    action: { id: 'a#0' },
+    upstreamText: proposerText,
+  });
+  expect(sectionText(container, 'problem')).toContain('The problem.');
+  expect(sectionText(container, 'deliverables')).toContain('The deliverables.');
+  expect(sectionText(container, 'costs')).toBeUndefined();
+});
+
 test('a committee grant shows its grant details instead of poll and response blocks', async () => {
   const value = found();
   const record = value.value.record!;

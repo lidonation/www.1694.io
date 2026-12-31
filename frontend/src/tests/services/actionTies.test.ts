@@ -88,8 +88,8 @@ test('reviewer reads and writes stay private, validate IDs, and check the return
       Response.json({ ...row, id: '23456789-1234-4234-8234-123456789012' }),
     );
   vi.stubGlobal('fetch', fetch);
-  expect(await listTies()).toEqual([row]);
-  expect(await readTie(requestId)).toEqual(row);
+  expect(await listTies()).toEqual([{ ...row, kind: 'action' }]);
+  expect(await readTie(requestId)).toEqual({ ...row, kind: 'action' });
   await decideTie(requestId, {
     decision: 'refuse',
     reason: ' Not their work ',

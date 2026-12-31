@@ -8,7 +8,10 @@ try {
     label: 'Entity route',
     backendUrl: api.origin,
     env: { NEXT_PUBLIC_BASE_URL_API: api.origin },
-    specs: ['cypress/e2e/Entities/profile.cy.ts'],
+    specs: [
+      'cypress/e2e/Entities/profile.cy.ts',
+      'cypress/e2e/Entities/bodyOfWork.cy.ts',
+    ],
   });
 } finally {
   await api.close();

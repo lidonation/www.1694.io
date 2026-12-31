@@ -25,6 +25,9 @@ export const messageFields = {
   manager_removed_other: ['entity', 'date'],
   manager_stopped_other: ['entity', 'date'],
   last_manager_stopped: ['entity', 'date'],
+  work_listed: ['work'],
+  work_unlinked: ['work', 'award'],
+  work_refused: ['work', 'reason'],
   merged: ['source', 'target', 'date'],
 } as const;
 

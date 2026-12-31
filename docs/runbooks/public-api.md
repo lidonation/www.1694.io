@@ -66,7 +66,8 @@ It loads Preview only. You need write access to `voltaire-preview` and someone w
 
 1. Check that all nodes are ready, and that Preview, Prometheus and the Preview gateway run. Preview shares nodes with
    production: do not start while a node is down.
-2. Set the CI/CD variable `PREVIEW_PUBLIC_API_ENABLED=true`, deploy Preview, and turn the `public-api` setting on there.
+2. Check that the CI/CD variable `PREVIEW_PUBLIC_API_ENABLED` is not `false`, that Preview is deployed, and that the
+   `public-api` setting is not off there.
 3. Start it from the repository, then read the report:
 
    ```sh
@@ -101,8 +102,11 @@ Switch `/v1` off after the first two minutes of load. The report's list of minut
 
 Only after a passed run, and with both [Cloudflare rules](public-api-cloudflare.md) in place.
 
-1. Merge `publicApi.enabled: true` in `chart/values.prod.yaml` and deploy. `/v1` still answers `404`.
-2. Turn the `public-api` setting on in the production CMS.
+The chart has `/v1` on, so a deploy starts it. To hold it back until then, publish `public-api` as off in the production
+CMS before the deploy.
+
+1. Deploy production.
+2. Turn the `public-api` setting on in the production CMS, if it was off.
 3. Open the docs page, and call one route of each group. Each line should start with `200`:
 
    ```sh

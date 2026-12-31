@@ -28,11 +28,13 @@ import {
   type ContractAsset,
   type MilestoneRow,
   type MilestoneState,
+  type ProjectEvidence,
   type TrackedMilestone,
   type TrackingProblem,
   type TreasuryReading,
   type WholeContract,
 } from '@/lib/treasuryTracking';
+import { MilestoneEvidence } from './MilestoneEvidence';
 import { useTrackingTranslations } from './useTrackingTranslations';
 
 export function NotAvailable({ children }: { children?: ReactNode }) {
@@ -113,9 +115,11 @@ const states = Object.keys(badges) as MilestoneState[];
 function Milestone({
   row,
   state,
+  evidence,
 }: {
   row: MilestoneRow;
   state: MilestoneState;
+  evidence?: ProjectEvidence | null;
 }) {
   const t = useTrackingTranslations();
   const locale = useLocale();
@@ -123,6 +127,7 @@ function Milestone({
   const place = t('milestone', { position: row.position });
   const labelled = row.id !== String(row.position);
   const name = labelled ? row.id : place;
+  const milestone = labelled && row.repeated ? `${name}, ${place}` : name;
   const waiting = state === 'scheduled' || state === 'ready';
   const date = waiting ? row.claimFrom : row.changedAt;
   return (
@@ -165,13 +170,17 @@ function Milestone({
             explorer,
             network: 'mainnet',
           })}
-          label={t(waiting ? 'lastChangeOf' : 'transactionOf', {
-            milestone: labelled && row.repeated ? `${name}, ${place}` : name,
-          })}
+          label={t(waiting ? 'lastChangeOf' : 'transactionOf', { milestone })}
         >
           {t(waiting ? 'lastChange' : 'transaction')}
         </ExternalLink>
       </div>
+      <MilestoneEvidence
+        evidence={evidence}
+        position={row.position}
+        name={milestone}
+        state={state}
+      />
     </li>
   );
 }
@@ -179,10 +188,12 @@ function Milestone({
 function ProjectMilestones({
   project,
   milestones,
+  evidence,
   defaultOpen,
 }: {
   project: string;
   milestones: readonly TrackedMilestone[];
+  evidence?: ProjectEvidence | null;
   defaultOpen: boolean;
 }) {
   const t = useTrackingTranslations();
@@ -228,7 +239,12 @@ function ProjectMilestones({
       <CollapsiblePanel keepMounted>
         <ol>
           {rows.map(({ row, state }) => (
-            <Milestone key={row.position} row={row} state={state} />
+            <Milestone
+              key={row.position}
+              row={row}
+              state={state}
+              evidence={evidence}
+            />
           ))}
         </ol>
       </CollapsiblePanel>
@@ -238,13 +254,14 @@ function ProjectMilestones({
 
 /** What the chain says about one matched project, the same on every card. */
 export function TrackedProject({
-  project: { id, sharedWith = [], milestones },
+  project: { id, sharedWith = [], milestones, evidence },
   defaultOpen,
 }: {
   project: {
     id: string;
     sharedWith?: readonly string[];
     milestones?: readonly TrackedMilestone[];
+    evidence?: ProjectEvidence | null;
   };
   defaultOpen: boolean;
 }) {
@@ -260,6 +277,7 @@ export function TrackedProject({
         <ProjectMilestones
           project={id}
           milestones={milestones}
+          evidence={evidence}
           defaultOpen={defaultOpen}
         />
       )}

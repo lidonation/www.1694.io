@@ -365,6 +365,7 @@ function Blockers({ blockers }: { blockers: MergeBlocker[] }) {
   const labels = {
     wallet_links: 'Both entries have a wallet link in force for this action',
     tie_requests: 'Both entries have an open tie request for this action',
+    work_requests: 'Both entries have an open request about this work',
     untied_action: 'One entry ties this action and the other untied it',
   };
   return (
@@ -374,20 +375,23 @@ function Blockers({ blockers }: { blockers: MergeBlocker[] }) {
         resolved.
       </Alert>
       <ul className="ps-space-5 list-disc">
-        {blockers.map((blocker) =>
-          blocker.kind === 'claims' ? (
-            <li key={`claims:${blocker.claimIds.join(':')}`}>
-              An account has a waiting claim on one entry and a waiting or
-              approved claim on the other.
+        {blockers.map((blocker) => {
+          if (blocker.kind === 'claims')
+            return (
+              <li key={`claims:${blocker.claimIds.join(':')}`}>
+                An account has a waiting claim on one entry and a waiting or
+                approved claim on the other.
+              </li>
+            );
+          const subject =
+            blocker.kind === 'work_requests' ? blocker.work : blocker.actionRef;
+          return (
+            <li key={`${blocker.kind}:${blocker.network}:${subject}`}>
+              {labels[blocker.kind]}: <span translate="no">{subject}</span> (
+              {blocker.network}).
             </li>
-          ) : (
-            <li key={`${blocker.kind}:${blocker.network}:${blocker.actionRef}`}>
-              {labels[blocker.kind]}:{' '}
-              <span translate="no">{blocker.actionRef}</span> ({blocker.network}
-              ).
-            </li>
-          ),
-        )}
+          );
+        })}
       </ul>
     </>
   );

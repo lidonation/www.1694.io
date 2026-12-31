@@ -22,6 +22,8 @@ const parse = (html: string) =>
   new DOMParser().parseFromString(html, 'text/html');
 const describedEntity = '/cardano-treasury-funded-entities/kijani-described';
 const entityRecord = '/en/cardano-treasury-funded-entities/kijani-labs/record';
+const entityWork =
+  '/en/cardano-treasury-funded-entities/kijani-labs/body-of-work';
 const group = '/cardano-mbos-groups/intersect';
 const proposalPage = '/cardano-governance-proposals/20';
 const grantPage = `/cardano-governance-proposals/${grant.record.id}`;
@@ -83,6 +85,15 @@ const cases: { path: string; expected: ResponseExpectation }[] = [
     expected: {
       status: 200,
       canonical: `${origin}/en/learn/ai-agents`,
+      indexable: true,
+      description: true,
+    },
+  },
+  {
+    path: '/en/learn/api',
+    expected: {
+      status: 200,
+      canonical: `${origin}/en/learn/api`,
       indexable: true,
       description: true,
     },
@@ -246,14 +257,14 @@ const cases: { path: string; expected: ResponseExpectation }[] = [
       description: true,
     },
   },
-  {
-    path: entityRecord,
+  ...[entityRecord, entityWork].map((path) => ({
+    path,
     expected: {
       status: 200,
-      canonical: `${origin}${entityRecord}`,
+      canonical: `${origin}${path}`,
       indexable: true,
     },
-  },
+  })),
   // 0 is an open survey, 1 has a document that does not match, 5 is sealed.
   ...[`/en${survey(0)}`, `/en${survey(1)}`, `/de${survey(5)}`].map((path) => ({
     path,
@@ -361,6 +372,7 @@ const editorialPaths = [
   '/en/roadmap',
   `/en${actionTypesPath}`,
   '/en/learn/ai-agents',
+  '/en/learn/api',
 ];
 
 // Match the name and the address, so a node without the shared `@id` is caught.
@@ -447,6 +459,7 @@ const actionPath = '/cardano-governance-actions';
 const actionPage = `/en${actionPath}/${action.record.id}`;
 const trails: Record<string, { label: string; levels: number }> = {
   [entityRecord]: { label: 'Kijani Labs', levels: 3 },
+  [entityWork]: { label: 'Kijani Labs', levels: 3 },
   // Only the Profile tab describes the DRep.
   ...Object.fromEntries(
     otherTabs.map((path) => [
@@ -790,15 +803,17 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
               },
             ),
           );
-        } else if (path === '/en/learn/ai-agents') {
-          const canonical = `${origin}/en/learn/ai-agents`;
+        } else if (path === '/en/learn/ai-agents' || path === '/en/learn/api') {
+          const canonical = `${origin}${path}`;
+          const messages =
+            path === '/en/learn/api' ? english.apiDocsPage : english.agentsPage;
           const root = pageRoot(document);
           // The loading page streams first, with a heading of its own.
           const heading = Array.from(root.querySelectorAll('h1')).find(
-            (title) => title.textContent === english.agentsPage.title,
+            (title) => title.textContent === messages.title,
           );
           const lead = heading?.nextElementSibling?.textContent;
-          expect(lead).to.equal(english.agentsPage.lead);
+          expect(lead).to.equal(messages.lead);
           expect(data).to.deep.equal(
             expectedGraph(
               document,
@@ -810,7 +825,7 @@ describe('public SEO response regression gate', { retries: 0 }, () => {
                 breadcrumb: { '@id': `${canonical}#breadcrumbs` },
               },
               expectedPublisher(document),
-              expectedBreadcrumb(root, canonical, english.agentsPage.title),
+              expectedBreadcrumb(root, canonical, messages.title),
             ),
           );
         } else if (path === '/en/learn/cip-1694') {

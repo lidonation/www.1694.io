@@ -15,7 +15,7 @@ export async function startEntityProfileFixture({
   directoryPassthrough = false,
 } = {}) {
   const archive = await startArchiveFixture(`http://127.0.0.1:${archivePort}`);
-  const { profile, managed, record } = entityProfileData();
+  const { profile, managed, record, work } = entityProfileData();
   const json = (response, status, body) =>
     response
       .writeHead(status, { 'Content-Type': 'application/json' })
@@ -24,6 +24,8 @@ export async function startEntityProfileFixture({
     const url = new URL(request.url, `http://127.0.0.1:${port}`);
     if (url.pathname === `/entities/${profile.slug}/record`)
       return json(response, 200, record);
+    if (url.pathname === `/entities/${profile.slug}/body-of-work`)
+      return json(response, 200, work);
     const entity = /^\/entities\/([^/]+)$/.exec(url.pathname);
     if (url.pathname === '/entities' && !directoryPassthrough)
       return json(response, 200, {

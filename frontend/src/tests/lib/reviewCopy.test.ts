@@ -29,7 +29,10 @@ import {
 } from '../fixtures/review';
 
 import { tieWrites } from '@/lib/tieWrites';
-import type { ReviewTie } from '@/services/requests/actionTies';
+import type {
+  ReviewActionTie,
+  ReviewWorkRequest,
+} from '@/services/requests/actionTies';
 const today = new Date('2026-12-05T12:00:00Z');
 const [name, website, logo] = changes.changes;
 
@@ -303,8 +306,9 @@ describe('what a Plutus decision writes (spec 18 section 8)', () => {
 });
 
 test('Ties previews match the server message templates and the public Record, with no public refusal', () => {
-  const item: ReviewTie = {
+  const item: ReviewActionTie = {
     id: plutus.id,
+    kind: 'action',
     submittedAt: plutus.foundAt,
     entity: claim.entity,
     action: {
@@ -339,4 +343,42 @@ test('Ties previews match the server message templates and the public Record, wi
       today,
     ).told[0].words,
   ).toContain(item.action.id);
+});
+
+test('previews of requests about work match the server message templates and the public Record', () => {
+  const [work, award, reason] = ['kijani/tool', 'Training', 'A fork'];
+  const item: ReviewWorkRequest = {
+    id: plutus.id,
+    kind: 'suggest_work',
+    submittedAt: plutus.foundAt,
+    entity: claim.entity,
+    work: {
+      kind: 'github_repository',
+      ref: work,
+      title: work,
+      listed: false,
+      otherEntities: [],
+    },
+    award: { title: award, source: 'amaru', id: 'a1', link: null },
+    evidenceUrl: 'https://example.test/report',
+  };
+  const line = (key: 'work_added' | 'work_linked' | 'work_unlinked') => [
+    `${record(key)
+      .replace(/<\/?value>/g, '')
+      .replace('{work}', work)
+      .replace('{award}', award)} · By Lido Nation`,
+  ];
+  const report: ReviewWorkRequest = { ...item, kind: 'report_link' };
+  for (const [request, key, message] of [
+    [item, 'work_linked', 'work_listed'],
+    [{ ...item, award: null }, 'work_added', 'work_listed'],
+    [report, 'work_unlinked', 'work_unlinked'],
+  ] as const) {
+    const writes = tieWrites(request, 'tie', '', today);
+    expect(writes.record).toEqual(line(key));
+    expect(writes.told[0].words).toBe(told(message, { work, award }));
+  }
+  const refusal = tieWrites(report, 'refuse', ` ${reason} `, today);
+  expect(refusal.record).toEqual([]);
+  expect(refusal.told[0].words).toBe(told('work_refused', { work, reason }));
 });

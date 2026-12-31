@@ -1,0 +1,528 @@
+{
+  "groups": [],
+  "repositories": [
+    {
+      "name": "kijani/indexer",
+      "url": "https://github.com/kijani/indexer",
+      "description": "Indexes pool certificates.",
+      "language": "Rust",
+      "shared": false,
+      "missingSince": null,
+      "activity": {
+        "readAt": "2026-12-28T04:00:00.000Z",
+        "defaultBranch": "main",
+        "lastCommitAt": "2026-12-22T10:00:00.000Z",
+        "firstWeek": "2025-12-29",
+        "weeklyCommits": [
+          0, 0, 0, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 12, 30, 0,
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 7, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 9, 5
+        ],
+        "weeklyVersions": [
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 2, 0
+        ],
+        "commits": 67
+      },
+      "awards": [
+        {
+          "link": "confirmed",
+          "organisation": null,
+          "source": "cardano-treasury",
+          "award": {
+            "source": "cardano-treasury",
+            "id": "gov_action1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqkijani",
+            "round": null,
+            "title": "Kijani indexer: a year of maintenance",
+            "record": {
+              "kind": "governance-action",
+              "id": "gov_action1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqkijani"
+            },
+            "status": "enacted",
+            "date": "2026-06-01",
+            "amount": {
+              "availability": "published",
+              "meaning": "withdrawn",
+              "currency": "ADA",
+              "value": "220914"
+            },
+            "shared": false,
+            "reached": [
+              {
+                "currency": "ADA",
+                "value": "55228.5"
+              }
+            ]
+          }
+        },
+        {
+          "link": "suggested",
+          "organisation": null,
+          "source": "project-catalyst",
+          "award": {
+            "source": "project-catalyst",
+            "id": "cat-1",
+            "round": {
+              "label": "Fund 13",
+              "page": null
+            },
+            "title": "Pool tooling in Rust",
+            "record": {
+              "kind": "catalyst-proposal",
+              "id": "cat-1",
+              "url": "https://www.catalystexplorer.com/en/proposals/cat-1/details"
+            },
+            "status": "completed",
+            "date": null,
+            "amount": {
+              "availability": "published",
+              "meaning": "received",
+              "currency": "ADA",
+              "value": "150000"
+            },
+            "shared": null
+          }
+        },
+        {
+          "link": "suggested",
+          "organisation": "kijani",
+          "source": "alphagrowth",
+          "award": {
+            "source": "alphagrowth",
+            "id": "prime-kijani",
+            "round": {
+              "label": "Cohort 1",
+              "page": {
+                "group": "alphagrowth",
+                "cycle": "cohort-1"
+              }
+            },
+            "title": "Kijani pools on PRIME",
+            "record": {
+              "kind": "proposal",
+              "id": "prime-kijani"
+            },
+            "status": "awarded",
+            "date": "2026-03-18",
+            "amount": {
+              "availability": "not published",
+              "meaning": "awarded"
+            },
+            "shared": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "pragma-org/amaru",
+      "url": "https://github.com/pragma-org/amaru",
+      "description": "A Cardano node client written in Rust.",
+      "language": "Rust",
+      "shared": true,
+      "missingSince": null,
+      "activity": {
+        "readAt": "2026-12-28T04:00:00.000Z",
+        "defaultBranch": "main",
+        "lastCommitAt": "2026-12-23T10:00:00.000Z",
+        "firstWeek": "2025-12-29",
+        "weeklyCommits": [
+          40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56,
+          57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73,
+          74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91
+        ],
+        "weeklyVersions": [
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0
+        ],
+        "commits": 3406
+      },
+      "awards": [
+        {
+          "link": "suggested",
+          "organisation": null,
+          "source": "amaru",
+          "award": {
+            "source": "amaru",
+            "id": "amaru-kijani",
+            "round": {
+              "label": "Core development",
+              "page": {
+                "group": "amaru",
+                "cycle": "core"
+              }
+            },
+            "title": "Ledger work for Amaru",
+            "record": {
+              "kind": "proposal",
+              "id": "amaru-kijani"
+            },
+            "status": "paid",
+            "date": "2026-10-12",
+            "amount": {
+              "availability": "published",
+              "meaning": "paid",
+              "currency": "USDM",
+              "value": "32000"
+            },
+            "shared": false
+          }
+        }
+      ]
+    },
+    {
+      "name": "kijani/school-node",
+      "url": "https://github.com/kijani/school-node",
+      "description": null,
+      "language": "Go",
+      "shared": false,
+      "missingSince": null,
+      "activity": {
+        "readAt": "2026-12-28T04:00:00.000Z",
+        "defaultBranch": "main",
+        "lastCommitAt": "2025-03-02T10:00:00.000Z",
+        "firstWeek": "2025-12-29",
+        "weeklyCommits": [
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0
+        ],
+        "weeklyVersions": [
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0
+        ],
+        "commits": 0
+      },
+      "awards": [
+        {
+          "link": "suggested",
+          "organisation": null,
+          "source": "intersect-grants",
+          "award": null
+        }
+      ]
+    },
+    {
+      "name": "kijani/website",
+      "url": "https://github.com/kijani/website",
+      "description": "The public site.",
+      "language": "TypeScript",
+      "shared": false,
+      "missingSince": null,
+      "activity": {
+        "readAt": "2026-12-28T04:00:00.000Z",
+        "defaultBranch": "main",
+        "lastCommitAt": "2026-11-20T10:00:00.000Z",
+        "firstWeek": "2025-12-29",
+        "weeklyCommits": [
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3, 60,
+          18, 0, 0, 0, 0, 0
+        ],
+        "weeklyVersions": [
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0
+        ],
+        "commits": 81
+      },
+      "awards": []
+    },
+    {
+      "name": "kijani/new-idea",
+      "url": "https://github.com/kijani/new-idea",
+      "description": null,
+      "language": null,
+      "shared": false,
+      "missingSince": null,
+      "activity": null,
+      "awards": []
+    },
+    {
+      "name": "kijani/old-explorer",
+      "url": "https://github.com/kijani/old-explorer",
+      "description": "First explorer.",
+      "language": "Elm",
+      "shared": false,
+      "missingSince": "2026-02-01T04:00:00.000Z",
+      "activity": {
+        "readAt": "2026-12-28T04:00:00.000Z",
+        "defaultBranch": "main",
+        "lastCommitAt": "2025-11-18T10:00:00.000Z",
+        "firstWeek": "2025-11-03",
+        "weeklyCommits": [
+          0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0
+        ],
+        "weeklyVersions": [
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+          0, 0, 0, 0, 0, 0
+        ],
+        "commits": 1
+      },
+      "awards": []
+    }
+  ],
+  "awardsWithoutWork": [
+    {
+      "source": "cardano-builder-dao",
+      "id": "dao-kijani",
+      "round": {
+        "label": "Round 1",
+        "page": {
+          "group": "cardano-builder-dao",
+          "cycle": "round-1"
+        }
+      },
+      "title": "Member round",
+      "record": {
+        "kind": "proposal",
+        "id": "dao-kijani"
+      },
+      "status": "paid",
+      "date": "2026-02-18",
+      "amount": {
+        "availability": "published",
+        "meaning": "paid",
+        "currency": "ADA",
+        "value": "90000"
+      },
+      "shared": true
+    },
+    {
+      "source": "project-catalyst",
+      "id": "cat-2",
+      "round": {
+        "label": "Fund 10",
+        "page": null
+      },
+      "title": "Lightweight node for schools",
+      "record": {
+        "kind": "catalyst-proposal",
+        "id": "cat-2",
+        "url": "https://www.catalystexplorer.com/en/proposals/cat-2/details"
+      },
+      "status": "open",
+      "date": null,
+      "amount": {
+        "availability": "published",
+        "meaning": "received",
+        "currency": "USD",
+        "value": "40000"
+      },
+      "shared": null,
+      "awarded": {
+        "currency": "USD",
+        "value": "60000"
+      }
+    }
+  ],
+  "apps": [
+    {
+      "label": "kijani-swap",
+      "shared": false,
+      "status": "tracked",
+      "name": "Kijani Swap",
+      "last30Days": {
+        "transactions": 25800,
+        "rank": 7
+      },
+      "last365Days": {
+        "transactions": 214000,
+        "rank": 9
+      },
+      "trend": [
+        {
+          "on": "2026-01-20",
+          "transactions": 10400
+        },
+        {
+          "on": "2026-02-20",
+          "transactions": 11800
+        },
+        {
+          "on": "2026-03-20",
+          "transactions": 13200
+        },
+        {
+          "on": "2026-04-20",
+          "transactions": null
+        },
+        {
+          "on": "2026-05-20",
+          "transactions": 16000
+        },
+        {
+          "on": "2026-06-20",
+          "transactions": 17400
+        },
+        {
+          "on": "2026-07-20",
+          "transactions": 18800
+        },
+        {
+          "on": "2026-08-20",
+          "transactions": 20200
+        },
+        {
+          "on": "2026-09-20",
+          "transactions": 21600
+        },
+        {
+          "on": "2026-10-20",
+          "transactions": 23000
+        },
+        {
+          "on": "2026-11-20",
+          "transactions": 24400
+        },
+        {
+          "on": "2026-12-20",
+          "transactions": 25800
+        }
+      ],
+      "awards": [
+        {
+          "link": "suggested",
+          "organisation": null,
+          "source": "project-catalyst",
+          "award": {
+            "source": "project-catalyst",
+            "id": "cat-1",
+            "round": {
+              "label": "Fund 13",
+              "page": null
+            },
+            "title": "Pool tooling in Rust",
+            "record": {
+              "kind": "catalyst-proposal",
+              "id": "cat-1",
+              "url": "https://www.catalystexplorer.com/en/proposals/cat-1/details"
+            },
+            "status": "completed",
+            "date": null,
+            "amount": {
+              "availability": "published",
+              "meaning": "received",
+              "currency": "ADA",
+              "value": "150000"
+            },
+            "shared": null
+          }
+        }
+      ]
+    }
+  ],
+  "commits": {
+    "firstWeek": "2025-12-29",
+    "total": 148,
+    "repositories": 4
+  },
+  "sources": {
+    "funding": [
+      {
+        "availability": "read",
+        "readAt": "2026-12-28T04:00:00.000Z",
+        "outOfDate": false,
+        "source": "cardano-treasury",
+        "awards": 1,
+        "totals": [
+          {
+            "meaning": "withdrawn",
+            "currency": "ADA",
+            "value": "220914"
+          }
+        ],
+        "notPublished": 0,
+        "shared": 0
+      },
+      {
+        "source": "intersect-grants",
+        "availability": "unavailable"
+      },
+      {
+        "availability": "read",
+        "readAt": "2026-12-28T04:00:00.000Z",
+        "outOfDate": false,
+        "source": "alphagrowth",
+        "awards": 1,
+        "totals": [],
+        "notPublished": 1,
+        "shared": 0
+      },
+      {
+        "availability": "read",
+        "readAt": "2026-12-28T04:00:00.000Z",
+        "outOfDate": false,
+        "source": "cardano-builder-dao",
+        "awards": 1,
+        "totals": [],
+        "notPublished": 0,
+        "shared": 1
+      },
+      {
+        "availability": "read",
+        "readAt": "2026-11-02",
+        "outOfDate": true,
+        "source": "amaru",
+        "awards": 1,
+        "totals": [
+          {
+            "meaning": "paid",
+            "currency": "USDM",
+            "value": "32000"
+          }
+        ],
+        "notPublished": 0,
+        "shared": 0
+      },
+      {
+        "availability": "read",
+        "readAt": "2026-12-28T04:00:00.000Z",
+        "outOfDate": false,
+        "source": "project-catalyst",
+        "awards": 2,
+        "totals": [
+          {
+            "meaning": "received",
+            "currency": "ADA",
+            "value": "150000"
+          },
+          {
+            "meaning": "received",
+            "currency": "USD",
+            "value": "40000"
+          }
+        ],
+        "notPublished": 0,
+        "shared": 0
+      }
+    ],
+    "github": {
+      "availability": "read",
+      "readAt": "2026-12-28T04:00:00.000Z",
+      "outOfDate": false,
+      "repositoriesNotRead": 1
+    },
+    "leaderboard": {
+      "last30Days": {
+        "availability": "read",
+        "readAt": "2026-12-28T04:00:00.000Z",
+        "outOfDate": false,
+        "source": "cardano.org",
+        "generatedOn": "2026-12-20"
+      },
+      "last365Days": {
+        "availability": "read",
+        "readAt": "2026-12-28T04:00:00.000Z",
+        "outOfDate": false,
+        "source": "cardano.org",
+        "generatedOn": "2026-12-20"
+      }
+    }
+  }
+}

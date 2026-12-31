@@ -125,6 +125,7 @@ services:
       - ./backend/src/interactions/source-ceiling.ts:/backend/src/interactions/source-ceiling.ts:ro
       - ./packages/action-surveys/src/cip179-answers.contract.ts:/packages/action-surveys/src/cip179-answers.contract.ts:ro
       - ./packages/runtime-config/src/runtime-settings.contract.ts:/packages/runtime-config/src/runtime-settings.contract.ts:ro
+      - ./packages/public-api/src/limits.ts:/packages/public-api/src/limits.ts:ro
       - ./packages/og-kit/src/format.ts:/packages/og-kit/src/format.ts:ro
       - ./packages/og-queue/src/og-types.ts:/packages/og-queue/src/og-types.ts:ro
       - ./packages/agent-tools/src/activity-tools.ts:/packages/agent-tools/src/activity-tools.ts:ro

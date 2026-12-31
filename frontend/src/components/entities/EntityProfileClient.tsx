@@ -8,6 +8,7 @@ import { entityPath, type EntityProfileTab } from '@/lib/entityRoutes';
 import { entityStatus, type EntityProfileResult } from '@/lib/entityProfile';
 import { getEntityProfile } from '@/services/requests/getEntityProfile';
 import { EntityProfile } from './EntityProfile';
+import { EntityBodyOfWork } from './EntityBodyOfWork';
 import { EntityEditDetails } from './EntityEditDetails';
 import { EntityOwnerAccess, EntityOwnershipProvider } from './EntityOwnership';
 import { EntityRecord } from './EntityRecord';
@@ -63,6 +64,8 @@ export function EntityProfileClient({
   let content = profileView;
   if (result.status === 'found' && tab === 'wallets')
     content = <EntityWallets profile={result.value} />;
+  if (result.status === 'found' && tab === 'body-of-work')
+    content = <EntityBodyOfWork profile={result.value} />;
   if (result.status === 'found' && tab === 'record')
     content = <EntityRecord profile={result.value} />;
   // Only the manager gets the form; anyone else keeps the public profile here.

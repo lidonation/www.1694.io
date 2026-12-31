@@ -1,3 +1,5 @@
+import { EntityAwardsModule } from '../src/entity-registry/entity-awards.module';
+import { fakeEntityAwardsModule } from './entity-awards.fake';
 import { EntityClaimEnded1796424600000 } from '../src/migrations/1796424600000-EntityClaimEnded';
 import { EntityMessages1796424300000 } from '../src/migrations/1796424300000-EntityMessages';
 import { EntityReviewQueues1796424400000 } from '../src/migrations/1796424400000-EntityReviewQueues';
@@ -151,6 +153,8 @@ describe.skipIf(!url)(
         imports: [EntityDisputesModule, EntityProfileModule, EntitiesModule],
         providers: [JwtStrategy, ConfigService],
       })
+        .overrideModule(EntityAwardsModule)
+        .useModule(fakeEntityAwardsModule())
         .overrideModule(GovernanceModule)
         .useModule(TestGovernanceModule)
         .overrideModule(GatewayActionsModule)

@@ -54,6 +54,10 @@ import {
   BudgetBallotActivityReader,
   type BudgetBallotActivity,
 } from '../actions-proposals/budget-ballot-activity';
+import {
+  TreasuryActivityReader,
+  type TreasuryActivity,
+} from './treasury-activity';
 import { activityFiguresSchema, activityScope } from './activity.schemas';
 import type {
   ActivityFigures,
@@ -162,6 +166,9 @@ const ballotRows = (rows: BudgetBallotActivity[]) =>
       },
     })),
   );
+/** The details stay here; the query only places each row in the feed. */
+const treasuryRows = (rows: TreasuryActivity[]) =>
+  JSON.stringify(rows.map(({ id, at }) => ({ id, at })));
 const key = (alias: string) => `(${alias}.time,${alias}.kind,${alias}.id)`;
 const requested = '($4::bigint,$5::text COLLATE "C",$6::text COLLATE "C")';
 
@@ -204,6 +211,7 @@ export class ActivityService {
     @Optional() private readonly treasuryDonations?: GatewayTreasuryDonations,
     @Optional() private readonly ballotReader?: BudgetBallotActivityReader,
     @Optional() private readonly handles?: HandleWarmup,
+    @Optional() private readonly treasury?: TreasuryActivityReader,
   ) {}
 
   /** Fill handles for what this page shows without making the feed wait. */
@@ -413,7 +421,8 @@ export class ActivityService {
       !query.action &&
       !query.type &&
       (!query.category || query.category.includes('b'));
-    const showDonations =
+    // Neither donations nor treasury contracts belong to a kind, DRep or action.
+    const unfiltered =
       !query.drep &&
       !query.action &&
       !query.type &&
@@ -425,6 +434,7 @@ export class ActivityService {
       polls,
       latestPolls,
       ballots,
+      treasury,
     ] = await Promise.all([
       voteFilter
         ? readVoteWindow(this.activity, voteFilter, { head, since, ...reads })
@@ -444,7 +454,7 @@ export class ActivityService {
             return null;
           })
         : [],
-      showDonations ? this.treasuryDonations?.recent() : null,
+      unfiltered ? this.treasuryDonations?.recent() : null,
       pollsEnabled
         ? readPollWindow(
             this.chain,
@@ -470,13 +480,26 @@ export class ActivityService {
             },
           )
         : null,
+      unfiltered && this.treasury
+        ? this.treasury.read()
+        : ([] as TreasuryActivity[]),
     ]);
     // Ballot rows follow the poll parameters, whose count depends on the page kind.
     const ballotParameter = ballots
       ? 16 + (pollsEnabled ? (head ? 1 : 2) : 0)
       : null;
-    const donations = donationSnapshot?.rows ?? [];
-    const sql = `${activitySourceSql(head, window, !!query.drep, pollsEnabled, ballotParameter)},
+    // Treasury rows come last of all.
+    const treasuryParameter = treasury.length
+      ? 16 + (pollsEnabled ? (head ? 1 : 2) : 0) + (ballots ? 1 : 0)
+      : null;
+    const treasuryDetails = new Map(
+      treasury.map((row) => [row.id, row.treasury]),
+    );
+    // A contract gives money back by donating it, which is one event and not two.
+    const donations = (donationSnapshot?.rows ?? []).filter(
+      ({ transaction }) => !treasuryDetails.has(`returned:${transaction}`),
+    );
+    const sql = `${activitySourceSql(head, window, !!query.drep, pollsEnabled, ballotParameter, treasuryParameter)},
       anchor AS (SELECT * FROM feed WHERE ${key('feed')} >= ${requested} ORDER BY time,kind,id LIMIT 1),
       head_batch AS (SELECT * FROM filtered WHERE ${key('filtered')} > ${requested} ORDER BY time,kind,id LIMIT $7),
       head_bound AS (SELECT * FROM head_batch ORDER BY time DESC,kind DESC,id DESC LIMIT 1),
@@ -494,7 +517,7 @@ export class ActivityService {
         ${!!position && !head} AND NOT EXISTS (SELECT 1 FROM feed WHERE ${key('feed')} = ${requested}) AS relocated,
         EXISTS (SELECT 1 FROM feed f, oldest o WHERE ${key('f')} < ${key('o')}) AS has_older,
         EXISTS (SELECT 1 FROM feed f, newest n WHERE ${key('f')} > ${key('n')}) AS has_newer,
-        (SELECT jsonb_build_object('time',time::text,'kind',kind,'id',id) FROM ${head ? 'head_bound' : `(${activityLatestSql(!!query.drep, pollsEnabled, ballotParameter)}) latest`}) AS head`;
+        (SELECT jsonb_build_object('time',time::text,'kind',kind,'id',id) FROM ${head ? 'head_bound' : `(${activityLatestSql(!!query.drep, pollsEnabled, ballotParameter, treasuryParameter)}) latest`}) AS head`;
     const parameters = [
       this.calendar(),
       query.minDelegationAda ?? null,
@@ -528,8 +551,12 @@ export class ActivityService {
           ]
         : []),
       ...(ballots ? [ballotRows(ballots)] : []),
+      ...(treasuryParameter === null ? [] : [treasuryRows(treasury)]),
     ]);
     const row = rows[0];
+    for (const item of row.items)
+      if (item.kind === 'treasury_movement')
+        item.treasury = treasuryDetails.get(item.id);
     await this.resolveNames([...row.items, ...row.updated_groups]);
     const withCursor = (item: Omit<ActivityItem, 'cursor'>): ActivityItem => ({
       ...item,
@@ -573,14 +600,15 @@ export class ActivityService {
         delegationFilter,
         pollsEnabled ? { drep: query.drep } : null,
       );
-      // Donations and ballots are fed as JSON, outside the SQL epoch summaries.
+      // Donations, ballots and treasury rows are fed as JSON, outside the SQL epoch summaries.
       const suppliedCounts = new Map<number, number>();
       const [anchor, duration] = this.calendar();
       for (const epoch of [
         ...donations.map((donation) => donation.epoch),
-        ...(ballots ?? []).map((ballot) =>
-          Math.floor((Date.parse(ballot.closesAt) - anchor) / duration),
-        ),
+        ...[
+          ...(ballots ?? []).map(({ closesAt }) => closesAt),
+          ...treasury.map(({ at }) => at),
+        ].map((at) => Math.floor((Date.parse(at) - anchor) / duration)),
       ])
         suppliedCounts.set(epoch, (suppliedCounts.get(epoch) ?? 0) + 1);
       page.epochs = summaries.map((summary) => ({

@@ -2,6 +2,7 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { z } from 'zod';
+import unfunded from '../funding-groups/data/unfunded-2025-proposals-2026-12-30.json';
 import actionLinks from '../funding-groups/data/budget-action-links-2026-12-18.json';
 import type { FundingCycle } from '../funding-groups/funding-groups.schema';
 import {
@@ -13,6 +14,7 @@ import {
   syncedProposalMetadata,
   syncedProposalPoll,
   syncedProposalText,
+  type BallotAnswers,
 } from './synced-proposal.contract';
 
 type Source = {
@@ -36,6 +38,28 @@ const text = z
   .trim()
   .nullish()
   .transform((value) => value || null);
+const answerKeys: Record<string, keyof BallotAnswers> = {
+  problem_statement: 'problem',
+  proposal_benefit: 'benefit',
+  deliverables: 'deliverables',
+  resourcing: 'resourcing',
+  experience: 'experience',
+  maintain_and_support: 'maintenance',
+};
+// The text is an extra: a shape that is not known must not drop the proposal.
+const ballotText = z.object({
+  details: text.catch(null),
+  collapsible: z
+    .object({
+      items: z.array(z.object({ id: z.string(), content: z.string() })),
+    })
+    .nullish()
+    .catch(null),
+  links: z
+    .array(z.object({ name: z.string(), url: z.string() }))
+    .nullish()
+    .catch(null),
+});
 const upstreamDocument = z.object({
   title: z.string().trim().min(1),
   summary: text,
@@ -53,6 +77,7 @@ const upstreamDocument = z.object({
     .nullish(),
   data: z
     .object({ upstream: z.object({ viewUrl: z.string() }).nullish() })
+    .extend(ballotText.shape)
     .nullish(),
 });
 const payloadSchema = z.object({
@@ -73,6 +98,14 @@ const optionsSchema = z.object({
     .record(z.string(), z.object({ results: tallies }))
     .nullish(),
 });
+/** 2025 proposals checked against every treasury withdrawal and found in none of them. */
+const checkedProposals = new Map(
+  unfunded.proposals.map((proposal) => [proposal.upstreamId, proposal]),
+);
+const missing = (
+  availability: 'not published' | 'not awarded',
+  reason: string,
+) => ({ availability, reason });
 const notImported = (reason: string) => ({
   availability: 'not imported' as const,
   reason,
@@ -132,15 +165,22 @@ function project(record: StoredProposal, source: Source, cycle: FundingCycle) {
   const viewUrl = ballot?.data?.upstream?.viewUrl;
   const link =
     viewUrl && viewUrl.startsWith(`${moduleOrigin}/`) ? viewUrl : fallback;
+  const answers: BallotAnswers = {};
+  for (const { id: key, content } of ballot?.data?.collapsible?.items ?? [])
+    if (Object.hasOwn(answerKeys, key) && content.trim())
+      answers[answerKeys[key]] = content;
   const detail = syncedProposalText.parse({
     viewUrl: link,
-    summary: module?.summary ?? ballot?.summary ?? null,
+    summary:
+      module?.summary ?? ballot?.summary ?? ballot?.data?.details ?? null,
     rationale:
       module?.rationale ??
       module?.metaData?.rationale ??
       ballot?.rationale ??
       null,
     withdrawn: record.withdrawn,
+    ...(Object.keys(answers).length && { answers }),
+    ...(ballot?.data?.links?.length && { links: ballot.data.links }),
   });
   const provenance = {
     name: module ? 'Intersect proposal module' : 'Ekklesia',
@@ -148,6 +188,37 @@ function project(record: StoredProposal, source: Source, cycle: FundingCycle) {
     readAt: record.read_at.toISOString().slice(0, 10),
   };
   const amount = module?.metaData?.totalBudget;
+  const checked = checkedProposals.get(id);
+  let requested: ProposalListRow['requested'] = notImported(
+    'No requested budget was supplied.',
+  );
+  if (amount != null)
+    requested = {
+      availability: 'reported',
+      value: Number(amount),
+      unit: 'ADA',
+      source: provenance,
+      mark: 'reported',
+      note: 'Requested budget reported by Intersect.',
+    };
+  else if (checked && checked.requestedAda !== null)
+    requested = {
+      availability: 'reported',
+      value: checked.requestedAda,
+      unit: 'ADA',
+      source: {
+        name: 'GovTool',
+        url: `https://gov.tools/budget-proposals-2025/${checked.govtoolId}.json`,
+        readAt: unfunded.readAt,
+      },
+      mark: 'reported',
+      note: 'Requested ada from the GovTool proposal with the same title.',
+    };
+  else if (checked)
+    requested = missing(
+      'not published',
+      'GovTool has no requested amount for this proposal.',
+    );
   const name = module?.metaData?.proposerDetails?.name;
   const poll = pollFrom(record);
   const reached =
@@ -170,19 +241,13 @@ function project(record: StoredProposal, source: Source, cycle: FundingCycle) {
           note: 'Proposer name supplied by Intersect.',
         }
       : null,
-    requested:
-      amount == null
-        ? notImported('No requested budget was supplied.')
-        : {
-            availability: 'reported',
-            value: Number(amount),
-            unit: 'ADA',
-            source: provenance,
-            mark: 'reported',
-            note: 'Requested budget reported by Intersect.',
-          },
-    awarded: notImported('No on-chain award is linked.'),
-    paid: notImported('No on-chain payment is linked.'),
+    requested,
+    awarded: checked
+      ? missing('not awarded', 'No treasury withdrawal pays this proposal.')
+      : notImported('No on-chain award is linked.'),
+    paid: checked
+      ? missing('not awarded', 'No treasury withdrawal pays this proposal.')
+      : notImported('No on-chain payment is linked.'),
     reachedSteps: [reached?.key],
     statusEvidence: {
       mark: 'reported',

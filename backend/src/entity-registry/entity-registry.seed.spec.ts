@@ -1,10 +1,12 @@
 import { describe, it, expect, vi } from 'vitest';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import initial from './data/public-record-2026-11-19.json';
 import v2 from './data/public-record-2026-12-21.json';
 import v3 from './data/public-record-2026-12-21-v3.json';
+import entityWork from './data/entity-work-2026-12-30.json';
+import workAwards from './data/entity-work-awards-2026-12-30.json';
 import drepLinks from './data/drep-links-2026-12-24.json';
 import { snapshotDrepAlias } from '../governance/delegator-stake.sql';
 import {
@@ -12,6 +14,7 @@ import {
   seedEntityCatalogue,
   entityCatalogueChecksum,
 } from './entity-registry.seed';
+import { workTypeOf } from './entity-registry.schema';
 import { EntityRecordsRepository } from './entity-records.repository';
 
 describe('entity public-record catalogue', () => {
@@ -266,6 +269,122 @@ describe('entity public-record catalogue', () => {
     expect(() => validateEntityCatalogue(listing('tool'))).toThrow(
       'both lists and leaves out example/tool',
     );
+  });
+  it('refuses work and "nothing found" of the same type on one entity', () => {
+    const sourced = {
+      basis: 'public_record',
+      recordedOn: '2026-12-30',
+      evidence: 'Own site',
+    };
+    const withBoth = (kind: string, ref: string, ...types: string[]) => ({
+      ...initial,
+      entities: [
+        {
+          ...initial.entities[0],
+          work: [{ kind, ref, ...sourced }],
+          nothingFound: types.map((type) => ({
+            type,
+            recordedOn: '2026-12-30',
+            lookedIn: 'https://example.com',
+          })),
+        },
+      ],
+    });
+    for (const [kind, ref, type, other] of [
+      ['github_organisation', 'example', 'code', 'leaderboard_app'],
+      ['github_repository', 'example/tool', 'code', 'leaderboard_app'],
+      ['leaderboard_app', 'example', 'leaderboard_app', 'code'],
+    ]) {
+      expect(() =>
+        validateEntityCatalogue(withBoth(kind, ref, other)),
+      ).not.toThrow();
+      expect(() => validateEntityCatalogue(withBoth(kind, ref, type))).toThrow(
+        `has both ${type} and \\"nothing found\\" for it`,
+      );
+      expect(() =>
+        validateEntityCatalogue(withBoth(kind, ref, other, other)),
+      ).toThrow('Duplicate');
+    }
+  });
+  it('keeps the checksum of every catalogue', () => {
+    const checksums = {
+      'amaru-contributors-2026-12-28':
+        '5b42e5a520181ffbf7a95e8ea602f64d54c68cd8d67dbe2a1d8eefb205b35589',
+      'amaru-logos-2026-12-28':
+        '4cfc631602fe00e3b5aed0c59ce5c4f4b1ba26c5ecd0b006d08c718e9205d9e6',
+      'builder-dao-members-2026-12-28':
+        'cbd99cb420548b3488fd1328dfb26126ec6f14d97b5496667810fdf99c6dc30d',
+      'draper-dragon-logo-2026-12-29':
+        '8cde8dd2fd84390e5f3cd5babd26e4d7636b0f315f904e63c092994bea60485c',
+      'drep-links-2026-12-24':
+        'cd302af2291a07b26670703849f8172f91221028e67c8a8338d8b8d19b85254a',
+      // Change this only until the file is merged; after that, corrections need a new file.
+      'entity-work-2026-12-30':
+        '6aefbba5c63d0535410cde1d26b0af7536948f83499dddf1157fc33ec6d34d95',
+      'entity-work-awards-2026-12-30':
+        '0d7292c3e6f5c2cadd34f9665c05e9a82d2121276937afb5a21097520be2013c',
+      'orion-fund-2026-12-29':
+        '3abe8d7e85bdee467f17535445372a53d1a79d63fe52c4a92ef862e63577306b',
+      'prime-grantees-2026-12-27':
+        'c3bc05cc09f598e37430999ad21473f6d1f05b115727b5dadffa84f4004b8440',
+      'public-record-2026-12-21-v3':
+        'f55b87c6000c9fda0dac2b99e384c56faf9b41173fde59869f5b8ea4252f739e',
+      'public-record-2026-12-21':
+        'b94967976ae29f9688f31642aa69d6400f54c162363f2378663f1e0f59b58e79',
+    };
+    for (const [file, checksum] of Object.entries(checksums))
+      expect(
+        entityCatalogueChecksum(
+          JSON.parse(
+            readFileSync(resolve(__dirname, `data/${file}.json`), 'utf8'),
+          ),
+        ),
+        file,
+      ).toBe(checksum);
+  });
+  it('the award links are suggestions, each to work the entity already has on record', () => {
+    const held = new Map(entityWork.entities.map((e) => [e.id, e.work ?? []]));
+    for (const { id, slug, work = [] } of validateEntityCatalogue(workAwards)
+      .entities)
+      for (const { ref, shared, awards = [] } of work) {
+        const record = held
+          .get(id)
+          ?.find((w) => w.ref === ref || w.ref === ref.split('/')[0]);
+        expect(record, `${slug} ${ref}`).toBeDefined();
+        expect(!!shared, `${slug} ${ref}`).toBe(
+          !!(record as { shared?: boolean }).shared,
+        );
+        expect(awards.length, `${slug} ${ref}`).toBeGreaterThan(0);
+        for (const { status, evidence } of awards) {
+          expect(status).toBe('suggested');
+          expect(evidence).toMatch(/https:\/\//);
+        }
+      }
+  });
+  it('the work catalogue answers for code and apps of every entity, with evidence that can be opened', () => {
+    const catalogue = validateEntityCatalogue(entityWork);
+    const listed = new Map(catalogue.entities.map((e) => [e.id, e]));
+    const data = resolve(__dirname, 'data');
+    for (const file of readdirSync(data)) {
+      const { entities } = JSON.parse(
+        readFileSync(resolve(data, file), 'utf8'),
+      ) as { entities?: unknown };
+      if (Array.isArray(entities))
+        for (const { id, slug, kind } of entities as typeof catalogue.entities)
+          expect(listed.get(id), id).toMatchObject({ slug, kind });
+    }
+    for (const { slug, work = [], nothingFound = [] } of catalogue.entities) {
+      const found = work.map((w) => workTypeOf(w.kind));
+      expect(
+        [...new Set(found), ...nothingFound.map((n) => n.type)].sort(),
+        slug,
+      ).toEqual(['code', 'leaderboard_app']);
+      for (const w of work) {
+        expect(w.evidence, `${slug} ${w.ref}`).toMatch(/https:\/\/\S+\.\S+/);
+        // Which award paid for the work is checked by a person, one by one (#894).
+        expect(w.awards, `${slug} ${w.ref}`).toBeUndefined();
+      }
+    }
   });
   it('repository exposes append, not update/delete, and refuses personally named authors', async () => {
     const query = vi.fn().mockResolvedValue([{ id: '1' }]);

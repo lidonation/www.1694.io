@@ -3,6 +3,7 @@ import { routeMessagesLayout } from '@/components/providers/RouteMessages';
 export default routeMessagesLayout([
   'budgetFigures',
   'catalystProposals',
+  'entityBodyOfWork',
   'entityClaim',
   'entityDispute',
   'entityEdit',
@@ -12,6 +13,7 @@ export default routeMessagesLayout([
   'entityProfile',
   'entityRecord',
   'entityTies',
+  'entityWorkRequest',
   'entityWalletTransaction',
   'entityWallets',
   'treasuryTracking',

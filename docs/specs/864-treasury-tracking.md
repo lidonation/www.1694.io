@@ -93,7 +93,7 @@ These do not change what the instance holds.
 
 ### Events that move no money
 
-`paused` and `resumed` (`Adjudicate`), `changed` (`Modify`), `evidence` (a vendor `Withdraw` that pays nothing) and `reorganized` (`Reorganize`, or `Malformed`). They are stored with their transaction and date. A small ada top-up in one of these is `other_in`.
+`paused` and `resumed` (`Adjudicate`), `changed` (`Modify`), `evidence` (a vendor `Withdraw` that pays nothing) and `reorganized` (`Reorganize`, or `Malformed`). They are stored with their transaction and date. A pause or resume also stores the amount of the milestones it is about, by asset (#876), and no figure adds that up. A small ada top-up in one of these is `other_in`.
 
 ### Details that decide an amount
 
@@ -289,7 +289,7 @@ Scheduled, Ready to claim, Paused, Paid, Cancelled, Replaced. Paid, Cancelled an
 
 ### Evidence from Sundae
 
-Shown with its date, none published, or could not be read. The last two never hide a figure.
+Shown with its date, none published, or could not be read. The last two never hide a figure. "No evidence is required" is a fourth answer, for a milestone that Sundae marks so.
 
 ## What the API serves
 
@@ -321,6 +321,18 @@ Built in #871. The proposal page and the action page draw the same parts, from [
 - The "As of" date is the day in the time zone its time is given in: UTC, or the reader's own zone when they chose local time.
 - "Not available" for what was returned gives its own reason on the proposal page, where it stands in a separate section.
 
+### Evidence and approvals
+
+Built in #875. Each milestone has one closed part, from [`MilestoneEvidence`](../../frontend/src/components/budget/MilestoneEvidence.tsx). A paused milestone names the reason for the pause in its button.
+
+- It gives the pause reasons, description, acceptance criteria, evidence and approvals, under "From Sundae" and the date of the reading. That is a UTC day, as on the milestone's row.
+- The description is there because many milestones have their criteria in it and an empty criteria field: 131 of 585 on 28 December 2026.
+- An approval shows its date and the signer's key hash, because Sundae names nobody. We do not say whose key it is.
+- "Reason for the pause" belongs to a milestone that the chain says is paused. On any other it is "Reason for an earlier pause".
+- The text is plain text. An address is a link only when it is `https` or IPFS, and IPFS opens through our own gateway. Any other address is left out, and its name stays.
+- The API sends it as `evidence` on each contract of `distribution`, from [`milestone-evidence.ts`](../../backend/src/treasury-contracts/milestone-evidence.ts): null while Sundae has never been read, and no entry for a milestone that Sundae does not list. It has no part in any figure. The addresses in it are not checked.
+- **A text is placed by label and claim date.** Sundae's `number` decides only between milestones that share both. On the reading of 28 December this places all 584 milestones of the 69 projects we track, 11 of them at another position than their number.
+
 `/en/dev/treasury-tracking` shows every page state on a development build.
 
 ### Group and entity pages
@@ -335,6 +347,33 @@ Built in #872.
 - An entity's Distributed adds up the projects matched to its actions, each once. Ada and each token are separate amounts. An entity paid only in stablecoins shows milestones completed, with the amount paid beside it.
 - **A project behind several actions** is the entity's own when it is the only entity tied to every one of them, as TxPipe, Vacuumlabs and MLabs are. It is then counted once. When any of the actions belongs to somebody else, or to nobody we know, the project is listed whole under "Shared projects", with the date it was read, and is in no total.
 - An entity's page shows a whole contract only when every action that paid it is that entity's, as for Blink Labs and HLabs. The DeFi Liquidity Budget has no entity yet, so no page shows its row.
+
+### Pulse
+
+Built in #876. [`TreasuryActivityReader`](../../backend/src/activity/treasury-activity.ts) reads the saved movements for the site-wide activity feed, which Pulse and the home page show.
+
+- The feed has `paid`, `paused`, `resumed`, `returned` and `sent_out`. The rest is upkeep, stays inside the contracts, or is a small top-up.
+- **One transaction gives one item for each kind.** Its amounts are added up by asset, and all its projects are named. Milestones paid together are one item with their number.
+- The time is the block's. Items appear with the run that saves them, up to 15 minutes later, and a rolled-back transaction leaves the feed after the run that removes it. A page that is already open does not get an item that is older than its newest event. It shows after a reload.
+- **Left out:** projects marked as tests, and direct sends under 25 ada, USDM or USDCx. On 27 December 2026 that was six transactions of 14 or less; the next was 47 ada. Under 25 ada beside another asset is what the output needs, and is not shown.
+- An item links to a governance action only when a person confirmed the match: every action of the project, or the one action that alone paid the contract. A suggested match for a second action, or a match to another project of the contract, is enough to leave the link out. Otherwise it names the project or contract and has no action link.
+- A return is a treasury donation as well. The feed shows the return and leaves out the donation with the same transaction.
+- While a contract does not balance, its items stay, with "Not available" and the reason in place of the amount.
+- The items belong to no kind, DRep or action, so a filtered feed has none of them. Only a site on Mainnet has them.
+- Nothing here sends a notification. If that is added, it goes through the existing queue jobs and leaves out old transactions.
+
+### Treasury analytics
+
+Built in #877. `GET /analytics/treasury` has a `distribution` block, and the Treasury tab draws one card each for ada, USDM and USDCx from it.
+
+- **Every tracked contract, by epoch:** `received`, `otherIn`, `paid`, `sentOut`, `depositOut`, `returned`, and `held` at the end of the epoch. The same flows add up to the group pages plus the contracts in no group. `held` in an epoch follows from all movements up to it, so it does not depend on the period chosen.
+- Moves between contracts have no figure here. Each contract is read on its own, so while only one side of a move is recorded it changes `held` until the next run.
+- The series start at the first movement and stop at the epoch of the oldest reading. A longer period is `partial` with the reason `contracts_behind`, and each card says at which epoch its figures end.
+- `flows.data` is null while any contract is unavailable. `unavailable` names each one with its reading, and the cards show those names in place of the charts.
+- The stablecoins have no `received`: the Cardano treasury pays in ada, so what arrives is `otherIn`.
+- **Coverage** adds up every enacted withdrawal to the end of the period by the address it paid: a contract we track, an ordinary wallet, or a script we do not know. It needs no reviewed match, so a new withdrawal counts at once. It is unavailable while any enacted amount is missing, and `partial` with the reason `proposals_behind` while the list of proposals ends before the period does. On 27 December 2026 it was ₳752,077,136 of ₳804,427,136, or 93.5%.
+- `uncollected` is given only for a period that reaches the reading, because the past amount is not kept.
+- `distribution` is null off Mainnet, and Preview has no such cards.
 
 ## Preview
 
@@ -376,6 +415,8 @@ The rules above were run over all 15 funded instances, up to block 14,366,359 on
 - Removing one movement, `funded` and `cancelled` included, makes that instance, and every total that includes it, unavailable.
 - When the amounts held cannot be read, the stored rows and figures are the same as before the run.
 - Every page state above renders its text, in every supported language. No missing figure renders as zero.
+- Every milestone in a recorded Sundae reading is placed on its own chain position, and none twice.
+- HTML in Sundae's text shows as text, and `javascript:` and `http` addresses are never links.
 - Two Sundae readings report the ₳61,000 on `ER-0004a-25` once. A partial or changed answer keeps the last good reading. No answer changes a chain table, and neither does turning the job off.
 
 ## Left to the builder

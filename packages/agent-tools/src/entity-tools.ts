@@ -474,6 +474,9 @@ const publicChangeKeys: Readonly<Record<string, string>> = {
   action_untied: 'Governance action tie removed',
   drep_linked: 'DRep linked',
   drep_unlinked: 'DRep link removed',
+  work_added: 'Work added',
+  work_linked: 'Work linked to an award',
+  work_unlinked: 'Link between work and an award removed',
   merged: 'Another entry merged into this one',
 };
 const changeOf = ({

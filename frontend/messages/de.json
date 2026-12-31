@@ -1274,6 +1274,7 @@
     "cip1694": "CIP-1694",
     "actionTypes": "Arten von Governance-Aktionen",
     "aiAgents": "KI-Agenten",
+    "api": "API",
     "notes": "Notizen",
     "mbos": "MBOs & Gruppen",
     "entities": "Cardano-Organisationen",
@@ -3785,6 +3786,9 @@
     "unimportedName": "{metric}: noch nicht importiert",
     "unpublishedExplanation": "Die Organisation hat diese Zahl nicht veröffentlicht.",
     "unimportedExplanation": "Diese Zahl wurde noch nicht importiert.",
+    "notAwarded": "Keine Bewilligung auf der Chain",
+    "notAwardedName": "{metric}: keine Bewilligung auf der Chain",
+    "notAwardedExplanation": "Keine Auszahlung aus der Treasury finanziert diesen Vorschlag.",
     "linkWallet": "Wallet der Organisation verknüpfen",
     "claimToPublish": "Sind Sie {name}? Beanspruchen Sie dieses Profil, um die Zahl zu veröffentlichen",
     "linkForTransparency": "Für Transparenz ein Wallet verknüpfen",
@@ -3861,6 +3865,18 @@
     "treasuryDonation": "Spende an die Schatzkammer",
     "treasuryDonationOrigin": "Cardano-Blockchain",
     "readingDonations": "Der ungefilterte Puls zeigt bis zu 200 aktuelle Spenden an die Schatzkammer.",
+    "treasuryPaid": "{count, plural, =0 {Meilensteine bezahlt} one {# Meilenstein bezahlt} other {# Meilensteine bezahlt}}",
+    "treasuryPaused": "Meilensteinzahlungen pausiert",
+    "treasuryResumed": "Meilensteinzahlungen wieder aufgenommen",
+    "treasuryReturned": "An die Cardano-Treasury zurückgezahlt",
+    "treasurySentOut": "Direkt versendet",
+    "treasuryUnknownTokens": "{count, plural, one {# Token, den wir nicht kennen} other {# Token, die wir nicht kennen}}",
+    "treasuryUnbalanced": "Bei der letzten Prüfung ging die Rechnung dieses Vertrags nicht auf, daher werden seine Zahlen nicht angezeigt.",
+    "treasuryNotRead": "Diese Zahlen wurden noch nicht aus der Chain gelesen.",
+    "treasuryContract": "Treasury-Vertrag",
+    "treasuryAction": "{count, plural, one {Governance-Aktion ansehen} other {Governance-Aktion {number} von {count} ansehen}}",
+    "treasuryActionName": "{count, plural, one {Governance-Aktion für {name} ansehen} other {Governance-Aktion {number} von {count} für {name} ansehen}}",
+    "readingTreasury": "Er zeigt auch, wann ein Treasury-Vertrag Geld auszahlt, pausiert, zurückzahlt oder versendet.",
     "title": "Governance-Puls",
     "description": "Abstimmungen, Notizen und Delegationen aller DReps, sobald sie erfasst sind. Neueste zuerst.",
     "source": "Quelle:",
@@ -4218,6 +4234,9 @@
     "rate": "Aufgezeichneter Umrechnungskurs der Antragstellenden: {rate}",
     "problem": "Problemstellung",
     "benefit": "Nutzen des Vorschlags",
+    "deliverables": "Ergebnisse",
+    "resourcing": "Personal und Zeitaufwand",
+    "maintenance": "Wartung und Support",
     "costs": "Kostenaufstellung",
     "links": "Weiterführende Links",
     "who": "Wer schlägt vor",
@@ -4358,6 +4377,29 @@
     "transactionOf": "Transaktion ansehen: {milestone}",
     "lastChange": "Letzte Änderung ansehen",
     "lastChangeOf": "Letzte Änderung ansehen: {milestone}",
+    "evidence": {
+      "show": "Nachweise und Genehmigungen",
+      "showPaused": "Grund der Pause und Nachweise",
+      "source": "Von Sundae, gelesen am <date></date>",
+      "nothing": "Sundae veröffentlicht nichts zu diesem Meilenstein.",
+      "unavailable": "Die Nachweise konnten nicht von Sundae gelesen werden. Die Zahlen oben stammen aus der Blockchain und sind nicht betroffen.",
+      "nonePublished": "Nichts veröffentlicht",
+      "notRequired": "Für diesen Meilenstein ist kein Nachweis erforderlich.",
+      "description": "Beschreibung",
+      "criteria": "Abnahmekriterien",
+      "evidence": "Nachweise",
+      "file": "Nachweisdatei",
+      "submitted": "Eingereicht am <date></date>",
+      "approvals": "Genehmigungen",
+      "approved": "Genehmigt am <date></date>",
+      "rejected": "Abgelehnt am <date></date>",
+      "signer": "Schlüssel-Hash der Signatur",
+      "copySigner": "Schlüssel-Hash der Signatur kopieren",
+      "pause": "Grund der Pause",
+      "earlierPause": "Grund einer früheren Pause",
+      "toResume": "Nötig für die Fortsetzung",
+      "resumed": "Grund der Fortsetzung"
+    },
     "shared": "Dieses Projekt bezahlt auch für {count, plural, one {eine weitere Aktion} other {# weitere Aktionen}}, daher gelten seine Zahlen nicht nur für diese Aktion.",
     "wholeContract": "Ganzer Vertrag:",
     "wholeContractNote": "Diese Zahlen gelten für den ganzen Vertrag, nicht nur für diese Aktion.",
@@ -4760,7 +4802,21 @@
       "d5b": "Ein per Info-Aktion vereinbartes Limit für Auszahlungen während seiner Epochen. Es ist kein Protokollparameter.",
       "d6": "Spende",
       "d6b": "In einer Transaktion an die Treasury gesendetes ada sowie nicht rückzahlbare Einlagen. Jede Zeile unterscheidet Spenden von nicht zurückgegebenen Einlagen.",
-      "depositsDefinition": "Einlagen von Stake-Adressen, DReps und Governance-Aktionen. Sie werden an ihre Eigentümer zurückgegeben und sind kein Treasury-Geld."
+      "depositsDefinition": "Einlagen von Stake-Adressen, DReps und Governance-Aktionen. Sie werden an ihre Eigentümer zurückgegeben und sind kein Treasury-Geld.",
+      "contracts": "Auszahlungen und Rückzahlungen der Treasury-Verträge: {asset}",
+      "contractsUnit": "{asset} · pro Epoche",
+      "contractsOut": "Abflüsse",
+      "contractsIn": "Zuflüsse: {asset}",
+      "contractsOtherIn": "Andere Eingänge: {asset}",
+      "contractsHeld": "Am Ende der Epoche gehalten",
+      "contractsHeldPlot": "Am Ende jeder Epoche gehalten: {asset}",
+      "contractsSentence": "In diesen Epochen wurden {paid} an Anbieter bezahlt, {sentOut} direkt versendet und {returned} zurückgezahlt. In Epoche {epoch} hielten die Verträge {held}.",
+      "contractsCoverage": "Bis Epoche {epoch} gingen {share} der in Kraft gesetzten {enacted} an Verträge, die wir verfolgen. {wallets} gingen an gewöhnliche Wallets und fehlen in diesen Zahlen.",
+      "contractsCoverageUnknown": "{amount} gingen an Verträge, die wir noch nicht erkennen.",
+      "contractsCoverageMissing": "Der Anteil des in Kraft gesetzten Geldes, der an diese Verträge ging, ist nicht verfügbar.",
+      "contractsNoTotal": "Es gibt keine Summen, solange die Zahlen dieser Verträge nicht verfügbar sind:",
+      "d7": "Treasury-Vertrag",
+      "d7b": "Ein Vertrag, der in Kraft gesetzte Auszahlungen erhält und weitergibt. „An Anbieter bezahlt“ ist Geld, das ein Meilenstein freigegeben hat; „Direkt versendet“ ist ohne Meilenstein abgeflossen. „Andere Eingänge“ stammen meist aus einem Tausch und zählen deshalb nicht als erhalten. Übertragungen zwischen diesen Verträgen sind nicht enthalten."
     },
     "dreps": {
       "population": {
@@ -5233,6 +5289,7 @@
     "tabs": {
       "label": "Bereiche der Organisation",
       "profile": "Profil",
+      "bodyOfWork": "Geleistete Arbeit",
       "record": "Protokoll"
     },
     "loading": "Profil der Organisation wird geladen…",
@@ -5299,6 +5356,8 @@
       "title": "Mittel",
       "awarded": "Bewilligt",
       "distributed": "Ausgezahlt",
+      "distributedShare": "{share} von <awarded></awarded> bewilligt",
+      "distributedShareAdaOnly": "Zählt nur Ada. Zahlungen in anderen Währungen sind in diesem Anteil nicht enthalten.",
       "returned": "An die Treasury zurückgegeben",
       "milestones": "Abgeschlossene Meilensteine",
       "milestonesValue": "{completed} von {total}",
@@ -5348,6 +5407,151 @@
       "body": "Eine Person bei Lido Nation bearbeitet jeden Einspruch."
     }
   },
+  "entityBodyOfWork": {
+    "loading": "Geleistete Arbeit wird geladen…",
+    "failed": {
+      "title": "Die geleistete Arbeit konnte nicht geladen werden",
+      "body": "Unser Datenbestand hat nicht geantwortet. Versuchen Sie es gleich noch einmal.",
+      "retry": "Erneut versuchen"
+    },
+    "empty": {
+      "title": "Noch nichts erfasst",
+      "body": "Für {name} sind keine Förderung, kein Code und keine App erfasst. Das heißt nicht, dass {name} nichts geleistet hat: Bisher hat nur niemand etwas mit dieser Seite verknüpft."
+    },
+    "suggest": {
+      "title": "Fehlt eine Arbeit oder ist etwas falsch?",
+      "body": "Schlagen Sie ein Repository oder eine App vor oder melden Sie eine falsche Verknüpfung. Eine Person bei Lido Nation prüft dies, und vorher ändert sich hier nichts.",
+      "link": "Arbeit vorschlagen"
+    },
+    "use": {
+      "title": "Auf Cardano genutzt",
+      "lead": "Transaktionen jeder App in der Rangliste von cardano.org. Zwei Apps werden nie zusammengezählt, weil eine Transaktion beide nutzen kann.",
+      "none": "Hier ist keine App von {name} in der Rangliste von cardano.org erfasst. Die Rangliste zählt Apps, deshalb kommen Bibliotheken, Werkzeuge und Dienste darin nicht vor.",
+      "addApp": "Betreibt {name} eine App im Cardano-Mainnet? Hier steht, wie man <add>die App auf cardano.org einträgt</add> und <count>ihre Transaktionen zählen lässt</count>.",
+      "last30": "Transaktionen in 30 Tagen",
+      "last365": "Transaktionen in 365 Tagen",
+      "rank": "Rang in 30 Tagen",
+      "rankValue": "Nr. {rank, number}",
+      "notListed": "Nicht aufgeführt",
+      "notTracked": "cardano.org hat keine Zahlen zu dieser App. Das sagt nichts darüber aus, wie viel sie genutzt wird.",
+      "notRead": "Die Zahlen dieser App haben wir noch nicht gelesen.",
+      "shared": "Diese App ist gemeinschaftlich: Ihre Zahlen enthalten auch die Arbeit anderer.",
+      "trend": "Transaktionen in den 30 Tagen vor jedem Datum",
+      "trendText": "Von {first} am {from} auf {last} am {to}. Der Höchstwert war {peak} am {peakOn}.",
+      "numbers": "Zahlen anzeigen",
+      "snapshot": "Datum",
+      "awards": "Mit dieser App verknüpfte Förderungen"
+    },
+    "cards": {
+      "title": "Woher die Förderung kam",
+      "lead": "Wählen Sie eine Quelle, um in der Tabelle nur ihre Förderungen zu sehen. Die Quellen werden nicht zusammengezählt, weil ausgezahlt, bewilligt, bezahlt und erhalten Verschiedenes bedeuten.",
+      "awards": "{count, plural, one {# Förderung} other {# Förderungen}}",
+      "notPublished": "{count, plural, one {Betrag von # Förderung nicht veröffentlicht} other {Betrag von # Förderungen nicht veröffentlicht}}",
+      "shared": "{count, plural, one {# mit einer anderen Organisation geteilte Förderung ist nicht in der Summe} other {# mit anderen Organisationen geteilte Förderungen sind nicht in der Summe}}",
+      "unread": "Diese Quelle konnten wir gerade nicht lesen."
+    },
+    "sources": {
+      "treasury": "Cardano-Treasury",
+      "about": {
+        "cardano-treasury": "On-Chain in Kraft getretene Auszahlungen",
+        "intersect-grants": "Zuschüsse der Komitees",
+        "alphagrowth": "Zuschüsse von Cardano PRIME",
+        "cardano-builder-dao": "Förderrunden für Mitglieder",
+        "amaru": "Zahlungen aus den Amaru-Treasurys",
+        "project-catalyst": "Durch eine Community-Abstimmung geförderte Vorschläge"
+      }
+    },
+    "amount": {
+      "withdrawn": "{amount} ausgezahlt",
+      "awarded": "{amount} bewilligt",
+      "paid": "{amount} bezahlt",
+      "received": "{amount} erhalten",
+      "reached": "{amount} bisher bei der Organisation angekommen",
+      "notPublished": "Betrag nicht veröffentlicht"
+    },
+    "status": {
+      "enacted": "In Kraft",
+      "paid": "Bezahlt",
+      "complete": "Abgeschlossen",
+      "in-progress": "Laufend",
+      "closed": "Beendet",
+      "awarded": "Bewilligt",
+      "unknown": "Stand nicht veröffentlicht",
+      "completed": "Abgeschlossen",
+      "open": "Laufend",
+      "did-not-finish": "Nicht abgeschlossen",
+      "not-started": "Nicht begonnen"
+    },
+    "award": {
+      "none": "Keine Förderung verknüpft",
+      "onGroupPage": "Die Förderungen dieser Organisation stehen auf ihrer Gruppenseite",
+      "noTitle": "Titel noch nicht verfügbar",
+      "unread": "Die Angaben zu dieser Förderung konnten wir gerade nicht lesen.",
+      "shared": "Mit einer anderen Organisation geteilt, daher in keiner Summe enthalten.",
+      "suggested": "Vorgeschlagene Verknüpfung, Prüfung steht aus",
+      "organisation": "Mit ganz <organisation></organisation> verknüpft, nicht nur mit diesem Repository",
+      "also": "Auch verknüpft mit {work}",
+      "app": "der App {name}",
+      "more": "{count, plural, one {# weitere Förderung} other {# weitere Förderungen}}"
+    },
+    "filter": {
+      "label": "Angezeigte Zeilen",
+      "all": "Alle ({count, number})",
+      "linked": "Gefördert, Arbeit verknüpft ({count, number})",
+      "unlinked": "Gefördert, nichts verknüpft ({count, number})",
+      "unfunded": "Keine Förderung verknüpft ({count, number})"
+    },
+    "order": {
+      "label": "Reihenfolge der Zeilen",
+      "funded": "Geförderte zuerst",
+      "commits": "Meiste Commits",
+      "latest": "Neuester Commit"
+    },
+    "week": {
+      "label": "Woche zum Ablesen",
+      "reading": "Woche ab {date}: {commits, plural, =0 {keine Commits} one {# Commit} other {# Commits}} in {repositories, plural, =0 {den eigenen Repositorys der Organisation} one {# eigenen Repository der Organisation} other {# eigenen Repositorys der Organisation}}{versions, plural, =0 {} one {, # Version} other {, # Versionen}}.",
+      "notRead": "Woche ab {date}: noch nicht gelesen.",
+      "note": "Wochen beginnen am Montag (UTC). Die letzte ist vielleicht noch nicht vorbei. Gemeinschaftliche Repositorys zählen nicht mit."
+    },
+    "table": {
+      "title": "Code und Förderung",
+      "lead": "Jedes Repository mit den verknüpften Förderungen, danach Förderungen ohne verknüpfte Arbeit. Es zählen nur Commits auf dem Hauptbranch öffentlicher Repositorys. Im Wochenstreifen bedeutet eine kräftigere Farbe mehr Commits, und ein Punkt steht für eine Version.",
+      "total": "{commits} Commits in 12 Monaten in {count, plural, one {# eigenen Repository} other {# eigenen Repositorys}} der Organisation. Gemeinschaftliche Repositorys zählen nicht mit.",
+      "work": "Arbeit",
+      "funding": "Förderung",
+      "activity": "Letzte 12 Monate",
+      "commits": "Anzahl Commits",
+      "noWork": "Noch keine Arbeit verknüpft",
+      "noActivity": "Kein Repository, dessen Aktivität wir zeigen können",
+      "shared": "Gemeinschaftliches Repository: Die Commits zählen alle Mitwirkenden",
+      "missing": "GitHub zeigt dieses Repository seit dem {date} nicht mehr. Die Zahlen stammen aus der Zeit davor.",
+      "notRead": "Die Aktivität dieses Repositorys haben wir noch nicht gelesen.",
+      "activeWeeks": "Commits in {count, number} von {weeks, number} Wochen",
+      "noCommits": "Keine Commits auf dem Hauptbranch in 12 Monaten",
+      "versions": "{count, plural, one {# Version} other {# Versionen}}",
+      "chosenWeek": "Gewählte Woche: {commits, plural, =0 {keine Commits} one {# Commit} other {# Commits}}{versions, plural, =0 {} one {, # Version} other {, # Versionen}}",
+      "chosenWeekNotRead": "Gewählte Woche: noch nicht gelesen",
+      "commitsUnit": "{count, plural, one {Commit} other {Commits}}",
+      "lastCommit": "Letzter Commit {date}",
+      "count": "{count, plural, one {# Zeile} other {# Zeilen}}",
+      "countFrom": "{count, plural, one {# Zeile} other {# Zeilen}} mit einer Förderung von {source}",
+      "noneFromSource": "Keine Zeile hier hat eine Förderung aus dieser Quelle. Ihre Förderungen sind mit einer App weiter oben verknüpft.",
+      "showAll": "Alle {count, number} anzeigen",
+      "nothing": "Hier gibt es weder ein Repository noch eine Förderung."
+    },
+    "from": {
+      "title": "Woher diese Angaben kommen",
+      "read": "Gelesen am {date}",
+      "notRead": "Noch nicht gelesen",
+      "unavailable": "Konnte gerade nicht gelesen werden, daher fehlen die Förderungen hier",
+      "outOfDate": "Diese Quelle hätte inzwischen neu gelesen werden müssen. Die Zahlen können veraltet sein.",
+      "github": "Öffentliche Repositorys ohne Forks: Commits und Versionen",
+      "repositoriesNotRead": "{count, plural, one {# Repository wurde noch nicht gelesen} other {# Repositorys wurden noch nicht gelesen}}",
+      "leaderboard": "App-Rangliste, {days, number} Tage",
+      "leaderboardAbout": "Transaktionen und Rang jeder App",
+      "generated": "Zahlen von {source} vom {date}"
+    }
+  },
   "entityRecord": {
     "title": "Profilverlauf",
     "lead": "Was sich an diesem Profil geändert hat, wann und durch wen. Einträge werden nie entfernt.",
@@ -5383,6 +5587,9 @@
       "action_untied": "Governance-Aktion „<value>{title}</value>“ ist dieser Organisation nicht mehr zugeordnet. Grund: „<value>{reason}</value>“",
       "drep_linked": "DRep <value>{drepId}</value> mit dieser Organisation verknüpft",
       "drep_unlinked": "DRep <value>{drepId}</value> ist nicht mehr mit dieser Organisation verknüpft. Grund: „<value>{reason}</value>“",
+      "work_added": "<value>{work}</value> unter „Geleistete Arbeit“ aufgenommen",
+      "work_linked": "<value>{work}</value> mit der Förderung „<value>{award}</value>“ verknüpft",
+      "work_unlinked": "<value>{work}</value> nicht mehr mit der Förderung „<value>{award}</value>“ verknüpft",
       "manager_removed": "Lido Nation hat eine Person aus der Verwaltung entfernt",
       "manager_stopped": "Eine Person hat die Verwaltung des Profils beendet",
       "last_manager_stopped": "Die letzte Person hat die Verwaltung beendet: Das Profil ist nicht beansprucht",
@@ -7269,6 +7476,47 @@
     "loadFailed": "Ihre Anfragen konnten nicht geladen werden",
     "retry": "Erneut versuchen"
   },
+  "entityWorkRequest": {
+    "title": "Arbeit vorschlagen oder falsche Verknüpfung melden",
+    "intro": "Eine Person bei Lido Nation prüft Ihre Angaben zu {entity}, bevor sich etwas ändert.",
+    "topic": "Was möchten Sie uns mitteilen?",
+    "suggest": "Eine Arbeit fehlt",
+    "report": "Eine Verknüpfung mit einer Förderung ist falsch",
+    "workKind": "Was fehlt?",
+    "repository": "Ein Repository",
+    "app": "Eine App",
+    "address": "Die Adresse auf GitHub",
+    "addressHint": "Zum Beispiel https://github.com/owner/name",
+    "addressError": "Geben Sie die Adresse eines öffentlichen Repositorys auf GitHub an, zum Beispiel https://github.com/owner/name.",
+    "name": "Der Name in der Rangliste von cardano.org",
+    "nameHint": "Hier können nur Apps aus dieser Rangliste erscheinen.",
+    "nameError": "Geben Sie den Namen der App an.",
+    "award": "Förderung",
+    "noAward": "Keine Förderung, oder ich bin nicht sicher",
+    "link": "Falsche Verknüpfung",
+    "chooseLink": "Verknüpfung auswählen",
+    "linkError": "Wählen Sie die falsche Verknüpfung aus.",
+    "linkOption": "{work}: {award}",
+    "organisation": "{name} (die ganze Organisation)",
+    "evidenceUrl": "Eine öffentliche Seite, die dies belegt",
+    "evidenceUrlError": "Verwenden Sie eine https://-Adresse ohne Benutzername oder Passwort.",
+    "send": "Senden",
+    "sending": "Wird gesendet…",
+    "cancel": "Abbrechen",
+    "done": "Fertig",
+    "sent": "Anfrage gesendet",
+    "sentBody": "Eine Person bei Lido Nation prüft sie. Bis dahin bleibt die Seite von {entity} unverändert. Sie werden in jedem Fall informiert.",
+    "failedTitle": "Ihre Anfrage konnte nicht gesendet werden",
+    "failedBody": "Nichts wurde gesendet. Ihre Angaben bleiben hier erhalten. Warten Sie eine Minute und versuchen Sie es erneut.",
+    "conflictTitle": "Es gibt nichts zu senden",
+    "conflictBody": "Dies ist bereits erfasst, wartet schon auf eine Prüfung, oder der Datensatz hat sich geändert. Laden Sie die Seite neu, um den aktuellen Stand zu sehen.",
+    "repositoryNotFoundTitle": "Repository nicht gefunden",
+    "repositoryNotFoundBody": "GitHub hat unter dieser Adresse kein öffentliches Repository. Prüfen Sie die Adresse und ob das Repository privat ist.",
+    "appNotFoundTitle": "App nicht gefunden",
+    "appNotFoundBody": "Die Rangliste von cardano.org enthält keine App mit diesem Namen. Schreiben Sie ihn wie in der Rangliste.",
+    "checkTitle": "Prüfen Sie die Felder",
+    "checkBody": "Nichts wurde gesendet. Prüfen Sie die Felder unten."
+  },
   "drepRegistration": {
     "title": "Als DRep registrieren",
     "home": "Startseite",
@@ -7991,6 +8239,7 @@
       "constitution": "Verfassung",
       "actionTypes": "Arten von Governance-Aktionen",
       "aiAgents": "KI-Agenten",
+      "api": "API",
       "votingCenter": "Abstimmungszentrum",
       "vote": "Abstimmen",
       "record": "Abstimmungsverlauf",
@@ -8022,6 +8271,7 @@
       "constitution": "Die geltenden Regeln",
       "actionTypes": "Was jede Art bewirkt und wer abstimmt",
       "aiAgents": "Claude, ChatGPT und andere verbinden",
+      "api": "Governance-Daten für Ihre eigene App",
       "votingCenter": "Deine Stimmen an einem Ort",
       "writeNote": "Für deine Delegierenden veröffentlichen",
       "claimProfile": "Deinen DRep beanspruchen und beschreiben",
@@ -8513,6 +8763,109 @@
         "count": "Wir zählen, wie oft jedes Werkzeug genutzt wird, ob es funktioniert hat und wie lange es gedauert hat.",
         "address": "Für die Begrenzung speichern wir Ihre IP-Adresse {seconds, number} Sekunden lang in unkenntlich gemachter Form. Unser Hosting protokolliert außerdem wie bei jeder Seite die IP-Adresse und die Zeit jeder Anfrage und löscht das Protokoll nach begrenzter Zeit.",
         "app": "Ihre KI-App sieht Ihr gesamtes Gespräch. Dafür gilt die Datenschutzerklärung ihres Anbieters."
+      }
+    },
+    "api": "Bauen Sie eine eigene App? Lesen Sie dieselben Daten mit der <link>1694.io-API</link>."
+  },
+  "apiDocsPage": {
+    "title": "1694.io-API",
+    "lead": "Lesen Sie Cardano-Governance-Daten von 1694.io in Ihrer eigenen App. Das ist kostenlos, und Sie brauchen keinen Schlüssel.",
+    "home": "Startseite",
+    "learn": "Lernen",
+    "off": {
+      "title": "Die API ist gerade ausgeschaltet",
+      "body": "Solange sie aus ist, antwortet sie nicht. Die Liste der Endpunkte erscheint wieder, sobald sie an ist."
+    },
+    "first": {
+      "title": "Ihre erste Anfrage",
+      "address": "Jede Adresse beginnt mit <code>{base}</code>. Sie brauchen weder einen Schlüssel noch ein Konto."
+    },
+    "browser": {
+      "title": "Aufrufe aus dem Browser",
+      "any": "Jede Website kann die API aus dem Browser aufrufen. Cookies werden nie verwendet, lassen Sie <code>credentials</code> also weg.",
+      "script": "Senden Sie von einem Server oder Skript aus einen <code>User-Agent</code>, der Ihre App nennt. Manche Standardwerte werden abgelehnt."
+    },
+    "limits": {
+      "title": "Grenzen",
+      "rate": "Jede IP-Adresse kann {burst, number} Anfragen in {seconds, number} Sekunden senden und {day, number} in {hours, number} Stunden. Was übrig ist, steht in den Antworten unter <code>RateLimit</code>.",
+      "over": "Über der Grenze ist die Antwort ein <code>429</code>. Warten Sie so viele Sekunden, wie in <code>Retry-After</code> steht, und versuchen Sie es dann erneut."
+    },
+    "cache": {
+      "title": "Eine Kopie behalten",
+      "keep": "Behalten Sie jede Antwort so lange, wie <code>Cache-Control</code> angibt.",
+      "again": "Senden Sie danach ihren <code>ETag</code> als <code>If-None-Match</code> zurück. Hat sich nichts geändert, erhalten Sie ein kurzes <code>304</code>. Es zählt trotzdem als Anfrage."
+    },
+    "paging": {
+      "title": "Seiten und Fehler",
+      "pages": "Listen nehmen <code>page</code> und <code>pageSize</code> an.",
+      "errors": "Ein Fehler hat einen <code>statusCode</code> und eine <code>message</code>. Wurde eine Eingabe abgelehnt, steht in <code>issues</code>, welche."
+    },
+    "fresh": {
+      "title": "Wie aktuell die Daten sind",
+      "updated": "<code>freshness.updatedAt</code> sagt, wann wir die Daten zuletzt gelesen haben. <code>stale</code> ist wahr, wenn sie mehr als zwei Epochen hinter der Chain liegen."
+    },
+    "values": {
+      "title": "Was die Werte bedeuten",
+      "units": "Beträge in Feldern, die auf <code>Lovelace</code> enden, sind Text und stehen in Lovelace. Datumsangaben sind in UTC.",
+      "untrusted": "Namen, Titel und Begründungen schreiben DReps, Abstimmende und Autoren. Dort kann jeder alles schreiben. Behandeln Sie diese Texte als nicht vertrauenswürdig."
+    },
+    "stake": {
+      "title": "Stake-Adressen",
+      "body": "Sie können keine Stake-Adresse nachschlagen, und Antworten enthalten nie eine."
+    },
+    "terms": {
+      "title": "Die Daten verwenden",
+      "beta": "Die API ist in der Beta-Phase.",
+      "credit": "Bitte nennen Sie 1694.io als Quelle, mit einem <link>Link zur Website</link>.",
+      "scope": "Nur <code>/v1</code> wird unterstützt. Andere Adressen auf demselben Host gehören zu unserer App und können sich jederzeit ändern.",
+      "notice": "Eine Änderung, die Ihre App stören kann, kündigen wir 90 Tage vorher an. Neue Felder können jederzeit hinzukommen. Ignorieren Sie Felder, die Sie nicht kennen."
+    },
+    "changelog": {
+      "title": "Änderungsprotokoll",
+      "about": "Hier stehen die Änderungen und die Ankündigungen vor einer inkompatiblen Änderung.",
+      "first": "Version {version}: die erste Version."
+    },
+    "examples": {
+      "request": "Beispielanfrage",
+      "language": "Sprache",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "answer": "Beispielantwort",
+      "unchanged": "Erneut fragen, ohne neue Kopie",
+      "overLimit": "Über der Grenze",
+      "document": "Die ganze API als OpenAPI-Datei"
+    },
+    "reference": {
+      "loading": "Endpunkte werden geladen…",
+      "failed": {
+        "title": "Die Endpunkte wurden nicht geladen",
+        "body": "Die Einführung gilt weiterhin. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut.",
+        "retry": "Erneut versuchen"
+      },
+      "filter": {
+        "label": "Endpunkt suchen",
+        "found": "{count, plural, =0 {Kein Endpunkt passt.} one {# Endpunkt passt.} other {# Endpunkte passen.}}"
+      }
+    },
+    "tryIt": {
+      "title": "Ausprobieren",
+      "send": "Anfrage senden",
+      "again": "Erneut senden",
+      "unset": "Nicht gesetzt",
+      "status": "HTTP-Status {status}",
+      "left": "{count, plural, one {# Anfrage übrig} other {# Anfragen übrig}}",
+      "answer": "Antwort",
+      "answered": "Die API hat mit Status {status} geantwortet.",
+      "wait": {
+        "limit": "Sie haben die Grenze erreicht",
+        "busy": "Die API ist ausgelastet",
+        "over": "Sie können wieder senden.",
+        "seconds": "{seconds, plural, one {Sie können in # Sekunde wieder senden.} other {Sie können in # Sekunden wieder senden.}}",
+        "minutes": "{minutes, plural, one {Sie können in # Minute wieder senden.} other {Sie können in # Minuten wieder senden.}}"
+      },
+      "failed": {
+        "title": "Keine Antwort",
+        "body": "Die API war nicht erreichbar. Prüfen Sie Ihre Verbindung und versuchen Sie es erneut."
       }
     }
   },

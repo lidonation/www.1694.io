@@ -24,6 +24,8 @@ def render(production, namespace, host, extra=()):
     files = ['values.yaml', *(['values.prod.yaml'] if production else []), 'values.contabo.yaml']
     release = 'www-1694.production' if production else 'www-1694.preview'
     cmd = ['helm', 'template', release, './chart', '--set', f'namespace={namespace},gateway.hosts[0]={host}']
+    # The public API has its own test, chart-public-api.test.py.
+    cmd += ['--set', 'publicApi.enabled=false']
     for name in files:
         cmd += ['-f', f'chart/{name}']
     for key in ('clusterApiUrl', 'clusterApiUser', 'clusterApiPassword', 'gatewayUrl'):

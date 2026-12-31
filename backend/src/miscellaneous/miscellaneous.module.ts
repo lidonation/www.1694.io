@@ -1,5 +1,6 @@
 import { AnalyticsModule } from '../analytics/analytics.module';
 import { ActivityController } from '../activity/activity.controller';
+import { TreasuryActivityReader } from '../activity/treasury-activity';
 import { ActivityService } from '../activity/activity.service';
 import { Module } from '@nestjs/common';
 import { MiscellaneousController } from './miscellaneous.controller';
@@ -25,6 +26,7 @@ import { HandleModule } from '../handles/handle.module';
     ActivityService,
     DrepGatewayReads,
     BudgetBallotActivityReader,
+    TreasuryActivityReader,
   ],
 })
 export class MiscellaneousModule {}

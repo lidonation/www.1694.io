@@ -1,7 +1,8 @@
 # Load test and launch of `/v1` (#906)
 
-Before anyone hears about the public API, we show that heavy use of it does not slow 1694.io. Production stays off
-until a run on Preview passes. The steps are in the [runbook](../runbooks/public-api.md).
+Before anyone hears about the public API, we show that heavy use of it does not slow 1694.io. The chart has
+`/v1` on by default, so a deploy starts it before a run on Preview has passed. Until then, a published `public-api`
+setting keeps it off. The steps are in the [runbook](../runbooks/public-api.md).
 
 ## Requirements
 

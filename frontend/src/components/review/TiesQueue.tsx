@@ -6,14 +6,16 @@ import { useQuery } from '@tanstack/react-query';
 import { SiteNotFound } from '@/app/[locale]/not-found';
 import { Link } from '@/components/ui/Link';
 import { StatePanel } from '@/components/ui/StatePanel';
-import { tieWrites } from '@/lib/tieWrites';
+import { tieCopy, tieWrites, type TieChoice } from '@/lib/tieWrites';
 import { longDate, shortDate, type Writes } from '@/lib/reviewCopy';
 import {
   listTies,
   readTie,
   decideTie,
   tieActionTitle,
+  type ReviewActionTie,
   type ReviewTie,
+  type ReviewWorkRequest,
 } from '@/services/requests/actionTies';
 import {
   ReviewError,
@@ -21,6 +23,9 @@ import {
   reviewNotFound,
 } from '@/services/requests/reviewer';
 import { reviewPath } from '@/lib/reviewRoutes';
+import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
+import { headerDestinations } from '@/components/layout/header.types';
+import { programmeNames } from '@/lib/entityBodyOfWork';
 import {
   ItemGone,
   ItemLoadFailed,
@@ -40,10 +45,10 @@ import {
 import { QueueList } from './QueueTable';
 import { reviewKey, useReviewRefresh, useReviewSession } from './useReview';
 
-const tieTitle = (item: ReviewTie) => `Tie an action: ${item.entity.name}`;
+const tieTitle = (item: ReviewTie) =>
+  `${tieCopy(item).heading}: ${item.entity.name}`;
 const reasonId = 'review-tie-reason';
 const missingReason = 'Write why you refuse. The manager reads it.';
-type TieChoice = 'tie' | 'refuse';
 
 export function TiesList() {
   return (
@@ -60,11 +65,9 @@ export function TiesList() {
       columns={[
         { key: 'entity', header: 'Entity', cell: () => null },
         {
-          key: 'action',
-          header: 'Action',
-          cell: (item) => (
-            <span translate="no">{tieActionTitle(item.action)}</span>
-          ),
+          key: 'request',
+          header: 'Request',
+          cell: (item) => <span translate="no">{tieCopy(item).subject}</span>,
         },
         {
           key: 'sent',
@@ -99,7 +102,7 @@ export function TieItemPage({ id }: { id: string }) {
       return (
         <ItemLoadFailed
           section="ties"
-          crumb="Tie an action"
+          crumb="Tie request"
           title="We could not load this tie request"
           onRetry={() => void query.refetch()}
         />
@@ -107,11 +110,11 @@ export function TieItemPage({ id }: { id: string }) {
     return (
       <ItemGone
         section="ties"
-        crumb="Tie an action"
+        crumb="Tie request"
         title="This tie request is no longer waiting"
       >
-        It was decided, or it is not in the queue. Only a tied action appears in
-        the public Record.
+        It was decided, or it is not in the queue. Only an approved request
+        appears in the public Record.
       </ItemGone>
     );
   }
@@ -120,10 +123,6 @@ export function TieItemPage({ id }: { id: string }) {
 
 type Saved = { choice: TieChoice; writes: Writes; on: Date };
 const waitingState = { kind: 'info', label: 'Waiting' } as const;
-const decidedStates = {
-  tie: { kind: 'success', label: 'Tied' },
-  refuse: { kind: 'neutral', label: 'Refused' },
-} as const;
 
 function TiePage({ item }: { item: ReviewTie }) {
   const pathname = usePathname();
@@ -152,6 +151,11 @@ function TiePage({ item }: { item: ReviewTie }) {
   });
   if (denied) return <SiteNotFound pathname={pathname} />;
   const title = tieTitle(item);
+  const copy = tieCopy(item);
+  const decidedStates = {
+    tie: { kind: 'success', label: copy.approve.state },
+    refuse: { kind: 'neutral', label: 'Refused' },
+  } as const;
   const state = saved ? decidedStates[saved.choice] : waitingState;
   const writes = choice ? tieWrites(item, choice, reason, new Date()) : null;
 
@@ -161,7 +165,7 @@ function TiePage({ item }: { item: ReviewTie }) {
       return setNotice({
         kind: 'danger',
         title: 'Choose a decision',
-        body: 'Tie the action or refuse it before you save. Nothing was sent.',
+        body: copy.undecided,
       });
     if (choice === 'refuse' && !reason.trim()) {
       setMissing(true);
@@ -185,6 +189,12 @@ function TiePage({ item }: { item: ReviewTie }) {
     } catch (error) {
       busy.current = false;
       setPending(false);
+      if (item.kind !== 'action' && reviewConflict(error))
+        return setNotice({
+          kind: 'warning',
+          title: 'This request cannot be approved',
+          body: 'The work, its link or the award changed after it was sent, so there is nothing to approve. Nothing was saved. Refuse the request and say why.',
+        });
       if (
         reviewConflict(error) ||
         (error instanceof ReviewError && error.status === 404)
@@ -206,19 +216,10 @@ function TiePage({ item }: { item: ReviewTie }) {
     busy.current = false;
     setPending(false);
     setSaved({ choice, writes: tieWrites(item, choice, reason, on), on });
-    setPageNotice(
-      choice === 'tie'
-        ? {
-            kind: 'success',
-            title: 'Action tied',
-            body: `${item.entity.name} lists the action now, its page names ${item.entity.name}, and the Record shows the tie. The manager was told.`,
-          }
-        : {
-            kind: 'success',
-            title: 'Action refused',
-            body: 'Nothing was published. The manager is told your reason.',
-          },
-    );
+    setPageNotice({
+      kind: 'success',
+      ...(choice === 'tie' ? copy.approved : copy.refused),
+    });
     void refresh();
   }
 
@@ -256,9 +257,8 @@ function TiePage({ item }: { item: ReviewTie }) {
         options: [
           {
             value: 'tie',
-            label: `Tie the action to ${item.entity.name}`,
-            description:
-              'It is listed on the profile, and the action page names the entity.',
+            label: copy.approve.label,
+            description: copy.approve.description,
           },
           {
             value: 'refuse',
@@ -294,7 +294,6 @@ function TiePage({ item }: { item: ReviewTie }) {
     </DecisionPanel>
   );
 
-  const { action } = item;
   return (
     <>
       <ReviewCrumbs section="ties" item={item.entity.name} />
@@ -305,78 +304,11 @@ function TiePage({ item }: { item: ReviewTie }) {
         notice={pageNotice}
         noticeRef={pageNoticeRef}
         reading={
-          <>
-            <ReadingSection title="The action">
-              <Facts
-                rows={[
-                  [
-                    'Title',
-                    <span key="t" translate="no">
-                      {tieActionTitle(action)}
-                    </span>,
-                  ],
-                  [
-                    'Action',
-                    <span key="a" translate="no">
-                      {action.id}
-                    </span>,
-                  ],
-                  ['Kind', action.kind || 'Not given'],
-                  [
-                    'Submitted',
-                    action.submittedAt
-                      ? longDate(action.submittedAt)
-                      : 'Not given',
-                  ],
-                  [
-                    'Authors in its metadata',
-                    action.authors.length ? (
-                      <span key="authors" translate="no">
-                        {action.authors.join(', ')}
-                      </span>
-                    ) : (
-                      'Not given'
-                    ),
-                  ],
-                  [
-                    'Tied today to',
-                    action.tiedEntities.length ? (
-                      <span
-                        key="entities"
-                        className="gap-space-1 flex flex-col"
-                      >
-                        {action.tiedEntities.map((entity) => (
-                          <TiedEntity key={entity.id} entity={entity} />
-                        ))}
-                      </span>
-                    ) : (
-                      'No entity'
-                    ),
-                  ],
-                ]}
-              />
-            </ReadingSection>
-            <ReadingSection title="What the manager says">
-              <p className="type-body whitespace-pre-wrap" translate="no">
-                {item.statement}
-              </p>
-              <h3 className="type-label">Their evidence</h3>
-              {item.evidenceUrl ? (
-                <Link href={item.evidenceUrl} external>
-                  <span translate="no">{item.evidenceUrl}</span>
-                </Link>
-              ) : (
-                <p className="type-body">No evidence link given.</p>
-              )}
-            </ReadingSection>
-            <ReadingSection title="What the chain shows">
-              <ChainEvidence item={item} />
-              <p className="type-body-small text-text-secondary">
-                A linked return address shows who gets the deposit back, not who
-                wrote the action.
-              </p>
-            </ReadingSection>
-          </>
+          item.kind === 'action' ? (
+            <ActionReading item={item} />
+          ) : (
+            <WorkReading item={item} />
+          )
         }
         panel={panel}
       />
@@ -384,16 +316,190 @@ function TiePage({ item }: { item: ReviewTie }) {
   );
 }
 
+function ActionReading({ item }: { item: ReviewActionTie }) {
+  const { action } = item;
+  return (
+    <>
+      <ReadingSection title="The action">
+        <Facts
+          rows={[
+            [
+              'Title',
+              <span key="t" translate="no">
+                {tieActionTitle(action)}
+              </span>,
+            ],
+            [
+              'Action',
+              <span key="a" translate="no">
+                {action.id}
+              </span>,
+            ],
+            ['Kind', action.kind || 'Not given'],
+            [
+              'Submitted',
+              action.submittedAt ? longDate(action.submittedAt) : 'Not given',
+            ],
+            [
+              'Authors in its metadata',
+              action.authors.length ? (
+                <span key="authors" translate="no">
+                  {action.authors.join(', ')}
+                </span>
+              ) : (
+                'Not given'
+              ),
+            ],
+            [
+              'Tied today to',
+              action.tiedEntities.length ? (
+                <span key="entities" className="gap-space-1 flex flex-col">
+                  {action.tiedEntities.map((entity) => (
+                    <TiedEntity key={entity.id} entity={entity} />
+                  ))}
+                </span>
+              ) : (
+                'No entity'
+              ),
+            ],
+          ]}
+        />
+      </ReadingSection>
+      <ReadingSection title="What the manager says">
+        <p className="type-body whitespace-pre-wrap" translate="no">
+          {item.statement}
+        </p>
+        <h3 className="type-label">Their evidence</h3>
+        {item.evidenceUrl ? (
+          <Link href={item.evidenceUrl} external>
+            <span translate="no">{item.evidenceUrl}</span>
+          </Link>
+        ) : (
+          <p className="type-body">No evidence link given.</p>
+        )}
+      </ReadingSection>
+      <ReadingSection title="What the chain shows">
+        <ChainEvidence item={item} />
+        <p className="type-body-small text-text-secondary">
+          A linked return address shows who gets the deposit back, not who wrote
+          the action.
+        </p>
+      </ReadingSection>
+    </>
+  );
+}
+
+const workKindNames = {
+  github_organisation: 'GitHub organisation',
+  github_repository: 'GitHub repository',
+  leaderboard_app: 'App on the cardano.org leaderboard',
+} as const;
+const sourceNames = {
+  ...programmeNames,
+  'cardano-treasury': 'Cardano treasury',
+};
+const linkNames = {
+  confirmed: 'Linked and confirmed',
+  suggested: 'Linked, not checked yet',
+} as const;
+
+function WorkReading({ item }: { item: ReviewWorkRequest }) {
+  const { work, award } = item;
+  const own = (value: string) => <span translate="no">{value}</span>;
+  return (
+    <>
+      <ReadingSection title="The work">
+        <Facts
+          rows={[
+            [
+              'Name',
+              work.kind === 'leaderboard_app' ? (
+                own(work.title)
+              ) : (
+                <Link key="n" href={`https://github.com/${work.ref}`} external>
+                  {own(work.title)}
+                </Link>
+              ),
+            ],
+            ['Kind', workKindNames[work.kind]],
+            [
+              'On the Body of work now',
+              work.listed ? 'Yes, by its own name' : 'Not by its own name',
+            ],
+            [
+              'Also held by',
+              work.otherEntities.length ? (
+                <span key="o" className="gap-space-1 flex flex-col">
+                  {work.otherEntities.map((entity) => (
+                    <TiedEntity key={entity.id} entity={entity} />
+                  ))}
+                </span>
+              ) : (
+                'No other entity'
+              ),
+            ],
+          ]}
+        />
+        {item.kind === 'suggest_work' && work.otherEntities.length > 0 && (
+          <p className="type-body-small text-text-secondary">
+            If you add it, it is marked shared on every entity that lists it,
+            and its commits count for none of them.
+          </p>
+        )}
+      </ReadingSection>
+      <ReadingSection title="The award">
+        {award ? (
+          <Facts
+            rows={[
+              ['Title', own(award.title)],
+              [
+                'Source',
+                award.source
+                  ? sourceNames[award.source]
+                  : 'This entity no longer holds the award',
+              ],
+              [
+                'Award',
+                award.source === 'cardano-treasury' ? (
+                  <Link
+                    key="a"
+                    href={`${headerDestinations.onChain}/${canonicalGovernanceActionId(award.id) ?? award.id}`}
+                  >
+                    {own(award.id)}
+                  </Link>
+                ) : (
+                  own(award.id)
+                ),
+              ],
+              [
+                'Link on record now',
+                award.link ? linkNames[award.link] : 'None',
+              ],
+            ]}
+          />
+        ) : (
+          <p className="type-body">The manager named no award.</p>
+        )}
+      </ReadingSection>
+      <ReadingSection title="Their evidence">
+        <Link href={item.evidenceUrl} external>
+          {own(item.evidenceUrl)}
+        </Link>
+      </ReadingSection>
+    </>
+  );
+}
+
 function TiedEntity({
   entity,
 }: {
-  entity: ReviewTie['action']['tiedEntities'][number];
+  entity: ReviewActionTie['action']['tiedEntities'][number];
 }) {
   const name = <span translate="no">{entity.name}</span>;
   if (!entity.slug) return name;
   return <Link href={reviewPath('entities', entity.slug)}>{name}</Link>;
 }
-function ChainEvidence({ item }: { item: ReviewTie }) {
+function ChainEvidence({ item }: { item: ReviewActionTie }) {
   const { chain, entity } = item;
   if (!chain.returnAddress)
     return (

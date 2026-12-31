@@ -46,7 +46,10 @@ type LinkRow = AwardName & {
   ref: string;
   status: LinkedAward['link'];
 };
-type Awards = Awaited<ReturnType<EntityAwardsService['awardsOf']>>;
+type Awards = Omit<
+  Awaited<ReturnType<EntityAwardsService['awardsOf']>>,
+  'nameOf'
+>;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Both daily jobs, after two runs that did not happen or failed. */

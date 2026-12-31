@@ -9,6 +9,7 @@ ENV NODE_OPTIONS=--max-old-space-size=8192
 WORKDIR /app
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY patches ./patches
 
 RUN pnpm install --frozen-lockfile
 

@@ -66,10 +66,10 @@ migrations as `public_api` and waits until none is missing and every listed tabl
 
 ## Switching it on
 
-`publicApi.enabled` is off in the chart. #906 turns it on: on Preview with the CI/CD variable
-`PREVIEW_PUBLIC_API_ENABLED=true` and a deploy, and in production with `publicApi.enabled: true` in
-`chart/values.prod.yaml`. That starts the pods. They answer `404` until the live `public-api` setting, or
-`publicApi.switchedOn`, turns `/v1` on ([#902](902-public-api-limits.md#the-off-switch)). Without the pods `/v1`
+`publicApi.enabled` and `publicApi.switchedOn` are on in the chart, so a deploy starts the pods and `/v1` answers.
+A published live `public-api` setting wins over `switchedOn`, and turns `/v1` off without a deploy
+([#902](902-public-api-limits.md#the-off-switch)). To remove the pods, set `publicApi.enabled: false`, or the CI/CD
+variable `PREVIEW_PUBLIC_API_ENABLED=false` on Preview, and deploy. Without the pods `/v1`
 falls through to the app backend and also answers 404. The role stays in PostgreSQL and nothing uses it.
 
 ## Test cases

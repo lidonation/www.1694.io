@@ -14,7 +14,7 @@ export const requestedFigure = (row: ProposalListRow): ProposalFigure =>
 /** An amount in its own currency, or why there is none. A missing amount is never zero. */
 export type FundingAmount =
   | { value: number; currency: 'ADA' | 'USDM' }
-  | { availability: 'not published' | 'not imported' };
+  | { availability: 'not published' | 'not imported' | 'not awarded' };
 export type ProposalFunding = Record<
   'requested' | 'awarded' | 'distributed',
   FundingAmount
