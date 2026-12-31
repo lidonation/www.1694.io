@@ -87,3 +87,14 @@ export type EntityAwards =
     }
   /** An organisation that is also a funding group: its record is on the group page. */
   | { kind: 'on group page'; groups: string[] };
+
+/** An entity's list of awards in short, for a directory row. */
+export type AwardsSummary = {
+  /** Who funded it, in the order of `AWARD_SOURCES`. */
+  sources: AwardSource[];
+  count: number;
+  /** Null when no award has a published date. */
+  lastAwardDate: string | null;
+  /** Sources that could not be read. The other figures leave them out. */
+  unavailable: AwardSource[];
+};

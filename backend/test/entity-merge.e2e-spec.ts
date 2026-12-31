@@ -752,7 +752,7 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
         // The directory, its search (and so the sitemap) and the reviewer's look-up list one entry.
         const [directory] = await db.query<{ data: { slug: string }[] }[]>(
           entitiesSql,
-          ['%Kijani Labs%', null, null, 0, 100, 'name'],
+          ['%Kijani Labs%', null, null, 0, 100, 'name', 'asc'],
         );
         const pair = [goes.slug, stays.slug];
         expect(

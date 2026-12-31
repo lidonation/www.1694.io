@@ -359,6 +359,38 @@ describe('CatalystProposalsService', () => {
       }
     });
 
+    it('says when what a funded proposal received is not published', async () => {
+      const { service } = setup([
+        {
+          data: [row(), row({ id: 'gap', amount_received: null })],
+          next_page_url: null,
+          total: 2,
+        },
+      ]);
+      expect((await service.funding(['txpipe'])).get('txpipe')).toMatchObject({
+        unpublished: false,
+        receivedUnpublished: true,
+      });
+    });
+
+    it('gives the rows of linked entities, and null while they are not known', async () => {
+      const { service } = setup(page);
+      const known = await service.known(['txpipe', 'intersect']);
+      expect([...known.keys()]).toEqual(['txpipe']);
+      expect(known.get('txpipe')?.rows).toMatchObject([{ id: row().id }]);
+      const down = setup(new Error('down'));
+      expect([...(await down.service.known(['txpipe']))]).toEqual([
+        ['txpipe', null],
+      ]);
+    });
+
+    it('does not wait again for a caller that already did', async () => {
+      const { service, get } = setup(page);
+      get.mockReturnValue(NEVER);
+      const answer = await service.known(['txpipe'], { wait: false });
+      expect(answer.get('txpipe')).toBeNull();
+    });
+
     it('answers at once with the last amounts while newer ones load or fail', async () => {
       const { service, get } = setup(page);
       await service.funding(['txpipe']);

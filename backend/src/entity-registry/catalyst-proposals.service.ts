@@ -83,9 +83,23 @@ export class CatalystProposalsService implements OnApplicationBootstrap {
   async funding(
     slugs: readonly string[],
   ): Promise<Map<string, CatalystFunding | null>> {
+    const linked = await this.lastReads(slugs);
+    return new Map(linked.map(([slug, last]) => [slug, last?.funding ?? null]));
+  }
+
+  /** The proposals behind `funding`, under the same rules; a caller of both waits only once. */
+  async known(
+    slugs: readonly string[],
+    { wait = true } = {},
+  ): Promise<Map<string, CatalystRows | null>> {
+    const linked = await this.lastReads(slugs, wait);
+    return new Map(linked.map(([slug, last]) => [slug, last?.read ?? null]));
+  }
+
+  private async lastReads(slugs: readonly string[], wait = true) {
     const linked = slugs.filter(hasCatalystProposals);
     const refresh = this.refresh(linked);
-    if (linked.some((slug) => !this.last.has(slug))) {
+    if (wait && linked.some((slug) => !this.last.has(slug))) {
       let timer: NodeJS.Timeout | undefined;
       const waited = new Promise<void>((resolve) => {
         timer = setTimeout(resolve, FUNDING_WAIT_MS);
@@ -93,9 +107,7 @@ export class CatalystProposalsService implements OnApplicationBootstrap {
       await Promise.race([refresh, waited]);
       clearTimeout(timer);
     }
-    return new Map(
-      linked.map((slug) => [slug, this.last.get(slug)?.funding ?? null]),
-    );
+    return linked.map((slug) => [slug, this.last.get(slug)] as const);
   }
 
   private refresh(slugs: readonly string[]): Promise<void> {
