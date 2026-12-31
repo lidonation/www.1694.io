@@ -1,6 +1,6 @@
 # Treasury payments before governance (#922)
 
-Before DReps could vote, ada left the treasury through Move Instantaneous Rewards (MIR) certificates. This spec settles how 1694.io names, counts, stores and shows those payments. Tickets #923 to #937 (without #933) and the gateway ticket [infrastructure #135](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/work_items/135) build it. Nothing here is built yet.
+Before DReps could vote, ada left the treasury through Move Instantaneous Rewards (MIR) certificates. This spec settles how 1694.io names, counts, stores and shows those payments. Tickets #923 to #937 (without #933) and the gateway ticket [infrastructure #135](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/work_items/135) build it. Only the [label table](#the-label-table) is built.
 
 **Waiting for approval by Lido Nation:** the points in [Decisions to confirm](#decisions-to-confirm).
 
@@ -217,6 +217,24 @@ The record is a dated research file that a person reviews, like the Amaru agreem
 If the record and the gateway differ, the gateway is right. #935 adds the check that compares every epoch with `legacyTreasuryRewards`, and #932 compares all totals before launch. The label table has no amounts at all.
 
 [Chain data is read, not synced](remove-chain-sync.md) allows stored chain data for the treasury contracts only, and says that nothing else may use that exception. So the record needs decision 3 first, and #935 then adds this second exception to that document and to `CLAUDE.md`.
+
+### The label table
+
+`treasury_payment_labels` (#924) has one row for each entry in each file that names it.
+
+| Column | What it holds |
+| --- | --- |
+| `network`, `entry_id` | The payment. `pot`, `epoch` and `kind` are worked out from the ID, so they cannot disagree with it |
+| `purpose`, `catalyst_funds`, `entity_id` | What it was for. A row without a purpose names no fund and no entity |
+| `sources`, `read_on` | Each source link with what it supports, and the day it was read |
+| `reviewer`, `reviewed_on`, `confirmed` | Who checked it and when. `confirmed` is true only with a reviewer, and the table refuses a reviewer without a source, and a source without an https link and what it supports |
+| `file`, `loaded_at` | The dated file that the row came from |
+
+- **Correct or confirm a label** with a new dated file in `backend/src/treasury-matches/data/` and a migration that calls `loadPaymentLabels`. The file lists only the entries that change. A file that was already loaded cannot change: loading it again adds nothing, and loading it with other content fails. A test holds the hash of the first file, because an edit to it would never reach a database that has already loaded it.
+- **History:** rows are never changed or removed. The newest row of an entry is its label, so a later file can also take a review back.
+- **Reading:** `readPaymentLabels` takes the entry IDs that the gateway returned. It returns confirmed labels only. It logs a label for any other payment and leaves it out.
+- **October 2021** has sources and no purpose. Its report link is returned once a reviewer has checked it, like any other label.
+- An open question stays in the file and is not stored.
 
 ## Boards
 
