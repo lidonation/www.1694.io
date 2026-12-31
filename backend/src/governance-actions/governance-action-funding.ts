@@ -31,6 +31,7 @@ function published<
     | T
     | { availability: 'not imported' | 'not published'; reason: string }
     | { availability: 'not awarded'; reason: string }
+    | { availability: 'not applicable'; reason: string }
     | undefined,
   fallback: string,
 ): T | ReturnType<typeof unpublished> {

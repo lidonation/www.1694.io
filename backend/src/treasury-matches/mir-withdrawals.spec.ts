@@ -223,7 +223,15 @@ describe('differingEntries', () => {
 });
 
 describe('readMirTransaction', () => {
-  const encode = (value: unknown) => Encoder.encodeOne(value).toString('hex');
+  // Encoder.encodeOne returns only the first chunk from Node 26 on.
+  const encode = (value: unknown) => {
+    const encoder = new Encoder();
+    encoder.pushAny(value);
+    const chunks: Buffer[] = [];
+    for (let chunk = encoder.read(); chunk; chunk = encoder.read())
+      chunks.push(chunk as Buffer);
+    return Buffer.concat(chunks).toString('hex');
+  };
   const unsigned = new Map([[0, [] as Buffer[]]]);
   const body = (pot: number) =>
     new Map([

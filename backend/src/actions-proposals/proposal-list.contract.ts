@@ -3,6 +3,10 @@ import { awardAttributionSchema } from '../funding-groups/directory-identity.con
 import { agreementPaid, agreementSchema } from './agreement.contract';
 import { grantSchema } from './grant-record.contract';
 import { memberRequestSchema } from './member-request.contract';
+import {
+  mirWithdrawalId,
+  mirWithdrawalSchema,
+} from './mir-withdrawal.contract';
 import { proposalDetailInputSchema } from './proposal-detail.contract';
 import {
   syncedProposalMetadata,
@@ -26,6 +30,8 @@ export const proposalFigureSchema = z.union([
   }),
   // Checked against every treasury withdrawal: none pays the proposal.
   z.object({ availability: z.literal('not awarded'), reason: text }),
+  // A record that no proposal, award or vote stands behind.
+  z.object({ availability: z.literal('not applicable'), reason: text }),
 ]);
 export const proposalListRowSchema = z
   .object({
@@ -36,6 +42,7 @@ export const proposalListRowSchema = z
     grant: grantSchema.optional(),
     memberRequest: memberRequestSchema.optional(),
     agreement: agreementSchema.optional(),
+    mirWithdrawal: mirWithdrawalSchema.optional(),
     title: text,
     vendor: z
       .object({ value: text, source, mark: text, note: text })
@@ -117,6 +124,40 @@ export const proposalListRowSchema = z
             'An agreement belongs on an award, whose paid ada is the sum of its ada payments, or no figure when it is paid in USDM',
         });
     }
+    const figures = [row.requested, row.awarded, row.paid];
+    if (row.mirWithdrawal) {
+      const { pot, epoch, kind } = row.mirWithdrawal;
+      const [, ...named] = mirWithdrawalId.exec(row.id) ?? [];
+      if (named.join() !== [pot, epoch, kind].join())
+        ctx.addIssue({
+          code: 'custom',
+          message: 'The ID of a MIR withdrawal names its pot, epoch and kind',
+        });
+      if (
+        row.kind !== 'award' ||
+        row.vendor ||
+        row.memberRequest ||
+        row.agreement ||
+        row.action ||
+        row.poll ||
+        row.upstream ||
+        row.upstreamPoll ||
+        row.detail ||
+        row.reportedFigures ||
+        row.recipientAddress ||
+        row.distributionTransaction ||
+        figures.some((f) => f.availability !== 'not applicable')
+      )
+        ctx.addIssue({
+          code: 'custom',
+          message:
+            'A MIR withdrawal is an award without a vote, a proposer or an amount outside its own block',
+        });
+    } else if (figures.some((f) => f.availability === 'not applicable'))
+      ctx.addIssue({
+        code: 'custom',
+        message: 'Only a MIR withdrawal has figures that do not apply',
+      });
     if (
       row.kind === 'grant' &&
       (row.action ||

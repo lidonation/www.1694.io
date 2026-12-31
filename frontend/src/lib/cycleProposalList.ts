@@ -3,6 +3,7 @@ import { grantSchema, trackRecordSchema } from './grantRecord';
 import { agreementSchema } from '@/lib/agreement';
 import { entityAttributionSchema } from './entityAttribution';
 import { memberRequestSchema } from '@/lib/memberRequest';
+import { missingFigure } from './missingFigure';
 import {
   syncedProposalId,
   syncedProposalMetadata,
@@ -21,10 +22,7 @@ const figure = z.union([
     mark: z.string(),
     note: z.string(),
   }),
-  z.object({
-    availability: z.enum(['not published', 'not imported', 'not awarded']),
-    reason: z.string(),
-  }),
+  missingFigure,
 ]);
 /** Discussion-provider proposal IDs are positive integers; chain and award IDs are not. */
 export const numericProposalId = /^\d+$/;
@@ -40,6 +38,7 @@ export const cardMechanisms = [
   'committee',
   'operating-group',
   'none-published',
+  'genesis-keys',
 ] as const;
 const cardContext = z.object({
   groupName: z.string(),

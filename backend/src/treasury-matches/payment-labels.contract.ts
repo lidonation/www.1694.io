@@ -1,11 +1,12 @@
 import { z } from 'zod';
+import { mirWithdrawalId } from '../actions-proposals/mir-withdrawal.contract';
 
 const text = z.string().trim().min(1);
 
 const labelEntrySchema = z
   .strictObject({
     /** One pot, one epoch and one kind (#922). It is the key of the payment everywhere. */
-    id: z.string().regex(/^mir-(treasury|reserves)-[1-9]\d*-(transfer|round)$/),
+    id: z.string().regex(mirWithdrawalId),
     /** 'report-only' has a source to show and no purpose of ours. */
     status: z.enum(['sourced', 'open', 'report-only']),
     purpose: text.nullable(),

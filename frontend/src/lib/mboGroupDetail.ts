@@ -77,7 +77,8 @@ const identity = z.discriminatedUnion('variant', [
     identitySource: dated,
     logo: fundingGroupSchema.shape.logo.nullable(),
     description: text,
-    officialSite: z.object({ url: http, host: text }),
+    // A historical record is not an organisation, so it has no site of its own.
+    officialSite: z.object({ url: http, host: text }).nullable(),
   }),
 ]);
 const processCycle = z
@@ -129,6 +130,7 @@ const mechanism = z.object({
     'committee',
     'operating-group',
     'none-published',
+    'genesis-keys',
   ]),
   title: text,
   how: text,

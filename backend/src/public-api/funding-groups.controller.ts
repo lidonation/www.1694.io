@@ -95,7 +95,8 @@ export class PublicFundingGroupsController {
       kind: group.kindLabel,
       fundingModel: group.fundingModel,
       description: group.description,
-      website: group.officialUrl,
+      // `/v1` promised a text, so a record without a site has an empty one.
+      website: group.officialUrl ?? '',
       entity: group.entity,
       url: this.links.group(group.slug),
     };

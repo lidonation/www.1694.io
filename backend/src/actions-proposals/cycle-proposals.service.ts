@@ -14,7 +14,9 @@ import { GrantTrackRecordReader } from '../funding-groups/grant-track-record.rea
 import { TreasuryFiguresService } from '../treasury-contracts/treasury-figures.service';
 import { trackRecord } from '../funding-groups/grant-rounds';
 import { FundingGroupsService } from '../funding-groups/funding-groups.service';
+import { withPaymentLabels } from '../treasury-matches/withdrawal-labels.reader';
 import { agreementPaid } from './agreement.contract';
+import { listedWithdrawal } from './mir-withdrawal.contract';
 import {
   proposalListSchema,
   type ProposalFigure,
@@ -59,7 +61,7 @@ export class CycleProposalsService {
       throw new ServiceUnavailableException(
         'Default funding group is not configured.',
       );
-    if (group.fundingModel === 'not-applicable')
+    if (group.fundingModel === 'not-applicable' && !group.mechanism)
       throw new BadRequestException({
         code: 'no_funding_process',
         group: group.slug,
@@ -127,7 +129,10 @@ export class CycleProposalsService {
         message: 'This cycle proposal list has not been imported.',
       });
     const recorded = synced?.rows ?? list?.rows ?? [];
-    const read = (await this.treasury?.rows(recorded)) ?? recorded;
+    const read = await withPaymentLabels(
+      this.db,
+      (await this.treasury?.rows(recorded)) ?? recorded,
+    );
     const rows = read.map((row) => {
       if (
         row.action &&
@@ -282,7 +287,15 @@ export class CycleProposalsService {
       recordState: scope.cycle ? 'imported' : 'no-cycle',
       readAt,
       data: await this.withEntities(
-        await this.withTrackRecords(rows.slice((page - 1) * 12, page * 12)),
+        await this.withTrackRecords(
+          rows
+            .slice((page - 1) * 12, page * 12)
+            .map((row) =>
+              row.mirWithdrawal
+                ? { ...row, mirWithdrawal: listedWithdrawal(row.mirWithdrawal) }
+                : row,
+            ),
+        ),
         scope.group.slug,
         scope.cycle?.slug,
       ),
@@ -423,6 +436,10 @@ export class CycleProposalsService {
       'agreement_paid',
       'requested_usd',
       'payout_price_usd',
+      'withdrawal_pot',
+      'withdrawal_epoch',
+      'withdrawal_test',
+      'withdrawal_paid_lovelace',
     ];
     const lines = rows.map((row) => [
       scope.group.slug,
@@ -430,7 +447,8 @@ export class CycleProposalsService {
       row.id,
       row.kind,
       row.title,
-      row.vendor?.value ?? 'not imported',
+      row.vendor?.value ??
+        (row.mirWithdrawal ? 'not applicable' : 'not imported'),
       row.status.label,
       row.action?.id,
       row.action?.type,
@@ -452,6 +470,10 @@ export class CycleProposalsService {
       row.memberRequest?.outcome === 'paid'
         ? row.memberRequest.payoutPriceUsd
         : null,
+      row.mirWithdrawal?.pot,
+      row.mirWithdrawal?.epoch,
+      row.mirWithdrawal && String(row.mirWithdrawal.test),
+      row.mirWithdrawal?.paid,
     ]);
     return {
       filename: `proposals-${scope.group.slug}-${scope.cycle?.slug ?? 'no-cycle'}.csv`,

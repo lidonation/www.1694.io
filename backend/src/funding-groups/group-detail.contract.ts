@@ -14,7 +14,8 @@ export type GroupIdentity = Pick<
         variant: 'standalone';
         logo: FundingGroup['logo'];
         description: string;
-        officialSite: { url: string; host: string };
+        /** Null for a historical record. */
+        officialSite: { url: string; host: string } | null;
       }
   );
 export type GroupDetailCycle = Pick<

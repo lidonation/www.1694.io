@@ -101,5 +101,6 @@ export function adaSourceValue(value: number): NumericFigure {
 /** Maps an absent figure's availability to the FigureStub state. */
 export function missingFigureState(availability: string) {
   if (availability === 'not awarded') return 'not-awarded';
+  if (availability === 'not applicable') return 'not-applicable';
   return availability === 'not published' ? 'not-published' : 'not-imported';
 }

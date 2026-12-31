@@ -33,7 +33,9 @@ const percent = z.number().min(0).max(100);
 const figure = z.union([
   z.object({ value: adaDecimal }).transform(({ value }) => value),
   z
-    .object({ availability: z.enum(['not published', 'not imported']) })
+    .object({
+      availability: z.enum(['not published', 'not imported', 'not applicable']),
+    })
     .transform(() => null),
 ]);
 
@@ -113,7 +115,7 @@ const groupsResponse = directoryRows(
   }),
 );
 
-/** The funding model of a group that never has a round; the API refuses it. */
+/** The funding model of a group without a process of its own. */
 const NO_FUNDING = 'not-applicable';
 
 /**
@@ -128,7 +130,11 @@ async function refuseUnknownRound(
   if (!group && !cycle) return;
   const groups = await readOrNull(api.get(['funding-groups'], groupsResponse));
   const known = group
-    ? groups?.filter(({ fundingModel }) => fundingModel !== NO_FUNDING)
+    ? groups?.filter(
+        // A record of past payments has rounds all the same, so the API takes it.
+        ({ fundingModel, cycles }) =>
+          fundingModel !== NO_FUNDING || cycles.length,
+      )
     : groups?.find(({ slug }) => slug === raw.group)?.cycles;
   const refusal = group ? 'No such group.' : `No such round of ${raw.group}.`;
   const names = known?.map(({ slug }) => slug).join(', ');

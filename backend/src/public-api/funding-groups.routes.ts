@@ -18,7 +18,7 @@ const cycle = {
   round: z
     .string()
     .describe(
-      '`vote`: the group or the DReps vote on proposals. `grant`: a committee decides. More can be added.',
+      '`vote`: the group or the DReps vote on proposals. `grant`: a committee decides. `record`: closed history, without a vote. More can be added.',
     ),
   state: z.enum(['not-started', 'open', 'closed', 'ongoing']),
   startDate: z.iso.date(),
@@ -33,10 +33,12 @@ const summary = {
   fundingModel: z
     .enum(['per-proposal', 'lump-sum', 'not-applicable'])
     .describe(
-      '`per-proposal`: the treasury pays for each proposal. `lump-sum`: the treasury pays the group, which funds others. `not-applicable`: it runs no funding process.',
+      '`per-proposal`: the treasury pays for each proposal. `lump-sum`: the treasury pays the group, which funds others. `not-applicable`: it runs no funding process, or is a historical record.',
     ),
   description: z.string(),
-  website: z.string(),
+  website: z
+    .string()
+    .describe('Empty for a historical record, which is no organisation.'),
   entity: z
     .string()
     .nullable()

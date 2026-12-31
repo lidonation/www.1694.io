@@ -82,8 +82,24 @@ const noProcessGroupSchema = fundingGroupSchema.extend({
   filters: z.array(z.never()).max(0),
   reportedFigures: z.array(z.never()).max(0),
 });
+// Withdrawals made before governance: rounds that recorded payments, never a vote.
+const historicalGroupSchema = fundingGroupSchema.extend({
+  fundingModel: z.literal('not-applicable'),
+  fundingModelReason: text,
+  logo: z.null(),
+  mechanism: decisionMechanismSchema.extend({
+    kind: z.literal('genesis-keys'),
+  }),
+  cycles: z
+    .array(
+      fundingGroupSchema.shape.cycles.element.extend({
+        round: z.literal('record'),
+      }),
+    )
+    .min(1),
+});
 const directoryEntriesSchema = z.array(
-  z.union([fundingGroupSchema, noProcessGroupSchema]),
+  z.union([fundingGroupSchema, noProcessGroupSchema, historicalGroupSchema]),
 );
 const cataloguePosition = (entry: unknown) =>
   typeof entry === 'object' &&

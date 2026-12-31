@@ -25,7 +25,8 @@ export const fundingRoleSchema = z.discriminatedUnion('status', [
   z.object({ status: z.literal('unresolved'), reason: text }),
 ]);
 export const directoryIdentityShape = {
-  officialUrl: url,
+  /** Null for a historical record, which is no organisation. */
+  officialUrl: url.nullable(),
   identitySource: directorySourceSchema,
   aliases: z.array(text),
   fundingRoles: z.object({
