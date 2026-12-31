@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
+import { EarlyTreasuryLink } from '@/components/budget/EarlyTreasuryLink';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { Badge } from '@/components/ui/Badge';
 import { Link } from '@/components/ui/Link';
@@ -12,6 +13,7 @@ import { useFundingGroupCopy } from '@/hooks/useFundingGroupCopy';
 import { recordHandoff } from '@/lib/external/recordHandoff';
 import { mboDirectoryPath, mboPageFrame, mboPath } from '@/lib/mboRoutes';
 import { mboFundingRole, type MboGroup } from '@/lib/mboGroups';
+import { isPaymentRecord } from '@/lib/proposalScope';
 import type { MboGroupDetail } from '@/lib/mboGroupDetail';
 import { MboCycleFigures, MboCycleSources } from './MboCycleFigures';
 import { mboDetailFrame, mboDetailGrid } from './MboDetailRecovery';
@@ -241,12 +243,7 @@ function Sources({
 /** Figures follow the cycle the funding process selected, never the raw address. */
 function figuresScope(detail: MboGroupDetail, group?: MboGroup) {
   const funding = detail.process;
-  if (
-    !group ||
-    funding.status !== 'published' ||
-    group.fundingSummary?.state === 'not-applicable'
-  )
-    return undefined;
+  if (!group || funding.status !== 'published') return undefined;
   const cycle = funding.cycles.find(
     ({ slug }) => slug === funding.selectedCycle,
   );
@@ -266,7 +263,11 @@ export function MboDetail({
   const t = useTranslations('mboRoutes');
   const shell = useTranslations('shell');
   const figures = figuresScope(detail, group);
+  const paymentRecord =
+    'mechanism' in detail.process &&
+    isPaymentRecord(detail.process.mechanism?.kind);
   const hasFunding =
+    !paymentRecord &&
     detail.process.status !== 'no-process' &&
     group?.fundingSummary?.state !== 'not-applicable';
   const headingId = useId();
@@ -281,6 +282,7 @@ export function MboDetail({
       <div className={mboDetailGrid} data-content-reveal>
         <div data-slot="main" className="gap-space-6 flex min-w-0 flex-col">
           <Identity detail={detail} headingId={headingId} />
+          {paymentRecord && <EarlyTreasuryLink />}
           <Relationships detail={detail} groups={groups} />
           <MboFundingProcess detail={detail} groups={groups} />
           {figures && <MboCycleFigures {...figures} />}
@@ -302,7 +304,7 @@ export function MboDetail({
           </Link>
         </div>
         <Sources detail={detail}>
-          {figures && <MboCycleSources {...figures} />}
+          {figures && !paymentRecord && <MboCycleSources {...figures} />}
         </Sources>
       </div>
     </div>

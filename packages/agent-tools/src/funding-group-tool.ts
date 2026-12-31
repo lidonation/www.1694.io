@@ -150,6 +150,20 @@ const summaryResponse = z.discriminatedUnion('kind', [
         returnedAda: cards.returnedToTreasury,
       })),
   }),
+  z.object({
+    kind: z.literal('historical-record'),
+    cards: z
+      .object({
+        pot: z.enum(['treasury', 'reserves']),
+        paid: amount,
+        withdrawals: number,
+      })
+      // The reserves are not the treasury, so the two never share a name.
+      .transform(({ pot, paid, withdrawals }) => ({
+        [pot === 'treasury' ? 'withdrawnAda' : 'paidFromReservesAda']: paid,
+        withdrawals,
+      })),
+  }),
 ]);
 type Summary = z.output<typeof summaryResponse>;
 
@@ -182,6 +196,13 @@ const figuresShape = z.object({
   returnedAda: adaAmountSchema
     .optional()
     .describe('Given back to the treasury.'),
+  withdrawnAda: adaAmountSchema
+    .optional()
+    .describe('Paid from the treasury before governance, with no vote.'),
+  paidFromReservesAda: adaAmountSchema
+    .optional()
+    .describe('Paid from the reserves, not from the treasury.'),
+  withdrawals: count.optional().describe('Payments made before governance.'),
 });
 const figureName = figuresShape.keyof();
 type FigureName = z.output<typeof figureName>;

@@ -3862,7 +3862,13 @@
     "action": "Hành động ngân quỹ",
     "awardedSentence": "{awarded} đã được trao.",
     "unavailableTitle": "Không có bản tóm tắt",
-    "unavailableBody": "Không thể tải nguồn của bản tóm tắt. Hồ sơ đề xuất vẫn khả dụng."
+    "unavailableBody": "Không thể tải nguồn của bản tóm tắt. Hồ sơ đề xuất vẫn khả dụng.",
+    "withdrawnAmount": "Số tiền đã rút",
+    "paidFromReserves": "Chi từ dự trữ",
+    "notInTreasury": "Dự trữ là một quỹ riêng. Số tiền này không nằm trong tổng số nào của ngân quỹ.",
+    "withdrawals": "Các khoản rút",
+    "testNotCounted": "Một khoản chi thử nghiệm có trong danh sách nhưng không được tính.",
+    "earlyTreasury": "Các khoản chi từ ngân quỹ trước khi có quản trị"
   },
   "pulse": {
     "treasuryDonation": "Đóng góp vào ngân quỹ",
@@ -4013,7 +4019,9 @@
     "unavailableBody": "Không thể tải hồ sơ nhóm. Hãy tải lại trang để thử lại.",
     "closeSources": "Đóng nguồn",
     "incompatibleSort": "Kiểu sắp xếp chỉ theo thăm dò đã bị gỡ vì nhóm này không dùng thăm dò DRep.",
-    "snapshotPending": "Chưa ghi nhận ảnh chụp quyền biểu quyết. Tỷ lệ cuối cùng đang chờ."
+    "snapshotPending": "Chưa ghi nhận ảnh chụp quyền biểu quyết. Tỷ lệ cuối cùng đang chờ.",
+    "sortRemoved": "Kiểu sắp xếp đã bị gỡ vì nhóm này chỉ có thể sắp xếp theo ngày hoặc số tiền.",
+    "recordMeaning": "{cycle} đã đóng và hồ sơ đã chốt."
   },
   "proposalToolbar": {
     "upstreamLastRead": "Cập nhật mỗi giờ từ Intersect. Lần đọc gần nhất: <date></date>.",
@@ -4039,7 +4047,9 @@
       "budget": "Ngân sách",
       "conversationRate": "Tỷ lệ thảo luận",
       "pollYesShare": "Tỷ lệ Có trong thăm dò",
-      "pollResponses": "Phản hồi thăm dò"
+      "pollResponses": "Phản hồi thăm dò",
+      "paidOn": "Ngày chi",
+      "paidAmount": "Số tiền đã chi"
     },
     "proposals": "Đề xuất",
     "count": "{count, plural, one {# đề xuất} other {# đề xuất}}",
@@ -4078,7 +4088,12 @@
     "freshnessUnavailableBody": "Không thể kiểm tra độ mới của chu kỳ.",
     "groupsUnavailable": "Không có điều khiển nhóm",
     "groupsUnavailableBody": "Không thể tải hồ sơ nhóm. Hãy tải lại trang để thử lại.",
-    "countsRegion": "Số lượng chu kỳ và tải xuống"
+    "countsRegion": "Số lượng chu kỳ và tải xuống",
+    "searchWithdrawals": "Tìm khoản rút",
+    "searchWithdrawalsPlaceholder": "Tìm theo mục đích hoặc mã giao dịch",
+    "withdrawalCount": "{count, plural, one {# khoản rút} other {# khoản rút}}",
+    "noWithdrawalsMatch": "Không có khoản rút phù hợp",
+    "noWithdrawalsMatchBody": "Không có khoản rút nào phù hợp với tìm kiếm và bộ lọc đã áp dụng."
   },
   "proposalCards": {
     "withdrawn": "Đã rút",
@@ -4130,7 +4145,33 @@
     "proposalRecord": "Hồ sơ đề xuất",
     "actionIdentity": "{shortId} · {drepShare}",
     "recipientAddress": "Người nhận: {address}",
-    "noProgrammeAwards": "{group} chưa công bố khoản trao nào."
+    "noProgrammeAwards": "{group} chưa công bố khoản trao nào.",
+    "withdrawal": {
+      "approved": "Được phê duyệt bằng khóa genesis, không có bỏ phiếu quản trị",
+      "commissioned": "Do Input Output đặt thực hiện",
+      "confirmed": "Mục đích đã được xác nhận",
+      "unconfirmed": "Mục đích chưa được xác nhận",
+      "date": "Ngày",
+      "fromReserves": "Chi từ dự trữ. Không nằm trong tổng số nào của ngân quỹ.",
+      "names": {
+        "transfer": "Khoản chuyển, kỷ nguyên {epoch}",
+        "round": "Các khoản chi nhỏ, kỷ nguyên {epoch}",
+        "presale": "Các khoản chi cho sáu ví, kỷ nguyên {epoch}"
+      },
+      "noSource": "Không nguồn nào chúng tôi đã kiểm tra cho biết các khoản chi này dành cho việc gì. Bạn biết nguồn nào không? Hãy cho chúng tôi biết.",
+      "notCounted": "Khoản này không được tính.",
+      "note": "Ghi chú trong giao dịch",
+      "notOnRecord": "Không có trong hồ sơ",
+      "pot": "Quỹ",
+      "treasury": "Ngân quỹ",
+      "reserves": "Dự trữ",
+      "recipients": "Người nhận",
+      "report": "Báo cáo điều tra",
+      "sourceRead": "Đã đọc nguồn vào <date></date>",
+      "test": "Thử nghiệm",
+      "view": "Xem khoản rút",
+      "viewName": "Xem khoản rút: {title}"
+    }
   },
   "cycleFigures": {
     "chartsTitle": "Biểu đồ của chu kỳ",
@@ -4650,6 +4691,19 @@
       "decisionTitle": "Quyết định của Nhóm Vận hành",
       "decisionHow": "Nhóm Vận hành gồm bảy thành viên xem xét các khuyến nghị; Intersect và bên lưu ký thực thi.",
       "decisionPassed": "Một khoản tài trợ được thông qua khi ít nhất 51% Nhóm Vận hành bỏ phiếu thuận. Nhóm bỏ phiếu riêng về việc giải ngân Phase 3."
+    },
+    "mir-withdrawals": {
+      "kindLabel": "Hồ sơ lịch sử",
+      "description": "Các khoản chi được thực hiện bằng chứng chỉ Move Instantaneous Rewards (MIR), trước khi DRep có thể bỏ phiếu. Các khóa genesis đã phê duyệt, không có bỏ phiếu quản trị. Khoản chi từ ngân quỹ và từ dự trữ được tách riêng.",
+      "decisionTitle": "Được phê duyệt bằng khóa genesis, không có bỏ phiếu quản trị",
+      "decisionHow": "Trước khi có quản trị, ada rời khỏi ngân quỹ hoặc dự trữ bằng một chứng chỉ trong giao dịch. Những người nắm giữ khóa genesis đã ký chứng chỉ đó.",
+      "decisionPassed": "Ít nhất năm trong bảy khóa genesis phải ký.",
+      "filter-purpose": "Mục đích",
+      "filter-purpose-other": "Mục đích khác đã được xác nhận",
+      "filter-purpose-not-confirmed": "Mục đích chưa được xác nhận",
+      "filter-pot": "Quỹ",
+      "filter-pot-treasury": "Ngân quỹ",
+      "filter-pot-reserves": "Dự trữ"
     }
   },
   "analytics": {
@@ -5892,6 +5946,10 @@
       "lump-sum": {
         "title": "Trọn gói trả trước",
         "body": "Một khoản rút tiền từ ngân quỹ tài trợ trước cho nhóm. Sau đó quy trình riêng của nhóm quyết định các khoản trao. Khoản giải ngân cho nhóm không cho biết số tiền đã đến tay bên nhận."
+      },
+      "not-applicable": {
+        "title": "Các khoản chi trước khi có quản trị",
+        "body": "Không ai có thể đăng ký nhận số tiền này tại đây và không ai bỏ phiếu về nó. Đây là hồ sơ đã đóng về các khoản chi trong quá khứ."
       }
     },
     "cycle": "Chu kỳ tài trợ",
@@ -5928,7 +5986,8 @@
       "open": "{cycle} đang mở. Hồ sơ có thể thay đổi khi các nguồn được cập nhật.",
       "closed": "{cycle} đã đóng và hồ sơ đã chốt.",
       "ongoing": "{cycle} đang diễn ra. Hồ sơ có thể thay đổi khi các nguồn được cập nhật."
-    }
+    },
+    "withdrawalRecords": "Xem các khoản rút"
   },
   "entityDispute": {
     "title": "Gửi phản đối",

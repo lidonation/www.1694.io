@@ -15,7 +15,7 @@ export function GroupCardIdentity({
   id,
   headingRef,
 }: {
-  logo?: FundingGroup['logo'] | null;
+  logo?: FundingGroup['logo'];
   name: ReactNode;
   kindLabel: string;
   headingLevel?: 1 | 2 | 3;
@@ -27,7 +27,7 @@ export function GroupCardIdentity({
   const logoKey = logo ? `${logo.light}|${logo.dark}|${logo.icon}` : undefined;
   const Heading = `h${headingLevel}` as const;
   const focusable = headingRef !== undefined;
-  const image = (logo: FundingGroup['logo'], dark: boolean) => (
+  const image = (logo: NonNullable<FundingGroup['logo']>, dark: boolean) => (
     <span
       data-theme={dark ? 'dark' : logoPlate(logo.lightTreatment)}
       className="bg-surface-raised flex h-10 items-center"

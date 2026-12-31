@@ -16,6 +16,7 @@ import { useFundingGroupCopy } from '@/hooks/useFundingGroupCopy';
 import { useMboUrl } from '@/hooks/useMboUrl';
 import { recordHandoff } from '@/lib/external/recordHandoff';
 import { unbrokenLongDate } from '@/lib/valueFormatters';
+import { isPaymentRecord } from '@/lib/proposalScope';
 import { mboNavigation, mboPath } from '@/lib/mboRoutes';
 import type { MboGroup } from '@/lib/mboGroups';
 import type {
@@ -492,7 +493,13 @@ export function MboFundingProcess({
           )}
           <Mechanism slug={identity.slug} funding={published} cycle={cycle} />
           <div>
-            <Button href={published.budgetRecords}>{t('budgetRecords')}</Button>
+            <Button href={published.budgetRecords}>
+              {t(
+                isPaymentRecord(published.mechanism?.kind)
+                  ? 'withdrawalRecords'
+                  : 'budgetRecords',
+              )}
+            </Button>
           </div>
         </>
       )}

@@ -28,12 +28,14 @@ vi.mock('@/components/mbos/MboTreasuryContracts', () => ({
   MboTreasuryContracts: () => null,
 }));
 
-const { directory, detail, list, record } = recorded;
+const { directory, detail, list, record, summaries } = recorded;
 const [entry] = directory.entries;
 
 describe('MIR withdrawals in the pages that exist', () => {
-  test('the proposals menu accepts the group and does not offer it yet', () => {
-    expect(proposalFundingGroupsSchema.parse(directory)).toEqual([]);
+  test('the proposals menu offers the group, and refuses a damaged one', () => {
+    expect(proposalFundingGroupsSchema.parse(directory)).toMatchObject([
+      { slug: 'mir-withdrawals', defaultCycle: '2024' },
+    ]);
     for (const change of [
       { cycles: [] },
       { mechanism: { ...entry.mechanism, kind: 'committee' } },
@@ -98,6 +100,7 @@ describe('MIR withdrawals in the pages that exist', () => {
     const answers = {
       'funding-groups': directory,
       'funding-groups/mir-withdrawals': detail,
+      'funding-groups/mir-withdrawals/cycles/2024/summary': summaries['2024'],
       'actions-proposals': list,
       'actions-proposals/freshness': {
         basis: 'manual-cycle-flag',
@@ -109,7 +112,37 @@ describe('MIR withdrawals in the pages that exist', () => {
     const described = await run('get_funding_group', group, answers);
     expect(described.outcome).toMatchObject({
       status: 'ok',
-      result: { ...group, kind: 'Historical record' },
+      result: {
+        ...group,
+        kind: 'Historical record',
+        decidedBy: 'genesis-keys',
+        round: {
+          round: '2024',
+          type: 'record',
+          figures: { withdrawnAda: '154280000', withdrawals: 2 },
+        },
+      },
+    });
+    const reserves = await run(
+      'get_funding_group',
+      { ...group, round: 'reserves' },
+      {
+        ...answers,
+        'funding-groups/mir-withdrawals': {
+          ...detail,
+          process: { ...detail.process, selectedCycle: 'reserves' },
+        },
+        'funding-groups/mir-withdrawals/cycles/reserves/summary':
+          summaries.reserves,
+      },
+    );
+    // The reserves are not the treasury, so the figure has another name.
+    expect(reserves.outcome).toMatchObject({
+      result: {
+        round: {
+          figures: { paidFromReservesAda: '913000590.686688', withdrawals: 4 },
+        },
+      },
     });
     expect(JSON.stringify(described.outcome)).not.toContain('website');
     const listed = await run('list_budget_proposals', group, answers);

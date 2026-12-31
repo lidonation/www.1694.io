@@ -26,6 +26,7 @@ import {
 } from '@/services/cycleSummary.schema';
 import { fundingCycleSchema } from '@/lib/fundingGroups';
 import type { MboGroup } from '@/lib/mboGroups';
+import type { CycleSummary } from '@/services/cycleSummary.types';
 import { MboSourceLine } from './MboSourceLine';
 
 type Scope = { group: MboGroup; cycle: MboGroup['cycles'][number] };
@@ -99,9 +100,12 @@ export function MboCycleFigures({ group, cycle }: Scope) {
   const open =
     metadata.data?.cycle.state === 'open' ||
     metadata.data?.cycle.state === 'not-started';
-  let fallbackKind: 'lump-sum' | 'open-per-proposal' | 'closed-per-proposal' =
-    'closed-per-proposal';
-  if (group.fundingSummary?.model === 'lump-sum') fallbackKind = 'lump-sum';
+  let fallbackKind: CycleSummary['kind'] = 'closed-per-proposal';
+  // Only a record of past payments has cycles and no funding model.
+  if (group.fundingSummary?.state === 'not-applicable')
+    fallbackKind = 'historical-record';
+  else if (group.fundingSummary?.model === 'lump-sum')
+    fallbackKind = 'lump-sum';
   else if (open) fallbackKind = 'open-per-proposal';
   let summaryStatus = '';
   if (summary.isError) summaryStatus = t('cycleSummaryUnavailable');
@@ -190,8 +194,8 @@ export function MboCycleSources({ group, cycle }: Scope) {
   const trigger = useRef<HTMLButtonElement>(null);
   const rows = query.isError ? [] : (query.data?.bySource ?? []);
   const returns =
-    query.data?.kind !== 'open-per-proposal'
-      ? query.data?.cards.returnedToTreasury
+    query.data && 'returnedToTreasury' in query.data.cards
+      ? query.data.cards.returnedToTreasury
       : undefined;
   let sourceStatus = t(rows.length ? 'comparisonScope' : 'noComparison');
   if (query.isError) sourceStatus = t('comparisonUnavailable');

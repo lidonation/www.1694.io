@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import {
   changeProposalScope,
   correctedProposalAddress,
-  dropsPollSort,
+  dropsSort,
   proposalQuery,
   resolveProposalScope,
 } from '@/lib/proposalScope';
@@ -67,10 +67,10 @@ test('poll-only sorts are explicitly removed for non-poll groups rather than pro
 });
 
 test('poll-sort compatibility follows the target group and the last-value query reader', () => {
-  expect(dropsPollSort('pollResponses', { mechanism: committee })).toBe(true);
-  expect(dropsPollSort('pollResponses', { mechanism: poll })).toBe(false);
-  expect(dropsPollSort('budget', { mechanism: committee })).toBe(false);
-  expect(dropsPollSort('pollYesShare', undefined)).toBe(true);
+  expect(dropsSort('pollResponses', { mechanism: committee })).toBe(true);
+  expect(dropsSort('pollResponses', { mechanism: poll })).toBe(false);
+  expect(dropsSort('budget', { mechanism: committee })).toBe(false);
+  expect(dropsSort('pollYesShare', undefined)).toBe(true);
   expect(
     proposalQuery({ group: ['old', 'new'], search: '', page: undefined }),
   ).toBe('group=new&search=');

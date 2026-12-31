@@ -268,11 +268,329 @@
     "correction": {
       "corrected": false,
       "requestedCycle": null,
-      "cycle": null
+      "cycle": "2024"
     },
     "process": {
-      "status": "no-process",
-      "reason": "This is a closed record of payments made before governance. It is no organisation, and nobody can ask it for money."
+      "status": "published",
+      "fundingModel": "not-applicable",
+      "mechanism": {
+        "kind": "genesis-keys",
+        "title": "Approved by genesis keys, no governance vote",
+        "how": "Before governance, ada left the treasury or the reserves with a certificate in a transaction. Holders of the genesis keys signed it.",
+        "passed": "At least five of the seven genesis keys had to sign.",
+        "recordedAt": [
+          {
+            "label": "Shelley genesis file: seven keys, and five needed",
+            "url": "https://book.world.dev.cardano.org/environments/mainnet/shelley-genesis.json"
+          }
+        ]
+      },
+      "cycles": [
+        {
+          "slug": "2024",
+          "label": "2024",
+          "position": 4,
+          "round": "record",
+          "state": "closed",
+          "stale": false,
+          "pollThreshold": null,
+          "startDate": "2024-03-06",
+          "endDate": "2024-07-03",
+          "dateMeaning": "The days of the first and the last payment.",
+          "steps": [
+            {
+              "position": 1,
+              "key": "signed",
+              "label": "Signed by genesis keys",
+              "where": "on-chain",
+              "detail": "At least five of the seven genesis keys signed each transaction. There was no governance vote."
+            },
+            {
+              "position": 2,
+              "key": "paid",
+              "label": "Paid to reward accounts",
+              "where": "on-chain",
+              "detail": "The ledger paid at the end of the epoch, so the money could be spent from the next one."
+            }
+          ],
+          "sources": [
+            {
+              "key": "cip1694",
+              "label": "CIP-1694: how ada left the treasury before governance",
+              "url": "https://cips.cardano.org/cip/CIP-1694",
+              "readAt": "2026-12-31",
+              "parts": ["identity"]
+            },
+            {
+              "key": "genesis",
+              "label": "Shelley genesis file: genesis keys and the number that must sign",
+              "url": "https://book.world.dev.cardano.org/environments/mainnet/shelley-genesis.json",
+              "readAt": "2026-12-31",
+              "parts": ["mechanism"]
+            },
+            {
+              "key": "koios",
+              "label": "Koios public API: transactions, certificates and rewards",
+              "url": "https://api.koios.rest",
+              "readAt": "2026-12-31",
+              "parts": ["withdrawals"]
+            }
+          ],
+          "evidence": [
+            {
+              "path": "dates",
+              "mark": "verified",
+              "sources": ["koios"],
+              "note": "The times of the transactions on the chain."
+            }
+          ],
+          "hasRecords": true
+        },
+        {
+          "slug": "2023",
+          "label": "2023",
+          "position": 3,
+          "round": "record",
+          "state": "closed",
+          "stale": false,
+          "pollThreshold": null,
+          "startDate": "2023-05-02",
+          "endDate": "2023-10-09",
+          "dateMeaning": "The days of the first and the last payment.",
+          "steps": [
+            {
+              "position": 1,
+              "key": "signed",
+              "label": "Signed by genesis keys",
+              "where": "on-chain",
+              "detail": "At least five of the seven genesis keys signed each transaction. There was no governance vote."
+            },
+            {
+              "position": 2,
+              "key": "paid",
+              "label": "Paid to reward accounts",
+              "where": "on-chain",
+              "detail": "The ledger paid at the end of the epoch, so the money could be spent from the next one."
+            }
+          ],
+          "sources": [
+            {
+              "key": "cip1694",
+              "label": "CIP-1694: how ada left the treasury before governance",
+              "url": "https://cips.cardano.org/cip/CIP-1694",
+              "readAt": "2026-12-31",
+              "parts": ["identity"]
+            },
+            {
+              "key": "genesis",
+              "label": "Shelley genesis file: genesis keys and the number that must sign",
+              "url": "https://book.world.dev.cardano.org/environments/mainnet/shelley-genesis.json",
+              "readAt": "2026-12-31",
+              "parts": ["mechanism"]
+            },
+            {
+              "key": "koios",
+              "label": "Koios public API: transactions, certificates and rewards",
+              "url": "https://api.koios.rest",
+              "readAt": "2026-12-31",
+              "parts": ["withdrawals"]
+            }
+          ],
+          "evidence": [
+            {
+              "path": "dates",
+              "mark": "verified",
+              "sources": ["koios"],
+              "note": "The times of the transactions on the chain."
+            }
+          ],
+          "hasRecords": true
+        },
+        {
+          "slug": "2022",
+          "label": "2022",
+          "position": 2,
+          "round": "record",
+          "state": "closed",
+          "stale": false,
+          "pollThreshold": null,
+          "startDate": "2022-02-10",
+          "endDate": "2022-11-08",
+          "dateMeaning": "The days of the first and the last payment.",
+          "steps": [
+            {
+              "position": 1,
+              "key": "signed",
+              "label": "Signed by genesis keys",
+              "where": "on-chain",
+              "detail": "At least five of the seven genesis keys signed each transaction. There was no governance vote."
+            },
+            {
+              "position": 2,
+              "key": "paid",
+              "label": "Paid to reward accounts",
+              "where": "on-chain",
+              "detail": "The ledger paid at the end of the epoch, so the money could be spent from the next one."
+            }
+          ],
+          "sources": [
+            {
+              "key": "cip1694",
+              "label": "CIP-1694: how ada left the treasury before governance",
+              "url": "https://cips.cardano.org/cip/CIP-1694",
+              "readAt": "2026-12-31",
+              "parts": ["identity"]
+            },
+            {
+              "key": "genesis",
+              "label": "Shelley genesis file: genesis keys and the number that must sign",
+              "url": "https://book.world.dev.cardano.org/environments/mainnet/shelley-genesis.json",
+              "readAt": "2026-12-31",
+              "parts": ["mechanism"]
+            },
+            {
+              "key": "koios",
+              "label": "Koios public API: transactions, certificates and rewards",
+              "url": "https://api.koios.rest",
+              "readAt": "2026-12-31",
+              "parts": ["withdrawals"]
+            }
+          ],
+          "evidence": [
+            {
+              "path": "dates",
+              "mark": "verified",
+              "sources": ["koios"],
+              "note": "The times of the transactions on the chain."
+            }
+          ],
+          "hasRecords": true
+        },
+        {
+          "slug": "2021",
+          "label": "2021",
+          "position": 1,
+          "round": "record",
+          "state": "closed",
+          "stale": false,
+          "pollThreshold": null,
+          "startDate": "2021-01-11",
+          "endDate": "2021-11-04",
+          "dateMeaning": "The days of the first and the last payment.",
+          "steps": [
+            {
+              "position": 1,
+              "key": "signed",
+              "label": "Signed by genesis keys",
+              "where": "on-chain",
+              "detail": "At least five of the seven genesis keys signed each transaction. There was no governance vote."
+            },
+            {
+              "position": 2,
+              "key": "paid",
+              "label": "Paid to reward accounts",
+              "where": "on-chain",
+              "detail": "The ledger paid at the end of the epoch, so the money could be spent from the next one."
+            }
+          ],
+          "sources": [
+            {
+              "key": "cip1694",
+              "label": "CIP-1694: how ada left the treasury before governance",
+              "url": "https://cips.cardano.org/cip/CIP-1694",
+              "readAt": "2026-12-31",
+              "parts": ["identity"]
+            },
+            {
+              "key": "genesis",
+              "label": "Shelley genesis file: genesis keys and the number that must sign",
+              "url": "https://book.world.dev.cardano.org/environments/mainnet/shelley-genesis.json",
+              "readAt": "2026-12-31",
+              "parts": ["mechanism"]
+            },
+            {
+              "key": "koios",
+              "label": "Koios public API: transactions, certificates and rewards",
+              "url": "https://api.koios.rest",
+              "readAt": "2026-12-31",
+              "parts": ["withdrawals"]
+            }
+          ],
+          "evidence": [
+            {
+              "path": "dates",
+              "mark": "verified",
+              "sources": ["koios"],
+              "note": "The times of the transactions on the chain."
+            }
+          ],
+          "hasRecords": true
+        },
+        {
+          "slug": "reserves",
+          "label": "Reserves, 2020 to 2021",
+          "position": 0,
+          "round": "record",
+          "state": "closed",
+          "stale": false,
+          "pollThreshold": null,
+          "startDate": "2020-07-30",
+          "endDate": "2021-10-23",
+          "dateMeaning": "The days of the first and the last payment.",
+          "steps": [
+            {
+              "position": 1,
+              "key": "signed",
+              "label": "Signed by genesis keys",
+              "where": "on-chain",
+              "detail": "At least five of the seven genesis keys signed each transaction. There was no governance vote."
+            },
+            {
+              "position": 2,
+              "key": "paid",
+              "label": "Paid to reward accounts",
+              "where": "on-chain",
+              "detail": "The ledger paid at the end of the epoch, so the money could be spent from the next one."
+            }
+          ],
+          "sources": [
+            {
+              "key": "cip1694",
+              "label": "CIP-1694: how ada left the treasury before governance",
+              "url": "https://cips.cardano.org/cip/CIP-1694",
+              "readAt": "2026-12-31",
+              "parts": ["identity"]
+            },
+            {
+              "key": "genesis",
+              "label": "Shelley genesis file: genesis keys and the number that must sign",
+              "url": "https://book.world.dev.cardano.org/environments/mainnet/shelley-genesis.json",
+              "readAt": "2026-12-31",
+              "parts": ["mechanism"]
+            },
+            {
+              "key": "koios",
+              "label": "Koios public API: transactions, certificates and rewards",
+              "url": "https://api.koios.rest",
+              "readAt": "2026-12-31",
+              "parts": ["withdrawals"]
+            }
+          ],
+          "evidence": [
+            {
+              "path": "dates",
+              "mark": "verified",
+              "sources": ["koios"],
+              "note": "The times of the transactions on the chain."
+            }
+          ],
+          "hasRecords": true
+        }
+      ],
+      "defaultCycle": "2024",
+      "selectedCycle": "2024",
+      "budgetRecords": "/cardano-governance-proposals?group=mir-withdrawals&cycle=2024",
+      "participation": null
     },
     "ownWork": {
       "status": "not-applicable",
@@ -416,6 +734,8 @@
             "url": "https://api.koios.rest",
             "readAt": "2026-12-31"
           },
+          "firstTransactionAt": "2022-11-08T19:07:29Z",
+          "lastTransactionAt": "2022-11-08T19:07:29Z",
           "transactionCount": 1
         },
         "title": "Transfer, epoch 374",
@@ -667,5 +987,627 @@
         "readAt": "2026-12-31"
       }
     ]
+  },
+  "rows": [
+    {
+      "id": "mir-treasury-374-round",
+      "kind": "award",
+      "mirWithdrawal": {
+        "pot": "treasury",
+        "epoch": 374,
+        "kind": "round",
+        "test": false,
+        "spendableEpoch": 375,
+        "certified": "5530456602645",
+        "paid": "5530456602645",
+        "notPaid": null,
+        "recipients": {
+          "count": 8420,
+          "smallest": "1410902",
+          "median": "38554382",
+          "largest": "207597500546"
+        },
+        "wallets": [],
+        "potBalance": {
+          "before": {
+            "epoch": 374,
+            "lovelace": "1090284059434660"
+          },
+          "after": {
+            "epoch": 375,
+            "lovelace": "1056673748569830"
+          }
+        },
+        "notes": [
+          {
+            "text": "{\"0\":{\"catalyst\":\"seed-fund9\"}}",
+            "transactions": 43
+          }
+        ],
+        "signedBy": [
+          {
+            "key": "162f94554ac8c225383a2248c245659eda870eaa82d0ef25fc7dcd82",
+            "holder": null
+          },
+          {
+            "key": "60baee25cbc90047e83fd01e1e57dc0b06d3d0cb150d0ab40bbfead1",
+            "holder": null
+          },
+          {
+            "key": "ad5463153dc3d24b9ff133e46136028bdc1edbb897f5a7cf1b37950c",
+            "holder": null
+          },
+          {
+            "key": "b9547b8a57656539a8d9bc42c008e38d9c8bd9c8adbb1e73ad529497",
+            "holder": null
+          },
+          {
+            "key": "f7b341c14cd58fca4195a9b278cce1ef402dc0e06deb77e543cd1757",
+            "holder": null
+          }
+        ],
+        "source": {
+          "name": "Koios public API",
+          "url": "https://api.koios.rest",
+          "readAt": "2026-12-31"
+        },
+        "firstTransactionAt": "2022-11-08T19:46:53Z",
+        "lastTransactionAt": "2022-11-08T19:50:46Z",
+        "transactionCount": 43
+      },
+      "title": "Small payments, epoch 374",
+      "vendor": null,
+      "requested": {
+        "availability": "not applicable",
+        "reason": "Nobody asked for a MIR withdrawal in a proposal."
+      },
+      "awarded": {
+        "availability": "not applicable",
+        "reason": "No vote awarded a MIR withdrawal."
+      },
+      "paid": {
+        "availability": "not applicable",
+        "reason": "The amounts are in the record of the withdrawal."
+      },
+      "reachedSteps": ["signed", "paid"],
+      "statusEvidence": {
+        "mark": "verified",
+        "note": "Read from the chain."
+      },
+      "action": null,
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "filters": {
+        "pot": ["treasury"],
+        "purpose": ["not-confirmed"]
+      },
+      "poll": null,
+      "updatedAt": null,
+      "paymentLabel": null,
+      "group": "mir-withdrawals",
+      "cycle": "2022",
+      "status": {
+        "key": "paid",
+        "label": "Paid to reward accounts",
+        "mark": "verified",
+        "note": "Read from the chain."
+      },
+      "entity": null
+    },
+    {
+      "id": "mir-reserves-298-transfer",
+      "kind": "award",
+      "mirWithdrawal": {
+        "pot": "reserves",
+        "epoch": 298,
+        "kind": "transfer",
+        "test": false,
+        "spendableEpoch": 299,
+        "certified": "318199980000000",
+        "paid": "318199980000000",
+        "notPaid": null,
+        "recipients": {
+          "count": 6,
+          "smallest": "27099990000000",
+          "median": "66000000000000",
+          "largest": "66000000000000"
+        },
+        "wallets": [
+          {
+            "stakeAddress": "stake1u80y77jjfcdymt38amg3na9w4p4d89ffw66xqsspdwsa2sqt8epdn",
+            "paid": "66000000000000"
+          },
+          {
+            "stakeAddress": "stake1u887jrylddch0vh4d2kx72h2ax8t7aeq49zvmry4g9wcj4g3gty8j",
+            "paid": "27099990000000"
+          },
+          {
+            "stakeAddress": "stake1u8kgcfdpefrnf5570v47manyyg85jshlrg4p2hrsx3wdspccdda8v",
+            "paid": "66000000000000"
+          },
+          {
+            "stakeAddress": "stake1u9mymn640v59n3mwyfdsg5t6yu34ut9ufvynavsn0ey40ugqdj6lh",
+            "paid": "27099990000000"
+          },
+          {
+            "stakeAddress": "stake1uy86sf5xrzcpg2ncddkzz6z2ca2m59qsnu4qxar08g9rvkgwkpjjv",
+            "paid": "66000000000000"
+          },
+          {
+            "stakeAddress": "stake1uykws5pmwjxktdhlkz0pac3cu2guw6fjys2zaanmdew6xrs5lgv4n",
+            "paid": "66000000000000"
+          }
+        ],
+        "potBalance": {
+          "before": {
+            "epoch": 298,
+            "lovelace": "11684019538729705"
+          },
+          "after": {
+            "epoch": 299,
+            "lovelace": "11343887069673499"
+          }
+        },
+        "notes": [
+          {
+            "text": "{\"0\":{\"presale-escrow\":\"Moved from reserves to ada pre-sale redemption escrow\"}}",
+            "transactions": 1
+          }
+        ],
+        "signedBy": [
+          {
+            "key": "162f94554ac8c225383a2248c245659eda870eaa82d0ef25fc7dcd82",
+            "holder": null
+          },
+          {
+            "key": "2075a095b3c844a29c24317a94a643ab8e22d54a3a3a72a420260af6",
+            "holder": null
+          },
+          {
+            "key": "268cfc0b89e910ead22e0ade91493d8212f53f3e2164b2e4bef0819b",
+            "holder": null
+          },
+          {
+            "key": "60baee25cbc90047e83fd01e1e57dc0b06d3d0cb150d0ab40bbfead1",
+            "holder": null
+          },
+          {
+            "key": "ad5463153dc3d24b9ff133e46136028bdc1edbb897f5a7cf1b37950c",
+            "holder": null
+          },
+          {
+            "key": "b9547b8a57656539a8d9bc42c008e38d9c8bd9c8adbb1e73ad529497",
+            "holder": null
+          },
+          {
+            "key": "f7b341c14cd58fca4195a9b278cce1ef402dc0e06deb77e543cd1757",
+            "holder": null
+          }
+        ],
+        "source": {
+          "name": "Koios public API",
+          "url": "https://api.koios.rest",
+          "readAt": "2026-12-31"
+        },
+        "firstTransactionAt": "2021-10-23T14:33:03Z",
+        "lastTransactionAt": "2021-10-23T14:33:03Z",
+        "transactionCount": 1
+      },
+      "title": "Payments to six wallets, epoch 298",
+      "vendor": null,
+      "requested": {
+        "availability": "not applicable",
+        "reason": "Nobody asked for a MIR withdrawal in a proposal."
+      },
+      "awarded": {
+        "availability": "not applicable",
+        "reason": "No vote awarded a MIR withdrawal."
+      },
+      "paid": {
+        "availability": "not applicable",
+        "reason": "The amounts are in the record of the withdrawal."
+      },
+      "reachedSteps": ["signed", "paid"],
+      "statusEvidence": {
+        "mark": "verified",
+        "note": "Read from the chain."
+      },
+      "action": null,
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "filters": {
+        "pot": ["reserves"],
+        "purpose": ["not-confirmed"]
+      },
+      "poll": null,
+      "updatedAt": null,
+      "paymentLabel": null,
+      "group": "mir-withdrawals",
+      "cycle": "reserves",
+      "status": {
+        "key": "paid",
+        "label": "Paid to reward accounts",
+        "mark": "verified",
+        "note": "Read from the chain."
+      },
+      "entity": null
+    },
+    {
+      "id": "mir-reserves-297-round",
+      "kind": "award",
+      "mirWithdrawal": {
+        "pot": "reserves",
+        "epoch": 297,
+        "kind": "round",
+        "test": true,
+        "spendableEpoch": 298,
+        "certified": "600000000",
+        "paid": "600000000",
+        "notPaid": null,
+        "recipients": {
+          "count": 6,
+          "smallest": "100000000",
+          "median": "100000000",
+          "largest": "100000000"
+        },
+        "wallets": [],
+        "potBalance": {
+          "before": {
+            "epoch": 297,
+            "lovelace": "11705653358398389"
+          },
+          "after": {
+            "epoch": 298,
+            "lovelace": "11684019538729705"
+          }
+        },
+        "notes": [
+          {
+            "text": "{\"0\":{\"presale-escrow\":\"Moved from reserves to ada pre-sale redemption escrow\"}}",
+            "transactions": 1
+          }
+        ],
+        "signedBy": [
+          {
+            "key": "162f94554ac8c225383a2248c245659eda870eaa82d0ef25fc7dcd82",
+            "holder": null
+          },
+          {
+            "key": "2075a095b3c844a29c24317a94a643ab8e22d54a3a3a72a420260af6",
+            "holder": null
+          },
+          {
+            "key": "268cfc0b89e910ead22e0ade91493d8212f53f3e2164b2e4bef0819b",
+            "holder": null
+          },
+          {
+            "key": "60baee25cbc90047e83fd01e1e57dc0b06d3d0cb150d0ab40bbfead1",
+            "holder": null
+          },
+          {
+            "key": "ad5463153dc3d24b9ff133e46136028bdc1edbb897f5a7cf1b37950c",
+            "holder": null
+          },
+          {
+            "key": "b9547b8a57656539a8d9bc42c008e38d9c8bd9c8adbb1e73ad529497",
+            "holder": null
+          },
+          {
+            "key": "f7b341c14cd58fca4195a9b278cce1ef402dc0e06deb77e543cd1757",
+            "holder": null
+          }
+        ],
+        "source": {
+          "name": "Koios public API",
+          "url": "https://api.koios.rest",
+          "readAt": "2026-12-31"
+        },
+        "firstTransactionAt": "2021-10-19T18:53:20Z",
+        "lastTransactionAt": "2021-10-19T18:53:20Z",
+        "transactionCount": 1
+      },
+      "title": "Small payments, epoch 297",
+      "vendor": null,
+      "requested": {
+        "availability": "not applicable",
+        "reason": "Nobody asked for a MIR withdrawal in a proposal."
+      },
+      "awarded": {
+        "availability": "not applicable",
+        "reason": "No vote awarded a MIR withdrawal."
+      },
+      "paid": {
+        "availability": "not applicable",
+        "reason": "The amounts are in the record of the withdrawal."
+      },
+      "reachedSteps": ["signed", "paid"],
+      "statusEvidence": {
+        "mark": "verified",
+        "note": "Read from the chain."
+      },
+      "action": null,
+      "recipientAddress": null,
+      "distributionTransaction": null,
+      "filters": {
+        "pot": ["reserves"],
+        "purpose": ["not-confirmed"]
+      },
+      "poll": null,
+      "updatedAt": null,
+      "paymentLabel": null,
+      "group": "mir-withdrawals",
+      "cycle": "reserves",
+      "status": {
+        "key": "paid",
+        "label": "Paid to reward accounts",
+        "mark": "verified",
+        "note": "Read from the chain."
+      },
+      "entity": null
+    }
+  ],
+  "cycle": {
+    "group": {
+      "slug": "mir-withdrawals",
+      "position": 5,
+      "kind": "Group",
+      "logo": null,
+      "name": "MIR withdrawals",
+      "aliases": [
+        "Move Instantaneous Rewards",
+        "Treasury payments before governance"
+      ],
+      "filters": [
+        {
+          "key": "purpose",
+          "label": "Purpose",
+          "values": [
+            {
+              "label": "Project Catalyst",
+              "value": "project-catalyst"
+            },
+            {
+              "label": "Other confirmed purpose",
+              "value": "other"
+            },
+            {
+              "label": "Purpose not confirmed",
+              "value": "not-confirmed"
+            }
+          ]
+        },
+        {
+          "key": "pot",
+          "label": "Pot",
+          "values": [
+            {
+              "label": "Treasury",
+              "value": "treasury"
+            },
+            {
+              "label": "Reserves",
+              "value": "reserves"
+            }
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "key": "cip1694",
+          "url": "https://cips.cardano.org/cip/CIP-1694",
+          "label": "CIP-1694: how ada left the treasury before governance",
+          "parts": ["identity"],
+          "readAt": "2026-12-31"
+        },
+        {
+          "key": "genesis",
+          "url": "https://book.world.dev.cardano.org/environments/mainnet/shelley-genesis.json",
+          "label": "Shelley genesis file: genesis keys and the number that must sign",
+          "parts": ["mechanism"],
+          "readAt": "2026-12-31"
+        },
+        {
+          "key": "koios",
+          "url": "https://api.koios.rest",
+          "label": "Koios public API: transactions, certificates and rewards",
+          "parts": ["withdrawals"],
+          "readAt": "2026-12-31"
+        }
+      ],
+      "evidence": [
+        {
+          "mark": "verified",
+          "note": "The certificates and the two pots they paid from.",
+          "path": "identitySource",
+          "sources": ["cip1694"]
+        },
+        {
+          "mark": "derived",
+          "note": "A record of past payments has no role in funding.",
+          "path": "fundingRoles",
+          "sources": ["cip1694"]
+        },
+        {
+          "mark": "verified",
+          "note": "The genesis file asks for five of seven keys, and every transaction has at least five.",
+          "path": "mechanism",
+          "sources": ["genesis", "koios"]
+        }
+      ],
+      "kindLabel": "Historical record",
+      "mechanism": {
+        "how": "Before governance, ada left the treasury or the reserves with a certificate in a transaction. Holders of the genesis keys signed it.",
+        "kind": "genesis-keys",
+        "title": "Approved by genesis keys, no governance vote",
+        "passed": "At least five of the seven genesis keys had to sign.",
+        "recordedAt": [
+          {
+            "url": "https://book.world.dev.cardano.org/environments/mainnet/shelley-genesis.json",
+            "label": "Shelley genesis file: seven keys, and five needed"
+          }
+        ]
+      },
+      "description": "Payments made with Move Instantaneous Rewards (MIR) certificates, before DReps could vote. Genesis keys approved them, with no governance vote. Payments from the treasury and from the reserves are kept apart.",
+      "officialUrl": null,
+      "fundingModel": "not-applicable",
+      "fundingRoles": {
+        "recipient": {
+          "status": "none",
+          "evidence": [
+            {
+              "url": "https://cips.cardano.org/cip/CIP-1694",
+              "note": "MIR certificates are a mechanism of the ledger. The record received nothing.",
+              "readAt": "2026-12-31"
+            }
+          ]
+        },
+        "administrator": {
+          "status": "none",
+          "evidence": [
+            {
+              "url": "https://cips.cardano.org/cip/CIP-1694",
+              "note": "MIR certificates are a mechanism of the ledger. The record manages no money.",
+              "readAt": "2026-12-31"
+            }
+          ]
+        }
+      },
+      "participation": null,
+      "relationships": [],
+      "identitySource": {
+        "url": "https://cips.cardano.org/cip/CIP-1694",
+        "note": "Says that MIR certificates moved ada out of the treasury and the reserves before CIP-1694.",
+        "readAt": "2026-12-31"
+      },
+      "reportedFigures": [],
+      "fundingModelReason": "This is a closed record of payments made before governance. It is no organisation, and nobody can ask it for money.",
+      "relatedOrganisation": null
+    },
+    "cycle": {
+      "groupSlug": "mir-withdrawals",
+      "slug": "2024",
+      "position": 4,
+      "startDate": "2024-03-06",
+      "endDate": "2024-07-03",
+      "label": "2024",
+      "round": "record",
+      "stale": false,
+      "state": "closed",
+      "steps": [
+        {
+          "key": "signed",
+          "label": "Signed by genesis keys",
+          "where": "on-chain",
+          "detail": "At least five of the seven genesis keys signed each transaction. There was no governance vote.",
+          "position": 1
+        },
+        {
+          "key": "paid",
+          "label": "Paid to reward accounts",
+          "where": "on-chain",
+          "detail": "The ledger paid at the end of the epoch, so the money could be spent from the next one.",
+          "position": 2
+        }
+      ],
+      "sources": [
+        {
+          "key": "cip1694",
+          "url": "https://cips.cardano.org/cip/CIP-1694",
+          "label": "CIP-1694: how ada left the treasury before governance",
+          "parts": ["identity"],
+          "readAt": "2026-12-31"
+        },
+        {
+          "key": "genesis",
+          "url": "https://book.world.dev.cardano.org/environments/mainnet/shelley-genesis.json",
+          "label": "Shelley genesis file: genesis keys and the number that must sign",
+          "parts": ["mechanism"],
+          "readAt": "2026-12-31"
+        },
+        {
+          "key": "koios",
+          "url": "https://api.koios.rest",
+          "label": "Koios public API: transactions, certificates and rewards",
+          "parts": ["withdrawals"],
+          "readAt": "2026-12-31"
+        }
+      ],
+      "evidence": [
+        {
+          "mark": "verified",
+          "note": "The times of the transactions on the chain.",
+          "path": "dates",
+          "sources": ["koios"]
+        }
+      ],
+      "dateMeaning": "The days of the first and the last payment.",
+      "pollThreshold": null,
+      "mandateActionId": null,
+      "reportedFigures": [],
+      "actions": [],
+      "snapshot": null
+    }
+  },
+  "summaries": {
+    "2024": {
+      "group": "mir-withdrawals",
+      "cycle": "2024",
+      "bySource": [],
+      "series": {},
+      "reading": null,
+      "contracts": [],
+      "kind": "historical-record",
+      "cards": {
+        "pot": "treasury",
+        "paid": {
+          "state": "measured",
+          "source": {
+            "url": "https://api.koios.rest",
+            "name": "Koios public API",
+            "readAt": "2026-12-31"
+          },
+          "value": "154280000000000"
+        },
+        "withdrawals": {
+          "state": "measured",
+          "source": {
+            "url": "https://api.koios.rest",
+            "name": "Koios public API",
+            "readAt": "2026-12-31"
+          },
+          "value": 2
+        }
+      }
+    },
+    "reserves": {
+      "group": "mir-withdrawals",
+      "cycle": "reserves",
+      "bySource": [],
+      "series": {},
+      "reading": null,
+      "contracts": [],
+      "kind": "historical-record",
+      "cards": {
+        "pot": "reserves",
+        "paid": {
+          "state": "measured",
+          "source": {
+            "url": "https://api.koios.rest",
+            "name": "Koios public API",
+            "readAt": "2026-12-31"
+          },
+          "value": "913000590686688"
+        },
+        "withdrawals": {
+          "state": "measured",
+          "source": {
+            "url": "https://api.koios.rest",
+            "name": "Koios public API",
+            "readAt": "2026-12-31"
+          },
+          "value": 4
+        }
+      }
+    }
   }
 }
