@@ -14,7 +14,14 @@ export const entitiesQuerySchema = z
     limit: pageSize(ENTITIES_PAGE_SIZE),
     /** `proposals` counts governance actions and off-chain proposals together. */
     sort: z
-      .enum(['name', 'proposals', 'received', 'administered', ...FIGURE_SORTS])
+      .enum([
+        'name',
+        'proposals',
+        'off-chain-proposals',
+        'received',
+        'administered',
+        ...FIGURE_SORTS,
+      ])
       .catch('awarded'),
     /** Without it, names run A to Z and everything else starts with the most. */
     dir: z.enum(['asc', 'desc']).optional(),

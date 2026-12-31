@@ -54,6 +54,7 @@ describe('entity directory query', () => {
   it.each([
     'name',
     'proposals',
+    'off-chain-proposals',
     'awarded',
     'paid',
     'received',

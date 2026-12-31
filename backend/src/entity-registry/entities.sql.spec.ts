@@ -420,6 +420,29 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
       'ent-sort-a',
     ]);
   });
+  it('sorts by off-chain proposals alone, without the governance actions `proposals` adds', async () => {
+    await add('ent_sort_a', 'Sort Alpha');
+    await add('ent_sort_b', 'Sort Bravo');
+    await tieActions('ent_sort_a', 3);
+    await runner.query(
+      `INSERT INTO entity_proposals(entity_id,network,proposal_source,proposal_id,basis,recorded_on,evidence)
+        VALUES('ent_sort_b','mainnet','fixture','1','public_record','2026-12-02','fixture')`,
+    );
+    const order = async (query: Record<string, string>) =>
+      (await list({ q: 'Sort', ...query })).data.map((row) => row.slug);
+    expect(await order({ sort: 'proposals' })).toEqual([
+      'ent-sort-a',
+      'ent-sort-b',
+    ]);
+    expect(await order({ sort: 'off-chain-proposals' })).toEqual([
+      'ent-sort-b',
+      'ent-sort-a',
+    ]);
+    expect(await order({ sort: 'off-chain-proposals', dir: 'asc' })).toEqual([
+      'ent-sort-a',
+      'ent-sort-b',
+    ]);
+  });
   it('adds Project Catalyst to the awarded totals and their order', async () => {
     await add('ent_all_a', 'Every Alpha');
     await add('ent_all_b', 'Every Bravo');
