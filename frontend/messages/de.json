@@ -5275,6 +5275,65 @@
       "return-shared-by-group": "Die Rücksendeadresse wird von einer Fördergruppe gemeinsam genutzt.",
       "mixed-currencies": "Diese Beträge verwenden unterschiedliche Währungen.",
       "shared-between-entities": "Diese Mittel werden von mehreren Organisationen gemeinsam genutzt."
+    },
+    "view": {
+      "label": "Ansicht",
+      "cards": "Karten",
+      "table": "Tabelle"
+    },
+    "table": {
+      "columns": {
+        "name": "Bezeichnung",
+        "kind": "Art",
+        "paid": "Bisher ausgezahlt",
+        "sources": "Finanzierungsquellen",
+        "received": "Erhaltene Aktionen",
+        "administered": "Verwaltete Aktionen",
+        "proposals": "Vorschläge",
+        "lastAward": "Letzte Bewilligung",
+        "profile": "Profil"
+      },
+      "orders": {
+        "awarded": {
+          "desc": "Meiste bewilligte {currency, select, ADA {Ada} other {{currency}}} zuerst",
+          "asc": "Wenigste bewilligte {currency, select, ADA {Ada} other {{currency}}} zuerst"
+        },
+        "paid": {
+          "desc": "Meiste ausgezahlte {currency, select, ADA {Ada} other {{currency}}} zuerst",
+          "asc": "Wenigste ausgezahlte {currency, select, ADA {Ada} other {{currency}}} zuerst"
+        },
+        "name": {
+          "desc": "Name: Z bis A",
+          "asc": "Name: A bis Z"
+        },
+        "received": {
+          "desc": "Meiste erhaltene Aktionen zuerst",
+          "asc": "Wenigste erhaltene Aktionen zuerst"
+        },
+        "administered": {
+          "desc": "Meiste verwaltete Aktionen zuerst",
+          "asc": "Wenigste verwaltete Aktionen zuerst"
+        },
+        "proposals": {
+          "desc": "Meiste Vorschläge zuerst",
+          "asc": "Wenigste Vorschläge zuerst"
+        },
+        "last-award": {
+          "desc": "Neueste Bewilligung zuerst",
+          "asc": "Älteste Bewilligung zuerst"
+        }
+      },
+      "onGroupPage": "Auf der Gruppenseite",
+      "noDate": "Kein Datum",
+      "noSource": "Keine erfasst",
+      "moreSources": "und {count, number} weitere",
+      "moreFigures": "Mehr Zahlen",
+      "fewerFigures": "Weniger Zahlen",
+      "moreFiguresOf": "Mehr Zahlen zu {name}",
+      "fewerFiguresOf": "Weniger Zahlen zu {name}",
+      "unreadTitle": "{sources}: nicht lesbar",
+      "unreadBody": "Die Bewilligungen aus {count, plural, one {dieser Quelle} other {diesen Quellen}} fehlen. Die anderen Finanzierungsquellen sind vollständig.",
+      "sortedIn": "Bewilligte und ausgezahlte Beträge sind nach {currency} sortiert."
     }
   },
   "entityProfile": {

@@ -14,6 +14,7 @@ export const entitiesSql = `WITH names AS MATERIALIZED (
   SELECT *,ROW_NUMBER() OVER (ORDER BY CASE $6
       WHEN 'proposals' THEN (SELECT count(*) FROM entity_governance_actions a WHERE a.entity_id=f.id)
         +(SELECT count(*) FROM entity_proposals o WHERE o.entity_id=f.id)
+      WHEN 'off-chain-proposals' THEN (SELECT count(*) FROM entity_proposals o WHERE o.entity_id=f.id)
       WHEN 'received' THEN (SELECT count(*) FROM entity_governance_actions a WHERE a.entity_id=f.id AND a.role='recipient')
       WHEN 'administered' THEN (SELECT count(*) FROM entity_governance_actions a WHERE a.entity_id=f.id AND a.role='administrator')
     END * CASE $7 WHEN 'asc' THEN 1 ELSE -1 END,

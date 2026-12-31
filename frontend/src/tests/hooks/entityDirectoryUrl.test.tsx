@@ -53,3 +53,28 @@ test('canonical replacement retains its dropped-key notice and never restores di
   expect(read).not.toHaveBeenCalled();
   read.mockRestore();
 });
+test('the table view survives a search, a filter, a sort, Back and a reload', () => {
+  nav.current = 'view=table';
+  const { result, rerender } = renderHook(useEntityDirectoryUrl);
+  const follow = (query: string) => {
+    nav.current = query;
+    rerender();
+    expect(result.current.state.view).toBe('table');
+  };
+  act(() => result.current.write({ q: 'Ada' }));
+  follow('view=table&q=Ada');
+  act(() => result.current.write({ kind: 'company' }));
+  follow('view=table&q=Ada&kind=company');
+  act(() => result.current.write({ sort: 'last-award', dir: 'asc' }));
+  expect(nav.router.push).toHaveBeenLastCalledWith(
+    '/en/cardano-treasury-funded-entities?view=table&q=Ada&kind=company&sort=last-award&dir=asc',
+    { scroll: false },
+  );
+  follow('view=table&q=Ada&kind=company&sort=last-award&dir=asc');
+  follow('view=table&q=Ada&kind=company');
+  expect(renderHook(useEntityDirectoryUrl).result.current).toMatchObject({
+    state: { view: 'table', q: 'Ada', kind: 'company' },
+    dropped: [],
+  });
+  expect(nav.router.replace).toHaveBeenCalledTimes(1);
+});

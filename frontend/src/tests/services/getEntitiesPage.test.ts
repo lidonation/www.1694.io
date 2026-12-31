@@ -118,3 +118,24 @@ test('accepts a partial last page and an empty out-of-range page for URL correct
     ).resolves.toEqual(payload);
   }
 });
+
+test('the table reads 50 rows a page and refuses a page of another size', async () => {
+  const table = { view: 'table', q: '', page: 1 } as const;
+  const payload = {
+    ...page,
+    data: Array.from({ length: 50 }, (_, i) => ({ ...row, slug: `row-${i}` })),
+    itemsPerPage: 50,
+    totalEntities: 60,
+    totalItems: 60,
+    totalPages: 2,
+  };
+  const fetcher = vi.fn(async () => new Response(JSON.stringify(payload)));
+  vi.stubGlobal('fetch', fetcher);
+  await expect(getEntitiesPage(table)).resolves.toEqual(payload);
+  expect(fetcher).toHaveBeenCalledWith('/entities?limit=50', expect.anything());
+  await expect(getEntitiesPage({ q: '', page: 1 })).rejects.toThrow(
+    'Invalid entity pagination',
+  );
+  expect(entitiesReadTimeoutMs({ ...table, sort: 'last-award' })).toBe(20_000);
+  expect(entitiesReadTimeoutMs({ ...table, sort: 'received' })).toBe(5_000);
+});

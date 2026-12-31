@@ -8,6 +8,7 @@ import { sectionTrail } from '@/lib/pageTrails';
 import { EntityDirectoryPage } from '@/components/entities/EntityDirectoryPage';
 import { EntityDirectoryLoading } from '@/components/entities/EntityDirectoryLoading';
 import {
+  entityCanonicalQuery,
   entityDirectoryLocation,
   entityDirectoryQuery,
 } from '@/lib/entityDirectory';
@@ -41,7 +42,7 @@ export async function generateMetadata({ params, searchParams }: Props) {
   if (!isLocale(locale)) notFound();
   const t = await getTranslations({ locale, namespace: 'entityDirectory' });
   const { state } = await directoryState(searchParams);
-  const query = entityDirectoryQuery(state);
+  const query = entityCanonicalQuery(state);
   return {
     title: t('title'),
     description: t('lead'),
@@ -57,14 +58,13 @@ async function Results({ params, searchParams }: Props) {
   const t = await getTranslations({ locale, namespace: 'entityDirectory' });
   const { state } = await directoryState(searchParams);
   const initialData = await getEntitiesPage(state).catch(() => undefined);
-  const query = entityDirectoryQuery(state);
   return (
     <>
       <WebpageJsonLd
         data={listGraph({
           locale,
           path: entityDirectoryPath,
-          query,
+          query: entityCanonicalQuery(state),
           indexable: isIndexed(locale, state),
           name: t('title'),
           inLanguage: locale,
@@ -75,7 +75,10 @@ async function Results({ params, searchParams }: Props) {
           trail: sectionTrail(t('home'), t('title')),
         })}
       />
-      <EntityDirectoryPage initialData={initialData} initialQuery={query} />
+      <EntityDirectoryPage
+        initialData={initialData}
+        initialQuery={entityDirectoryQuery(state)}
+      />
     </>
   );
 }

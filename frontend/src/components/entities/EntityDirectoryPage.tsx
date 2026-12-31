@@ -3,7 +3,7 @@
 import { useEffect, useSyncExternalStore } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { useEntityDirectoryUrl } from '@/hooks/useEntityDirectoryUrl';
-import { entityDirectoryQuery } from '@/lib/entityDirectory';
+import { entityDirectoryQuery, onlyReordered } from '@/lib/entityDirectory';
 import type { EntitiesPage } from '@/lib/entitiesResponse';
 import { getEntitiesPage } from '@/services/requests/getEntitiesPage';
 import { EntityDirectory } from './EntityDirectory';
@@ -26,6 +26,12 @@ export function EntityDirectoryPage({
     queryKey: ['entities-directory', query],
     queryFn: ({ signal }) => getEntitiesPage(state, signal),
     initialData: query === initialQuery ? initialData : undefined,
+    // Sorting the table keeps its rows until the new order arrives, so the
+    // pressed column header keeps the focus.
+    placeholderData: (previous, previousQuery) =>
+      previousQuery && onlyReordered(previousQuery.queryKey[1], query)
+        ? previous
+        : undefined,
     staleTime: 30_000,
     retry: false,
     refetchOnWindowFocus: false,
@@ -40,6 +46,7 @@ export function EntityDirectoryPage({
         state={state}
         data={result.data}
         loading={result.isPending || state.page > lastPage}
+        reordering={result.isPlaceholderData}
         failed={result.isError}
         onChange={write}
         retry={() => void result.refetch()}
