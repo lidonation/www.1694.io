@@ -3,6 +3,7 @@ import type {
   AwardSource,
   AwardSum,
 } from './entity-awards.contract';
+import type { AwardedTotals } from './entity-funds.contract';
 
 /** `funder:<award source>`, `entity:<slug>` or `person:<slug>`, as the page's address names a node. */
 export type NodeId = `${'funder' | 'entity' | 'person'}:${string}`;
@@ -23,6 +24,8 @@ export type FunderNode = {
   entity: { slug: string; name: string } | null;
   /** Each award once, however many entities received it. Null when the source could not be read. */
   awards: number | null;
+  /** Sources that could not be read for its entity. */
+  unavailable?: AwardSource[];
 };
 
 export type EntityNode = {
@@ -34,10 +37,10 @@ export type EntityNode = {
   status: string;
   /**
    * What it was awarded, one sum for each currency, as on its card. Awards it shares are left out,
-   * except those of Project Catalyst, which count in full as on its page.
+   * except those of Project Catalyst, which count in full. Null when it could not be read.
    */
-  totals: AwardSum[];
-  /** Sources that could not be read for this entity. The totals leave them out. */
+  awardedTotals: AwardedTotals | null;
+  /** Sources that could not be read for this entity. */
   unavailable?: AwardSource[];
   /** Set when the entity is itself a person with a public role, who then has no node of their own. */
   person?: { slug: string; links: PublicLink[] };

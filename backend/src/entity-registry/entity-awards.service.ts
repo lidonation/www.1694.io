@@ -99,6 +99,20 @@ export async function findEntity(
   return entity;
 }
 
+type SourceReader = {
+  source: AwardSource;
+  read: () => SourceRead | null | Promise<SourceRead | null>;
+};
+/** What was read of one entity's awards. */
+export type AwardReads = {
+  /** One for each source that funded it. */
+  reads: SourceRead[];
+  /** The day each withdrawal it runs for others was enacted. */
+  administered: string[];
+  /** Sources that could not be read for it. */
+  unavailable: AwardSource[];
+};
+
 /** An action that is not enacted yet is looked up again after this long. */
 const PENDING_TTL_MS = 5 * 60_000;
 
@@ -145,49 +159,82 @@ export class EntityAwardsService {
     return awardNames(...(await this.ties([entityId])));
   }
 
+  /**
+   * How to read each source for these entities. A source is read once for all of them, when the
+   * first entity asks for it, and throws only for an entity that it cannot answer for.
+   */
+  private async sourcesOf(
+    entities: readonly Pick<FoundEntity, 'id' | 'slug'>[],
+    withPayments: boolean,
+  ) {
+    const network = entityNetwork(this.config);
+    const [actions, proposals] = await this.ties(entities.map(({ id }) => id));
+    const actionsOf = groupByEntity(actions);
+    const proposalsOf = groupByEntity(proposals);
+    const tied = entities.map(({ id, slug }) => ({
+      id,
+      slug,
+      actions: actionsOf.get(id) ?? [],
+      proposals: proposalsOf.get(id) ?? [],
+    }));
+    const treasury = once(() => this.treasury(tied, network, withPayments));
+    const catalyst = once(() =>
+      this.catalyst.known(entities.map(({ slug }) => slug)),
+    );
+    return tied.map(({ id, slug, actions, proposals }) => {
+      // A reviewer types the group of a tie, so a misspelt one must not hide an award quietly.
+      const unlisted = proposals.flatMap(({ source }) =>
+        Object.hasOwn(GROUP_SOURCES, source) ? [] : [source],
+      );
+      if (unlisted.length)
+        this.logger.warn(
+          `Awards of ${slug} leave out ties to unknown groups: ${[...new Set(unlisted)].join(', ')}`,
+        );
+      const reads: SourceReader[] = [
+        {
+          source: 'cardano-treasury',
+          read: async () => (await treasury())(id),
+        },
+        ...Object.entries(GROUP_SOURCES).map(([group, source]) => ({
+          source,
+          read: () =>
+            roundAwards(
+              group,
+              source,
+              proposals.filter((tie) => tie.source === group),
+            ),
+        })),
+      ];
+      if (hasCatalystProposals(slug))
+        reads.push({
+          source: 'project-catalyst',
+          read: async () => {
+            const saved = (await catalyst()).get(slug);
+            if (!saved) throw new Error('its proposals were never saved');
+            const awards = catalystAwards(saved.rows);
+            return awards.length
+              ? { source: 'project-catalyst', readAt: saved.readAt, awards }
+              : null;
+          },
+        });
+      return { id, slug, actions, proposals, reads };
+    });
+  }
+
   /** The awards of an entity that is no funding group, and which of them a work link names. */
-  async awardsOf({
-    id,
-    slug,
-  }: Pick<FoundEntity, 'id' | 'slug'>): Promise<
+  async awardsOf(
+    entity: Pick<FoundEntity, 'id' | 'slug'>,
+  ): Promise<
     { awards: EntityAward[]; sources: AwardSourceSummary[] } & AwardNames
   > {
-    const network = entityNetwork(this.config);
-    const [actions, proposals] = await this.ties([id]);
-    // A reviewer types the group of a tie, so a misspelt one must not hide an award quietly.
-    const unlisted = proposals.flatMap(({ source }) =>
-      Object.hasOwn(GROUP_SOURCES, source) ? [] : [source],
+    const [{ slug, actions, proposals, reads }] = await this.sourcesOf(
+      [entity],
+      true,
     );
-    if (unlisted.length)
-      this.logger.warn(
-        `Awards of ${slug} leave out ties to unknown groups: ${[...new Set(unlisted)].join(', ')}`,
-      );
-    const reads = await Promise.all([
-      this.attempt(slug, 'cardano-treasury', () =>
-        this.treasury(id, network, actions, proposals),
-      ),
-      ...Object.entries(GROUP_SOURCES).map(([group, source]) =>
-        this.attempt(slug, source, () =>
-          roundAwards(
-            group,
-            source,
-            proposals.filter((tie) => tie.source === group),
-          ),
-        ),
-      ),
-      ...(hasCatalystProposals(slug)
-        ? [
-            this.attempt(slug, 'project-catalyst', async () => {
-              const { rows, readAt } = await this.catalyst.readRows(slug);
-              const awards = catalystAwards(rows);
-              return awards.length
-                ? { source: 'project-catalyst' as const, readAt, awards }
-                : null;
-            }),
-          ]
-        : []),
-    ]);
-    const listed = reads.filter((read) => read !== null).sort(inSourceOrder);
+    const answers = await Promise.all(
+      reads.map(({ source, read }) => this.attempt(slug, source, read)),
+    );
+    const listed = answers.filter((read) => read !== null).sort(inSourceOrder);
     return {
       awards: listed
         .flatMap((read) => ('awards' in read ? read.awards : []))
@@ -197,6 +244,66 @@ export class EntityAwardsService {
       ),
       ...awardNames(actions, proposals),
     };
+  }
+
+  /**
+   * The awards of many entities, by entity ID, and the enacted withdrawals each one administers.
+   * The rules are those of `awardsOf`, and the number of queries does not grow with the entities.
+   * What the treasury contracts paid on is left out.
+   */
+  async ofMany(
+    entities: readonly Pick<FoundEntity, 'id' | 'slug'>[],
+  ): Promise<Map<string, AwardReads>> {
+    if (!entities.length) return new Map();
+    const tied = await this.sourcesOf(entities, false);
+    const failures: string[] = [];
+    const now = Date.now();
+    const administered = new Map(
+      tied.map(({ id, actions }) => [id, administeredActions(actions)]),
+    );
+    try {
+      await this.readEnacted(
+        [...new Set([...administered.values()].flatMap((refs) => [...refs]))],
+        now,
+      );
+    } catch (error) {
+      failures.push(`administered withdrawals: ${messageOf(error)}`);
+    }
+    const found = await Promise.all(
+      tied.map(async ({ id, slug, reads }) => {
+        const result: AwardReads = {
+          reads: [],
+          administered: [],
+          unavailable: [],
+        };
+        const answers = await Promise.allSettled(
+          reads.map(async ({ read }) => read()),
+        );
+        answers.forEach((answer, i) => {
+          if (answer.status === 'fulfilled') {
+            if (answer.value) result.reads.push(answer.value);
+            return;
+          }
+          result.unavailable.push(reads[i].source);
+          failures.push(
+            `${reads[i].source} for ${slug}: ${messageOf(answer.reason)}`,
+          );
+        });
+        const refs = [...administered.get(id)];
+        if (refs.every((ref) => this.isKnown(ref, now)))
+          result.administered = refs.flatMap(
+            (ref) => this.enactedOn.get(ref).day ?? [],
+          );
+        else if (!result.unavailable.includes('cardano-treasury'))
+          result.unavailable.unshift('cardano-treasury');
+        return [id, result] as const;
+      }),
+    );
+    if (failures.length)
+      this.logger.warn(
+        `Awards of the network are incomplete (${failures.length}), first ${failures[0]}`,
+      );
+    return new Map(found);
   }
 
   /**
@@ -350,72 +457,99 @@ export class EntityAwardsService {
   }
 
   /**
-   * Enacted withdrawals the entity received, tied to it directly or through the budget proposal
+   * Enacted withdrawals each entity received, tied to it directly or through the budget proposal
    * that asked for them. Each counts once, and one it only administers is not its own.
    */
   private async treasury(
-    entityId: string,
+    entities: readonly {
+      id: string;
+      actions: ActionTie[];
+      proposals: ProposalTie[];
+    }[],
     network: EntityNetwork,
-    actions: ActionTie[],
-    proposals: ProposalTie[],
-  ): Promise<SourceRead | null> {
-    const { refs, budgetTitles } = receivedActions(actions, proposals);
-    if (!refs.length) return null;
+    withPayments: boolean,
+  ): Promise<(entityId: string) => SourceRead | null> {
+    const tied = new Map(
+      entities.map(({ id, actions, proposals }) => [
+        id,
+        receivedActions(actions, proposals),
+      ]),
+    );
+    const all = [...new Set([...tied.values()].flatMap(({ refs }) => refs))];
+    if (!all.length) return () => null;
 
     const [found, chainEpoch, point] = await Promise.all([
-      this.gateway.byIds(refs),
+      this.gateway.byIds(all),
       this.governance.getChainEpoch(),
       this.gateway.point(),
     ]);
-    const unknown = refs.filter((ref) => !found.has(ref));
-    if (unknown.length)
-      throw new Error(`the chain does not have ${unknown.join(', ')}`);
-    const enacted = refs.filter((ref) =>
-      isEnactedWithdrawal(found.get(ref), chainEpoch),
+    const enacted = all.filter(
+      (ref) =>
+        found.has(ref) && isEnactedWithdrawal(found.get(ref), chainEpoch),
     );
-    if (!enacted.length) return null;
-
-    const [rounds, owners, record, records] = await Promise.all([
-      this.db.query<
-        Array<{
-          action_id: string;
-          group: string;
-          cycle: string;
-          label: string;
-        }>
-      >(AWARD_ACTION_ROUNDS_SQL, [enacted]),
-      readOwners(this.db, network, enacted),
-      // The treasury contracts are read on Mainnet only.
-      network === 'mainnet' ? this.payments(enacted) : null,
-      mapBounded(enacted, (ref) =>
-        indexedAction(
-          this.gateway,
-          { action: found.get(ref), ...point },
-          chainEpoch,
-        ),
-      ),
-    ]);
+    const [rounds, owners, record, records] = enacted.length
+      ? await Promise.all([
+          this.db.query<
+            Array<{
+              action_id: string;
+              group: string;
+              cycle: string;
+              label: string;
+            }>
+          >(AWARD_ACTION_ROUNDS_SQL, [enacted]),
+          readOwners(this.db, network, enacted),
+          // The treasury contracts are read on Mainnet only.
+          withPayments && network === 'mainnet' ? this.payments(enacted) : null,
+          mapBounded(enacted, (ref) =>
+            indexedAction(
+              this.gateway,
+              { action: found.get(ref), ...point },
+              chainEpoch,
+            ),
+          ),
+        ])
+      : [[], new Map<string, string>(), null, []];
     const roundOf = new Map(
       rounds.map(({ action_id, group, cycle, label }): [string, Round] => [
         action_id,
         { label, page: { group, cycle } },
       ]),
     );
-    return {
-      source: 'cardano-treasury',
-      readAt: point.updatedAt,
-      awards: enacted.map((ref, i) =>
-        treasuryAward(
-          ref,
-          records[i],
-          actionTreasury(records[i], record),
-          roundOf.get(ref) ?? null,
-          budgetTitles.get(ref) ?? null,
-          owners.get(ref) !== entityId,
-        ),
-      ),
+    const recordOf = new Map(enacted.map((ref, i) => [ref, records[i]]));
+
+    return (entityId) => {
+      const { refs, budgetTitles } = tied.get(entityId);
+      const unknown = refs.filter((ref) => !found.has(ref));
+      if (unknown.length)
+        throw new Error(`the chain does not have ${unknown.join(', ')}`);
+      const awards = refs
+        .filter((ref) => recordOf.has(ref))
+        .map((ref) =>
+          treasuryAward(
+            ref,
+            recordOf.get(ref),
+            actionTreasury(recordOf.get(ref), record),
+            roundOf.get(ref) ?? null,
+            budgetTitles.get(ref) ?? null,
+            owners.get(ref) !== entityId,
+          ),
+        );
+      return awards.length
+        ? { source: 'cardano-treasury', readAt: point.updatedAt, awards }
+        : null;
     };
   }
+}
+
+const administeredActions = (actions: ActionTie[]) =>
+  new Set(
+    actions.flatMap((t) => (t.role === 'administrator' ? t.action_ref : [])),
+  );
+
+/** Runs `read` for the first caller, and gives the same answer to the others. */
+function once<T>(read: () => Promise<T>): () => Promise<T> {
+  let answer: Promise<T> | undefined;
+  return () => (answer ??= read());
 }
 
 /**
@@ -423,9 +557,7 @@ export class EntityAwardsService {
  * proposal, whose title is kept. One it only administers is not its own.
  */
 function receivedActions(actions: ActionTie[], proposals: ProposalTie[]) {
-  const administered = new Set(
-    actions.flatMap((t) => (t.role === 'administrator' ? t.action_ref : [])),
-  );
+  const administered = administeredActions(actions);
   const budgetTitles = new Map(
     proposals.flatMap(({ matches }) =>
       matches.flatMap(({ row }) =>
