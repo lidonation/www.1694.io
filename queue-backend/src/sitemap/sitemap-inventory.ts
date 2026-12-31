@@ -31,9 +31,7 @@ const groups = z.object({
   entries: z.array(
     z.object({
       slug: z.string(),
-      cycles: z.array(
-        z.object({ slug: z.string(), round: z.string().optional() }),
-      ),
+      cycles: z.array(z.object({ slug: z.string() })),
     }),
   ),
 });
@@ -121,8 +119,6 @@ export async function sitemapFiles(
   const cyclePaths: string[] = [];
   for (const group of groupRows) {
     for (const cycle of group.cycles) {
-      // The proposals page does not offer payments made before governance.
-      if (cycle.round === 'record') continue;
       const query = new URLSearchParams({
         group: group.slug,
         cycle: cycle.slug,
