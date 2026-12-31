@@ -1,5 +1,4 @@
 import 'reflect-metadata';
-import { randomUUID } from 'node:crypto';
 import { Logger, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { DataSource } from 'typeorm';
@@ -12,46 +11,20 @@ import {
   it,
   vi,
 } from 'vitest';
-import catalystRows from '../../test/fixtures/catalyst-explorer-2026-12-28.json';
-import { actionReads, chainAction } from '../../test/gateway-actions.fake';
-import {
-  createTreasuryTables,
-  loadTreasuryLedger,
-} from '../../test/treasury-ledger';
-import {
-  mapBounded,
-  type GatewayAction,
-  type GatewayActions,
-} from '../governance/gateway-actions';
-import { FundingGroups1796175000000 } from '../migrations/1796175000000-FundingGroups';
-import { CycleProposalLists1796202000000 } from '../migrations/1796202000000-CycleProposalLists';
-import { BudgetCycleSnapshots1796217000000 } from '../migrations/1796217000000-BudgetCycleSnapshots';
-import { FundingDirectoryIdentity1796389800000 } from '../migrations/1796389800000-FundingDirectoryIdentity';
-import { EntityRegistry1796400000000 } from '../migrations/1796400000000-EntityRegistry';
-import { EntitySuppliedFigures1796410000000 } from '../migrations/1796410000000-EntitySuppliedFigures';
-import { EntityProfileProvenance1796412000000 } from '../migrations/1796412000000-EntityProfileProvenance';
-import { BudgetCloseFromGateway1796425500000 } from '../migrations/1796425500000-BudgetCloseFromGateway';
-import { EntityMerges1796425500000 } from '../migrations/1796425500000-EntityMerges';
-import { EntityTieRoles1797001008000 } from '../migrations/1797001008000-EntityTieRoles';
-import { BudgetUpstreamStorage1797001009000 } from '../migrations/1797001009000-BudgetUpstreamStorage';
-import { BudgetUpstreamVoterSync1797001010000 } from '../migrations/1797001010000-BudgetUpstreamVoterSync';
-import { BudgetUpstreamFreeze1797001012000 } from '../migrations/1797001012000-BudgetUpstreamFreeze';
-import { IntersectGrantRounds1797001108000 } from '../migrations/1797001108000-IntersectGrantRounds';
-import { EntityDRepLinks1798200838000 } from '../migrations/1798200838000-EntityDRepLinks';
-import { AlphaGrowthPrimeGrants1798376400000 } from '../migrations/1798376400000-AlphaGrowthPrimeGrants';
-import { BuilderDaoRounds1798435200000 } from '../migrations/1798435200000-BuilderDaoRounds';
+import { mapBounded, type GatewayActions } from '../governance/gateway-actions';
 import { MirWithdrawals1798711200000 } from '../migrations/1798711200000-MirWithdrawals';
-import { AmaruAgreements1798441200000 } from '../migrations/1798441200000-AmaruAgreements';
 import enactedWithdrawals from '../treasury-matches/data/enacted-withdrawals-2026-12-27.fixture.json';
-import { upstreamProposalSchema } from '../catalyst/shared/upstream';
 import type { CatalystProposalsService } from './catalyst-proposals.service';
-import v3 from './data/public-record-2026-12-21-v3.json';
-import { hasCatalystProposals } from './catalyst-groups';
 import { GROUP_SOURCES } from './entity-awards';
 import type { EntityAwards } from './entity-awards.contract';
+import {
+  awardsRegistry,
+  fakeCatalyst,
+  fakeChain,
+  treasuryAction,
+} from './entity-awards.fixture';
 import { EntityAwardsService } from './entity-awards.service';
 import { readEntityFunds } from './entity-funds.service';
-import { seedEntityCatalogueWith } from './entity-registry.seed';
 
 const url =
   process.env.ENTITIES_TEST_DATABASE_URL ?? process.env.QUOTA_TEST_DB_URL;
@@ -60,56 +33,12 @@ const url =
 describe.skipIf(!url)('awards of an entity from every source', () => {
   // Migration specs share one database lock, so they wait for each other.
   vi.setConfig({ testTimeout: 30_000, hookTimeout: 30_000 });
-  const schema = `entity_awards_${randomUUID().replaceAll('-', '')}`;
-  let admin: DataSource;
   let db: DataSource;
-  let actions: GatewayAction[];
+  let destroy: () => Promise<void>;
+  const chain = fakeChain();
+  const { gateway } = chain;
+  const catalyst = fakeCatalyst();
 
-  const paid = new Map(
-    enactedWithdrawals.map(({ actionId, withdrawals }) => [
-      actionId,
-      withdrawals,
-    ]),
-  );
-  const treasuryAction = (ref: string, enactedEpoch: number | null = 580) =>
-    chainAction(ref, {
-      governance_type: 'treasury_withdrawals',
-      ratified_epoch: enactedEpoch && enactedEpoch - 1,
-      enacted_epoch: enactedEpoch,
-    });
-  const reads = actionReads(() =>
-    Promise.resolve({
-      actions,
-      updatedAt: '2026-12-28T10:00:00.000Z',
-      epoch: 700,
-    }),
-  );
-  const gateway = {
-    ...reads,
-    byIds: vi.fn(reads.byIds),
-    point: () =>
-      Promise.resolve({ updatedAt: '2026-12-28T10:00:00.000Z', epoch: 700 }),
-    anchor: (action: GatewayAction) =>
-      Promise.resolve({
-        state: 'match',
-        document: { body: { title: `Action ${action.cert_index}` } },
-      }),
-    withdrawals: (action: GatewayAction) =>
-      Promise.resolve(paid.get(`${action.tx_hash}#${action.cert_index}`) ?? []),
-    epochBounds: () =>
-      Promise.resolve(
-        new Map([
-          [
-            580,
-            {
-              start: '2026-01-15T21:44:51.000Z',
-              end: '2026-01-20T21:44:51.000Z',
-            },
-          ],
-        ]),
-      ),
-  };
-  const catalyst = { readRows: vi.fn(), known: vi.fn() };
   const awardsService = (database: Pick<DataSource, 'query'> = db) =>
     new EntityAwardsService(
       database as DataSource,
@@ -130,75 +59,13 @@ describe.skipIf(!url)('awards of an entity from every source', () => {
   ) => awards.filter((award) => award.source === source);
 
   beforeAll(async () => {
-    admin = await new DataSource({ type: 'postgres', url }).initialize();
-    await admin.query(`CREATE SCHEMA "${schema}"`);
-    db = await new DataSource({
-      type: 'postgres',
-      url,
-      schema,
-      extra: { options: `-c search_path=${schema}` },
-      migrations: [
-        FundingGroups1796175000000,
-        CycleProposalLists1796202000000,
-        BudgetCycleSnapshots1796217000000,
-        FundingDirectoryIdentity1796389800000,
-        EntityRegistry1796400000000,
-        EntitySuppliedFigures1796410000000,
-        EntityProfileProvenance1796412000000,
-        BudgetCloseFromGateway1796425500000,
-        EntityMerges1796425500000,
-        EntityTieRoles1797001008000,
-        BudgetUpstreamStorage1797001009000,
-        BudgetUpstreamVoterSync1797001010000,
-        BudgetUpstreamFreeze1797001012000,
-        IntersectGrantRounds1797001108000,
-        EntityDRepLinks1798200838000,
-      ],
-    }).initialize();
-    await db.runMigrations();
-    await db.transaction((tx) => seedEntityCatalogueWith(tx, v3));
-    for (const migration of [
-      new AlphaGrowthPrimeGrants1798376400000(),
-      new BuilderDaoRounds1798435200000(),
-      new AmaruAgreements1798441200000(),
-    ])
-      await db.transaction((tx) => migration.up(tx.queryRunner));
-    // Budget proposals that no round stores are in the synced copy of Intersect's budget process.
-    await db.query(`
-      INSERT INTO budget_upstream_source(group_slug,cycle_slug,module_vote_slug,last_success_at)
-        SELECT group_slug,slug,'fixture',now() FROM funding_cycles WHERE group_slug='intersect' ORDER BY position LIMIT 1;
-      INSERT INTO budget_upstream_proposal(group_slug,cycle_slug,ballot_proposal_id,payload,read_at)
-        SELECT DISTINCT s.group_slug,s.cycle_slug,p.proposal_id,'{"ballot":{"title":"Budget proposal"}}'::jsonb,now()
-        FROM entity_proposals p JOIN budget_upstream_source s ON s.group_slug=p.proposal_source
-        WHERE p.proposal_id ~ '^[a-f0-9]{24}$'`);
-    await createTreasuryTables(db);
-    await loadTreasuryLedger(db);
+    ({ db, destroy } = await awardsRegistry(url));
   });
   beforeEach(() => {
-    actions = [...paid.keys()].map((ref) => treasuryAction(ref));
-    catalyst.readRows.mockImplementation((slug: keyof typeof catalystRows) =>
-      Promise.resolve({
-        rows: (catalystRows[slug] ?? []).map((row) =>
-          upstreamProposalSchema.parse(row),
-        ),
-        readAt: '2026-12-28T12:00:00.000Z',
-      }),
-    );
-    catalyst.known.mockImplementation(async (slugs: string[]) => {
-      const linked = slugs.filter(hasCatalystProposals);
-      const rows = await Promise.all(
-        linked.map((slug) => catalyst.readRows(slug) as Promise<unknown>),
-      );
-      return new Map(linked.map((slug, i) => [slug, rows[i]]));
-    });
+    chain.reset();
+    catalyst.reset();
   });
-  afterAll(async () => {
-    if (db?.isInitialized) await db.destroy();
-    if (admin?.isInitialized) {
-      await admin.query(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);
-      await admin.destroy();
-    }
-  });
+  afterAll(() => destroy?.());
 
   it('TxPipe: eight withdrawals, one AlphaGrowth grant and 30 Catalyst awards', async () => {
     const result = await read('txpipe');
@@ -319,7 +186,7 @@ describe.skipIf(!url)('awards of an entity from every source', () => {
     const ids = async () =>
       from(await read('anastasia-labs'), 'cardano-treasury').map((a) => a.id);
     expect(await ids()).toContain(midgard);
-    actions = actions.map((action) =>
+    chain.actions = chain.actions.map((action) =>
       `${action.tx_hash}#${action.cert_index}` === midgard
         ? treasuryAction(midgard, null)
         : action,
@@ -550,7 +417,7 @@ describe.skipIf(!url)('awards of an entity from every source', () => {
     it('names the treasury when an action it must look up again cannot be read', async () => {
       const midgard =
         '8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#0';
-      actions = [treasuryAction(midgard, null)];
+      chain.actions = [treasuryAction(midgard, null)];
       const service = awardsService();
       const tied = [{ id: 'ent_pending', slug: 'pending' }];
       await db.query(
@@ -574,7 +441,7 @@ describe.skipIf(!url)('awards of an entity from every source', () => {
           count: 0,
           unavailable: ['cardano-treasury'],
         });
-        actions = [treasuryAction(midgard)];
+        chain.actions = [treasuryAction(midgard)];
         expect(await pending()).toMatchObject({
           count: 1,
           lastAwardDate: '2026-01-15',
@@ -586,7 +453,7 @@ describe.skipIf(!url)('awards of an entity from every source', () => {
     });
 
     it('says which withdrawal the chain does not have', async () => {
-      actions = [];
+      chain.actions = [];
       const warn = vi.spyOn(Logger.prototype, 'warn').mockReturnValue();
       try {
         await expect(summary('opshin')).resolves.toMatchObject({
