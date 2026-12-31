@@ -1,0 +1,9 @@
+# The load test of /v1 on Preview: docs/runbooks/public-api.md.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: voltaire-preview
+resources:
+  - job.yaml
+configMapGenerator:
+  - name: public-api-load-test
+    files: [load-test.mjs]

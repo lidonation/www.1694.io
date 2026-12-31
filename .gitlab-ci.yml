@@ -904,7 +904,8 @@ test_shared_gateway:
   services: []
   cache: {}
   before_script:
-    - apk add --no-cache bash python3 py3-yaml py3-jsonschema
+    # prometheus brings promtool, which chart-public-api.test.py runs the alerts with.
+    - apk add --no-cache bash python3 py3-yaml py3-jsonschema prometheus
   script:
     - python3 ci/tests/auto-cancel.test.py
     - python3 ci/tests/browser-ci.test.py
@@ -998,6 +999,7 @@ test_cardano_quota:
     # What /v1 promises its users (#901). The backend tests below fail when the spec is out of date.
     - node --test ci/tests/check-public-api-spec.test.mjs
     - node ci/check-public-api-spec.mjs
+    - node --test scripts/public-api-load-test/load-test.test.mjs
     - pnpm --dir backend test --maxWorkers=6
     # The feedback suite sends through the queue's mail code (#812), so its shared copies come first.
     - pnpm --dir queue-backend shared

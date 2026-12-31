@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Offline Helm contract for the public API's own pods (#900)."""
 from concurrent.futures import ThreadPoolExecutor
+import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
+import tempfile
 import unittest
 
 import yaml
@@ -284,6 +287,71 @@ class PublicApiChart(unittest.TestCase):
             self.assertEqual(
                 [t['podSelector']['matchLabels'] for t in targets if 'namespaceSelector' not in t],
                 [{'cnpg.io/poolerName': POOLER}, {'app': 'public-api-redis', 'service': 'public-api-redis'}])
+
+    def alerts(self, environment):
+        rule = one(self.docs['on', environment], 'PrometheusRule', f'{NAME}-alerts')
+        return rule['spec'], rule['metadata']['namespace']
+
+    def test_the_direct_traffic_alert_reads_the_rule_after_v1(self):
+        # Traefik names a router after its place in the HTTPRoute, so the order matters.
+        for environment in ('preview', 'production'):
+            route = one(self.docs['on', environment], 'HTTPRoute', 'www-1694-backend')
+            paths = [rule['matches'][0]['path']['value'] for rule in route['spec']['rules']]
+            spec, _ = self.alerts(environment)
+            for rule in spec['groups'][0]['rules']:
+                self.assertIn(f"-ep-[a-z0-9]+-{paths.index('/')}-[0-9a-f]+@", rule['expr'])
+
+    @unittest.skipUnless(shutil.which('promtool') or os.environ.get('CI'), 'needs promtool')
+    def test_the_direct_traffic_alert_fires(self):
+        for environment, other in (('production', 'voltaire-preview'), ('preview', 'voltaire')):
+            spec, namespace = self.alerts(environment)
+
+            def router(index, name='backend', space=namespace):
+                # makeRouterName in Traefik's Gateway API provider.
+                return (f'traefik_router_requests_total{{code="200",pod="traefik-a",router="httproute-{space}-www-1694-{name}'
+                        f'-gw-{space}-www-1694-domain-ep-websecure-{index}-0123456789abcdef0123@kubernetesgateway"}}')
+
+            def case(series, *firing):
+                return {
+                    'interval': '1m',
+                    'input_series': [{'series': name, 'values': f'0+{60 * per_second}x90'} for name, per_second in series.items()],
+                    'alert_rule_test': [{
+                        'eval_time': '80m', 'alertname': alert,
+                        'exp_alerts': [{'exp_labels': {'severity': 'warning'}}] if alert in firing else [],
+                    } for alert in ('Www1694ApiDirectTrafficHigh', 'Www1694ApiDirectTrafficUnseen')],
+                }
+
+            quiet = {router(1): 10}
+            cases = [
+                case(quiet),
+                # Two pods of Traefik, or two entry points, are one caller's traffic.
+                case({router(1): 30, router(1).replace('traefik-a', 'traefik-b'): 30}, 'Www1694ApiDirectTrafficHigh'),
+                # /v1, the site and the other environment have limits or alerts of their own.
+                case({**quiet, router(0): 500, router(1, 'frontend'): 500, router(1, space=other): 500}),
+                case({router(0): 500}, 'Www1694ApiDirectTrafficUnseen'),
+            ]
+            with self.subTest(environment=environment), tempfile.TemporaryDirectory() as directory:
+                folder = Path(directory)
+                # promtool compares annotations word for word; their text is not under test.
+                groups = [{**group, 'rules': [{k: v for k, v in rule.items() if k != 'annotations'}
+                                              for rule in group['rules']]} for group in spec['groups']]
+                (folder / 'rules.yaml').write_text(yaml.safe_dump({'groups': groups}))
+                (folder / 'test.yaml').write_text(yaml.safe_dump({'rule_files': ['rules.yaml'], 'tests': cases}))
+                result = subprocess.run(['promtool', 'test', 'rules', 'test.yaml'], cwd=folder, text=True, capture_output=True, check=False)
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_the_load_test_reaches_the_public_pods_and_only_on_preview(self):
+        folder = ROOT / 'scripts/public-api-load-test'
+        docs = list(yaml.safe_load_all((folder / 'job.yaml').read_text()))
+        kustomization = yaml.safe_load((folder / 'kustomization.yaml').read_text())
+        self.assertEqual(kustomization['namespace'], 'voltaire-preview')
+        policy, job = one(docs, 'NetworkPolicy', 'public-api-load-test'), one(docs, 'Job', 'public-api-load-test')
+        public = one(self.docs['on', 'preview'], 'Deployment', NAME)['spec']['template']['metadata']['labels']
+        self.assertEqual(policy['spec']['podSelector']['matchLabels'], public)
+        source, = [s for rule in policy['spec']['ingress'] for s in rule['from']]
+        self.assertEqual(source, {'podSelector': {'matchLabels': job['spec']['template']['metadata']['labels']}})
+        # A second try would add to the load of the first.
+        self.assertEqual((job['spec']['backoffLimit'], job['spec']['template']['spec']['restartPolicy']), (0, 'Never'))
 
     def test_a_half_configured_release_is_refused(self):
         for extra, message in [(('cnpg.enabled=false',), 'cnpg.enabled'),
