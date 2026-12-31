@@ -5,12 +5,20 @@ import { escapeLikePattern } from 'src/common/like-pattern';
 import { GovernanceService } from 'src/governance/governance.service';
 import { actionFreshness } from 'src/governance-actions/governance-action-freshness';
 import type { EntityFunds } from './entity-funds.contract';
-import { awardedTotals, byAwarded } from './entity-totals';
+import {
+  amountIn,
+  awardedTotals,
+  byAwarded,
+  byValue,
+  paidTotals,
+} from './entity-totals';
 import { CatalystProposalsService } from './catalyst-proposals.service';
+import type { AwardsSummary } from './entity-awards.contract';
+import { EntityAwardsService } from './entity-awards.service';
 import { EntityFundsService } from './entity-funds.service';
 import { catalystGroupsFor, hasCatalystProposals } from './catalyst-groups';
 import { publicEntityLogoSchema } from './entity-registry.schema';
-import { ENTITIES_PAGE_SIZE, type EntitiesQuery } from './entities.schemas';
+import { FIGURE_SORTS, type EntitiesQuery } from './entities.schemas';
 import { entitiesSql } from './entities.sql';
 import type { EntitiesPage, EntityListRow } from './entities.types';
 
@@ -28,12 +36,29 @@ type StoredRow = Omit<
   | 'awarded'
   | 'awardedTotals'
   | 'paidInUsdm'
+  | 'paidTotals'
+  | 'fundingSources'
+  | 'unavailableSources'
+  | 'awardsCount'
+  | 'lastAwardDate'
   | 'catalystGroup'
   | 'hasCatalystProposals'
 > & {
   id: string;
   rawLogo: unknown;
 };
+
+const awardColumns = ({
+  sources,
+  unavailable,
+  count,
+  lastAwardDate,
+}: AwardsSummary) => ({
+  fundingSources: sources,
+  ...(unavailable.length ? { unavailableSources: unavailable } : {}),
+  awardsCount: count,
+  lastAwardDate,
+});
 
 @Injectable()
 export class EntitiesService {
@@ -42,9 +67,14 @@ export class EntitiesService {
     private readonly governance: GovernanceService,
     private readonly funds: EntityFundsService,
     private readonly catalyst: CatalystProposalsService,
+    private readonly awards: EntityAwardsService,
   ) {}
 
   async list(query: EntitiesQuery): Promise<EntitiesPage> {
+    const { sort, limit, currency } = query;
+    const dir = query.dir ?? (sort === 'name' ? 'asc' : 'desc');
+    const offset = (query.page - 1) * limit;
+    const byFigure = FIGURE_SORTS.some((figure) => figure === sort);
     const [chainEpoch, [page]] = await Promise.all([
       this.governance.getChainEpoch(),
       this.db.query<
@@ -58,31 +88,55 @@ export class EntitiesService {
         query.q ? `%${escapeLikePattern(query.q)}%` : '',
         query.kind ?? null,
         query.profile ?? null,
-        // Awarded is read from the chain, so that order needs every match before paging.
-        query.sort === 'awarded' ? 0 : (query.page - 1) * ENTITIES_PAGE_SIZE,
-        query.sort === 'awarded' ? null : ENTITIES_PAGE_SIZE,
-        query.sort,
+        byFigure ? 0 : offset,
+        byFigure ? null : limit,
+        sort,
+        dir,
       ]),
     ]);
-    const [figures, catalyst] = page.data.length
+    // An order by amount is known before the awards are read, so only its page needs them.
+    const byAmount = sort === 'awarded' || sort === 'paid';
+    const [figures, catalyst, early] = page.data.length
       ? await Promise.all([
           this.funds.read(page.data.map((row) => row.id)),
           this.catalyst.funding(page.data.map((row) => row.slug)),
+          byAmount ? null : this.awards.summaries(page.data, { wait: true }),
         ])
-      : [new Map<string, EntityFunds>(), new Map<string, never>()];
-    const awards = new Map(
-      page.data.map((row) => [
-        row.id,
-        awardedTotals(figures.get(row.id), catalyst.get(row.slug)),
-      ]),
-    );
-    const rows =
-      query.sort === 'awarded'
-        ? byAwarded(page.data, figures, awards).slice(
-            (query.page - 1) * ENTITIES_PAGE_SIZE,
-            query.page * ENTITIES_PAGE_SIZE,
-          )
-        : page.data;
+      : [new Map<string, EntityFunds>(), new Map<string, never>(), null];
+    const totalsBy = (totals: typeof awardedTotals) =>
+      new Map(
+        page.data.map((row) => [
+          row.id,
+          totals(figures.get(row.id), catalyst.get(row.slug)),
+        ]),
+      );
+    const awarded = totalsBy(awardedTotals);
+    const paid = totalsBy(paidTotals);
+    const isGroup = (id: string) => figures.get(id)?.kind === 'on group page';
+    const ordered = () => {
+      if (sort === 'last-award')
+        return byValue(
+          page.data,
+          ({ id }) =>
+            isGroup(id) ? null : (early?.get(id)?.lastAwardDate ?? null),
+          dir,
+        );
+      return sort === 'paid'
+        ? byValue(page.data, ({ id }) => amountIn(paid.get(id), currency), dir)
+        : byValue(
+            byAwarded(page.data, figures, awarded),
+            ({ id }) => amountIn(awarded.get(id), currency),
+            dir,
+          );
+    };
+    const rows = byFigure ? ordered().slice(offset, offset + limit) : page.data;
+    const summaries =
+      early ??
+      (await this.awards.summaries(
+        rows.filter(({ id }) => !isGroup(id)),
+        // `funding` has already waited above.
+        { wait: false },
+      ));
     const totalItems = Number(page.total_items);
     return {
       data: rows.map(({ id, rawLogo, ...row }) => {
@@ -95,7 +149,7 @@ export class EntitiesService {
         const parsed = rawLogo
           ? publicEntityLogoSchema.safeParse(rawLogo)
           : null;
-        const totals = awards.get(id);
+        const totals = awarded.get(id);
         const logo = parsed?.success
           ? {
               light: parsed.data.light,
@@ -113,6 +167,12 @@ export class EntitiesService {
           ...(funds.kind === 'figures' && funds.paidInUsdm
             ? { paidInUsdm: funds.paidInUsdm }
             : {}),
+          ...(isGroup(id)
+            ? {}
+            : {
+                paidTotals: paid.get(id),
+                ...awardColumns(summaries.get(id)),
+              }),
           catalystGroup: catalystGroupsFor(row.slug)[0]?.slug ?? null,
           hasCatalystProposals: hasCatalystProposals(row.slug),
         };
@@ -120,8 +180,8 @@ export class EntitiesService {
       totalEntities: Number(page.total_entities),
       totalItems,
       currentPage: query.page,
-      itemsPerPage: ENTITIES_PAGE_SIZE,
-      totalPages: Math.ceil(totalItems / ENTITIES_PAGE_SIZE),
+      itemsPerPage: limit,
+      totalPages: Math.ceil(totalItems / limit),
       readAt: page.read_at,
       ...actionFreshness({ updated_at: page.read_at, epoch: null }, chainEpoch),
     };

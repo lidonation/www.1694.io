@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { awardedTotals, awardItems, byAwarded } from './entity-totals';
+import {
+  awardedTotals,
+  awardItems,
+  byAwarded,
+  byValue,
+  paidTotals,
+} from './entity-totals';
 import {
   addTokens,
   entityFunds,
@@ -280,5 +286,130 @@ describe('byAwarded', () => {
       'group',
       'unpublished',
     ]);
+  });
+});
+
+describe('paidTotals', () => {
+  const figures = (
+    funds: Partial<Extract<EntityFunds, { kind: 'figures' }>>,
+  ): EntityFunds => ({
+    kind: 'figures',
+    awarded: { kind: 'not published' },
+    distributed: { kind: 'not published' },
+    returned: { kind: 'not published' },
+    ...funds,
+  });
+  const chain = { kind: 'on chain', readAt: '2026-12-01' } as const;
+  const tied = {
+    awards: {
+      totals: [],
+      items: [
+        {
+          kind: 'action',
+          id: 'a#0',
+          title: null,
+          amount: { ticker: 'ADA', amount: '5' },
+        },
+      ],
+    },
+  } satisfies Partial<Extract<EntityFunds, { kind: 'figures' }>>;
+
+  it('keeps ada, tokens, USDM agreements and Catalyst apart by currency', () => {
+    expect(
+      paidTotals(
+        figures({
+          ...tied,
+          distributed: {
+            kind: 'amount',
+            amount: '1500000',
+            source: chain,
+            tokens: [{ ticker: 'USDM', amount: '10.5' }],
+          },
+          paidInUsdm: {
+            kind: 'amount',
+            currency: 'USDM',
+            amount: '2',
+            source: { kind: 'reported', reports: [], readAt: '2026-12-01' },
+          },
+        }),
+        {
+          totals: [
+            { currency: 'ADA', awarded: 9, received: 3 },
+            { currency: 'USD', awarded: 9, received: 4 },
+          ],
+          unpublished: false,
+        },
+      ),
+    ).toEqual({
+      totals: [
+        { ticker: 'ADA', amount: '4.5' },
+        { ticker: 'USD', amount: '4' },
+        { ticker: 'USDM', amount: '12.5' },
+      ],
+    });
+  });
+
+  it('gives a verified zero, and never one for a figure nobody published', () => {
+    const zero = figures({
+      ...tied,
+      distributed: { kind: 'zero', amount: '0', source: chain },
+    });
+    expect(paidTotals(zero)).toEqual({
+      totals: [{ ticker: 'ADA', amount: '0' }],
+    });
+    expect(paidTotals(figures(tied))).toEqual({
+      totals: [],
+      missing: ['unpublished'],
+    });
+    expect(
+      paidTotals(figures({}), {
+        totals: [{ currency: 'ADA', awarded: 9, received: 0 }],
+        unpublished: false,
+        receivedUnpublished: true,
+      }),
+    ).toEqual({ totals: [], missing: ['unpublished'] });
+  });
+
+  it('says what is left out, and nothing for an entity without awards', () => {
+    expect(
+      paidTotals(
+        figures({
+          ...tied,
+          distributed: {
+            kind: 'amount',
+            amount: '1000000',
+            source: chain,
+            excludesShared: 1,
+          },
+        }),
+        null,
+      ),
+    ).toEqual({
+      totals: [{ ticker: 'ADA', amount: '1' }],
+      missing: ['shared', 'catalyst'],
+    });
+    expect(paidTotals(figures({}))).toEqual({ totals: [] });
+    expect(paidTotals(figures({ onlyUsdm: true }))).toEqual({ totals: [] });
+    expect(
+      paidTotals({ kind: 'on group page', groups: ['amaru'] }),
+    ).toBeUndefined();
+  });
+});
+
+describe('byValue', () => {
+  const rows = [
+    { id: 'none', value: null },
+    { id: 'small', value: 1n },
+    { id: 'large', value: 2n ** 60n },
+    { id: 'also small', value: 1n },
+    { id: 'also none', value: null },
+  ];
+  it.each([
+    ['asc', ['small', 'also small', 'large', 'none', 'also none']],
+    ['desc', ['large', 'small', 'also small', 'none', 'also none']],
+  ] as const)('%s: missing values last, ties as they came', (dir, order) => {
+    expect(
+      byValue(rows, ({ value }) => value, dir).map(({ id }) => id),
+    ).toEqual(order);
   });
 });

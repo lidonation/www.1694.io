@@ -1,6 +1,6 @@
 # Entity directory views: table and network (#911)
 
-The [entity directory](https://www.1694.io/en/cardano-treasury-funded-entities) shows cards today. This spec adds a dense table (`?view=table`) and a 2D network of funders, entities, awards and people (`?view=network`). Cards stay the default. Tickets #912 to #921 build it. Nothing here is built yet.
+The [entity directory](https://www.1694.io/en/cardano-treasury-funded-entities) shows cards today. This spec adds a dense table (`?view=table`) and a 2D network of funders, entities, awards and people (`?view=network`). Cards stay the default. Tickets #912 to #921 build it. The API has the table's columns and sorts (#912). Neither view is built yet.
 
 **Waiting for approval by Lido Nation:** the four points in [Decisions to confirm](#decisions-to-confirm).
 

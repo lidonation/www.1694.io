@@ -185,8 +185,8 @@ export async function readEntityFunds(
     partCache,
   );
   for (const [ref, part] of read) actionParts.set(ref, part);
-  const actionTiesOf = groupBy(actionTies);
-  const suppliedOf = groupBy(supplied);
+  const actionTiesOf = groupByEntity(actionTies);
+  const suppliedOf = groupByEntity(supplied);
   // Only an action that moves treasury money (or is not indexed yet) stands in for its proposals.
   const countedOf = (entityId: string) =>
     new Set(
@@ -207,7 +207,7 @@ export async function readEntityFunds(
     own.map(({ row }) => row),
   );
   const liveRows = new Map(own.map(({ tie }, i) => [tie, figures[i]]));
-  const proposalsOf = groupBy(
+  const proposalsOf = groupByEntity(
     proposals.map(({ tie, row }) => ({
       entity_id: tie.entity_id,
       tie,
@@ -373,7 +373,7 @@ function tiedRow(tie: { rows: unknown[] }): ProposalListRow | undefined {
   return rows[0];
 }
 
-function groupBy<T extends { entity_id: string }>(rows: T[]) {
+export function groupByEntity<T extends { entity_id: string }>(rows: T[]) {
   const byEntity = new Map<string, T[]>();
   for (const row of rows) {
     const list = byEntity.get(row.entity_id);
