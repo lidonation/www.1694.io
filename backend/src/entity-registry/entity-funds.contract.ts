@@ -96,7 +96,7 @@ export type AwardsGap = (typeof AWARDS_GAPS)[number];
 
 /** Awards of several programs, one amount per currency. Nothing is converted. */
 export type AwardedTotals = {
-  /** Only what is above zero. */
+  /** Only what is above zero, but `paidTotals` keeps a 0 when every payment behind it is known. */
   totals: TokenAmount[];
   /** Absent when every known award is counted. */
   missing?: AwardsGap[];

@@ -7,6 +7,7 @@ import {
   actionStatus,
   GatewayActions,
   mapBounded,
+  type GatewayAction,
 } from '../governance/gateway-actions';
 import { GovernanceService } from '../governance/governance.service';
 import { indexedAction } from '../governance-actions/action-record';
@@ -29,24 +30,31 @@ import {
   type Round,
   type SourceRead,
 } from './entity-awards';
-import type {
-  AwardSource,
-  AwardSourceSummary,
-  EntityAward,
-  EntityAwards,
+import {
+  AWARD_SOURCES,
+  type AwardSource,
+  type AwardSourceSummary,
+  type AwardsSummary,
+  type EntityAward,
+  type EntityAwards,
 } from './entity-awards.contract';
 import {
   AWARD_ACTION_ROUNDS_SQL,
   AWARD_ACTION_TIES_SQL,
   AWARD_PROPOSAL_TIES_SQL,
 } from './entity-awards.sql';
-import { readOwners } from './entity-funds.service';
+import { groupByEntity, readOwners } from './entity-funds.service';
 import { entityNetwork, type EntityNetwork } from './entity-network';
 import { CATALYST_AWARD, TREASURY_AWARD } from './entity-registry.schema';
 import type { EntityRedirect } from './entity-profile.contract';
 
-type ActionTie = { action_ref: string; role: 'recipient' | 'administrator' };
+type ActionTie = {
+  entity_id: string;
+  action_ref: string;
+  role: 'recipient' | 'administrator';
+};
 type ProposalTie = {
+  entity_id: string;
   source: string;
   id: string;
   shared: boolean;
@@ -91,10 +99,18 @@ export async function findEntity(
   return entity;
 }
 
+/** An action that is not enacted yet is looked up again after this long. */
+const PENDING_TTL_MS = 5 * 60_000;
+
 /** Everything an entity has been funded for, whoever paid (#887). */
 @Injectable()
 export class EntityAwardsService {
   private readonly logger = new Logger(EntityAwardsService.name);
+  /** The day each withdrawal was enacted, which is final; null while an action is no such withdrawal. */
+  private readonly enactedOn = new Map<
+    string,
+    { at: number; day: string | null }
+  >();
 
   constructor(
     @InjectDataSource() private readonly db: DataSource,
@@ -116,8 +132,8 @@ export class EntityAwardsService {
     return { kind: 'awards', awards, sources };
   }
 
-  private ties(entityId: string) {
-    const args = [entityId, entityNetwork(this.config)];
+  private ties(entityIds: string[]) {
+    const args = [entityIds, entityNetwork(this.config)];
     return Promise.all([
       this.db.query<ActionTie[]>(AWARD_ACTION_TIES_SQL, args),
       this.db.query<ProposalTie[]>(AWARD_PROPOSAL_TIES_SQL, args),
@@ -126,7 +142,7 @@ export class EntityAwardsService {
 
   /** What an entity's awards and work links call each other, without reading the awards. */
   async namesOf(entityId: string): Promise<AwardNames> {
-    return awardNames(...(await this.ties(entityId)));
+    return awardNames(...(await this.ties([entityId])));
   }
 
   /** The awards of an entity that is no funding group, and which of them a work link names. */
@@ -137,7 +153,7 @@ export class EntityAwardsService {
     { awards: EntityAward[]; sources: AwardSourceSummary[] } & AwardNames
   > {
     const network = entityNetwork(this.config);
-    const [actions, proposals] = await this.ties(id);
+    const [actions, proposals] = await this.ties([id]);
     // A reviewer types the group of a tie, so a misspelt one must not hide an award quietly.
     const unlisted = proposals.flatMap(({ source }) =>
       Object.hasOwn(GROUP_SOURCES, source) ? [] : [source],
@@ -183,6 +199,136 @@ export class EntityAwardsService {
     };
   }
 
+  /**
+   * The awards of many entities in short, by entity ID. The number of reads does not grow with
+   * the entities, and the rules are those of `awardsOf`, so a row and a profile agree.
+   */
+  async summaries(
+    entities: readonly Pick<FoundEntity, 'id' | 'slug'>[],
+    /** Whether to wait for Catalyst proposals that were never read. */
+    { wait = true } = {},
+  ): Promise<Map<string, AwardsSummary>> {
+    if (!entities.length) return new Map();
+    const [[actions, proposals], catalyst] = await Promise.all([
+      this.ties(entities.map(({ id }) => id)),
+      this.catalyst.known(
+        entities.map(({ slug }) => slug),
+        { wait },
+      ),
+    ]);
+    const actionsOf = groupByEntity(actions);
+    const proposalsOf = groupByEntity(proposals);
+    const tied = entities.map(({ id, slug }) => {
+      const own = proposalsOf.get(id) ?? [];
+      const { refs } = receivedActions(actionsOf.get(id) ?? [], own);
+      return { id, slug, proposals: own, refs };
+    });
+    const failures: string[] = [];
+    const now = Date.now();
+    let chainAnswered = true;
+    try {
+      await this.readEnacted(
+        [...new Set(tied.flatMap(({ refs }) => refs))],
+        now,
+      );
+    } catch (error) {
+      chainAnswered = false;
+      failures.push(`cardano-treasury: ${messageOf(error)}`);
+    }
+
+    const summaries = tied.map(({ id, slug, proposals, refs }) => {
+      const dates = new Map<AwardSource, Array<string | null>>();
+      const unavailable: AwardSource[] = [];
+      const add = (source: AwardSource, read: () => Array<string | null>) => {
+        try {
+          const found = read();
+          if (found.length) dates.set(source, found);
+        } catch (error) {
+          unavailable.push(source);
+          failures.push(`${source} for ${slug}: ${messageOf(error)}`);
+        }
+      };
+      const unknown = refs.filter((ref) => !this.isKnown(ref, now));
+      if (unknown.length) {
+        unavailable.push('cardano-treasury');
+        if (chainAnswered)
+          failures.push(
+            `cardano-treasury for ${slug}: the chain does not have ${unknown.join(', ')}`,
+          );
+      } else
+        add('cardano-treasury', () =>
+          refs.flatMap((ref) => this.enactedOn.get(ref).day ?? []),
+        );
+      for (const [group, source] of Object.entries(GROUP_SOURCES))
+        add(source, () => {
+          const ties = proposals.filter((tie) => tie.source === group);
+          const awards = roundAwards(group, source, ties)?.awards ?? [];
+          return awards.map(({ date }) => date);
+        });
+      // Its own service already says why Catalyst Explorer did not answer.
+      if (catalyst.get(slug) === null) unavailable.push('project-catalyst');
+      else
+        add('project-catalyst', () =>
+          catalystAwards(catalyst.get(slug)?.rows ?? []).map(
+            ({ date }) => date,
+          ),
+        );
+      const all = [...dates.values()].flat();
+      return [
+        id,
+        {
+          sources: AWARD_SOURCES.filter((source) => dates.has(source)),
+          count: all.length,
+          lastAwardDate:
+            all
+              .filter((date) => date !== null)
+              .sort()
+              .at(-1) ?? null,
+          unavailable,
+        },
+      ] as const;
+    });
+    if (failures.length)
+      this.logger.warn(
+        `Directory awards are incomplete (${failures.length}), first ${failures[0]}`,
+      );
+    return new Map(summaries);
+  }
+
+  /** Whether `enactedOn` still answers for an action: a day is final, and a null only lasts a while. */
+  private isKnown(ref: string, now: number): boolean {
+    const known = this.enactedOn.get(ref);
+    return !!known && (!!known.day || now - known.at < PENDING_TTL_MS);
+  }
+
+  /** Looks up the actions `enactedOn` cannot answer for. One the chain does not have stays absent. */
+  private async readEnacted(refs: string[], now: number) {
+    const due = refs.filter((ref) => !this.isKnown(ref, now));
+    if (!due.length) return;
+    const [found, chainEpoch] = await Promise.all([
+      this.gateway.byIds(due),
+      this.governance.getChainEpoch(),
+    ]);
+    const enacted = due.filter(
+      (ref) =>
+        found.has(ref) && isEnactedWithdrawal(found.get(ref), chainEpoch),
+    );
+    const bounds = await this.gateway.epochBounds([
+      ...new Set(enacted.map((ref) => found.get(ref).enacted_epoch)),
+    ]);
+    const received = new Set(enacted);
+    for (const ref of due) {
+      if (!found.has(ref)) continue;
+      const start = bounds.get(found.get(ref).enacted_epoch)?.start;
+      if (received.has(ref) && !start)
+        throw new Error('the dates of epochs are unknown');
+      this.enactedOn.set(ref, {
+        at: now,
+        day: received.has(ref) ? start.slice(0, 10) : null,
+      });
+    }
+  }
+
   /** What the treasury contracts paid on from these withdrawals. */
   protected payments(refs: string[]): Promise<TreasuryRecord> | null {
     return readTreasuryRecord(this.db, refs);
@@ -202,7 +348,7 @@ export class EntityAwardsService {
       return await read();
     } catch (error) {
       this.logger.warn(
-        `Awards from ${source} unavailable for ${slug}: ${error instanceof Error ? error.message : 'unknown error'}`,
+        `Awards from ${source} unavailable for ${slug}: ${messageOf(error)}`,
       );
       return { source, availability: 'unavailable' };
     }
@@ -218,19 +364,7 @@ export class EntityAwardsService {
     actions: ActionTie[],
     proposals: ProposalTie[],
   ): Promise<SourceRead | null> {
-    const administered = new Set(
-      actions.flatMap((t) => (t.role === 'administrator' ? t.action_ref : [])),
-    );
-    const budgetTitles = new Map(
-      proposals.flatMap(({ matches }) =>
-        matches.flatMap(({ row }) =>
-          row.action ? [[row.action.id, row.title ?? null] as const] : [],
-        ),
-      ),
-    );
-    const refs = [
-      ...new Set([...actions.map((t) => t.action_ref), ...budgetTitles.keys()]),
-    ].filter((ref) => !administered.has(ref));
+    const { refs, budgetTitles } = receivedActions(actions, proposals);
     if (!refs.length) return null;
 
     const [found, chainEpoch, point] = await Promise.all([
@@ -241,14 +375,9 @@ export class EntityAwardsService {
     const unknown = refs.filter((ref) => !found.has(ref));
     if (unknown.length)
       throw new Error(`the chain does not have ${unknown.join(', ')}`);
-    const enacted = refs.filter((ref) => {
-      const action = found.get(ref);
-      return (
-        publicActionType.get(action.governance_type) ===
-          'treasury-withdrawal' &&
-        actionStatus(action, chainEpoch) === 'enacted'
-      );
-    });
+    const enacted = refs.filter((ref) =>
+      isEnactedWithdrawal(found.get(ref), chainEpoch),
+    );
     if (!enacted.length) return null;
 
     const [rounds, owners, record, records] = await Promise.all([
@@ -293,6 +422,37 @@ export class EntityAwardsService {
     };
   }
 }
+
+/**
+ * The actions an entity may have received money from, tied to it directly or through a budget
+ * proposal, whose title is kept. One it only administers is not its own.
+ */
+function receivedActions(actions: ActionTie[], proposals: ProposalTie[]) {
+  const administered = new Set(
+    actions.flatMap((t) => (t.role === 'administrator' ? t.action_ref : [])),
+  );
+  const budgetTitles = new Map(
+    proposals.flatMap(({ matches }) =>
+      matches.flatMap(({ row }) =>
+        row.action ? [[row.action.id, row.title ?? null] as const] : [],
+      ),
+    ),
+  );
+  const refs = [
+    ...new Set([...actions.map((t) => t.action_ref), ...budgetTitles.keys()]),
+  ].filter((ref) => !administered.has(ref));
+  return { refs, budgetTitles };
+}
+
+const isEnactedWithdrawal = (
+  action: GatewayAction,
+  chainEpoch: number | null,
+) =>
+  publicActionType.get(action.governance_type) === 'treasury-withdrawal' &&
+  actionStatus(action, chainEpoch) === 'enacted';
+
+const messageOf = (error: unknown) =>
+  error instanceof Error ? error.message : 'unknown error';
 
 /**
  * The award behind a link. A link can name a budget proposal that the treasury paid, or a

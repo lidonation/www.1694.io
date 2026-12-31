@@ -11,9 +11,13 @@ export const entitiesSql = `WITH names AS MATERIALIZED (
     AND ($2::text IS NULL OR kind=$2)
     AND ($3::text IS NULL OR CASE WHEN $3='claimed' THEN status<>'unclaimed' ELSE status='unclaimed' END)
 ), paged AS (
-  SELECT *,ROW_NUMBER() OVER (ORDER BY CASE WHEN $6='proposals' THEN
-    (SELECT count(*) FROM entity_governance_actions a WHERE a.entity_id=f.id)
-      +(SELECT count(*) FROM entity_proposals o WHERE o.entity_id=f.id) END DESC NULLS LAST,
+  SELECT *,ROW_NUMBER() OVER (ORDER BY CASE $6
+      WHEN 'proposals' THEN (SELECT count(*) FROM entity_governance_actions a WHERE a.entity_id=f.id)
+        +(SELECT count(*) FROM entity_proposals o WHERE o.entity_id=f.id)
+      WHEN 'received' THEN (SELECT count(*) FROM entity_governance_actions a WHERE a.entity_id=f.id AND a.role='recipient')
+      WHEN 'administered' THEN (SELECT count(*) FROM entity_governance_actions a WHERE a.entity_id=f.id AND a.role='administrator')
+    END * CASE $7 WHEN 'asc' THEN 1 ELSE -1 END,
+    CASE WHEN $6='name' AND $7='desc' THEN lower(name) COLLATE "C" END DESC,
     lower(name) COLLATE "C",id COLLATE "C") AS position
   FROM filtered f ORDER BY position LIMIT $5 OFFSET $4
 ), rows AS (
@@ -21,6 +25,8 @@ export const entitiesSql = `WITH names AS MATERIALIZED (
     'id',p.id,'slug',p.slug,'name',p.name,'kind',p.kind,'status',p.status,
     'rawLogo',(SELECT d.value FROM entity_details d WHERE d.entity_id=p.id AND d.field='logo'),
     'governanceActionsCount',(SELECT count(*) FROM entity_governance_actions a WHERE a.entity_id=p.id),
+    'actionsReceivedCount',(SELECT count(*) FROM entity_governance_actions a WHERE a.entity_id=p.id AND a.role='recipient'),
+    'actionsAdministeredCount',(SELECT count(*) FROM entity_governance_actions a WHERE a.entity_id=p.id AND a.role='administrator'),
     'offChainProposalsCount',(SELECT count(*) FROM entity_proposals o WHERE o.entity_id=p.id)
   ) AS record FROM paged p
 ), observations AS (

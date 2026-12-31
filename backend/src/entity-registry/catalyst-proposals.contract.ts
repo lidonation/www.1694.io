@@ -74,6 +74,8 @@ export interface CatalystFunding {
   totals: CatalystFundingTotal[];
   /** A funded proposal has no amount, or one in a currency we do not know. */
   unpublished: boolean;
+  /** A funded proposal does not say what it received, so `received` is too low. */
+  receivedUnpublished?: true;
 }
 
 export interface CatalystProposalsSummary {
@@ -165,6 +167,11 @@ export function catalystFunding(
     unpublished: rows.some(
       (row) => row.funding_status === 'funded' && !known.includes(row),
     ),
+    ...(rows.some(
+      (row) => row.funding_status === 'funded' && row.amount_received === null,
+    )
+      ? { receivedUnpublished: true }
+      : {}),
   };
 }
 
