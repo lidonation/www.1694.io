@@ -203,7 +203,7 @@ It uses the existing address of an off-chain proposal, `/cardano-governance-prop
 6. Who approved it: every key that signed, one line each. A holder is named only with a public source. Otherwise the line reads "Holder not confirmed".
 7. Transactions, 25 at a time, with the date, the number of certificates, an explorer link and the part of the amount that belongs to this withdrawal. These parts add up to the amount paid. When a transaction holds another withdrawal too, a line says so and links to it.
 
-A fact that #934 could not find reads "Not on record". It is never zero and never left out without a word.
+The facts of each withdrawal are in [the record of #934](../implementation/934-mir-withdrawal-details.md). A fact that #934 could not find reads "Not on record". It is never zero and never left out without a word.
 
 ## Stored and live data
 
