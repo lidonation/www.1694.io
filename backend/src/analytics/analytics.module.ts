@@ -19,6 +19,8 @@ import { DRepVotingPowerHistoryController } from './drep-voting-power-history.co
 import { DRepVotingPowerHistoryService } from './drep-voting-power-history.service';
 
 import { DRepPopulationController } from './drep-population.controller';
+import { EarlyTreasuryPaymentsController } from './early-treasury-payments.controller';
+import { EarlyTreasuryPaymentsService } from './early-treasury-payments.service';
 
 @Module({
   imports: [BlockfrostModule, GatewayActionsModule],
@@ -27,6 +29,7 @@ import { DRepPopulationController } from './drep-population.controller';
     AnalyticsController,
     DRepVotingPowerHistoryController,
     DRepPopulationController,
+    EarlyTreasuryPaymentsController,
   ],
   providers: [
     AnalyticsService,
@@ -41,6 +44,7 @@ import { DRepPopulationController } from './drep-population.controller';
     DelegationAnalyticsService,
     DRepAnalyticsService,
     DRepVotingPowerHistoryService,
+    EarlyTreasuryPaymentsService,
     GovernanceActionAnalyticsService,
     VotingBodiesAnalyticsService,
   ],
