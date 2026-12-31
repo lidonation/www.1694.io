@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+## [v2.59.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.59.0) 2026-12-31
+
 ### Added
 
 - The Body of work tab suggests which repositories and apps the Intersect, AlphaGrowth and Cardano Builder DAO awards paid for, and more of the treasury withdrawals. This adds 52 links for 32 entities, each still waiting for a check
