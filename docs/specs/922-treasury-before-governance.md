@@ -1,6 +1,6 @@
 # Treasury payments before governance (#922)
 
-Before DReps could vote, ada left the treasury through Move Instantaneous Rewards (MIR) certificates. This spec settles how 1694.io names, counts, stores and shows those payments. Tickets #923 to #937 (without #933) and the gateway ticket [infrastructure #135](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/work_items/135) build it. Only the [label table](#the-label-table) is built.
+Before DReps could vote, ada left the treasury through Move Instantaneous Rewards (MIR) certificates. This spec settles how 1694.io names, counts, stores and shows those payments. Tickets #923 to #937 (without #933) and the gateway ticket [infrastructure #135](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/work_items/135) build it. The [label table](#the-label-table) and our [API route](#our-api-route) are built. The route answers 503 until the gateway has [its own](#the-gateway-route).
 
 **Waiting for approval by Lido Nation:** the points in [Decisions to confirm](#decisions-to-confirm).
 
@@ -111,7 +111,7 @@ The epoch is the one in which the transaction was made. This is also how the gat
 | Treasury | 241, 278, 320, 341, 374, 409, 441, 471, 495 | 242, 247, 278, 298, 300, 322, 341, 374 | 17 |
 | Reserves | 298 | 208, 271, 285, and 297 (test) | 5 |
 
-The gateway's batch in infrastructure #135 is one epoch and one pot. It returns each payment of a million ada or more, so #925 makes the entries from it: 14 treasury batches become 17 entries. To split transactions and recipients correctly, the gateway must also give the transactions, amount and number of recipients of the small payments apart from the large ones. **#135 needs this added.**
+The gateway's batch in infrastructure #135 is one epoch and one pot. It returns each payment of a million ada or more, so #925 makes the entries from it: 14 treasury batches become 17 entries. To split transactions and recipients correctly, the gateway must also give the transactions, amount and number of recipients of the small payments apart from the large ones. **#135 needs this added**, as in [the gateway route](#the-gateway-route).
 
 The gateway also lists large payments in the reserve batches. #925 drops their addresses, except for epoch 298, because a large reward can belong to a private person.
 
@@ -236,6 +236,31 @@ If the record and the gateway differ, the gateway is right. #935 adds the check 
 - **October 2021** has sources and no purpose. Its report link is returned once a reviewer has checked it, like any other label.
 - An open question stays in the file and is not stored.
 
+### The gateway route
+
+infrastructure #135 did not name its route or fields, so #925 reads this shape. #135 has to return it, or #925 has to change.
+
+`GET /api/v2/governance/treasury/mir-batches`, in the standard envelope with `history: "verified"`. `data` has every batch in one answer, without pages, and is an empty list on a network without such payments. Amounts are lovelace in text.
+
+| Field | What it holds |
+| --- | --- |
+| `epoch`, `pot` | The batch. `pot` is `treasury` or `reserves` |
+| `certified`, `paid`, `recipients` | The whole batch. We do not read `certified` yet |
+| `large_payments` | Each payment of one million ada or more: `stake_address`, `amount` and `transactions` |
+| `small_payments` | All other payments together: `recipients`, `amount` and `transactions`, or `null` when there are none. No addresses |
+
+A transaction is `{ "tx_hash", "at" }`, with the time in UTC. It is in both parts when it holds both kinds of payment. `large_payments` and `small_payments` must add up to `paid` and `recipients`. If they do not, or a batch comes twice, we refuse the whole answer. On Mainnet we also refuse an answer that has no batch from one of the pots, because an empty pot would show as zero.
+
+### Our API route
+
+`GET /analytics/treasury-before-governance` (#925) takes no parameters. It returns `source`, `treasury` and `reserves`. Each pot has its `paid`, its number of `payments` and its `entries`, newest first. No field has the sum of the pots.
+
+- An entry has `id`, `epoch`, `kind`, `test`, `firstPaidAt`, `lastPaidAt`, `paid`, `recipients`, `wallets` and `transactions`. The first and last date are those of its transactions.
+- `wallets` is filled only for the nine transfers and October 2021. Other addresses are dropped before the answer is cached.
+- `purposeConfirmed`, `purpose`, `catalystFunds`, `entity`, `sources` and `sourcesReadOn` come from a confirmed label. Without one they are `false`, `null` or empty. October 2021 has `sources` and no purpose once its label is checked. The name of the reviewer is not sent.
+- The test of epoch 297 has `test: true` and is not in `paid` or `payments`.
+- An answer of the gateway is kept for one hour, because this history is closed. Labels are read on every request. A failure of the gateway gives 503 and is not kept, by us or by a browser.
+
 ## Boards
 
 In Penpot, [1694.io — 45 Treasury before governance](https://penpot.2lovelaces.io/?screen=workspace&team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=e71c201e-cb2c-8162-8009-2de8d30da932). Amounts, dates and transactions are real. A value written with the letter n is not known yet, and the signer lines only show the layout. [About these boards](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=8174f4ab-c67b-5b44-91d9-34dcd2c05066&section=interactions&frame-id=9a16978b-1659-5577-88d2-38331e1ee9ba) has the details.
@@ -286,7 +311,7 @@ The boards have a plain header. The real page uses the site's shared header and 
 
 ## Changes to later tickets
 
-- **infrastructure #135**: return the transactions, amount and recipients of the small payments apart from the large ones.
+- **infrastructure #135**: return the transactions, amount and recipients of the small payments apart from the large ones, in the shape of [the gateway route](#the-gateway-route).
 - **#924**: the key of a label is the entry ID, not an epoch, pot and transaction. A label is confirmed only when `checkedBy` and `checkedAt` are filled in; `sourced` in the file of #923 is not enough. `openQuestion` is not loaded.
 - **#925**: make entries from batches, drop the wallets of reserve payments outside epoch 298, and never send unconfirmed text.
 - **#934**: "every transaction belongs to one withdrawal only" becomes "every payment". In epoch 278 a transaction belongs to two. Tie each payment to its certificates.
