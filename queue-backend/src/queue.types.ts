@@ -3,6 +3,7 @@ export enum Queues {
   PROJECT_ACTIVITY = 'project-activity',
   GITHUB_ACTIVITY = 'github-activity',
   APP_LEADERBOARD = 'app-leaderboard',
+  CATALYST_PROPOSALS = 'catalyst-proposals',
   BUDGET_SNAPSHOTS = 'budget-snapshots',
   WALLET_LINK_PROOF = 'wallet-link-proof',
   BUDGET_UPSTREAM_SYNC = 'budget-upstream-sync',

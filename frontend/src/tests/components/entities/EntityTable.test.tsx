@@ -207,6 +207,22 @@ test('a source that could not be read is named once, above the rows', () => {
   ).toHaveLength(1);
 });
 
+test('the date of the saved Catalyst copy stands above the rows, when there is one', () => {
+  const { unmount } = show(
+    [sundae],
+    {},
+    { data: { ...page([sundae]), catalystReadAt: '2026-12-31T05:05:00.000Z' } },
+  );
+  expect(
+    screen.getByText(
+      'Project Catalyst awards are from our saved copy, read on 31 December 2026.',
+    ),
+  ).toBeInTheDocument();
+  unmount();
+  show([sundae]);
+  expect(screen.queryByText(/saved copy/)).toBeNull();
+});
+
 test('a header sorts its column, and again the other way', () => {
   show([sundae], { sort: 'paid' });
   const header = (name: string) =>

@@ -5333,6 +5333,7 @@
       "fewerFiguresOf": "Weniger Zahlen zu {name}",
       "unreadTitle": "{sources}: nicht lesbar",
       "unreadBody": "Die Bewilligungen aus {count, plural, one {dieser Quelle} other {diesen Quellen}} fehlen. Die anderen Finanzierungsquellen sind vollständig.",
+      "catalystRead": "Die Förderungen von Project Catalyst stammen aus unserer gespeicherten Kopie, gelesen am {date}.",
       "sortedIn": "Bewilligte und ausgezahlte Beträge sind nach {currency} sortiert."
     }
   },
@@ -8116,7 +8117,7 @@
     "requested": "beantragt",
     "paidOf": "ausgezahlt von {amount}",
     "open": "Auf Catalyst Explorer öffnen",
-    "source": "{count, plural, =0 {Live von Catalyst Explorer} one {Live von Catalyst Explorer · Gruppe} other {Live von Catalyst Explorer · Gruppen}}",
+    "source": "{count, plural, =0 {Von Catalyst Explorer, gelesen am {date}} one {Von Catalyst Explorer, gelesen am {date} · Gruppe} other {Von Catalyst Explorer, gelesen am {date} · Gruppen}}",
     "viewGroup": "Gruppe ansehen",
     "showAll": "Alle {count} anzeigen",
     "showFewer": "Weniger anzeigen",

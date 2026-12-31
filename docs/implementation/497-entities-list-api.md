@@ -30,8 +30,9 @@ additional guides; checked-in specs and the explicit ticket supply the contract.
   per currency, never converted, and `missing` names what it leaves out
   (`unpublished`, `shared`, `catalyst`). It is absent for a group. The awarded order
   uses it: all ada, then USD and USDM together, then a true zero.
-  Catalyst and treasury reads are held in memory and refreshed behind the answer (15 and 5
-  minutes). A page waits two seconds at most for Catalyst amounts never read.
+  Treasury reads are held in memory and refreshed behind the answer (5 minutes). Catalyst
+  amounts come from the [saved copy](../specs/914-saved-catalyst-awards.md), and
+  `catalystReadAt` is the oldest date it was read for the rows of the page.
 - R4a: Each row also has the columns of the directory table (#912, [spec](../specs/911-entity-directory-views.md)).
 
   | Field | Meaning |

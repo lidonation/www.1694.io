@@ -41,7 +41,7 @@ export interface EntityListRow {
   awardsCount?: number;
   /** Null when no award has a published date; never a guess. */
   lastAwardDate?: string | null;
-  /** Catalyst Explorer group slug when one is linked; proposals are read live. */
+  /** Catalyst Explorer group slug when one is linked. */
   catalystGroup: string | null;
   /** Whether Project Catalyst proposals are linked, by group or one by one. */
   hasCatalystProposals: boolean;
@@ -55,4 +55,6 @@ export interface EntitiesPage extends GovernanceActionFreshness {
   totalPages: number;
   /** Oldest public-record observation, not the database import or request date. */
   readAt: string | null;
+  /** When the saved Project Catalyst awards of these rows were read, the oldest one. Null without any. */
+  catalystReadAt: string | null;
 }

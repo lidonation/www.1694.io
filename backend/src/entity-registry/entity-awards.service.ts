@@ -205,16 +205,11 @@ export class EntityAwardsService {
    */
   async summaries(
     entities: readonly Pick<FoundEntity, 'id' | 'slug'>[],
-    /** Whether to wait for Catalyst proposals that were never read. */
-    { wait = true } = {},
   ): Promise<Map<string, AwardsSummary>> {
     if (!entities.length) return new Map();
     const [[actions, proposals], catalyst] = await Promise.all([
       this.ties(entities.map(({ id }) => id)),
-      this.catalyst.known(
-        entities.map(({ slug }) => slug),
-        { wait },
-      ),
+      this.catalyst.known(entities.map(({ slug }) => slug)),
     ]);
     const actionsOf = groupByEntity(actions);
     const proposalsOf = groupByEntity(proposals);
@@ -265,7 +260,7 @@ export class EntityAwardsService {
           const awards = roundAwards(group, source, ties)?.awards ?? [];
           return awards.map(({ date }) => date);
         });
-      // Its own service already says why Catalyst Explorer did not answer.
+      // Null until the queue has saved them once.
       if (catalyst.get(slug) === null) unavailable.push('project-catalyst');
       else
         add('project-catalyst', () =>

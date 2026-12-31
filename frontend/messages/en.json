@@ -5333,6 +5333,7 @@
       "fewerFiguresOf": "Fewer figures for {name}",
       "unreadTitle": "{sources} could not be read",
       "unreadBody": "The awards from {count, plural, one {this source} other {these sources}} are left out. The other funding sources are complete.",
+      "catalystRead": "Project Catalyst awards are from our saved copy, read on {date}.",
       "sortedIn": "Awarded and paid amounts are sorted by {currency}."
     }
   },
@@ -8116,7 +8117,7 @@
     "requested": "requested",
     "paidOf": "paid of {amount}",
     "open": "Open on Catalyst Explorer",
-    "source": "{count, plural, =0 {Live from Catalyst Explorer} one {Live from Catalyst Explorer · group} other {Live from Catalyst Explorer · groups}}",
+    "source": "{count, plural, =0 {From Catalyst Explorer, read on {date}} one {From Catalyst Explorer, read on {date} · group} other {From Catalyst Explorer, read on {date} · groups}}",
     "viewGroup": "View group",
     "showAll": "Show all {count}",
     "showFewer": "Show fewer",

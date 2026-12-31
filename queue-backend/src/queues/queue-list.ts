@@ -97,6 +97,13 @@ export const QUEUE_LIST: readonly QueueInfo[] = [
     jobs: { 'app-leaderboard-job': 'Read the cardano.org leaderboard' },
   },
   {
+    name: Queues.CATALYST_PROPOSALS,
+    title: 'Catalyst proposals',
+    description:
+      'Saves the Project Catalyst proposals of entities from Catalyst Explorer',
+    jobs: { 'catalyst-proposals-job': 'Read the linked Catalyst proposals' },
+  },
+  {
     name: Queues.CONSTITUTION_TEXTS,
     title: 'Constitution texts',
     description:

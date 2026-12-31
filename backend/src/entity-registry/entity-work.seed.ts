@@ -35,7 +35,7 @@ export async function insertWork(
   const links = work.flatMap(({ kind, ref, awards = [] }) =>
     awards.map((award) => ({ ...award, kind, ref })),
   );
-  // Catalyst Explorer is read live, so an import can check only the reviewed list of proposals.
+  // An import can run before the first saved copy, so it checks only the reviewed list of proposals.
   const catalyst = new Set(catalystProposalIdsFor(entity.slug));
   const unheld: AwardName[] = [
     ...links.filter(

@@ -30,9 +30,9 @@ Items and links carry `basis`, `recorded_on` and `evidence`, as a proposal tie d
 | ------------------------------------------------------ | -------------------------------------------- | ---------------------------------------------------------------------------- |
 | `cardano_treasury`                                     | The governance action, `hash#index`          | It is tied to the action as recipient. An administrator did not receive it.  |
 | A funding group's slug, such as `intersect` or `amaru` | The proposal ID in the entity's proposal tie | It has that proposal tie                                                     |
-| `project_catalyst`                                     | The Catalyst Explorer proposal ID            | The ID is listed for the entity in `data/catalyst-proposals-2026-12-28.json` |
+| `project_catalyst`                                     | The Catalyst Explorer proposal ID            | The ID is listed for the entity in `packages/catalyst`                              |
 
-Catalyst Explorer is read live and an import runs during a deploy, so the import never calls it. To link a proposal that an entity holds only through its Catalyst Explorer group, list its ID for the entity in the Catalyst file as well. A proposal reached both ways is counted once. Keep an ID in the Catalyst file while a catalogue links to it: a new database imports every catalogue again and stops when the ID is gone.
+An import runs during a deploy, before the saved copy of Catalyst Explorer may exist, so it does not read that copy. To link a proposal that an entity holds only through its Catalyst Explorer group, list its ID for the entity in the Catalyst file as well. A proposal reached both ways is counted once. Keep an ID in the Catalyst file while a catalogue links to it: a new database imports every catalogue again and stops when the ID is gone.
 
 A tie that a reviewer made on the live site is not in Preview or in a new database. A catalogue that links work to such an award must list the tie too, or its import stops there.
 

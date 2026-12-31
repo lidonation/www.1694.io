@@ -41,8 +41,8 @@ The types are in [`entity-body-of-work.contract.ts`](../../backend/src/entity-re
 
 | Source | Limit | Why |
 | --- | --- | --- |
-| GitHub, leaderboard | 3 days | They are read daily |
-| Cardano treasury, Project Catalyst | 1 day | They are read live |
+| GitHub, leaderboard, Project Catalyst | 3 days | They are read daily |
+| Cardano treasury | 1 day | It is read live |
 | Rounds of the funding groups | 30 days | They are saved copies, as on the profile |
 
 `not read` means that we have nothing from the source yet. `unavailable` means that a funding source could not be read for this answer. `github` and `leaderboard` are null when the entity has no code or no app on record.

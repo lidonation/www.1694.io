@@ -59,7 +59,7 @@ Governance action `8807e3ce…bfd6#0` was tied to the Cardano Foundation as reci
 
 ### Catalyst audit (28 December 2026)
 
-All 11,528 proposals on Catalyst Explorer were compared with the 164 entities. Few teams have a group there, so an entity can also be linked proposal by proposal, in `data/catalyst-proposals-2026-12-28.json`. A proposal is linked when one of these holds, recorded as its `basis`:
+All 11,528 proposals on Catalyst Explorer were compared with the 164 entities. Few teams have a group there, so an entity can also be linked proposal by proposal, in [`packages/catalyst`](../../packages/catalyst/README.md). A proposal is linked when one of these holds, recorded as its `basis`:
 
 - `profile`: a Catalyst profile in the entity's own name is on the team, as proposer or co-proposer.
 - `title`: the title names the entity, or an earlier or short name of it, and one of its people proposed it.

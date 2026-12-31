@@ -1,29 +1,9 @@
-import { z } from 'zod';
+import {
+  CATALYST_EXPLORER_WEB,
+  type UpstreamProposal,
+} from '../catalyst/shared/upstream';
 
-export const CATALYST_EXPLORER_WEB = 'https://www.catalystexplorer.com';
-
-/** A proposal row from Catalyst Explorer's public `/api/proposals`. */
-export const upstreamProposalSchema = z.object({
-  id: z.string().min(1),
-  title: z.string(),
-  status: z.string().nullable(),
-  funding_status: z.string().nullable(),
-  amount_requested: z.coerce.number().nullable(),
-  amount_received: z.coerce.number().nullable(),
-  currency: z.string().nullable(),
-  link: z.string().nullable(),
-  slug: z.string().nullable().optional(),
-  fund: z.object({ title: z.string().nullable() }).nullable(),
-  campaign: z.object({ title: z.string().nullable() }).nullable(),
-});
-export type UpstreamProposal = z.infer<typeof upstreamProposalSchema>;
-
-export const upstreamPageSchema = z.object({
-  data: z.array(upstreamProposalSchema),
-  next_page_url: z.string().nullable().optional(),
-  // Required: it is how an answer that ignored the group filter is caught.
-  total: z.number().int().nonnegative(),
-});
+export { CATALYST_EXPLORER_WEB, type UpstreamProposal };
 
 export type CatalystFundingStatus =
   | 'funded'

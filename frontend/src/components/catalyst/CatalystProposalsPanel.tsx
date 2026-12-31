@@ -28,6 +28,7 @@ import {
   FundingTotals,
   useCatalystTranslations,
 } from './CatalystParts';
+import { useEntityDate } from '../entities/useEntityDate';
 import { useCatalystProposals } from './useCatalystProposals';
 
 type Variant = 'section' | 'rail';
@@ -174,11 +175,16 @@ function Loaded({
   titleId: string;
 }) {
   const t = useCatalystTranslations();
+  const formatDate = useEntityDate();
   const [filter, setFilter] = useState<CatalystFilter>('all');
   const [showAll, setShowAll] = useState(false);
   const matching = filterCatalystProposals(data.proposals, filter);
   const rows = showAll ? matching : matching.slice(0, PREVIEW);
   const { summary } = data;
+  const source = t('source', {
+    count: data.groups.length,
+    date: formatDate(data.readAt),
+  });
   const tiles = (
     <ul
       data-catalyst-tiles
@@ -244,8 +250,7 @@ function Loaded({
         />
         <div className="border-border-subtle type-caption text-text-secondary gap-space-3 px-space-4 py-space-3 flex flex-wrap justify-between border-t">
           <span>
-            {t('source', { count: data.groups.length })}{' '}
-            <GroupLinks groups={data.groups} />
+            {source} <GroupLinks groups={data.groups} />
           </span>
           {showAllButton}
         </div>
@@ -269,7 +274,7 @@ function Loaded({
       />
       <div className="border-border-subtle type-caption text-text-secondary gap-space-3 px-space-5 py-space-3 flex flex-wrap justify-between border-t">
         <span>
-          {t('source', { count: data.groups.length })}{' '}
+          {source}{' '}
           {data.groups.length === 1 ? (
             <span className="type-mono-small" translate="no">
               {data.groups[0].slug}
@@ -295,7 +300,7 @@ function Loaded({
 }
 
 /**
- * An entity's Project Catalyst proposals, read live from Catalyst Explorer.
+ * An entity's Project Catalyst proposals, from the copy we save every day.
  * Renders nothing for an entity without linked Catalyst proposals.
  */
 export function CatalystProposalsPanel({

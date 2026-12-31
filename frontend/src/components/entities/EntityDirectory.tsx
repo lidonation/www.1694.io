@@ -39,6 +39,7 @@ import { useSourceName } from './bodyOfWork/useSourceName';
 import { EntityCard } from './EntityCard';
 import { EntityTable } from './EntityTable';
 import { entityReference } from './entityReference';
+import { useEntityDate } from './useEntityDate';
 import type { EntityCardFigure } from './entity.types';
 
 const grid =
@@ -153,6 +154,7 @@ export function EntityDirectory({
   const { resolvedTheme } = useTheme();
   const logoTheme = resolvedTheme === 'dark' ? 'dark' : 'light';
   const sourceName = useSourceName();
+  const formatDate = useEntityDate();
   const table = state.view === 'table';
   const active = Boolean(
     state.q ||
@@ -398,6 +400,13 @@ export function EntityDirectory({
               >
                 {t('table.unreadBody', { count: unread.length })}
               </Alert>
+            )}
+            {table && data.catalystReadAt && (
+              <p className="type-body-small text-text-secondary">
+                {t('table.catalystRead', {
+                  date: formatDate(data.catalystReadAt),
+                })}
+              </p>
             )}
             {table &&
               state.currency &&

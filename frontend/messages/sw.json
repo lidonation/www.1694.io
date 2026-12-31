@@ -5333,6 +5333,7 @@
       "fewerFiguresOf": "Takwimu chache za {name}",
       "unreadTitle": "{sources}: imeshindikana kusomwa",
       "unreadBody": "Tuzo kutoka {count, plural, one {chanzo hiki} other {vyanzo hivi}} hazijajumuishwa. Vyanzo vingine vya ufadhili vimekamilika.",
+      "catalystRead": "Ufadhili wa Project Catalyst unatoka kwenye nakala yetu iliyohifadhiwa, iliyosomwa {date}.",
       "sortedIn": "Kiasi kilichotolewa na kilicholipwa kimepangwa kwa {currency}."
     }
   },
@@ -8116,7 +8117,7 @@
     "requested": "zilizoombwa",
     "paidOf": "zimelipwa kati ya {amount}",
     "open": "Fungua kwenye Catalyst Explorer",
-    "source": "{count, plural, =0 {Moja kwa moja kutoka Catalyst Explorer} one {Moja kwa moja kutoka Catalyst Explorer · kikundi} other {Moja kwa moja kutoka Catalyst Explorer · vikundi}}",
+    "source": "{count, plural, =0 {Kutoka Catalyst Explorer, ilisomwa {date}} one {Kutoka Catalyst Explorer, ilisomwa {date} · kikundi} other {Kutoka Catalyst Explorer, ilisomwa {date} · vikundi}}",
     "viewGroup": "Tazama kikundi",
     "showAll": "Onyesha yote {count}",
     "showFewer": "Onyesha machache",

@@ -47,6 +47,8 @@ const SHARED = [
   { from: "packages/mail/src", to: "src/mail/shared" },
   // What the API shares with the refresh and clean-up jobs (#814).
   { from: "packages/upkeep/src", to: "src/upkeep/shared" },
+  // Which Catalyst proposals belong to an entity; the queue saves them, the API reads them (#914).
+  { from: "packages/catalyst/src", to: "src/catalyst/shared" },
   // The tools the MCP server offers (#858); the frontend imports the package directly.
   {
     from: "packages/agent-tools/src",
