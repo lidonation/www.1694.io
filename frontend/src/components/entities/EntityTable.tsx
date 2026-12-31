@@ -7,7 +7,6 @@ import {
   CollapsibleTrigger,
 } from '@ui-sdk/react/collapsible';
 import { useFormatter, useTranslations } from 'next-intl';
-import { DateValue } from '@/components/formatting/Values';
 import { Money } from '@/components/formatting/Money';
 import { cx, focusRing } from '@/components/ui/classes';
 import { Link } from '@/components/ui/Link';
@@ -114,7 +113,12 @@ function useEntityCells() {
     proposals: (row: EntityListRow) => count(row.offChainProposalsCount),
     lastAward: (row: EntityListRow) =>
       row.lastAwardDate ? (
-        <DateValue value={row.lastAwardDate} hideEpoch />
+        <time dateTime={row.lastAwardDate}>
+          {format.dateTime(new Date(row.lastAwardDate), {
+            dateStyle: 'medium',
+            timeZone: 'UTC',
+          })}
+        </time>
       ) : (
         words(t('noDate'))
       ),
@@ -259,7 +263,7 @@ export function EntityTable({
     {
       key: 'sources',
       header: t('table.columns.sources'),
-      cell: (row) => cells.sources(row),
+      cell: (row) => <div className="min-w-28">{cells.sources(row)}</div>,
     },
     {
       ...number,
@@ -290,7 +294,10 @@ export function EntityTable({
       key: 'profile',
       header: t('table.columns.profile'),
       cell: (row) => (
-        <EntityStatusBadge status={entityReference(row, theme).status} />
+        // The badge may break inside a word, so it needs a width to keep.
+        <div className="min-w-28">
+          <EntityStatusBadge status={entityReference(row, theme).status} />
+        </div>
       ),
     },
   ];

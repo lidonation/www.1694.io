@@ -187,7 +187,7 @@ describe('Entities directory (#503)', () => {
     cy.focused().should('have.text', 'Table');
 
     cy.contains('th button', 'Name').focus();
-    cy.press(Cypress.Keyboard.Keys.ENTER);
+    cy.press(Cypress.Keyboard.Keys.SPACE);
     cy.location('search').should('equal', '?view=table&kind=company&sort=name');
     cy.contains('th', 'Name').should('have.attr', 'aria-sort', 'ascending');
     cy.focused().should('contain.text', 'Name');
@@ -205,7 +205,7 @@ describe('Entities directory (#503)', () => {
       const box = $row.closest('[data-table-scroll]')[0];
       const name = $row.find('td')[0].getBoundingClientRect();
       expect(name.left).to.be.closeTo(box.getBoundingClientRect().left, 2);
-      expect($row[0].getBoundingClientRect().height).to.be.at.least(48);
+      expect($row[0].getBoundingClientRect().height).to.be.within(48, 100);
     });
     cy.get('[data-entity-table] tbody a').first().click();
     cy.location('pathname').should('match', /sample-entity/);

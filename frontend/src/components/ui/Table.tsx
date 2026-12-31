@@ -105,8 +105,8 @@ function Header<Row>({
           onClick={() => onSortChange(column.sortKey ?? column.key)}
           className={cx(
             'rounded-small ui-hover:text-text-primary min-h-6 cursor-pointer',
-            density === 'dense' && 'text-start',
-            density === 'dense' && column.align === 'end' && 'text-end',
+            density === 'dense' &&
+              (column.align === 'end' ? 'text-end' : 'text-start'),
             column.sortFromDesktop && 'hidden lg:inline-flex',
             focusRing,
           )}
