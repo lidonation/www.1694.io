@@ -1,5 +1,6 @@
 import { createTranslator } from 'next-intl';
 import { expect, test, vi } from 'vitest';
+import { generateMetadata as earlyTreasury } from '@/app/[locale]/analytics/treasury-before-governance/page';
 import { generateMetadata as agents } from '@/app/[locale]/learn/ai-agents/page';
 import { generateMetadata as api } from '@/app/[locale]/learn/api/page';
 import { generateMetadata as roadmap } from '@/app/[locale]/roadmap/page';
@@ -19,6 +20,11 @@ vi.mock('next-intl/server', () => ({
 test.each([
   ['sitemap', sitemap, en.sitemapPage.title],
   ['roadmap', roadmap, en.roadmapPage.title],
+  [
+    'analytics/treasury-before-governance',
+    earlyTreasury,
+    en.earlyTreasury.title,
+  ],
   ['learn/ai-agents', agents, en.agentsPage.title],
   ['learn/api', api, en.apiDocsPage.title],
 ])('only the English %s page is indexed', async (path, page, title) => {

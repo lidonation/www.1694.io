@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { ExternalLink } from '@/components/ui/ExternalLink';
 import { DateValue } from '@/components/formatting/Values';
-import { recordHandoff } from '@/lib/external/recordHandoff';
+import { hostOf, recordHandoff } from '@/lib/external/recordHandoff';
 
 /** One dated source: the link says where it goes, then when it was checked. */
 export function MboSourceLine({
@@ -49,12 +49,4 @@ export function MboSourceLine({
       )}
     </div>
   );
-}
-
-export function hostOf(url: string) {
-  try {
-    return new URL(url).host;
-  } catch {
-    return '';
-  }
 }

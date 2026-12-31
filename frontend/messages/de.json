@@ -4825,7 +4825,8 @@
       "contractsCoverageMissing": "Der Anteil des in Kraft gesetzten Geldes, der an diese Verträge ging, ist nicht verfügbar.",
       "contractsNoTotal": "Es gibt keine Summen, solange die Zahlen dieser Verträge nicht verfügbar sind:",
       "d7": "Treasury-Vertrag",
-      "d7b": "Ein Vertrag, der in Kraft gesetzte Auszahlungen erhält und weitergibt. „An Anbieter bezahlt“ ist Geld, das ein Meilenstein freigegeben hat; „Direkt versendet“ ist ohne Meilenstein abgeflossen. „Andere Eingänge“ stammen meist aus einem Tausch und zählen deshalb nicht als erhalten. Übertragungen zwischen diesen Verträgen sind nicht enthalten."
+      "d7b": "Ein Vertrag, der in Kraft gesetzte Auszahlungen erhält und weitergibt. „An Anbieter bezahlt“ ist Geld, das ein Meilenstein freigegeben hat; „Direkt versendet“ ist ohne Meilenstein abgeflossen. „Andere Eingänge“ stammen meist aus einem Tausch und zählen deshalb nicht als erhalten. Übertragungen zwischen diesen Verträgen sind nicht enthalten.",
+      "beforeGovernance": "Zahlungen vor der Governance ansehen"
     },
     "dreps": {
       "population": {
@@ -5162,6 +5163,64 @@
       "readingEpochOnly": "Epoche {epoch}.",
       "readingNone": "Nichts erfasst"
     }
+  },
+  "earlyTreasury": {
+    "title": "Treasury-Zahlungen vor der Governance",
+    "lead": "Was die Cardano-Treasury zwischen Januar 2021 und Juli 2024 verlassen hat, bevor DReps darüber abstimmen konnten. Keine dieser Zahlungen war eine Governance-Aktion.",
+    "approval": {
+      "title": "Wie diese Zahlungen genehmigt wurden",
+      "signed": "Sie wurden mit Zertifikaten vom Typ Move Instantaneous Rewards (MIR) ausgeführt. Fünf der sieben Genesis-Schlüssel mussten jedes Zertifikat signieren. Input Output, die Cardano Foundation und EMURGO hielten die Schlüssel. Es gab keine Governance-Abstimmung.",
+      "ended": "Das Chang-Upgrade beendete diese Zertifikate am 1. September 2024. Seitdem ist eine Auszahlung aus der Treasury eine Governance-Aktion, über die DReps und der Verfassungsausschuss abstimmen."
+    },
+    "treasury": "Aus der Treasury bezahlt",
+    "reserves": "Aus den Reserven bezahlt",
+    "reservesBody": "Die Reserven sind ein eigener Topf: ada, das noch nicht ausgegeben wurde. Dieses Geld war nie in der Treasury und ist deshalb nicht Teil der Summe oben.",
+    "notListed": "Wir führen die Personen, die kleine Zahlungen erhalten haben, nicht auf. Über das Cardano-Gateway aus der Chain gelesen.",
+    "loading": "Zahlungen werden geladen…",
+    "empty": "In diesem Netzwerk gibt es keine Zahlungen aus der Zeit vor der Governance.",
+    "error": {
+      "title": "Die Zahlungen konnten nicht geladen werden",
+      "body": "Das Cardano-Gateway hat nicht geantwortet, deshalb werden keine Beträge angezeigt. Die Zahlungen selbst haben sich nicht geändert.",
+      "retry": "Erneut versuchen"
+    },
+    "figures": {
+      "total": "Insgesamt bezahlt",
+      "entries": "{count, plural, one {# Eintrag} other {# Einträge}}",
+      "transfers": "{count, plural, one {# große Überweisung} other {# große Überweisungen}}",
+      "wallets": "{count, plural, one {An # Wallet} other {An # Wallets}}",
+      "small": "Kleine Zahlungen",
+      "rounds": "{payments, plural, one {# Zahlung} other {# Zahlungen}} in {count, plural, one {# Runde} other {# Runden}}",
+      "reservesTotal": "Insgesamt aus den Reserven bezahlt",
+      "test": "Eine Testzahlung in Epoche {epoch} ist nicht mitgezählt"
+    },
+    "columns": {
+      "date": "Datum (UTC)",
+      "purpose": "Wofür",
+      "paid": "Bezahlt",
+      "recipients": "Empfänger",
+      "transactions": "Transaktionen",
+      "source": "Quelle"
+    },
+    "unconfirmed": "Zweck nicht bestätigt",
+    "test": "Testzahlung",
+    "seeReport": "Siehe den Untersuchungsbericht",
+    "report": "Untersuchungsbericht",
+    "commissioned": "Im Auftrag von Input Output",
+    "noSource": "Noch keine Quelle gefunden",
+    "what": {
+      "transfer": "{count, plural, one {Eine Überweisung an ein Wallet} other {Überweisungen an # Wallets}}",
+      "small": "{count, plural, one {Kleine Zahlung an ein Wallet} other {Kleine Zahlungen an # Wallets}}",
+      "payments": "{count, plural, one {Zahlung an ein Wallet} other {Zahlungen an # Wallets}}"
+    },
+    "names": {
+      "transfer": "Überweisung, Epoche {epoch}",
+      "small": "Kleine Zahlungen, Epoche {epoch}",
+      "reserves": "Zahlungen aus den Reserven, Epoche {epoch}"
+    },
+    "transaction": "Transaktion {hash}",
+    "transactionCount": "{count, plural, one {# Transaktion} other {# Transaktionen}}",
+    "transactionsOf": "Transaktionen: {entry}",
+    "alsoIn": "Auch in: {entry}"
   },
   "entityParts": {
     "status": {
@@ -8322,7 +8381,8 @@
       "source": "Quellcode",
       "support": "Hilfe",
       "translate": "Beim Übersetzen helfen",
-      "roadmap": "Was wir bauen"
+      "roadmap": "Was wir bauen",
+      "earlyTreasury": "Zahlungen vor der Governance"
     },
     "descriptions": {
       "directory": "DReps suchen und vergleichen",
@@ -8355,7 +8415,8 @@
       "lido": "Wer 1694.io entwickelt",
       "source": "Öffentliches Repository",
       "support": "Hilfe erhalten",
-      "translate": "Übersetzungen prüfen"
+      "translate": "Übersetzungen prüfen",
+      "earlyTreasury": "Was die Treasury verließ, bevor DReps abstimmen konnten"
     }
   },
   "transactionPage": {
