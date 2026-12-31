@@ -108,8 +108,23 @@ export function potTotal(
   return { paid: String(sum(counted)), withdrawals: counted.length };
 }
 
-/** The list of a cycle leaves the transactions out: one withdrawal has 322. */
-export const listedWithdrawal = ({
+/** When the first and the last transaction of a withdrawal were made. All times are UTC. */
+export function withdrawalDates({
   transactions,
-  ...withdrawal
-}: MirWithdrawal) => ({ ...withdrawal, transactionCount: transactions.length });
+}: Pick<MirWithdrawal, 'transactions'>) {
+  const times = transactions.map(({ time }) => time).sort();
+  return {
+    firstTransactionAt: times[0],
+    lastTransactionAt: times[times.length - 1],
+  };
+}
+
+/** The list of a cycle leaves the transactions out: one withdrawal has 322. */
+export function listedWithdrawal(record: MirWithdrawal) {
+  const { transactions, ...withdrawal } = record;
+  return {
+    ...withdrawal,
+    ...withdrawalDates(record),
+    transactionCount: transactions.length,
+  };
+}

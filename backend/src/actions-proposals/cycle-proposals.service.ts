@@ -16,7 +16,7 @@ import { trackRecord } from '../funding-groups/grant-rounds';
 import { FundingGroupsService } from '../funding-groups/funding-groups.service';
 import { withPaymentLabels } from '../treasury-matches/withdrawal-labels.reader';
 import { agreementPaid } from './agreement.contract';
-import { listedWithdrawal } from './mir-withdrawal.contract';
+import { listedWithdrawal, withdrawalDates } from './mir-withdrawal.contract';
 import {
   proposalListSchema,
   type ProposalFigure,
@@ -109,9 +109,15 @@ export class CycleProposalsService {
     const syncedAt = source?.last_success_at?.toISOString() ?? null;
     const complete = !!(syncedAt || source?.frozen_at);
     if (source) allowed.add('pillar');
+    // No payment made before governance has a governance action to be linked to.
+    const onchain =
+      scope.group.mechanism.kind === 'genesis-keys' ? undefined : query.onchain;
     const droppedFilters = Object.keys(query).filter(
       (key) =>
-        !sharedKeys.has(key) && !allowed.has(key) && query[key] !== undefined,
+        query[key] !== undefined &&
+        (key === 'onchain'
+          ? onchain === undefined
+          : !sharedKeys.has(key) && !allowed.has(key)),
     );
     const sort = typeof query.sort === 'string' ? query.sort : 'updatedAt';
     if (
@@ -198,13 +204,19 @@ export class CycleProposalsService {
     const filtered = rows.filter((row) => {
       if (
         search &&
-        !`${row.title}\n${row.vendor?.value ?? ''}\n${row.recipientAddress ?? ''}`
+        ![
+          row.title,
+          row.vendor?.value,
+          row.recipientAddress,
+          ...(row.mirWithdrawal?.transactions.map(({ hash }) => hash) ?? []),
+        ]
+          .join('\n')
           .toLocaleLowerCase()
           .includes(search)
       )
         return false;
-      if (query.onchain === 'linked' && !row.action) return false;
-      if (query.onchain === 'not-linked' && row.action) return false;
+      if (onchain === 'linked' && !row.action) return false;
+      if (onchain === 'not-linked' && row.action) return false;
       return [...allowed].every((key) => {
         const values =
           typeof query[key] === 'string'
@@ -218,6 +230,10 @@ export class CycleProposalsService {
     });
     const direction = query.order === 'asc' ? 1 : -1;
     const sortValue = (row: (typeof rows)[number]): string | number | null => {
+      if (row.mirWithdrawal && sort !== 'alphabetical')
+        return sort === 'budget'
+          ? Number(row.mirWithdrawal.paid)
+          : withdrawalDates(row.mirWithdrawal).lastTransactionAt;
       if (sort === 'budget')
         return 'value' in row.requested ? row.requested.value : null;
       if (sort === 'alphabetical') return row.title;

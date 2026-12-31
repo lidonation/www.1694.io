@@ -158,10 +158,79 @@ describe.skipIf(!url)('MIR withdrawals migration (#935)', () => {
       vendor: null,
       paymentLabel: null,
       filters: { pot: ['treasury'], purpose: ['not-confirmed'] },
-      mirWithdrawal: { paid: '33901607403799', transactionCount: 1 },
+      mirWithdrawal: {
+        paid: '33901607403799',
+        transactionCount: 1,
+        firstTransactionAt: '2022-11-08T19:07:29Z',
+        lastTransactionAt: '2022-11-08T19:07:29Z',
+      },
     });
     expect(row.mirWithdrawal).not.toHaveProperty('transactions');
     expect(JSON.stringify(list)).not.toContain('not published');
+  });
+
+  it('lists 17 withdrawals in the four yearly cycles', async () => {
+    const totals = await Promise.all(
+      ['2021', '2022', '2023', '2024'].map(
+        async (cycle) => (await lists.findAll({ group: slug, cycle })).total,
+      ),
+    );
+    expect(totals).toEqual([7, 6, 2, 2]);
+  });
+
+  it('sorts by date unless asked for the amount, and both ways', async () => {
+    const sorted = async (query: Record<string, string>) =>
+      (await lists.findAll({ group: slug, cycle: '2021', ...query })).data.map(
+        ({ mirWithdrawal }) => {
+          if (!('lastTransactionAt' in mirWithdrawal))
+            throw new Error('A listed withdrawal has no date');
+          return mirWithdrawal;
+        },
+      );
+    const newest = await sorted({});
+    const dates = newest.map((w) => w.lastTransactionAt);
+    expect(dates).toEqual([...dates].sort().reverse());
+    expect(new Set(dates).size).toBeGreaterThan(1);
+    // A sort of another group has nothing to sort here, so the date stands in.
+    expect(await sorted({ sort: 'conversationRate' })).toEqual(newest);
+    const paid = (await sorted({ sort: 'budget', order: 'asc' })).map((w) =>
+      BigInt(w.paid),
+    );
+    expect(paid).toEqual([...paid].sort((a, b) => (a < b ? -1 : 1)));
+    expect(
+      (await sorted({ sort: 'budget' })).map((w) => BigInt(w.paid)),
+    ).toEqual(paid.toReversed());
+  });
+
+  it('finds every withdrawal that a transaction paid', async () => {
+    const { transactions } = (await records.findOne('mir-treasury-278-round'))
+      .mirWithdrawal;
+    const shared = transactions.find((t) => t.alsoIn);
+    const found = await lists.findAll({
+      group: slug,
+      cycle: '2021',
+      search: shared.hash.toUpperCase(),
+    });
+    expect(found.data.map((row) => row.id).sort()).toEqual([
+      'mir-treasury-278-round',
+      'mir-treasury-278-transfer',
+    ]);
+    const { csv } = await lists.download({
+      group: slug,
+      cycle: '2021',
+      search: shared.hash,
+    });
+    expect(csv.trim().split('\r\n')).toHaveLength(3);
+  });
+
+  it('drops the filter on governance actions, which none of them has', async () => {
+    const list = await lists.findAll({
+      group: slug,
+      cycle: '2024',
+      onchain: 'linked',
+    });
+    expect(list.droppedFilters).toEqual(['onchain']);
+    expect(list.total).toBe(2);
   });
 
   it('exports what each withdrawal paid, from which pot, and marks the test', async () => {
@@ -242,8 +311,35 @@ describe.skipIf(!url)('MIR withdrawals migration (#935)', () => {
     ]);
     await expect(new GroupDetailService(db).read(slug)).resolves.toMatchObject({
       identity: { variant: 'standalone', officialSite: null },
-      process: { status: 'no-process' },
       ownWork: { status: 'not-applicable' },
+    });
+  });
+
+  it('has a group page with its cycles, opened on 2024 or the one asked for', async () => {
+    const detail = new GroupDetailService(db);
+    const { process } = await detail.read(slug);
+    expect(process).toMatchObject({
+      status: 'published',
+      fundingModel: 'not-applicable',
+      mechanism: { kind: 'genesis-keys' },
+      selectedCycle: '2024',
+      budgetRecords:
+        '/cardano-governance-proposals?group=mir-withdrawals&cycle=2024',
+      participation: null,
+    });
+    expect('cycles' in process && process.cycles.map((c) => c.slug)).toEqual([
+      '2024',
+      '2023',
+      '2022',
+      '2021',
+      'reserves',
+    ]);
+    await expect(detail.read(slug, 'reserves')).resolves.toMatchObject({
+      process: { selectedCycle: 'reserves' },
+    });
+    // An identity without a process of any kind still says so.
+    await expect(detail.read('pragma')).resolves.toMatchObject({
+      process: { status: 'no-process' },
     });
   });
 
