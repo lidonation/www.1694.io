@@ -37,7 +37,8 @@ figure also has `source: { name, url, readAt }`. Nothing is converted. Totals ar
 
 ## What is left out, and why
 
-- **Project Catalyst awards.** They are read live from Catalyst Explorer, which these pods cannot reach.
+- **Project Catalyst awards.** When `/v1` was built they were read live from Catalyst Explorer, which these pods
+  cannot reach. There is a [saved copy](914-saved-catalyst-awards.md) since #914, which `/v1` does not use yet.
   `notIncluded` names the program and links to the awards there, so nobody takes the list for complete.
 - **What a treasury contract paid on.** The site matches withdrawals to contracts in a table that also names the
   reviewer. `paid` is null for a treasury withdrawal, and an award says what was withdrawn.

@@ -5333,6 +5333,7 @@
       "fewerFiguresOf": "{name} の数値を隠す",
       "unreadTitle": "{sources} を読み込めませんでした",
       "unreadBody": "{count, plural, other {この資金源}}からの採択は含まれていません。ほかの資金源はすべて揃っています。",
+      "catalystRead": "Project Catalystの助成は、{date}に読み取った保存データによるものです。",
       "sortedIn": "採択額と支払額は {currency} で並べ替えています。"
     }
   },
@@ -8116,7 +8117,7 @@
     "requested": "の申請",
     "paidOf": "{amount}のうち支払済み",
     "open": "Catalyst Explorerで開く",
-    "source": "{count, plural, =0 {Catalyst Explorerからのライブデータ} other {Catalyst Explorerからのライブデータ・グループ}}",
+    "source": "{count, plural, =0 {Catalyst Explorerから{date}に読み取り} other {Catalyst Explorerから{date}に読み取り・グループ}}",
     "viewGroup": "グループを見る",
     "showAll": "{count}件をすべて表示",
     "showFewer": "表示を減らす",

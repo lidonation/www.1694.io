@@ -96,7 +96,7 @@ export const catalystProposalsSchema = z.preprocess(
         .default([]),
     }),
     proposals: z.array(proposal),
-    readAt: z.string(),
+    readAt: z.iso.datetime({ offset: true }),
   }),
 );
 export type CatalystProposals = z.infer<typeof catalystProposalsSchema>;
@@ -143,7 +143,6 @@ export function catalystFilterCount(
   }[filter];
 }
 
-/** Catalyst Explorer is read live through the API; a slow upstream gets a longer bound than other reads. */
 export async function getCatalystProposals(
   slug: string,
 ): Promise<CatalystProposalsResult> {

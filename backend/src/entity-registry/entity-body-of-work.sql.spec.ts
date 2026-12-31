@@ -25,7 +25,7 @@ import { EntityWorkRecords1798452000000 } from '../migrations/1798452000000-Enti
 import { EntityWorkNotFound1798583000000 } from '../migrations/1798583000000-EntityWorkNotFound';
 import { GithubRepositories1798509600000 } from '../migrations/1798509600000-GithubRepositories';
 import { AppLeaderboard1798570800000 } from '../migrations/1798570800000-AppLeaderboard';
-import { upstreamProposalSchema } from './catalyst-proposals.contract';
+import { upstreamProposalSchema } from '../catalyst/shared/upstream';
 import type { CatalystProposalsService } from './catalyst-proposals.service';
 import { EntityAwardsService } from './entity-awards.service';
 import type { EntityBodyOfWork } from './entity-body-of-work.contract';

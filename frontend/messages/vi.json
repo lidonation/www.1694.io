@@ -5333,6 +5333,7 @@
       "fewerFiguresOf": "Bớt số liệu về {name}",
       "unreadTitle": "Không đọc được {sources}",
       "unreadBody": "{count, plural, other {Các khoản trao từ nguồn này}} chưa được tính. Các nguồn tài trợ khác đều đầy đủ.",
+      "catalystRead": "Các khoản tài trợ của Project Catalyst lấy từ bản đã lưu của chúng tôi, đọc ngày {date}.",
       "sortedIn": "Số tiền được trao và đã chi trả được sắp xếp theo {currency}."
     }
   },
@@ -8116,7 +8117,7 @@
     "requested": "được đề nghị cấp",
     "paidOf": "đã chi trên {amount}",
     "open": "Mở trên Catalyst Explorer",
-    "source": "{count, plural, =0 {Dữ liệu trực tiếp từ Catalyst Explorer} other {Dữ liệu trực tiếp từ Catalyst Explorer · nhóm}}",
+    "source": "{count, plural, =0 {Từ Catalyst Explorer, đọc ngày {date}} other {Từ Catalyst Explorer, đọc ngày {date} · nhóm}}",
     "viewGroup": "Xem nhóm",
     "showAll": "Hiển thị cả {count}",
     "showFewer": "Thu gọn",

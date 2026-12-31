@@ -41,7 +41,7 @@ import { AlphaGrowthPrimeGrants1798376400000 } from '../migrations/1798376400000
 import { BuilderDaoRounds1798435200000 } from '../migrations/1798435200000-BuilderDaoRounds';
 import { AmaruAgreements1798441200000 } from '../migrations/1798441200000-AmaruAgreements';
 import enactedWithdrawals from '../treasury-matches/data/enacted-withdrawals-2026-12-27.fixture.json';
-import { upstreamProposalSchema } from './catalyst-proposals.contract';
+import { upstreamProposalSchema } from '../catalyst/shared/upstream';
 import type { CatalystProposalsService } from './catalyst-proposals.service';
 import v3 from './data/public-record-2026-12-21-v3.json';
 import { hasCatalystProposals } from './catalyst-groups';

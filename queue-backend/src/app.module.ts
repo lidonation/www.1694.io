@@ -12,6 +12,8 @@ import { SitemapWorker } from './sitemap/sitemap.worker';
 import { ProjectActivityWorker } from './project-activity/project-activity.worker';
 import { GithubActivityStore } from './github-activity/github-activity.store';
 import { GithubActivityWorker } from './github-activity/github-activity.worker';
+import { CatalystStore } from './catalyst/catalyst.store';
+import { CatalystWorker } from './catalyst/catalyst.worker';
 import { LeaderboardStore } from './leaderboard/leaderboard.store';
 import { LeaderboardWorker } from './leaderboard/leaderboard.worker';
 import { HttpClientModule } from './common/http/shared/http-client.module';
@@ -109,6 +111,8 @@ import {
     GithubActivityWorker,
     LeaderboardStore,
     LeaderboardWorker,
+    CatalystStore,
+    CatalystWorker,
     WalletLinkProofWorker,
     BudgetUpstreamSyncStore,
     CertifiedFreezeStore,

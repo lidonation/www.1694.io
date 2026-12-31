@@ -112,7 +112,11 @@ export interface Config {
     'app-github-repositories': AppGithubRepository;
     'app-app-leaderboard-snapshots': AppAppLeaderboardSnapshot;
     'app-app-leaderboard-figures': AppAppLeaderboardFigure;
+    'app-catalyst-proposals': AppCatalystProposal;
+    'app-catalyst-entity-reads': AppCatalystEntityRead;
+    'app-catalyst-entity-proposals': AppCatalystEntityProposal;
     'app-entity-work-left-out': AppEntityWorkLeftOut;
+    'app-entity-work-not-found': AppEntityWorkNotFound;
     'app-entity-records': AppEntityRecord;
     'app-entity-imports': AppEntityImport;
     'app-entity-merges': AppEntityMerge;
@@ -261,7 +265,11 @@ export interface Config {
     'app-github-repositories': AppGithubRepositoriesSelect<false> | AppGithubRepositoriesSelect<true>;
     'app-app-leaderboard-snapshots': AppAppLeaderboardSnapshotsSelect<false> | AppAppLeaderboardSnapshotsSelect<true>;
     'app-app-leaderboard-figures': AppAppLeaderboardFiguresSelect<false> | AppAppLeaderboardFiguresSelect<true>;
+    'app-catalyst-proposals': AppCatalystProposalsSelect<false> | AppCatalystProposalsSelect<true>;
+    'app-catalyst-entity-reads': AppCatalystEntityReadsSelect<false> | AppCatalystEntityReadsSelect<true>;
+    'app-catalyst-entity-proposals': AppCatalystEntityProposalsSelect<false> | AppCatalystEntityProposalsSelect<true>;
     'app-entity-work-left-out': AppEntityWorkLeftOutSelect<false> | AppEntityWorkLeftOutSelect<true>;
+    'app-entity-work-not-found': AppEntityWorkNotFoundSelect<false> | AppEntityWorkNotFoundSelect<true>;
     'app-entity-records': AppEntityRecordsSelect<false> | AppEntityRecordsSelect<true>;
     'app-entity-imports': AppEntityImportsSelect<false> | AppEntityImportsSelect<true>;
     'app-entity-merges': AppEntityMergesSelect<false> | AppEntityMergesSelect<true>;
@@ -973,6 +981,8 @@ export interface AppEntityUntiedAction {
   untied_at?: string | null;
 }
 /**
+ * What managers asked reviewers for: to tie a governance action, to add work, or to remove a wrong link to an award.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "app-entity-tie-requests".
  */
@@ -1126,6 +1136,50 @@ export interface AppAppLeaderboardFigure {
   rank?: number | null;
 }
 /**
+ * Every Project Catalyst proposal linked to an entity, read from Catalyst Explorer every day. An edit is undone by the next reading.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-catalyst-proposals".
+ */
+export interface AppCatalystProposal {
+  id: string;
+  recordId?: string | null;
+  title?: string | null;
+  fund?: string | null;
+  campaign?: string | null;
+  status?: string | null;
+  funding_status?: string | null;
+  amount_requested?: string | null;
+  amount_received?: string | null;
+  currency?: string | null;
+  link?: string | null;
+  slug?: string | null;
+  read_at?: string | null;
+}
+/**
+ * When the Project Catalyst proposals of each entity were last read.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-catalyst-entity-reads".
+ */
+export interface AppCatalystEntityRead {
+  id: string;
+  entity_slug?: string | null;
+  read_at?: string | null;
+}
+/**
+ * Which entity each Project Catalyst proposal is linked to. A proposal can belong to several entities, so its amount is never added across them.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-catalyst-entity-proposals".
+ */
+export interface AppCatalystEntityProposal {
+  id: string;
+  entity_slug?: string | null;
+  proposal_id?: string | null;
+  group_id?: string | null;
+}
+/**
  * Repositories an organisation holds that are not counted as its work.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1139,6 +1193,19 @@ export interface AppEntityWorkLeftOut {
   repository?: string | null;
   reason?: string | null;
   recorded_on?: string | null;
+}
+/**
+ * Entities for which we looked for code or leaderboard apps and found none, with the date and where we looked.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-work-not-found".
+ */
+export interface AppEntityWorkNotFound {
+  id: string;
+  entity_id?: string | null;
+  work_type?: string | null;
+  recorded_on?: string | null;
+  looked_in?: string | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3422,6 +3489,44 @@ export interface AppAppLeaderboardFiguresSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-catalyst-proposals_select".
+ */
+export interface AppCatalystProposalsSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  title?: T;
+  fund?: T;
+  campaign?: T;
+  status?: T;
+  funding_status?: T;
+  amount_requested?: T;
+  amount_received?: T;
+  currency?: T;
+  link?: T;
+  slug?: T;
+  read_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-catalyst-entity-reads_select".
+ */
+export interface AppCatalystEntityReadsSelect<T extends boolean = true> {
+  id?: T;
+  entity_slug?: T;
+  read_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-catalyst-entity-proposals_select".
+ */
+export interface AppCatalystEntityProposalsSelect<T extends boolean = true> {
+  id?: T;
+  entity_slug?: T;
+  proposal_id?: T;
+  group_id?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "app-entity-work-left-out_select".
  */
 export interface AppEntityWorkLeftOutSelect<T extends boolean = true> {
@@ -3432,6 +3537,17 @@ export interface AppEntityWorkLeftOutSelect<T extends boolean = true> {
   repository?: T;
   reason?: T;
   recorded_on?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-work-not-found_select".
+ */
+export interface AppEntityWorkNotFoundSelect<T extends boolean = true> {
+  id?: T;
+  entity_id?: T;
+  work_type?: T;
+  recorded_on?: T;
+  looked_in?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -473,11 +473,16 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
               { currency: 'USD', awarded: 7, received: 0 },
             ],
             unpublished: false,
+            readAt: '2026-12-31T05:05:00.000Z',
           },
         ],
       ]),
     );
-    const { data } = await list({ q: 'Every', sort: 'awarded' });
+    const { data, catalystReadAt } = await list({
+      q: 'Every',
+      sort: 'awarded',
+    });
+    expect(catalystReadAt).toBe('2026-12-31T05:05:00.000Z');
     expect(data.map((r) => [r.slug, r.awardedTotals])).toEqual([
       [
         'ent-all-a',
@@ -801,17 +806,13 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
       },
     );
   });
-  it.each([
-    ['awarded', false],
-    ['paid', false],
-    ['name', true],
-    ['last-award', true],
-  ])('sorted by %s, waits for Project Catalyst once', async (sort, wait) => {
-    await list({ sort });
-    expect(readAwards).toHaveBeenCalledExactlyOnceWith(expect.any(Array), {
-      wait,
-    });
-  });
+  it.each(['awarded', 'paid', 'name', 'last-award'])(
+    'sorted by %s, reads the awards once',
+    async (sort) => {
+      await list({ sort });
+      expect(readAwards).toHaveBeenCalledOnce();
+    },
+  );
   it('does not silently replace a failed funds read with an unpublished figure', async () => {
     readFunds.mockResolvedValueOnce(new Map());
     await http().get('/entities').expect(503);

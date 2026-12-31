@@ -165,3 +165,5 @@ backend/src/action-surveys/shared/
 queue-backend/src/action-surveys/shared/
 backend/src/upkeep/shared/
 queue-backend/src/upkeep/shared/
+backend/src/catalyst/shared/
+queue-backend/src/catalyst/shared/

@@ -100,7 +100,7 @@ export class EntitiesService {
       ? await Promise.all([
           this.funds.read(page.data.map((row) => row.id)),
           this.catalyst.funding(page.data.map((row) => row.slug)),
-          byAmount ? null : this.awards.summaries(page.data, { wait: true }),
+          byAmount ? null : this.awards.summaries(page.data),
         ])
       : [new Map<string, EntityFunds>(), new Map<string, never>(), null];
     const totalsBy = (totals: typeof awardedTotals) =>
@@ -132,11 +132,7 @@ export class EntitiesService {
     const rows = byFigure ? ordered().slice(offset, offset + limit) : page.data;
     const summaries =
       early ??
-      (await this.awards.summaries(
-        rows.filter(({ id }) => !isGroup(id)),
-        // `funding` has already waited above.
-        { wait: false },
-      ));
+      (await this.awards.summaries(rows.filter(({ id }) => !isGroup(id))));
     const totalItems = Number(page.total_items);
     return {
       data: rows.map(({ id, rawLogo, ...row }) => {
@@ -183,6 +179,10 @@ export class EntitiesService {
       itemsPerPage: limit,
       totalPages: Math.ceil(totalItems / limit),
       readAt: page.read_at,
+      catalystReadAt:
+        rows
+          .flatMap(({ slug }) => catalyst.get(slug)?.readAt ?? [])
+          .sort()[0] ?? null,
       ...actionFreshness({ updated_at: page.read_at, epoch: null }, chainEpoch),
     };
   }

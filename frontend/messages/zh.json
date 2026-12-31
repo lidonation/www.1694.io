@@ -5333,6 +5333,7 @@
       "fewerFiguresOf": "收起 {name} 的数据",
       "unreadTitle": "无法读取 {sources}",
       "unreadBody": "未包含来自{count, plural, other {这些来源}}的授予。其他资金来源的数据完整。",
+      "catalystRead": "Project Catalyst 的资助来自我们保存的副本，读取于{date}。",
       "sortedIn": "获授和已支付金额按 {currency} 排序。"
     }
   },
@@ -8116,7 +8117,7 @@
     "requested": "申请金额",
     "paidOf": "已支付（共 {amount}）",
     "open": "在 Catalyst Explorer 中打开",
-    "source": "{count, plural, =0 {实时数据来自 Catalyst Explorer} other {实时数据来自 Catalyst Explorer · 团体}}",
+    "source": "{count, plural, =0 {来自 Catalyst Explorer，读取于{date}} other {来自 Catalyst Explorer，读取于{date} · 团体}}",
     "viewGroup": "查看团体",
     "showAll": "显示全部 {count} 项",
     "showFewer": "收起",
