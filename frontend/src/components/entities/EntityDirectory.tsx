@@ -168,7 +168,8 @@ export function EntityDirectory({
       kind: undefined,
       profile: undefined,
       sort: undefined,
-      ...(table && { dir: undefined, currency: undefined }),
+      dir: undefined,
+      currency: undefined,
       page: 1,
     });
   const unavailable = failed && !data;
@@ -277,10 +278,7 @@ export function EntityDirectory({
         toolbar,
       }}
     >
-      <div
-        className="gap-space-5 flex min-w-0 flex-col"
-        aria-busy={loading || reordering}
-      >
+      <div className="gap-space-5 flex min-w-0 flex-col" aria-busy={loading}>
         <div className="gap-space-3 flex min-w-0 flex-col items-start sm:flex-row sm:items-center sm:justify-between">
           <p
             role="status"
@@ -289,7 +287,9 @@ export function EntityDirectory({
             aria-atomic="true"
             className={unavailable ? 'sr-only' : 'type-body-strong min-h-6'}
           >
+            {reordering && t('loading')}
             {!loading &&
+              !reordering &&
               !unavailable &&
               data &&
               (active
@@ -407,7 +407,7 @@ export function EntityDirectory({
                 </p>
               )}
             {data.totalItems > 0 && table && (
-              <div data-entity-table>
+              <div data-entity-table aria-busy={reordering}>
                 <EntityTable
                   rows={data.data}
                   state={state}

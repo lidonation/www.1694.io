@@ -85,7 +85,7 @@ A value that is not on this list is dropped with the existing notice. Defaults a
 
 Use the shared [`Table`](../../frontend/src/components/ui/Table.tsx). Its compact density gives rows of 68 to 92 px, which shows no more entities than today's cards, so add a `dense` density with the 48 px row and the fixed first column. At 1200 px all ten columns fit in English. Longer languages may scroll.
 
-A partial amount says what it leaves out, as on the cards. An entity that is a funding source reads "On its group page" for its funding sources too, because the API gives none for it. While the table is put in a new order, its rows stay, so that the header keeps the keyboard focus. There is no control for `currency`: it works from the address, and a line above the table names it.
+A partial amount says what it leaves out, as on the cards. An entity that is a funding source reads "On its group page" for its funding sources and its last award too, because the API gives neither for it. A cell that is empty because a source could not be read says "Not read yet", not "Not published", "None on record" or "No date". While the table is put in a new order, its rows stay, so that the header keeps the keyboard focus, and the line with the number of entities says that they are loading. There is no control for `currency`: it works from the address, and a line above the table names it.
 
 The phone rows use the table's own `renderCard`. The default would print ten labelled lines for each entity, which is longer than a card.
 

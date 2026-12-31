@@ -50,11 +50,18 @@ function useEntityCells() {
   const t = useTranslations('entityDirectory.table');
   const figures = useTranslations('budgetFigures');
   const reasons = useTranslations('entityDirectory.reasons');
+  const work = useTranslations('entityBodyOfWork.from');
   const format = useFormatter();
   const sourceName = useSourceName();
   const words = (text: string) => <span className={secondary}>{text}</span>;
   const onGroupPage = words(t('onGroupPage'));
   const notPublished = words(figures('notPublished'));
+  const notRead = words(work('notRead'));
+  /** An amount is only "not published" when every source was read. */
+  const noAmount = (totals?: AwardedTotals) =>
+    totals?.missing?.includes('catalyst') ? notRead : notPublished;
+  const unread = (row: EntityListRow) =>
+    Boolean(row.unavailableSources?.length);
   const count = (value?: number) =>
     value === undefined ? notPublished : format.number(value);
   return {
@@ -64,9 +71,11 @@ function useEntityCells() {
       if (awardedTotals?.totals.length)
         return <Amounts totals={awardedTotals} />;
       switch (awarded.kind) {
-        // A request that was never enacted awards a true zero.
-        case 'amount':
+        // A request that was never enacted awards a true zero, unless another source is unread.
         case 'zero':
+          if (awardedTotals?.missing?.includes('catalyst')) return notRead;
+          return <Money lovelace={awarded.amount} tooltip={false} />;
+        case 'amount':
           return <Money lovelace={awarded.amount} tooltip={false} />;
         case 'not attributable':
           return (
@@ -78,7 +87,7 @@ function useEntityCells() {
             </>
           );
         default:
-          return notPublished;
+          return noAmount(awardedTotals);
       }
     },
     paid: (row: EntityListRow) => {
@@ -86,13 +95,13 @@ function useEntityCells() {
       return row.paidTotals?.totals.length ? (
         <Amounts totals={row.paidTotals} />
       ) : (
-        notPublished
+        noAmount(row.paidTotals)
       );
     },
     sources: (row: EntityListRow, all = false) => {
       if (isGroup(row)) return onGroupPage;
       const names = row.fundingSources?.map(sourceName) ?? [];
-      if (!names.length) return words(t('noSource'));
+      if (!names.length) return unread(row) ? notRead : words(t('noSource'));
       if (all || names.length === 1) return names.join(', ');
       const [first, ...others] = names;
       return (
@@ -111,17 +120,18 @@ function useEntityCells() {
     received: (row: EntityListRow) => count(row.actionsReceivedCount),
     administered: (row: EntityListRow) => count(row.actionsAdministeredCount),
     proposals: (row: EntityListRow) => count(row.offChainProposalsCount),
-    lastAward: (row: EntityListRow) =>
-      row.lastAwardDate ? (
+    lastAward: (row: EntityListRow) => {
+      if (isGroup(row)) return onGroupPage;
+      if (!row.lastAwardDate) return unread(row) ? notRead : words(t('noDate'));
+      return (
         <time dateTime={row.lastAwardDate}>
           {format.dateTime(new Date(row.lastAwardDate), {
             dateStyle: 'medium',
             timeZone: 'UTC',
           })}
         </time>
-      ) : (
-        words(t('noDate'))
-      ),
+      );
+    },
   };
 }
 

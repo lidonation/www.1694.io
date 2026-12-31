@@ -45,8 +45,8 @@ additional guides; checked-in specs and the explicit ticket supply the contract.
 
   A funding group has only the two action counts; the rest is on its group page.
 - R4b: `sort` is `awarded` (default), `paid`, `last-award`, `name`, `proposals`,
-  `off-chain-proposals`, `received` or `administered`. `dir` is `asc` or `desc`; without it a name starts at A and everything else with
-  the most. Rows without a value come last both ways. `currency` (default `ADA`) picks the one
+  `off-chain-proposals`, `received` or `administered`. `dir` is `asc` or `desc`; without it a name
+  starts at A and everything else with the most. Rows without a value come last both ways. `currency` (default `ADA`) picks the one
   currency that `awarded` and `paid` compare, spelled as in the totals (`USDM`, not `usdm`). `proposals` still adds governance actions and
   off-chain proposals, as before; `off-chain-proposals` counts only `offChainProposalsCount`, the
   table's Proposals column (#913). `limit` is 1 to 100, 24 by default. An invalid `dir`, `currency`

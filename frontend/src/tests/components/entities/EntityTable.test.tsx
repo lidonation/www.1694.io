@@ -5,6 +5,7 @@ import en from '../../../../messages/en.json';
 import { EntityDirectory } from '@/components/entities/EntityDirectory';
 import type { EntitiesPage, EntityListRow } from '@/lib/entitiesResponse';
 import type { EntityDirectoryState } from '@/lib/entityDirectory';
+import type { AwardedTotals } from '@/lib/entityProfile';
 import { expectNoAxeViolations } from '../ui/helpers';
 
 const base: EntityListRow = {
@@ -142,9 +143,46 @@ test('a missing figure reads as words and never as 0', () => {
     'None on record',
   ]);
   expect(none[8]).toBe('No date');
-  expect(cellsOf('Intersect').slice(2, 5)).toEqual(
-    Array(3).fill('On its group page'),
-  );
+  const onGroupPage = cellsOf('Intersect');
+  expect(onGroupPage.slice(2, 5)).toEqual(Array(3).fill('On its group page'));
+  expect(onGroupPage[8]).toBe('On its group page');
+});
+
+test('a row whose only source could not be read never claims that nothing exists', () => {
+  const missing: AwardedTotals = { totals: [], missing: ['catalyst'] };
+  const unread: EntityListRow = {
+    ...base,
+    awardedTotals: missing,
+    paidTotals: missing,
+    unavailableSources: ['project-catalyst'],
+  };
+  show([
+    unread,
+    {
+      ...unread,
+      slug: 'refused',
+      name: 'Refused',
+      awarded: {
+        kind: 'zero',
+        amount: '0',
+        source: { kind: 'on chain', readAt: '2026-12-02' },
+      },
+    },
+  ]);
+  for (const name of ['Sample', 'Refused']) {
+    const cells = cellsOf(name);
+    expect(cells.slice(2, 5)).toEqual(Array(3).fill('Not read yet'));
+    expect(cells[8]).toBe('Not read yet');
+  }
+});
+
+test('a new order on its way is shown and announced, and the rows stay', () => {
+  show([sundae], { sort: 'paid' }, { reordering: true });
+  const status = screen.getByRole('status', { name: 'Entity results' });
+  expect(status).toHaveTextContent(/^Loading entities…$/);
+  // A live region inside a busy one may stay silent.
+  expect(status.closest('[aria-busy=true]')).toBeNull();
+  expect(screen.getByRole('table').closest('[aria-busy=true]')).not.toBeNull();
 });
 
 test('a partial amount names what it leaves out', () => {
