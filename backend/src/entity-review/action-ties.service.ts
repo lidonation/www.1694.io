@@ -26,6 +26,9 @@ import type {
   DecideTieRequest,
   PendingActionTie,
   ReviewActionTie,
+  ReviewTieRequest,
+  SentWorkRequest,
+  SubmitActionTie,
   SubmitTieRequest,
 } from './action-ties.contract';
 import {
@@ -35,6 +38,11 @@ import {
 } from './action-ties.sql';
 import type { Reviewer } from './entity-review.contract';
 import { EntityReviewWriter } from './entity-review.writer';
+import {
+  WorkRequestsService,
+  type OpenWorkRequest,
+  type WorkQueueRow,
+} from './work-requests.service';
 import { reviewEntity, type StoredReviewEntity } from './review-entity';
 
 type PendingRow = {
@@ -42,13 +50,19 @@ type PendingRow = {
   ref: string;
   submittedAt: Date;
 };
-type QueueRow = PendingRow & {
+type ActionQueueRow = PendingRow & {
+  kind: 'action';
   entity: StoredReviewEntity;
   linkedAddresses: string[];
   tiedEntities: ReviewActionTie['action']['tiedEntities'];
   statement: string;
   evidenceUrl: string | null;
 };
+type QueueRow = ActionQueueRow | WorkQueueRow;
+type OpenRequest =
+  { kind: 'action'; entityId: string; ref: string } | OpenWorkRequest;
+const isAction = (row: QueueRow): row is ActionQueueRow =>
+  row.kind === 'action';
 
 function pending(row: PendingRow, actions: ActionDisplay): PendingActionTie {
   return {
@@ -65,6 +79,7 @@ export class ActionTiesService {
     private readonly config: ConfigService,
     private readonly writer: EntityReviewWriter,
     private readonly gateway: GatewayActions,
+    private readonly work: WorkRequestsService,
   ) {}
 
   /** Whether the ledger has the action, and the title a Record or message names: its trimmed title, else its CIP-129 ID. */
@@ -107,10 +122,30 @@ export class ActionTiesService {
     return { entityId: entity.id, claimId: claim.id };
   }
 
-  async submit(slug: string, stakeKey: string, input: SubmitTieRequest) {
+  async submit(
+    slug: string,
+    stakeKey: string,
+    input: SubmitTieRequest,
+  ): Promise<PendingActionTie | SentWorkRequest> {
     await this.managed(this.db, slug, stakeKey);
     const network = this.network();
     await consumeEntityClaimRate(this.db, stakeKey, 'tie_request');
+    if ('kind' in input) {
+      const checked = await this.work.check(slug, network, input);
+      return this.db.transaction(async (m) => {
+        const claim = await this.managed(m, slug, stakeKey, true);
+        return this.work.insert(m, { ...claim, network }, input, checked);
+      });
+    }
+    return this.submitAction(slug, stakeKey, network, input);
+  }
+
+  private async submitAction(
+    slug: string,
+    stakeKey: string,
+    network: Reviewer['network'],
+    input: SubmitActionTie,
+  ): Promise<PendingActionTie> {
     const ref = resolveActionId(input.actionId);
     const action = await this.readAction(ref);
     if (!action.known)
@@ -158,11 +193,24 @@ export class ActionTiesService {
   async list(
     reviewer: Reviewer,
     id: string | null = null,
-  ): Promise<ReviewActionTie[]> {
+  ): Promise<ReviewTieRequest[]> {
     const rows = await this.db.query<QueueRow[]>(REVIEW_TIES_SQL, [
       reviewer.network,
       id,
     ]);
+    const [ties, requests] = await Promise.all([
+      this.reviewActions(rows.filter(isAction)),
+      this.work.describe(rows.filter((row) => !isAction(row))),
+    ]);
+    const items = new Map(
+      [...ties, ...requests].map((item) => [item.id, item] as const),
+    );
+    return rows.map((row) => items.get(row.id));
+  }
+
+  private async reviewActions(
+    rows: ActionQueueRow[],
+  ): Promise<ReviewActionTie[]> {
     // The return address and link in force decide a tie, so the queue waits for the gateway.
     const actions = await readActionDisplay(
       this.gateway,
@@ -174,6 +222,7 @@ export class ActionTiesService {
       const returnAddress = chain?.returnAddress ?? null;
       return {
         ...summary,
+        kind: row.kind,
         entity: reviewEntity(row.entity),
         action: {
           ...summary.action,
@@ -201,13 +250,31 @@ export class ActionTiesService {
   }
 
   async decide(id: string, input: DecideTieRequest, reviewer: Reviewer) {
-    const args = [id, reviewer.network];
-    const [request] = await this.db.query<{ entityId: string; ref: string }[]>(
-      `SELECT entity_id AS "entityId",action_ref AS ref
+    const [request] = await this.db.query<OpenRequest[]>(
+      `SELECT id,kind,entity_id AS "entityId",action_ref AS ref,evidence_url AS "evidenceUrl",
+        jsonb_build_object('kind',work_kind,'ref',work_ref,'title',work_title) AS work,
+        CASE WHEN award_id IS NOT NULL THEN
+          jsonb_build_object('awardSource',award_source,'awardId',award_id,'title',award_title) END AS award
       FROM entity_tie_requests WHERE id=$1 AND network=$2 AND ${OPEN_TIES_SQL}`,
-      args,
+      [id, reviewer.network],
     );
     if (!request) throw new NotFoundException();
+    const close = async (m: EntityManager) => {
+      // Do not decide a request whose entity changed, or that was decided, after the lookup.
+      const [changed] = await m.query<unknown[]>(
+        `WITH changed AS (UPDATE entity_tie_requests SET state=$4,decided_at=clock_timestamp()
+        WHERE id=$1 AND network=$2 AND entity_id=$3 AND ${OPEN_TIES_SQL} RETURNING id) SELECT id FROM changed`,
+        [
+          id,
+          reviewer.network,
+          request.entityId,
+          input.decision === 'tie' ? 'tied' : 'refused',
+        ],
+      );
+      if (!changed) throw new NotFoundException();
+    };
+    if (request.kind !== 'action')
+      return this.work.decide(request, input, reviewer, close);
     const { entityId, ref } = request;
     const tying = input.decision === 'tie';
     const reason = input.reason ?? 'Tie request approved';
@@ -224,13 +291,7 @@ export class ActionTiesService {
       reason,
       { kind: 'action', actionRef: ref, requestId: id },
       async (m) => {
-        // Do not decide a request whose entity or action changed after the initial lookup.
-        const [changed] = await m.query<unknown[]>(
-          `WITH changed AS (UPDATE entity_tie_requests SET state=$5,decided_at=clock_timestamp()
-        WHERE id=$1 AND network=$2 AND entity_id=$3 AND action_ref=$4 AND ${OPEN_TIES_SQL} RETURNING id) SELECT id FROM changed`,
-          [...args, entityId, ref, tying ? 'tied' : 'refused'],
-        );
-        if (!changed) throw new NotFoundException();
+        await close(m);
         const recipients = await EntityMessages.managers(m, [entityId]);
         if (!tying) {
           await EntityMessages.queue(m, 'tie_refused', recipients, {

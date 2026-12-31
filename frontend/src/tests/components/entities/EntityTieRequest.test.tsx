@@ -49,6 +49,13 @@ test('validates required fields and HTTPS, sends only after Send, and explains t
   expect(fetch).not.toHaveBeenCalled();
   fill();
   fireEvent.input(screen.getByLabelText('A page that shows it (optional)'), {
+    target: { value: 'our report' },
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Send' }));
+  await screen.findByText(
+    'Use an https:// address without a username or password.',
+  );
+  fireEvent.input(screen.getByLabelText('A page that shows it (optional)'), {
     target: { value: 'http://example.test' },
   });
   fireEvent.click(screen.getByRole('button', { name: 'Send' }));

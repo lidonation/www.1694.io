@@ -1,3 +1,6 @@
+import { EntityWorkRequests1798610400000 } from '../src/migrations/1798610400000-EntityWorkRequests';
+import { EntityAwardsModule } from '../src/entity-registry/entity-awards.module';
+import { fakeEntityAwardsModule } from './entity-awards.fake';
 import { RuntimeConfigService } from '../src/runtime-config/runtime-config.service';
 import { EntityActionTies1796424700000 } from '../src/migrations/1796424700000-EntityActionTies';
 import { EntityClaimEnded1796424600000 } from '../src/migrations/1796424600000-EntityClaimEnded';
@@ -126,6 +129,7 @@ describe.skipIf(!databaseUrl)('the review queues’ counts', () => {
         EntityReviewQueues1796424400000,
         EntityClaimEnded1796424600000,
         EntityActionTies1796424700000,
+        EntityWorkRequests1798610400000,
       ])
         await new migration().up(m as never);
     });
@@ -145,6 +149,8 @@ describe.skipIf(!databaseUrl)('the review queues’ counts', () => {
       ],
       providers: [JwtStrategy, ConfigService],
     })
+      .overrideModule(EntityAwardsModule)
+      .useModule(fakeEntityAwardsModule())
       .overrideModule(GatewayActionsModule)
       .useModule(fakeGatewayModule(fakeGateway()))
       .overrideProvider(ClaimMailService)

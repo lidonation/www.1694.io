@@ -118,6 +118,8 @@ An import stops, and changes nothing, when work held by two entities is not mark
 
 - Removing an entity's action or proposal tie also removes the links to that award. A later import does not bring them back while the tie is gone. If a reviewer makes the tie again, list the links in a new file.
 - Merging two entities moves their work, links and left-out repositories. "Nothing found" stays only when neither has work of that type, with the later of two dates. The work, or "nothing found", that an import has for an entry that was merged goes to the entry that stays. An action, proposal, group or DRep tie for a merged entry still stops the import, so list it under the entry that stays. If both had the same link, a confirmed one is kept over a suggested one. If both were tied to the same action, a recipient tie is kept over an administrator tie.
+- Approving a manager's request ([#892](../specs/892-suggest-work.md)) adds the work and a confirmed link, with basis `lido_nation` and the reviewer's stake address. When another entity holds the same work, both are marked shared.
+- Approving a report about a wrong link removes it, and keeps the work. A later import does not bring that link back. Only an approved request can.
 
 ## The records of 30 December 2026 (#893)
 

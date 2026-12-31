@@ -35,7 +35,14 @@ export const reviewChanges = {
 } as const;
 export type ReviewDecision = keyof typeof reviewChanges;
 /** Decisions whose public Record entry is always a template, never a plain label. */
-export type TemplatedReviewDecision = 'drep_linked' | 'drep_unlinked';
+export type TemplatedReviewDecision =
+  | 'drep_linked'
+  | 'drep_unlinked'
+  | 'work_added'
+  | 'work_linked'
+  | 'work_unlinked';
+/** Decisions that change nothing public, so they leave no Record entry. */
+export type PrivateReviewDecision = 'tie_refused' | 'work_refused';
 export type Reviewer = { stakeKey: string; network: ReviewNetwork };
 
 /** What waits in each queue, for the account menu and the queue column. */

@@ -1,3 +1,5 @@
+import { EntityAwardsModule } from '../src/entity-registry/entity-awards.module';
+import { fakeEntityAwardsModule } from './entity-awards.fake';
 import { RuntimeConfigService } from '../src/runtime-config/runtime-config.service';
 import { EntityClaimEnded1796424600000 } from '../src/migrations/1796424600000-EntityClaimEnded';
 import { EntityMessages1796424300000 } from '../src/migrations/1796424300000-EntityMessages';
@@ -177,6 +179,8 @@ describe.skipIf(!databaseUrl)(
         imports: [EntityClaimsModule],
         providers: [JwtStrategy, ConfigService],
       })
+        .overrideModule(EntityAwardsModule)
+        .useModule(fakeEntityAwardsModule())
         .overrideModule(GatewayActionsModule)
         .useModule(fakeGatewayModule(fakeGateway()))
         .overrideProvider(ClaimMailService)

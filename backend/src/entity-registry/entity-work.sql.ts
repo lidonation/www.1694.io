@@ -32,6 +32,16 @@ const REMOVED_AWARD_SQL = `CASE l.award_source
 export const DROP_UNHELD_WORK_LINKS_SQL = `DELETE FROM entity_work_links l
   WHERE l.entity_id=$1 AND NOT ${HELD_AWARD_SQL}`;
 
+/**
+ * The entities other than `entity` that hold a piece of work: by itself, or a repository
+ * through its organisation unless they leave it out.
+ */
+export const otherHoldersSql = (entity: string, kind: string, ref: string) =>
+  `(SELECT o.entity_id FROM entity_work_items o WHERE o.entity_id<>${entity} AND ((o.kind=${kind} AND o.ref=${ref})
+    OR (${kind}='github_repository' AND o.kind='github_organisation' AND o.ref=split_part(${ref},'/',1)
+      AND NOT EXISTS(SELECT 1 FROM entity_work_left_out x WHERE x.entity_id=o.entity_id AND x.ref=o.ref
+        AND x.repository=split_part(${ref},'/',2)))))`;
+
 /** $1 entity, $2 its work items. An import may mark an item shared, never take the mark away. */
 export const INSERT_WORK_ITEMS_SQL = `INSERT INTO entity_work_items AS w(entity_id,kind,ref,shared,basis,recorded_on,evidence)
   SELECT $1,i.kind,i.ref,COALESCE(i.shared,false),i.basis,i."recordedOn",i.evidence
@@ -71,18 +81,42 @@ const LINK_ROWS = `(SELECT x.kind,x.ref,x.network,x."awardSource" AS award_sourc
 export const UNHELD_WORK_LINKS_SQL = `SELECT l.ref,l.award_source AS "awardSource",l.award_id AS "awardId"
   FROM ${LINK_ROWS} WHERE NOT ${HELD_AWARD_SQL} AND NOT ${REMOVED_AWARD_SQL}`;
 
-/**
- * $1 entity, $2 its work links. A link to an award a reviewer removed is left out, and an
- * import may confirm a suggested link, never change a confirmed one.
- */
-export const INSERT_WORK_LINKS_SQL = `INSERT INTO entity_work_links AS w(entity_id,kind,ref,network,award_source,award_id,
+/** Whether a reviewer found the link that row `l` names wrong (#892). The audit stays with an entry that was merged. */
+const REMOVED_LINK_SQL = `EXISTS(SELECT 1 FROM entity_review_audit r WHERE r.entity_id IN (SELECT entity_joined($1))
+    AND r.decision='work_unlinked' AND r.network=l.network AND r.details->>'workKind'=l.kind AND r.details->>'workRef'=l.ref
+    AND r.details->'awards' @> jsonb_build_array(jsonb_build_object('awardSource',l.award_source,'awardId',l.award_id)))`;
+
+const insertLinks = (also: string) =>
+  `INSERT INTO entity_work_links AS w(entity_id,kind,ref,network,award_source,award_id,
     status,reviewer,reviewed_on,basis,recorded_on,evidence)
   SELECT $1,l.kind,l.ref,l.network,l.award_source,l.award_id,l.status,l.reviewer,l.reviewed_on,l.basis,l.recorded_on,l.evidence
-  FROM ${LINK_ROWS} WHERE ${HELD_AWARD_SQL}
+  FROM ${LINK_ROWS} WHERE ${HELD_AWARD_SQL}${also}
   ON CONFLICT(entity_id,kind,ref,network,award_source,award_id) DO UPDATE SET status=EXCLUDED.status,
     reviewer=EXCLUDED.reviewer,reviewed_on=EXCLUDED.reviewed_on,basis=EXCLUDED.basis,
     recorded_on=EXCLUDED.recorded_on,evidence=EXCLUDED.evidence
   WHERE EXCLUDED.status='confirmed' AND w.status='suggested' RETURNING 1`;
+
+/**
+ * $1 entity, $2 its work links. A link that a reviewer removed, or whose award a reviewer
+ * removed, is left out. An import may confirm a suggested link, never change a confirmed one.
+ */
+export const INSERT_WORK_LINKS_SQL = insertLinks(
+  ` AND NOT ${REMOVED_LINK_SQL}`,
+);
+
+/** The same for a reviewer's own decision, which may restore a link that was removed before. */
+export const REVIEWED_WORK_LINK_SQL = insertLinks('');
+
+/**
+ * $1 entity, $2 kind, $3 ref, $4 date, $5 evidence: work that a reviewer added. When another
+ * entity holds it too, it is shared on both; one that holds its organisation needs no mark.
+ */
+export const ADD_REVIEWED_WORK_SQL = `WITH marked AS (
+    UPDATE entity_work_items SET shared=true WHERE entity_id<>$1 AND kind=$2 AND ref=$3 AND NOT shared
+  )
+  INSERT INTO entity_work_items(entity_id,kind,ref,shared,basis,recorded_on,evidence)
+  SELECT $1,$2,$3,EXISTS(SELECT 1 FROM ${otherHoldersSql('$1', '$2', '$3')} h),'lido_nation',$4::date,$5
+  ON CONFLICT DO NOTHING RETURNING 1`;
 
 /**
  * Work that would be credited to one entity while another holds it too: the same item, or a

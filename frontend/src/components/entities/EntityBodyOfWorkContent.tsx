@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
 import { Button } from '@/components/ui/Button';
@@ -17,29 +17,45 @@ import {
   type AwardSource,
   type EntityBodyOfWork,
 } from '@/lib/entityBodyOfWork';
-import { entityPath } from '@/lib/entityRoutes';
 import { getEntityBodyOfWork } from '@/services/requests/getEntityBodyOfWork';
 import { EntityLinkBlock } from './EntityLinkBlock';
 import { useEntityAccess } from './EntityOwnership';
+import { EntityWorkRequest } from './EntityWorkRequest';
 import { CardanoUse } from './bodyOfWork/CardanoUse';
 import { FundingSourceCards } from './bodyOfWork/FundingSourceCards';
 import { WorkSection } from './bodyOfWork/WorkSection';
 import { WorkSources } from './bodyOfWork/WorkSources';
 import { WorkTable } from './bodyOfWork/WorkTable';
 
-/** Managers only. The dispute form is the one that reaches a person today (#892 brings its own). */
-function SuggestWork({ slug }: { slug: string }) {
+/** Managers only: the API refuses a request from anyone else. */
+function SuggestWork({
+  slug,
+  name,
+  work,
+}: {
+  slug: string;
+  name: string;
+  work: EntityBodyOfWork;
+}) {
   const t = useTranslations('entityBodyOfWork.suggest');
+  const [open, setOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
   if (!useEntityAccess()?.isManager) return null;
   return (
     <WorkSection name="suggest" title={t('title')}>
       <p className="type-body-small text-text-secondary">{t('body')}</p>
-      <Button
-        variant="secondary"
-        href={`${entityPath(slug, 'dispute')}?subject=other`}
-      >
+      <Button ref={button} variant="secondary" onClick={() => setOpen(true)}>
         {t('link')}
       </Button>
+      {open && (
+        <EntityWorkRequest
+          slug={slug}
+          name={name}
+          work={work}
+          onClose={() => setOpen(false)}
+          finalFocus={() => button.current}
+        />
+      )}
     </WorkSection>
   );
 }
@@ -133,7 +149,7 @@ export function EntityBodyOfWorkContent({
         </StatePanel>
       )}
       {query.data && <Loaded work={query.data} name={name} />}
-      {state !== 'loading' && <SuggestWork slug={slug} />}
+      {query.data && <SuggestWork slug={slug} name={name} work={query.data} />}
     </div>
   );
 }

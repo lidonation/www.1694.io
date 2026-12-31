@@ -38,6 +38,11 @@ const blocker = z.union([
     network: z.enum(['mainnet', 'preview', 'preprod']),
     actionRef: actionRefSchema,
   }),
+  z.object({
+    kind: z.literal('work_requests'),
+    network: z.enum(['mainnet', 'preview', 'preprod']),
+    work: z.string(),
+  }),
 ]);
 const comparison = z.object({
   entries: z.tuple([entry, entry]),

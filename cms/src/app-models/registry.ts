@@ -49,7 +49,7 @@ export const groups: Record<string, Record<string, Listing>> = {
     entity_figures: { title: 'figure' },
     entity_governance_actions: { title: 'action_ref' },
     entity_untied_actions: { title: 'action_ref' },
-    entity_tie_requests: { title: 'action_ref', withhold: ['statement'] },
+    entity_tie_requests: { withhold: ['statement'], description: 'What managers asked reviewers for: to tie a governance action, to add work, or to remove a wrong link to an award.' },
     entity_proposals: { title: 'proposal_id' },
     entity_work_items: { title: 'ref', description: 'Repositories, GitHub organisations and leaderboard apps that belong to an entity.' },
     entity_work_links: { title: 'ref', description: 'The awards that paid for a work item, suggested or confirmed.' },

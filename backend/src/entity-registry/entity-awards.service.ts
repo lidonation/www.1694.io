@@ -62,6 +62,13 @@ type ProposalTie = {
 
 /** An award as a work link names it (#886). */
 export type AwardName = { awardSource: string; awardId: string };
+export type AwardKey = Pick<EntityAward, 'source' | 'id'>;
+type AwardNames = {
+  /** The award a work link names. */
+  named: (link: AwardName) => AwardKey | null;
+  /** How a work link names an award that the entity holds, or null when it holds no such award. */
+  nameOf: (award: AwardKey) => AwardName | null;
+};
 export type FoundEntity = {
   id: string;
   slug: string;
@@ -109,17 +116,28 @@ export class EntityAwardsService {
     return { kind: 'awards', awards, sources };
   }
 
-  /** The awards of an entity that is no funding group, and which of them a work link names. */
-  async awardsOf({ id, slug }: Pick<FoundEntity, 'id' | 'slug'>): Promise<{
-    awards: EntityAward[];
-    sources: AwardSourceSummary[];
-    named: (link: AwardName) => Pick<EntityAward, 'source' | 'id'> | null;
-  }> {
-    const network = entityNetwork(this.config);
-    const [actions, proposals] = await Promise.all([
-      this.db.query<ActionTie[]>(AWARD_ACTION_TIES_SQL, [id, network]),
-      this.db.query<ProposalTie[]>(AWARD_PROPOSAL_TIES_SQL, [id, network]),
+  private ties(entityId: string) {
+    const args = [entityId, entityNetwork(this.config)];
+    return Promise.all([
+      this.db.query<ActionTie[]>(AWARD_ACTION_TIES_SQL, args),
+      this.db.query<ProposalTie[]>(AWARD_PROPOSAL_TIES_SQL, args),
     ]);
+  }
+
+  /** What an entity's awards and work links call each other, without reading the awards. */
+  async namesOf(entityId: string): Promise<AwardNames> {
+    return awardNames(...(await this.ties(entityId)));
+  }
+
+  /** The awards of an entity that is no funding group, and which of them a work link names. */
+  async awardsOf({
+    id,
+    slug,
+  }: Pick<FoundEntity, 'id' | 'slug'>): Promise<
+    { awards: EntityAward[]; sources: AwardSourceSummary[] } & AwardNames
+  > {
+    const network = entityNetwork(this.config);
+    const [actions, proposals] = await this.ties(id);
     // A reviewer types the group of a tie, so a misspelt one must not hide an award quietly.
     const unlisted = proposals.flatMap(({ source }) =>
       Object.hasOwn(GROUP_SOURCES, source) ? [] : [source],
@@ -161,7 +179,7 @@ export class EntityAwardsService {
       sources: listed.map((read) =>
         'awards' in read ? sourceSummary(read) : read,
       ),
-      named: (link) => namedAward(link, proposals),
+      ...awardNames(actions, proposals),
     };
   }
 
@@ -283,7 +301,7 @@ export class EntityAwardsService {
 function namedAward(
   { awardSource, awardId }: AwardName,
   proposals: ProposalTie[],
-): Pick<EntityAward, 'source' | 'id'> | null {
+): AwardKey | null {
   if (awardSource === TREASURY_AWARD)
     return { source: 'cardano-treasury', id: awardId };
   if (awardSource === CATALYST_AWARD)
@@ -295,6 +313,33 @@ function namedAward(
   return row?.action
     ? { source: 'cardano-treasury', id: row.action.id }
     : { source: GROUP_SOURCES[awardSource], id: row?.id ?? awardId };
+}
+
+export const sameAward = (a: AwardKey | null, b: AwardKey | null) =>
+  a !== null && b !== null && a.source === b.source && a.id === b.id;
+
+function awardNames(
+  actions: ActionTie[],
+  proposals: ProposalTie[],
+): AwardNames {
+  const named = (link: AwardName) => namedAward(link, proposals);
+  return {
+    named,
+    nameOf: (award) => {
+      if (award.source === 'project-catalyst')
+        return { awardSource: CATALYST_AWARD, awardId: award.id };
+      if (
+        award.source === 'cardano-treasury' &&
+        actions.some((t) => t.role === 'recipient' && t.action_ref === award.id)
+      )
+        return { awardSource: TREASURY_AWARD, awardId: award.id };
+      return (
+        proposals
+          .map(({ source, id }) => ({ awardSource: source, awardId: id }))
+          .find((name) => sameAward(named(name), award)) ?? null
+      );
+    },
+  };
 }
 
 /** The awards in one group's own rounds. A row that carries an action is a treasury withdrawal. */

@@ -56,6 +56,7 @@ type BlockerRow = {
   network: Extract<MergeBlocker, { network: string }>['network'] | null;
   actionRef: string | null;
   claimIds: [string, string] | null;
+  work: string | null;
 };
 
 /** Both slugs as stored; 404 for an unknown one, 422 for one entry twice, 409 once either was merged. */
@@ -77,11 +78,13 @@ async function pair(m: Db, slug: string, other: string) {
 
 async function blockers(m: Db, a: string, b: string): Promise<MergeBlocker[]> {
   const rows = await m.query<BlockerRow[]>(MERGE_BLOCKERS_SQL, [a, b]);
-  return rows.map((row) =>
-    row.kind === 'claims'
-      ? { kind: row.kind, claimIds: row.claimIds }
-      : { kind: row.kind, network: row.network, actionRef: row.actionRef },
-  );
+  return rows.map((row) => {
+    if (row.kind === 'claims')
+      return { kind: row.kind, claimIds: row.claimIds };
+    if (row.kind === 'work_requests')
+      return { kind: row.kind, network: row.network, work: row.work };
+    return { kind: row.kind, network: row.network, actionRef: row.actionRef };
+  });
 }
 
 /** Claimed beats unclaimed; otherwise the entry with the older first Record entry stays. */

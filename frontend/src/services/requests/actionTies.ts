@@ -5,6 +5,7 @@ import { headerDestinations } from '@/components/layout/header.types';
 import { externalConfig } from '@/lib/external/config';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import { isEntitySlug } from '@/lib/entityRoutes';
+import { awardSources } from '@/lib/entityBodyOfWork';
 import { actionRefSchema } from '@/lib/entityWalletLinks';
 import { endSession, sessionGeneration } from '@/auth/sessionState';
 import {
@@ -58,6 +59,14 @@ const text = z
   .min(1)
   .max(5000)
   .refine((value) => !value.includes('\0'));
+const evidenceUrl = z
+  // Without `abort`, the check below would get text that is no address and throw.
+  .url({ protocol: /^https$/, abort: true })
+  .max(2000)
+  .refine((value) => {
+    const url = new URL(value);
+    return !url.username && !url.password;
+  });
 export const tieInputSchema = z.object({
   actionId: z.string().transform((value, ctx) => {
     const id = tieActionId(value);
@@ -68,15 +77,30 @@ export const tieInputSchema = z.object({
     return id;
   }),
   statement: text,
-  evidenceUrl: z
-    .url({ protocol: /^https$/ })
-    .max(2000)
-    .refine((value) => {
-      const url = new URL(value);
-      return !url.username && !url.password;
-    })
-    .optional(),
+  evidenceUrl: evidenceUrl.optional(),
 });
+export const workInputSchema = z.object({ evidenceUrl });
+const awardKey = z.object({ source: z.enum(awardSources), id: z.string() });
+export const workKinds = [
+  'github_organisation',
+  'github_repository',
+  'leaderboard_app',
+] as const;
+/** The body of a request about work, as the API takes it (#892). */
+export type WorkRequest = { evidenceUrl: string } & (
+  | {
+      kind: 'suggest_work';
+      work:
+        | { kind: 'github_repository'; address: string }
+        | { kind: 'leaderboard_app'; name: string };
+      award?: z.infer<typeof awardKey>;
+    }
+  | {
+      kind: 'report_link';
+      work: { kind: (typeof workKinds)[number]; ref: string };
+      award: z.infer<typeof awardKey>;
+    }
+);
 export const pendingTieSchema = z.object({
   id: z.uuid(),
   submittedAt: z.string(),
@@ -87,19 +111,20 @@ export const pendingTieSchema = z.object({
   }),
 });
 export type PendingTie = z.infer<typeof pendingTieSchema>;
-const reviewTieSchema = pendingTieSchema.extend({
+const tiedEntity = z.object({
+  id: z.string(),
+  slug: z.string().nullable(),
+  name: z.string(),
+});
+const reviewActionSchema = pendingTieSchema.extend({
+  // An API from before #892 sends requests about actions only, without a kind.
+  kind: z.literal('action').default('action'),
   entity: reviewEntitySchema,
   action: pendingTieSchema.shape.action.extend({
     kind: z.string().nullable(),
     submittedAt: z.string().nullable(),
     authors: z.array(z.string()),
-    tiedEntities: z.array(
-      z.object({
-        id: z.string(),
-        slug: z.string().nullable(),
-        name: z.string(),
-      }),
-    ),
+    tiedEntities: z.array(tiedEntity),
   }),
   statement: text,
   evidenceUrl: z.url({ protocol: /^https$/ }).nullable(),
@@ -108,13 +133,38 @@ const reviewTieSchema = pendingTieSchema.extend({
     linkInForce: z.boolean(),
   }),
 });
+const reviewWorkSchema = z.object({
+  id: z.uuid(),
+  kind: z.enum(['suggest_work', 'report_link']),
+  submittedAt: z.string(),
+  entity: reviewEntitySchema,
+  work: z.object({
+    kind: z.enum(workKinds),
+    ref: z.string(),
+    title: z.string(),
+    listed: z.boolean(),
+    otherEntities: z.array(tiedEntity),
+  }),
+  award: z
+    .object({
+      title: z.string(),
+      source: z.enum(awardSources).nullable(),
+      id: z.string(),
+      link: z.enum(['suggested', 'confirmed']).nullable(),
+    })
+    .nullable(),
+  evidenceUrl: z.url({ protocol: /^https$/ }),
+});
+const reviewTieSchema = z.union([reviewWorkSchema, reviewActionSchema]);
+export type ReviewActionTie = z.infer<typeof reviewActionSchema>;
+export type ReviewWorkRequest = z.infer<typeof reviewWorkSchema>;
 export type ReviewTie = z.infer<typeof reviewTieSchema>;
 export type TieDecision =
   { decision: 'tie' } | { decision: 'refuse'; reason: string };
 async function managerRequest(
   slug: string,
   signal?: AbortSignal,
-  input?: z.infer<typeof tieInputSchema>,
+  input?: z.infer<typeof tieInputSchema> | WorkRequest,
 ) {
   if (!isEntitySlug(slug)) throw new ReviewError(404);
   const generation = sessionGeneration();
@@ -148,6 +198,13 @@ export const submitTieRequest = async (
   pendingTieSchema.parse(
     await managerRequest(slug, signal, tieInputSchema.parse(input)),
   );
+export async function submitWorkRequest(
+  slug: string,
+  input: WorkRequest,
+  signal?: AbortSignal,
+) {
+  await managerRequest(slug, signal, input);
+}
 export const listTies = (signal?: AbortSignal) =>
   readReview('ties', z.array(reviewTieSchema), signal);
 export async function readTie(id: string, signal?: AbortSignal) {

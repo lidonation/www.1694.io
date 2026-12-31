@@ -1,4 +1,12 @@
 import { z } from 'zod';
+import {
+  AWARD_SOURCES,
+  type AwardSource,
+} from '../entity-registry/entity-awards.contract';
+import {
+  WORK_KINDS,
+  type WorkKind,
+} from '../entity-registry/entity-registry.schema';
 import type { ReviewEntity } from './review-entity';
 
 export const reviewTextSchema = z
@@ -10,7 +18,8 @@ export const reviewTextSchema = z
 const text = reviewTextSchema;
 /** An https address without credentials; it is shown, never fetched. */
 export const evidenceUrlSchema = z
-  .url({ protocol: /^https$/ })
+  // Without `abort`, the check below would get text that is no address and throw.
+  .url({ protocol: /^https$/, abort: true })
   .max(2000)
   .refine((value) => {
     const url = new URL(value);
@@ -18,11 +27,47 @@ export const evidenceUrlSchema = z
   });
 const actionId = z.string().trim().min(1).max(128);
 export const tieRequestIdSchema = z.uuid();
-export const submitTieRequestSchema = z.strictObject({
+export const submitActionTieSchema = z.strictObject({
   actionId,
   statement: text,
   evidenceUrl: evidenceUrlSchema.optional(),
 });
+export type SubmitActionTie = z.infer<typeof submitActionTieSchema>;
+
+const awardKeySchema = z.strictObject({
+  source: z.enum(AWARD_SOURCES),
+  id: z.string().trim().min(1).max(500),
+});
+const suggestWorkSchema = z.strictObject({
+  kind: z.literal('suggest_work'),
+  work: z.discriminatedUnion('kind', [
+    z.strictObject({
+      kind: z.literal('github_repository'),
+      address: z.string().trim().min(1).max(2000),
+    }),
+    z.strictObject({
+      kind: z.literal('leaderboard_app'),
+      name: z.string().trim().min(1).max(200),
+    }),
+  ]),
+  award: awardKeySchema.optional(),
+  evidenceUrl: evidenceUrlSchema,
+});
+const reportLinkSchema = z.strictObject({
+  kind: z.literal('report_link'),
+  work: z.strictObject({
+    kind: z.enum(WORK_KINDS),
+    ref: z.string().min(1).max(200),
+  }),
+  award: awardKeySchema,
+  evidenceUrl: evidenceUrlSchema,
+});
+export type SuggestWork = z.infer<typeof suggestWorkSchema>;
+export type ReportLink = z.infer<typeof reportLinkSchema>;
+export const submitTieRequestSchema = z.union([
+  z.discriminatedUnion('kind', [suggestWorkSchema, reportLinkSchema]),
+  submitActionTieSchema,
+]);
 export type SubmitTieRequest = z.infer<typeof submitTieRequestSchema>;
 
 export const decideTieRequestSchema = z.discriminatedUnion('decision', [
@@ -39,7 +84,36 @@ export type PendingActionTie = {
   submittedAt: string;
   action: { ref: string; id: string; title: string | null };
 };
+/** What a manager gets back for a request about work. */
+export type SentWorkRequest = {
+  id: string;
+  kind: 'suggest_work' | 'report_link';
+  submittedAt: string;
+};
+export type ReviewWorkRequest = SentWorkRequest & {
+  entity: ReviewEntity;
+  work: {
+    kind: WorkKind;
+    ref: string;
+    title: string;
+    /** The entity has it on record already. */
+    listed: boolean;
+    /** Other entities that hold it. Approving a suggestion then marks it shared. */
+    otherEntities: Pick<ReviewEntity, 'id' | 'slug' | 'name'>[];
+  };
+  award: {
+    title: string;
+    /** Null when the entity no longer holds the award. */
+    source: AwardSource | null;
+    id: string;
+    /** The link as it is on record now; null when there is none. */
+    link: 'suggested' | 'confirmed' | null;
+  } | null;
+  evidenceUrl: string;
+};
+export type ReviewTieRequest = ReviewActionTie | ReviewWorkRequest;
 export type ReviewActionTie = PendingActionTie & {
+  kind: 'action';
   entity: ReviewEntity;
   action: PendingActionTie['action'] & {
     kind: string | null;

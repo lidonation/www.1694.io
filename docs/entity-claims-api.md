@@ -200,6 +200,9 @@ and `reason`. A proved wallet link remains public and unchanged; the untied
 action is no longer offered for a new link. The existing generic reviewer tie
 writes accept proposal targets only; the generic read still shows live ties.
 
+The same routes also take requests about an entity's work: a missing repository or
+app, or a wrong link to an award. See [Suggest missing work](specs/892-suggest-work.md).
+
 ## Merging two entries (#621)
 
 `GET /entity-review/entities/:slug/merge?with=<slug>` returns `entries` (`:slug`

@@ -30,7 +30,7 @@
 - **A chosen source** comes first in a row that has awards from several, so it is never hidden behind "more awards". The other awards of that row stay.
 - **An award that is only linked to an app** is in the app's card, not in the table. When a source has no other award, the table says where to look.
 - **An entity that is a funding group** has its awards on the group page, so its rows say that instead of "No funding linked", and the filter by funding is left out.
-- **Suggest work** opens the dispute form, which already reaches a person, until #892 brings its own form.
+- **Suggest work** opens its own form ([#892](892-suggest-work.md)).
 - **One set of table markup** serves both layouts, so an opened list stays open when the window is resized. `display: block` makes some browsers forget that a table is one, so its parts name their roles.
 
 ## Test cases

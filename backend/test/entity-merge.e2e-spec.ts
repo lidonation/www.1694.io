@@ -1,3 +1,6 @@
+import { EntityWorkRequests1798610400000 } from '../src/migrations/1798610400000-EntityWorkRequests';
+import { EntityAwardsModule } from '../src/entity-registry/entity-awards.module';
+import { fakeEntityAwardsModule } from './entity-awards.fake';
 import { BlockfrostService } from '../src/blockfrost/blockfrost.service';
 import { HttpModule } from '@nestjs/axios';
 import { EntityDRepLinks1798200838000 } from '../src/migrations/1798200838000-EntityDRepLinks';
@@ -328,6 +331,7 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
         EntityDRepLinks1798200838000,
         EntityWorkRecords1798452000000,
         EntityWorkNotFound1798583000000,
+        EntityWorkRequests1798610400000,
       ])
         await new migration().up(r);
       await r.query(`INSERT INTO treasury_epochs(network,epoch,treasury,reserves,fees,deposits_stake,deposits_drep,deposits_proposal,withdrawals_paid,withdrawals_unpaid,incomplete_reason,read_at)
@@ -367,6 +371,8 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
       ],
       providers: [JwtStrategy, ConfigService],
     })
+      .overrideModule(EntityAwardsModule)
+      .useModule(fakeEntityAwardsModule())
       .overrideModule(GovernanceModule)
       .useModule(TestGovernanceModule)
       .overrideModule(GatewayActionsModule)
