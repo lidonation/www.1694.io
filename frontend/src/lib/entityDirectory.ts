@@ -10,36 +10,95 @@ export const entityKinds = [
 // Mirror the backend's entitiesQuerySchema: q max 512, ENTITIES_PAGE_SIZE 24.
 export const entitySearchMaxLength = 512;
 export const entityDirectoryPageSize = 24;
+/** The table is denser, so it asks the API for a longer page. */
+export const entityTablePageSize = 50;
 /** Largest Awarded first (default), name A to Z, or most proposals first. */
 export const entitySorts = ['name', 'proposals', 'awarded'] as const;
-export type EntitySort = (typeof entitySorts)[number];
-export const defaultEntitySort: EntitySort = 'awarded';
-
-const isEntityPage = (page: number) =>
-  Number.isSafeInteger(page) &&
-  page >= 1 &&
-  Number.isSafeInteger((page - 1) * entityDirectoryPageSize);
+/** Every column the table can sort, both ways. */
+export const entityTableSorts = [
+  'awarded',
+  'paid',
+  'name',
+  'received',
+  'administered',
+  'proposals',
+  'last-award',
+] as const;
+export type EntitySort = (typeof entityTableSorts)[number];
+export const defaultEntitySort = 'awarded' satisfies EntitySort;
+export const entitySortDirections = ['asc', 'desc'] as const;
+export type EntitySortDirection = (typeof entitySortDirections)[number];
+/** Currencies in the data besides ada, which is the unwritten default. */
+export const entityCurrencies = ['USDM', 'USD'] as const;
 
 export type EntityDirectoryState = {
+  /** Cards when absent. */
+  view?: 'table';
   q: string;
   kind?: (typeof entityKinds)[number];
   profile?: 'claimed' | 'unclaimed';
-  sort?: Exclude<EntitySort, 'awarded'>;
+  sort?: Exclude<EntitySort, typeof defaultEntitySort>;
+  /** Table only, and only when it is not the usual direction of the sort. */
+  dir?: EntitySortDirection;
+  /** Table only: the one currency that Awarded and Paid out are sorted by. */
+  currency?: (typeof entityCurrencies)[number];
   page: number;
 };
+
+const oneOf = <T extends string>(values: readonly T[], value: string) =>
+  values.find((candidate) => candidate === value);
+
+export const entityPageSize = ({ view }: Pick<EntityDirectoryState, 'view'>) =>
+  view === 'table' ? entityTablePageSize : entityDirectoryPageSize;
+
+const isEntityPage = (page: number, pageSize: number) =>
+  Number.isSafeInteger(page) &&
+  page >= 1 &&
+  Number.isSafeInteger((page - 1) * pageSize);
 
 /** The ranking a state asks for; an unwritten sort is the default. */
 export const entityDirectorySort = (state: EntityDirectoryState): EntitySort =>
   state.sort ?? defaultEntitySort;
 
+/** A name starts at A, everything else with the most or the newest. */
+export const usualDirection = (sort: EntitySort): EntitySortDirection =>
+  sort === 'name' ? 'asc' : 'desc';
+
+export const entitySortDirection = (state: EntityDirectoryState) =>
+  state.dir ?? usualDirection(entityDirectorySort(state));
+
+/** Defaults stay unwritten, so each order has one address. */
+export const entityOrder = (
+  sort: EntitySort,
+  dir: EntitySortDirection,
+): Pick<EntityDirectoryState, 'sort' | 'dir'> => ({
+  sort: sort === defaultEntitySort ? undefined : sort,
+  dir: dir === usualDirection(sort) ? undefined : dir,
+});
+
+/** The sort as this view can use it: the cards have fewer than the table. */
+function sortFor(
+  view: EntityDirectoryState['view'],
+  sort: string | undefined,
+): EntityDirectoryState['sort'] {
+  const known = oneOf(view ? entityTableSorts : entitySorts, sort ?? '');
+  return known === defaultEntitySort ? undefined : known;
+}
+
 export function parseEntityDirectory(params: URLSearchParams) {
   const state: EntityDirectoryState = { q: '', page: 1 };
   const dropped = new Set<string>();
+  // The other settings depend on the view, wherever it stands in the address.
+  if (params.get('view') === 'table') state.view = 'table';
+  let dir: EntitySortDirection | undefined;
   for (const key of new Set(params.keys())) {
     const values = params.getAll(key);
     const value = values[0];
     if (values.length > 1) dropped.add(key);
     switch (key) {
+      case 'view':
+        if (!state.view) dropped.add(key);
+        break;
       case 'q':
         if (value.trim().length <= entitySearchMaxLength)
           state.q = value.trim();
@@ -57,12 +116,25 @@ export function parseEntityDirectory(params: URLSearchParams) {
         else dropped.add(key);
         break;
       case 'sort':
-        if (value === 'name' || value === 'proposals') state.sort = value;
-        else dropped.add(key);
+        state.sort = sortFor(state.view, value);
+        if (!state.sort) dropped.add(key);
+        break;
+      case 'dir':
+        dir = state.view ? oneOf(entitySortDirections, value) : undefined;
+        if (!dir) dropped.add(key);
+        break;
+      case 'currency':
+        state.currency = state.view
+          ? oneOf(entityCurrencies, value)
+          : undefined;
+        if (!state.currency) dropped.add(key);
         break;
       case 'page': {
         const page = Number(value);
-        if (/^[1-9][0-9]*$/.test(value) && isEntityPage(page))
+        if (
+          /^[1-9][0-9]*$/.test(value) &&
+          isEntityPage(page, entityPageSize(state))
+        )
           state.page = page;
         else dropped.add(key);
         break;
@@ -71,6 +143,8 @@ export function parseEntityDirectory(params: URLSearchParams) {
         dropped.add(key);
     }
   }
+  if (dir && dir !== usualDirection(entityDirectorySort(state)))
+    state.dir = dir;
   return { state, dropped: [...dropped] };
 }
 
@@ -79,14 +153,63 @@ export function parseEntityDirectory(params: URLSearchParams) {
 // page is left out.
 export function entityDirectoryQuery(state: EntityDirectoryState) {
   const params = new URLSearchParams();
+  if (state.view) params.set('view', state.view);
   const q = state.q.trim().slice(0, entitySearchMaxLength).trim();
   if (q) params.set('q', q);
   if (state.kind) params.set('kind', state.kind);
   if (state.profile) params.set('profile', state.profile);
-  if (state.sort) params.set('sort', state.sort);
-  if (state.page > 1 && isEntityPage(state.page))
+  const sort = sortFor(state.view, state.sort);
+  if (sort) params.set('sort', sort);
+  if (state.view) {
+    const { dir } = entityOrder(
+      sort ?? defaultEntitySort,
+      entitySortDirection(state),
+    );
+    if (dir) params.set('dir', dir);
+    if (state.currency) params.set('currency', state.currency);
+  }
+  if (state.page > 1 && isEntityPage(state.page, entityPageSize(state)))
     params.set('page', String(state.page));
   return params.toString();
+}
+
+/** What the API is asked for. It has no views, only a page length and its own sorts. */
+export function entityApiQuery(state: EntityDirectoryState) {
+  const params = new URLSearchParams(entityDirectoryQuery(state));
+  if (state.view) {
+    params.delete('view');
+    params.set('limit', String(entityTablePageSize));
+    // The column shows off-chain proposals; `proposals` also counts governance actions.
+    if (state.sort === 'proposals') params.set('sort', 'off-chain-proposals');
+  }
+  return params.toString();
+}
+
+/** Every view shows the same record, so the canonical address is the one of the cards. */
+export const entityCanonicalQuery = (state: EntityDirectoryState) =>
+  entityDirectoryQuery({
+    ...state,
+    view: undefined,
+    // The pages of the table do not match the pages of the cards.
+    page: state.view ? 1 : state.page,
+  });
+
+/** Whether two tables hold the same entities and differ only in their order. */
+export function onlyReordered(from: string, to: string) {
+  const [before, after] = [from, to].map((query) => {
+    const { state } = parseEntityDirectory(new URLSearchParams(query));
+    const { sort, dir, currency, ...rest } = state;
+    return {
+      table: Boolean(state.view),
+      order: [sort, dir, currency].join(),
+      entities: entityDirectoryQuery({ ...rest, page: 1 }),
+    };
+  });
+  return (
+    before.table &&
+    before.entities === after.entities &&
+    before.order !== after.order
+  );
 }
 
 export function entityDirectoryNavigation(
@@ -94,9 +217,15 @@ export function entityDirectoryNavigation(
   changes: Partial<EntityDirectoryState>,
 ) {
   const { state } = parseEntityDirectory(new URLSearchParams(current));
-  const discoveryChanged = ['q', 'kind', 'profile', 'sort'].some(
-    (key) => key in changes,
-  );
+  const discoveryChanged = [
+    'view',
+    'q',
+    'kind',
+    'profile',
+    'sort',
+    'dir',
+    'currency',
+  ].some((key) => key in changes);
   const next = { ...state, ...changes, ...(discoveryChanged && { page: 1 }) };
   return {
     query: entityDirectoryQuery(next),

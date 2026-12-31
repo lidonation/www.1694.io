@@ -38,6 +38,16 @@ function Value<Row>({ column, row }: { column: TableColumn<Row>; row: Row }) {
   return <>{value}</>;
 }
 
+const cellPadding = {
+  default: 'px-space-4 py-space-4',
+  compact: 'px-space-3 py-space-2',
+  dense: 'px-space-3 py-space-1',
+};
+// Opaque, because the other columns pass under it; the row's hover tint is laid on top.
+const fixedCell =
+  'sticky start-0 z-1 bg-surface-raised [tr:hover>&]:bg-[linear-gradient(var(--state-hover),var(--state-hover))]';
+const fixedHeader = 'sticky start-0 bg-surface-sunken';
+
 function SortMark({ direction }: { direction: TableSort['direction'] }) {
   return (
     <Icon
@@ -51,12 +61,14 @@ function Header<Row>({
   column,
   sort,
   onSortChange,
-  compact,
+  density,
+  fixed,
 }: {
   column: TableColumn<Row>;
   sort?: TableSort;
   onSortChange?: (key: string) => void;
-  compact?: boolean;
+  density: keyof typeof cellPadding;
+  fixed: boolean;
 }) {
   const direction =
     sort?.key === (column.sortKey ?? column.key) ? sort.direction : undefined;
@@ -80,7 +92,8 @@ function Header<Row>({
       style={column.width ? { width: column.width } : undefined}
       className={cx(
         'type-label h-10 align-middle',
-        compact ? 'px-space-3' : 'px-space-4',
+        density === 'default' ? 'px-space-4' : 'px-space-3',
+        fixed && fixedHeader,
         column.className,
         column.align === 'end' ? 'text-end' : 'text-start',
         direction ? 'text-text-primary' : 'text-text-secondary',
@@ -92,6 +105,8 @@ function Header<Row>({
           onClick={() => onSortChange(column.sortKey ?? column.key)}
           className={cx(
             'rounded-small ui-hover:text-text-primary min-h-6 cursor-pointer',
+            density === 'dense' && 'text-start',
+            density === 'dense' && column.align === 'end' && 'text-end',
             column.sortFromDesktop && 'hidden lg:inline-flex',
             focusRing,
           )}
@@ -129,6 +144,7 @@ export function Table<Row>({
   // A full-height box clips instead of scrolling, so it is neither a scroll
   // region nor a tab stop, and a minimum width would only be clipped away.
   const region = useScrollRegion(caption, scrollRegion && !fullHeight);
+  const dense = density === 'dense';
   return (
     <>
       <div
@@ -143,20 +159,25 @@ export function Table<Row>({
       >
         <table
           className={cx(
-            'w-full table-fixed border-collapse',
+            'w-full',
+            // A collapsed border would scroll away from the fixed column.
+            dense
+              ? 'border-separate border-spacing-0'
+              : 'table-fixed border-collapse',
             columns.length >= 4 && !fullHeight && 'min-w-xl',
           )}
         >
           <caption className="sr-only">{caption}</caption>
-          <thead className="bg-surface-sunken">
+          <thead className={cx('bg-surface-sunken', dense && 'z-2')}>
             <tr>
-              {columns.map((column) => (
+              {columns.map((column, index) => (
                 <Header
                   key={column.key}
                   column={column}
                   sort={sort}
                   onSortChange={onSortChange}
-                  compact={density === 'compact'}
+                  density={density}
+                  fixed={dense && index === 0}
                 />
               ))}
             </tr>
@@ -170,19 +191,20 @@ export function Table<Row>({
                   data-preview={previewRow === key ? 'hover' : undefined}
                   data-testid={getRowTestId?.(row)}
                   className={cx(
-                    'border-border-subtle ui-hover:bg-state-hover border-t',
+                    'ui-hover:bg-state-hover',
+                    dense ? 'h-12' : 'border-border-subtle border-t',
                     density === 'compact' && 'h-[92px] lg:h-[68px]',
                     getRowClassName?.(row),
                   )}
                 >
-                  {columns.map((column) => (
+                  {columns.map((column, index) => (
                     <td
                       key={column.key}
                       className={cx(
                         'type-body-small text-text-primary align-middle',
-                        density === 'compact'
-                          ? 'px-space-3 py-space-2'
-                          : 'px-space-4 py-space-4',
+                        cellPadding[density],
+                        dense && 'border-border-subtle border-t',
+                        dense && index === 0 && fixedCell,
                         column.className,
                         valueClass(column),
                       )}

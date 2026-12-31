@@ -1,6 +1,11 @@
 import { z } from 'zod';
 import { catalystGroupSlug, hasCatalystProposals } from './catalystProposals';
-import { entityKinds, entityDirectoryPageSize } from './entityDirectory';
+import { awardSources } from './entityBodyOfWork';
+import {
+  entityKinds,
+  entityDirectoryPageSize,
+  entityTablePageSize,
+} from './entityDirectory';
 import { awardedTotals, usdmPayments } from './entityProfile';
 
 const instant = z.iso.datetime({ offset: true });
@@ -66,15 +71,23 @@ export const entitiesResponse = z.object({
         awarded,
         awardedTotals: awardedTotals.optional(),
         paidInUsdm: usdmPayments.optional(),
+        // The table's columns (#912). An older API has none of them, and a
+        // funding group has only the two action counts.
+        actionsReceivedCount: count.optional(),
+        actionsAdministeredCount: count.optional(),
+        paidTotals: awardedTotals.optional(),
+        fundingSources: z.array(z.enum(awardSources)).optional(),
+        unavailableSources: z.array(z.enum(awardSources)).optional(),
+        lastAwardDate: date.nullish(),
         catalystGroup: catalystGroupSlug,
         hasCatalystProposals,
       }),
     )
-    .max(entityDirectoryPageSize),
+    .max(entityTablePageSize),
   totalEntities: count,
   totalItems: count,
   currentPage: count.min(1),
-  itemsPerPage: z.literal(entityDirectoryPageSize),
+  itemsPerPage: z.literal([entityDirectoryPageSize, entityTablePageSize]),
   totalPages: count,
   readAt: date.nullable(),
   updatedAt: instant.nullable(),

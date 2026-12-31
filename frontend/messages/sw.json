@@ -5275,6 +5275,65 @@
       "return-shared-by-group": "Anwani ya kurejesha inashirikiwa na kikundi cha ufadhili.",
       "mixed-currencies": "Takwimu hizi zinatumia sarafu tofauti.",
       "shared-between-entities": "Fedha hizi zinashirikiwa kati ya mashirika."
+    },
+    "view": {
+      "label": "Mwonekano",
+      "cards": "Kadi",
+      "table": "Jedwali"
+    },
+    "table": {
+      "columns": {
+        "name": "Jina",
+        "kind": "Aina",
+        "paid": "Zilizolipwa hadi sasa",
+        "sources": "Vyanzo vya ufadhili",
+        "received": "Hatua zilizopokelewa",
+        "administered": "Hatua zilizosimamiwa",
+        "proposals": "Mapendekezo",
+        "lastAward": "Tuzo ya mwisho",
+        "profile": "Wasifu"
+      },
+      "orders": {
+        "awarded": {
+          "desc": "{currency, select, ADA {Ada} other {{currency}}} nyingi zaidi zilizotolewa kwanza",
+          "asc": "{currency, select, ADA {Ada} other {{currency}}} chache zaidi zilizotolewa kwanza"
+        },
+        "paid": {
+          "desc": "{currency, select, ADA {Ada} other {{currency}}} nyingi zaidi zilizolipwa kwanza",
+          "asc": "{currency, select, ADA {Ada} other {{currency}}} chache zaidi zilizolipwa kwanza"
+        },
+        "name": {
+          "desc": "Jina: Z hadi A",
+          "asc": "Jina: A hadi Z"
+        },
+        "received": {
+          "desc": "Hatua nyingi zilizopokelewa kwanza",
+          "asc": "Hatua chache zilizopokelewa kwanza"
+        },
+        "administered": {
+          "desc": "Hatua nyingi zilizosimamiwa kwanza",
+          "asc": "Hatua chache zilizosimamiwa kwanza"
+        },
+        "proposals": {
+          "desc": "Mapendekezo mengi kwanza",
+          "asc": "Mapendekezo machache kwanza"
+        },
+        "last-award": {
+          "desc": "Tuzo mpya zaidi kwanza",
+          "asc": "Tuzo ya zamani zaidi kwanza"
+        }
+      },
+      "onGroupPage": "Kwenye ukurasa wa kundi lake",
+      "noDate": "Hakuna tarehe",
+      "noSource": "Hakuna kwenye rekodi",
+      "moreSources": "na {count, number} zaidi",
+      "moreFigures": "Takwimu zaidi",
+      "fewerFigures": "Takwimu chache",
+      "moreFiguresOf": "Takwimu zaidi za {name}",
+      "fewerFiguresOf": "Takwimu chache za {name}",
+      "unreadTitle": "{sources}: imeshindikana kusomwa",
+      "unreadBody": "Tuzo kutoka {count, plural, one {chanzo hiki} other {vyanzo hivi}} hazijajumuishwa. Vyanzo vingine vya ufadhili vimekamilika.",
+      "sortedIn": "Kiasi kilichotolewa na kilicholipwa kimepangwa kwa {currency}."
     }
   },
   "entityProfile": {

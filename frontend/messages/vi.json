@@ -5275,6 +5275,65 @@
       "return-shared-by-group": "Địa chỉ hoàn trả được dùng chung trong một nhóm tài trợ.",
       "mixed-currencies": "Các số liệu này sử dụng các loại tiền khác nhau.",
       "shared-between-entities": "Các khoản tiền này được chia sẻ giữa nhiều tổ chức."
+    },
+    "view": {
+      "label": "Chế độ xem",
+      "cards": "Thẻ",
+      "table": "Bảng"
+    },
+    "table": {
+      "columns": {
+        "name": "Tên",
+        "kind": "Loại",
+        "paid": "Đã chi trả đến nay",
+        "sources": "Nguồn tài trợ",
+        "received": "Hành động đã nhận",
+        "administered": "Hành động đã quản lý",
+        "proposals": "Đề xuất",
+        "lastAward": "Lần trao gần nhất",
+        "profile": "Hồ sơ"
+      },
+      "orders": {
+        "awarded": {
+          "desc": "Nhiều {currency, select, ADA {ada} other {{currency}}} được trao nhất trước",
+          "asc": "Ít {currency, select, ADA {ada} other {{currency}}} được trao nhất trước"
+        },
+        "paid": {
+          "desc": "Nhiều {currency, select, ADA {ada} other {{currency}}} đã chi trả nhất trước",
+          "asc": "Ít {currency, select, ADA {ada} other {{currency}}} đã chi trả nhất trước"
+        },
+        "name": {
+          "desc": "Tên: Z đến A",
+          "asc": "Tên: A đến Z"
+        },
+        "received": {
+          "desc": "Nhiều hành động đã nhận nhất trước",
+          "asc": "Ít hành động đã nhận nhất trước"
+        },
+        "administered": {
+          "desc": "Nhiều hành động đã quản lý nhất trước",
+          "asc": "Ít hành động đã quản lý nhất trước"
+        },
+        "proposals": {
+          "desc": "Nhiều đề xuất nhất trước",
+          "asc": "Ít đề xuất nhất trước"
+        },
+        "last-award": {
+          "desc": "Lần trao mới nhất trước",
+          "asc": "Lần trao cũ nhất trước"
+        }
+      },
+      "onGroupPage": "Trên trang nhóm",
+      "noDate": "Không có ngày",
+      "noSource": "Không có trong hồ sơ",
+      "moreSources": "và {count, number} nguồn khác",
+      "moreFigures": "Thêm số liệu",
+      "fewerFigures": "Bớt số liệu",
+      "moreFiguresOf": "Thêm số liệu về {name}",
+      "fewerFiguresOf": "Bớt số liệu về {name}",
+      "unreadTitle": "Không đọc được {sources}",
+      "unreadBody": "{count, plural, other {Các khoản trao từ nguồn này}} chưa được tính. Các nguồn tài trợ khác đều đầy đủ.",
+      "sortedIn": "Số tiền được trao và đã chi trả được sắp xếp theo {currency}."
     }
   },
   "entityProfile": {

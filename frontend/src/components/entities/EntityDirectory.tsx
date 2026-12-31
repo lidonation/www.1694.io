@@ -9,6 +9,7 @@ import { SearchField } from '@/components/ui/SearchField';
 import { SelectButton } from '@/components/ui/SelectButton';
 import { Pagination } from '@/components/ui/Pagination';
 import { StatePanel } from '@/components/ui/StatePanel';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import {
@@ -19,16 +20,25 @@ import {
   entityKinds,
   entityDirectoryPageSize,
   entityDirectorySort,
+  entityOrder,
+  entityPageSize,
+  entitySortDirection,
+  entitySortDirections,
+  entityTableSorts,
   defaultEntitySort,
   entitySearchMaxLength,
   entityDirectoryQuery,
   type EntityDirectoryState,
+  type EntitySort,
+  type EntitySortDirection,
 } from '@/lib/entityDirectory';
 import { entityDirectoryPath } from '@/lib/entityRoutes';
 import type { EntitiesPage, EntityListRow } from '@/lib/entitiesResponse';
 import { useTheme } from '@/hooks/useTheme';
+import { useSourceName } from './bodyOfWork/useSourceName';
 import { EntityCard } from './EntityCard';
-import { entityLogoUrl } from '@/lib/entityProfile';
+import { EntityTable } from './EntityTable';
+import { entityReference } from './entityReference';
 import type { EntityCardFigure } from './entity.types';
 
 const grid =
@@ -55,6 +65,33 @@ function figureFor(
     default:
       return { kind: 'not-published' };
   }
+}
+
+/** The funding sources whose awards the rows leave out. */
+function unreadSources(rows: EntityListRow[]) {
+  const unread = new Set(rows.flatMap((row) => row.unavailableSources ?? []));
+  if (rows.some((row) => row.awardedTotals?.missing?.includes('catalyst')))
+    unread.add('project-catalyst');
+  return [...unread];
+}
+
+function TableSkeleton() {
+  return (
+    <div className="border-border-subtle rounded-medium bg-surface-raised border">
+      {Array.from({ length: 10 }, (_, i) => (
+        <div
+          key={i}
+          className="gap-space-4 px-space-3 border-border-subtle flex h-12 items-center border-t first:border-t-0"
+        >
+          <Skeleton className="size-8 shrink-0" />
+          <Skeleton className="h-4 w-1/3" />
+          <Skeleton className="h-4 w-1/6" />
+          <Skeleton className="hidden h-4 w-1/6 md:block" />
+          <Skeleton className="hidden h-4 w-1/6 md:block" />
+        </div>
+      ))}
+    </div>
+  );
 }
 
 function EntitySearch({
@@ -93,6 +130,7 @@ export function EntityDirectory({
   state,
   data,
   loading,
+  reordering = false,
   failed,
   onChange,
   retry,
@@ -101,6 +139,8 @@ export function EntityDirectory({
   state: EntityDirectoryState;
   data?: EntitiesPage;
   loading: boolean;
+  /** The table still shows its rows in the order before the last sort. */
+  reordering?: boolean;
   failed: boolean;
   onChange: (changes: Partial<EntityDirectoryState>) => void;
   retry: () => void;
@@ -112,16 +152,28 @@ export function EntityDirectory({
   const locale = useLocale();
   const { resolvedTheme } = useTheme();
   const logoTheme = resolvedTheme === 'dark' ? 'dark' : 'light';
-  const active = Boolean(state.q || state.kind || state.profile || state.sort);
+  const sourceName = useSourceName();
+  const table = state.view === 'table';
+  const active = Boolean(
+    state.q ||
+    state.kind ||
+    state.profile ||
+    state.sort ||
+    state.dir ||
+    state.currency,
+  );
   const reset = () =>
     onChange({
       q: '',
       kind: undefined,
       profile: undefined,
       sort: undefined,
+      ...(table && { dir: undefined, currency: undefined }),
       page: 1,
     });
   const unavailable = failed && !data;
+  const unread = table && data ? unreadSources(data.data) : [];
+  const sort = entityDirectorySort(state);
   const read = data?.readAt
     ? format.dateTime(new Date(data.readAt), {
         day: 'numeric',
@@ -171,23 +223,47 @@ export function EntityDirectory({
           })
         }
       />
-      <SelectButton
-        label={t('sort')}
-        value={entityDirectorySort(state)}
-        options={[
-          { value: 'awarded', label: t('awardedSort') },
-          { value: 'name', label: t('nameSort') },
-          { value: 'proposals', label: t('proposalsSort') },
-        ]}
-        onValueChange={(sort) =>
-          onChange({
-            sort:
-              sort === defaultEntitySort
-                ? undefined
-                : (sort as EntityDirectoryState['sort']),
-          })
-        }
-      />
+      {table ? (
+        // From 768 px the column headers sort.
+        <div className="md:hidden">
+          <SelectButton
+            label={t('sort')}
+            value={`${sort} ${entitySortDirection(state)}`}
+            options={entityTableSorts.flatMap((key) =>
+              entitySortDirections.map((dir) => ({
+                value: `${key} ${dir}`,
+                label: t(`table.orders.${key}.${dir}`, {
+                  currency: state.currency ?? 'ADA',
+                }),
+              })),
+            )}
+            onValueChange={(value) => {
+              const [key, dir] = value.split(' ');
+              onChange(
+                entityOrder(key as EntitySort, dir as EntitySortDirection),
+              );
+            }}
+          />
+        </div>
+      ) : (
+        <SelectButton
+          label={t('sort')}
+          value={entityDirectorySort(state)}
+          options={[
+            { value: 'awarded', label: t('awardedSort') },
+            { value: 'name', label: t('nameSort') },
+            { value: 'proposals', label: t('proposalsSort') },
+          ]}
+          onValueChange={(sort) =>
+            onChange({
+              sort:
+                sort === defaultEntitySort
+                  ? undefined
+                  : (sort as EntityDirectoryState['sort']),
+            })
+          }
+        />
+      )}
     </div>
   );
   return (
@@ -201,24 +277,42 @@ export function EntityDirectory({
         toolbar,
       }}
     >
-      <div className="gap-space-5 flex min-w-0 flex-col" aria-busy={loading}>
-        <p
-          role="status"
-          aria-label={t('resultCount')}
-          aria-live="polite"
-          aria-atomic="true"
-          className={loading || unavailable ? 'sr-only' : 'type-body-strong'}
-        >
-          {!loading &&
-            !unavailable &&
-            data &&
-            (active
-              ? t('filteredCount', {
-                  count: data.totalItems,
-                  total: data.totalEntities,
-                })
-              : t('count', { count: data.totalItems }))}
-        </p>
+      <div
+        className="gap-space-5 flex min-w-0 flex-col"
+        aria-busy={loading || reordering}
+      >
+        <div className="gap-space-3 flex min-w-0 flex-col items-start sm:flex-row sm:items-center sm:justify-between">
+          <p
+            role="status"
+            aria-label={t('resultCount')}
+            aria-live="polite"
+            aria-atomic="true"
+            className={unavailable ? 'sr-only' : 'type-body-strong min-h-6'}
+          >
+            {!loading &&
+              !unavailable &&
+              data &&
+              (active
+                ? t('filteredCount', {
+                    count: data.totalItems,
+                    total: data.totalEntities,
+                  })
+                : t('count', { count: data.totalItems }))}
+          </p>
+          {!unavailable && (
+            <SegmentedControl
+              label={t('view.label')}
+              options={[
+                { value: 'cards', label: t('view.cards') },
+                { value: 'table', label: t('view.table') },
+              ]}
+              value={state.view ?? 'cards'}
+              onValueChange={(view) =>
+                onChange({ view: view === 'table' ? view : undefined })
+              }
+            />
+          )}
+        </div>
         {dropped.length > 0 && (
           <Alert kind="info" title={t('correctedTitle')}>
             {t('corrected', { keys: dropped.join(', ') })}
@@ -237,19 +331,23 @@ export function EntityDirectory({
         )}
         {!unavailable && loading && (
           <LoadingPlaceholder label={t('loading')}>
-            <div className={grid}>
-              {Array.from({ length: entityDirectoryPageSize }, (_, i) => (
-                <div
-                  key={i}
-                  className="gap-space-4 p-space-5 border-border-subtle rounded-medium flex flex-col border"
-                >
-                  <Skeleton className="h-12 w-12" />
-                  <Skeleton className="h-6 w-3/4" />
-                  <Skeleton className="h-4 w-1/2" />
-                  <Skeleton className="h-16" />
-                </div>
-              ))}
-            </div>
+            {table ? (
+              <TableSkeleton />
+            ) : (
+              <div className={grid}>
+                {Array.from({ length: entityDirectoryPageSize }, (_, i) => (
+                  <div
+                    key={i}
+                    className="gap-space-4 p-space-5 border-border-subtle rounded-medium flex flex-col border"
+                  >
+                    <Skeleton className="h-12 w-12" />
+                    <Skeleton className="h-6 w-3/4" />
+                    <Skeleton className="h-4 w-1/2" />
+                    <Skeleton className="h-16" />
+                  </div>
+                ))}
+              </div>
+            )}
           </LoadingPlaceholder>
         )}
         {!unavailable && !loading && data && (
@@ -291,27 +389,39 @@ export function EntityDirectory({
                   : t('noMatchFilters')}
               </StatePanel>
             )}
-            {data.totalItems > 0 && (
+            {unread.length > 0 && (
+              <Alert
+                kind="warning"
+                title={t('table.unreadTitle', {
+                  sources: format.list(unread.map(sourceName)),
+                })}
+              >
+                {t('table.unreadBody', { count: unread.length })}
+              </Alert>
+            )}
+            {table &&
+              state.currency &&
+              (sort === 'awarded' || sort === 'paid') && (
+                <p className="type-body-small text-text-secondary">
+                  {t('table.sortedIn', { currency: state.currency })}
+                </p>
+              )}
+            {data.totalItems > 0 && table && (
+              <div data-entity-table>
+                <EntityTable
+                  rows={data.data}
+                  state={state}
+                  theme={logoTheme}
+                  onChange={onChange}
+                />
+              </div>
+            )}
+            {data.totalItems > 0 && !table && (
               <div className={grid} data-entity-grid data-content-reveal>
                 {data.data.map((row) => (
                   <EntityCard
                     key={row.slug}
-                    entity={{
-                      slug: row.slug,
-                      name: row.name,
-                      kind: row.kind,
-                      status:
-                        row.status === 'claimed_wallet_linked'
-                          ? 'wallet-linked'
-                          : row.status,
-                      logoUrl:
-                        row.logoAllowed && row.logo
-                          ? entityLogoUrl(row.logo[logoTheme])
-                          : null,
-                      // Only the light theme draws a white logo on its dark plate.
-                      logoPlate:
-                        logoTheme === 'light' ? row.logo?.plate : 'light',
-                    }}
+                    entity={entityReference(row, logoTheme)}
                     governanceActions={row.governanceActionsCount}
                     proposals={row.offChainProposalsCount}
                     catalyst={linksCatalyst(row)}
@@ -325,7 +435,7 @@ export function EntityDirectory({
               <Pagination
                 page={state.page}
                 pageCount={data.totalPages}
-                pageSize={entityDirectoryPageSize}
+                pageSize={entityPageSize(state)}
                 compactOnMobile
                 onPageChange={(page) => onChange({ page })}
                 getHref={(page) =>

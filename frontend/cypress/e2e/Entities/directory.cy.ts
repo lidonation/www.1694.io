@@ -174,6 +174,67 @@ describe('Entities directory (#503)', () => {
     cy.wait('@loadingEntities');
     cy.get('[data-entity-card]').should('have.length', 24);
   });
+  it('switches to the table by keyboard, sorts a column, keeps the name in view and opens a profile', () => {
+    cy.viewport(1024, 900);
+    visit(`${root}?kind=company`);
+    cy.contains('[role="group"] button', 'Cards').focus();
+    cy.press(Cypress.Keyboard.Keys.RIGHT);
+    cy.focused().should('have.text', 'Table');
+    cy.press(Cypress.Keyboard.Keys.SPACE);
+    cy.location('search').should('equal', '?view=table&kind=company');
+    cy.get('[data-entity-card]').should('not.exist');
+    cy.get('[data-entity-table] tbody tr').should('have.length', 50);
+    cy.focused().should('have.text', 'Table');
+
+    cy.contains('th button', 'Name').focus();
+    cy.press(Cypress.Keyboard.Keys.ENTER);
+    cy.location('search').should('equal', '?view=table&kind=company&sort=name');
+    cy.contains('th', 'Name').should('have.attr', 'aria-sort', 'ascending');
+    cy.focused().should('contain.text', 'Name');
+    cy.contains('th button', 'Name').click();
+    cy.location('search').should('contain', 'dir=desc');
+    cy.contains('th', 'Name').should('have.attr', 'aria-sort', 'descending');
+    cy.reload();
+    cy.contains('th', 'Name').should('have.attr', 'aria-sort', 'descending');
+
+    cy.get('[data-entity-table] [data-table-scroll]').should(($box) => {
+      expect($box[0].scrollWidth).to.be.greaterThan($box[0].clientWidth);
+    });
+    cy.get('[data-entity-table] [data-table-scroll]').scrollTo('right');
+    cy.get('[data-entity-table] tbody tr').each(($row) => {
+      const box = $row.closest('[data-table-scroll]')[0];
+      const name = $row.find('td')[0].getBoundingClientRect();
+      expect(name.left).to.be.closeTo(box.getBoundingClientRect().left, 2);
+      expect($row[0].getBoundingClientRect().height).to.be.at.least(48);
+    });
+    cy.get('[data-entity-table] tbody a').first().click();
+    cy.location('pathname').should('match', /sample-entity/);
+    cy.go('back');
+    cy.location('search').should('contain', 'view=table');
+    cy.get('[data-entity-table] tbody tr').should('have.length', 50);
+  });
+  it('fits all ten columns at the full page width', () => {
+    cy.viewport(1440, 900);
+    visit(`${root}?view=table`);
+    cy.get('[data-entity-table] thead th').should('have.length', 10);
+    cy.get('[data-entity-table] [data-table-scroll]').should(($box) => {
+      expect($box[0].scrollWidth).to.be.at.most($box[0].clientWidth);
+    });
+    cy.screenshot('entities-table-1440', { capture: 'viewport' });
+  });
+  for (const locale of ['en', 'de', 'ja'])
+    it(`${locale}: table rows are blocks at 375px and the page never scrolls sideways`, () => {
+      cy.viewport(375, 1000);
+      cy.visit(`/${locale}/cardano-treasury-funded-entities?view=table`);
+      cy.get('[data-entity-hydrated=true]').should('exist');
+      cy.get('[data-entity-table] table').should('not.be.visible');
+      cy.get('[data-entity-table] li button').eq(2).click();
+      cy.get('[data-entity-table] li dl:visible').should('have.length', 51);
+      cy.document().then((doc) =>
+        expect(doc.documentElement.scrollWidth).to.be.at.most(375),
+      );
+      cy.screenshot(`entities-table-375-${locale}`, { capture: 'viewport' });
+    });
   it('keyboard controls and live count are accessible', () => {
     visit();
     cy.get('input[type="search"]')

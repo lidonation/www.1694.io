@@ -115,7 +115,8 @@ export type TableProps<Row> = {
   // Makes sortable headers buttons.
   onSortChange?: (key: string) => void;
   'data-preview-row'?: string;
-  density?: 'default' | 'compact';
+  /** `dense`: 48px rows sized to their content, and a first column that stays in view. */
+  density?: 'default' | 'compact' | 'dense';
   tableFrom?: 'md' | 'lg';
   cardColumns?: 1 | 2;
   getRowTestId?: (row: Row) => string;

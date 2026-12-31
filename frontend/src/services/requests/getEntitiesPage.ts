@@ -1,26 +1,31 @@
 import { urls } from '@/constants/urls';
 import { entitiesResponse } from '@/lib/entitiesResponse';
 import {
-  entityDirectoryQuery,
-  entityDirectoryPageSize,
+  entityApiQuery,
+  entityPageSize,
   type EntityDirectoryState,
+  type EntitySort,
   entityDirectorySort,
 } from '@/lib/entityDirectory';
 
+/** Ordered by figures the API works out for every match before it can page. */
+const figureSorts: readonly EntitySort[] = ['awarded', 'paid', 'last-award'];
+
 /**
- * How long a directory read may take. Ranking by amount awarded reads the funds
- * of every matching entity before it can return one page, so on a cold cache
+ * How long a directory read may take. Ranking by an amount or an award date reads
+ * the funds of every matching entity before it can return one page, so on a cold cache
  * (after a deploy, or once the five-minute fund cache expires) it takes longer
  * than name or proposal order, which the database answers alone.
  */
 export const entitiesReadTimeoutMs = (state: EntityDirectoryState) =>
-  entityDirectorySort(state) === 'awarded' ? 20_000 : 5_000;
+  figureSorts.includes(entityDirectorySort(state)) ? 20_000 : 5_000;
 
 export async function getEntitiesPage(
   state: EntityDirectoryState,
   signal?: AbortSignal,
 ) {
-  const query = entityDirectoryQuery(state);
+  const query = entityApiQuery(state);
+  const pageSize = entityPageSize(state);
   const timeout = AbortSignal.timeout(entitiesReadTimeoutMs(state));
   const response = await fetch(
     `${urls.baseServerUrl.replace(/\/$/, '')}/entities${query ? `?${query}` : ''}`,
@@ -35,15 +40,13 @@ export async function getEntitiesPage(
   const data = entitiesResponse.parse(await response.json());
   if (
     data.currentPage !== state.page ||
-    data.totalPages !== Math.ceil(data.totalItems / entityDirectoryPageSize) ||
+    data.itemsPerPage !== pageSize ||
+    data.totalPages !== Math.ceil(data.totalItems / pageSize) ||
     data.totalItems > data.totalEntities ||
     data.data.length !==
       Math.min(
-        entityDirectoryPageSize,
-        Math.max(
-          0,
-          data.totalItems - (state.page - 1) * entityDirectoryPageSize,
-        ),
+        pageSize,
+        Math.max(0, data.totalItems - (state.page - 1) * pageSize),
       )
   )
     throw new Error('Invalid entity pagination');

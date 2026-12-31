@@ -5275,6 +5275,65 @@
       "return-shared-by-group": "返还地址由一个资助组共享。",
       "mixed-currencies": "这些金额使用不同的货币。",
       "shared-between-entities": "这些资金由多个实体共享。"
+    },
+    "view": {
+      "label": "视图",
+      "cards": "卡片",
+      "table": "表格"
+    },
+    "table": {
+      "columns": {
+        "name": "名称",
+        "kind": "类型",
+        "paid": "迄今已支付",
+        "sources": "资金来源",
+        "received": "获得的行动",
+        "administered": "管理的行动",
+        "proposals": "提案",
+        "lastAward": "最近一次授予",
+        "profile": "资料"
+      },
+      "orders": {
+        "awarded": {
+          "desc": "获授 {currency, select, ADA {ada} other {{currency}}} 从多到少",
+          "asc": "获授 {currency, select, ADA {ada} other {{currency}}} 从少到多"
+        },
+        "paid": {
+          "desc": "已支付 {currency, select, ADA {ada} other {{currency}}} 从多到少",
+          "asc": "已支付 {currency, select, ADA {ada} other {{currency}}} 从少到多"
+        },
+        "name": {
+          "desc": "名称：Z到A",
+          "asc": "名称：A到Z"
+        },
+        "received": {
+          "desc": "获得的行动从多到少",
+          "asc": "获得的行动从少到多"
+        },
+        "administered": {
+          "desc": "管理的行动从多到少",
+          "asc": "管理的行动从少到多"
+        },
+        "proposals": {
+          "desc": "提案数从多到少",
+          "asc": "提案数从少到多"
+        },
+        "last-award": {
+          "desc": "授予日期从新到旧",
+          "asc": "授予日期从旧到新"
+        }
+      },
+      "onGroupPage": "见其团体页面",
+      "noDate": "无日期",
+      "noSource": "无记录",
+      "moreSources": "另有 {count, number} 个",
+      "moreFigures": "更多数据",
+      "fewerFigures": "收起数据",
+      "moreFiguresOf": "{name} 的更多数据",
+      "fewerFiguresOf": "收起 {name} 的数据",
+      "unreadTitle": "无法读取 {sources}",
+      "unreadBody": "未包含来自{count, plural, other {这些来源}}的授予。其他资金来源的数据完整。",
+      "sortedIn": "获授和已支付金额按 {currency} 排序。"
     }
   },
   "entityProfile": {

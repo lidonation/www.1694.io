@@ -5275,7 +5275,66 @@
       "mixed-currencies": "These figures use different currencies.",
       "shared-between-entities": "These funds are shared between entities."
     },
-    "clearName": "Clear name search"
+    "clearName": "Clear name search",
+    "view": {
+      "label": "View",
+      "cards": "Cards",
+      "table": "Table"
+    },
+    "table": {
+      "columns": {
+        "name": "Name",
+        "kind": "Kind",
+        "paid": "Paid out so far",
+        "sources": "Funding sources",
+        "received": "Actions received",
+        "administered": "Actions administered",
+        "proposals": "Proposals",
+        "lastAward": "Last award",
+        "profile": "Profile"
+      },
+      "orders": {
+        "awarded": {
+          "desc": "Most {currency, select, ADA {ada} other {{currency}}} awarded first",
+          "asc": "Least {currency, select, ADA {ada} other {{currency}}} awarded first"
+        },
+        "paid": {
+          "desc": "Most {currency, select, ADA {ada} other {{currency}}} paid out first",
+          "asc": "Least {currency, select, ADA {ada} other {{currency}}} paid out first"
+        },
+        "name": {
+          "desc": "Name: Z to A",
+          "asc": "Name: A to Z"
+        },
+        "received": {
+          "desc": "Most actions received first",
+          "asc": "Fewest actions received first"
+        },
+        "administered": {
+          "desc": "Most actions administered first",
+          "asc": "Fewest actions administered first"
+        },
+        "proposals": {
+          "desc": "Most proposals first",
+          "asc": "Fewest proposals first"
+        },
+        "last-award": {
+          "desc": "Newest award first",
+          "asc": "Oldest award first"
+        }
+      },
+      "onGroupPage": "On its group page",
+      "noDate": "No date",
+      "noSource": "None on record",
+      "moreSources": "and {count, number} more",
+      "moreFigures": "More figures",
+      "fewerFigures": "Fewer figures",
+      "moreFiguresOf": "More figures for {name}",
+      "fewerFiguresOf": "Fewer figures for {name}",
+      "unreadTitle": "{sources} could not be read",
+      "unreadBody": "The awards from {count, plural, one {this source} other {these sources}} are left out. The other funding sources are complete.",
+      "sortedIn": "Awarded and paid amounts are sorted by {currency}."
+    }
   },
   "entityProfile": {
     "home": "Home",

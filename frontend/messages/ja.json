@@ -5275,6 +5275,65 @@
       "return-shared-by-group": "返還先アドレスは資金グループで共有されています。",
       "mixed-currencies": "これらの金額は異なる通貨を使用しています。",
       "shared-between-entities": "これらの資金は複数のエンティティで共有されています。"
+    },
+    "view": {
+      "label": "表示",
+      "cards": "カード",
+      "table": "表"
+    },
+    "table": {
+      "columns": {
+        "name": "名前",
+        "kind": "種類",
+        "paid": "これまでの支払額",
+        "sources": "資金源",
+        "received": "受領したアクション",
+        "administered": "管理したアクション",
+        "proposals": "提案",
+        "lastAward": "最新の採択",
+        "profile": "プロフィール"
+      },
+      "orders": {
+        "awarded": {
+          "desc": "採択された {currency, select, ADA {ada} other {{currency}}} の多い順",
+          "asc": "採択された {currency, select, ADA {ada} other {{currency}}} の少ない順"
+        },
+        "paid": {
+          "desc": "支払われた {currency, select, ADA {ada} other {{currency}}} の多い順",
+          "asc": "支払われた {currency, select, ADA {ada} other {{currency}}} の少ない順"
+        },
+        "name": {
+          "desc": "名前：ZからA",
+          "asc": "名前：AからZ"
+        },
+        "received": {
+          "desc": "受領したアクションの多い順",
+          "asc": "受領したアクションの少ない順"
+        },
+        "administered": {
+          "desc": "管理したアクションの多い順",
+          "asc": "管理したアクションの少ない順"
+        },
+        "proposals": {
+          "desc": "提案数の多い順",
+          "asc": "提案数の少ない順"
+        },
+        "last-award": {
+          "desc": "採択の新しい順",
+          "asc": "採択の古い順"
+        }
+      },
+      "onGroupPage": "グループページに掲載",
+      "noDate": "日付なし",
+      "noSource": "記録なし",
+      "moreSources": "ほか {count, number} 件",
+      "moreFigures": "他の数値を表示",
+      "fewerFigures": "数値を隠す",
+      "moreFiguresOf": "{name} の他の数値を表示",
+      "fewerFiguresOf": "{name} の数値を隠す",
+      "unreadTitle": "{sources} を読み込めませんでした",
+      "unreadBody": "{count, plural, other {この資金源}}からの採択は含まれていません。ほかの資金源はすべて揃っています。",
+      "sortedIn": "採択額と支払額は {currency} で並べ替えています。"
     }
   },
   "entityProfile": {
