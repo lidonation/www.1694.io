@@ -1,6 +1,6 @@
 # Treasury payments before governance (#922)
 
-Before DReps could vote, ada left the treasury through Move Instantaneous Rewards (MIR) certificates. This spec settles how 1694.io names, counts, stores and shows those payments. Tickets #923 to #937 (without #933) and the gateway ticket [infrastructure #135](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/work_items/135) build it. The [label table](#the-label-table), the [stored group](#how-the-group-is-stored) and our [API route](#our-api-route) are built. No page shows them yet. The route answers 503 until the gateway has [its own](#the-gateway-route).
+Before DReps could vote, ada left the treasury through Move Instantaneous Rewards (MIR) certificates. This spec settles how 1694.io names, counts, stores and shows those payments. Tickets #923 to #937 (without #933) and the gateway ticket [infrastructure #135](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/work_items/135) build it. The [label table](#the-label-table), the [stored group](#how-the-group-is-stored) and our [API route](#our-api-route) are built. The proposals page and the page of the group show [the group](#how-the-group-is-shown). No page shows the route yet. The route answers 503 until the gateway has [its own](#the-gateway-route).
 
 **Waiting for approval by Lido Nation:** the points in [Decisions to confirm](#decisions-to-confirm).
 
@@ -196,18 +196,29 @@ Filters are purpose (Project Catalyst, other confirmed purpose, not confirmed) a
 - The migration `MirWithdrawals1798711200000` writes one `funding_groups` row and five `funding_cycles` rows. It builds them from [the details of #934](../implementation/934-mir-withdrawal-details.md) and [a file with the facts about the group and its cycles](../../backend/src/funding-groups/data/mir-withdrawals-group-2026-12-31.json). `down` removes them.
 - Only a group whose mechanism is `genesis-keys` can be `not-applicable` and still have cycles and filters. The schema and the trigger `funding_directory_no_process` both check this. It is also the only group that can have no `officialUrl`.
 - Its cycles have the round `record`, which means payments and no vote. Only they can hold a `mirWithdrawal` block.
-- A list shows `transactionCount`. The transactions themselves are only in the record of one withdrawal, because an entry can have hundreds.
+- A list shows `transactionCount`, and the time of the first and the last transaction as `firstTransactionAt` and `lastTransactionAt`. The transactions themselves are only in the record of one withdrawal, because an entry can have hundreds.
 - No label is copied. The title, the purpose filter and `paymentLabel` come from the label table when the API is read, and only once somebody has checked the label. Until then the title is neutral, such as "Transfer, epoch 374", and the purpose is "Not confirmed".
 - `GET /funding-groups/mir-withdrawals/cycles/<cycle>/summary` has the kind `historical-record`, with the pot, the amount paid and the number of withdrawals. A cycle has one pot, and the test counts in neither figure.
 - The CSV of a cycle has the pot, the epoch, the amount paid in lovelace and whether it is the test, each in its own column. `requested`, `awarded` and `paid` stay "not applicable" there too.
 - The page of a withdrawal shows its steps and sources, and leaves out the vendor, vote, lump sum and Catalyst parts. #937 adds its facts.
-- The page of the group says that it has no process, and the menu of the proposals page leaves the group out. #936 changes both. Until then the sitemap lists the page of the group, but not its cycles and withdrawals.
 
 This compares the stored amounts with the live API, for every epoch. Run it from `backend/`. It needs no key and no database, and fails when an epoch differs:
 
 ```sh
 node --require ts-node/register scripts/check-mir-withdrawals.ts
 ```
+
+### How the group is shown
+
+- The proposals page lists each withdrawal on [its own card](../../frontend/src/components/budget/MirWithdrawalCard.tsx), with the purpose, amount paid, date, recipients and pot. It has no requested amount, poll, voting date or "remaining".
+- The date is the first transaction, and also the last when that was another day. Sorting uses the last one, so "Date paid" opens on the newest withdrawal. "Amount paid" is the only other sort. A sort that another group left in the address falls back to the date.
+- The filter "On chain" is not offered, and the API drops it. No withdrawal has a governance action.
+- Search finds a withdrawal by its title and by the ID of any of its transactions. A transaction that paid two withdrawals finds both. The CSV has what the search finds.
+- When a purpose on the page is not confirmed, the list ends with "No source that we checked says what these payments were for" and the button of the feedback form. Each card has the badge.
+- The page of the group has its five cycles, their figures and who approved the payments. It asks for no treasury contracts.
+- The group card and the page of the group link to `/analytics/treasury-before-governance` (#927).
+- Agents read the figures as `withdrawnAda`, or as `paidFromReservesAda` in the reserves cycle, so the two pots never share a name.
+- The sitemap lists the cycles and the withdrawals.
 
 ## Page of a withdrawal
 
