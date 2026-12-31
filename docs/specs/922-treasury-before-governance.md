@@ -1,0 +1,268 @@
+# Treasury payments before governance (#922)
+
+Before DReps could vote, ada left the treasury through Move Instantaneous Rewards (MIR) certificates. This spec settles how 1694.io names, counts, stores and shows those payments. Tickets #923 to #937 (without #933) and the gateway ticket [infrastructure #135](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/work_items/135) build it. Nothing here is built yet.
+
+**Waiting for approval by Lido Nation:** the points in [Decisions to confirm](#decisions-to-confirm).
+
+## Starting point
+
+The totals and counts come from the reading of our db-sync on 30 December 2026 that the ticket records. The rest was read on 31 December 2026 from our public API, Koios and the [investigation report](https://www.adaredemptiontransparency.com/investigative-report.pdf).
+
+| Fact | Value |
+| --- | --- |
+| Paid from the treasury | 302,274,674.814947 ada in 121,598 payments to 59,285 addresses, from January 2021 to July 2024. The epoch figures of our live API add up to the same total |
+| Nine large transfers, to two wallets | 290,742,586.575824 ada. The certificates of the nine transactions add up to the same total |
+| Small payments | 11,532,088.239123 ada in 121,589 payments, in eight epochs |
+| Paid from the reserves | About 913 million ada: about 593.5 million in July 2020, 1.24 million in June 2021, 33,000 in August 2021, and 318,199,980 in October 2021 |
+| Test from the reserves | Epoch 297. The report gives 600 ada for test transactions |
+| End of MIR certificates | The Chang upgrade, 1 September 2024 |
+
+Three things were found while writing this spec, and they change later tickets:
+
+1. **One transaction can hold both kinds of payment.** Transaction `67b355dc…9e38a56` in epoch 278 pays the large transfer and 187 small payments (1,076.007467 ada). So a transaction cannot belong to one withdrawal only, as #934 asks. A payment can.
+2. **Five of the large payments have a note that says something about their purpose.** They are listed under [Notes already read](#notes-already-read). #923 starts from them.
+3. **The transaction of October 2021** is `03b02cff29a5f2dfc827e00345eaab8b29a3d740e9878aa6e5dd2b52da0763c5`, on 23 October 2021. It paid six wallets.
+
+## Names
+
+| Where | Text |
+| --- | --- |
+| Page title, links, search | Treasury payments before governance |
+| Address | `/analytics/treasury-before-governance` |
+| Chart series and table column, in place of "Pre-Conway treasury rewards" | Paid before governance |
+| Chart series for withdrawals | Governance withdrawals paid |
+| Group of off-chain proposals | MIR withdrawals, slug `mir-withdrawals` |
+| Label of the group, where others say "DAO" or "Open-source project" | Historical record |
+| Approval line, where other cards show a vote | Approved by genesis keys, no governance vote |
+| One item, on the page | Entry |
+| One item, in the group | Withdrawal |
+
+"MIR" is always explained at its first use on a page. The word "withdrawal" is used for these payments only inside the group, where the label and the approval line stand beside it. A wallet's own page says "payment" (#929).
+
+The address sits under Analytics because the chart there leads to it. It is not a new tab.
+
+## Requirements
+
+### What was decided
+
+- **R1** These payments are not governance actions. They are in no DRep, voting, action or "Withdrawals enacted" figure, and "Withdrawn in the period" does not change.
+- **R2** Reserve payments are shown apart, with their own total. No total, chart, sentence, API field or export adds them to the treasury.
+- **R3** The payment of October 2021 shows its amount, date, transaction and a link to the report, with "Commissioned by Input Output" beside the link. It has the same layout as every other entry and no text of ours about its purpose. Its page also shows the transaction's note, copied exactly.
+- **R4** Small payments are shown as totals for each entry. We do not list, export or search the people who received them, and say so on the page.
+- **R5** Amounts, dates, recipients and transactions are read from the chain through the gateway. The label table (#924) stores only our labels and their sources. The one exception is the frozen record in [Stored and live data](#stored-and-live-data).
+
+### Counting
+
+- **R6** An entry is one pot, one epoch and one kind, as defined in [What one entry is](#what-one-entry-is). There are 17 treasury entries and five reserve entries.
+- **R7** Every payment belongs to exactly one entry. A transaction can appear in two entries. Each then shows only its own part of the amount and links to the other.
+- **R8** Every amount is the amount paid. The certified amount is shown only on the page of a withdrawal, beside the paid one, with the reason when they differ.
+- **R9** The test of epoch 297 is listed in the reserves cycle, labelled "Test", and is in no total or count of money paid.
+
+### Purpose
+
+- **R10** A purpose is confirmed only with a source, the day it was read and the person who checked it. The note in the transaction counts as a source for what it says, and no more.
+- **R11** Without that, the entry reads "Purpose not confirmed", with a ring icon. It has no guess, no "probably" and no link to Catalyst. Its amount, date and transactions show as usual.
+- **R12** A private person is never named. A wallet address is shown only for the nine large transfers and the payment of October 2021. The page of a stake address can still show the payments to that address (#929).
+
+### Page and chart
+
+- **R13** The page explains the certificates, then lists the treasury entries and the reserve entries in two sections, newest first. It has the columns date, purpose, paid, recipients, transactions and source.
+- **R14** The "Out" chart draws payments before governance as a second series, with its own colour, stripes, border and legend entry. A line marks the Chang upgrade when it is in the period.
+- **R15** The sentence above the chart names both amounts and does not add them. A period with only one kind names only that kind. The table view has the same figures.
+- **R16** While loading, the explanation shows and the figures are placeholders. When the gateway cannot answer, the API gives 503 and the page shows the error with "Try again". It never shows a zero, a stored amount or labels without amounts.
+- **R17** A network without such payments shows one line, "This network has no payments from before governance."
+
+### Group of withdrawals
+
+- **R18** The group has five cycles: 2021, 2022, 2023, 2024 and "Reserves, 2020 to 2021", as in [Group and cycles](#group-and-cycles). All are closed. 2024 opens first.
+- **R19** The group has no logo, official site, manager or participation link. Its decision process says that at least five of seven genesis keys signed, and that there was no governance vote.
+- **R20** A withdrawal has no poll, vote, proposer, requested amount, voting dates or "remaining". Those parts are left out, not shown empty.
+- **R21** No withdrawal changes the awarded or paid total of an entity, of the entity directory or of all programs. No entity is tied to the group.
+- **R22** The page of a withdrawal shows the facts in [Page of a withdrawal](#page-of-a-withdrawal).
+- **R23** The records are in the group's list, search and CSV. They send no notification and are never shown as new.
+
+### Everywhere
+
+- **R24** Everything works at 375 px, by keyboard and with a screen reader, in both themes and all six languages. Colour is never the only sign.
+
+## What one entry is
+
+An entry has a **pot** (treasury or reserves), an **epoch** and a **kind**:
+
+- **Transfer**: the payments of one million ada or more.
+- **Round**: all other payments.
+
+A treasury epoch that has both gives two entries. A reserve epoch is never split, so its kind is transfer in epoch 298 and round in the others, whatever the size of a single payment.
+
+The epoch is the one in which the transaction was made. This is also how the gateway and the chart count it. The money could be spent from the next epoch.
+
+| Pot | Transfers, by epoch | Rounds, by epoch | Entries |
+| --- | --- | --- | --- |
+| Treasury | 241, 278, 320, 341, 374, 409, 441, 471, 495 | 242, 247, 278, 298, 300, 322, 341, 374 | 17 |
+| Reserves | 298 | 208, 271, 285, and 297 (test) | 5 |
+
+The gateway's batch in infrastructure #135 is one epoch and one pot. It returns each payment of a million ada or more, so #925 makes the entries from it: 14 treasury batches become 17 entries. To split transactions and recipients correctly, the gateway must also give the transactions, amount and number of recipients of the small payments apart from the large ones. **#135 needs this added.**
+
+The gateway also lists large payments in the reserve batches. #925 drops their addresses, except for epoch 298, because a large reward can belong to a private person.
+
+An entry's ID is `mir-<pot>-<epoch>-<kind>`, such as `mir-treasury-278-round` or `mir-reserves-298-transfer`. It is the key of the label (#924), of the API (#925, #931) and of the withdrawal's page. It never changes.
+
+The title of an entry is its confirmed purpose, such as "Project Catalyst Fund 9". Without one, it is "Transfer, epoch 495" or "Small payments, epoch 374". The payment of October 2021 is "Payments to six wallets, epoch 298".
+
+## Purpose
+
+| State | On the page | In the group and on its page |
+| --- | --- | --- |
+| Confirmed | The purpose in words, and the source | Badge "Purpose confirmed", the purpose as title, the source and the day it was read |
+| Not confirmed | Badge "Purpose not confirmed", and "No source found yet" | The same badge, a neutral title, and "No source that we checked says what these payments were for" with a link to the feedback form |
+| October 2021 | "See the investigation report", and the link | No badge. The note and the report link |
+
+The badge is grey, not a warning colour: nothing is wrong with the payment, we only lack a source. A label that is not confirmed is never sent by the API, so its text cannot leak.
+
+### Notes already read
+
+Read from Koios on 31 December 2026. The other four large transfers (241, 441, 471 and 495) have no note. The small payments were not read.
+
+| Epoch | Transaction | Note, copied exactly | What it can confirm |
+| --- | --- | --- | --- |
+| 278 | `67b355dc…` | `{"0":{"issue":"github.com/input-output-hk/cardano-ledger-specs/pull/2010"}}` | Nothing about the purpose |
+| 320 | `924f59da…` | `{"0":{"catalyst":"proposal-rewards-seed-fund"}}` | Project Catalyst, without a fund |
+| 341 | `70b368bf…` | `{"0":{"catalyst":"seed-fund8"}}` | Project Catalyst Fund 8 |
+| 374 | `911bbe13…` | `{"0":{"catalyst":"seed-fund9"}}` | Project Catalyst Fund 9 |
+| 409 | `4b4ca196…` | `{"0":{"x-rate":"0.3893","catalyst":"seed-catalyst-fund"}}` | Project Catalyst, without a fund |
+| 298, reserves | `03b02cff…` | `{"0":{"presale-escrow":"Moved from reserves to ada pre-sale redemption escrow"}}` | Shown as it is (R3) |
+
+A note does not say who controls a wallet. #923 still has to find that.
+
+## Page
+
+`/analytics/treasury-before-governance`, for July 2020 to September 2024.
+
+1. Title, and one sentence that says these were not governance actions.
+2. **How these payments were approved**: MIR certificates, five of seven genesis keys, who held the keys, that there was no governance vote, and what replaced the certificates.
+3. **Paid from the treasury**: the total, the nine transfers and the small payments, then the table.
+4. **Paid from the reserves**: what the reserves are and why they are not in the total above, their own total, then the table.
+
+"No governance vote" is the wording everywhere. "Without a vote" would be wrong for Project Catalyst, whose voters chose the projects that the money paid for.
+
+The page uses the shared [`Table`](../../frontend/src/components/ui/Table.tsx), whose rows become blocks on a phone. A purpose links to the withdrawal's page once #937 is live. The page is linked from the chart, the site map and `llms.txt`.
+
+## Chart
+
+The present "Out" chart draws only `paid`. The API already returns `legacyTreasuryRewards` for each epoch, so #926 needs no new data and the field keeps its name.
+
+| Series | Look | Source |
+| --- | --- | --- |
+| Governance withdrawals paid | `data-1`, solid | `paid` |
+| Paid before governance | `data-2`, horizontal stripes with a border | `legacyTreasuryRewards` |
+
+An example of the sentence, for epochs 440 to 630: "₳ 414,873,507.00 was paid in governance withdrawals. ₳ 204,280,000.00 was paid from the treasury before governance." The reserves are in neither the chart nor the sentence.
+
+## Group and cycles
+
+| Cycle | Slug | Withdrawals | Paid, in ada |
+| --- | --- | --- | --- |
+| 2021 | `2021` | 7 | 7,954,945.141904 |
+| 2022 | `2022` | 6 | 81,108,324.809660 |
+| 2023 | `2023` | 2 | 58,931,404.863383 |
+| 2024 | `2024` | 2 | 154,280,000.000000 |
+| Reserves, 2020 to 2021 | `reserves` | 4, and the test | About 913 million, never in the group's total |
+
+The group's total is that of the four yearly cycles: 17 withdrawals and 302,274,674.814947 ada. A cycle starts and ends on the days of its first and last payment, which #934 collects.
+
+What #935 has to change in the data model:
+
+- `mechanism.kind` gets the value `genesis-keys`. `none-published` would be wrong, because the process is known.
+- `kind` is `Group`, `kindLabel` is "Historical record", `fundingModel` is `not-applicable`, and `logo`, `participation` and `relatedOrganisation` are `null`. The schema allows this today.
+- A withdrawal is an `award` with a `mirWithdrawal` block, as Amaru's agreements are an `award` with an `agreement` block.
+- `requested`, `awarded` and `paid` have a new availability, `not applicable`. The amounts are only in the block, as lovelace in text. A sum over awards then cannot pick them up by mistake (R21).
+- The group is not in `GROUP_SOURCES`.
+
+Filters are purpose (Project Catalyst, other confirmed purpose, not confirmed) and pot. The list sorts by date and by amount. The figures of a cycle are the amount withdrawn and the number of withdrawals. The figure is "Paid from the reserves" in the reserves cycle.
+
+## Page of a withdrawal
+
+It uses the existing address of an off-chain proposal, `/cardano-governance-proposals/<ID>`. Its facts, in this order:
+
+1. Title, purpose badge and one sentence on what it is. A reserve payment adds "Paid from the reserves, not from the treasury. It is in no treasury total."
+2. Paid, certified, pot, date or first and last date, epoch and the epoch from which it could be spent.
+3. Recipients. A round adds the smallest, middle and largest payment. A transfer has its wallet.
+4. The balance of the pot before and after.
+5. What it was for: the purpose, its source, the day it was read, and the note copied exactly.
+6. Who approved it: every key that signed, one line each. A holder is named only with a public source. Otherwise the line reads "Holder not confirmed".
+7. Transactions, 25 at a time, with the date and the part of the amount that belongs to this withdrawal. These parts add up to the amount paid. When a transaction holds another withdrawal too, a line says so and links to it.
+
+A fact that #934 could not find reads "Not on record". It is never zero and never left out without a word.
+
+## Stored and live data
+
+| Where | Amounts, dates and transactions | Labels |
+| --- | --- | --- |
+| Page, chart, public API, agent tools, wallet page | From the gateway, at request time. 503 when it cannot answer | From the label table (#924) |
+| Group and page of a withdrawal | From the `mirWithdrawal` record (#935) | From the same label table |
+
+The record is a dated research file that a person reviews, like the Amaru agreements. It is not a sync: the history is closed and no job updates it. The lists sort, search and export from records, so they need the amounts there. It says "Read from the chain on" with its date.
+
+If the record and the gateway differ, the gateway is right. #935 adds the check that compares every epoch with `legacyTreasuryRewards`, and #932 compares all totals before launch. The label table has no amounts at all.
+
+## Boards
+
+In Penpot, [1694.io — 45 Treasury before governance](https://penpot.2lovelaces.io/?screen=workspace&team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=e71c201e-cb2c-8162-8009-2de8d30da932). Amounts, dates and transactions are real. A value written with the letter n is not known yet, and the signer lines only show the layout. [About these boards](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=8174f4ab-c67b-5b44-91d9-34dcd2c05066&section=interactions&frame-id=9a16978b-1659-5577-88d2-38331e1ee9ba) has the details.
+
+| Board | Shows | Desktop, 1440 px | Phone, 375 px |
+| --- | --- | --- | --- |
+| Page | Confirmed, unconfirmed and reserve payments | [light](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=e71c201e-cb2c-8162-8009-2de8d30da933&section=interactions&frame-id=58b304b7-87e2-52bb-894c-5e92e58a0ade), [dark](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=e71c201e-cb2c-8162-8009-2de8d30da933&section=interactions&frame-id=3199c345-0868-5bb5-a703-6e035b997bd8) | [light](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=e71c201e-cb2c-8162-8009-2de8d30da933&section=interactions&frame-id=ce387911-2537-52cd-8816-19acb34007c9), [dark](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=e71c201e-cb2c-8162-8009-2de8d30da933&section=interactions&frame-id=8b6bfdca-b31e-5b94-b181-9203303ad2aa) |
+| Page: loading | Loading | [light](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=e71c201e-cb2c-8162-8009-2de8d30da933&section=interactions&frame-id=e8b19ed1-c792-5d92-985b-4553c811d648), [dark](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=e71c201e-cb2c-8162-8009-2de8d30da933&section=interactions&frame-id=a876fafc-3c37-5877-b786-244e9d68a565) | [light](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=e71c201e-cb2c-8162-8009-2de8d30da933&section=interactions&frame-id=8991f77f-9489-574c-b0fb-6ff49127ac17), [dark](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=e71c201e-cb2c-8162-8009-2de8d30da933&section=interactions&frame-id=3e463242-2cdc-5a2c-9777-712168e15451) |
+| Page: gateway unavailable | Gateway failure | [light](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=e71c201e-cb2c-8162-8009-2de8d30da933&section=interactions&frame-id=e0cb72cc-a735-5d4c-b18a-c3aa3d2a3422), [dark](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=e71c201e-cb2c-8162-8009-2de8d30da933&section=interactions&frame-id=18d246ab-d706-52c4-b6a0-a7ec761c5461) | [light](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=e71c201e-cb2c-8162-8009-2de8d30da933&section=interactions&frame-id=669284b3-b3be-5f23-b668-81a8c69d0ff8), [dark](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=e71c201e-cb2c-8162-8009-2de8d30da933&section=interactions&frame-id=e59556e9-3c59-568b-89d2-0fd919a901af) |
+| Chart: Out | Both series and the sentence | [light](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=9e8eca38-8407-53cd-997a-1f81cb1387e7&section=interactions&frame-id=dcdbc86c-a97d-5e56-8f65-ba31dc86770f), [dark](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=9e8eca38-8407-53cd-997a-1f81cb1387e7&section=interactions&frame-id=04a7ada7-3313-586d-86a8-2f211b0e2e06) | [light](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=9e8eca38-8407-53cd-997a-1f81cb1387e7&section=interactions&frame-id=37e8488e-48be-5d20-911d-3a530145ffd7), [dark](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=9e8eca38-8407-53cd-997a-1f81cb1387e7&section=interactions&frame-id=4399981c-7e0d-59b1-927c-2df3748db56c) |
+| Group | Cycle 2022, and a reserve card | [light](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=5abdcb3d-42df-50d2-ba6d-c8d6a88cc3f0&section=interactions&frame-id=eb398418-b50b-5311-9600-1fdd5fbe1aab), [dark](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=5abdcb3d-42df-50d2-ba6d-c8d6a88cc3f0&section=interactions&frame-id=2d49534b-2781-5149-b836-af8f4d20adf2) | [light](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=5abdcb3d-42df-50d2-ba6d-c8d6a88cc3f0&section=interactions&frame-id=f2d8b6c7-04d6-5e7e-a431-3e7f9c764678), [dark](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=5abdcb3d-42df-50d2-ba6d-c8d6a88cc3f0&section=interactions&frame-id=ffe0d69c-2ab4-523f-8e1e-a2c2a202c3cf) |
+| Withdrawal: confirmed transfer | Page of one withdrawal | [light](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=5abdcb3d-42df-50d2-ba6d-c8d6a88cc3f0&section=interactions&frame-id=343cea60-adab-5971-bae9-019a01fff52b), [dark](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=5abdcb3d-42df-50d2-ba6d-c8d6a88cc3f0&section=interactions&frame-id=e60fcf41-1237-538c-9cac-e433ab897466) | [light](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=5abdcb3d-42df-50d2-ba6d-c8d6a88cc3f0&section=interactions&frame-id=bd5b5c0b-9224-5278-b61d-aceb09aa1112), [dark](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=5abdcb3d-42df-50d2-ba6d-c8d6a88cc3f0&section=interactions&frame-id=419f347d-aefc-53b0-9531-4a5d60b46fe3) |
+| Withdrawal: unconfirmed small payments | Page of one withdrawal | [light](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=5abdcb3d-42df-50d2-ba6d-c8d6a88cc3f0&section=interactions&frame-id=16d626d8-25c7-5a57-be77-ebd37de614a3), [dark](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=5abdcb3d-42df-50d2-ba6d-c8d6a88cc3f0&section=interactions&frame-id=22af013f-6808-5b0b-851d-f71bfb4c6388) | [light](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=5abdcb3d-42df-50d2-ba6d-c8d6a88cc3f0&section=interactions&frame-id=8a6b5e98-55cc-5e72-841b-0e3470899ad0), [dark](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=5abdcb3d-42df-50d2-ba6d-c8d6a88cc3f0&section=interactions&frame-id=8e67d36f-a31f-5380-82e3-34754b43ddc0) |
+| Withdrawal: reserves | Page of one withdrawal | [light](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=5abdcb3d-42df-50d2-ba6d-c8d6a88cc3f0&section=interactions&frame-id=a2cc762a-a1e7-56c5-b572-e905e7a8245a), [dark](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=5abdcb3d-42df-50d2-ba6d-c8d6a88cc3f0&section=interactions&frame-id=d2a6bca6-7fbd-50e0-8391-d92c65c74213) | [light](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=5abdcb3d-42df-50d2-ba6d-c8d6a88cc3f0&section=interactions&frame-id=4c6524fd-72f5-5108-8c42-aa9ea0e57195), [dark](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=5abdcb3d-42df-50d2-ba6d-c8d6a88cc3f0&section=interactions&frame-id=b1366bdd-fc6a-5281-9db2-99263ad56eeb) |
+
+The boards have a plain header. The real page uses the site's shared header and footer. The certified, balance and signer facts wait for #934.
+
+## Test cases
+
+| Test | Requirement | Case | Ticket |
+| --- | --- | --- | --- |
+| T1 | R1 | "Withdrawn in the period", "Withdrawals enacted" and every DRep figure are equal before and after | #926, #935 |
+| T2 | R2 | The API returns two groups with a total each, and no field or export has their sum | #925, #931, #936 |
+| T3 | R3 | October 2021 shows 318,199,980 ada, 23 October 2021, its transaction, the report link and who commissioned it, and no badge or purpose text of ours | #927, #937 |
+| T4 | R4, R12 | No address of a small recipient, or of a reserve recipient outside epoch 298, is in a page, a reply, a CSV or a saved file | #925, #927, #931, #934, #936, #937 |
+| T5 | R5 | The label table has no column for an amount or a recipient | #924 |
+| T6 | R6 | The gateway's batches give 17 treasury entries and five reserve entries. Epochs 278, 341 and 374 give two each | #925, #935 |
+| T7 | R6 | The treasury entries add up to 302,274,674,814,947 lovelace and 121,598 payments, and the transfers to 290,742,586,575,824 | #925, #934, #935 |
+| T8 | R7 | Transaction `67b355dc…` is in both entries of epoch 278, with 5,368,552 ada in one and its small payments in the other. No payment is counted twice | #925, #934, #937 |
+| T9 | R8 | An entry with a payment that was certified and not made shows both amounts and the reason | #937 |
+| T10 | R9 | The test of epoch 297 is listed and changes no total and no count | #925, #935, #936 |
+| T11 | R10 | A confirmed label without a source, a date or a reviewer is refused | #924 |
+| T12 | R11 | An entry without a label, and one with an unconfirmed label, both read "Purpose not confirmed". The reply does not have the unconfirmed text | #925, #927, #936 |
+| T13 | R13 | Both tables are newest first, and each has its own total | #927 |
+| T14 | R14, R15 | Epoch 495 draws 102,140,000 ada before governance and no withdrawal. Epochs 440 to 630 name both amounts. A period with only withdrawals reads as it does today | #926 |
+| T15 | R14, R24 | The two series can be told apart in greyscale, in both themes | #926 |
+| T16 | R16 | The gateway fails: 503, nothing cached, the error with "Try again", and no amount or zero on the page | #925, #927 |
+| T17 | R17 | Preview returns two empty groups, and the page shows the one line | #925, #927 |
+| T18 | R18 | The yearly cycles have 7, 6, 2 and 2 withdrawals and the totals above. The reserves are in no group total | #935, #936 |
+| T19 | R19, R20 | A record with a vote, a proposer or a requested amount is refused, and no page or card shows an empty part for one | #935, #936, #937 |
+| T20 | R21 | The totals of every entity, of the directory and of all programs are equal before and after the migration | #935 |
+| T21 | R22 | A transfer, a round, a reserve payment, an unconfirmed purpose and a missing signer each show the facts above. The transaction parts add up to the amount paid | #937 |
+| T22 | R23 | Search finds a withdrawal by purpose and by transaction. No notification is created | #936 |
+| T23 | R24 | The accessibility run, a keyboard and a screen reader at 375 px, in both themes, and every language without missing text | #927, #932, #936, #937 |
+
+## Changes to later tickets
+
+- **infrastructure #135**: return the transactions, amount and recipients of the small payments apart from the large ones.
+- **#925**: make entries from batches, drop the wallets of reserve payments outside epoch 298, and never send unconfirmed text.
+- **#934**: "every transaction belongs to one withdrawal only" becomes "every payment". In epoch 278 a transaction belongs to two.
+- **#935**: the new values `genesis-keys` and `not applicable`.
+
+These tickets were not edited.
+
+## Decisions to confirm
+
+1. **The names**: "Treasury payments before governance" for the page and "MIR withdrawals" for the group.
+2. **The address**: `/analytics/treasury-before-governance`.
+3. **A frozen copy of the amounts for the group.** #922 says that only labels and sources are stored, and #935 stores amounts too. This spec keeps the copy for the group's lists only. Everything else reads the gateway.
+4. **A note in the transaction counts as a source.** That confirms Project Catalyst for four of the nine transfers.
+5. **No purpose text for October 2021**, only the report and the note.

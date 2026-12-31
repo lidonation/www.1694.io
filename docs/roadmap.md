@@ -1,5 +1,6 @@
 # Project Roadmap
 
+- **Treasury payments before governance ([spec](specs/922-treasury-before-governance.md), #922 to #932 and #934 to #937)**: a page, a chart series and a group of off-chain records for the 302 million ada that left the treasury before DReps could vote. The spec and its boards are ready for review, with five decisions to confirm. Nothing is built.
 - **Table and network views of the entity directory ([spec](specs/911-entity-directory-views.md), #911 to #921)**: a dense table, and a 2D network of funders, entities, awards and people, beside the cards. The spec and its boards are ready for review, with four decisions to confirm. Nothing is built.
 - **Public API docs page ([spec](specs/905-api-docs-page.md), #905, in review)**: `/learn/api` shows an introduction, the terms and every endpoint in the site's own theme, with a form that sends real requests. Built on Scalar, which only this page loads. It says that the API is off until #906. Not deployed.
 - **Public API limits, caching and off switch ([spec](specs/902-public-api-limits.md), #902)**: a limit for each client, answers that browsers and Cloudflare can cache, a live off switch, and counts by route. Two Cloudflare rules are [set by hand](runbooks/public-api-cloudflare.md). Not deployed.
