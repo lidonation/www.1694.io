@@ -25,9 +25,11 @@ import { MboSourceLine, hostOf } from './MboSourceLine';
 
 function Identity({
   detail,
+  ownerless,
   headingId,
 }: {
   detail: MboGroupDetail;
+  ownerless: boolean;
   headingId: string;
 }) {
   const t = useTranslations('mboDetail');
@@ -87,6 +89,7 @@ function Identity({
         headingLevel={1}
         headingRef={heading}
         logo={identity.logo}
+        ownerless={ownerless}
         name={name}
         kindLabel={kindLabel}
       />
@@ -281,7 +284,11 @@ export function MboDetail({
       {/* One page: below 1024 px the sources follow the content. */}
       <div className={mboDetailGrid} data-content-reveal>
         <div data-slot="main" className="gap-space-6 flex min-w-0 flex-col">
-          <Identity detail={detail} headingId={headingId} />
+          <Identity
+            detail={detail}
+            ownerless={paymentRecord}
+            headingId={headingId}
+          />
           {paymentRecord && <EarlyTreasuryLink />}
           <Relationships detail={detail} groups={groups} />
           <MboFundingProcess detail={detail} groups={groups} />

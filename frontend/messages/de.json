@@ -5987,7 +5987,8 @@
       "closed": "{cycle} ist geschlossen und der Eintrag ist endgültig.",
       "ongoing": "{cycle} läuft. Der Eintrag kann sich ändern, wenn Quellen aktualisiert werden."
     },
-    "withdrawalRecords": "Auszahlungen ansehen"
+    "withdrawalRecords": "Auszahlungen ansehen",
+    "approved": "Wie die Zahlungen genehmigt wurden"
   },
   "entityDispute": {
     "title": "Einen Einwand melden",

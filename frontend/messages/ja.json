@@ -5987,7 +5987,8 @@
       "closed": "{cycle} は終了し、記録は確定しています。",
       "ongoing": "{cycle} は進行中です。情報源の更新に伴い、記録が変わる場合があります。"
     },
-    "withdrawalRecords": "引き出しを見る"
+    "withdrawalRecords": "引き出しを見る",
+    "approved": "支払いの承認方法"
   },
   "entityDispute": {
     "title": "異議を申し立てる",

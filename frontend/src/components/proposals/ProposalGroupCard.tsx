@@ -67,6 +67,7 @@ export function ProposalGroupCard({
     >
       <GroupCardIdentity
         logo={group.logo}
+        ownerless={paymentRecord}
         name={group.name}
         kindLabel={
           copy(group.slug, 'kindLabel', group.kindLabel) ?? group.kindLabel

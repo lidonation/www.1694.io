@@ -226,6 +226,8 @@ describe('the group in off-chain proposals', () => {
     )!;
     expect(card).toHaveTextContent('MIR withdrawals');
     expect(card).toHaveTextContent('Historical record');
+    // Nobody owns this record, so no logo is missing.
+    expect(card.querySelector('[data-logo-placeholder]')).toBeNull();
     expect(card).toHaveTextContent('Move Instantaneous Rewards (MIR)');
     expect(
       within(card).getByRole('link', {
@@ -268,6 +270,8 @@ test('the page of the group shows its cycles, its figures and how it was approve
     'Approved by genesis keys, no governance vote',
   );
   expect(main).toHaveTextContent('2024 is closed and its record is final.');
+  expect(main).not.toHaveTextContent('How proposals are decided');
+  expect(container.querySelector('[data-logo-placeholder]')).toBeNull();
   expect(
     within(main).getByRole('heading', { name: 'Cycle figures' }),
   ).toBeVisible();

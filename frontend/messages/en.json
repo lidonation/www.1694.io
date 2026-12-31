@@ -5987,7 +5987,8 @@
       "closed": "{cycle} is closed and its record is final.",
       "ongoing": "{cycle} is ongoing. Its record may change as sources are updated."
     },
-    "withdrawalRecords": "View withdrawals"
+    "withdrawalRecords": "View withdrawals",
+    "approved": "How the payments were approved"
   },
   "entityDispute": {
     "title": "Raise a dispute",

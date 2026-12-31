@@ -9,6 +9,7 @@ import { cx, focusRing } from '@/components/ui/classes';
 /** Identity treatment shared by the process card and directory variant. */
 export function GroupCardIdentity({
   logo,
+  ownerless = false,
   name,
   kindLabel,
   headingLevel = 2,
@@ -16,6 +17,8 @@ export function GroupCardIdentity({
   headingRef,
 }: {
   logo?: FundingGroup['logo'];
+  /** A record that nobody owns has no logo to stand in for. */
+  ownerless?: boolean;
   name: ReactNode;
   kindLabel: string;
   headingLevel?: 1 | 2 | 3;
@@ -56,26 +59,28 @@ export function GroupCardIdentity({
   );
   return (
     <div className="gap-space-4 flex min-w-0 flex-wrap items-center">
-      <span
-        className="rounded-small flex h-10 max-w-40 shrink-0 items-center overflow-hidden"
-        aria-hidden="true"
-      >
-        {logo && failedFor !== logoKey ? (
-          <>
-            <span className="flex [[data-theme=dark]_&]:hidden">
-              {image(logo, false)}
-            </span>
-            <span className="hidden [[data-theme=dark]_&]:flex">
-              {image(logo, true)}
-            </span>
-          </>
-        ) : (
-          <span
-            data-logo-placeholder
-            className="bg-surface-sunken border-border-subtle rounded-small size-10 border"
-          />
-        )}
-      </span>
+      {!ownerless && (
+        <span
+          className="rounded-small flex h-10 max-w-40 shrink-0 items-center overflow-hidden"
+          aria-hidden="true"
+        >
+          {logo && failedFor !== logoKey ? (
+            <>
+              <span className="flex [[data-theme=dark]_&]:hidden">
+                {image(logo, false)}
+              </span>
+              <span className="hidden [[data-theme=dark]_&]:flex">
+                {image(logo, true)}
+              </span>
+            </>
+          ) : (
+            <span
+              data-logo-placeholder
+              className="bg-surface-sunken border-border-subtle rounded-small size-10 border"
+            />
+          )}
+        </span>
+      )}
       <Heading
         id={id}
         ref={headingRef}

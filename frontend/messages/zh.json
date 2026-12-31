@@ -5987,7 +5987,8 @@
       "closed": "{cycle} 已关闭，其记录为最终记录。",
       "ongoing": "{cycle} 进行中。随着来源更新，其记录可能会变化。"
     },
-    "withdrawalRecords": "查看提款"
+    "withdrawalRecords": "查看提款",
+    "approved": "支付如何获批"
   },
   "entityDispute": {
     "title": "提出异议",

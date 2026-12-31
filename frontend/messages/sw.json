@@ -5987,7 +5987,8 @@
       "closed": "Mzunguko wa {cycle} umefungwa na rekodi yake ni ya mwisho.",
       "ongoing": "Mzunguko wa {cycle} unaendelea. Rekodi yake inaweza kubadilika vyanzo vinaposasishwa."
     },
-    "withdrawalRecords": "Tazama utoaji"
+    "withdrawalRecords": "Tazama utoaji",
+    "approved": "Jinsi malipo yalivyoidhinishwa"
   },
   "entityDispute": {
     "title": "Wasilisha pingamizi",

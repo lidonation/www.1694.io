@@ -5987,7 +5987,8 @@
       "closed": "{cycle} đã đóng và hồ sơ đã chốt.",
       "ongoing": "{cycle} đang diễn ra. Hồ sơ có thể thay đổi khi các nguồn được cập nhật."
     },
-    "withdrawalRecords": "Xem các khoản rút"
+    "withdrawalRecords": "Xem các khoản rút",
+    "approved": "Các khoản chi được phê duyệt như thế nào"
   },
   "entityDispute": {
     "title": "Gửi phản đối",
