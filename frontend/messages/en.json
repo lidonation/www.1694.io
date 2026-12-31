@@ -1577,7 +1577,8 @@
       "contractsCoverageMissing": "The share of enacted money that went to these contracts is not available.",
       "contractsNoTotal": "There are no totals while the figures of these contracts are not available:",
       "d7": "Treasury contract",
-      "d7b": "A contract that receives enacted withdrawals and pays them out. “Paid to vendors” is money released by a milestone; “Sent out directly” left without one. “Other money in” is mostly what a swap brought back, so it is not counted as received. Transfers between these contracts are left out."
+      "d7b": "A contract that receives enacted withdrawals and pays them out. “Paid to vendors” is money released by a milestone; “Sent out directly” left without one. “Other money in” is mostly what a swap brought back, so it is not counted as received. Transfers between these contracts are left out.",
+      "beforeGovernance": "See the payments before governance"
     },
     "dreps": {
       "population": {
@@ -1914,6 +1915,64 @@
       "readingEpochOnly": "Epoch {epoch}.",
       "readingNone": "None recorded"
     }
+  },
+  "earlyTreasury": {
+    "title": "Treasury payments before governance",
+    "lead": "What left the Cardano treasury between January 2021 and July 2024, before DReps could vote on it. None of these payments was a governance action.",
+    "approval": {
+      "title": "How these payments were approved",
+      "signed": "They were made with Move Instantaneous Rewards (MIR) certificates. Five of the seven genesis keys had to sign each one. Input Output, the Cardano Foundation and EMURGO held the keys. There was no governance vote.",
+      "ended": "The Chang upgrade ended these certificates on 1 September 2024. Since then, a treasury withdrawal is a governance action that DReps and the Constitutional Committee vote on."
+    },
+    "treasury": "Paid from the treasury",
+    "reserves": "Paid from the reserves",
+    "reservesBody": "The reserves are a separate pot: ada that has not been released yet. This money never was in the treasury, so it is not part of the total above.",
+    "notListed": "We do not list the people who received small payments. Read from the chain through the Cardano gateway.",
+    "loading": "Loading payments…",
+    "empty": "This network has no payments from before governance.",
+    "error": {
+      "title": "The payments could not be loaded",
+      "body": "The Cardano gateway did not answer, so no amounts are shown. The payments themselves have not changed.",
+      "retry": "Try again"
+    },
+    "figures": {
+      "total": "Total paid",
+      "entries": "{count, plural, one {# entry} other {# entries}}",
+      "transfers": "{count, plural, one {# large transfer} other {# large transfers}}",
+      "wallets": "{count, plural, one {To # wallet} other {To # wallets}}",
+      "small": "Small payments",
+      "rounds": "{payments, plural, one {# payment} other {# payments}} in {count, plural, one {# round} other {# rounds}}",
+      "reservesTotal": "Total paid from the reserves",
+      "test": "A test payment in epoch {epoch} is not counted"
+    },
+    "columns": {
+      "date": "Date (UTC)",
+      "purpose": "What it was for",
+      "paid": "Paid",
+      "recipients": "Recipients",
+      "transactions": "Transactions",
+      "source": "Source"
+    },
+    "unconfirmed": "Purpose not confirmed",
+    "test": "Test",
+    "seeReport": "See the investigation report",
+    "report": "Investigation report",
+    "commissioned": "Commissioned by Input Output",
+    "noSource": "No source found yet",
+    "what": {
+      "transfer": "{count, plural, one {One transfer to one wallet} other {Transfers to # wallets}}",
+      "small": "{count, plural, one {Small payment to one wallet} other {Small payments to # wallets}}",
+      "payments": "{count, plural, one {Payment to one wallet} other {Payments to # wallets}}"
+    },
+    "names": {
+      "transfer": "Transfer, epoch {epoch}",
+      "small": "Small payments, epoch {epoch}",
+      "reserves": "Payments from the reserves, epoch {epoch}"
+    },
+    "transaction": "Transaction {hash}",
+    "transactionCount": "{count, plural, one {# transaction} other {# transactions}}",
+    "transactionsOf": "Transactions: {entry}",
+    "alsoIn": "Also in: {entry}"
   },
   "comingLater": {
     "badge": "Page to build later",
@@ -8322,7 +8381,8 @@
       "source": "Source code",
       "support": "Support",
       "translate": "Help translate",
-      "roadmap": "What we're building"
+      "roadmap": "What we're building",
+      "earlyTreasury": "Payments before governance"
     },
     "descriptions": {
       "directory": "Search and compare DReps",
@@ -8355,7 +8415,8 @@
       "lido": "Who builds 1694.io",
       "source": "Public repository",
       "support": "Get help",
-      "translate": "Review translations"
+      "translate": "Review translations",
+      "earlyTreasury": "What left the treasury before DReps could vote"
     }
   },
   "transactionPage": {
