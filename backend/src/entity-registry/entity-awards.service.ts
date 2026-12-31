@@ -12,6 +12,7 @@ import {
 import { GovernanceService } from '../governance/governance.service';
 import { indexedAction } from '../governance-actions/action-record';
 import { actionTreasury } from '../governance-actions/governance-action-funding';
+import type { IndexedAction } from '../governance-actions/governance-action-record.sql';
 import { publicActionType } from '../governance-actions/governance-actions.schemas';
 import {
   readTreasuryRecord,
@@ -258,6 +259,7 @@ export class EntityAwardsService {
     const tied = await this.sourcesOf(entities, false);
     const failures = tied.flatMap(({ leftOut }) => leftOut ?? []);
     const now = Date.now();
+    let chainAnswered = true;
     const administered = new Map(
       tied.map(({ id, actions }) => [id, administeredActions(actions)]),
     );
@@ -267,6 +269,7 @@ export class EntityAwardsService {
         now,
       );
     } catch (error) {
+      chainAnswered = false;
       failures.push(`administered withdrawals: ${messageOf(error)}`);
     }
     const found = await Promise.all(
@@ -290,12 +293,19 @@ export class EntityAwardsService {
           );
         });
         const refs = [...administered.get(id)];
-        if (refs.every((ref) => this.isKnown(ref, now)))
+        const unknown = refs.filter((ref) => !this.isKnown(ref, now));
+        if (!unknown.length)
           result.administered = refs.flatMap(
             (ref) => this.enactedOn.get(ref).day ?? [],
           );
-        else if (!result.unavailable.includes('cardano-treasury'))
-          result.unavailable.unshift('cardano-treasury');
+        else {
+          if (!result.unavailable.includes('cardano-treasury'))
+            result.unavailable.unshift('cardano-treasury');
+          if (chainAnswered)
+            failures.push(
+              `cardano-treasury for ${slug}: the chain does not have ${unknown.join(', ')}`,
+            );
+        }
         return [id, result] as const;
       }),
     );
@@ -487,7 +497,9 @@ export class EntityAwardsService {
       (ref) =>
         found.has(ref) && isEnactedWithdrawal(found.get(ref), chainEpoch),
     );
-    const [rounds, owners, record, records] = enacted.length
+    const recordOf = new Map<string, IndexedAction>();
+    const unreadable = new Map<string, unknown>();
+    const [rounds, owners, record] = enacted.length
       ? await Promise.all([
           this.db.query<
             Array<{
@@ -500,28 +512,34 @@ export class EntityAwardsService {
           readOwners(this.db, network, enacted),
           // The treasury contracts are read on Mainnet only.
           withPayments && network === 'mainnet' ? this.payments(enacted) : null,
-          mapBounded(enacted, (ref) =>
-            indexedAction(
-              this.gateway,
-              { action: found.get(ref), ...point },
-              chainEpoch,
-            ),
-          ),
+          mapBounded(enacted, async (ref) => {
+            try {
+              const match = { action: found.get(ref), ...point };
+              recordOf.set(
+                ref,
+                await indexedAction(this.gateway, match, chainEpoch),
+              );
+            } catch (error) {
+              unreadable.set(ref, error);
+            }
+          }),
         ])
-      : [[], new Map<string, string>(), null, []];
+      : [[], new Map<string, string>(), null];
     const roundOf = new Map(
       rounds.map(({ action_id, group, cycle, label }): [string, Round] => [
         action_id,
         { label, page: { group, cycle } },
       ]),
     );
-    const recordOf = new Map(enacted.map((ref, i) => [ref, records[i]]));
 
     return (entityId) => {
       const { refs, budgetTitles } = tied.get(entityId);
       const unknown = refs.filter((ref) => !found.has(ref));
       if (unknown.length)
         throw new Error(`the chain does not have ${unknown.join(', ')}`);
+      const failed = refs.find((ref) => unreadable.has(ref));
+      if (failed)
+        throw new Error(`${failed}: ${messageOf(unreadable.get(failed))}`);
       const awards = refs
         .filter((ref) => recordOf.has(ref))
         .map((ref) =>
@@ -578,7 +596,7 @@ const isEnactedWithdrawal = (
   publicActionType.get(action.governance_type) === 'treasury-withdrawal' &&
   actionStatus(action, chainEpoch) === 'enacted';
 
-const messageOf = (error: unknown) =>
+export const messageOf = (error: unknown) =>
   error instanceof Error ? error.message : 'unknown error';
 
 /**

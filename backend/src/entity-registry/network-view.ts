@@ -63,9 +63,15 @@ const nodeId = (entity: StoredEntity): NodeId => {
   return source ? funderId(source) : `entity:${entity.slug}`;
 };
 
-/** The end of a sentence, or of a bracket that opened before the address. */
-const withoutEnd = (url: string) =>
-  url.replace(url.includes('(') ? /[.,;:!?]+$/ : /[).,;:!?]+$/, '');
+/** Without the end of a sentence, or of a bracket that opened before the address. */
+function withoutEnd(url: string): string {
+  const address = url.replace(/[.,;:!?]+$/, '');
+  const opened = address.split('(').length;
+  const closed = address.split(')').length;
+  return address.endsWith(')') && closed > opened
+    ? withoutEnd(address.slice(0, -1))
+    : address;
+}
 
 /** Only the addresses in the evidence. Nobody checks its words for personal details. */
 const published = ({ evidence, ...source }: StoredSource): NetworkEvidence => ({
