@@ -23,6 +23,7 @@ test('llms.txt names the site, then links to the agents page and other public pa
   expect(paths[0]).toBe('/learn/ai-agents');
   // Each one is a real page that search engines may list.
   expect(paths.map((path) => bareCanonicalPath(path, ''))).toEqual(paths);
+  expect(paths).toContain('/analytics/treasury-before-governance');
   // A new Learn page must be added here too.
   expect(paths).toEqual(
     expect.arrayContaining(

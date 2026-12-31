@@ -4825,7 +4825,8 @@
       "contractsCoverageMissing": "施行された資金のうち、これらのコントラクトに入った割合は表示できません。",
       "contractsNoTotal": "次のコントラクトの数値が利用できない間は、合計を表示しません：",
       "d7": "トレジャリーコントラクト",
-      "d7b": "施行された引き出しを受け取り、支払うコントラクトです。「ベンダーへの支払い」はマイルストーンによって支払われた資金、「直接送金」はマイルストーンを経ずに出た資金です。「その他の入金」の多くは交換で戻った資金なので、受取額には数えません。これらのコントラクト間の移動は含みません。"
+      "d7b": "施行された引き出しを受け取り、支払うコントラクトです。「ベンダーへの支払い」はマイルストーンによって支払われた資金、「直接送金」はマイルストーンを経ずに出た資金です。「その他の入金」の多くは交換で戻った資金なので、受取額には数えません。これらのコントラクト間の移動は含みません。",
+      "beforeGovernance": "ガバナンス以前の支払いを見る"
     },
     "dreps": {
       "population": {
@@ -5162,6 +5163,64 @@
       "readingEpochOnly": "エポック{epoch}。",
       "readingNone": "記録なし"
     }
+  },
+  "earlyTreasury": {
+    "title": "ガバナンス以前のトレジャリー支払い",
+    "lead": "DRepが投票できるようになる前、2021年1月から2024年7月までにCardanoトレジャリーから支払われたものです。いずれの支払いもガバナンスアクションではありません。",
+    "approval": {
+      "title": "支払いの承認方法",
+      "signed": "これらはMove Instantaneous Rewards（MIR）証明書によって行われました。各証明書には、7つのジェネシスキーのうち5つの署名が必要でした。キーはInput Output、Cardano Foundation、EMURGOが保有していました。ガバナンス投票は行われていません。",
+      "ended": "この証明書は、2024年9月1日のChangアップグレードで廃止されました。それ以降、トレジャリーからの引き出しは、DRepと憲法委員会が投票するガバナンスアクションです。"
+    },
+    "treasury": "トレジャリーからの支払い",
+    "reserves": "リザーブからの支払い",
+    "reservesBody": "リザーブは別の資金で、まだ流通していないadaです。このお金がトレジャリーに入ったことはないため、上の合計には含まれません。",
+    "notListed": "少額の支払いを受け取った人は掲載しません。Cardanoゲートウェイを通じてチェーンから読み取っています。",
+    "loading": "支払いを読み込み中…",
+    "empty": "このネットワークには、ガバナンス以前の支払いはありません。",
+    "error": {
+      "title": "支払いを読み込めませんでした",
+      "body": "Cardanoゲートウェイから応答がないため、金額は表示していません。支払い自体は変わっていません。",
+      "retry": "再試行"
+    },
+    "figures": {
+      "total": "支払い合計",
+      "entries": "{count, plural, other {#件の記録}}",
+      "transfers": "{count, plural, other {#件の大口送金}}",
+      "wallets": "{count, plural, other {#件のウォレット宛て}}",
+      "small": "少額の支払い",
+      "rounds": "{count, plural, other {#回}}で{payments, plural, other {#件}}の支払い",
+      "reservesTotal": "リザーブからの支払い合計",
+      "test": "エポック{epoch}のテスト支払いは含みません"
+    },
+    "columns": {
+      "date": "日付（UTC）",
+      "purpose": "目的",
+      "paid": "支払額",
+      "recipients": "受取人数",
+      "transactions": "トランザクション",
+      "source": "出典"
+    },
+    "unconfirmed": "目的は未確認",
+    "test": "テスト",
+    "seeReport": "調査報告書を参照",
+    "report": "調査報告書",
+    "commissioned": "Input Outputの委託による",
+    "noSource": "出典はまだ見つかっていません",
+    "what": {
+      "transfer": "{count, plural, other {#件のウォレットへの送金}}",
+      "small": "{count, plural, other {#件のウォレットへの少額の支払い}}",
+      "payments": "{count, plural, other {#件のウォレットへの支払い}}"
+    },
+    "names": {
+      "transfer": "送金、エポック{epoch}",
+      "small": "少額の支払い、エポック{epoch}",
+      "reserves": "リザーブからの支払い、エポック{epoch}"
+    },
+    "transaction": "トランザクション {hash}",
+    "transactionCount": "{count, plural, other {#件のトランザクション}}",
+    "transactionsOf": "トランザクション：{entry}",
+    "alsoIn": "次にも含まれます：{entry}"
   },
   "entityParts": {
     "status": {
@@ -8322,7 +8381,8 @@
       "source": "ソースコード",
       "support": "サポート",
       "translate": "翻訳に協力する",
-      "roadmap": "開発状況"
+      "roadmap": "開発状況",
+      "earlyTreasury": "ガバナンス以前の支払い"
     },
     "descriptions": {
       "directory": "DRepを検索して比較する",
@@ -8355,7 +8415,8 @@
       "lido": "1694.io の開発元",
       "source": "公開リポジトリ",
       "support": "ヘルプを受ける",
-      "translate": "翻訳をレビューする"
+      "translate": "翻訳をレビューする",
+      "earlyTreasury": "DRepが投票できるようになる前のトレジャリー支払い"
     }
   },
   "transactionPage": {

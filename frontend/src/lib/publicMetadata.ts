@@ -12,6 +12,7 @@ export type PublicMetadataPath =
   | '/'
   | '/sitemap'
   | '/roadmap'
+  | '/analytics/treasury-before-governance'
   | '/dreps'
   | '/learn/ai-agents'
   | '/learn/api'

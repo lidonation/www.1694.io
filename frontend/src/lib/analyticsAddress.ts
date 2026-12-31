@@ -12,6 +12,9 @@ const paths = {
   delegation: '/analytics/delegation',
 } as const satisfies Record<AnalyticsTab, string>;
 
+/** Payments before governance: a page below Analytics, not one of its tabs (#922). */
+export const earlyTreasuryPath = '/analytics/treasury-before-governance';
+
 export function analyticsHref(tab: AnalyticsTab, query?: URLSearchParams) {
   const search = query?.toString();
   return search ? `${paths[tab]}?${search}` : paths[tab];

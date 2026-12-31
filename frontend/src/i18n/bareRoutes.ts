@@ -11,6 +11,7 @@ export const bareRoutePatterns = [
   '/analytics/governance-actions',
   '/analytics/voting-bodies',
   '/analytics/delegation',
+  '/analytics/treasury-before-governance',
   '/cardano-governance-actions',
   '/cardano-governance-actions/[id]',
   '/cardano-governance-actions/[id]/votes',
@@ -96,6 +97,7 @@ type BareRoutePattern = (typeof bareRoutePatterns)[number];
  */
 export const indexableBareRoutes: readonly BareRoutePattern[] = [
   '/',
+  '/analytics/treasury-before-governance',
   '/cardano-governance-actions',
   '/cardano-governance-actions/[id]',
   '/cardano-governance-proposals',

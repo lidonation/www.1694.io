@@ -59,6 +59,7 @@ describe('sitemap inventory', () => {
     expect(paths).toEqual(
       expect.arrayContaining([
         '/en/roadmap',
+        '/en/analytics/treasury-before-governance',
         '/en/learn/ai-agents',
         '/en/learn/api',
         '/en/learn/cardano-governance-action-types',
