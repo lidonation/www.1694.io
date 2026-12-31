@@ -76,6 +76,21 @@ test('poll-sort compatibility follows the target group and the last-value query 
   ).toBe('group=new&search=');
 });
 
+test('payments from before governance keep only the search and the sorts that apply to them', () => {
+  const record = {
+    defaultCycle: '2024',
+    mechanism: { kind: 'genesis-keys' },
+  };
+  const moved = (address: string) =>
+    changeProposalScope(address, 'group', 'mir-withdrawals', record);
+  expect(moved('search=a&onchain=linked&sort=conversationRate')).toBe(
+    'search=a&group=mir-withdrawals&cycle=2024',
+  );
+  expect(moved('sort=budget&order=asc')).toBe(
+    'sort=budget&order=asc&group=mir-withdrawals&cycle=2024',
+  );
+});
+
 test('summary scope mirrors the list API: unknown groups fall back to the default group and its default cycle', () => {
   const groups = [
     {
