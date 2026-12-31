@@ -129,10 +129,12 @@ export class GroupDetailService {
             variant: 'standalone' as const,
             logo: group.logo,
             description: group.description,
-            officialSite: {
-              url: group.officialUrl,
-              host: new URL(group.officialUrl).host,
-            },
+            officialSite: group.officialUrl
+              ? {
+                  url: group.officialUrl,
+                  host: new URL(group.officialUrl).host,
+                }
+              : null,
           }),
     };
     const [process, ownWork] = await Promise.all([

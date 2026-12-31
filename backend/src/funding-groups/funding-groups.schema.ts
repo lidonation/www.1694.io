@@ -45,6 +45,7 @@ const mechanism = z.object({
     'committee',
     'operating-group',
     'none-published',
+    'genesis-keys',
   ]),
   title: text,
   how: text,
@@ -94,8 +95,8 @@ export const groupSchema = historicalGroupSchema.extend({
 export const cycleSchema = z
   .object({
     proposalList: proposalListSchema.optional(),
-    /** Absent means a budget vote; `grant` marks a committee grant round. */
-    round: z.enum(['vote', 'grant']).optional(),
+    /** Absent means a budget vote; `grant` marks a committee grant round, `record` closed history without a vote. */
+    round: z.enum(['vote', 'grant', 'record']).optional(),
     upstream: z
       .strictObject({
         moduleVoteSlug: slug.optional(),
@@ -214,11 +215,25 @@ function validateReferences(
   }
   for (const c of data.cycles) {
     if (!c.proposalList) continue;
+    const group = data.groups.find((g) => g.slug === c.groupSlug);
     unique(
       c.proposalList.rows.map((r) => r.id),
       'proposal row id',
     );
     for (const row of c.proposalList.rows) {
+      if (row.mirWithdrawal && c.round !== 'record')
+        ctx.addIssue({
+          code: 'custom',
+          message: `Cycle ${c.slug} lists a withdrawal that had no vote, so its round is a record`,
+        });
+      if (
+        Boolean(row.mirWithdrawal) !==
+        (group?.mechanism?.kind === 'genesis-keys')
+      )
+        ctx.addIssue({
+          code: 'custom',
+          message: `MIR withdrawals belong in, and only in, a historical record: ${row.id}`,
+        });
       for (const key of row.reachedSteps)
         if (!c.steps.some((step) => step.key === key))
           ctx.addIssue({
@@ -233,6 +248,7 @@ function validateReferences(
       if (
         row.kind === 'award' &&
         !row.agreement &&
+        !row.mirWithdrawal &&
         (row.action || !row.recipientAddress || !row.distributionTransaction)
       )
         ctx.addIssue({
@@ -271,13 +287,25 @@ export const catalogueSchema = z
   .superRefine((data, ctx) => {
     validateReferences(data, ctx);
     for (const g of data.groups) {
+      const historical = g.mechanism?.kind === 'genesis-keys';
+      if (historical !== (g.officialUrl === null))
+        ctx.addIssue({
+          code: 'custom',
+          message: `Group ${g.slug} needs an official site, unless it is a historical record, which has none`,
+        });
+      if (historical && g.fundingModel !== 'not-applicable')
+        ctx.addIssue({
+          code: 'custom',
+          message: `Historical record ${g.slug} funds nothing`,
+        });
       if (g.fundingModel === 'not-applicable') {
         if (
           !g.fundingModelReason ||
-          g.mechanism !== null ||
           g.reportedFigures.length ||
-          g.filters.length ||
-          data.cycles.some((c) => c.groupSlug === g.slug)
+          (!historical &&
+            (g.mechanism !== null ||
+              g.filters.length ||
+              data.cycles.some((c) => c.groupSlug === g.slug)))
         )
           ctx.addIssue({
             code: 'custom',

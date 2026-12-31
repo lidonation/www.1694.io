@@ -28,6 +28,7 @@ import { CycleProposalLists1796202000000 } from '../migrations/1796202000000-Cyc
 import { BudgetCycleSnapshots1796217000000 } from '../migrations/1796217000000-BudgetCycleSnapshots';
 import { FundingDirectoryIdentity1796389800000 } from '../migrations/1796389800000-FundingDirectoryIdentity';
 import { EntityRegistry1796400000000 } from '../migrations/1796400000000-EntityRegistry';
+import { EntitySuppliedFigures1796410000000 } from '../migrations/1796410000000-EntitySuppliedFigures';
 import { EntityProfileProvenance1796412000000 } from '../migrations/1796412000000-EntityProfileProvenance';
 import { BudgetCloseFromGateway1796425500000 } from '../migrations/1796425500000-BudgetCloseFromGateway';
 import { EntityMerges1796425500000 } from '../migrations/1796425500000-EntityMerges';
@@ -39,6 +40,7 @@ import { IntersectGrantRounds1797001108000 } from '../migrations/1797001108000-I
 import { EntityDRepLinks1798200838000 } from '../migrations/1798200838000-EntityDRepLinks';
 import { AlphaGrowthPrimeGrants1798376400000 } from '../migrations/1798376400000-AlphaGrowthPrimeGrants';
 import { BuilderDaoRounds1798435200000 } from '../migrations/1798435200000-BuilderDaoRounds';
+import { MirWithdrawals1798711200000 } from '../migrations/1798711200000-MirWithdrawals';
 import { AmaruAgreements1798441200000 } from '../migrations/1798441200000-AmaruAgreements';
 import enactedWithdrawals from '../treasury-matches/data/enacted-withdrawals-2026-12-27.fixture.json';
 import { upstreamProposalSchema } from '../catalyst/shared/upstream';
@@ -48,6 +50,7 @@ import { hasCatalystProposals } from './catalyst-groups';
 import { GROUP_SOURCES } from './entity-awards';
 import type { EntityAwards } from './entity-awards.contract';
 import { EntityAwardsService } from './entity-awards.service';
+import { readEntityFunds } from './entity-funds.service';
 import { seedEntityCatalogueWith } from './entity-registry.seed';
 
 const url =
@@ -140,6 +143,7 @@ describe.skipIf(!url)('awards of an entity from every source', () => {
         BudgetCycleSnapshots1796217000000,
         FundingDirectoryIdentity1796389800000,
         EntityRegistry1796400000000,
+        EntitySuppliedFigures1796410000000,
         EntityProfileProvenance1796412000000,
         BudgetCloseFromGateway1796425500000,
         EntityMerges1796425500000,
@@ -450,6 +454,34 @@ describe.skipIf(!url)('awards of an entity from every source', () => {
           },
         ]),
       );
+    });
+
+    it('has the same totals for every entity after the MIR withdrawals are added (#935)', async () => {
+      const all = await entities();
+      const totals = async () => ({
+        awards: await mapBounded(all, ({ slug }) => read(slug)),
+        funds: await readEntityFunds(
+          db,
+          gateway as never,
+          all.map(({ id }) => id),
+          'mainnet',
+          700,
+        ),
+      });
+      const before = await totals();
+      expect(before.funds.size).toBe(all.length);
+      const migration = new MirWithdrawals1798711200000();
+      await db.transaction((tx) => migration.up(tx.queryRunner));
+      try {
+        expect(await totals()).toEqual(before);
+        const ties = await db.query<unknown[]>(
+          `SELECT 1 FROM entity_proposals WHERE proposal_source='mir-withdrawals'
+           UNION ALL SELECT 1 FROM entity_groups WHERE group_slug='mir-withdrawals'`,
+        );
+        expect(ties).toEqual([]);
+      } finally {
+        await db.transaction((tx) => migration.down(tx.queryRunner));
+      }
     });
 
     it('gives no date when only undated awards are known', async () => {

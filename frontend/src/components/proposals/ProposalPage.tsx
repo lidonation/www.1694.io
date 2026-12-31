@@ -111,6 +111,8 @@ export function ProposalPage({
   const onchain = isOnchainProposal(record);
   const request = record?.memberRequest ?? null;
   const agreement = record?.agreement ?? null;
+  // Paid before governance: no vendor, no proposer and nothing to vote on.
+  const historical = Boolean(record?.mirWithdrawal);
   // An unpaid member request never reaches the chain, but its record is complete.
   const recorded = onchain || Boolean(request);
   let vendorLine = ot('notPublished');
@@ -402,7 +404,7 @@ export function ProposalPage({
             )}
             {recorded ? (
               <div className="type-body-small text-text-secondary space-y-space-2">
-                <p>{vendorLine}</p>
+                {!historical && <p>{vendorLine}</p>}
                 {record?.onchain?.distribution?.contracts.map((contract) => (
                   <div
                     key={contract.id}
@@ -537,7 +539,7 @@ export function ProposalPage({
               {t('freshnessFailed')}
             </Alert>
           )}
-          {closed && (
+          {closed && !historical && (
             <p className="type-body-small text-text-secondary">{t('closed')}</p>
           )}
           {!agreement && !(record && (recorded || grant)) && (
@@ -732,39 +734,44 @@ export function ProposalPage({
                     )}
                   </div>
                 )}
-                <section className={panel} aria-labelledby="catalyst-title">
-                  <h2 id="catalyst-title" className="type-title-sm mb-space-3">
-                    {t('catalyst')}
-                  </h2>
-                  {catalyst ? (
-                    <dl className="type-body-small space-y-space-2">
-                      <div>
-                        <dt className="inline">{t('funded')}: </dt>
-                        <dd className="inline">
-                          {format.number(catalyst.funded_proposals)} /{' '}
-                          {format.number(catalyst.proposals)}
-                        </dd>
+                {!historical && (
+                  <section className={panel} aria-labelledby="catalyst-title">
+                    <h2
+                      id="catalyst-title"
+                      className="type-title-sm mb-space-3"
+                    >
+                      {t('catalyst')}
+                    </h2>
+                    {catalyst ? (
+                      <dl className="type-body-small space-y-space-2">
+                        <div>
+                          <dt className="inline">{t('funded')}: </dt>
+                          <dd className="inline">
+                            {format.number(catalyst.funded_proposals)} /{' '}
+                            {format.number(catalyst.proposals)}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="inline">{t('completed')}: </dt>
+                          <dd className="inline">
+                            {format.number(catalyst.completed_proposals)}
+                          </dd>
+                        </div>
+                      </dl>
+                    ) : (
+                      <p className="type-body-small text-text-secondary">
+                        {t('catalystMissing')}
+                      </p>
+                    )}
+                    {proposer && (
+                      <div className="mt-space-3">
+                        <Link external href={catalystExplorerSearch(proposer)}>
+                          {t('catalystLink')}
+                        </Link>
                       </div>
-                      <div>
-                        <dt className="inline">{t('completed')}: </dt>
-                        <dd className="inline">
-                          {format.number(catalyst.completed_proposals)}
-                        </dd>
-                      </div>
-                    </dl>
-                  ) : (
-                    <p className="type-body-small text-text-secondary">
-                      {t('catalystMissing')}
-                    </p>
-                  )}
-                  {proposer && (
-                    <div className="mt-space-3">
-                      <Link external href={catalystExplorerSearch(proposer)}>
-                        {t('catalystLink')}
-                      </Link>
-                    </div>
-                  )}
-                </section>
+                    )}
+                  </section>
+                )}
                 <section className={panel} aria-labelledby="sources-title">
                   <h2 id="sources-title" className="type-title-sm mb-space-3">
                     {t('sources')}

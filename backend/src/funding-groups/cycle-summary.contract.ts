@@ -1,3 +1,4 @@
+import type { MirWithdrawal } from '../actions-proposals/mir-withdrawal.contract';
 import type { GovernanceTally } from '../common/governance-tally.types';
 import type {
   ContractFigures,
@@ -115,6 +116,15 @@ export type CycleSummary = CycleSummaryBase &
             paid: CycleFigure<Lovelace>;
           };
           returnedToTreasury: CycleFigure<Returns>;
+        };
+      }
+    | {
+        /** What one pot paid before governance. The reserves are never added to the treasury. */
+        kind: 'historical-record';
+        cards: {
+          pot: MirWithdrawal['pot'];
+          paid: CycleFigure<Lovelace>;
+          withdrawals: CycleFigure<number>;
         };
       }
     | {

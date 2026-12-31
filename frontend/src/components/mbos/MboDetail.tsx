@@ -71,10 +71,9 @@ function Identity({
         </div>
       </div>
     );
-  const site = recordHandoff(
-    identity.officialSite.url,
-    identity.officialSite.host,
-  );
+  const { officialSite } = identity;
+  const site =
+    officialSite && recordHandoff(officialSite.url, officialSite.host);
   return (
     <div
       role="group"
@@ -99,7 +98,7 @@ function Identity({
         <ExternalLink handoff={site} label={t('officialWebsite')}>
           {t('officialWebsite')}{' '}
           <span translate="no" className="wrap-anywhere">
-            ({identity.officialSite.host})
+            ({officialSite.host})
           </span>
         </ExternalLink>
       )}

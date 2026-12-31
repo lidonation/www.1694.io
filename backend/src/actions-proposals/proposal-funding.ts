@@ -2,9 +2,12 @@ import type { ActionDistribution } from '../treasury-contracts/action-distributi
 import { agreementPaid } from './agreement.contract';
 import type { ProposalFigure, ProposalListRow } from './proposal-list.contract';
 
-/** A lump-sum award names who was paid, not what they asked for. */
+/** A lump-sum award names who was paid, not what they asked for. Nobody asked for a MIR withdrawal. */
 export const requestedFigure = (row: ProposalListRow): ProposalFigure =>
-  row.kind === 'award' && !row.memberRequest && !row.agreement
+  row.kind === 'award' &&
+  !row.memberRequest &&
+  !row.agreement &&
+  !row.mirWithdrawal
     ? {
         availability: 'not published',
         reason: 'The recipient amount asked for is not published.',
@@ -14,7 +17,9 @@ export const requestedFigure = (row: ProposalListRow): ProposalFigure =>
 /** An amount in its own currency, or why there is none. A missing amount is never zero. */
 export type FundingAmount =
   | { value: number; currency: 'ADA' | 'USDM' }
-  | { availability: 'not published' | 'not imported' | 'not awarded' };
+  | {
+      availability: Extract<ProposalFigure, { reason: string }>['availability'];
+    };
 export type ProposalFunding = Record<
   'requested' | 'awarded' | 'distributed',
   FundingAmount

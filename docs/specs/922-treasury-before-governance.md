@@ -1,6 +1,6 @@
 # Treasury payments before governance (#922)
 
-Before DReps could vote, ada left the treasury through Move Instantaneous Rewards (MIR) certificates. This spec settles how 1694.io names, counts, stores and shows those payments. Tickets #923 to #937 (without #933) and the gateway ticket [infrastructure #135](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/work_items/135) build it. The [label table](#the-label-table) and our [API route](#our-api-route) are built. The route answers 503 until the gateway has [its own](#the-gateway-route).
+Before DReps could vote, ada left the treasury through Move Instantaneous Rewards (MIR) certificates. This spec settles how 1694.io names, counts, stores and shows those payments. Tickets #923 to #937 (without #933) and the gateway ticket [infrastructure #135](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/work_items/135) build it. The [label table](#the-label-table), the [stored group](#how-the-group-is-stored) and our [API route](#our-api-route) are built. No page shows them yet. The route answers 503 until the gateway has [its own](#the-gateway-route).
 
 **Waiting for approval by Lido Nation:** the points in [Decisions to confirm](#decisions-to-confirm).
 
@@ -180,16 +180,34 @@ An example of the sentence, for epochs 440 to 630: "₳ 414,873,507.00 was paid 
 
 The group's total is that of the four yearly cycles: 17 withdrawals and 302,274,674.814947 ada. A cycle starts and ends on the days of its first and last payment, which #934 collects.
 
-What #935 has to change in the data model:
+What #935 changed in the data model:
 
 - `mechanism.kind` gets the value `genesis-keys`. `none-published` would be wrong, because the process is known.
-- `kind` is `Group`, `kindLabel` is "Historical record", `fundingModel` is `not-applicable`, and `logo`, `participation` and `relatedOrganisation` are `null`. The schema allows this today.
+- `kind` is `Group`, `kindLabel` is "Historical record", `fundingModel` is `not-applicable`, and `logo`, `participation` and `relatedOrganisation` are `null`. The schema refused cycles and a mechanism for such a group before, and `officialUrl` had to be an address.
 - A withdrawal is an `award` with a `mirWithdrawal` block, as Amaru's agreements are an `award` with an `agreement` block.
-- `requested`, `awarded` and `paid` have a new availability, `not applicable`. The amounts are only in the block, as lovelace in text. A sum over awards then cannot pick them up by mistake (R21). [`requestedFigure`](../../backend/src/actions-proposals/proposal-funding.ts) turns the requested amount of most awards into "not published", so it must leave these records out, as it does for agreements.
+- `requested`, `awarded` and `paid` have a new availability, `not applicable`. The amounts are only in the block, as lovelace in text. A sum over awards then cannot pick them up by mistake (R21). [`requestedFigure`](../../backend/src/actions-proposals/proposal-funding.ts) turns the requested amount of most awards into "not published", so it leaves these records out, as it does for agreements.
 - The import refuses a record without its transactions, certified amount or paid amount. Any other fact can be missing.
 - The group is not in `GROUP_SOURCES`.
 
 Filters are purpose (Project Catalyst, other confirmed purpose, not confirmed) and pot. The list sorts by date and by amount. The figures of a cycle are the amount withdrawn and the number of withdrawals. The figure is "Paid from the reserves" in the reserves cycle.
+
+### How the group is stored
+
+- The migration `MirWithdrawals1798711200000` writes one `funding_groups` row and five `funding_cycles` rows. It builds them from [the details of #934](../implementation/934-mir-withdrawal-details.md) and [a file with the facts about the group and its cycles](../../backend/src/funding-groups/data/mir-withdrawals-group-2026-12-31.json). `down` removes them.
+- Only a group whose mechanism is `genesis-keys` can be `not-applicable` and still have cycles and filters. The schema and the trigger `funding_directory_no_process` both check this. It is also the only group that can have no `officialUrl`.
+- Its cycles have the round `record`, which means payments and no vote. Only they can hold a `mirWithdrawal` block.
+- A list shows `transactionCount`. The transactions themselves are only in the record of one withdrawal, because an entry can have hundreds.
+- No label is copied. The title, the purpose filter and `paymentLabel` come from the label table when the API is read, and only once somebody has checked the label. Until then the title is neutral, such as "Transfer, epoch 374", and the purpose is "Not confirmed".
+- `GET /funding-groups/mir-withdrawals/cycles/<cycle>/summary` has the kind `historical-record`, with the pot, the amount paid and the number of withdrawals. A cycle has one pot, and the test counts in neither figure.
+- The CSV of a cycle has the pot, the epoch, the amount paid in lovelace and whether it is the test, each in its own column. `requested`, `awarded` and `paid` stay "not applicable" there too.
+- The page of a withdrawal shows its steps and sources, and leaves out the vendor, vote, lump sum and Catalyst parts. #937 adds its facts.
+- The page of the group says that it has no process, and the menu of the proposals page leaves the group out. #936 changes both. Until then the sitemap lists the page of the group, but not its cycles and withdrawals.
+
+This compares the stored amounts with the live API, for every epoch. Run it from `backend/`. It needs no key and no database, and fails when an epoch differs:
+
+```sh
+node --require ts-node/register scripts/check-mir-withdrawals.ts
+```
 
 ## Page of a withdrawal
 
@@ -214,9 +232,9 @@ The facts of each withdrawal are in [the record of #934](../implementation/934-m
 
 The record is a dated research file that a person reviews, like the Amaru agreements. It is not a sync: the history is closed and no job updates it. The lists sort, search and export from records, so they need the amounts there. It says "Read from the chain on" with its date.
 
-If the record and the gateway differ, the gateway is right. #935 adds the check that compares every epoch with `legacyTreasuryRewards`, and #932 compares all totals before launch. The label table has no amounts at all.
+If the record and the gateway differ, the gateway is right. [The check of #935](#how-the-group-is-stored) compares every epoch with `legacyTreasuryRewards`, and #932 compares all totals before launch. The label table has no amounts at all.
 
-[Chain data is read, not synced](remove-chain-sync.md) allows stored chain data for the treasury contracts only, and says that nothing else may use that exception. So the record needs decision 3 first, and #935 then adds this second exception to that document and to `CLAUDE.md`.
+[Chain data is read, not synced](remove-chain-sync.md) allows stored chain data for the treasury contracts only, and says that nothing else may use that exception. The record is the second exception. #935 adds it to that document and to `CLAUDE.md`, and must not be merged before decision 3 is approved.
 
 ### The label table
 

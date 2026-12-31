@@ -156,6 +156,10 @@ const currencyColumns = [
   'agreement_paid',
   'requested_usd',
   'payout_price_usd',
+  'withdrawal_pot',
+  'withdrawal_epoch',
+  'withdrawal_test',
+  'withdrawal_paid_lovelace',
 ];
 /** Downloads one cycle and reads the file back into a header and its cells. */
 async function downloadCells(slug: string, cycle: { slug: string }) {

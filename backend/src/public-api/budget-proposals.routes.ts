@@ -84,7 +84,7 @@ const summary = {
   paid: figure
     .nullable()
     .describe(
-      'What was paid out so far. Null when it is not published, and for a treasury withdrawal: its payments are not in this API yet.',
+      'What was paid out so far. Null when it is not published, and for a treasury withdrawal: its payments are not in this API yet. Also null for a MIR withdrawal, made before governance: its amounts are not in this API yet.',
     ),
   governanceActionId: z
     .string()

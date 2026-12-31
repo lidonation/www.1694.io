@@ -7,13 +7,13 @@ type LabelRow = PaymentLabel & { entryId: string; confirmed: boolean };
 
 /**
  * The confirmed labels of the payments that the gateway returned, by entry ID. An entry that is
- * missing here has no confirmed purpose. A label for any other payment is logged and left out.
+ * missing here has no confirmed purpose. A label for any other payment is left out, and logged when there is a logger.
  */
 export async function readPaymentLabels(
   db: Pick<DataSource, 'query'>,
   network: string | undefined,
   entryIds: Iterable<string>,
-  logger: Pick<Logger, 'warn'>,
+  logger?: Pick<Logger, 'warn'>,
 ): Promise<Map<string, PaymentLabel>> {
   // The newest row is chosen before `confirmed` is read, so a later file can take a review back.
   const rows = await db.query<LabelRow[]>(
@@ -30,7 +30,7 @@ export async function readPaymentLabels(
   const known = new Set(entryIds);
   const unknown = rows.filter(({ entryId }) => !known.has(entryId));
   if (unknown.length)
-    logger.warn(
+    logger?.warn(
       `Treasury labels without a payment on ${network}: ${unknown.map(({ entryId }) => entryId).join(', ')}`,
     );
   return new Map(

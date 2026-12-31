@@ -14,7 +14,7 @@ export type DirectoryCycle = {
   label: string;
   state: FundingCycle['state'];
   position: number;
-  round: 'vote' | 'grant';
+  round: NonNullable<FundingCycle['round']>;
   hasRecords: boolean;
   startDate: string;
   endDate: string;

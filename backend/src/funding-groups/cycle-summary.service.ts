@@ -1,5 +1,11 @@
-import { Inject, Injectable, Logger } from '@nestjs/common';
+import {
+  Inject,
+  Injectable,
+  Logger,
+  ServiceUnavailableException,
+} from '@nestjs/common';
 import { z } from 'zod';
+import { potTotal } from '../actions-proposals/mir-withdrawal.contract';
 import type { GovernanceTally } from '../common/governance-tally.types';
 import type {
   AvailableFigure,
@@ -223,6 +229,24 @@ function openSummary(
   };
 }
 
+function recordSummary(cycle: FundingCycle) {
+  const rows = cycle.proposalList?.rows ?? [];
+  const first = rows[0]?.mirWithdrawal;
+  if (!first)
+    throw new ServiceUnavailableException(
+      'The withdrawals of this record have not been imported.',
+    );
+  const { paid, withdrawals } = potTotal(rows, first.pot);
+  return {
+    kind: 'historical-record' as const,
+    cards: {
+      pot: first.pot,
+      paid: measured(paid, first.source),
+      withdrawals: measured(withdrawals, first.source),
+    },
+  };
+}
+
 @Injectable()
 export class CycleSummaryService {
   private readonly logger = new Logger(CycleSummaryService.name);
@@ -249,6 +273,9 @@ export class CycleSummaryService {
       (cycle.state === 'open' || cycle.state === 'not-started')
     )
       return openSummary(base, cycle);
+
+    if (group.mechanism?.kind === 'genesis-keys')
+      return { ...base, ...recordSummary(cycle) };
 
     const evidence = evidenceFor(group.slug, cycle.slug) ?? {};
     base.series = staticSeries(cycle, evidence);

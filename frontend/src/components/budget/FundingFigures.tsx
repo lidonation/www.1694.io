@@ -5,6 +5,7 @@ import { Money, type MoneyProps } from '@/components/formatting/Money';
 import { cx } from '@/components/ui/classes';
 import { mobileDestinations } from '@/components/layout/mobile-menu.types';
 import { Link } from '@/components/ui/Link';
+import type { MissingAvailability } from '@/lib/missingFigure';
 import { FigureStub } from './FigureStub';
 import { missingFigureState } from './figureValues';
 import { NotAvailable } from './TreasuryTracking';
@@ -20,6 +21,7 @@ export type FundingFigure =
         | 'not-published'
         | 'not-imported'
         | 'not-awarded'
+        | 'not-applicable'
         | 'not-decided'
         | 'not-available';
     };
@@ -28,7 +30,7 @@ export type FundingFigure =
 export function fundingFigure(
   figure:
     | { value: number; currency?: string }
-    | { availability: 'not published' | 'not imported' | 'not awarded' }
+    | { availability: MissingAvailability }
     | undefined,
 ): FundingFigure {
   if (figure && 'value' in figure)

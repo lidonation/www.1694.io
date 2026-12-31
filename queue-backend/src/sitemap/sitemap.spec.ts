@@ -119,6 +119,27 @@ describe('sitemap inventory', () => {
     );
   });
 
+  test('payments made before governance have a group page and no proposal pages yet', async () => {
+    const read = vi.fn(async (path: string) =>
+      path === '/funding-groups'
+        ? {
+            entries: [
+              { slug: 'intersect', cycles: [{ slug: '2026', round: 'vote' }] },
+              {
+                slug: 'mir-withdrawals',
+                cycles: [{ slug: '2024', round: 'record' }],
+              },
+            ],
+          }
+        : lists[path],
+    );
+    const paths = (await sitemapFiles(read)).flatMap((file) => file.paths);
+    expect(paths.filter((path) => path.includes('mir-withdrawals'))).toEqual([
+      '/en/cardano-mbos-groups/mir-withdrawals',
+    ]);
+    expect(read.mock.calls.flat().join()).not.toContain('mir-withdrawals');
+  });
+
   test('a failed run writes nothing and says so', async () => {
     const logged = vi.spyOn(Logger.prototype, 'error').mockReturnValue();
     const db = { transaction: vi.fn() };

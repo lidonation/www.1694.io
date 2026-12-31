@@ -46,7 +46,7 @@ export type FigureStubProps = {
   sourceName?: string;
 } & (
   | {
-      state: MissingFigure['kind'] | 'not-awarded';
+      state: MissingFigure['kind'] | 'not-awarded' | 'not-applicable';
       /** The entity the figure belongs to: its name and call to action replace the generic ones. */
       entity?: StubEntity;
       destination?: 'profile';

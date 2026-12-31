@@ -1,6 +1,6 @@
 # The details of every MIR withdrawal (#934)
 
-[`mir-withdrawals-2026-12-31.json`](../../backend/src/treasury-matches/data/mir-withdrawals-2026-12-31.json) holds what the chain says about the 22 entries of the [spec](../specs/922-treasury-before-governance.md). It was read on 31 December 2026 from the public [Koios](https://api.koios.rest) API. #935 turns it into records. Nothing loads it yet.
+[`mir-withdrawals-2026-12-31.json`](../../backend/src/treasury-matches/data/mir-withdrawals-2026-12-31.json) holds what the chain says about the 22 entries of the [spec](../specs/922-treasury-before-governance.md). It was read on 31 December 2026 from the public [Koios](https://api.koios.rest) API. The migration of #935 turns it into [the group of MIR withdrawals](../specs/922-treasury-before-governance.md#how-the-group-is-stored).
 
 Purposes are not in the file. They are in [the record of #923](923-early-treasury-purposes.md), under the same IDs.
 

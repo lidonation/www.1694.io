@@ -34,8 +34,11 @@ export type DistributionBasis =
   | 'unknown-contract'
   | 'not-enacted';
 
-/** An action is itself the award, so its figures are never "not awarded". */
-type ActionFigure = Exclude<ProposalFigure, { availability: 'not awarded' }>;
+/** An action is itself the award, so its figures are never "not awarded" and always apply. */
+type ActionFigure = Exclude<
+  ProposalFigure,
+  { availability: 'not awarded' | 'not applicable' }
+>;
 
 export interface ActionDistribution {
   basis: DistributionBasis;

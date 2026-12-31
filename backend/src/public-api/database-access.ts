@@ -17,6 +17,8 @@ export const READABLE_TABLES = [
   'entity_groups',
   'constitution_texts',
   'committee_member_names',
+  // What a payment before governance was for. The list of MIR withdrawals reads it.
+  'treasury_payment_labels',
 ];
 
 /**
