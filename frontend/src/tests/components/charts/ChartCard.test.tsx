@@ -2,6 +2,7 @@ import { act, fireEvent, screen, within } from '@testing-library/react';
 import { createAgent } from '@ui-sdk/react/agent';
 import { expect, test, vi } from 'vitest';
 import { ChartCard } from '@/components/charts/ChartCard';
+import { ChartBar } from '@/components/charts/ChartBar';
 import type { ChartCardProps } from '@/components/charts/chart.types';
 import { renderUi, expectNoAxeViolations } from '../ui/helpers';
 export const props: ChartCardProps = {
@@ -221,4 +222,96 @@ test('bar reading line sits on the selected bar centre', () => {
   const centre =
     Number(bar.getAttribute('x')) + Number(bar.getAttribute('width')) / 2;
   expect(Number(line.getAttribute('x1'))).toBeCloseTo(centre);
+});
+test('a striped series differs from a solid one by more than colour, in bars and legend', () => {
+  const { container } = renderUi(
+    <ChartCard
+      {...props}
+      kind="bars"
+      series={[
+        { key: 'a', label: 'Solid' },
+        { key: 'b', label: 'Striped', striped: true },
+      ]}
+    />,
+  );
+  for (const scope of ['[data-bar-from="612"]', '[data-legend]']) {
+    const [solid, striped] = container.querySelectorAll(
+      `${scope} [data-chart-bar]`,
+    );
+    expect(solid).not.toHaveAttribute('fill', 'none');
+    expect(solid.matches(':has(+ [data-stripes])')).toBe(false);
+    expect(striped).toHaveAttribute('fill', 'none');
+    expect(striped.nextElementSibling).toHaveAttribute('data-stripes');
+  }
+});
+test('a marker sits on the start of its epoch, and only inside the period', () => {
+  const marker = { epoch: 606, label: 'Upgrade, 1 May', shortLabel: 'Upgrade' };
+  const { container, unmount } = renderUi(
+    <ChartCard {...props} kind="bars" marker={marker} />,
+  );
+  const x = Number(
+    container.querySelector('[data-marker] line')!.getAttribute('x1'),
+  );
+  const barX = (epoch: number) =>
+    Number(
+      container
+        .querySelector(`[data-bar-from="${epoch}"] rect`)!
+        .getAttribute('x'),
+    );
+  expect(x).toBeGreaterThan(barX(605));
+  expect(x).toBeLessThan(barX(606));
+  unmount();
+  const outside = renderUi(
+    <ChartCard {...props} kind="bars" marker={{ ...marker, epoch: 700 }} />,
+  );
+  expect(outside.container.querySelector('[data-marker]')).toBeNull();
+  expect(screen.queryByText(/Upgrade/)).not.toBeInTheDocument();
+});
+test('a narrow chart shortens the marker label before it can leave the plot', () => {
+  const marker = { epoch: 609, label: 'Upgrade, 1 May', shortLabel: 'Upgrade' };
+  const rect = vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect');
+  for (const [width, label] of [
+    [560, 'Upgrade'],
+    [600, 'Upgrade, 1 May'],
+  ] as const) {
+    rect.mockReturnValue(new DOMRect(0, 0, width, 256));
+    const { container, unmount } = renderUi(
+      <ChartCard {...props} kind="bars" marker={marker} />,
+    );
+    expect(container.querySelector('[data-marker] text')!.textContent).toBe(
+      label,
+    );
+    unmount();
+  }
+  rect.mockRestore();
+});
+test('a striped bar too thin for its border keeps its stripes and its height', () => {
+  const bar = (width: number, height: number) => {
+    const { container, unmount } = renderUi(
+      <svg>
+        <ChartBar
+          x={0}
+          y={0}
+          width={width}
+          height={height}
+          seriesIndex={1}
+          striped
+        />
+      </svg>,
+    );
+    const result = {
+      border:
+        container.querySelector('rect')!.getAttribute('stroke') !== 'none',
+      firstStripe:
+        container
+          .querySelector('[data-stripes]')
+          ?.getAttribute('d')
+          ?.split('h')[0] ?? null,
+    };
+    unmount();
+    return result;
+  };
+  expect(bar(12, 40)).toEqual({ border: true, firstStripe: 'M0,5' });
+  expect(bar(1.5, 40)).toEqual({ border: false, firstStripe: 'M0,1' });
+  expect(bar(1.5, 4)).toEqual({ border: true, firstStripe: null });
 });

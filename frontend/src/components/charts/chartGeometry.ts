@@ -93,6 +93,11 @@ export function chartRows(model: ChartModel) {
     });
 }
 
+export const markerInPeriod = ({ marker, period }: ChartModel) =>
+  marker && marker.epoch >= period.from && marker.epoch <= period.to
+    ? marker
+    : undefined;
+
 export type ChartGeometry = ReturnType<typeof chartGeometry>;
 
 export function chartGeometry(
