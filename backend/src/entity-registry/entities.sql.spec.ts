@@ -18,6 +18,7 @@ import { GovernanceService } from 'src/governance/governance.service';
 import { FundingGroups1796175000000 } from '../migrations/1796175000000-FundingGroups';
 import { EntityRegistry1796400000000 } from '../migrations/1796400000000-EntityRegistry';
 import { EntityMerges1796425500000 } from '../migrations/1796425500000-EntityMerges';
+import { EntityPeople1798711300000 } from '../migrations/1798711300000-EntityPeople';
 import { EntityTieRoles1797001008000 } from '../migrations/1797001008000-EntityTieRoles';
 import {
   createValidationTestApp,
@@ -35,6 +36,7 @@ import { EntityFundsService } from './entity-funds.service';
 import { EntitiesController } from './entities.controller';
 import { EntitiesService } from './entities.service';
 import { entitiesQuerySchema } from './entities.schemas';
+import { seedPeople } from './entity-people.seed';
 import type { EntitiesPage } from './entities.types';
 
 const url =
@@ -217,6 +219,30 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
     await vi.waitFor(() => expect(query).toHaveBeenCalledTimes(1));
     release(100);
     expect(await pending).toMatchObject({ chainEpoch: 100 });
+  });
+  it('never lists a person because of a role', async () => {
+    const before = await list();
+    await new EntityPeople1798711300000().up(runner);
+    await seedPeople(runner.manager, {
+      people: [
+        {
+          id: 'per_00000000000000a1',
+          slug: 'invented-person',
+          name: 'Invented Person',
+          roles: [
+            {
+              entityId: 'ent_intersect',
+              kind: 'founder',
+              basis: 'public_record',
+              recordedOn: '2026-12-31',
+              evidence: 'https://example.test/team',
+            },
+          ],
+        },
+      ],
+    });
+    expect(await list()).toEqual(before);
+    expect((await list({ q: 'Invented Person' })).totalItems).toBe(0);
   });
   it('combines literal names-only search, kind and claimed filters with AND', async () => {
     await add('ent_test', 'Ada Person');
