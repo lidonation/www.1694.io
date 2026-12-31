@@ -131,7 +131,7 @@ The badge is grey, not a warning colour: nothing is wrong with the payment, we o
 
 ### Notes already read
 
-Read from Koios on 31 December 2026. The other four large transfers (241, 441, 471 and 495) have no note. The small payments were not read.
+Read from Koios on 31 December 2026. The other four large transfers (241, 441, 471 and 495) have no note. The notes of the small payments, and what every entry was for, are in [the record of #923](../implementation/923-early-treasury-purposes.md).
 
 | Epoch | Transaction | Note, copied exactly | What it can confirm |
 | --- | --- | --- | --- |
@@ -142,7 +142,7 @@ Read from Koios on 31 December 2026. The other four large transfers (241, 441, 4
 | 409 | `4b4ca196…` | `{"0":{"x-rate":"0.3893","catalyst":"seed-catalyst-fund"}}` | Project Catalyst, without a fund |
 | 298, reserves | `03b02cff…` | `{"0":{"presale-escrow":"Moved from reserves to ada pre-sale redemption escrow"}}` | Shown as it is (R3) |
 
-A note does not say who controls a wallet. #923 still has to find that.
+A note does not say who controls a wallet. [#923](../implementation/923-early-treasury-purposes.md) has what is known.
 
 ## Page
 
@@ -269,7 +269,7 @@ The boards have a plain header. The real page uses the site's shared header and 
 ## Changes to later tickets
 
 - **infrastructure #135**: return the transactions, amount and recipients of the small payments apart from the large ones.
-- **#924**: the key of a label is the entry ID, not an epoch, pot and transaction.
+- **#924**: the key of a label is the entry ID, not an epoch, pot and transaction. A label is confirmed only when `checkedBy` and `checkedAt` are filled in; `sourced` in the file of #923 is not enough. `openQuestion` is not loaded.
 - **#925**: make entries from batches, drop the wallets of reserve payments outside epoch 298, and never send unconfirmed text.
 - **#934**: "every transaction belongs to one withdrawal only" becomes "every payment". In epoch 278 a transaction belongs to two. Tie each payment to its certificates.
 - **#935**: the new values `genesis-keys` and `not applicable`, the change to `requestedFigure`, and the second exception in `remove-chain-sync.md`.

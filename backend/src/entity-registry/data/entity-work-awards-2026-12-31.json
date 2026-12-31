@@ -1,0 +1,1550 @@
+{
+  "version": "entity-work-awards-2026-12-31",
+  "entities": [
+    {
+      "id": "ent_tweag",
+      "slug": "tweag",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Tweag",
+          "source": "public_record",
+          "recordedOn": "2026-12-17",
+          "evidence": "Rebuilt on 2026-12-21 from the live 1694.io entity record, which was imported from the public record on 2026-12-17."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "tweag/cardano-peras",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://www.tweag.io links to github.com/tweag. Only its Cardano repositories are listed, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#14",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The withdrawal lists “Peras” as one of its proposals: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2314, read 2026-12-31. Not yet checked by a person."
+            },
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "17e43ffe4b2e0df1787d54f21ac66643c74abb131a326272fceecbdbbdd0d3fc#0",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The withdrawal pays for “Peras v1”: https://www.1694.io/en/cardano-governance-actions/17e43ffe4b2e0df1787d54f21ac66643c74abb131a326272fceecbdbbdd0d3fc%230, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "tweag/cardano-cls",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://www.tweag.io links to github.com/tweag. Only its Cardano repositories are listed, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#14",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The withdrawal lists “Canonical Ledger State” as one of its proposals: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2314, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "tweag/cardano-conformance-testing-of-consensus",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://www.tweag.io links to github.com/tweag. Only its Cardano repositories are listed, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#14",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The withdrawal lists “Conformance Testing of Consensus” as one of its proposals: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2314, read 2026-12-31. Not yet checked by a person."
+            },
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "17e43ffe4b2e0df1787d54f21ac66643c74abb131a326272fceecbdbbdd0d3fc#0",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The withdrawal pays to extend the CTC framework for conformance testing: https://www.1694.io/en/cardano-governance-actions/17e43ffe4b2e0df1787d54f21ac66643c74abb131a326272fceecbdbbdd0d3fc%230, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "tweag/plutus-script-reexecutor",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://www.tweag.io links to github.com/tweag. Only its Cardano repositories are listed, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#14",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The withdrawal lists “Plutus Script Re-Executor” as one of its proposals: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2314, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "tweag/cardano-hoarding-node",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://www.tweag.io links to github.com/tweag. Only its Cardano repositories are listed, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#14",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The withdrawal lists “Hoarding Node” as one of its proposals: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2314, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "tweag/cardano-block-cost",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://www.tweag.io links to github.com/tweag. Only its Cardano repositories are listed, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#14",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The withdrawal lists “Block Cost Investigation” as one of its proposals: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2314, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_vacuumlabs",
+      "slug": "vacuumlabs",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Vacuumlabs",
+          "source": "public_record",
+          "recordedOn": "2026-12-17",
+          "evidence": "Rebuilt on 2026-12-21 from the live 1694.io entity record, which was imported from the public record on 2026-12-17."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "vacuumlabs/cardano-hw-cli",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://github.com/vacuumlabs gives https://vacuumlabs.com as its website. Only its Cardano repositories are listed, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "intersect",
+              "awardId": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#2",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The withdrawal pays to maintain cardano-hw-cli, which it names: https://www.1694.io/en/cardano-governance-actions/b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf%232, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "vacuumlabs/cardano-hw-interop-lib",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://github.com/vacuumlabs gives https://vacuumlabs.com as its website. Only its Cardano repositories are listed, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "intersect",
+              "awardId": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#2",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The withdrawal pays to maintain the “supporting interoperability libraries” of the hardware wallets, without naming the repository: https://www.1694.io/en/cardano-governance-actions/b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf%232, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_eryx",
+      "slug": "eryx",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Eryx",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Cooperativa de Trabajo Eryx; Eryx; Eryx Cooperativa."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "eryxcoop/zk-bridge",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://github.com/eryxcoop/zk-bridge is a repository of the organisation on record for this entity, read 2026-12-31.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "intersect",
+              "awardId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#15",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The repository says it holds the deliverables of the project to create a ZK bridge for Cardano, which the withdrawal pays for: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2315, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_zkfold",
+      "slug": "zkfold",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "zkFold",
+          "source": "public_record",
+          "recordedOn": "2026-12-17",
+          "evidence": "Rebuilt on 2026-12-21 from the live 1694.io entity record, which was imported from the public record on 2026-12-17."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "zkfold/rollup-offchain",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://github.com/zkfold/rollup-offchain is a repository of the organisation on record for this entity, read 2026-12-31.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#7",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The withdrawal pays for the zkFold ZK Rollup, whose off-chain code the repository holds: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%237, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "zkfold/rollup-prover",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://github.com/zkfold/rollup-prover is a repository of the organisation on record for this entity, read 2026-12-31.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#7",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The withdrawal pays for the zkFold ZK Rollup, whose prover the repository’s name describes: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%237, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_nftcdn",
+      "slug": "nftcdn",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "NFTCDN",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: NFTCDN; NFTCDN LTD."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "nftcdn/support.nftcdn.io",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://github.com/nftcdn/support.nftcdn.io is a repository of the organisation on record for this entity, read 2026-12-31.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "intersect",
+              "awardId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#19",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The withdrawal lists the repository as the support documentation of the service it pays for: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2319, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_lantr",
+      "slug": "lantr",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Lantr",
+          "source": "public_record",
+          "recordedOn": "2026-12-17",
+          "evidence": "Rebuilt on 2026-12-21 from the live 1694.io entity record, which was imported from the public record on 2026-12-17."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "scalus3/scalus",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://github.com/scalus3/scalus says Scalus is built by Lantr Engineering and links to https://lantr.io, read 2026-12-31.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#17",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The withdrawal pays for Scalus and links to https://scalus.org, which links to the repository: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2317, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_input_output",
+      "slug": "input-output",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Input Output",
+          "source": "public_record",
+          "recordedOn": "2026-12-17",
+          "evidence": "Rebuilt on 2026-12-21 from the live 1694.io entity record, which was imported from the public record on 2026-12-17."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "intersectmbo/plutus",
+          "shared": true,
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "The withdrawal of Input Output for Plutus names https://github.com/IntersectMBO/plutus as the repository of the work. Intersect holds it, read 2026-12-31.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "73e171a4c0730b4b59ecae271ab89f12a9d56360b02920e1f95107dbdc1d6762#6",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The withdrawal pays for work on Plutus and names the repository: https://www.1694.io/en/cardano-governance-actions/73e171a4c0730b4b59ecae271ab89f12a9d56360b02920e1f95107dbdc1d6762%236, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "blockfrost/blockfrost-platform",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "The withdrawal for the Blockfrost Platform names https://github.com/blockfrost/blockfrost-platform and says Blockfrost is maintained under the IOG umbrella, read 2026-12-31.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#2",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The withdrawal pays for the Blockfrost Platform and names the repository: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%232, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_sundaeswap_labs",
+      "slug": "sundaeswap-labs",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Sundae Labs",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: SundaeSwap Labs."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "jeluard/amaru-doctor",
+          "shared": true,
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://github.com/jeluard/amaru-doctor holds Amaru Doctor, which the Amaru treasury paid Sundae Labs to work on. A maintainer of Amaru owns it, read 2026-12-31.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "amaru",
+              "awardId": "amaru-2025-amaru-doctor",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The Amaru treasury journal pays for “Amaru Doctor”, a tool to inspect a running Amaru node, which is what the repository describes: https://github.com/pragma-org/amaru-treasury/tree/main/journal, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_adastat",
+      "slug": "adastat",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "AdaStat",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: AdaStat.net Cardano blockchain explorer (1 of 2); Adastat -Dmytro Stashenko."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "cardanoexplorer/adastat",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://github.com/cardanoexplorer/adastat is a repository of the organisation on record for this entity, read 2026-12-31.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "intersect",
+              "awardId": "intersect-grants-2024-adastat-dmytro-stashenko",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The grant pays to update AdaStat for the Conway era: https://intersect.gitbook.io/intersect-community-grants/cohort-1-governance-tooling/adastat, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_dcspark",
+      "slug": "dcspark",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "dcSpark",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: dcSpark."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "dcspark/cardano-multiplatform-lib",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://github.com/dcspark/cardano-multiplatform-lib is a repository of the organisation on record for this entity, read 2026-12-31.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "intersect",
+              "awardId": "intersect-grants-2024-dcspark",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The grant pays to update the Cardano Multiplatform Library for the Conway era: https://intersect.gitbook.io/intersect-community-grants/cohort-1-wallets/dcspark, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "dcspark/carp",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://github.com/dcspark/carp is a repository of the organisation on record for this entity, read 2026-12-31.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "intersect",
+              "awardId": "intersect-grants-2024-dcspark",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The grant pays to update Carp for the Conway era: https://intersect.gitbook.io/intersect-community-grants/cohort-1-wallets/dcspark, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_hlabs",
+      "slug": "hlabs",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "HLabs (Harmonic Laboratories)",
+          "source": "public_record",
+          "recordedOn": "2026-12-17",
+          "evidence": "Rebuilt on 2026-12-21 from the live 1694.io entity record, which was imported from the public record on 2026-12-17."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "harmoniclabs/plutus-machine",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://github.com/harmoniclabs/plutus-machine is a repository of the organisation on record for this entity, read 2026-12-31.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "intersect",
+              "awardId": "intersect-grants-2024-harmonic-labs",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The grant’s page names plutus-machine as updated for plu-ts: https://intersect.gitbook.io/intersect-community-grants/cohort-1-governance-tooling/harmonic-labs, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "harmoniclabs/pebble",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://github.com/harmoniclabs/pebble is a repository of the organisation on record for this entity, read 2026-12-31.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "intersect",
+              "awardId": "intersect-grants-2024-harmonic-labs",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The grant pays to update plu-ts, and https://github.com/HarmonicLabs/plu-ts now leads to this repository: https://intersect.gitbook.io/intersect-community-grants/cohort-1-governance-tooling/harmonic-labs, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_lido_nation",
+      "slug": "lido-nation",
+      "kind": "organisation",
+      "details": [
+        {
+          "field": "name",
+          "value": "Lido Nation",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: 2 Lovelaces & Lido Nation; LidoNation."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "lidonation/www.1694.io",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://github.com/lidonation/www.1694.io is a repository of the organisation on record for this entity, read 2026-12-31.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "intersect",
+              "awardId": "intersect-grants-2024-lidonation",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The grant pays for the DRep Campaign Platform, and the repository’s README says Intersect funded it: https://intersect.gitbook.io/intersect-community-grants/cohort-2/drep-campaign-platform, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_mlabs",
+      "slug": "mlabs",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "MLabs",
+          "source": "public_record",
+          "recordedOn": "2026-12-17",
+          "evidence": "Rebuilt on 2026-12-21 from the live 1694.io entity record, which was imported from the public record on 2026-12-17."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "plutonomicon/plutarch-plutus",
+          "shared": true,
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://github.com/Plutonomicon/plutarch-plutus names MLabs in its copyright notice, with other contributors and sponsors, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "intersect",
+              "awardId": "intersect-grants-2024-mlabs",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The grant pays to update Plutarch for the Conway era: https://intersect.gitbook.io/intersect-community-grants/cohort-1-governance-tooling/mlabs, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "plutonomicon/cardano-transaction-lib",
+          "shared": true,
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://github.com/Plutonomicon/cardano-transaction-lib says it is developed by MLabs, with other funders, read 2026-12-31.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "intersect",
+              "awardId": "intersect-grants-2024-mlabs-2",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The grant pays to update the Cardano Transaction Library for the Conway era: https://intersect.gitbook.io/intersect-community-grants/cohort-3/open-category/cip-95-support-for-cardano-transaction-library-ctl, read 2026-12-31. Not yet checked by a person."
+            },
+            {
+              "network": "mainnet",
+              "awardSource": "intersect",
+              "awardId": "osc-posm-2025-plutonomicon-ctl",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The contract pays to maintain Plutonomicon/CTL, the Cardano Transaction Library: https://committees.docs.intersectmbo.org/intersect-open-source-committee/about/paid-open-source-model-posm/tooling-sustainability/signed-contracts/plutonomicon-ctl, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "mlabs-haskell/lambda-buffers",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://github.com/mlabs-haskell/lambda-buffers is a repository of the organisation on record for this entity, read 2026-12-31.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "intersect",
+              "awardId": "osc-posm-2025-lambdabuffers",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The contract pays to maintain LambdaBuffers: https://committees.docs.intersectmbo.org/intersect-open-source-committee/about/paid-open-source-model-posm/tooling-sustainability/signed-contracts/lambdabuffers, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_nufi",
+      "slug": "nufi",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "NuFi",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: NuFi."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "nufi-official/nufi",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://github.com/nufi-official/nufi is a repository of the organisation on record for this entity, read 2026-12-31.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "intersect",
+              "awardId": "intersect-grants-2024-nufi",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The grant’s page links to the repository for the SanchoNet version of NuFi: https://intersect.gitbook.io/intersect-community-grants/cohort-1-governance-tooling/nufi, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_obsidian_systems",
+      "slug": "obsidian-systems",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Obsidian Systems",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Obsidian Systems."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "obsidiansystems/hydra-drep-incentives-poc",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://obsidian.systems links to github.com/obsidiansystems. Only its Cardano repositories are listed, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "intersect",
+              "awardId": "intersect-grants-2024-obsidian-systems",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The grant’s page links to the repository as its open-source result: https://intersect.gitbook.io/intersect-community-grants/cohort-1-governance-tooling/obsidian-systems, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_gero",
+      "slug": "gero",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "GeroWallet",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: GERO."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "gero-labs/gerowallet",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://github.com/gero-labs/gerowallet is a repository of the organisation on record for this entity, read 2026-12-31.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "intersect",
+              "awardId": "intersect-grants-2024-gero",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The grant pays to add CIP-95 to GeroWallet: https://intersect.gitbook.io/intersect-community-grants/cohort-1-wallets/gero, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_flux_point_studios",
+      "slug": "flux-point-studios",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Flux Point Studios",
+          "source": "public_record",
+          "recordedOn": "2026-12-27",
+          "evidence": "Named as grantee in the Cardano PRIME vote record or quarterly report, read 2026-12-27."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "flux-point-studios/aegis-contracts",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://github.com/flux-point-studios/aegis-contracts is a repository of the organisation on record for this entity, read 2026-12-31.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "alphagrowth",
+              "awardId": "cardano-prime-aegis-cover",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The grant pays for Aegis, whose contracts the repository holds: https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=86caa05d-30f8-41c2-afb3-fca7a0c44a7a, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "flux-point-studios/aegis-sdk",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://github.com/flux-point-studios/aegis-sdk is a repository of the organisation on record for this entity, read 2026-12-31.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "alphagrowth",
+              "awardId": "cardano-prime-aegis-cover",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The grant pays for Aegis, and the repository holds its SDK: https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=86caa05d-30f8-41c2-afb3-fca7a0c44a7a, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "flux-point-labs/orynq-sdk",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://github.com/flux-point-studios/orynq-sdk, which the company’s application links to, now leads to https://github.com/Flux-Point-Labs/orynq-sdk, read 2026-12-31.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano-builder-dao",
+              "awardId": "cbdao-r2-flux-point-studios",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The application pays for Orynq and links to the repository: https://drive.tiny.cloud/1/1k7o5om77fbj49trj4wcd7e92e5fxyf06ggt48984hs8asnh/32724663-7794-4689-95c6-fafc9fc330e8, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "flux-point-studios/ue-sdk-releases",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://github.com/flux-point-studios/ue-sdk-releases is a repository of the organisation on record for this entity, read 2026-12-31.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano-builder-dao",
+              "awardId": "cbdao-r2-flux-point-studios",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The application pays for an Unreal Engine kit for Cardano, whose releases the repository holds: https://drive.tiny.cloud/1/1k7o5om77fbj49trj4wcd7e92e5fxyf06ggt48984hs8asnh/32724663-7794-4689-95c6-fafc9fc330e8, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_steer_protocol",
+      "slug": "steer-protocol",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Steer Protocol",
+          "source": "public_record",
+          "recordedOn": "2026-12-27",
+          "evidence": "Named as grantee in the Cardano PRIME vote record or quarterly report, read 2026-12-27."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "steerprotocol/cardano-tokenized-vault-standard",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://github.com/steerprotocol/cardano-tokenized-vault-standard is a repository of the organisation on record for this entity, read 2026-12-31.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "alphagrowth",
+              "awardId": "cardano-prime-steer-vault-standard",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The grant pays for a tokenised vault standard for Cardano, as the repository’s name says: https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=568b5bc2-e7ec-4b73-9956-3228e266a7df, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_dia",
+      "slug": "dia",
+      "kind": "organisation",
+      "details": [
+        {
+          "field": "name",
+          "value": "DIA",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Listed by the INDEX:80 registry (snapshot 0008) as the treasury-funded project \"DIA\"; funding reference: no funding reference given."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "diadata-org/dia-cardano-oracle",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://github.com/diadata-org/dia-cardano-oracle is a repository of the organisation on record for this entity, read 2026-12-31.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "alphagrowth",
+              "awardId": "cardano-prime-dia-price-feeds",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The grant pays for price feeds on DIA’s Cardano oracle, which the repository holds: https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=eeea7ec0-1688-4e12-95c8-297659e17fa5, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_indigo_foundation",
+      "slug": "indigo-foundation",
+      "kind": "organisation",
+      "details": [
+        {
+          "field": "name",
+          "value": "Indigo Foundation",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Indigo Foundation."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "leaderboard_app",
+          "ref": "indigo-protocol",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "cardano.org’s app directory gives indigoprotocol.io as the website of Indigo: https://github.com/cardano-foundation/cardano-org/blob/staging/src/data/apps.js, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "alphagrowth",
+              "awardId": "cardano-prime-indigo-prime",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The grant pays to upgrade the debt positions of Indigo: https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=568b5bc2-e7ec-4b73-9956-3228e266a7df, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_anvil",
+      "slug": "anvil",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Anvil",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Anvil; Anvil Development Agency, Inc.."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "leaderboard_app",
+          "ref": "wayup",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://www.wayup.io calls itself “Wayup by Anvil”, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "alphagrowth",
+              "awardId": "cardano-prime-wayup-equity",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The grant pays for a standard for company shares and the first raises on WayUp: https://drepcouncil.org/?view=g%3Aalpha-growth-ogs%3Aproposals&gp=86caa05d-30f8-41c2-afb3-fca7a0c44a7a, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_utxos",
+      "slug": "utxos",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "UTXOS",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "utxos-dev/utxos-sdk",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://github.com/utxos-dev/utxos-sdk is a repository of the organisation on record for this entity, read 2026-12-31.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano-builder-dao",
+              "awardId": "cbdao-r2-utxos",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The application pays to grow UTXOS and names the repository: https://drive.tiny.cloud/1/1k7o5om77fbj49trj4wcd7e92e5fxyf06ggt48984hs8asnh/ba17c0f3-5b14-499c-8547-25b8e8fc0a76, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_vespr",
+      "slug": "vespr",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "VESPR",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Vespr."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "vespr-wallet/cardano_dart_sdk",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://github.com/vespr-wallet/cardano_dart_sdk is a repository of the organisation on record for this entity, read 2026-12-31.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano-builder-dao",
+              "awardId": "cbdao-r2-vespr",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The application pays for the open-source Flutter developer kits of VESPR, without naming the repository: https://drive.tiny.cloud/1/1k7o5om77fbj49trj4wcd7e92e5fxyf06ggt48984hs8asnh/7e034132-1b46-44fe-9baf-f6937eb1464e, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_cexplorer",
+      "slug": "cexplorer",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Cexplorer",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "vellum-labs/cexplorer-fe",
+          "shared": true,
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://github.com/vellum-labs/cexplorer-fe is a repository of the organisation on record for this entity, read 2026-12-31.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano-builder-dao",
+              "awardId": "cbdao-r2-cexplorer",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The application pays for new features of the Cexplorer block explorer, whose code the repository holds: https://drive.tiny.cloud/1/1k7o5om77fbj49trj4wcd7e92e5fxyf06ggt48984hs8asnh/f2ed9a4b-5f24-4e0e-a614-9ce1c9a18a7e, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_dexhunter",
+      "slug": "dexhunter",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "DexHunter",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Listed by the INDEX:80 registry (snapshot 0008) as the treasury-funded project \"DexHunter\"; funding reference: https://projectcatalyst.io/proposers/dexhunter."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "leaderboard_app",
+          "ref": "dexhunter",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "cardano.org’s app directory gives www.dexhunter.io as the website of DexHunter: https://github.com/cardano-foundation/cardano-org/blob/staging/src/data/apps.js, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano-builder-dao",
+              "awardId": "cbdao-r1-dexhunter",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The application pays to scale the DexHunter trading aggregator: https://drive.tiny.cloud/1/1k7o5om77fbj49trj4wcd7e92e5fxyf06ggt48984hs8asnh/429e8a8b-cbf4-4eae-b8d9-2d86a41857ff, read 2026-12-31. Not yet checked by a person."
+            },
+            {
+              "network": "mainnet",
+              "awardSource": "cardano-builder-dao",
+              "awardId": "cbdao-r2-dexhunter",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The application pays to extend the DexHunter trading interface: https://drive.tiny.cloud/1/1k7o5om77fbj49trj4wcd7e92e5fxyf06ggt48984hs8asnh/3e603130-0301-442b-adfb-dd852ab90e74, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_snek_foundation",
+      "slug": "snek-foundation",
+      "kind": "organisation",
+      "details": [
+        {
+          "field": "name",
+          "value": "Snek Foundation",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "leaderboard_app",
+          "ref": "snek.fun",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://www.snek.com links to https://www.snek.fun, its token launch platform, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano-builder-dao",
+              "awardId": "cbdao-r1-snek",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The application pays to rebuild the Snek.fun token launchpad: https://drive.tiny.cloud/1/1k7o5om77fbj49trj4wcd7e92e5fxyf06ggt48984hs8asnh/98bd04e7-666b-4fd0-9feb-e72eabb7e9c8, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_strike_finance",
+      "slug": "strike-finance",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Strike Finance",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "leaderboard_app",
+          "ref": "strike-finance",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "cardano.org’s app directory gives www.strikefinance.org as the website of Strike Finance: https://github.com/cardano-foundation/cardano-org/blob/staging/src/data/apps.js, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano-builder-dao",
+              "awardId": "cbdao-r1-strike",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The application pays for version 2 of the Strike Finance trading platform: https://drive.tiny.cloud/1/1k7o5om77fbj49trj4wcd7e92e5fxyf06ggt48984hs8asnh/9d0afa2e-ead6-4062-992c-8288bb514490, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_splash_labs",
+      "slug": "splash-labs",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Splash Labs",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "leaderboard_app",
+          "ref": "splash",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "cardano.org’s app directory gives splash.trade as the website of Splash: https://github.com/cardano-foundation/cardano-org/blob/staging/src/data/apps.js. Splash Labs builds it, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano-builder-dao",
+              "awardId": "cbdao-r1-splash",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The application pays for a referral system for Splash Protocol: https://drive.tiny.cloud/1/1k7o5om77fbj49trj4wcd7e92e5fxyf06ggt48984hs8asnh/d113280e-22f4-401f-8dd3-8dd263d9b6e7, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_wanchain",
+      "slug": "wanchain",
+      "kind": "open_source_project",
+      "details": [
+        {
+          "field": "name",
+          "value": "Wanchain",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Wanchain."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "leaderboard_app",
+          "ref": "wanchain",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "cardano.org’s app directory gives bridge.wanchain.org as the website of WanBridge: https://github.com/cardano-foundation/cardano-org/blob/staging/src/data/apps.js, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano-builder-dao",
+              "awardId": "cbdao-r1-wanchain",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The application pays to run the Wanchain bridge to Cardano: https://drive.tiny.cloud/1/1k7o5om77fbj49trj4wcd7e92e5fxyf06ggt48984hs8asnh/d26c30c2-8b9b-4d52-9c8d-10c9cdc7866c, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_orcfax",
+      "slug": "orcfax",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Orcfax",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "orcfax/cer-feeds",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://github.com/orcfax/cer-feeds is a repository of the organisation on record for this entity, read 2026-12-31.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano-builder-dao",
+              "awardId": "cbdao-r1-orcfax",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The application pays for ten Orcfax data feeds, and the repository lists the active feeds: https://drive.tiny.cloud/1/1k7o5om77fbj49trj4wcd7e92e5fxyf06ggt48984hs8asnh/00cc2e6f-2ec7-4207-9860-a930f09d7e1a, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_kora_labs",
+      "slug": "kora-labs",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Kora Labs",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Kora Labs, LLC."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "koralabs/handle-chat-sdk",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "https://github.com/koralabs/handle-chat-sdk is a repository of the organisation on record for this entity, read 2026-12-31.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano-builder-dao",
+              "awardId": "cbdao-r1-kora-labs",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The application pays to launch a messaging layer based on Handles, and the repository holds the SDK of Handle Chat: https://drive.tiny.cloud/1/1k7o5om77fbj49trj4wcd7e92e5fxyf06ggt48984hs8asnh/6779ff96-d21c-4247-87c4-bf76b2a4eb13, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "leaderboard_app",
+          "ref": "ada-handle",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "The registry behind the leaderboard gives mint.handle.me for ADA Handle: https://github.com/Cardano-Fans/crfa-offchain-data-registry/blob/main/dApps/AdaHandle.json, and https://koralabs.io shows ADA Handle as its product, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano-builder-dao",
+              "awardId": "cbdao-r1-kora-labs",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The application pays to bring ADA Handle to more wallets, exchanges and apps: https://drive.tiny.cloud/1/1k7o5om77fbj49trj4wcd7e92e5fxyf06ggt48984hs8asnh/6779ff96-d21c-4247-87c4-bf76b2a4eb13, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_cswap",
+      "slug": "cswap",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "CSWAP",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "leaderboard_app",
+          "ref": "cswap",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "cardano.org’s app directory gives www.cswap.fi as the website of CSWAP: https://github.com/cardano-foundation/cardano-org/blob/staging/src/data/apps.js, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano-builder-dao",
+              "awardId": "cbdao-r2-cswap",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-31",
+              "evidence": "The application pays for engineering linked to the CSWAP exchange: https://drive.tiny.cloud/1/1k7o5om77fbj49trj4wcd7e92e5fxyf06ggt48984hs8asnh/a96f2289-ecb9-46ce-8329-7a8e582292f7, read 2026-12-31. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
