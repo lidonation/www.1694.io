@@ -2,9 +2,9 @@
 
 This is the evidence behind [`early-treasury-purposes-2026-12-31.json`](../../backend/src/treasury-matches/data/early-treasury-purposes-2026-12-31.json), which #924 loads as labels. It covers the 22 entries of the [spec](../specs/922-treasury-before-governance.md). Everything was read on 31 December 2026.
 
-**No person has checked it yet.** `checkedBy` and `checkedAt` are empty in every entry. A label counts as confirmed only when a reviewer has filled them in: `sourced` means that a source was found, not that the label is confirmed.
+**No person has checked it yet.** `checkedBy` and `checkedAt` are empty in every entry. A label counts as confirmed only when a reviewer has filled them in: `sourced` means that a source was found, not that the label is confirmed. Before #924 is merged, a reviewer can fill them in here, and must then update the file's hash in `payment-labels.contract.spec.ts`. After that, use a new file, as in [the label table](../specs/922-treasury-before-governance.md#the-label-table).
 
-`openQuestion` is a note for the reviewer and can hold a guess. #924 must not load it as label text, and the API must never send it (R11 of the spec).
+`openQuestion` is a note for the reviewer and can hold a guess. It is not stored in the label table (#924), and the API must never send it (R11 of the spec).
 
 ## Result
 
