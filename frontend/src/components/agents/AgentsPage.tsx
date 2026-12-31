@@ -3,6 +3,7 @@ import { useTranslations } from 'next-intl';
 import { Alert } from '@/components/ui/Alert';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { CopyCode } from '@/components/ui/CopyCode';
+import { Link } from '@/components/ui/Link';
 import { learnTrail } from '@/lib/pageTrails';
 import { catalogue } from '../../../../packages/agent-tools/src/catalogue';
 import {
@@ -75,6 +76,15 @@ export function AgentsPage({
         </Section>
         <Section title={t('setup.title')}>
           <AgentSetup address={address} />
+          <p className="type-body-small text-text-secondary">
+            {t.rich('api', {
+              link: (text) => (
+                <Link href="/learn/api" inline>
+                  {text}
+                </Link>
+              ),
+            })}
+          </p>
         </Section>
         <Section title={t('ask.title')}>
           <Items>

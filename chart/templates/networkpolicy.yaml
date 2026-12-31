@@ -115,8 +115,8 @@ spec:
           protocol: TCP
 {{- if (.Values.publicApi | default dict).enabled }}
 ---
-# The public API reaches DNS, its own pooler and the Cardano gateway, and nothing
-# else: not the app, its pooler or Redis.
+# The public API reaches DNS, its own pooler, its own Redis and the Cardano gateway, and
+# nothing else: not the app, its pooler or its Redis.
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -131,6 +131,10 @@ spec:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: {{ .Values.networkPolicy.gatewayNamespace }}
+        # Scrapes of /metrics, which the API host does not serve.
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: {{ .Values.networkPolicy.monitoringNamespace }}
       ports:
         - port: 8000
           protocol: TCP
@@ -155,8 +159,32 @@ spec:
         - port: 5432
           protocol: TCP
     - to:
+        - podSelector:
+            matchLabels: {{- include "www-1694.publicApi.redisLabels" . | nindent 14 }}
+      ports:
+        - port: 6379
+          protocol: TCP
+    - to:
         - namespaceSelector:
             matchLabels:
               kubernetes.io/metadata.name: koios-gateway
+---
+# Only the public pods reach their Redis, and it reaches nothing.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: "{{ $.Chart.Name }}-public-api-redis"
+  namespace: {{ .Values.namespace }}
+spec:
+  podSelector:
+    matchLabels: {{- include "www-1694.publicApi.redisLabels" . | nindent 6 }}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels: {{- include "www-1694.publicApi.labels" . | nindent 14 }}
+      ports:
+        - port: 6379
+          protocol: TCP
 {{- end }}
 {{- end }}

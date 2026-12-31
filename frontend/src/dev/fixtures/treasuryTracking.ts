@@ -1,4 +1,8 @@
-import type { TrackedMilestone } from '@/lib/treasuryTracking';
+import type {
+  MilestoneText,
+  ProjectEvidence,
+  TrackedMilestone,
+} from '@/lib/treasuryTracking';
 
 const instance = '9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619';
 const usdm =
@@ -209,6 +213,64 @@ export const er0004a: TrackedMilestone[] = rows.map(
     txHash,
   }),
 );
+const noText: Omit<MilestoneText, 'position'> = {
+  description: null,
+  acceptanceCriteria: null,
+  evidenceRequired: true,
+  pauseReason: null,
+  pauseResolution: null,
+  resumeReason: null,
+  submissions: [],
+  approvals: [],
+};
+/** Every form that Sundae's text takes, read a day before the figures. */
+export const evidence: ProjectEvidence = {
+  readAt: '2026-12-26T03:00:00.000Z',
+  milestones: [
+    {
+      ...noText,
+      position: 1,
+      description: 'MS16.2 - Alpha version of the backend',
+      acceptanceCriteria:
+        'Release in the open source repository.\nLive version on a testnet, <b>with a rough UI</b>.',
+      pauseReason: 'No MAFs submitted',
+      resumeReason: 'Evidence reviewed and uploaded.',
+      submissions: [
+        {
+          date: '2026-09-02T10:42:26.000Z',
+          description: 'Signed acceptance form',
+          files: [
+            {
+              label: 'IOE_MS16.2_MAF_signed',
+              url: 'ipfs://bafybeie4hnbuvkrjjfwy6k72325l3t2ph4t2ptkjhoh2zqegb5y634akie',
+            },
+            { label: 'Report', url: 'https://drive.google.com/file/d/1/view' },
+            { label: 'Script', url: 'javascript:alert(1)' },
+            { label: null, url: 'http://example.com/plain' },
+          ],
+        },
+      ],
+      approvals: [
+        {
+          decision: 'Approved',
+          reason: 'Evidence reviewed and approved.',
+          signerKeyHash:
+            '69463ff5fe094dd65ef41de954edf61ce3cd6d3e9861060dbbc434fd',
+          date: '2026-09-02T14:55:52Z',
+        },
+      ],
+    },
+    { ...noText, position: 2, evidenceRequired: false },
+    { ...noText, position: 3 },
+    {
+      ...noText,
+      position: 4,
+      pauseReason: 'No MAF Submitted',
+      pauseResolution: 'MAF to be submitted',
+      resumeReason: 'About an older pause',
+    },
+  ],
+};
 export const READ_AT = '2026-12-27T09:15:00.000Z';
 export const reading = (
   state: 'current' | 'stale' | 'unbalanced' | 'not-read' | 'off' = 'current',
@@ -228,6 +290,7 @@ const project = {
   note,
   sharedWith: [] as string[],
   milestones: er0004a,
+  evidence: evidence as ProjectEvidence | null,
 };
 const ada = (state: 'current' | 'stale' = 'current') => ({
   mode: 'ada' as const,

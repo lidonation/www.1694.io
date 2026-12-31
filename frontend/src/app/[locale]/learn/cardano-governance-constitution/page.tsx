@@ -1,3 +1,4 @@
+import { OfflineCopy } from '@/components/offline/OfflineCopy';
 import { ConstitutionComparisonPage } from '@/components/constitution/ConstitutionComparisonPage';
 import { getConstitutionComparison } from '@/services/requests/getConstitutionComparison';
 import { ConstitutionReader } from '@/components/constitution/ConstitutionReader';
@@ -47,11 +48,16 @@ export default async function Page({
         ? await getConstitutionComparison(pair.from, pair.to)
         : undefined;
     return (
-      <ConstitutionComparisonPage
-        history={history}
-        pair={pair}
-        result={result}
-      />
+      <>
+        {history && result && result.state !== 'unavailable' && (
+          <OfflineCopy key={`${from}:${to}`} />
+        )}
+        <ConstitutionComparisonPage
+          history={history}
+          pair={pair}
+          result={result}
+        />
+      </>
     );
   }
   if (!history) return <ConstitutionReader unavailable />;
@@ -82,6 +88,7 @@ export default async function Page({
           ),
         })}
       />
+      {result?.text && <OfflineCopy key={view.selectedId} />}
       <ConstitutionReader history={history} view={view} result={result} />
     </>
   );

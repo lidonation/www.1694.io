@@ -47,14 +47,16 @@ Each page is allowed in all six languages. The path must match exactly.
 | Constitution      | `/learn/cardano-governance-constitution` | `version`, `from`, `to`  |
 | Action types      | `/learn/cardano-governance-action-types` | None                     |
 | AI agents         | `/learn/ai-agents`                       | None                     |
+| Saved list        | `/saved`                                 | None                     |
 
+- `/saved` ([#898](898-save-for-offline.md)) holds nothing about the reader. The server sends the same empty list to everyone, and the browser fills it in from the device. It keeps as long as learn text.
 - `/dreps/list`, `/dreps/notes`, `/dreps/register` and `/dreps/workflow` are not DRep profiles, although they fit the pattern. Use [`drepSiblingRoutes`](../../frontend/src/lib/profileTabs.ts) to tell them apart.
 - An address with any other query parameter is not saved. A parameter can carry a token or change the content. The one exception is `_rsc`, which Next.js adds to its own page data requests.
 - Save only a `200` response to a `GET`, from our own origin, that arrived in full, was not redirected and sets no cookie.
 - **`200` does not prove that the page loaded.** [`proxy.js`](../../frontend/src/proxy.js) answers `404` and `503` only for whole documents. An in-app visit (RSC) skips that check, so an error or "not found" page can arrive as `200`. Save a page only when its main content was found, and never replace a good copy with a failed one.
 - **A prefetch is not a visit.** Next.js loads linked pages in advance, often only in part. Refuse any request with `Next-Router-Prefetch`, or with `prefetch` in `Purpose` or `Sec-Purpose`. Otherwise pages nobody opened would push out the 50 visited ones.
 - These pages are the same for everyone. The server renders them without reading cookies, and #897 must keep it that way.
-- **Known limit:** links to a DRep across the site open the Timeline tab ([`drepLinkPath`](../../frontend/src/lib/profileTabs.ts)), which is not saved. A DRep can be read offline only after the Profile or Votes tab was opened.
+- Links to a DRep across the site open the Timeline tab ([`drepLinkPath`](../../frontend/src/lib/profileTabs.ts)), which is not saved. Visiting any tab of a DRep therefore also saves its Profile tab, and an unsaved tab opens Profile offline ([#897](897-visited-pages-offline.md)).
 
 **Refused, and why**
 
@@ -205,8 +207,8 @@ Drafts are the person's own unsent work, so signing out never deletes them.
 | Voting Center proposal chats                 | `localStorage`   | 30 days                     | None                              |
 | Answers to a sealed survey                   | `localStorage`   | None                        | None                              |
 | A survey already sent, until it is on chain  | `localStorage`   | None                        | None                              |
-| Note responses                               | `sessionStorage` | 30 days after the last edit | Moves to the shared store in #899 |
-| Proposal comments and their picture receipts | `sessionStorage` | 30 days after the last edit | Moves to the shared store in #899 |
+| Note responses and their picture receipts    | IndexedDB        | 30 days after the last edit | Moved to the shared store in #899 |
+| Proposal comments and their picture receipts | IndexedDB        | 30 days after the last edit | Moved to the shared store in #899 |
 | Claim and registration forms                 | `sessionStorage` | Until the tab closes        | None                              |
 
 - A draft opens only for the account **and** network that wrote it. The site does not show it, or say that it exists, to anyone signed out or to another account. Voting Center and survey answers use the role's credential as the account.

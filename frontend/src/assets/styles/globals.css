@@ -3,6 +3,7 @@
 @import 'tailwindcss';
 @import './tokens.css';
 @import './typography.css';
+@import './offline.css';
 
 /* `data-preview` draws one state on /dev/components to compare with the boards. */
 @custom-variant ui-hover {
@@ -394,6 +395,12 @@ table.dreps-table .drep_always_no_confidence > td {
   }
 }
 
+/* A page that brings its own columns, such as the API reference. */
+.shell-container:has([data-wide-page]) {
+  width: 100%;
+  max-width: none;
+}
+
 .shell-skip-link {
   position: fixed;
   inset-block-start: 16px;
@@ -417,6 +424,27 @@ table.dreps-table .drep_always_no_confidence > td {
   transform: none;
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
+}
+
+/* On a ballot page the fixed dock owns the bottom edge. */
+.shell-dock {
+  inset-block-end: var(--ballot-dock-height, 0px);
+}
+.shell-dock:has(.shell-dock-card) {
+  margin-bottom: var(--ballot-dock-height, 0px);
+}
+/* The button moves above a card in its corner: the transaction tracker, or on a
+   phone, where a card fills the width, also a notice. */
+body:has(.tx-tracker) [data-back-to-top] {
+  inset-block-end: calc(11rem + var(--ballot-dock-height, 0px));
+}
+@media (width < 48rem) {
+  body:has(.shell-dock-card) [data-back-to-top] {
+    inset-block-end: calc(11rem + var(--ballot-dock-height, 0px));
+  }
+  body:has(.app-notice):has(.tx-tracker) [data-back-to-top] {
+    inset-block-end: calc(22rem + var(--ballot-dock-height, 0px));
+  }
 }
 
 .header-bar {
@@ -835,6 +863,16 @@ table.dreps-table .drep_always_no_confidence > td {
 .footer-brand,
 .footer-explore {
   grid-column: 1 / -1;
+}
+
+.footer-review {
+  grid-column: 1 / -1;
+}
+
+.footer-review ul {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--spacing-space-5);
 }
 
 .footer-explore ul {

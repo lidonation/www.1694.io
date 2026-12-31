@@ -25,6 +25,7 @@ import {
 } from '@/components/layout/header.types';
 import { useSetGovernanceSession } from '@/components/votingCenter/useVotingCenter';
 import { Alert } from '@/components/ui/Alert';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { Icon } from '@/components/ui/Icon';
@@ -428,9 +429,13 @@ function RoleSignInModal({
           <Button variant="secondary" disabled={pending} onClick={close}>
             {t('cancel')}
           </Button>
-          <Button type="submit" form="role-credential-form" disabled={pending}>
+          <OnlineButton
+            type="submit"
+            form="role-credential-form"
+            disabled={pending}
+          >
             {t('challenge')}
-          </Button>
+          </OnlineButton>
         </>
       );
     return (

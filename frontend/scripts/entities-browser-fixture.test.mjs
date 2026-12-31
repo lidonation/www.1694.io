@@ -15,11 +15,12 @@ test('shared archive serves the profile SSR contracts, aliases and manager copy'
   await once(server, 'listening');
   const origin = `http://127.0.0.1:${server.address().port}`;
   try {
-    const { profile, managed, record } = entityProfileData();
+    const { profile, managed, record, work } = entityProfileData();
     for (const [path, status, expected] of [
       ['/entities/kijani-labs', 200, profile],
       ['/entities/kijani-managed', 200, managed],
       ['/entities/kijani-labs/record', 200, record],
+      ['/entities/kijani-labs/body-of-work', 200, work],
       ['/entities/old-kijani', 200, { slug: 'kijani-labs', redirected: true }],
       ['/entities/broken', 503, { error: 'fixture unavailable' }],
       ['/entities/nobody', 404, { message: 'Not found' }],

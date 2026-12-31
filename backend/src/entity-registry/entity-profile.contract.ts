@@ -5,7 +5,11 @@ import {
   type PublicLinkedWallet,
 } from '../entity-wallet-links/entity-wallet-links.contract';
 import { z } from 'zod';
-import type { AwardedTotals, EntityFunds } from './entity-funds.contract';
+import type {
+  AwardedTotals,
+  AwardItem,
+  EntityFunds,
+} from './entity-funds.contract';
 import type { ProposalFunding } from '../actions-proposals/proposal-funding';
 import { pageNumber, pageSize } from '../common/validation';
 import type { EntityCatalogue } from './entity-registry.schema';
@@ -54,6 +58,8 @@ export type EntityAction = {
   type: GovernanceActionType | null;
   status: GovernanceActionStatus | null;
   title: string | null;
+  /** What a treasury withdrawal asks for; null for other actions, or when it cannot be read. */
+  withdrawalTotalLovelace: string | null;
   basis: 'action_metadata' | 'public_record' | 'lido_nation';
   /** Whether the entity receives the withdrawal or administers it for others. */
   role: 'recipient' | 'administrator';
@@ -125,5 +131,7 @@ export type EntityProfile = {
   funds?: Omit<Extract<EntityFunds, { kind: 'figures' }>, 'awards'>;
   /** Every program together, Project Catalyst included, as on the directory. Absent for group-entities. */
   awardedTotals?: AwardedTotals;
+  /** Each award behind `awardedTotals`, counted or left out (#908). Absent when there is none. */
+  awardItems?: AwardItem[];
 };
 export type EntityRedirect = { slug: string; redirected: true };

@@ -7,6 +7,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useTranslations } from 'next-intl';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { RadioGroup } from '@/components/ui/RadioGroup';
@@ -188,14 +189,14 @@ export function ProfileHostingView({
               error={error ? t(`states.${state.phase}`) : undefined}
             />
             <div>
-              <Button
+              <OnlineButton
                 type="submit"
                 pending={state.phase === 'checking'}
                 pendingLabel={t('checking')}
                 disabled={!state.file || !state.url || state.busy}
               >
                 {t('check')}
-              </Button>
+              </OnlineButton>
             </div>
           </form>
         </div>

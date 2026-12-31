@@ -20,6 +20,8 @@ spec:
       maxUnavailable: 0
   template:
     metadata:
+      annotations:
+        checksum/analytics: {{ include (print $.Template.BasePath "/configmap.analytics.yaml") . | sha256sum | quote }}
       labels: {{- include "www-1694.publicApi.labels" . | nindent 8 }}
     spec:
       automountServiceAccountToken: false
@@ -50,7 +52,44 @@ spec:
                 secretKeyRef:
                   name: "{{ $.Chart.Name }}-backend-secrets"
                   key: CARDANO_DAILY_LIMIT
+            {{- /* As in the app: without them a committee cannot be read, and an action's votes answer 503. */}}
+            {{- range list "COMMITTEE_SNAPSHOT_NETWORK" "COMMITTEE_EPOCH_SEMANTICS" }}
+            - name: {{ . }}
+              valueFrom:
+                secretKeyRef:
+                  name: "{{ $.Chart.Name }}-backend-secrets"
+                  key: {{ . }}
+                  optional: true
+            {{- end }}
+            {{- /* The app's switches for the delegation figures. A figure that is off is null in /v1, with the reason. */}}
+            {{- range list "DELEGATION_COUNT_ENABLED" "DELEGATION_SIZES_ENABLED" "DELEGATION_MOVEMENTS_ENABLED" "DELEGATION_STAKE_ENABLED" "PREVIEW_DELEGATION_STAKE_ENABLED" }}
+            - name: {{ . }}
+              valueFrom:
+                configMapKeyRef:
+                  name: "{{ $.Chart.Name }}-analytics"
+                  key: {{ . }}
+                  optional: true
+            {{- end }}
             {{- include "www-1694.publicApi.databaseEnv" . | nindent 12 }}
+            - name: PUBLIC_API_ENABLED
+              value: {{ .Values.publicApi.switchedOn | quote }}
+            {{- /* The live setting counts only where the app reads it from the CMS too. */}}
+            - name: PUBLIC_API_LIVE_SETTINGS
+              value: {{ .Values.backend.runtimeConfig.sourceUrl | empty | not | quote }}
+            {{- /* The same edge as /mcp. */}}
+            - name: PUBLIC_API_TRUSTED_PROXIES
+              value: {{ .Values.backend.mcpTrustedProxies | quote }}
+            - name: REDIS_HOST
+              value: "{{ $.Chart.Name }}-public-api-redis"
+            - name: REDIS_PORT
+              value: "6379"
+            {{- range $name, $key := dict "REDIS_PASSWORD" "password" "PUBLIC_API_CLIENT_KEY" "client-key" }}
+            - name: {{ $name }}
+              valueFrom:
+                secretKeyRef:
+                  name: "{{ $.Chart.Name }}-public-api-redis"
+                  key: {{ $key }}
+            {{- end }}
             {{- with .Values.publicApi.limits }}
             - name: PUBLIC_API_MAX_REQUESTS
               value: {{ int64 .maxRequests | quote }}

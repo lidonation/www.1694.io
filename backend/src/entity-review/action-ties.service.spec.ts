@@ -1,3 +1,4 @@
+import { EntityWorkRequests1798610400000 } from '../migrations/1798610400000-EntityWorkRequests';
 import 'reflect-metadata';
 import {
   afterAll,
@@ -39,6 +40,7 @@ import { EntityWalletLinkTransactions1796424500000 } from '../migrations/1796424
 import { EntityTieRoles1797001008000 } from '../migrations/1797001008000-EntityTieRoles';
 import { EntityDRepLinks1798200838000 } from '../migrations/1798200838000-EntityDRepLinks';
 import { EntityWorkRecords1798452000000 } from '../migrations/1798452000000-EntityWorkRecords';
+import type { PendingActionTie } from './action-ties.contract';
 import { ActionTiesService } from './action-ties.service';
 import { EntityLookupService } from './entity-lookup.service';
 import { EntityMergeService } from './entity-merge.service';
@@ -162,7 +164,7 @@ describe.skipIf(!url)(
       ties.submit('kijani', manager, {
         actionId,
         statement: 'We proposed this action.',
-      });
+      }) as Promise<PendingActionTie>;
 
     beforeAll(async () => {
       admin = await new DataSource({ type: 'postgres', url }).initialize();
@@ -195,6 +197,7 @@ describe.skipIf(!url)(
         await new EntityTieRoles1797001008000().up(r);
         await new EntityDRepLinks1798200838000().up(r);
         await new EntityWorkRecords1798452000000().up(r);
+        await new EntityWorkRequests1798610400000().up(r);
       } finally {
         await r.release();
       }
@@ -204,6 +207,8 @@ describe.skipIf(!url)(
         config,
         new EntityReviewWriter(db),
         gateway,
+        // Requests about work have their own tests, in work-requests.sql.spec.ts.
+        { describe: () => Promise.resolve([]) } as never,
       );
       lookup = new EntityLookupService(db, gateway);
       merge = new EntityMergeService(db, gateway);

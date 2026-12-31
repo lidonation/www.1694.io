@@ -377,6 +377,7 @@ test.each(['', '/en', '/de', '/ja', '/sw', '/vi', '/zh'])(
     for (const suffix of [
       '',
       '/kijani-labs',
+      '/kijani-labs/body-of-work',
       '/kijani-labs/record',
       '/kijani-labs/edit',
       '/kijani-labs/wallets',

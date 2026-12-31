@@ -143,6 +143,10 @@ test('tells this browser apart from the others', async () => {
     here: true,
     elsewhere: 1,
   });
+  // Every visitor has the worker; without a subscription it is not connected.
+  manager.getSubscription.mockResolvedValue(null);
+  expect(container.getRegistration).toHaveBeenCalledWith('/push-worker.js');
+  expect(await withThisBrowser(status)).toMatchObject({ here: false });
   browser({ serviceWorker: undefined });
   expect(await withThisBrowser(status)).toMatchObject({ here: false });
 });

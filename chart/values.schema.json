@@ -10,7 +10,22 @@
       "additionalProperties": false,
       "properties": {
         "enabled": { "type": "boolean" },
+        "switchedOn": { "type": "boolean" },
         "replicaCount": { "type": "integer", "minimum": 1, "maximum": 10 },
+        "redis": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "maxmemory": { "type": "string", "pattern": "^[0-9]+mb$" }
+          }
+        },
+        "alerts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "directTrafficPerSecond": { "type": "integer", "minimum": 1 }
+          }
+        },
         "limits": {
           "type": "object",
           "additionalProperties": false,

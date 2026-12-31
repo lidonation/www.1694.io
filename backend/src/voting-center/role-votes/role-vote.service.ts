@@ -3,6 +3,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { z } from 'zod';
 import { BlockfrostService } from '../../blockfrost/blockfrost.service';
 import { SentimentReadService } from '../action-sentiment-read/sentiment-read.service';
+import { withdrawalTotal } from '../../governance/withdrawal-total';
 import { actionFacts } from '../drep-queue.store';
 import type { Request } from 'express';
 import { isOpen } from '../../action-surveys/action-survey.store';
@@ -218,22 +219,25 @@ export class RoleVoteService {
     );
     if (readView && eligible.includes(null))
       return feeError('chain_unavailable', 503);
-    const rows = open
+    const listed = open
       .filter((_, i) => eligible[i])
-      .map((action) => ({
-        action: `${action.tx_hash}#${action.cert_index}`,
-        type: action.governance_type,
-        expiryEpoch: action.expiration,
-      }))
-      .sort((a, b) => (a.expiryEpoch ?? 0) - (b.expiryEpoch ?? 0));
+      .sort((a, b) => (a.expiration ?? 0) - (b.expiration ?? 0));
+    const refs = listed.map((a) => `${a.tx_hash}#${a.cert_index}`);
+    const [facts, requested] = await Promise.all([
+      actionFacts(this.gateway, refs, epoch).catch(() => null),
+      mapBounded(listed, (action) => withdrawalTotal(this.gateway, action)),
+    ]);
+    const rows = listed.map((action, i) => ({
+      action: refs[i],
+      type: action.governance_type,
+      expiryEpoch: action.expiration,
+      title: facts?.get(refs[i])?.title ?? null,
+      closesAt: facts?.get(refs[i])?.closesAt ?? null,
+      withdrawalTotalLovelace: requested[i],
+    }));
     if (!readView || (role !== 'spo' && role !== 'committee'))
       return { actions: rows };
-    const [facts, pool, metadata, details] = await Promise.all([
-      actionFacts(
-        this.gateway,
-        rows.map(({ action }) => action),
-        epoch,
-      ).catch(() => null),
+    const [pool, metadata, details] = await Promise.all([
       role === 'spo'
         ? this.chain.getPool(identity.credential).catch(() => null)
         : null,
@@ -286,8 +290,6 @@ export class RoleVoteService {
           : null,
       actions: rows.map((row, i) => ({
         ...row,
-        title: facts?.get(row.action)?.title ?? null,
-        closesAt: facts?.get(row.action)?.closesAt ?? null,
         ...details[i],
       })),
     };

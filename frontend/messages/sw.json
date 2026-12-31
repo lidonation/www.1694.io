@@ -1274,6 +1274,7 @@
     "cip1694": "CIP-1694",
     "actionTypes": "Aina za hatua za utawala",
     "aiAgents": "Mawakala wa AI",
+    "api": "API",
     "notes": "Maelezo",
     "mbos": "MBO na Vikundi",
     "entities": "Mashirika ya Cardano",
@@ -3785,6 +3786,9 @@
     "unimportedName": "{metric}: bado haijaingizwa",
     "unpublishedExplanation": "Shirika halijachapisha takwimu hii.",
     "unimportedExplanation": "Takwimu hii bado haijaingizwa.",
+    "notAwarded": "Hakuna tuzo kwenye mnyororo",
+    "notAwardedName": "{metric}: hakuna tuzo kwenye mnyororo",
+    "notAwardedExplanation": "Hakuna utoaji wa hazina unaolipa pendekezo hili.",
     "linkWallet": "Unganisha pochi ya shirika",
     "claimToPublish": "Je, wewe ni {name}? Dai wasifu huu ili kuichapisha",
     "linkForTransparency": "Unganisha pochi kwa uwazi",
@@ -3861,6 +3865,18 @@
     "treasuryDonation": "Mchango kwa hazina",
     "treasuryDonationOrigin": "Mnyororo wa Cardano",
     "readingDonations": "Mapigo huonyesha hadi michango 200 ya hivi karibuni kwa hazina wakati hakuna kichujio.",
+    "treasuryPaid": "{count, plural, =0 {Hatua muhimu zimelipwa} one {Hatua muhimu # imelipwa} other {Hatua muhimu # zimelipwa}}",
+    "treasuryPaused": "Malipo ya hatua muhimu yamesitishwa",
+    "treasuryResumed": "Malipo ya hatua muhimu yameendelea tena",
+    "treasuryReturned": "Zilizorudishwa hazina ya Cardano",
+    "treasurySentOut": "Zilizotumwa moja kwa moja",
+    "treasuryUnknownTokens": "{count, plural, one {tokeni # tusiyoitambua} other {tokeni # tusizozitambua}}",
+    "treasuryUnbalanced": "Ukaguzi wa mwisho ulionyesha kwamba hesabu za mkataba huu hazilingani, kwa hiyo takwimu zake hazionyeshwi.",
+    "treasuryNotRead": "Takwimu hizi bado hazijasomwa kutoka kwenye mnyororo.",
+    "treasuryContract": "Mkataba wa hazina",
+    "treasuryAction": "{count, plural, one {Tazama hatua ya utawala} other {Tazama hatua ya utawala {number} kati ya {count}}}",
+    "treasuryActionName": "{count, plural, one {Tazama hatua ya utawala ya {name}} other {Tazama hatua ya utawala {number} kati ya {count} ya {name}}}",
+    "readingTreasury": "Pia huonyesha mkataba wa hazina unapolipa, kusitisha, kurudisha au kutuma fedha.",
     "title": "Mapigo ya Utawala",
     "description": "Kura, maelezo na ukabidhi wa kila DRep, kadiri zinavyorekodiwa. Mpya kwanza.",
     "source": "Chanzo:",
@@ -4218,6 +4234,9 @@
     "rate": "Kiwango cha ubadilishaji kilichorekodiwa na mpendekezaji: {rate}",
     "problem": "Maelezo ya tatizo",
     "benefit": "Manufaa ya pendekezo",
+    "deliverables": "Matokeo yatakayotolewa",
+    "resourcing": "Watu na muda",
+    "maintenance": "Matengenezo na usaidizi",
     "costs": "Mchanganuo wa gharama",
     "links": "Viungo vya kuunga mkono",
     "who": "Nani anapendekeza",
@@ -4358,6 +4377,29 @@
     "transactionOf": "Tazama muamala: {milestone}",
     "lastChange": "Tazama badiliko la mwisho",
     "lastChangeOf": "Tazama badiliko la mwisho: {milestone}",
+    "evidence": {
+      "show": "Ushahidi na idhini",
+      "showPaused": "Sababu ya kusitishwa na ushahidi",
+      "source": "Kutoka Sundae, ilisomwa <date></date>",
+      "nothing": "Sundae haijachapisha chochote kuhusu hatua hii muhimu.",
+      "unavailable": "Ushahidi haukuweza kusomwa kutoka Sundae. Takwimu zilizo juu zinatoka kwenye mnyororo na haziathiriwi.",
+      "nonePublished": "Hakuna kilichochapishwa",
+      "notRequired": "Hatua hii muhimu haihitaji ushahidi.",
+      "description": "Maelezo",
+      "criteria": "Vigezo vya kukubaliwa",
+      "evidence": "Ushahidi",
+      "file": "Faili ya ushahidi",
+      "submitted": "Uliwasilishwa <date></date>",
+      "approvals": "Idhini",
+      "approved": "Iliidhinishwa <date></date>",
+      "rejected": "Ilikataliwa <date></date>",
+      "signer": "Hash ya ufunguo wa aliyesaini",
+      "copySigner": "Nakili hash ya ufunguo wa aliyesaini",
+      "pause": "Sababu ya kusitishwa",
+      "earlierPause": "Sababu ya kusitishwa awali",
+      "toResume": "Kinachohitajika ili kuendelea",
+      "resumed": "Sababu ya kuendelea"
+    },
     "shared": "Mradi huu pia hulipia {count, plural, one {hatua nyingine #} other {hatua nyingine #}}, kwa hiyo takwimu zake si za hatua hii pekee.",
     "wholeContract": "Mkataba mzima:",
     "wholeContractNote": "Takwimu hizi ni za mkataba mzima, si za hatua hii pekee.",
@@ -4760,7 +4802,21 @@
       "d5b": "Kikomo kilichokubaliwa kupitia hatua ya taarifa kuhusu kiasi kinachoweza kuondolewa katika epoch zake. Si kigezo cha itifaki.",
       "d6": "Mchango",
       "d6b": "Ada iliyotumwa hazinani katika muamala, pamoja na amana zisizoweza kurudishwa. Kila safu hutofautisha Mchango na Amana isiyorudishwa.",
-      "depositsDefinition": "Amana za anwani za stake, DRep na hatua za utawala. Hurudishwa kwa wamiliki wake na si pesa za hazina."
+      "depositsDefinition": "Amana za anwani za stake, DRep na hatua za utawala. Hurudishwa kwa wamiliki wake na si pesa za hazina.",
+      "contracts": "Malipo na marejesho ya mikataba ya hazina: {asset}",
+      "contractsUnit": "{asset} · kwa kila epoch",
+      "contractsOut": "Fedha zilizotoka",
+      "contractsIn": "Fedha zilizoingia: {asset}",
+      "contractsOtherIn": "Fedha nyingine zilizoingia: {asset}",
+      "contractsHeld": "Zilizoshikiliwa mwishoni mwa epoch",
+      "contractsHeldPlot": "Zilizoshikiliwa mwishoni mwa kila epoch: {asset}",
+      "contractsSentence": "Katika epoch hizi, {paid} zililipwa kwa wauzaji, {sentOut} zilitumwa moja kwa moja na {returned} zilirudishwa. Mikataba ilishikilia {held} katika epoch {epoch}.",
+      "contractsCoverage": "Hadi epoch {epoch}, {share} ya {enacted} zilizotekelezwa zilienda kwa mikataba tunayofuatilia. {wallets} zilienda kwa pochi za kawaida, ambazo hazimo katika takwimu hizi.",
+      "contractsCoverageUnknown": "{amount} zilienda kwa mikataba ambayo bado hatuitambui.",
+      "contractsCoverageMissing": "Sehemu ya fedha zilizotekelezwa iliyoenda kwa mikataba hii haipatikani.",
+      "contractsNoTotal": "Hakuna jumla wakati takwimu za mikataba hii hazipatikani:",
+      "d7": "Mkataba wa hazina",
+      "d7b": "Mkataba unaopokea uondoaji uliotekelezwa na kuulipa. “Zilizolipwa kwa wauzaji” ni fedha zilizotolewa na hatua muhimu; “Zilizotumwa moja kwa moja” zilitoka bila hatua hiyo. “Fedha nyingine zilizoingia” mara nyingi ni matokeo ya kubadilisha sarafu, kwa hiyo hazihesabiwi kama zilizopokelewa. Uhamisho kati ya mikataba hii haujajumuishwa."
     },
     "dreps": {
       "population": {
@@ -5219,6 +5275,65 @@
       "return-shared-by-group": "Anwani ya kurejesha inashirikiwa na kikundi cha ufadhili.",
       "mixed-currencies": "Takwimu hizi zinatumia sarafu tofauti.",
       "shared-between-entities": "Fedha hizi zinashirikiwa kati ya mashirika."
+    },
+    "view": {
+      "label": "Mwonekano",
+      "cards": "Kadi",
+      "table": "Jedwali"
+    },
+    "table": {
+      "columns": {
+        "name": "Jina",
+        "kind": "Aina",
+        "paid": "Zilizolipwa hadi sasa",
+        "sources": "Vyanzo vya ufadhili",
+        "received": "Hatua zilizopokelewa",
+        "administered": "Hatua zilizosimamiwa",
+        "proposals": "Mapendekezo",
+        "lastAward": "Tuzo ya mwisho",
+        "profile": "Wasifu"
+      },
+      "orders": {
+        "awarded": {
+          "desc": "{currency, select, ADA {Ada} other {{currency}}} nyingi zaidi zilizotolewa kwanza",
+          "asc": "{currency, select, ADA {Ada} other {{currency}}} chache zaidi zilizotolewa kwanza"
+        },
+        "paid": {
+          "desc": "{currency, select, ADA {Ada} other {{currency}}} nyingi zaidi zilizolipwa kwanza",
+          "asc": "{currency, select, ADA {Ada} other {{currency}}} chache zaidi zilizolipwa kwanza"
+        },
+        "name": {
+          "desc": "Jina: Z hadi A",
+          "asc": "Jina: A hadi Z"
+        },
+        "received": {
+          "desc": "Hatua nyingi zilizopokelewa kwanza",
+          "asc": "Hatua chache zilizopokelewa kwanza"
+        },
+        "administered": {
+          "desc": "Hatua nyingi zilizosimamiwa kwanza",
+          "asc": "Hatua chache zilizosimamiwa kwanza"
+        },
+        "proposals": {
+          "desc": "Mapendekezo mengi kwanza",
+          "asc": "Mapendekezo machache kwanza"
+        },
+        "last-award": {
+          "desc": "Tuzo mpya zaidi kwanza",
+          "asc": "Tuzo ya zamani zaidi kwanza"
+        }
+      },
+      "onGroupPage": "Kwenye ukurasa wa kundi lake",
+      "noDate": "Hakuna tarehe",
+      "noSource": "Hakuna kwenye rekodi",
+      "moreSources": "na {count, number} zaidi",
+      "moreFigures": "Takwimu zaidi",
+      "fewerFigures": "Takwimu chache",
+      "moreFiguresOf": "Takwimu zaidi za {name}",
+      "fewerFiguresOf": "Takwimu chache za {name}",
+      "unreadTitle": "{sources}: imeshindikana kusomwa",
+      "unreadBody": "Tuzo kutoka {count, plural, one {chanzo hiki} other {vyanzo hivi}} hazijajumuishwa. Vyanzo vingine vya ufadhili vimekamilika.",
+      "sortedIn": "Kiasi kilichotolewa na kilicholipwa kimepangwa kwa {currency}."
     }
   },
   "entityProfile": {
@@ -5233,6 +5348,7 @@
     "tabs": {
       "label": "Sehemu za taasisi",
       "profile": "Wasifu",
+      "bodyOfWork": "Kazi zilizofanywa",
       "record": "Kumbukumbu"
     },
     "loading": "Inapakia wasifu wa taasisi…",
@@ -5271,6 +5387,7 @@
         "lido_nation": "Imeunganishwa na taasisi hii na mtu wa Lido Nation · {date}"
       },
       "titleUnavailable": "Kichwa bado hakipatikani",
+      "requested": "Kiasi kilichoombwa: {amount}",
       "view": "Tazama hatua",
       "viewName": "Tazama hatua: {title}",
       "all": "Hatua zote {count} za utawala",
@@ -5298,6 +5415,8 @@
       "title": "Fedha",
       "awarded": "Zilizotolewa",
       "distributed": "Zilizosambazwa",
+      "distributedShare": "{share} ya <awarded></awarded> zilizotolewa",
+      "distributedShareAdaOnly": "Inahesabu ada pekee. Malipo kwa sarafu nyingine hayamo katika sehemu hii.",
       "returned": "Zilizorejeshwa hazinani",
       "milestones": "Hatua zilizokamilika",
       "milestonesValue": "{completed} kati ya {total}",
@@ -5318,7 +5437,20 @@
       "sharedLink": "Tazama mradi kwenye Sundae",
       "sharedLinkOf": "Tazama mradi kwenye Sundae: {project}",
       "allPrograms": "Kilichotolewa na programu zote",
-      "allProgramsNote": "Fedha zilizotolewa kwenye hazina, programu za ufadhili nje ya mnyororo na Project Catalyst kwa pamoja. Kila sarafu imejumlishwa peke yake, na hakuna kilichobadilishwa."
+      "allProgramsNote": "Fedha zilizotolewa kwenye hazina, programu za ufadhili nje ya mnyororo na Project Catalyst kwa pamoja. Kila sarafu imejumlishwa peke yake, na hakuna kilichobadilishwa.",
+      "breakdown": {
+        "show": "Kinachounda jumla hii",
+        "showOf": "Kinachounda jumla hii: {metric}",
+        "action": "Hatua ya utawala",
+        "proposal": "Pendekezo nje ya mnyororo",
+        "entity": "Imeripotiwa na {name}",
+        "catalyst": "Mapendekezo ya Project Catalyst",
+        "notCounted": {
+          "unpublished": "Haijahesabiwa: hakuna kiasi kilichochapishwa",
+          "shared": "Haijahesabiwa: inashirikiwa na taasisi nyingine",
+          "catalyst": "Haijahesabiwa: kiasi hakikuweza kusomwa"
+        }
+      }
     },
     "wallets": {
       "title": "Pochi zilizounganishwa",
@@ -5332,6 +5464,151 @@
       "title": "Kuna kosa kwenye ukurasa huu?",
       "link": "Wasilisha malalamiko",
       "body": "Mtu wa Lido Nation hushughulikia kila malalamiko."
+    }
+  },
+  "entityBodyOfWork": {
+    "loading": "Inapakia kazi zilizofanywa…",
+    "failed": {
+      "title": "Hatukuweza kupakia kazi zilizofanywa",
+      "body": "Rekodi yetu haikujibu. Jaribu tena baada ya muda mfupi.",
+      "retry": "Jaribu tena"
+    },
+    "empty": {
+      "title": "Bado hakuna kilichorekodiwa",
+      "body": "Hatuna ufadhili, msimbo wala programu iliyorekodiwa ya {name}. Hii haimaanishi kwamba {name} haijafanya kazi: ina maana kwamba hakuna aliyeunganisha kazi yoyote na ukurasa huu bado."
+    },
+    "suggest": {
+      "title": "Je, kuna kazi inayokosekana au yenye makosa?",
+      "body": "Pendekeza hazina ya msimbo au programu, au ripoti kiungo kisicho sahihi. Mtu wa Lido Nation hukagua, na hakuna kinachobadilika hapa kabla ya hapo.",
+      "link": "Pendekeza kazi"
+    },
+    "use": {
+      "title": "Matumizi kwenye Cardano",
+      "lead": "Miamala ya kila programu kwenye orodha ya viwango ya cardano.org. Programu mbili hazijumlishwi kamwe, kwa sababu muamala mmoja unaweza kutumia zote mbili.",
+      "none": "Hakuna programu ya {name} kwenye orodha ya viwango ya cardano.org iliyorekodiwa hapa. Orodha hiyo huhesabu programu, kwa hiyo maktaba za msimbo, zana na huduma hazionekani.",
+      "addApp": "Ikiwa {name} ina programu kwenye mainnet ya Cardano, angalia jinsi ya <add>kuorodhesha programu kwenye cardano.org</add> na <count>kufanya miamala yake ihesabiwe</count>.",
+      "last30": "Miamala katika siku 30",
+      "last365": "Miamala katika siku 365",
+      "rank": "Nafasi katika siku 30",
+      "rankValue": "Na. {rank, number}",
+      "notListed": "Haijaorodheshwa",
+      "notTracked": "cardano.org haina takwimu za programu hii. Hilo halisemi lolote kuhusu inavyotumika.",
+      "notRead": "Bado hatujasoma takwimu za programu hii.",
+      "shared": "Programu hii ni ya pamoja: takwimu zake zinahesabu pia kazi ya wengine.",
+      "trend": "Miamala katika siku 30 kabla ya kila tarehe",
+      "trendText": "Kutoka {first} tarehe {from} hadi {last} tarehe {to}. Ya juu zaidi ilikuwa {peak} tarehe {peakOn}.",
+      "numbers": "Onyesha takwimu",
+      "snapshot": "Tarehe",
+      "awards": "Ufadhili uliounganishwa na programu hii"
+    },
+    "cards": {
+      "title": "Ufadhili ulikotoka",
+      "lead": "Chagua chanzo ili kuona ufadhili wake tu kwenye jedwali. Vyanzo havijumlishwi pamoja, kwa sababu kutolewa hazina, kuidhinishwa, kulipwa na kupokelewa vina maana tofauti.",
+      "awards": "{count, plural, one {Ufadhili #} other {Ufadhili #}}",
+      "notPublished": "{count, plural, one {Kiasi cha ufadhili # hakijachapishwa} other {Kiasi cha ufadhili # hakijachapishwa}}",
+      "shared": "{count, plural, one {Ufadhili # wa pamoja na taasisi nyingine haumo kwenye jumla} other {Ufadhili # wa pamoja na taasisi nyingine haumo kwenye jumla}}",
+      "unread": "Hatukuweza kusoma chanzo hiki kwa sasa."
+    },
+    "sources": {
+      "treasury": "Hazina ya Cardano",
+      "about": {
+        "cardano-treasury": "Utoaji uliotekelezwa kwenye mnyororo",
+        "intersect-grants": "Ruzuku za kamati",
+        "alphagrowth": "Ruzuku za Cardano PRIME",
+        "cardano-builder-dao": "Awamu za ufadhili kwa wanachama",
+        "amaru": "Malipo kutoka hazina za Amaru",
+        "project-catalyst": "Mapendekezo yaliyofadhiliwa kwa kura ya jamii"
+      }
+    },
+    "amount": {
+      "withdrawn": "{amount} zimetolewa hazina",
+      "awarded": "{amount} zimeidhinishwa",
+      "paid": "{amount} zimelipwa",
+      "received": "{amount} zimepokelewa",
+      "reached": "{amount} zimefika kwa taasisi hadi sasa",
+      "notPublished": "Kiasi hakijachapishwa"
+    },
+    "status": {
+      "enacted": "Imetekelezwa",
+      "paid": "Imelipwa",
+      "complete": "Imekamilika",
+      "in-progress": "Inaendelea",
+      "closed": "Imefungwa",
+      "awarded": "Imeidhinishwa",
+      "unknown": "Hali haijachapishwa",
+      "completed": "Imekamilika",
+      "open": "Inaendelea",
+      "did-not-finish": "Haikukamilika",
+      "not-started": "Haijaanza"
+    },
+    "award": {
+      "none": "Hakuna ufadhili uliounganishwa",
+      "onGroupPage": "Ufadhili wa taasisi hii uko kwenye ukurasa wa kikundi chake",
+      "noTitle": "Kichwa bado hakipatikani",
+      "unread": "Hatukuweza kusoma maelezo ya ufadhili huu kwa sasa.",
+      "shared": "Ni wa pamoja na taasisi nyingine, kwa hiyo kiasi hakimo kwenye jumla yoyote.",
+      "suggested": "Kiungo kilichopendekezwa, kinasubiri kukaguliwa",
+      "organisation": "Umeunganishwa na <organisation></organisation> yote, si hazina hii ya msimbo pekee",
+      "also": "Pia umeunganishwa na {work}",
+      "app": "programu {name}",
+      "more": "{count, plural, one {Ufadhili # zaidi} other {Ufadhili # zaidi}}"
+    },
+    "filter": {
+      "label": "Safu za kuonyesha",
+      "all": "Zote ({count, number})",
+      "linked": "Zenye ufadhili na kazi ({count, number})",
+      "unlinked": "Zenye ufadhili, bila kazi ({count, number})",
+      "unfunded": "Bila ufadhili uliounganishwa ({count, number})"
+    },
+    "order": {
+      "label": "Mpangilio wa safu",
+      "funded": "Zenye ufadhili kwanza",
+      "commits": "Commit nyingi zaidi",
+      "latest": "Commit ya karibuni"
+    },
+    "week": {
+      "label": "Wiki ya kusoma",
+      "reading": "Wiki ya {date}: {commits, plural, =0 {hakuna commit} one {commit #} other {commit #}} katika {repositories, plural, =0 {hazina za msimbo za taasisi yenyewe} one {hazina # ya msimbo ya taasisi yenyewe} other {hazina # za msimbo za taasisi yenyewe}}{versions, plural, =0 {} one {, toleo #} other {, matoleo #}}.",
+      "notRead": "Wiki ya {date}: bado haijasomwa.",
+      "note": "Wiki huanza Jumatatu (UTC). Ya mwisho huenda bado haijaisha. Hazina za msimbo za pamoja hazihesabiwi."
+    },
+    "table": {
+      "title": "Msimbo na ufadhili",
+      "lead": "Kila hazina ya msimbo pamoja na ufadhili uliounganishwa nayo, kisha ufadhili usio na kazi iliyounganishwa. Commit za tawi kuu la hazina za umma pekee ndizo zinazohesabiwa. Kwenye ukanda wa wiki, rangi yenye nguvu zaidi ina maana ya commit nyingi zaidi, na nukta inaonyesha toleo.",
+      "total": "Commit {commits} katika miezi 12 kwenye {count, plural, one {hazina # ya msimbo} other {hazina # za msimbo}} za taasisi yenyewe. Hazina za pamoja hazihesabiwi.",
+      "work": "Kazi",
+      "funding": "Ufadhili",
+      "activity": "Miezi 12 iliyopita",
+      "commits": "Idadi ya commit",
+      "noWork": "Bado hakuna kazi iliyounganishwa",
+      "noActivity": "Hakuna hazina ya msimbo ya kuonyesha shughuli zake",
+      "shared": "Hazina ya msimbo ya pamoja: commit zake zinahesabu wachangiaji wote",
+      "missing": "GitHub haijaonyesha hazina hii tangu {date}. Takwimu ni za kabla ya hapo.",
+      "notRead": "Bado hatujasoma shughuli za hazina hii ya msimbo.",
+      "activeWeeks": "Kuna commit katika wiki {count, number} kati ya {weeks, number}",
+      "noCommits": "Hakuna commit kwenye tawi kuu katika miezi 12",
+      "versions": "{count, plural, one {toleo #} other {matoleo #}}",
+      "chosenWeek": "Wiki iliyochaguliwa: {commits, plural, =0 {hakuna commit} one {commit #} other {commit #}}{versions, plural, =0 {} one {, toleo #} other {, matoleo #}}",
+      "chosenWeekNotRead": "Wiki iliyochaguliwa: bado haijasomwa",
+      "commitsUnit": "{count, plural, one {commit} other {commit}}",
+      "lastCommit": "Commit ya mwisho {date}",
+      "count": "{count, plural, one {Safu #} other {Safu #}}",
+      "countFrom": "{count, plural, one {Safu #} other {Safu #}} zenye ufadhili kutoka {source}",
+      "noneFromSource": "Hakuna safu hapa yenye ufadhili kutoka chanzo hiki. Ufadhili wake umeunganishwa na programu iliyo hapo juu.",
+      "showAll": "Onyesha zote {count, number}",
+      "nothing": "Hakuna hazina ya msimbo wala ufadhili wa kuorodhesha hapa."
+    },
+    "from": {
+      "title": "Taarifa hizi zinatoka wapi",
+      "read": "Ilisomwa {date}",
+      "notRead": "Bado haijasomwa",
+      "unavailable": "Haikuweza kusomwa kwa sasa, kwa hiyo ufadhili wake haupo hapa",
+      "outOfDate": "Ilipaswa kusomwa tena kufikia sasa, kwa hiyo takwimu zinaweza kuwa za zamani.",
+      "github": "Hazina za msimbo za umma bila nakala (fork): commit na matoleo",
+      "repositoriesNotRead": "{count, plural, one {Hazina # ya msimbo bado haijasomwa} other {Hazina # za msimbo bado hazijasomwa}}",
+      "leaderboard": "Orodha ya viwango vya programu, siku {days, number}",
+      "leaderboardAbout": "Miamala na nafasi ya kila programu",
+      "generated": "Takwimu za {source} za {date}"
     }
   },
   "entityRecord": {
@@ -5369,6 +5646,9 @@
       "action_untied": "Hatua ya utawala “<value>{title}</value>” haihusishwi tena na shirika hili. Sababu: “<value>{reason}</value>”",
       "drep_linked": "DRep <value>{drepId}</value> ameunganishwa na shirika hili",
       "drep_unlinked": "DRep <value>{drepId}</value> haunganishwi tena na shirika hili. Sababu: “<value>{reason}</value>”",
+      "work_added": "<value>{work}</value> imeongezwa kwenye kazi zilizofanywa",
+      "work_linked": "<value>{work}</value> imeunganishwa na ufadhili “<value>{award}</value>”",
+      "work_unlinked": "<value>{work}</value> haijaunganishwa tena na ufadhili “<value>{award}</value>”",
       "manager_removed": "Msimamizi ameondolewa na Lido Nation",
       "manager_stopped": "Msimamizi ameacha kusimamia wasifu",
       "last_manager_stopped": "Msimamizi wa mwisho ameacha kusimamia wasifu: haujadaiwa",
@@ -7255,6 +7535,47 @@
     "loadFailed": "Hatukuweza kupakia maombi yako",
     "retry": "Jaribu tena"
   },
+  "entityWorkRequest": {
+    "title": "Pendekeza kazi au ripoti kiungo kisicho sahihi",
+    "intro": "Mtu wa Lido Nation hukagua unachotuma kuhusu {entity} kabla ya chochote kubadilika.",
+    "topic": "Ungependa kutuambia nini?",
+    "suggest": "Kuna kazi inayokosekana",
+    "report": "Kiungo cha ufadhili si sahihi",
+    "workKind": "Nini kinakosekana?",
+    "repository": "Hazina ya msimbo",
+    "app": "Programu",
+    "address": "Anwani yake kwenye GitHub",
+    "addressHint": "Kwa mfano https://github.com/owner/name",
+    "addressError": "Tumia anwani ya hazina ya umma ya msimbo kwenye GitHub, kama vile https://github.com/owner/name.",
+    "name": "Jina lake kwenye orodha ya cardano.org",
+    "nameHint": "Ni programu zilizo kwenye orodha hiyo pekee zinazoweza kuonyeshwa hapa.",
+    "nameError": "Andika jina la programu.",
+    "award": "Ufadhili",
+    "noAward": "Hakuna ufadhili, au sina uhakika",
+    "link": "Kiungo kisicho sahihi",
+    "chooseLink": "Chagua kiungo",
+    "linkError": "Chagua kiungo kisicho sahihi.",
+    "linkOption": "{work}: {award}",
+    "organisation": "{name} (shirika zima)",
+    "evidenceUrl": "Ukurasa wa umma unaothibitisha",
+    "evidenceUrlError": "Tumia anwani ya https:// isiyo na jina la mtumiaji wala nenosiri.",
+    "send": "Tuma",
+    "sending": "Inatuma…",
+    "cancel": "Ghairi",
+    "done": "Nimemaliza",
+    "sent": "Ombi limetumwa",
+    "sentBody": "Mtu wa Lido Nation atalikagua. Ukurasa wa {entity} hautabadilika hadi hapo, na utajulishwa matokeo yoyote yale.",
+    "failedTitle": "Hatukuweza kutuma ombi lako",
+    "failedBody": "Hakuna kilichotumwa. Ulichoandika kimehifadhiwa hapa. Subiri dakika moja kisha ujaribu tena.",
+    "conflictTitle": "Hakuna cha kutuma",
+    "conflictBody": "Tayari imerekodiwa au inasubiri kukaguliwa, au rekodi imebadilika. Pakia ukurasa upya uone kilichopo sasa.",
+    "repositoryNotFoundTitle": "Hazina ya msimbo haikupatikana",
+    "repositoryNotFoundBody": "GitHub haina hazina ya umma ya msimbo kwenye anwani hii. Angalia anwani, na kwamba hazina hiyo si ya faragha.",
+    "appNotFoundTitle": "Programu haikupatikana",
+    "appNotFoundBody": "Orodha ya cardano.org haina programu yenye jina hili. Liandike kama lilivyo kwenye orodha.",
+    "checkTitle": "Angalia sehemu za fomu",
+    "checkBody": "Hakuna kilichotumwa. Angalia sehemu zilizo hapa chini."
+  },
   "drepRegistration": {
     "title": "Jisajili kama DRep",
     "home": "Mwanzo",
@@ -7977,6 +8298,7 @@
       "constitution": "Katiba",
       "actionTypes": "Aina za hatua za utawala",
       "aiAgents": "Mawakala wa AI",
+      "api": "API",
       "votingCenter": "Kituo cha Kupiga Kura",
       "vote": "Piga kura",
       "record": "Rekodi ya upigaji kura",
@@ -8008,6 +8330,7 @@
       "constitution": "Kanuni zinazotumika",
       "actionTypes": "Kila aina hufanya nini na nani hupiga kura",
       "aiAgents": "Unganisha Claude, ChatGPT na nyingine",
+      "api": "Data ya utawala kwa programu yako",
       "votingCenter": "Kura zako mahali pamoja",
       "writeNote": "Chapisha kwa waliokukabidhi kura",
       "claimProfile": "Dai na ueleze DRep yako",
@@ -8500,7 +8823,167 @@
         "address": "Ili kutekeleza kikomo, tunahifadhi anwani yako ya IP kwa umbo lililofichwa kwa sekunde {seconds, number}. Upangishaji wetu pia hurekodi anwani ya IP na wakati wa kila ombi, kama ilivyo kwa kila ukurasa, na hufuta rekodi hiyo baada ya muda maalum.",
         "app": "Programu yako ya AI huona mazungumzo yako yote. Sera ya faragha ya mtengenezaji wake ndiyo inayotumika kwa hilo."
       }
+    },
+    "api": "Unatengeneza programu yako mwenyewe? Soma data hiyo hiyo kwa <link>API ya 1694.io</link>."
+  },
+  "apiDocsPage": {
+    "title": "API ya 1694.io",
+    "lead": "Soma data ya utawala wa Cardano kutoka 1694.io katika programu yako mwenyewe. Ni bure, na huhitaji ufunguo.",
+    "home": "Mwanzo",
+    "learn": "Jifunze",
+    "off": {
+      "title": "API imezimwa kwa sasa",
+      "body": "Haijibu ikiwa imezimwa. Orodha ya endpoint itarudi itakapowashwa tena."
+    },
+    "first": {
+      "title": "Ombi lako la kwanza",
+      "address": "Kila anwani huanza na <code>{base}</code>. Huhitaji ufunguo wala akaunti."
+    },
+    "browser": {
+      "title": "Maombi kutoka kwenye kivinjari",
+      "any": "Tovuti yoyote inaweza kuita API kutoka kwenye kivinjari. Vidakuzi havitumiki kamwe, kwa hiyo usiweke <code>credentials</code>.",
+      "script": "Kutoka kwenye seva au skripti, tuma <code>User-Agent</code> inayotaja programu yako. Baadhi ya zile za kawaida hukataliwa."
+    },
+    "limits": {
+      "title": "Mipaka",
+      "rate": "Kila anwani ya IP inaweza kutuma maombi {burst, number} ndani ya sekunde {seconds, number}, na {day, number} ndani ya saa {hours, number}. Majibu huonyesha yaliyobaki katika <code>RateLimit</code>.",
+      "over": "Ukizidi kikomo, jibu ni <code>429</code>. Subiri idadi ya sekunde iliyo katika <code>Retry-After</code>, kisha ujaribu tena."
+    },
+    "cache": {
+      "title": "Hifadhi nakala",
+      "keep": "Hifadhi kila jibu kwa muda ambao <code>Cache-Control</code> inasema.",
+      "again": "Kisha rudisha <code>ETag</code> yake kama <code>If-None-Match</code>. Ikiwa hakuna kilichobadilika, utapata <code>304</code> fupi. Bado inahesabiwa kama ombi."
+    },
+    "paging": {
+      "title": "Kurasa na makosa",
+      "pages": "Orodha hupokea <code>page</code> na <code>pageSize</code>.",
+      "errors": "Kosa lina <code>statusCode</code> na <code>message</code>. Ikiwa ingizo limekataliwa, <code>issues</code> husema ni lipi."
+    },
+    "fresh": {
+      "title": "Data ni ya karibuni kiasi gani",
+      "updated": "<code>freshness.updatedAt</code> husema ni lini tulisoma data mara ya mwisho. <code>stale</code> ni kweli ikiwa data iko nyuma ya mnyororo kwa zaidi ya epoki mbili."
+    },
+    "values": {
+      "title": "Maana ya thamani",
+      "units": "Kiasi katika sehemu zinazoishia na <code>Lovelace</code> ni maandishi, kwa lovelace. Tarehe ni za UTC.",
+      "untrusted": "DRep, wapiga kura na waandishi ndio huandika majina, vichwa na sababu. Mtu yeyote anaweza kuandika chochote hapo, kwa hiyo usiyaamini maandishi hayo moja kwa moja."
+    },
+    "stake": {
+      "title": "Anwani za stake",
+      "body": "Huwezi kutafuta anwani ya stake, na majibu hayana anwani hiyo kamwe."
+    },
+    "terms": {
+      "title": "Kutumia data",
+      "beta": "API iko katika toleo la beta.",
+      "credit": "Tafadhali itaje 1694.io kama chanzo, pamoja na <link>kiungo cha tovuti</link>.",
+      "scope": "Ni <code>/v1</code> pekee inayotegemezwa. Anwani nyingine kwenye mwenyeji huyo ni za programu yetu na zinaweza kubadilika wakati wowote.",
+      "notice": "Tunatoa taarifa siku 90 kabla ya mabadiliko yanayoweza kuvuruga programu yako. Sehemu mpya zinaweza kuongezwa wakati wowote, kwa hiyo puuza zile usizozijua."
+    },
+    "changelog": {
+      "title": "Kumbukumbu ya mabadiliko",
+      "about": "Mabadiliko, na taarifa kabla ya yale yasiyooana, huorodheshwa hapa.",
+      "first": "Toleo {version}: toleo la kwanza."
+    },
+    "examples": {
+      "request": "Mfano wa ombi",
+      "language": "Lugha",
+      "copy": "Nakili",
+      "copied": "Imenakiliwa",
+      "answer": "Mfano wa jibu",
+      "unchanged": "Uliza tena bila nakala mpya",
+      "overLimit": "Ukizidi kikomo",
+      "document": "API nzima kama faili ya OpenAPI"
+    },
+    "reference": {
+      "loading": "Inapakia endpoint…",
+      "failed": {
+        "title": "Endpoint hazikupakia",
+        "body": "Utangulizi bado unatumika. Kagua muunganisho wako na ujaribu tena.",
+        "retry": "Jaribu tena"
+      },
+      "filter": {
+        "label": "Tafuta endpoint",
+        "found": "{count, plural, =0 {Hakuna endpoint inayolingana.} one {Endpoint # inalingana.} other {Endpoint # zinalingana.}}"
+      }
+    },
+    "tryIt": {
+      "title": "Ijaribu",
+      "send": "Tuma ombi",
+      "again": "Tuma tena",
+      "unset": "Haijawekwa",
+      "status": "Hali {status}",
+      "left": "{count, plural, one {Limebaki ombi #} other {Yamebaki maombi #}}",
+      "answer": "Jibu",
+      "answered": "API imejibu kwa hali {status}.",
+      "wait": {
+        "limit": "Umefikia kikomo",
+        "busy": "API ina shughuli nyingi",
+        "over": "Unaweza kutuma tena.",
+        "seconds": "{seconds, plural, one {Unaweza kutuma tena baada ya sekunde #.} other {Unaweza kutuma tena baada ya sekunde #.}}",
+        "minutes": "{minutes, plural, one {Unaweza kutuma tena baada ya dakika #.} other {Unaweza kutuma tena baada ya dakika #.}}"
+      },
+      "failed": {
+        "title": "Hakuna jibu",
+        "body": "API haikufikiwa. Kagua muunganisho wako na ujaribu tena."
+      }
     }
+  },
+  "offlinePage": {
+    "title": "1694.io haipatikani",
+    "body": "Angalia muunganisho wako wa intaneti, kisha ujaribu tena.",
+    "retry": "Jaribu tena",
+    "saved": "Tazama ulivyohifadhi kwa matumizi nje ya mtandao"
+  },
+  "appNotices": {
+    "offlineTitle": "Hauko mtandaoni",
+    "offlineBody": "Unachokiona huenda kimepitwa na wakati, na baadhi ya mambo hayatafanya kazi hadi uunganishwe tena.",
+    "updateTitle": "Toleo jipya linapatikana",
+    "updateBody": "Pakia ukurasa upya ili ulitumie.",
+    "reload": "Pakia ukurasa upya",
+    "later": "Baadaye",
+    "savedTitle": "Ilihifadhiwa {time}",
+    "savedBody": "Unasoma nakala iliyohifadhiwa kwenye kifaa hiki.",
+    "savedOld": "Huenda imepitwa na wakati.",
+    "savedHidden": "Kura, kiasi cha fedha na takwimu nyingine ni za zamani mno kuonyeshwa. Unganisha mtandao ili kuzisasisha.",
+    "savedStale": "Baadhi ya takwimu zilikuwa tayari zimepitwa na wakati zilipohifadhiwa.",
+    "savedUpdate": "Sasisha",
+    "savedUpdateFailed": "Bado hakuna muunganisho. Jaribu tena baadaye.",
+    "needsConnection": "Inahitaji muunganisho"
+  },
+  "savedItems": {
+    "title": "Zilizohifadhiwa kwa matumizi nje ya mtandao",
+    "intro": "Mapendekezo na DReps uliochagua kuweka kwenye kifaa hiki. Unaweza kuyasoma bila muunganisho.",
+    "save": "Hifadhi usome nje ya mtandao",
+    "savingStart": "Inahifadhi…",
+    "saving": "Imehifadhi {done} kati ya {total}…",
+    "saveAgain": "Hifadhi tena",
+    "tryAgain": "Jaribu tena",
+    "savedAt": "Ilihifadhiwa kwa matumizi nje ya mtandao {time}",
+    "missing": "Baadhi ya sababu za kura hazikuweza kusomwa kutoka tovuti za waandishi wake, kwa hiyo hazimo kwenye nakala hii.",
+    "gone": "Nakala haipo tena kwenye kifaa hiki. Huenda tovuti ilisasishwa, nakala ilikuwa ya zamani mno, au kivinjari chako kiliifuta.",
+    "seeAll": "Tazama vyote ulivyohifadhi",
+    "update": "Sasisha",
+    "updateItem": "Sasisha {title}",
+    "remove": "Ondoa",
+    "removeItem": "Ondoa {title}",
+    "removed": "Imeondolewa kwenye kifaa hiki.",
+    "removeFailed": "Haikuweza kuondolewa. Jaribu tena.",
+    "proposal": "Pendekezo",
+    "drep": "DRep",
+    "failed": "Sehemu ya ukurasa huu haikuweza kuhifadhiwa, kwa hiyo bado hauwezi kusomwa nje ya mtandao. Angalia muunganisho wako kisha ujaribu tena.",
+    "earlierKept": "Nakala ya awali bado ipo.",
+    "full": "Hakuna nafasi ya kutosha kwenye kifaa hiki. Ondoa kurasa zilizohifadhiwa au ongeza nafasi, kisha ujaribu tena.",
+    "blocked": "Kivinjari chako hakiruhusu tovuti hii kuhifadhi kurasa. Madirisha ya faragha na baadhi ya mipangilio ya faragha huzuia hilo.",
+    "release": "Toleo jipya la tovuti linapatikana. Pakia ukurasa upya na ukubali toleo jipya, kisha uhifadhi tena.",
+    "blockedTitle": "Hakuna kinachoweza kuhifadhiwa hapa",
+    "emptyTitle": "Bado hujahifadhi chochote",
+    "emptyBody": "Fungua pendekezo au DRep kisha uchague “Hifadhi usome nje ya mtandao”.",
+    "clearedTitle": "Kivinjari chako kilifuta kurasa ulizohifadhi",
+    "clearedBody": "Vivinjari vinaweza kufanya hivi nafasi inapopungua. Fungua pendekezo au DRep ili kuihifadhi tena.",
+    "removeAll": "Ondoa vyote",
+    "removeAllTitle": "Uondoe kurasa zote zilizohifadhiwa?",
+    "removeAllBody": "Hii inafuta kila ukurasa uliowekwa kwenye kifaa hiki, pamoja na kurasa ulizotembelea tu. Rasimu zako zinabaki.",
+    "cancel": "Ghairi"
   },
   "fundingFigures": {
     "requested": "Kilichoombwa",

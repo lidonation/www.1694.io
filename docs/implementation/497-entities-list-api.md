@@ -11,8 +11,8 @@ additional guides; checked-in specs and the explicit ticket supply the contract.
 
 - R1: Public `GET /entities`; trimmed case-insensitive names-only literal substring
   `q`, seven stored kind values, `profile=claimed|unclaimed`, safe positive page.
-  AND filters, fixed24. Invalid known values yield field-addressed Zod400s;
-  unknown keys strip, including pageSize/sort, per backend validation convention.
+  AND filters, 24 rows unless `limit` says otherwise. Invalid known values yield field-addressed Zod400s;
+  unknown keys strip, including pageSize, per backend validation convention.
 - R2: Case-folded C-collation name order then immutable id. Both totalEntities
   (named, listable entities before filtering) and totalItems (after), currentPage,
   itemsPerPage, totalPages.
@@ -32,6 +32,25 @@ additional guides; checked-in specs and the explicit ticket supply the contract.
   uses it: all ada, then USD and USDM together, then a true zero.
   Catalyst and treasury reads are held in memory and refreshed behind the answer (15 and 5
   minutes). A page waits two seconds at most for Catalyst amounts never read.
+- R4a: Each row also has the columns of the directory table (#912, [spec](../specs/911-entity-directory-views.md)).
+
+  | Field | Meaning |
+  | --- | --- |
+  | `paidTotals` | Paid out so far, in the shape of `awardedTotals`: treasury payments, USDM agreements and what Catalyst projects received. A `0` is there only when every figure behind it is published |
+  | `fundingSources` | The sources with at least one award, in the order of `AWARD_SOURCES` |
+  | `unavailableSources` | Sources that could not be read, so the other award figures leave them out. Absent when all were read |
+  | `awardsCount` | How many awards the entity's own list has (`GET /entities/:slug/awards`) |
+  | `lastAwardDate` | The newest published award date, or null. Never a guess |
+  | `actionsReceivedCount`, `actionsAdministeredCount` | The two parts of `governanceActionsCount` |
+
+  A funding group has only the two action counts; the rest is on its group page.
+- R4b: `sort` is `awarded` (default), `paid`, `last-award`, `name`, `proposals`,
+  `off-chain-proposals`, `received` or `administered`. `dir` is `asc` or `desc`; without it a name
+  starts at A and everything else with the most. Rows without a value come last both ways. `currency` (default `ADA`) picks the one
+  currency that `awarded` and `paid` compare, spelled as in the totals (`USDM`, not `usdm`). `proposals` still adds governance actions and
+  off-chain proposals, as before; `off-chain-proposals` counts only `offChainProposalsCount`, the
+  table's Proposals column (#913). `limit` is 1 to 100, 24 by default. An invalid `dir`, `currency`
+  or `limit` answers 400. The number of reads does not grow with the rows.
 - R5: Oldest public-record observation date across the directory, never import or
   request time, unaffected by filters or entity-authored edits. Reuse actionFreshness
   and its >2 observed epochs rule. The historical record has no epoch; stale is

@@ -2,9 +2,13 @@ import { expect, test, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   deleteItem: vi.fn(() => Promise.reject(new Error('blocked'))),
   clearLegacyDrafts: vi.fn(async () => undefined),
+  removeExpiredTextDrafts: vi.fn(async () => undefined),
 }));
 vi.mock('@/lib/profileDraft', () => ({
   clearLegacyProfileDrafts: mocks.clearLegacyDrafts,
+}));
+vi.mock('@/lib/textDraft', () => ({
+  removeExpiredTextDrafts: mocks.removeExpiredTextDrafts,
 }));
 vi.mock('@/lib/indexedDb', () => ({
   deleteItemFromIndexedDB: mocks.deleteItem,
@@ -26,8 +30,10 @@ test('removes a retired reusable login file left in the browser', async () => {
   expect(Object.values(AuthMethod)).not.toContain('login_file');
 });
 
-test('discards drafts from before 2.0 when the site loads', () => {
+test('discards drafts from before 2.0, and expired ones, when the site loads', () => {
   mocks.clearLegacyDrafts.mockClear();
+  mocks.removeExpiredTextDrafts.mockClear();
   initializeAuthentication();
   expect(mocks.clearLegacyDrafts).toHaveBeenCalledOnce();
+  expect(mocks.removeExpiredTextDrafts).toHaveBeenCalledOnce();
 });

@@ -11,6 +11,7 @@ import {
 import { Textarea } from '@ui-sdk/react/textarea';
 import { Alert } from '@/components/ui/Alert';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 import { Field } from '@/components/ui/Field';
 import { RadioGroup } from '@/components/ui/RadioGroup';
@@ -267,14 +268,14 @@ export function EntityDispute({
                 {t('required')}
               </p>
               <div className="gap-space-3 flex flex-wrap items-center">
-                <Button
+                <OnlineButton
                   type="submit"
                   data-agent-confirm={t('send')}
                   pending={pending}
                   pendingLabel={t('sending')}
                 >
                   {t('send')}
-                </Button>
+                </OnlineButton>
                 {!pending ? (
                   <Button variant="text" href={entityPath(slug)}>
                     {t('cancel')}

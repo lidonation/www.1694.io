@@ -455,6 +455,7 @@ describe('Explore', () => {
       '/en',
       '/en/voting-center/record',
       '/en/my-donations',
+      '/en/saved',
     ]);
     expect(screen.getByRole('link', { name: 'Open Pulse' })).toBeVisible();
     await key('Escape');

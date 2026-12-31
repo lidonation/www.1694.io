@@ -18,9 +18,10 @@ import {
   createTreasuryTables,
   loadTreasuryLedger,
 } from '../../test/treasury-ledger';
-import type {
-  GatewayAction,
-  GatewayActions,
+import {
+  mapBounded,
+  type GatewayAction,
+  type GatewayActions,
 } from '../governance/gateway-actions';
 import { FundingGroups1796175000000 } from '../migrations/1796175000000-FundingGroups';
 import { CycleProposalLists1796202000000 } from '../migrations/1796202000000-CycleProposalLists';
@@ -43,6 +44,7 @@ import enactedWithdrawals from '../treasury-matches/data/enacted-withdrawals-202
 import { upstreamProposalSchema } from './catalyst-proposals.contract';
 import type { CatalystProposalsService } from './catalyst-proposals.service';
 import v3 from './data/public-record-2026-12-21-v3.json';
+import { hasCatalystProposals } from './catalyst-groups';
 import { GROUP_SOURCES } from './entity-awards';
 import type { EntityAwards } from './entity-awards.contract';
 import { EntityAwardsService } from './entity-awards.service';
@@ -104,15 +106,17 @@ describe.skipIf(!url)('awards of an entity from every source', () => {
         ]),
       ),
   };
-  const catalyst = { readRows: vi.fn() };
-  const read = async (slug: string) => {
-    const result = await new EntityAwardsService(
-      db,
+  const catalyst = { readRows: vi.fn(), known: vi.fn() };
+  const awardsService = (database: Pick<DataSource, 'query'> = db) =>
+    new EntityAwardsService(
+      database as DataSource,
       new ConfigService({ CARDANO_NETWORK: 'mainnet' }),
       { getChainEpoch: () => Promise.resolve(701) } as never,
       gateway as unknown as GatewayActions,
       catalyst as unknown as CatalystProposalsService,
-    ).read(slug);
+    );
+  const read = async (slug: string) => {
+    const result = await awardsService().read(slug);
     if (!('kind' in result) || result.kind !== 'awards')
       throw new Error(`${slug} has no list of awards`);
     return result;
@@ -176,6 +180,13 @@ describe.skipIf(!url)('awards of an entity from every source', () => {
         readAt: '2026-12-28T12:00:00.000Z',
       }),
     );
+    catalyst.known.mockImplementation(async (slugs: string[]) => {
+      const linked = slugs.filter(hasCatalystProposals);
+      const rows = await Promise.all(
+        linked.map((slug) => catalyst.readRows(slug) as Promise<unknown>),
+      );
+      return new Map(linked.map((slug, i) => [slug, rows[i]]));
+    });
   });
   afterAll(async () => {
     if (db?.isInitialized) await db.destroy();
@@ -406,6 +417,186 @@ describe.skipIf(!url)('awards of an entity from every source', () => {
     expect(groups.map(({ source }) => source).sort()).toEqual(
       Object.keys(GROUP_SOURCES).sort(),
     );
+  });
+
+  describe('summaries for the directory', () => {
+    const entities = (where = 'true') =>
+      db.query<{ id: string; slug: string }[]>(
+        `SELECT id,slug FROM entities e WHERE ${where}
+           AND NOT EXISTS (SELECT 1 FROM entity_groups g WHERE g.entity_id=e.id) ORDER BY slug`,
+      );
+    const summary = async (slug: string, service = awardsService()) => {
+      const [entity] = await entities(`slug='${slug}'`);
+      return (await service.summaries([entity])).get(entity.id);
+    };
+
+    it('says the same as the own list of awards of every entity', async () => {
+      const all = await entities();
+      expect(all.length).toBeGreaterThan(50);
+      const summaries = await awardsService().summaries(all);
+      const lists = await mapBounded(all, ({ slug }) => read(slug));
+      const named = ({ sources }: (typeof lists)[number], state: string) =>
+        sources.flatMap(({ source, availability }) =>
+          availability === state ? [source] : [],
+        );
+      expect(all.map(({ id, slug }) => [slug, summaries.get(id)])).toEqual(
+        all.map(({ slug }, i) => [
+          slug,
+          {
+            sources: named(lists[i], 'read'),
+            count: lists[i].awards.length,
+            lastAwardDate: lists[i].awards[0]?.date ?? null,
+            unavailable: named(lists[i], 'unavailable'),
+          },
+        ]),
+      );
+    });
+
+    it('gives no date when only undated awards are known', async () => {
+      await db.query(
+        `INSERT INTO entities(id,slug,kind) VALUES('ent_undated','undated','company');
+         INSERT INTO entity_slugs(slug,entity_id) VALUES('undated','ent_undated');
+         INSERT INTO entity_proposals(entity_id,network,proposal_source,proposal_id,basis,recorded_on,evidence)
+           SELECT 'ent_undated',network,proposal_source,proposal_id,basis,recorded_on,evidence FROM entity_proposals
+           WHERE proposal_source='alphagrowth' ORDER BY proposal_id LIMIT 1`,
+      );
+      await expect(summary('undated')).resolves.toEqual({
+        sources: ['alphagrowth'],
+        count: 1,
+        lastAwardDate: null,
+        unavailable: [],
+      });
+    });
+
+    it('reads as much for one entity as for all of them', async () => {
+      const all = await entities();
+      const calls = async (of: typeof all) => {
+        const query = vi.fn((sql: string, args?: unknown[]) =>
+          db.query<unknown>(sql, args),
+        );
+        gateway.byIds.mockClear();
+        catalyst.known.mockClear();
+        await awardsService({ query } as never).summaries(of);
+        return [query, gateway.byIds, catalyst.known].map(
+          (mock) => mock.mock.calls.length,
+        );
+      };
+      const one = await calls(all.filter(({ slug }) => slug === 'txpipe'));
+      expect(await calls(all)).toEqual(one);
+    });
+
+    it('does not ask the chain again for a withdrawal it knows is enacted', async () => {
+      const service = awardsService();
+      const first = await summary('txpipe', service);
+      gateway.byIds.mockClear();
+      expect(await summary('txpipe', service)).toEqual(first);
+      expect(gateway.byIds).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ['Catalyst Explorer', 'project-catalyst'],
+      ['the chain', 'cardano-treasury'],
+    ])('with %s down, names it and gives the rest', async (_, down) => {
+      if (down === 'project-catalyst')
+        catalyst.known.mockResolvedValueOnce(new Map([['txpipe', null]]));
+      else gateway.byIds.mockRejectedValueOnce(new Error('down'));
+      const result = await summary('txpipe');
+      expect(result.unavailable).toEqual([down]);
+      expect(result.sources).toHaveLength(2);
+      expect(result.sources).not.toContain(down);
+      expect(result.count).toBeGreaterThan(0);
+    });
+
+    it('names the treasury when the chain cannot say on which day it paid', async () => {
+      vi.spyOn(gateway, 'epochBounds').mockResolvedValueOnce(new Map());
+      await expect(summary('txpipe')).resolves.toMatchObject({
+        unavailable: ['cardano-treasury'],
+        lastAwardDate: null,
+      });
+    });
+
+    it('names the treasury when an action it must look up again cannot be read', async () => {
+      const midgard =
+        '8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#0';
+      actions = [treasuryAction(midgard, null)];
+      const service = awardsService();
+      const tied = [{ id: 'ent_pending', slug: 'pending' }];
+      await db.query(
+        `INSERT INTO entities(id,slug,kind) VALUES('ent_pending','pending','company');
+         INSERT INTO entity_slugs(slug,entity_id) VALUES('pending','ent_pending')`,
+      );
+      await db.query(
+        `INSERT INTO entity_governance_actions(entity_id,network,action_ref,basis,recorded_on,evidence)
+         VALUES('ent_pending','mainnet',$1,'public_record','2026-12-28','Fixture')`,
+        [midgard],
+      );
+      const pending = async () =>
+        (await service.summaries(tied)).get('ent_pending');
+      const now = Date.now();
+      const clock = vi.spyOn(Date, 'now').mockReturnValue(now);
+      try {
+        expect(await pending()).toMatchObject({ count: 0, unavailable: [] });
+        gateway.byIds.mockRejectedValueOnce(new Error('down'));
+        clock.mockReturnValue(now + 5 * 60_000);
+        expect(await pending()).toMatchObject({
+          count: 0,
+          unavailable: ['cardano-treasury'],
+        });
+        actions = [treasuryAction(midgard)];
+        expect(await pending()).toMatchObject({
+          count: 1,
+          lastAwardDate: '2026-01-15',
+          unavailable: [],
+        });
+      } finally {
+        clock.mockRestore();
+      }
+    });
+
+    it('says which withdrawal the chain does not have', async () => {
+      actions = [];
+      const warn = vi.spyOn(Logger.prototype, 'warn').mockReturnValue();
+      try {
+        await expect(summary('opshin')).resolves.toMatchObject({
+          unavailable: ['cardano-treasury'],
+        });
+        expect(warn).toHaveBeenCalledExactlyOnceWith(
+          expect.stringMatching(
+            /opshin: the chain does not have [a-f0-9]{64}#/,
+          ),
+        );
+      } finally {
+        warn.mockRestore();
+      }
+    });
+
+    it('keeps the broken record of one entity away from the others', async () => {
+      await db.query(
+        `INSERT INTO entity_proposals(entity_id,network,proposal_source,proposal_id,basis,recorded_on,evidence)
+         VALUES('ent_wachsman','mainnet','alphagrowth','no-such-grant','public_record','2026-12-28','Fixture'),
+           ('ent_wachsman','mainnet','amaru','no-such-agreement','public_record','2026-12-28','Fixture')`,
+      );
+      const warn = vi.spyOn(Logger.prototype, 'warn').mockReturnValue();
+      try {
+        const summaries = await awardsService().summaries(
+          await entities(`slug IN ('wachsman','txpipe')`),
+        );
+        expect(summaries.get('ent_wachsman')).toEqual({
+          sources: [],
+          count: 0,
+          lastAwardDate: null,
+          unavailable: ['alphagrowth', 'amaru'],
+        });
+        expect(summaries.get('ent_txpipe').unavailable).toEqual([]);
+        // One line for the page, not one for each row.
+        expect(warn).toHaveBeenCalledOnce();
+      } finally {
+        warn.mockRestore();
+        await db.query(
+          `DELETE FROM entity_proposals WHERE proposal_id LIKE 'no-such-%'`,
+        );
+      }
+    });
   });
 
   it('sends a funding group to its page and an old address on', async () => {

@@ -2,8 +2,15 @@
 import { QUERY_KEYS } from '@/constants/queryKeys';
 import { drepLookupId } from '@/lib/drepLookupId';
 import { getSingleDRepViaVoterId } from '@/services/requests/getSingleDrepViaVoterId';
+import { savedPageTime } from '@/lib/offline/savedView';
 import { useQuery } from '@tanstack/react-query';
 import type { SingleDRep } from '../../types/api';
+
+export const singleDRepQuery = (drepId: string | undefined) => ({
+  queryKey: [QUERY_KEYS.getSingleDRepKey, drepId],
+  queryFn: async (): Promise<SingleDRep> =>
+    getSingleDRepViaVoterId(drepLookupId(drepId)),
+});
 
 export const useGetSingleDRepQuery = (
   drepId?: string,
@@ -11,13 +18,10 @@ export const useGetSingleDRepQuery = (
   initialData?: SingleDRep,
 ) => {
   const { data, isLoading, isFetching, refetch, error } = useQuery({
-    queryKey: [QUERY_KEYS.getSingleDRepKey, drepId],
-    queryFn: async () => {
-      const lookupId = drepLookupId(drepId);
-      return await getSingleDRepViaVoterId(lookupId);
-    },
+    ...singleDRepQuery(drepId),
     enabled: !!drepId,
     initialData,
+    initialDataUpdatedAt: savedPageTime,
     refetchOnWindowFocus: false,
   });
 

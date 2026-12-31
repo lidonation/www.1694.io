@@ -52,6 +52,34 @@ export const proposalPollTallySchema = z.object({
 export type ProposalPollTally = z.infer<typeof proposalPollTallySchema>;
 export const isNoPollError = (error: unknown) =>
   isAxiosError(error) && error.response?.status === 404;
+export const proposalPollTallyQuery = (
+  proposalId: string | undefined,
+  source?: 'ekklesia',
+) => ({
+  queryKey: [
+    QUERY_KEYS.proposalPollTally,
+    proposalId,
+    ...(source ? [source] : []),
+  ],
+  queryFn: async ({ signal }: { signal: AbortSignal }) => {
+    const result = (
+      source === 'ekklesia' ? ekklesiaTallySchema : proposalPollTallySchema
+    ).parse(
+      (
+        await axiosInstance.get(
+          `/actions-proposals/${encodeURIComponent(proposalId)}/poll/tally`,
+          { signal },
+        )
+      ).data,
+    );
+    if (result.state === 'final' && !result.snapshot)
+      throw new Error('Final poll result has no snapshot');
+    if (result.proposalId !== proposalId)
+      throw new Error('Poll proposal identity mismatch');
+    return result;
+  },
+});
+
 export function useProposalPollTally(
   proposalId: string | undefined,
 ): UseQueryResult<ProposalPollTally>;
@@ -64,28 +92,7 @@ export function useProposalPollTally(
   source?: 'ekklesia',
 ) {
   return useQuery({
-    queryKey: [
-      QUERY_KEYS.proposalPollTally,
-      proposalId,
-      ...(source ? [source] : []),
-    ],
-    queryFn: async ({ signal }) => {
-      const result = (
-        source === 'ekklesia' ? ekklesiaTallySchema : proposalPollTallySchema
-      ).parse(
-        (
-          await axiosInstance.get(
-            `/actions-proposals/${encodeURIComponent(proposalId)}/poll/tally`,
-            { signal },
-          )
-        ).data,
-      );
-      if (result.state === 'final' && !result.snapshot)
-        throw new Error('Final poll result has no snapshot');
-      if (result.proposalId !== proposalId)
-        throw new Error('Poll proposal identity mismatch');
-      return result;
-    },
+    ...proposalPollTallyQuery(proposalId, source),
     enabled: !!proposalId,
     staleTime: 0,
     // A 404 means the proposal has no poll; retrying only delays that answer.

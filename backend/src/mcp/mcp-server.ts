@@ -7,6 +7,7 @@ import {
   type Tool,
 } from '@modelcontextprotocol/server';
 import { version } from '../../package.json';
+import { placeOf } from '../common/error-place';
 import {
   catalogue,
   inputJsonSchema,
@@ -45,13 +46,6 @@ const failed = (message: string): CallToolResult => ({
   isError: true,
   content: [{ type: 'text', text: message }],
 });
-
-function placeOf(error: unknown): string {
-  if (!(error instanceof Error)) return 'not an error';
-  const frames =
-    error.stack?.replace(error.message, '').match(/^ {4}at .*$/gm) ?? [];
-  return [error.constructor.name, ...frames].join('\n');
-}
 
 async function callTool(
   tool: AgentTool,

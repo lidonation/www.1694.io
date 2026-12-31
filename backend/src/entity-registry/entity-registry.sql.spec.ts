@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import 'reflect-metadata';
 import { beforeAll, afterAll, describe, it, expect } from 'vitest';
 import { DataSource, type MigrationInterface } from 'typeorm';
@@ -16,7 +17,9 @@ import { EntityCatalogueV31797001111000 } from '../migrations/1797001111000-Enti
 import { EntityCatalogueLogos1797001112000 } from '../migrations/1797001112000-EntityCatalogueLogos';
 import { EntityDRepLinks1798200838000 } from '../migrations/1798200838000-EntityDRepLinks';
 import { EntityDRepCatalogue1798200839000 } from '../migrations/1798200839000-EntityDRepCatalogue';
-import { readDRepEntity } from './entity-attribution.reader';
+import { OrionFundEntity1798570800000 } from '../migrations/1798570800000-OrionFundEntity';
+import { DraperDragonLogo1798574400000 } from '../migrations/1798574400000-DraperDragonLogo';
+import { readActionEntity, readDRepEntity } from './entity-attribution.reader';
 import { ENTITY_ACTIONS_SQL } from './entity-profile.sql';
 
 const databaseUrl =
@@ -720,6 +723,53 @@ describe.skipIf(!databaseUrl)('entity registry PostgreSQL', () => {
     } finally {
       await r.release();
     }
+  });
+  it('gives the Orion Fund action to Draper Dragon and leaves the Cardano Foundation as its administrator', async () => {
+    const action =
+      '8807e3cee3be5647742c329c1dea242f0c1c29b8ad050e15169e3b0302fcbfd6#0';
+    const ties = () =>
+      db.query(
+        `SELECT entity_id,role FROM entity_governance_actions
+        WHERE network='mainnet' AND action_ref=$1 ORDER BY entity_id`,
+        [action],
+      );
+    const others = () =>
+      db.query(
+        `SELECT action_ref,role,basis FROM entity_governance_actions
+        WHERE entity_id='ent_cardano_foundation' AND action_ref<>$1 ORDER BY action_ref`,
+        [action],
+      );
+    await runInTransaction(new EntityCatalogueV31797001111000());
+    expect((await readActionEntity(db, 'mainnet', action))?.slug).toBe(
+      'cardano-foundation',
+    );
+    const before = await others();
+
+    for (let run = 0; run < 2; run++) {
+      await runInTransaction(new OrionFundEntity1798570800000());
+      expect(await ties()).toEqual([
+        { entity_id: 'ent_cardano_foundation', role: 'administrator' },
+        { entity_id: 'ent_draper_dragon', role: 'recipient' },
+      ]);
+    }
+    expect(await readActionEntity(db, 'mainnet', action)).toMatchObject({
+      slug: 'draper-dragon',
+      name: 'Draper Dragon',
+      tie: { basis: 'public_record', recordedOn: '2026-12-29' },
+    });
+    expect(await others()).toEqual(before);
+
+    const logo = '/images/funding-groups/draper-dragon-0.png';
+    for (let run = 0; run < 2; run++) {
+      await runInTransaction(new DraperDragonLogo1798574400000());
+      expect(
+        await db.query(
+          `SELECT value->>'light' AS light,value->>'dark' AS dark FROM entity_details
+          WHERE entity_id='ent_draper_dragon' AND field='logo'`,
+        ),
+      ).toEqual([{ light: logo, dark: logo }]);
+    }
+    expect(existsSync(`../frontend/public${logo}`)).toBe(true);
   });
   it('reverts only its objects, restoring the pre-existing funding registry', async () => {
     const before: unknown = await db.query(

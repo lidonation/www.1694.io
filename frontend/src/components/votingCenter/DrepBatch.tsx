@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Money, moneyValues } from '@/components/formatting/Money';
 import { readGovernanceIdentity } from '@/auth/governanceSession';
 import { Icon } from '@/components/ui/Icon';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 import { Modal } from '@/components/ui/Modal';
 import { Field } from '@/components/ui/Field';
@@ -797,9 +798,9 @@ export function DrepBatch({
               )}
             </p>
           )}
-          <Button disabled={!editable} onClick={() => void sign()}>
+          <OnlineButton disabled={!editable} onClick={() => void sign()}>
             {t('batch.signAll')}
-          </Button>
+          </OnlineButton>
         </>
       ),
     },
@@ -839,9 +840,9 @@ export function DrepBatch({
       }
       trigger={
         ballotEntries.length ? (
-          <Button variant="primary" disabled={disabled && !review}>
+          <OnlineButton variant="primary" disabled={disabled && !review}>
             {t('ballot.signReview')}
-          </Button>
+          </OnlineButton>
         ) : undefined
       }
     >

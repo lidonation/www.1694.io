@@ -90,3 +90,21 @@ test('matches the backend calendar dates and permissioned local logo paths', () 
     }).data[0].logo,
   ).toEqual({ ...logo, plate: 'light' });
 });
+
+test('reads the table columns of the API, and rows of an older API without them', () => {
+  const columns = {
+    actionsReceivedCount: 1,
+    actionsAdministeredCount: 0,
+    paidTotals: { totals: [{ ticker: 'USDM', amount: '791390.75' }] },
+    fundingSources: ['amaru', 'project-catalyst'],
+    unavailableSources: ['project-catalyst'],
+    lastAwardDate: null,
+  };
+  const read = (extra: object) =>
+    entitiesResponse.parse({ ...page, data: [{ ...row, ...extra }] }).data[0];
+  expect(read(columns)).toMatchObject(columns);
+  expect(read({ lastAwardDate: '2026-12-11' }).lastAwardDate).toBe(
+    '2026-12-11',
+  );
+  expect(read({})).not.toHaveProperty('actionsReceivedCount');
+});

@@ -44,6 +44,9 @@
     "test:poll-response-browser": "node scripts/test-poll-response-browser.mjs",
     "test:production-smoke": "cypress run --browser chrome --config-file cypress.production-smoke.config.ts",
     "test:entities-directory-browser": "node scripts/test-entities-directory-browser.mjs",
+    "test:offline-browser": "node scripts/test-offline-browser.mjs",
+    "test:saved-pages-browser": "node scripts/test-saved-pages-browser.mjs",
+    "test:saved-items-browser": "node scripts/test-saved-items-browser.mjs",
     "test:mbo-directory": "node scripts/test-mbo-directory.mjs"
   },
   "dependencies": {
@@ -61,6 +64,7 @@
     "@mui/material-nextjs": "9.5.0",
     "@noble/ciphers": "2.4.0",
     "@noble/curves": "1.9.7",
+    "@scalar/api-reference": "1.89.0",
     "@tanstack/react-query": "5.108.0",
     "@tiptap/core": "3.35.3",
     "@tiptap/extension-code": "3.35.3",
@@ -101,6 +105,7 @@
     "tlock-js": "0.9.0",
     "unified": "11.0.5",
     "use-debounce": "10.1.1",
+    "vue": "3.5.48",
     "zod": "4.6.7"
   },
   "devDependencies": {

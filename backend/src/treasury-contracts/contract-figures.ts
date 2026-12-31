@@ -1,6 +1,7 @@
 import { bech32 } from 'bech32';
 import { sundaeBudgetUrl } from '../actions-proposals/sundae-project-url';
 import {
+  KNOWN_ASSETS,
   LOVELACE,
   assetOf,
   decimalAmount,
@@ -13,7 +14,7 @@ import type {
 } from './treasury-record.reader';
 
 // Shared with the queue backend; see packages/governance-core/src/treasury.
-export { LOVELACE, assetOf, decimalAmount };
+export { KNOWN_ASSETS, LOVELACE, assetOf, decimalAmount };
 /** Four missed runs of the 15-minute job (#864, "Freshness"). */
 export const STALE_AFTER_MS = 60 * 60 * 1000;
 
@@ -48,7 +49,12 @@ export const readingReason = ({ state }: Reading): string | null =>
   state === 'current' || state === 'stale' ? null : unavailableReasons[state];
 
 export function readingOf(
-  record: Pick<TreasuryRecord, 'tracked' | 'contracts'>,
+  record: Pick<TreasuryRecord, 'tracked'> & {
+    contracts: readonly Pick<
+      TreasuryContract,
+      'instanceId' | 'readAt' | 'readBlock' | 'unbalancedSince'
+    >[];
+  },
   instanceId: string,
 ): Reading {
   const contract = record.contracts.find((c) => c.instanceId === instanceId);

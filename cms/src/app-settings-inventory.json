@@ -42,6 +42,13 @@
     "reason": "Move the MCP server switch, separate from the browser one."
   },
   {
+    "id": "public-api",
+    "owner": "Public web",
+    "scope": "Preview and Mainnet",
+    "status": "live",
+    "reason": "Move the public API switch, beside the MCP one."
+  },
+  {
     "id": "treasury-drep-turnout",
     "owner": "Analytics",
     "scope": "Preview and Mainnet",

@@ -1,3 +1,5 @@
+import { EntityAwardsModule } from '../src/entity-registry/entity-awards.module';
+import { fakeEntityAwardsModule } from './entity-awards.fake';
 import { EntityClaimEnded1796424600000 } from '../src/migrations/1796424600000-EntityClaimEnded';
 import { EntityMessages } from '../src/entity-messages/entity-messages';
 import { EntityMessages1796424300000 } from '../src/migrations/1796424300000-EntityMessages';
@@ -179,6 +181,8 @@ describe.skipIf(!url)('entity edit details HTTP and PostgreSQL', () => {
         { provide: GatewayActions, useValue: gateway },
       ],
     })
+      .overrideModule(EntityAwardsModule)
+      .useModule(fakeEntityAwardsModule())
       .overrideModule(GatewayActionsModule)
       .useModule(fakeGatewayModule(gateway))
       .overrideProvider(PrivateUploadStore)

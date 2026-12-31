@@ -79,6 +79,9 @@ spec:
               value: {{ .Values.backend.mcpServerEnabled | quote }}
             - name: MCP_TRUSTED_PROXIES
               value: {{ .Values.backend.mcpTrustedProxies | quote }}
+            {{- /* The site says whether /v1 is on; these pods never answer it. */}}
+            - name: PUBLIC_API_ENABLED
+              value: {{ .Values.publicApi.switchedOn | quote }}
             {{- include "www-1694.runtimeSettingsEnv" . | nindent 12 }}
             {{- if .Values.backend.adderNotificationsEnabled }}
             - name: ADDER_NETWORK_MAGIC

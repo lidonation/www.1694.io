@@ -18,6 +18,7 @@ import { GovernanceService } from 'src/governance/governance.service';
 import { FundingGroups1796175000000 } from '../migrations/1796175000000-FundingGroups';
 import { EntityRegistry1796400000000 } from '../migrations/1796400000000-EntityRegistry';
 import { EntityMerges1796425500000 } from '../migrations/1796425500000-EntityMerges';
+import { EntityTieRoles1797001008000 } from '../migrations/1797001008000-EntityTieRoles';
 import {
   createValidationTestApp,
   expectValidationError,
@@ -28,6 +29,8 @@ import type {
   EntityUsdmPayments,
 } from './entity-funds.contract';
 import type { CatalystProposalsService } from './catalyst-proposals.service';
+import type { AwardsSummary } from './entity-awards.contract';
+import type { EntityAwardsService } from './entity-awards.service';
 import { EntityFundsService } from './entity-funds.service';
 import { EntitiesController } from './entities.controller';
 import { EntitiesService } from './entities.service';
@@ -76,6 +79,15 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
       );
     },
   );
+  const noAwards: AwardsSummary = {
+    sources: [],
+    count: 0,
+    lastAwardDate: null,
+    unavailable: [],
+  };
+  const readAwards = vi.fn<EntityAwardsService['summaries']>((entities) =>
+    Promise.resolve(new Map(entities.map(({ id }) => [id, noAwards]))),
+  );
   const list = (input: Record<string, unknown> = {}) =>
     service.list(entitiesQuerySchema.parse({ sort: 'name', ...input }));
   const http = () => request(app.getHttpServer() as Server);
@@ -105,12 +117,14 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
     await runner.startTransaction();
     await new EntityRegistry1796400000000().up(runner);
     await new EntityMerges1796425500000().up(runner);
+    await new EntityTieRoles1797001008000().up(runner);
     await runner.commitTransaction();
     service = new EntitiesService(
       { query } as unknown as DataSource,
       { getChainEpoch: epoch } as unknown as GovernanceService,
       { read: readFunds } as unknown as EntityFundsService,
       { funding: readCatalyst } as unknown as CatalystProposalsService,
+      { summaries: readAwards } as unknown as EntityAwardsService,
     );
     app = await createValidationTestApp(EntitiesController, [
       { provide: EntitiesService, useValue: service },
@@ -120,6 +134,7 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
     epoch.mockResolvedValue(100);
     query.mockClear();
     readFunds.mockClear();
+    readAwards.mockClear();
     await runner.startTransaction();
   });
   afterEach(async () => {
@@ -161,8 +176,14 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
       logoAllowed: false,
       logo: null,
       governanceActionsCount: 0,
+      actionsReceivedCount: 0,
+      actionsAdministeredCount: 0,
       offChainProposalsCount: 0,
       awardedTotals: { totals: [] },
+      paidTotals: { totals: [] },
+      fundingSources: [],
+      awardsCount: 0,
+      lastAwardDate: null,
       awarded: { kind: 'not published' },
       catalystGroup: null,
       hasCatalystProposals: false,
@@ -399,6 +420,29 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
       'ent-sort-a',
     ]);
   });
+  it('sorts by off-chain proposals alone, without the governance actions `proposals` adds', async () => {
+    await add('ent_sort_a', 'Sort Alpha');
+    await add('ent_sort_b', 'Sort Bravo');
+    await tieActions('ent_sort_a', 3);
+    await runner.query(
+      `INSERT INTO entity_proposals(entity_id,network,proposal_source,proposal_id,basis,recorded_on,evidence)
+        VALUES('ent_sort_b','mainnet','fixture','1','public_record','2026-12-02','fixture')`,
+    );
+    const order = async (query: Record<string, string>) =>
+      (await list({ q: 'Sort', ...query })).data.map((row) => row.slug);
+    expect(await order({ sort: 'proposals' })).toEqual([
+      'ent-sort-a',
+      'ent-sort-b',
+    ]);
+    expect(await order({ sort: 'off-chain-proposals' })).toEqual([
+      'ent-sort-b',
+      'ent-sort-a',
+    ]);
+    expect(await order({ sort: 'off-chain-proposals', dir: 'asc' })).toEqual([
+      'ent-sort-a',
+      'ent-sort-b',
+    ]);
+  });
   it('adds Project Catalyst to the awarded totals and their order', async () => {
     await add('ent_all_a', 'Every Alpha');
     await add('ent_all_b', 'Every Bravo');
@@ -519,6 +563,255 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
       ['ent-sort-a', paidInUsdm],
     ]);
   });
+  describe('table columns (#912)', () => {
+    const tie = (id: string, ref: string, role: string) =>
+      runner.query(
+        `INSERT INTO entity_governance_actions(entity_id,network,action_ref,basis,recorded_on,evidence,role)
+         VALUES($1,'mainnet',$2,'public_record','2026-12-02','fixture',$3)`,
+        [id, `${ref.repeat(64)}#0`, role],
+      );
+    const slugs = async (input: Record<string, unknown>) =>
+      (await list({ q: 'Tab', ...input })).data.map(({ name }) =>
+        name.slice(4),
+      );
+    const rows = async (...names: string[]) => {
+      for (const name of names)
+        await add(`ent_row_${name.toLowerCase()}`, `Tab ${name}`);
+    };
+    const funds = (
+      awarded: Record<string, string>,
+      paidLovelace?: string,
+    ): EntityFunds => ({
+      kind: 'figures',
+      awarded: { kind: 'not published' },
+      awards: {
+        totals: Object.entries(awarded).map(([ticker, amount]) => ({
+          ticker,
+          amount,
+        })),
+        items: [
+          { kind: 'action', id: 'a', title: null, notCounted: 'unpublished' },
+        ],
+      },
+      distributed: paidLovelace
+        ? {
+            kind: 'amount',
+            amount: paidLovelace,
+            source: { kind: 'on chain', readAt: '2026-12-01' },
+          }
+        : { kind: 'not published' },
+      returned: { kind: 'not published' },
+    });
+    const withFunds = (byName: Record<string, EntityFunds>) =>
+      readFunds.mockResolvedValueOnce(
+        new Map(
+          Object.entries(byName).map(([name, value]) => [
+            `ent_row_${name.toLowerCase()}`,
+            value,
+          ]),
+        ),
+      );
+
+    it('counts an action received apart from one administered', async () => {
+      await rows('A', 'B');
+      await tie('ent_row_a', 'a', 'recipient');
+      await tie('ent_row_a', 'b', 'administrator');
+      await tie('ent_row_a', 'c', 'administrator');
+      await tie('ent_row_b', 'd', 'recipient');
+      await tie('ent_row_b', 'e', 'recipient');
+      const { data } = await list({ q: 'Tab' });
+      expect(data).toMatchObject([
+        {
+          governanceActionsCount: 3,
+          actionsReceivedCount: 1,
+          actionsAdministeredCount: 2,
+        },
+        {
+          governanceActionsCount: 2,
+          actionsReceivedCount: 2,
+          actionsAdministeredCount: 0,
+        },
+      ]);
+      expect(await slugs({ sort: 'received' })).toEqual(['B', 'A']);
+      expect(await slugs({ sort: 'received', dir: 'asc' })).toEqual(['A', 'B']);
+      expect(await slugs({ sort: 'administered' })).toEqual(['A', 'B']);
+      expect(await slugs({ sort: 'administered', dir: 'asc' })).toEqual([
+        'B',
+        'A',
+      ]);
+      expect(await slugs({ sort: 'proposals', dir: 'asc' })).toEqual([
+        'B',
+        'A',
+      ]);
+      expect(await slugs({ sort: 'name', dir: 'desc' })).toEqual(['B', 'A']);
+    });
+
+    it('sorts by one currency, with entities that have none of it last, and converts nothing', async () => {
+      await rows('A', 'B', 'C', 'D');
+      const figures = {
+        A: funds({ ADA: '900' }),
+        B: funds({ ADA: '70000', USDM: '791390.75' }),
+        C: funds({ USDM: '1000' }),
+        D: funds({ USD: '5000000' }),
+      };
+      withFunds(figures);
+      const { data } = await list({
+        q: 'Tab',
+        sort: 'awarded',
+        currency: 'USDM',
+      });
+      expect(data.map((r) => [r.name, r.awardedTotals.totals])).toEqual([
+        [
+          'Tab B',
+          [
+            { ticker: 'ADA', amount: '70000' },
+            { ticker: 'USDM', amount: '791390.75' },
+          ],
+        ],
+        ['Tab C', [{ ticker: 'USDM', amount: '1000' }]],
+        ['Tab A', [{ ticker: 'ADA', amount: '900' }]],
+        ['Tab D', [{ ticker: 'USD', amount: '5000000' }]],
+      ]);
+      withFunds(figures);
+      expect(
+        await slugs({ sort: 'awarded', currency: 'USDM', dir: 'asc' }),
+      ).toEqual(['C', 'B', 'A', 'D']);
+      withFunds(figures);
+      expect(await slugs({ sort: 'awarded', dir: 'asc' })).toEqual([
+        'A',
+        'B',
+        'D',
+        'C',
+      ]);
+    });
+
+    it('sorts by what was paid so far, and never gives a missing figure as 0', async () => {
+      await rows('A', 'B', 'C');
+      const figures = {
+        A: funds({}),
+        B: funds({}, '5000000'),
+        C: funds({}, '70000000'),
+      };
+      withFunds(figures);
+      const { data } = await list({ q: 'Tab', sort: 'paid' });
+      expect(data.map((r) => [r.name, r.paidTotals])).toEqual([
+        ['Tab C', { totals: [{ ticker: 'ADA', amount: '70' }] }],
+        ['Tab B', { totals: [{ ticker: 'ADA', amount: '5' }] }],
+        ['Tab A', { totals: [], missing: ['unpublished'] }],
+      ]);
+      withFunds(figures);
+      expect(await slugs({ sort: 'paid', dir: 'asc' })).toEqual([
+        'B',
+        'C',
+        'A',
+      ]);
+    });
+
+    it('gives sources, awards and the last date, and sorts undated entities last', async () => {
+      await rows('A', 'B', 'C');
+      const summaries = (entities: readonly { id: string }[]) =>
+        Promise.resolve(
+          new Map<string, AwardsSummary>(
+            entities.map(({ id }) => [
+              id,
+              {
+                ent_row_a: noAwards,
+                ent_row_b: {
+                  sources: ['cardano-treasury' as const],
+                  count: 2,
+                  lastAwardDate: '2025-06-01',
+                  unavailable: ['project-catalyst' as const],
+                },
+                ent_row_c: {
+                  sources: ['amaru' as const],
+                  count: 1,
+                  lastAwardDate: '2026-04-13',
+                  unavailable: [],
+                },
+              }[id],
+            ]),
+          ),
+        );
+      readAwards.mockImplementationOnce(summaries);
+      const { data } = await list({ q: 'Tab', sort: 'last-award' });
+      expect(data.map((r) => [r.name, r.lastAwardDate])).toEqual([
+        ['Tab C', '2026-04-13'],
+        ['Tab B', '2025-06-01'],
+        ['Tab A', null],
+      ]);
+      expect(data[1]).toMatchObject({
+        fundingSources: ['cardano-treasury'],
+        awardsCount: 2,
+        unavailableSources: ['project-catalyst'],
+      });
+      expect(data[0]).not.toHaveProperty('unavailableSources');
+      readAwards.mockImplementationOnce(summaries);
+      expect(await slugs({ sort: 'last-award', dir: 'asc' })).toEqual([
+        'B',
+        'C',
+        'A',
+      ]);
+    });
+
+    it('still gives the rows, and says so, without Project Catalyst', async () => {
+      await rows('A');
+      withFunds({ A: funds({ ADA: '5' }, '5000000') });
+      readCatalyst.mockResolvedValueOnce(new Map([['ent-row-a', null]]));
+      expect((await list({ q: 'Tab' })).data).toMatchObject([
+        {
+          awardedTotals: {
+            totals: [{ ticker: 'ADA', amount: '5' }],
+            missing: ['catalyst'],
+          },
+          paidTotals: {
+            totals: [{ ticker: 'ADA', amount: '5' }],
+            missing: ['catalyst'],
+          },
+        },
+      ]);
+    });
+
+    it('sends the reader of a funding group to its page', async () => {
+      const [row] = (await list({ q: 'Intersect' })).data;
+      for (const field of [
+        'paidTotals',
+        'fundingSources',
+        'awardsCount',
+        'lastAwardDate',
+      ])
+        expect(row).not.toHaveProperty(field);
+      expect(row).toHaveProperty('actionsAdministeredCount');
+    });
+
+    it.each(['name', 'awarded', 'paid', 'last-award'])(
+      'reads once for a page of any size, sorted by %s',
+      async (sort) => {
+        await rows(...'ABCDEFGHIJKLMNOPQRSTUVWXYZ');
+        const page = await list({ q: 'Tab', sort, limit: 10, page: 3 });
+        expect(page).toMatchObject({
+          itemsPerPage: 10,
+          totalPages: 3,
+          totalItems: 26,
+        });
+        expect(page.data.map(({ name }) => name)).toEqual(
+          [...'UVWXYZ'].map((letter) => `Tab ${letter}`),
+        );
+        for (const read of [query, readFunds, readAwards])
+          expect(read).toHaveBeenCalledOnce();
+      },
+    );
+  });
+  it.each([
+    ['awarded', false],
+    ['paid', false],
+    ['name', true],
+    ['last-award', true],
+  ])('sorted by %s, waits for Project Catalyst once', async (sort, wait) => {
+    await list({ sort });
+    expect(readAwards).toHaveBeenCalledExactlyOnceWith(expect.any(Array), {
+      wait,
+    });
+  });
   it('does not silently replace a failed funds read with an unpublished figure', async () => {
     readFunds.mockResolvedValueOnce(new Map());
     await http().get('/entities').expect(503);
@@ -527,6 +820,9 @@ describe.skipIf(!url)('entity directory (PostgreSQL and public HTTP)', () => {
     ['kind', 'unknown'],
     ['profile', 'verified'],
     ['page', '0'],
+    ['limit', '101'],
+    ['dir', 'down'],
+    ['currency', '₳'],
   ])('names invalid %s in a public 400 response', async (field, value) => {
     const response = await http()
       .get('/entities')

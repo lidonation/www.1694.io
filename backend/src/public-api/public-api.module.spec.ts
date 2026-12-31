@@ -14,17 +14,21 @@ import { MemoryHttpCacheStore } from 'src/common/http/shared/http-cache';
 vi.hoisted(() => {
   process.env.CARDANO_API_URL ??= 'https://gateway.test';
   process.env.CARDANO_API_PROJECT_ID ??= 'test';
+  process.env.PUBLIC_API_CLIENT_KEY ??= 'k'.repeat(32);
   process.env.CARDANO_NETWORK ??= 'preview';
   process.env.KOIOS_TREASURY_URL ??= 'https://koios.test/api';
 });
 
 import { AppModule } from '../app.module';
-import { READABLE_TABLES } from './database-access';
+import type { RouteDefinition } from './contract';
+import { READABLE_COLUMNS, READABLE_TABLES } from './database-access';
 import {
   publicApiDatabaseOptions,
   publicApiHttpOptions,
   PublicApiModule,
 } from './public-api.module';
+import { ROUTE_DEFINITION } from './public-route';
+import { PUBLIC_ROUTES } from './routes';
 
 type Entry = {
   forwardRef?: () => unknown;
@@ -57,7 +61,7 @@ function inspect(root: object) {
     );
   };
   visit(root);
-  const routes = [...controllers].flatMap((controller) => {
+  const handlers = [...controllers].flatMap((controller) => {
     const base = String(Reflect.getMetadata(PATH_METADATA, controller));
     return Object.getOwnPropertyNames(controller.prototype)
       .map((name) => controller.prototype[name])
@@ -68,15 +72,22 @@ function inspect(root: object) {
           handler,
         ) as RequestMethod;
         const path = String(Reflect.getMetadata(PATH_METADATA, handler));
-        return `${RequestMethod[method]} /${`${base}/${path}`
-          .split('/')
-          .filter(Boolean)
-          .join('/')}`;
+        return {
+          route: `${RequestMethod[method]} /${`${base}/${path}`
+            .split('/')
+            .filter(Boolean)
+            .join('/')}`,
+          definition: Reflect.getMetadata(
+            ROUTE_DEFINITION,
+            handler,
+          ) as RouteDefinition,
+        };
       });
   });
   return {
     modules: [...modules].map((mod) => (mod as { name?: string }).name),
-    routes,
+    handlers,
+    routes: handlers.map(({ route }) => route),
   };
 }
 
@@ -96,17 +107,31 @@ describe('READABLE_TABLES', () => {
           ),
         ),
     );
-    const own = READABLE_TABLES.filter((table) => table !== 'migrations');
+    const own = [...READABLE_TABLES, ...Object.keys(READABLE_COLUMNS)].filter(
+      (table) => table !== 'migrations',
+    );
     expect(own.filter((table) => !created.has(table))).toEqual([]);
   });
 });
 
 describe('PublicApiModule', () => {
-  it('answers only reads under /v1 and the health checks', () => {
+  it('has a route for every definition, and a definition for every route', () => {
+    const { handlers } = inspect(PublicApiModule);
+    const served = handlers.filter(({ route }) => /^\w+ \/v1/.test(route));
+    expect(
+      served.map(({ definition }) => definition?.operationId).sort(),
+    ).toEqual(PUBLIC_ROUTES.map(({ operationId }) => operationId).sort());
+    for (const { route, definition } of served)
+      expect(route).toBe(`GET ${definition.path.replace(/\{(\w+)\}/g, ':$1')}`);
+  });
+
+  it('answers only reads under /v1, health checks and metrics', () => {
     const { routes } = inspect(PublicApiModule);
     expect(routes).toContain('GET /v1');
     expect(
-      routes.filter((route) => !/^GET \/(v1|healthz)(\/|$)/.test(route)),
+      routes.filter(
+        (route) => !/^GET \/(v1|healthz|metrics)(\/|$)/.test(route),
+      ),
     ).toEqual([]);
   });
 
@@ -119,12 +144,16 @@ describe('PublicApiModule', () => {
       'NotificationsModule',
       'RuntimeConfigModule',
       'McpModule',
+      'ActionSurveysModule',
+      'EntityProfileModule',
+      'FundingGroupsModule',
     ])
       expect(modules).not.toContain(name);
   });
 
-  it('leaves /v1 out of the app backend', () => {
-    const { routes } = inspect(AppModule);
+  it('leaves /v1 and its limits out of the app backend', () => {
+    const { modules, routes } = inspect(AppModule);
+    expect(modules).not.toContain('PublicApiGuardsModule');
     expect(routes.length).toBeGreaterThan(50);
     expect(routes.filter((route) => /^\w+ \/v1(\/|$)/.test(route))).toEqual([]);
   });

@@ -741,6 +741,38 @@ test('identifies untitled eligible actions by ID on the cast card', async () => 
   expect(within(card).getByRole('link', { name: action })).toBeVisible();
 });
 
+test('a DRep sees titles, types and requested ada when the DRep queue cannot be read', async () => {
+  const get = api.get.getMockImplementation()!;
+  api.get.mockImplementation(async (url: string, ...rest: unknown[]) => {
+    if (url === '/voting-center/queue') throw new Error('unavailable');
+    if (url.endsWith('/queue'))
+      return {
+        data: {
+          actions: [
+            {
+              action,
+              type: 'treasury_withdrawals',
+              expiryEpoch: 614,
+              title: 'Fund Mithril',
+              closesAt: null,
+              withdrawalTotalLovelace: '1917224000000',
+            },
+          ],
+        },
+      };
+    return get(url, ...rest);
+  });
+  show();
+  const card = await screen.findByRole('article');
+  expect(
+    within(card).getByRole('link', { name: 'Fund Mithril' }),
+  ).toBeVisible();
+  const tile = screen.getByRole('button', { name: /Fund Mithril/ });
+  expect(tile).toHaveTextContent('Treasury withdrawal');
+  expect(tile).toHaveTextContent(/Requested: ₳\s?1,917,224/);
+  expect(tile).not.toHaveTextContent(action);
+});
+
 test('returns to the ballot step when a vote is added from the queue, without moving focus', async () => {
   const second = `${'c'.repeat(64)}#0`;
   entries = [entries[0], { ...entries[0], action: second, inBallot: false }];

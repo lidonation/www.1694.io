@@ -55,6 +55,8 @@ const SHARED = [
     // The app's copy of the other package has no `src` level.
     rewrite: ["../../governance-core/src/", "../../governance-core/"],
   },
+  // Limits of `/v1` that the docs also state (#902); the frontend imports the package directly.
+  { from: "packages/public-api/src", to: "src/public-api/shared", apps: ["back-end"] },
   // OG component kit (#803); only the renderer uses it.
   { from: "packages/og-kit/src", to: "src/og-images/kit", apps: ["queue-backend"] },
   {

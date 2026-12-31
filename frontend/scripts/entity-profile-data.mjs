@@ -20,6 +20,7 @@ export function entityProfileData() {
     profile,
     managed: managedEntityProfile(profile),
     described: describedEntityProfile(profile),
+    work: read('entity-body-of-work.json'),
     record: read('entity-record.json'),
   };
 }

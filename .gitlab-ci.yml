@@ -129,11 +129,13 @@ cache:
         - ci/check-cardano-settings.sh
         - ci/prepare-cardano-env.sh
         - ci/prepare-community-feedback-env.sh
+        - ci/add-github-read-token.sh
         - ci/select-kube-context.sh
         - .dockerignore
         - backend/src/activity/activity.types.ts
         - backend/src/common/drep-votes.types.ts
         - backend/src/common/drep-timeline.contract.ts
+        - backend/src/common/offline-allowlist.contract.ts
         - packages/action-surveys/src/transaction-attribution.contract.ts
         - backend/src/attachment/upload-contract.ts
         - backend/src/interactions/source-ceiling.ts
@@ -144,6 +146,8 @@ cache:
         - packages/og-kit/src/format.ts
         - packages/og-queue/src/og-types.ts
         - packages/runtime-config/src/runtime-settings.contract.ts
+        # Limits of the public API, which its page states (#905).
+        - packages/public-api/src/limits.ts
         # Agent tools catalogue (#845), imported directly.
         - packages/agent-tools/src/*
         - packages/governance-core/src/common/validation/primitives.ts
@@ -173,6 +177,7 @@ cache:
         - ci/check-cardano-settings.sh
         - ci/prepare-cardano-env.sh
         - ci/prepare-community-feedback-env.sh
+        - ci/add-github-read-token.sh
         - ci/select-kube-context.sh
         - .dockerignore
       interruptible: false
@@ -201,6 +206,7 @@ cache:
         - ci/check-cardano-settings.sh
         - ci/prepare-cardano-env.sh
         - ci/prepare-community-feedback-env.sh
+        - ci/add-github-read-token.sh
         - ci/select-kube-context.sh
         - .dockerignore
       interruptible: false
@@ -228,6 +234,7 @@ cache:
         - ci/check-cardano-settings.sh
         - ci/prepare-cardano-env.sh
         - ci/prepare-community-feedback-env.sh
+        - ci/add-github-read-token.sh
         - ci/select-kube-context.sh
         - ci/resolve-service-tags.sh
         - ci/resolve-release-version.sh
@@ -235,6 +242,7 @@ cache:
         - backend/src/activity/activity.types.ts
         - backend/src/common/drep-votes.types.ts
         - backend/src/common/drep-timeline.contract.ts
+        - backend/src/common/offline-allowlist.contract.ts
         - packages/action-surveys/src/transaction-attribution.contract.ts
         - backend/src/attachment/upload-contract.ts
         - backend/src/interactions/source-ceiling.ts
@@ -403,6 +411,7 @@ app-preview:
 
       sh ci/prepare-cardano-env.sh "$ENV_FILE_QUEUE" queue-backend/.env.production
       cp queue-backend/.env.production ./chart/queue_env
+      sh ci/add-github-read-token.sh ./chart/queue_env
 
       if [ -n "$GLOBAL_ENV_FILE" ]; then cp "$GLOBAL_ENV_FILE" ./chart/global_env; else touch ./chart/global_env; fi
 
@@ -434,7 +443,7 @@ app-preview:
         --set backend.actionSentimentReadEnabled="${PREVIEW_ACTION_SENTIMENT_READ_ENABLED:-true}" \
         --set backend.actionTurnoutEnabled="${PREVIEW_GATEWAY_ACTION_TURNOUT:-true}" \
         --set backend.mcpServerEnabled="${PREVIEW_MCP_SERVER_ENABLED:-true}" \
-        --set publicApi.enabled="${PREVIEW_PUBLIC_API_ENABLED:-false}" \
+        --set publicApi.enabled="${PREVIEW_PUBLIC_API_ENABLED:-true}" \
         --set-string backend.votingCenterWalletSecret="${VOTING_CENTER_WALLET_SECRET:-}" \
         --set backend.adderNotificationsEnabled="${PREVIEW_ADDER_NOTIFICATIONS_ENABLED:-false}" \
         --set adderStream.enabled="${PREVIEW_ADDER_STREAM_ENABLED:-false}" \
@@ -514,6 +523,7 @@ production:
 
       sh ci/prepare-cardano-env.sh "$ENV_FILE_QUEUE" queue-backend/.env.production
       cp queue-backend/.env.production ./chart/queue_env
+      sh ci/add-github-read-token.sh ./chart/queue_env
 
       if [ -n "$GLOBAL_ENV_FILE" ]; then cp "$GLOBAL_ENV_FILE" ./chart/global_env; else touch ./chart/global_env; fi
 
@@ -666,6 +676,7 @@ test_deploy_config:
     - sh ci/tests/chart-budget-upstream.test.sh
     - sh ci/tests/chart-claim-mail.test.sh
     - sh ci/tests/community-feedback-env.test.sh
+    - sh ci/tests/add-github-read-token.test.sh
     - sh ci/tests/chart-voting-center-wallet.test.sh
     - sh ci/tests/chart-adder-notifications.test.sh
     - sh ci/tests/chart-govtool-archive.test.sh
@@ -893,7 +904,8 @@ test_shared_gateway:
   services: []
   cache: {}
   before_script:
-    - apk add --no-cache bash python3 py3-yaml py3-jsonschema
+    # prometheus brings promtool, which chart-public-api.test.py runs the alerts with.
+    - apk add --no-cache bash python3 py3-yaml py3-jsonschema prometheus
   script:
     - python3 ci/tests/auto-cancel.test.py
     - python3 ci/tests/browser-ci.test.py
@@ -984,6 +996,10 @@ test_cardano_quota:
     - pnpm --dir queue-backend install --frozen-lockfile --ignore-scripts
     - node --test ci/tests/browser-runner.test.mjs
     - node --test --test-concurrency=6 ci/tests/scheduler-migration.test.mjs
+    # What /v1 promises its users (#901). The backend tests below fail when the spec is out of date.
+    - node --test ci/tests/check-public-api-spec.test.mjs
+    - node ci/check-public-api-spec.mjs
+    - node --test scripts/public-api-load-test/load-test.test.mjs
     - pnpm --dir backend test --maxWorkers=6
     # The feedback suite sends through the queue's mail code (#812), so its shared copies come first.
     - pnpm --dir queue-backend shared

@@ -43,7 +43,8 @@ export type SourceRead = {
 };
 export type Round = EntityAward['round'];
 
-const decimal = (value: number) => decimalAmount(adaToLovelace(value), 6);
+export const decimal = (value: number) =>
+  decimalAmount(adaToLovelace(value), 6);
 const ada = (lovelace: bigint): AwardSum => ({
   currency: 'ADA',
   value: decimalAmount(lovelace, 6),

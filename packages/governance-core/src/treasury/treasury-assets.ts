@@ -7,6 +7,7 @@ const known: Record<string, string> = {
     'USDM',
   '1f3aec8bfe7ea4fe14c5f121e2a92e301afe414147860d557cac7e345553444378': 'USDCx',
 };
+export const KNOWN_ASSETS = Object.keys(known);
 /** An asset we do not know keeps its own ID and its smallest unit, so its amount is never misread. */
 export const assetOf = (unit: string) => ({
   unit,

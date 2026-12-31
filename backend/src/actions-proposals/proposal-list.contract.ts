@@ -24,6 +24,8 @@ export const proposalFigureSchema = z.union([
     availability: z.enum(['not published', 'not imported']),
     reason: text,
   }),
+  // Checked against every treasury withdrawal: none pays the proposal.
+  z.object({ availability: z.literal('not awarded'), reason: text }),
 ]);
 export const proposalListRowSchema = z
   .object({

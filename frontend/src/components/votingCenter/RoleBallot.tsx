@@ -8,6 +8,7 @@ import { z } from 'zod';
 import { Money, moneyValues } from '@/components/formatting/Money';
 import type { GovernanceSession } from '@/auth/governanceSession';
 import { Alert } from '@/components/ui/Alert';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 import { Checkbox } from '@/components/ui/Checkbox';
 import { Field } from '@/components/ui/Field';
@@ -82,6 +83,8 @@ type Item = {
   type: string;
   title?: string | null;
   expiryEpoch: number;
+  closesAt?: string | null;
+  withdrawalTotalLovelace?: string | null;
 };
 type Batch = { batchId: string; transactions: SigningTransaction[] };
 
@@ -1084,13 +1087,13 @@ export function RoleBallot({
               </div>
             ) : (
               <div>
-                <Button
+                <OnlineButton
                   pending={busy}
                   disabled={!canSign}
                   onClick={() => void prepare()}
                 >
                   {s('title')}
-                </Button>
+                </OnlineButton>
               </div>
             )}
           </>

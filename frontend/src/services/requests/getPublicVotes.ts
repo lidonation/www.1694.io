@@ -86,6 +86,7 @@ export async function getPublicVotes(
           );
           opening.rationales[rationaleKey(anchor.url, anchor.hash)] = metadata;
         } catch {
+          opening.incomplete = true;
           /* A missing excerpt does not erase the chain record. */
         }
       }),

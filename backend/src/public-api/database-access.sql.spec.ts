@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import {
   accessReady,
   grantReadAccess,
+  READABLE_COLUMNS,
   READABLE_TABLES,
 } from './database-access';
 
@@ -18,6 +19,10 @@ class First1700000000001 implements MigrationInterface {
     for (const table of [...READABLE_TABLES, ...PRIVATE])
       if (table !== 'migrations')
         await q.query(`CREATE TABLE ${table} (id serial, body text)`);
+    for (const [table, columns] of Object.entries(READABLE_COLUMNS))
+      await q.query(
+        `CREATE TABLE ${table} (${columns.map((name) => `${name} text`).join(',')}, evidence text)`,
+      );
   }
   async down() {}
 }
@@ -82,6 +87,15 @@ describe.skipIf(!url)('read access of the public API (PostgreSQL)', () => {
       );
   });
 
+  it('lets the role read only the listed columns of a table with private ones', async () => {
+    for (const [table, columns] of Object.entries(READABLE_COLUMNS)) {
+      await reader.query(`SELECT ${columns.join(',')} FROM ${table}`);
+      await expect(
+        reader.query(`SELECT evidence FROM ${table}`),
+      ).rejects.toThrow(/permission denied/);
+    }
+  });
+
   it('lets the role write nowhere', async () => {
     for (const statement of [
       `INSERT INTO funding_groups(body) VALUES ('x')`,
@@ -97,12 +111,26 @@ describe.skipIf(!url)('read access of the public API (PostgreSQL)', () => {
   });
 
   it('takes back access that is not on the list', async () => {
+    const [table] = Object.keys(READABLE_COLUMNS);
     await owner.query(`GRANT ALL ON note TO ${role}`);
+    await owner.query(`GRANT SELECT (evidence) ON ${table} TO ${role}`);
     await reader.query('SELECT * FROM note');
+    await reader.query(`SELECT evidence FROM ${table}`);
     expect(await grantReadAccess(owner, role)).toBe(true);
-    await expect(reader.query('SELECT * FROM note')).rejects.toThrow(
-      /permission denied/,
-    );
+    for (const statement of [
+      'SELECT * FROM note',
+      `SELECT evidence FROM ${table}`,
+    ])
+      await expect(reader.query(statement)).rejects.toThrow(
+        /permission denied/,
+      );
+  });
+
+  it('is not ready while one listed column cannot be read', async () => {
+    await owner.query(`REVOKE SELECT (id) ON entities FROM ${role}`);
+    expect(await accessReady(reader)).toBe(false);
+    expect(await grantReadAccess(owner, role)).toBe(true);
+    expect(await accessReady(reader)).toBe(true);
   });
 
   it('waits again when a migration is missing', async () => {

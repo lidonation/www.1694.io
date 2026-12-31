@@ -47,3 +47,9 @@ export function actionAnchorLink(
     return null;
   }
 }
+
+/** Where an evidence file opens: `https` and IPFS only, because anyone can have typed it. */
+export function evidenceLink(url: string | null): string | undefined {
+  const href = actionAnchorLink(url)?.href;
+  return href?.startsWith('https:') ? href : undefined;
+}

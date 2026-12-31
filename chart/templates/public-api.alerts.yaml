@@ -1,0 +1,39 @@
+{{- if and (.Values.publicApi | default dict).enabled (.Values.httpRoute | default dict).enabled .Values.gateway.api }}
+{{- $ns := .Values.namespace }}
+{{- /* The app's own routes on the API host: rule 1 of the backend HTTPRoute (httproute.yaml), after /v1.
+     Traefik names the router httproute-<namespace>-<route>-gw-<gateway>-ep-<entry point>-<rule>-<hash>. */}}
+{{- $sel := printf "router=~\"httproute-%s-%s-backend-gw-.+-ep-[a-z0-9]+-1-[0-9a-f]+@kubernetesgateway\"" $ns .Chart.Name }}
+{{- $most := int .Values.publicApi.alerts.directTrafficPerSecond }}
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: "{{ $.Chart.Name }}-public-api-alerts"
+  namespace: {{ $ns }}
+  labels:
+    # rancher-monitoring selects every PrometheusRule in every namespace.
+    app.kubernetes.io/name: "{{ $.Chart.Name }}-public-api-alerts"
+    app.kubernetes.io/component: monitoring
+    app.kubernetes.io/part-of: {{ $.Chart.Name }}
+spec:
+  groups:
+    - name: www-1694-public-api.rules
+      rules:
+        - alert: Www1694ApiDirectTrafficHigh
+          expr: sum(rate(traefik_router_requests_total{ {{- $sel -}} }[5m])) > {{ $most }}
+          for: 10m
+          labels:
+            severity: warning
+          annotations:
+            summary: "Unusual traffic on {{ .Values.gateway.api }} outside /v1 ({{ $ns }})"
+            description: "{{ `{{ $value | humanize }}` }} requests per second for 10m, over {{ $most }}. These routes have no limit. docs/runbooks/public-api.md says how to find and block one caller."
+        - alert: Www1694ApiDirectTrafficUnseen
+          # A renamed router would silence the alert above.
+          expr: absent(traefik_router_requests_total{ {{- $sel -}} })
+          for: 1h
+          labels:
+            severity: warning
+          annotations:
+            summary: "Traffic on {{ .Values.gateway.api }} outside /v1 is not measured ({{ $ns }})"
+            description: "No Traefik request count for these routes for 1h, so Www1694ApiDirectTrafficHigh cannot fire. Check the router label of traefik_router_requests_total."
+{{- end }}

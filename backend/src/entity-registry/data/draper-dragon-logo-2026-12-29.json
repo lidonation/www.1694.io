@@ -1,0 +1,39 @@
+{
+  "version": "draper-dragon-logo-2026-12-29",
+  "entities": [
+    {
+      "id": "ent_draper_dragon",
+      "slug": "draper-dragon",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Draper Dragon",
+          "source": "public_record",
+          "recordedOn": "2026-12-29",
+          "evidence": "Read on 2026-12-29 at https://www.draperdragon.com/."
+        },
+        {
+          "field": "logo",
+          "value": {
+            "light": "/images/funding-groups/draper-dragon-0.png",
+            "dark": "/images/funding-groups/draper-dragon-0.png",
+            "icon": null,
+            "sources": ["https://www.draperdragon.com/icon-192.png"],
+            "fetchedAt": "2026-12-29",
+            "permission": "Lido Nation approved on 2026-12-29 showing the official logo beside the organisation name. No broader trademark licence asserted.",
+            "lightTreatment": "Official shield mark from its own website, unaltered",
+            "darkTreatment": "Official shield mark from its own website, unaltered"
+          },
+          "source": "public_record",
+          "recordedOn": "2026-12-29",
+          "evidence": "Logo file published by the organisation at https://www.draperdragon.com/icon-192.png, fetched 2026-12-29."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": []
+    }
+  ]
+}

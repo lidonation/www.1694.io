@@ -5,6 +5,7 @@ import { DataSource, type EntityManager } from 'typeorm';
 import { EntityRecordsRepository } from '../entity-registry/entity-records.repository';
 import {
   reviewChanges,
+  type PrivateReviewDecision,
   type ReviewDecision,
   type Reviewer,
   type TemplatedReviewDecision,
@@ -18,7 +19,7 @@ export class EntityReviewWriter {
   async decide(
     entityId: string,
     reviewer: Reviewer,
-    decision: ReviewDecision | TemplatedReviewDecision | 'tie_refused',
+    decision: ReviewDecision | TemplatedReviewDecision | PrivateReviewDecision,
     reason: string,
     details: Record<string, unknown>,
     apply: (manager: EntityManager) => Promise<EntityRecordTemplate | void>,
@@ -31,7 +32,7 @@ export class EntityReviewWriter {
       if (!entity.length) throw new NotFoundException();
       const template = await apply(m);
       let recordId: string | null = null;
-      if (decision !== 'tie_refused') {
+      if (decision !== 'tie_refused' && decision !== 'work_refused') {
         const records = new EntityRecordsRepository(m);
         const record = template
           ? await records.appendTemplate(entityId, template)

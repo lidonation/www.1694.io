@@ -53,6 +53,8 @@ const invariantValues = new Set([
   'Cardano Forum',
   'Lido Nation',
   'CIP-1694',
+  'API',
+  '1694.io API',
   'CIP-179',
   'UTC',
   'ada',

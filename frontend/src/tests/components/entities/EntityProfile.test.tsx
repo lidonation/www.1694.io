@@ -161,6 +161,10 @@ describe('entity profile', () => {
         .map((a) => [a.textContent, a.getAttribute('href')]),
     ).toEqual([
       ['Profile', '/en/cardano-treasury-funded-entities/kijani-labs'],
+      [
+        'Body of work',
+        '/en/cardano-treasury-funded-entities/kijani-labs/body-of-work',
+      ],
       ['Record', '/en/cardano-treasury-funded-entities/kijani-labs/record'],
     ]);
     expect(screen.queryByText('Is this you?')).toBeNull();
@@ -279,6 +283,25 @@ describe('entity profile', () => {
       `/en/cardano-governance-actions/${kijani.governanceActions.data[2].id}`,
     );
     expect(within(list).queryByRole('button', { name: /^All/ })).toBeNull();
+  });
+
+  test('a treasury withdrawal shows the ada it asks for; other actions show no amount', () => {
+    const [first, second] = kijani.governanceActions.data;
+    profile({
+      ...kijani,
+      governanceActions: {
+        ...kijani.governanceActions,
+        data: [
+          { ...first, withdrawalTotalLovelace: '1917224000000' },
+          { ...second, withdrawalTotalLovelace: null },
+        ],
+      },
+    });
+    const cards = within(
+      screen.getByRole('region', { name: /^Governance actions/ }),
+    ).getAllByRole('article');
+    expect(cards[0]).toHaveTextContent(/Requested: ₳\s?1,917,224/);
+    expect(cards[1]).not.toHaveTextContent('Requested');
   });
 
   test('"All n proposals" reads the full list in place', async () => {
@@ -413,6 +436,154 @@ describe('entity profile', () => {
     ).toBeVisible();
   });
 
+  describe('funds: what makes up an awarded total (#908)', () => {
+    const ada = (amount: string) => ({ ticker: 'ADA', amount });
+    const action = `${'a'.repeat(64)}#0`;
+    const untitled = `${'b'.repeat(64)}#1`;
+    const awarded = {
+      kind: 'amount',
+      amount: '6500000',
+      source: { kind: 'on chain', readAt: '2026-12-28' },
+    } as const;
+    const withAwards = (awardItems: Profile['awardItems']): Profile => ({
+      ...kijani,
+      awardedTotals: { totals: [ada('8.5')], missing: ['shared'] },
+      awardItems,
+      funds: { ...kijani.funds!, awarded },
+    });
+    const items: Profile['awardItems'] = [
+      { kind: 'action', id: action, title: 'Fund the node', amount: ada('4') },
+      { kind: 'proposal', id: 'p-1', title: 'Pool tools', amount: ada('2.5') },
+      { kind: 'catalyst', amount: ada('2') },
+      {
+        kind: 'proposal',
+        id: 'p-2',
+        title: 'Paid in dollars',
+        amount: { ticker: 'USDM', amount: '10' },
+      },
+      {
+        kind: 'action',
+        id: untitled,
+        title: null,
+        ticker: 'ADA',
+        notCounted: 'shared',
+      },
+      {
+        kind: 'proposal',
+        id: 'p-3',
+        title: null,
+        ticker: 'ADA',
+        notCounted: 'unpublished',
+      },
+    ];
+    const open = (metric: string) => {
+      const box = screen.getByRole('region', { name: metric });
+      const trigger = within(box).getByRole('button', {
+        name: `What makes up this total: ${metric}`,
+      });
+      expect(trigger).toHaveAttribute('aria-expanded', 'false');
+      expect(within(box).queryByText('Fund the node')).toBeNull();
+      fireEvent.click(trigger);
+      expect(trigger).toHaveAttribute('aria-expanded', 'true');
+      return box;
+    };
+    const rows = (box: HTMLElement) => [
+      ...box.querySelectorAll<HTMLElement>('[data-award-item]'),
+    ];
+
+    test('lists every award with its amount and links to its page', async () => {
+      const { container } = profile(withAwards(items));
+      const box = open('Awarded by all programs');
+      const all = rows(box);
+      expect(all).toHaveLength(6);
+      expect(
+        within(box).getByRole('link', { name: 'Fund the node' }),
+      ).toHaveAttribute(
+        'href',
+        expect.stringContaining(encodeURIComponent(action)),
+      );
+      expect(
+        within(box).getByRole('link', { name: 'Pool tools' }),
+      ).toHaveAttribute('href', expect.stringContaining('p-1'));
+      expect(all[0]).toHaveTextContent('4');
+      expect(all[2]).toHaveTextContent('Project Catalyst proposals');
+      expect(all[3]).toHaveTextContent('10 USDM');
+      await expectNoAxeViolations(container);
+    });
+
+    test('marks what is left out with the reason and no amount', () => {
+      profile(withAwards(items));
+      const [shared, unlisted] = rows(open('Awarded by all programs')).slice(4);
+      expect(shared).toHaveTextContent('Title not available yet');
+      expect(shared).toHaveTextContent(
+        'Not counted: shared with another entity',
+      );
+      expect(within(shared).getByRole('link')).toBeVisible();
+      expect(shared).not.toHaveTextContent('₳');
+      // A proposal that no round lists has no page to open.
+      expect(unlisted).toHaveTextContent('p-3');
+      expect(unlisted).toHaveTextContent('Not counted: no published amount');
+      expect(within(unlisted).queryByRole('link')).toBeNull();
+    });
+
+    test('the awarded total is shown once', () => {
+      profile(withAwards(items));
+      expect(
+        screen.getAllByRole('heading', { level: 3, name: /^Awarded/ }),
+      ).toHaveLength(1);
+      expect(
+        screen.getAllByRole('button', { name: /What makes up this total/ }),
+      ).toHaveLength(1);
+    });
+
+    test('the ada total lists only its own awards', () => {
+      profile({ ...withAwards(items), awardedTotals: undefined });
+      const all = rows(open('Awarded'));
+      expect(all).toHaveLength(4);
+      expect(all.map((row) => row.textContent).join()).not.toMatch(
+        /Catalyst|USDM/,
+      );
+    });
+
+    test('explains a total that is missing because every award is shared', () => {
+      profile({
+        ...withAwards([items[4]]),
+        awardedTotals: { totals: [], missing: ['shared'] },
+        funds: {
+          ...kijani.funds!,
+          awarded: {
+            kind: 'not attributable',
+            reason: 'shared-between-entities',
+          },
+        },
+      });
+      expect(rows(open('Awarded'))).toHaveLength(1);
+    });
+
+    test("names the entity's own figure, and is absent from an older API", () => {
+      const own = profile(withAwards([{ kind: 'entity', amount: ada('6.5') }]));
+      expect(rows(open('Awarded by all programs'))[0]).toHaveTextContent(
+        'Reported by Kijani Labs',
+      );
+      own.unmount();
+      profile(withAwards(undefined));
+      expect(
+        screen.queryByRole('button', { name: /What makes up this total/ }),
+      ).toBeNull();
+    });
+
+    test('refuses an award without an amount or a reason', () => {
+      const body = (item: object) => ({ ...kijani, awardItems: [item] });
+      expect(entityProfileFromBody(body(items[0]))).toMatchObject({
+        status: 'found',
+        value: { awardItems: [items[0]] },
+      });
+      expect(
+        entityProfileFromBody(body({ kind: 'action', id: 'x', title: null })),
+      ).toEqual({ status: 'failed' });
+    });
+  });
+
   test('funds: USDM is in the total of every program, with no card of its own', async () => {
     const paidInUsdm: NonNullable<Profile['funds']>['paidInUsdm'] = {
       kind: 'amount',
@@ -428,7 +599,7 @@ describe('entity profile', () => {
         .getAllByRole('heading', { level: 3 })
         .map((heading) => heading.textContent);
     const all = 'Awarded by all programs';
-    const ada = ['Awarded', 'Distributed', 'Returned to the treasury'];
+    const ada = ['Distributed', 'Returned to the treasury'];
 
     const both = profile({
       ...kijani,
@@ -474,14 +645,14 @@ describe('entity profile', () => {
       ...kijani,
       awardedTotals: { totals: [], missing: ['unpublished', 'catalyst'] },
     });
-    expect(headings()).toEqual(ada);
+    expect(headings()).toEqual(['Awarded', ...ada]);
     expect(funds()).toHaveTextContent(
       'Project Catalyst amounts are not included right now.',
     );
     unread.unmount();
 
     profile(kijani);
-    expect(headings()).toEqual(ada);
+    expect(headings()).toEqual(['Awarded', ...ada]);
   });
 
   test('funds: two payment records of an ada total are named once', () => {
@@ -511,6 +682,79 @@ describe('entity profile', () => {
     expect(
       distributed.textContent?.match(/Payment record in the transaction/g),
     ).toHaveLength(1);
+  });
+
+  const paidOut = (awarded: object, distributed: object) =>
+    profile({
+      ...kijani,
+      awardedTotals: undefined,
+      funds: {
+        kind: 'figures',
+        awarded,
+        distributed,
+        returned: { kind: 'not published' },
+      } as typeof kijani.funds,
+    });
+  const onChain = { kind: 'on chain', readAt: '2026-12-30' };
+  const paidShare = () => document.querySelector('[data-distributed-share]');
+
+  test('funds: a bar shows how much of the awarded ada was distributed', () => {
+    paidOut(
+      { kind: 'amount', amount: '3126000000000', source: onChain },
+      { kind: 'amount', amount: '2589420000000', source: onChain },
+    );
+    const distributed = screen.getByRole('region', { name: 'Distributed' });
+    expect(paidShare()).toHaveTextContent('82.8% of ₳ 3,126,000.00 awarded');
+    const bar = distributed.querySelector('progress')!;
+    expect(bar.value / bar.max).toBeCloseTo(0.8283, 4);
+    expect(paidShare()).not.toHaveTextContent('other currencies');
+  });
+
+  test('funds: the share leaves out payments in other currencies and says so', () => {
+    paidOut(
+      { kind: 'amount', amount: '100000000', source: onChain },
+      {
+        kind: 'amount',
+        amount: '48000000',
+        source: onChain,
+        tokens: [{ ticker: 'USDCx', amount: '9.5' }],
+      },
+    );
+    expect(paidShare()).toHaveTextContent(
+      'Counts ada only. Payments in other currencies are not in this share.',
+    );
+  });
+
+  test('funds: an almost complete payout is not rounded up to 100%', () => {
+    paidOut(
+      { kind: 'amount', amount: '100000000', source: onChain },
+      { kind: 'amount', amount: '99990000', source: onChain },
+    );
+    expect(paidShare()).toHaveTextContent('99.9% of');
+  });
+
+  const amount = (value: string, rest = {}) => ({
+    kind: 'amount',
+    amount: value,
+    source: onChain,
+    ...rest,
+  });
+  test.each([
+    ['no awarded amount', { kind: 'not published' }, amount('5')],
+    [
+      'nothing distributed is published',
+      amount('5'),
+      { kind: 'not published' },
+    ],
+    ['more was distributed than awarded', amount('5'), amount('6')],
+    [
+      'the two leave out different shared actions',
+      amount('5', { excludesShared: 1 }),
+      amount('4'),
+    ],
+  ])('funds: no bar when %s', (_, awarded, distributed) => {
+    paidOut(awarded, distributed);
+    expect(paidShare()).toBeNull();
   });
 
   test('funds: actions shared with other recipients are named beside each total', () => {

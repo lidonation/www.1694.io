@@ -54,6 +54,7 @@ This document contains guidelines to help you get started and how to make sure y
       - [Rationale](#rationale-1)
     - [Versioning](#versioning)
     - [Changelog](#changelog)
+    - [Public API](#public-api)
     - [Style Guides](#style-guides)
       - [React](#react)
       - [CSS in Javascript](#css-in-javascript)
@@ -220,6 +221,15 @@ During development, on every PR;
 - Make sure `CHANGELOG.md` is kept up-to-date with high-level, technical, but user-focused list of changes according to [keepachangelog](https://keepachangelog.com/en/1.0.0/).
 - Add entries under `## [UNRELEASED]` only; do not put a version on it. The release job dates and versions that section.
 - Use [Conventional Commits](https://www.conventionalcommits.org/): `fix` releases a patch, `feat` a minor, and `!` or a `BREAKING CHANGE:` footer a major. Each merge to `main` with such commits is tagged and released automatically, then merged back into `dev` (see `docs/specs/semver-release.md`).
+
+### Public API
+
+Other people build on `/v1`, so a change to public data or schema updates its definition in `backend/src/public-api/` in the same merge request, or the description says why not.
+
+- Run `pnpm openapi` in `backend` and commit the new `openapi.json`. CI fails when it is out of date.
+- An addition, such as a field, a route or an optional input, gets a line in `CHANGELOG.md`.
+- Removing or renaming something, changing its type or asking for a new input breaks people's apps. CI refuses it after the first release that has it, and it needs `/v2`.
+- Never let a stake address in or out. The full rules are in [the spec](docs/specs/901-public-api-contract.md).
 
 ### Style Guides
 

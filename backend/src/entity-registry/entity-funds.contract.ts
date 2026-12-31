@@ -96,11 +96,25 @@ export type AwardsGap = (typeof AWARDS_GAPS)[number];
 
 /** Awards of several programs, one amount per currency. Nothing is converted. */
 export type AwardedTotals = {
-  /** Only what is above zero. */
+  /** Only what is above zero, but `paidTotals` keeps a 0 when every payment behind it is known. */
   totals: TokenAmount[];
   /** Absent when every known award is counted. */
   missing?: AwardsGap[];
 };
+
+/** Where an award comes from. A title is null when it could not be read. */
+export type AwardSource =
+  | { kind: 'action' | 'proposal'; id: string; title: string | null }
+  /** The entity's own figure, or Project Catalyst as a whole. */
+  | { kind: 'entity' | 'catalyst' };
+
+/** One award behind `AwardedTotals`: counted with its amount, or left out with the reason. */
+export type AwardItem = AwardSource &
+  (
+    | { amount: TokenAmount }
+    /** The ticker is absent when the currency is unknown. */
+    | { notCounted: AwardsGap; ticker?: string }
+  );
 
 export type EntityFunds =
   | {
@@ -110,7 +124,7 @@ export type EntityFunds =
        * Treasury withdrawals and off-chain programs together, in each currency. Unlike
        * `awarded`, a part without a published amount is named, and the others still count.
        */
-      awards?: AwardedTotals;
+      awards?: AwardedTotals & { items?: AwardItem[] };
       distributed: EntityFigure | EntityMilestones;
       returned: EntityFigure;
       sharedProjects?: EntitySharedProject[];

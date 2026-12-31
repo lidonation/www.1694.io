@@ -1,6 +1,10 @@
 'use client';
 
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  useQuery,
+  useQueryClient,
+  type QueryClient,
+} from '@tanstack/react-query';
 import axiosInstance from '@/services/axiosInstance';
 import {
   assertCycleScope,
@@ -27,17 +31,25 @@ export const cycleSummaryResponseQuery = (group: string, cycle: string) => ({
   staleTime: 0,
 });
 
+export const cycleSummaryQuery = (
+  client: QueryClient,
+  group: string,
+  cycle: string,
+) => ({
+  queryKey: ['cycle-summary-cards', group, cycle],
+  queryFn: async () => {
+    const data = parseCycleSummary(
+      await client.fetchQuery(cycleSummaryResponseQuery(group, cycle)),
+    );
+    return assertCycleScope(data, group, cycle);
+  },
+});
+
 export function useCycleSummary(group?: string, cycle?: string) {
   const client = useQueryClient();
   return useQuery({
-    queryKey: ['cycle-summary-cards', group, cycle],
+    ...cycleSummaryQuery(client, group!, cycle!),
     enabled: Boolean(group && cycle),
-    queryFn: async () => {
-      const data = parseCycleSummary(
-        await client.fetchQuery(cycleSummaryResponseQuery(group!, cycle!)),
-      );
-      return assertCycleScope(data, group!, cycle!);
-    },
     retry: false,
     staleTime: 60_000,
     refetchOnWindowFocus: false,

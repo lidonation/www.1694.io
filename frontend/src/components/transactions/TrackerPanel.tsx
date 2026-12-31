@@ -125,8 +125,7 @@ export function TrackerPanel({
     : text.title(lead.receipt, summary);
   const pageOf = ({ receipt }: Item) => transactionPath(receiptId(receipt));
   return (
-    // Sticky, not fixed: at the end of the page it rests below the footer.
-    <div className="tx-tracker p-space-3 md:p-space-5 pointer-events-none sticky z-20 flex justify-end print:hidden">
+    <div className="shell-dock-card tx-tracker p-space-3 md:p-space-5 flex justify-end">
       <section
         aria-label={t('label')}
         className="border-border-subtle bg-surface-raised rounded-large pointer-events-auto w-full max-w-100 border shadow-lg"

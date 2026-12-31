@@ -22,6 +22,7 @@ import React, {
 import { authService, AuthenticationService } from '../auth/authService';
 import { AuthMethod, AccountInfo, AuthResult } from '../../types/auth';
 import { CardanoApiWallet } from '@/models/wallet';
+import { onWipe, wipeSavedData } from '@/lib/offline/wipe';
 
 interface AuthContextType {
   returnFocus: () => HTMLElement | null;
@@ -177,9 +178,36 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
     };
   }, [serverSession]);
 
+  // Signing out or changing account in one tab ends the sign-in in all (#897).
+  useEffect(
+    () =>
+      onWipe((elsewhere) => {
+        if (!elsewhere) return;
+        ++authenticationAttempt.current;
+        clearSession();
+        setServerSession(null);
+        cancelSignIn();
+        setIsAuthenticated(false);
+        setAccountInfo(null);
+        setWalletApi(undefined);
+        setActiveProvider(null);
+        setIsAuthenticating(false);
+        service.endLocally?.();
+      }),
+    [service, cancelSignIn],
+  );
+
+  // A sign-out made without a connection reaches the server on reconnect.
+  useEffect(() => {
+    const finish = () => void service.finishSignOut?.();
+    window.addEventListener('online', finish);
+    return () => window.removeEventListener('online', finish);
+  }, [service]);
+
   useEffect(
     () =>
       service.onWalletSessionChange?.((change) => {
+        void wipeSavedData();
         ++authenticationAttempt.current;
         clearSession();
         setServerSession(null);
@@ -302,6 +330,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({
   };
 
   const logout = async (): Promise<void> => {
+    void wipeSavedData();
     clearSession();
     setServerSession(null);
     cancelSignIn();

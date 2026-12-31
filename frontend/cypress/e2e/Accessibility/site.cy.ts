@@ -13,10 +13,16 @@ const cases = [
   },
   { name: 'CIP-1694', path: '/en/learn/cip-1694', ready: '.cip-markdown' },
   { name: 'AI agents', path: '/en/learn/ai-agents', ready: 'article h1' },
+  { name: 'API', path: '/en/learn/api', ready: 'article h1' },
   {
     name: 'entities',
     path: '/en/cardano-treasury-funded-entities',
     ready: '[data-catalyst-strip]',
+  },
+  {
+    name: 'entities table',
+    path: '/en/cardano-treasury-funded-entities?view=table',
+    ready: '[data-entity-table] table',
   },
   {
     name: 'DRep Timeline',
@@ -223,7 +229,7 @@ for (const theme of ['light', 'dark']) {
             });
           }
           cy.viewport(1280, 900);
-          if (page.name === 'entities') stubCatalyst();
+          if (page.name.startsWith('entities')) stubCatalyst();
           if (page.name === 'DRep Timeline') stubTimeline();
           if (page.name === 'loading') {
             cy.fixture('drepresexample.json').then((sample) => {
@@ -279,15 +285,23 @@ for (const theme of ['light', 'dark']) {
           }
           motionSettled();
           cy.injectAxe();
-          cy.checkA11y(
-            undefined,
-            {
-              includedImpacts: ['serious', 'critical'],
-              // axe leaves this WCAG 2.2 AA rule off unless it is asked for.
-              rules: { 'target-size': { enabled: true } },
-            },
-            failWithViolations,
-          );
+          const axe = () =>
+            cy.checkA11y(
+              undefined,
+              {
+                includedImpacts: ['serious', 'critical'],
+                // axe leaves this WCAG 2.2 AA rule off unless it is asked for.
+                rules: { 'target-size': { enabled: true } },
+              },
+              failWithViolations,
+            );
+          axe();
+          if (page.name === 'entities table') {
+            // Its phone rows are other elements than the table.
+            cy.viewport(375, 900);
+            cy.contains('main li button', 'More figures').click();
+            axe();
+          }
           for (const width of widths) {
             cy.viewport(width, 900);
             noOverflow();

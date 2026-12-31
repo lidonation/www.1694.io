@@ -719,6 +719,15 @@ API or chain service is contacted. Cypress must be installed (`pnpm exec cypress
 install`). This covers the Votes tab and shared Select in directory/delegators;
 it is not live-chain, native-speaker or native screen-reader acceptance.
 
+### Offline page and updates (#895)
+
+Run `pnpm test:offline-browser` after `pnpm build`. It starts the production
+server twice, as two releases, and checks the service worker in headless Chrome:
+registration, the kept files, the offline banner, the offline page in every
+language, and the update prompt. Set `CHROME_BIN` when Chrome is not in
+`/usr/bin`, and `OFFLINE_SHOTS=<folder>` to save screenshots. It is not a CI job.
+See the [spec](../docs/specs/895-offline-page-and-updates.md).
+
 ## Public metadata and canonical policy
 
 `src/lib/publicMetadata.ts` is the canonical/alternate authority. `SITE_ORIGIN`
@@ -1044,8 +1053,8 @@ Passing tests and draft translations are not approval or a deployment.
 ### Entity route infrastructure (#501)
 
 The canonical family is `/cardano-treasury-funded-entities`: directory, `[slug]`,
-`[slug]/record`, `[slug]/edit`, `[slug]/wallets`, `[slug]/claim` and
-`[slug]/dispute`. The old `/cardano-funded-entities` family redirects with 308
+`[slug]/body-of-work`, `[slug]/record`, `[slug]/edit`, `[slug]/wallets`,
+`[slug]/claim` and `[slug]/dispute`. The old `/cardano-funded-entities` family redirects with 308
 before locale or static-file handling, preserving the path and query for GET
 and HEAD. The label remains Cardano Entities, in the footer and mobile menu
 only.

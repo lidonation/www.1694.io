@@ -73,6 +73,12 @@ function setup({
       ),
     ),
     point: vi.fn(() => Promise.resolve({ updatedAt, epoch })),
+    withdrawals: vi.fn(() =>
+      Promise.resolve([
+        { address: 'a', amountLovelace: '1917224000000', isScript: true },
+        { address: 'b', amountLovelace: '1000000', isScript: true },
+      ]),
+    ),
     anchor: vi.fn((a: GatewayAction) =>
       Promise.resolve(
         a.anchor_hash === 'hash1'
@@ -168,6 +174,7 @@ describe('EntityProfileService governance actions', () => {
           type: 'treasury-withdrawal',
           status: 'voting',
           title: 'Fund the node',
+          withdrawalTotalLovelace: '1917225000000',
           basis: 'public_record',
           role: 'recipient',
           shared: true,
@@ -178,6 +185,7 @@ describe('EntityProfileService governance actions', () => {
           type: 'info',
           status: 'enacted',
           title: null,
+          withdrawalTotalLovelace: null,
           basis: 'public_record',
           role: 'administrator',
           shared: false,
@@ -188,6 +196,7 @@ describe('EntityProfileService governance actions', () => {
           type: null,
           status: null,
           title: null,
+          withdrawalTotalLovelace: null,
           basis: 'public_record',
           role: 'recipient',
           shared: false,
@@ -215,6 +224,19 @@ describe('EntityProfileService governance actions', () => {
     });
     const page = await service.actions('solo', { page: 1, pageSize: 3 });
     expect(page).toMatchObject({ data: [{ status: 'expired' }] });
+  });
+
+  it('keeps the action when what it asks for cannot be read', async () => {
+    const { service, gateway } = setup({
+      ties: [tie(`${TX(1)}#0`, '2026-12-02')],
+      actions: [action(1)],
+    });
+    gateway.withdrawals.mockRejectedValueOnce(new Error('budget_exhausted'));
+    expect(
+      await service.actions('solo', { page: 1, pageSize: 3 }),
+    ).toMatchObject({
+      data: [{ title: 'Fund the node', withdrawalTotalLovelace: null }],
+    });
   });
 
   it('an empty page never asks the gateway', async () => {

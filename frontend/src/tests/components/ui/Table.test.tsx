@@ -282,3 +282,21 @@ test('the survey, DRep and governance action lists grow with the page', async ()
     expect(source, file).toMatch(/<Table\b[^>]*?\bfullHeight\b/);
   }
 });
+
+test('a dense table keeps its first column in view and leaves the other densities alone', () => {
+  const { unmount } = renderTable({ density: 'dense' });
+  const cells = (role: string) =>
+    within(screen.getByRole('table')).getAllByRole(role);
+  expect(
+    cells('columnheader').map((cell) => cell.classList.contains('sticky')),
+  ).toEqual([true, false, false, false]);
+  for (const row of cells('row').slice(1)) {
+    expect(row).toHaveClass('h-12');
+    const [first, ...others] = within(row).getAllByRole('cell');
+    expect(first).toHaveClass('sticky', 'bg-surface-raised');
+    for (const cell of others) expect(cell).not.toHaveClass('sticky');
+  }
+  unmount();
+  renderTable({ density: 'compact' });
+  expect(screen.getByRole('table').querySelector('.sticky')).toBeNull();
+});

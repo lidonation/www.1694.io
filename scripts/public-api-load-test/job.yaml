@@ -1,0 +1,66 @@
+# Lets the test reach the public pods directly, so its load does not pass through Traefik,
+# which production shares. Goes away with the test.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: public-api-load-test
+spec:
+  podSelector:
+    matchLabels:
+      app: public-api
+      service: public-api
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: public-api-load-test
+      ports:
+        - port: 8000
+          protocol: TCP
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: public-api-load-test
+spec:
+  backoffLimit: 0
+  activeDeadlineSeconds: 2400
+  template:
+    metadata:
+      labels:
+        app: public-api-load-test
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      # On a node with the site, the test itself could slow the site down.
+      affinity:
+        podAntiAffinity:
+          preferredDuringSchedulingIgnoredDuringExecution:
+            - weight: 100
+              podAffinityTerm:
+                topologyKey: kubernetes.io/hostname
+                labelSelector:
+                  matchExpressions:
+                    - {key: app, operator: In, values: [nextjs, nestjs, public-api]}
+      containers:
+        - name: load-test
+          image: node:26.13.1-alpine
+          command: [node, /test/load-test.mjs]
+          args:
+            - --prometheus=http://prometheus-operated.cattle-monitoring-system.svc.cluster.local:9090
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: {drop: [ALL]}
+          resources:
+            requests: {cpu: 500m, memory: 256Mi}
+            limits: {cpu: "2", memory: 1Gi}
+          volumeMounts:
+            - {name: test, mountPath: /test, readOnly: true}
+      volumes:
+        - name: test
+          configMap:
+            name: public-api-load-test

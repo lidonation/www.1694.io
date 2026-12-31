@@ -4,6 +4,7 @@ export const entityDirectoryPath = '/cardano-treasury-funded-entities';
 export const legacyEntityPath = '/cardano-funded-entities';
 export const entityRoutePages = [
   'profile',
+  'body-of-work',
   'record',
   'edit',
   'wallets',
@@ -14,6 +15,7 @@ export type EntityRoutePage = (typeof entityRoutePages)[number];
 /** Pages rendered by the profile client: the public tabs and the owner tabs. */
 export const entityProfileTabs = [
   'profile',
+  'body-of-work',
   'record',
   'edit',
   'wallets',
@@ -26,6 +28,7 @@ export function isEntityProfileTab(page?: string): page is EntityProfileTab {
 
 const pageLabels: Record<EntityRoutePage, string> = {
   profile: 'Profile',
+  'body-of-work': 'Body of work',
   record: 'Record',
   edit: 'Edit details',
   wallets: 'Linked wallets',

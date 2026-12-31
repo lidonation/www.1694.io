@@ -208,6 +208,7 @@ const gateway = {
                 enacted_epoch: null,
                 dropped_epoch: null,
                 expired_epoch: null,
+                submitted_at: null,
               },
             ],
           ];
@@ -313,6 +314,49 @@ beforeEach(() => {
   actions.set(ref(2), { type: 'hard_fork_initiation', expiration: 501 });
   closes.set(500, iso(TIME + 3600));
   closes.set(501, iso(TIME + 10 * 86400));
+});
+
+it('names each action to vote on and what it asks for, and leaves out only what cannot be read', async () => {
+  actions.set(ref(4), { type: 'treasury_withdrawals', expiration: 501 });
+  gateway.openActions.mockResolvedValue([
+    ...(await gateway.byIds([ref(1), ref(4)])).values(),
+  ]);
+  const anchor = vi.fn(() =>
+    Promise.resolve({
+      state: 'match',
+      document: { body: { title: 'Fund Mithril' } },
+    }),
+  );
+  const withdrawals = vi
+    .fn()
+    .mockResolvedValueOnce([
+      { address: 'a', amountLovelace: '1917224000000', isScript: true },
+      { address: 'b', amountLovelace: '1000000', isScript: true },
+    ])
+    .mockRejectedValue(new Error('budget_exhausted'));
+  Object.assign(gateway, { anchor, withdrawals });
+  sessions.require.mockResolvedValue({
+    role: 'drep',
+    credential: C.DRep.new_key_hash(poolKey.to_public().hash()).to_bech32(true),
+  });
+
+  expect((await service.queue(request)).actions).toEqual([
+    expect.objectContaining({
+      action: ref(1),
+      title: 'Fund Mithril',
+      withdrawalTotalLovelace: null,
+    }),
+    expect.objectContaining({
+      action: ref(4),
+      title: 'Fund Mithril',
+      closesAt: iso(TIME + 10 * 86400).replace('.000Z', 'Z'),
+      withdrawalTotalLovelace: '1917225000000',
+    }),
+  ]);
+  expect((await service.queue(request)).actions[1]).toMatchObject({
+    title: 'Fund Mithril',
+    withdrawalTotalLovelace: null,
+  });
 });
 
 it('filters each queue and refuses an action the current role cannot vote on', async () => {

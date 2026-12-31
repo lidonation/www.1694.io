@@ -2,6 +2,7 @@
 import { externalUrl } from '@/lib/external/urls';
 import { readPublicEnv } from '@/lib/publicEnv';
 
+import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/navigation';
 import { Logo } from '@/components/ui/Logo';
@@ -20,9 +21,11 @@ import {
 const Footer = ({
   contributions,
   showTranslationVolunteers = false,
+  review,
 }: {
   contributions?: FooterContributions;
   showTranslationVolunteers?: boolean;
+  review?: ReactNode;
 }) => {
   const t = useTranslations('footer');
   const { footerLinks } = useSiteDisplay();
@@ -99,6 +102,7 @@ const Footer = ({
               </ul>
             </nav>
           ))}
+          {review}
         </div>
         {showTranslationVolunteers ? (
           <TranslationFooterContributions contributions={contributions} />

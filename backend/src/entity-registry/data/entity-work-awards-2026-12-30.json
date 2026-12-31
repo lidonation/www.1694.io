@@ -1,0 +1,1162 @@
+{
+  "version": "entity-work-awards-2026-12-30",
+  "entities": [
+    {
+      "id": "ent_blink_labs",
+      "slug": "blink-labs",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Blink Labs",
+          "source": "public_record",
+          "recordedOn": "2026-12-17",
+          "evidence": "Rebuilt on 2026-12-21 from the live 1694.io entity record, which was imported from the public record on 2026-12-17."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "blinklabs-io/dingo",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/blinklabs-io/dingo is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "f35285db3c4e085ad331843b3007737952b8a322bb3216311edc37fdf44ad3da#0",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names dingo or the product it holds: https://www.1694.io/en/cardano-governance-actions/f35285db3c4e085ad331843b3007737952b8a322bb3216311edc37fdf44ad3da%230, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "blinklabs-io/gouroboros",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/blinklabs-io/gouroboros is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "f35285db3c4e085ad331843b3007737952b8a322bb3216311edc37fdf44ad3da#0",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names gouroboros or the product it holds: https://www.1694.io/en/cardano-governance-actions/f35285db3c4e085ad331843b3007737952b8a322bb3216311edc37fdf44ad3da%230, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "blinklabs-io/plutigo",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/blinklabs-io/plutigo is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "f35285db3c4e085ad331843b3007737952b8a322bb3216311edc37fdf44ad3da#0",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names plutigo or the product it holds: https://www.1694.io/en/cardano-governance-actions/f35285db3c4e085ad331843b3007737952b8a322bb3216311edc37fdf44ad3da%230, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_bloxbean",
+      "slug": "bloxbean",
+      "kind": "open_source_project",
+      "details": [
+        {
+          "field": "name",
+          "value": "BloxBean",
+          "source": "public_record",
+          "recordedOn": "2026-12-17",
+          "evidence": "Rebuilt on 2026-12-21 from the live 1694.io entity record, which was imported from the public record on 2026-12-17."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "bloxbean/cardano-client-lib",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/bloxbean/cardano-client-lib is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "2c7f900b7ff68f317a7b0e42231d4aed36227660baf2ee9a4be7e880eb977313#0",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names cardano-client-lib or the product it holds: https://www.1694.io/en/cardano-governance-actions/2c7f900b7ff68f317a7b0e42231d4aed36227660baf2ee9a4be7e880eb977313%230, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "bloxbean/yaci",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/bloxbean/yaci is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "2c7f900b7ff68f317a7b0e42231d4aed36227660baf2ee9a4be7e880eb977313#0",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names yaci or the product it holds: https://www.1694.io/en/cardano-governance-actions/2c7f900b7ff68f317a7b0e42231d4aed36227660baf2ee9a4be7e880eb977313%230, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "bloxbean/yaci-store",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/bloxbean/yaci-store is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "2c7f900b7ff68f317a7b0e42231d4aed36227660baf2ee9a4be7e880eb977313#0",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names yaci-store or the product it holds: https://www.1694.io/en/cardano-governance-actions/2c7f900b7ff68f317a7b0e42231d4aed36227660baf2ee9a4be7e880eb977313%230, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "bloxbean/yaci-devkit",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/bloxbean/yaci-devkit is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "2c7f900b7ff68f317a7b0e42231d4aed36227660baf2ee9a4be7e880eb977313#0",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names yaci-devkit or the product it holds: https://www.1694.io/en/cardano-governance-actions/2c7f900b7ff68f317a7b0e42231d4aed36227660baf2ee9a4be7e880eb977313%230, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_hlabs",
+      "slug": "hlabs",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "HLabs (Harmonic Laboratories)",
+          "source": "public_record",
+          "recordedOn": "2026-12-17",
+          "evidence": "Rebuilt on 2026-12-21 from the live 1694.io entity record, which was imported from the public record on 2026-12-17."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "harmoniclabs/pebble",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/harmoniclabs/pebble is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "4206ae0bc11ba74f9eb86cd561ba684e44f0f9dfe12bc8f23911422a7e0a75f3#0",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names pebble or the product it holds: https://www.1694.io/en/cardano-governance-actions/4206ae0bc11ba74f9eb86cd561ba684e44f0f9dfe12bc8f23911422a7e0a75f3%230, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "harmoniclabs/cardano-ledger-ts",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/harmoniclabs/cardano-ledger-ts is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "4206ae0bc11ba74f9eb86cd561ba684e44f0f9dfe12bc8f23911422a7e0a75f3#0",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names cardano-ledger-ts or the product it holds: https://www.1694.io/en/cardano-governance-actions/4206ae0bc11ba74f9eb86cd561ba684e44f0f9dfe12bc8f23911422a7e0a75f3%230, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "harmoniclabs/ouroboros-miniprotocols-ts",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/harmoniclabs/ouroboros-miniprotocols-ts is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "4206ae0bc11ba74f9eb86cd561ba684e44f0f9dfe12bc8f23911422a7e0a75f3#0",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names ouroboros-miniprotocols-ts or the product it holds: https://www.1694.io/en/cardano-governance-actions/4206ae0bc11ba74f9eb86cd561ba684e44f0f9dfe12bc8f23911422a7e0a75f3%230, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "harmoniclabs/plutus-machine",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/harmoniclabs/plutus-machine is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "4206ae0bc11ba74f9eb86cd561ba684e44f0f9dfe12bc8f23911422a7e0a75f3#0",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names plutus-machine or the product it holds: https://www.1694.io/en/cardano-governance-actions/4206ae0bc11ba74f9eb86cd561ba684e44f0f9dfe12bc8f23911422a7e0a75f3%230, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "harmoniclabs/uplc",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/harmoniclabs/uplc is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "4206ae0bc11ba74f9eb86cd561ba684e44f0f9dfe12bc8f23911422a7e0a75f3#0",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names uplc or the product it holds: https://www.1694.io/en/cardano-governance-actions/4206ae0bc11ba74f9eb86cd561ba684e44f0f9dfe12bc8f23911422a7e0a75f3%230, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "harmoniclabs/gerolamo",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/harmoniclabs/gerolamo is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#12",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names gerolamo or the product it holds: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2312, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "harmoniclabs/gerolamino",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/harmoniclabs/gerolamino is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#12",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names gerolamino or the product it holds: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2312, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_input_output",
+      "slug": "input-output",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Input Output",
+          "source": "public_record",
+          "recordedOn": "2026-12-17",
+          "evidence": "Rebuilt on 2026-12-21 from the live 1694.io entity record, which was imported from the public record on 2026-12-17."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "cardano-scaling/hydra",
+          "shared": true,
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/cardano-scaling/hydra/blob/HEAD/NOTICE names Input Output Global as the copyright holder, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "4f6e5df9a6e14bd49e406e2bbb0d108b3be2be64b9569b930053a0c1eebe0d47#0",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names hydra or the product it holds: https://www.1694.io/en/cardano-governance-actions/4f6e5df9a6e14bd49e406e2bbb0d108b3be2be64b9569b930053a0c1eebe0d47%230, read 2026-12-30. Not yet checked by a person."
+            },
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#1",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names hydra or the product it holds: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%231, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "input-output-hk/cavefish",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/input-output-hk/cavefish is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "5ad10ad39f49a0f93ac91e70482f114fdbcbc05b20ac774dbe23a82efbcb820a#0",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names cavefish or the product it holds: https://www.1694.io/en/cardano-governance-actions/5ad10ad39f49a0f93ac91e70482f114fdbcbc05b20ac774dbe23a82efbcb820a%230, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "input-output-hk/cardano-init",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/input-output-hk/cardano-init is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "73e171a4c0730b4b59ecae271ab89f12a9d56360b02920e1f95107dbdc1d6762#0",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names cardano-init or the product it holds: https://www.1694.io/en/cardano-governance-actions/73e171a4c0730b4b59ecae271ab89f12a9d56360b02920e1f95107dbdc1d6762%230, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "input-output-hk/ouroboros-leios",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/input-output-hk/ouroboros-leios is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "73e171a4c0730b4b59ecae271ab89f12a9d56360b02920e1f95107dbdc1d6762#2",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names ouroboros-leios or the product it holds: https://www.1694.io/en/cardano-governance-actions/73e171a4c0730b4b59ecae271ab89f12a9d56360b02920e1f95107dbdc1d6762%232, read 2026-12-30. Not yet checked by a person."
+            },
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#1",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names ouroboros-leios or the product it holds: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%231, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "input-output-hk/lean-blaster",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/input-output-hk/lean-blaster is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "73e171a4c0730b4b59ecae271ab89f12a9d56360b02920e1f95107dbdc1d6762#5",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names lean-blaster or the product it holds: https://www.1694.io/en/cardano-governance-actions/73e171a4c0730b4b59ecae271ab89f12a9d56360b02920e1f95107dbdc1d6762%235, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "input-output-hk/acropolis",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/input-output-hk/acropolis is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#1",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names acropolis or the product it holds: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%231, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "intersectmbo/cardano-node",
+          "shared": true,
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/IntersectMBO/cardano-node/blob/HEAD/NOTICE names Input Output as the copyright holder; Intersect holds the repository now, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#1",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names cardano-node or the product it holds: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%231, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_mlabs",
+      "slug": "mlabs",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "MLabs",
+          "source": "public_record",
+          "recordedOn": "2026-12-17",
+          "evidence": "Rebuilt on 2026-12-21 from the live 1694.io entity record, which was imported from the public record on 2026-12-17."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "plutonomicon/plutarch-plutus",
+          "shared": true,
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/Plutonomicon/plutarch-plutus names MLabs in its copyright notice, with other contributors and sponsors, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#6",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names plutarch-plutus or the product it holds: https://www.1694.io/en/cardano-governance-actions/b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf%236, read 2026-12-30. Not yet checked by a person."
+            },
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#13",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names plutarch-plutus or the product it holds: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2313, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "mlabs-haskell/ply",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/mlabs-haskell/ply is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#6",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names ply or the product it holds: https://www.1694.io/en/cardano-governance-actions/b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf%236, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "mlabs-haskell/cardano.nix",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/mlabs-haskell/cardano.nix is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "3cf29192a0ee1a77985054072edcdb566ac14707730637c4635d8fb6813cb4c9#0",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names cardano.nix or the product it holds: https://www.1694.io/en/cardano-governance-actions/3cf29192a0ee1a77985054072edcdb566ac14707730637c4635d8fb6813cb4c9%230, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "mlabs-haskell/grumplestiltskin",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/mlabs-haskell/grumplestiltskin is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#36",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names grumplestiltskin or the product it holds: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2336, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_opshin",
+      "slug": "opshin",
+      "kind": "open_source_project",
+      "details": [
+        {
+          "field": "name",
+          "value": "OpShin",
+          "source": "public_record",
+          "recordedOn": "2026-12-17",
+          "evidence": "Rebuilt on 2026-12-21 from the live 1694.io entity record, which was imported from the public record on 2026-12-17."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "opshin/opshin",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/opshin/opshin is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#33",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names opshin or the product it holds: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2333, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_pycardano",
+      "slug": "pycardano",
+      "kind": "open_source_project",
+      "details": [
+        {
+          "field": "name",
+          "value": "PyCardano",
+          "source": "public_record",
+          "recordedOn": "2026-12-17",
+          "evidence": "Rebuilt on 2026-12-21 from the live 1694.io entity record, which was imported from the public record on 2026-12-17."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "python-cardano/pycardano",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/python-cardano/pycardano is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#34",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names pycardano or the product it holds: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2334, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_txpipe",
+      "slug": "txpipe",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "TxPipe",
+          "source": "public_record",
+          "recordedOn": "2026-12-17",
+          "evidence": "Rebuilt on 2026-12-21 from the live 1694.io entity record, which was imported from the public record on 2026-12-17."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "txpipe/dolos",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/txpipe/dolos is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#1",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names dolos or the product it holds: https://www.1694.io/en/cardano-governance-actions/b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf%231, read 2026-12-30. Not yet checked by a person."
+            },
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#8",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names dolos or the product it holds: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%238, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "txpipe/oura",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/txpipe/oura is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#7",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names oura or the product it holds: https://www.1694.io/en/cardano-governance-actions/b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf%237, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "txpipe/pallas",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/txpipe/pallas is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#8",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names pallas or the product it holds: https://www.1694.io/en/cardano-governance-actions/b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf%238, read 2026-12-30. Not yet checked by a person."
+            },
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#4",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names pallas or the product it holds: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%234, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "tx3-lang/tx3",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/tx3-lang/tx3 is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#9",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names tx3 or the product it holds: https://www.1694.io/en/cardano-governance-actions/b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf%239, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "utxorpc/spec",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/utxorpc/spec is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#10",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names spec or the product it holds: https://www.1694.io/en/cardano-governance-actions/b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf%2310, read 2026-12-30. Not yet checked by a person."
+            },
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#5",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names spec or the product it holds: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%235, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_vacuumlabs",
+      "slug": "vacuumlabs",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Vacuumlabs",
+          "source": "public_record",
+          "recordedOn": "2026-12-17",
+          "evidence": "Rebuilt on 2026-12-21 from the live 1694.io entity record, which was imported from the public record on 2026-12-17."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "vacuumlabs/cardano-hw-cli",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/vacuumlabs gives https://vacuumlabs.com as its website. Only its Cardano repositories are listed, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#3",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names cardano-hw-cli or the product it holds: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%233, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_adastat",
+      "slug": "adastat",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "AdaStat",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: AdaStat.net Cardano blockchain explorer (1 of 2); Adastat -Dmytro Stashenko."
+        }
+      ],
+      "actions": [
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#20",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "The withdrawal pays for the work of AdaStat: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2320, read 2026-12-30."
+        }
+      ],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "cardanoexplorer/adastat",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/cardanoexplorer/adastat is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#20",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names adastat or the product it holds: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2320, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_anastasia_labs",
+      "slug": "anastasia-labs",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Anastasia Labs",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Anastasia Labs; Midgard; Midgard Labs."
+        }
+      ],
+      "actions": [
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#6",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "The withdrawal pays for the work of Anastasia Labs: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%236, read 2026-12-30."
+        },
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#0",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "The withdrawal pays for the work of Anastasia Labs: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%230, read 2026-12-30."
+        }
+      ],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "anastasia-labs/lucid-evolution",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/anastasia-labs/lucid-evolution is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#6",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names lucid-evolution or the product it holds: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%236, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        },
+        {
+          "kind": "github_repository",
+          "ref": "anastasia-labs/midgard",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/anastasia-labs/midgard is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#0",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names midgard or the product it holds: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%230, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_vellum_labs",
+      "slug": "vellum-labs",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Vellum Labs",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Cexplorer.io; Vellum Labs."
+        }
+      ],
+      "actions": [
+        {
+          "network": "mainnet",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#18",
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "The withdrawal pays for the work of Vellum Labs: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2318, read 2026-12-30."
+        }
+      ],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "vellum-labs/cexplorer-fe",
+          "shared": true,
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "https://github.com/vellum-labs/cexplorer-fe is a repository of the organisation on record for this entity, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "cardano_treasury",
+              "awardId": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#18",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The withdrawal’s title or document names cexplorer-fe or the product it holds: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2318, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_sundaeswap_labs",
+      "slug": "sundaeswap-labs",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Sundae Labs",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: SundaeSwap Labs."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "pragma-org/amaru",
+          "shared": true,
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "The Amaru treasury journal pays Sundae Labs for Amaru’s ledger, virtual machine and simulation work: https://github.com/pragma-org/amaru-treasury/tree/main/journal/2025, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "amaru",
+              "awardId": "amaru-2026-core-development-sundae",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The Amaru treasury journal pays for “Core development: ledger, consensus and simulation”, which is work on the Amaru node: https://github.com/pragma-org/amaru-treasury/tree/main/journal, read 2026-12-30. Not yet checked by a person."
+            },
+            {
+              "network": "mainnet",
+              "awardSource": "amaru",
+              "awardId": "amaru-2025-phase-2-validations",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The Amaru treasury journal pays for “Phase 2 validations”, which is work on the Amaru node: https://github.com/pragma-org/amaru-treasury/tree/main/journal, read 2026-12-30. Not yet checked by a person."
+            },
+            {
+              "network": "mainnet",
+              "awardSource": "amaru",
+              "awardId": "amaru-2025-plutus-virtual-machine",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The Amaru treasury journal pays for “Plutus virtual machine”, which is work on the Amaru node: https://github.com/pragma-org/amaru-treasury/tree/main/journal, read 2026-12-30. Not yet checked by a person."
+            },
+            {
+              "network": "mainnet",
+              "awardSource": "amaru",
+              "awardId": "amaru-2025-consensus-simulation",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The Amaru treasury journal pays for “Consensus and simulation environment”, which is work on the Amaru node: https://github.com/pragma-org/amaru-treasury/tree/main/journal, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_pankzsoft",
+      "slug": "pankzsoft",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Pankzsoft",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the Amaru treasury journal, and its Project Catalyst Fund 14 proposal, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "pragma-org/amaru",
+          "shared": true,
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "The Amaru treasury journal pays Pankzsoft for Amaru’s consensus and simulation work: https://github.com/pragma-org/amaru-treasury/tree/main/journal/2025, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "amaru",
+              "awardId": "amaru-2025-consensus-development",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The Amaru treasury journal pays for “Consensus and simulation development”, which is work on the Amaru node: https://github.com/pragma-org/amaru-treasury/tree/main/journal, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ent_rksw",
+      "slug": "rksw",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "RKSW",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in the Amaru treasury journal and the payment records of the core development treasury, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "work": [
+        {
+          "kind": "github_repository",
+          "ref": "pragma-org/amaru",
+          "shared": true,
+          "basis": "public_record",
+          "recordedOn": "2026-12-30",
+          "evidence": "The Amaru treasury journal pays RKSW for Amaru’s peer-to-peer networking: https://github.com/pragma-org/amaru-treasury/tree/main/journal/2025, read 2026-12-30.",
+          "awards": [
+            {
+              "network": "mainnet",
+              "awardSource": "amaru",
+              "awardId": "amaru-2026-networking-rksw-h2",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The Amaru treasury journal pays for “Consensus and networking, June to December”, which is work on the Amaru node: https://github.com/pragma-org/amaru-treasury/tree/main/journal, read 2026-12-30. Not yet checked by a person."
+            },
+            {
+              "network": "mainnet",
+              "awardSource": "amaru",
+              "awardId": "amaru-2026-networking-rksw-h1",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The Amaru treasury journal pays for “Consensus and networking, January to June”, which is work on the Amaru node: https://github.com/pragma-org/amaru-treasury/tree/main/journal, read 2026-12-30. Not yet checked by a person."
+            },
+            {
+              "network": "mainnet",
+              "awardSource": "amaru",
+              "awardId": "amaru-2025-p2p-networking",
+              "status": "suggested",
+              "basis": "public_record",
+              "recordedOn": "2026-12-30",
+              "evidence": "The Amaru treasury journal pays for “Peer-to-peer networking”, which is work on the Amaru node: https://github.com/pragma-org/amaru-treasury/tree/main/journal, read 2026-12-30. Not yet checked by a person."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

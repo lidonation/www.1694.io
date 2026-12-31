@@ -23,6 +23,24 @@ function useStubAction(entity?: StubEntity) {
   };
 }
 
+const stubText = {
+  'not-published': {
+    badge: 'notPublished',
+    name: 'unpublishedName',
+    explanation: 'unpublishedExplanation',
+  },
+  'not-imported': {
+    badge: 'notImported',
+    name: 'unimportedName',
+    explanation: 'unimportedExplanation',
+  },
+  'not-awarded': {
+    badge: 'notAwarded',
+    name: 'notAwardedName',
+    explanation: 'notAwardedExplanation',
+  },
+} as const;
+
 export function FigureStub(props: FigureStubProps) {
   const { metric, sourceName } = props;
   const et = useEntityTranslations();
@@ -56,21 +74,23 @@ export function FigureStub(props: FigureStubProps) {
       </figure>
     );
   const unpublished = props.state === 'not-published';
-  let explanation = t('unimportedExplanation');
-  if (unpublished)
-    explanation = entity
+  const text = stubText[props.state];
+  const explanation =
+    unpublished && entity
       ? t('unpublishedBy', { name: entity.name })
-      : t('unpublishedExplanation');
+      : t(text.explanation);
   return (
     <figure
-      aria-label={named(
-        t(unpublished ? 'unpublishedName' : 'unimportedName', { metric }),
-      )}
+      aria-label={named(t(text.name, { metric }))}
       data-figure-state={props.state}
       className="text-text-primary gap-space-2 flex min-w-0 flex-col items-start"
     >
-      <Badge kind="neutral" outlined mark="ring">
-        {t(unpublished ? 'notPublished' : 'notImported')}
+      <Badge
+        kind="neutral"
+        outlined
+        mark={props.state === 'not-awarded' ? 'dash' : 'ring'}
+      >
+        {t(text.badge)}
       </Badge>
       {!props.badgeOnly && (
         <figcaption className="type-body-small min-w-0 wrap-anywhere">

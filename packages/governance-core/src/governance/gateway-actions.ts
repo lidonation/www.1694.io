@@ -4,16 +4,16 @@ import {
   Injectable,
   Logger,
   ServiceUnavailableException,
-} from '@nestjs/common';
-import { blake2bHex } from 'blakejs';
-import { z } from 'zod';
-import { MetadataFetcher } from '../../action-surveys/shared/metadata-fetcher';
-import { BlockfrostService } from '../../blockfrost/blockfrost.service';
-import { GatewayGovernanceUnavailable } from '../../action-surveys/shared/gateway-governance';
-import { rewardCredential } from '../entity-wallet-links/wallet-link-chain';
-import { resolveActionId } from '../../action-surveys/shared/action-id';
-import type { governanceActionTypes } from '../governance-actions/governance-actions.schemas';
-import { gatewayFailureReason } from '../../action-surveys/shared/gateway-failure';
+} from "@nestjs/common";
+import { blake2bHex } from "blakejs";
+import { z } from "zod";
+import { MetadataFetcher } from "../../action-surveys/shared/metadata-fetcher";
+import { BlockfrostService } from "../../blockfrost/blockfrost.service";
+import { GatewayGovernanceUnavailable } from "../../action-surveys/shared/gateway-governance";
+import { rewardCredential } from "../entity-wallet-links/wallet-link-chain";
+import { resolveActionId } from "../../action-surveys/shared/action-id";
+import type { governanceActionTypes } from "../governance-actions/governance-actions.schemas";
+import { gatewayFailureReason } from "../../action-surveys/shared/gateway-failure";
 import {
   ACTION_PAGE as PAGE,
   actionRef,
@@ -24,16 +24,16 @@ import {
   type ActionList,
   type ActionPoint,
   type GatewayAction,
-} from '../../action-surveys/shared/gateway-action-list';
+} from "../../action-surveys/shared/gateway-action-list";
 import {
   gatewayPagination,
   matchesNumberedPage,
   MAX_NUMBERED_PAGE,
-} from './gateway-numbered-page';
+} from "./gateway-numbered-page";
 import {
   searchGovernance,
   type SearchFilters,
-} from './gateway-governance-search';
+} from "./gateway-governance-search";
 
 export { actionRef, mapBounded };
 export type { ActionList, ActionPoint, GatewayAction };
@@ -58,12 +58,12 @@ const TIP_MS = 60_000;
 const BROWSE_TIMEOUT_MS = 3_500;
 
 const proposalPageStatus = z.enum([
-  'voting_open',
-  'ratified',
-  'enacted',
-  'expired',
-  'dropped',
-  'unknown',
+  "voting_open",
+  "ratified",
+  "enacted",
+  "expired",
+  "dropped",
+  "unknown",
 ]);
 const proposalPage = z.object({
   next_cursor: z.never().optional(),
@@ -95,8 +95,8 @@ const tipData = z.object({
 
 type Tip = z.infer<typeof tipData> & ActionPoint;
 export type ActionStatus =
-  'voting' | 'ratified' | 'enacted' | 'expired' | 'dropped';
-export type AnchorState = 'match' | 'mismatch' | 'unreachable';
+  "voting" | "ratified" | "enacted" | "expired" | "dropped";
+export type AnchorState = "match" | "mismatch" | "unreachable";
 export interface ActionAnchor {
   /** Null when db-sync has not fetched the document yet, or it could not be read. */
   state: AnchorState | null;
@@ -110,12 +110,12 @@ export interface ActionWithdrawal {
 export interface ProposalBrowseQuery {
   page: number;
   limit: number;
-  sort: 'newest' | 'oldest' | 'ending' | 'withdrawal';
+  sort: "newest" | "oldest" | "ending" | "withdrawal";
   type?: (typeof governanceActionTypes)[keyof typeof governanceActionTypes];
   status?: z.infer<typeof proposalPageStatus>;
 }
 export interface ProposalBrowsePage extends ActionPoint {
-  rows: z.infer<typeof proposalPage>['data'];
+  rows: z.infer<typeof proposalPage>["data"];
   total: number;
 }
 /** Filters for reading every matching action. */
@@ -131,33 +131,33 @@ export interface ChainCache {
   get<T>(key: string): Promise<T | null>;
   set(key: string, value: unknown, ttlSeconds?: number): Promise<void>;
 }
-export const CHAIN_CACHE = Symbol('CHAIN_CACHE');
+export const CHAIN_CACHE = Symbol("CHAIN_CACHE");
 
-const anchorKey = (a: Pick<GatewayAction, 'anchor_hash' | 'anchor_url'>) =>
+const anchorKey = (a: Pick<GatewayAction, "anchor_hash" | "anchor_url">) =>
   `anchor:${a.anchor_hash}:${a.anchor_url}`;
 
 /** Lifecycle status at `at`; a historical read ignores events after it. */
 export function actionStatus(
   a: Pick<
     GatewayAction,
-    | 'enacted_epoch'
-    | 'ratified_epoch'
-    | 'expired_epoch'
-    | 'dropped_epoch'
-    | 'expiration'
+    | "enacted_epoch"
+    | "ratified_epoch"
+    | "expired_epoch"
+    | "dropped_epoch"
+    | "expiration"
   >,
   at: number | null,
   historical = false,
 ): ActionStatus {
   const occurred = (value: number | null) =>
     value !== null && (!historical || (at !== null && value <= at));
-  if (occurred(a.enacted_epoch)) return 'enacted';
-  if (occurred(a.ratified_epoch)) return 'ratified';
-  if (occurred(a.expired_epoch)) return 'expired';
-  if (occurred(a.dropped_epoch)) return 'dropped';
+  if (occurred(a.enacted_epoch)) return "enacted";
+  if (occurred(a.ratified_epoch)) return "ratified";
+  if (occurred(a.expired_epoch)) return "expired";
+  if (occurred(a.dropped_epoch)) return "dropped";
   if (at !== null && a.expiration !== null && a.expiration < at)
-    return 'expired';
-  return 'voting';
+    return "expired";
+  return "voting";
 }
 
 /** `<tx hash>#<index>` for a well-formed action ID; null for anything else. */
@@ -212,13 +212,13 @@ export class GatewayActions {
     const request = { ...query, page: Math.min(query.page, MAX_NUMBERED_PAGE) };
     try {
       const answer = await this.chain.readGatewayGovernance(
-        'proposals',
+        "proposals",
         request,
         AbortSignal.timeout(BROWSE_TIMEOUT_MS),
       );
       const { data, pagination } = proposalPage.parse(answer);
       if (!matchesNumberedPage(pagination, request, data.length))
-        throw unavailable('inconsistent proposal page');
+        throw unavailable("inconsistent proposal page");
       const refs = new Set<string>();
       for (const row of data) {
         const ref = actionRef(row);
@@ -227,11 +227,11 @@ export class GatewayActions {
           (query.type && row.governance_type !== query.type) ||
           (query.status && row.status !== query.status)
         )
-          throw unavailable('unexpected proposal row');
+          throw unavailable("unexpected proposal row");
         refs.add(ref);
       }
       if (query.page !== request.page && query.page <= pagination.total_pages)
-        throw unavailable('proposal page exceeds gateway range');
+        throw unavailable("proposal page exceeds gateway range");
       return {
         rows: query.page === request.page ? data : [],
         total: pagination.total,
@@ -247,13 +247,13 @@ export class GatewayActions {
   /** A numbered window of the gateway's pinned proposal search results. */
   searchProposals(
     input: string,
-    filters: Omit<Extract<SearchFilters, { type: 'proposal' }>, 'type'>,
+    filters: Omit<Extract<SearchFilters, { type: "proposal" }>, "type">,
     range: { offset: number; size: number },
   ) {
     return searchGovernance(
       this.chain,
       input,
-      { ...filters, type: 'proposal' },
+      { ...filters, type: "proposal" },
       range,
     );
   }
@@ -284,7 +284,7 @@ export class GatewayActions {
 
   /** The open actions as the gateway has them now; never served from a cache. */
   async openActions(): Promise<GatewayAction[]> {
-    return (await listActions(this.chain, { status: 'voting_open' })).actions;
+    return (await listActions(this.chain, { status: "voting_open" })).actions;
   }
 
   /**
@@ -297,7 +297,7 @@ export class GatewayActions {
     const query: Record<string, string> = filter.type
       ? { type: filter.type }
       : {};
-    const key = `actions:${filter.type ?? 'all'}`;
+    const key = `actions:${filter.type ?? "all"}`;
     const inFlight = this.listing.get(key);
     if (inFlight !== undefined) return inFlight;
     const pending = this.sharedList(key, query).finally(() =>
@@ -333,7 +333,7 @@ export class GatewayActions {
     const request = { return_address: address, page: 1, limit: 1 };
     try {
       const answer = await this.chain.readGatewayGovernance(
-        'proposals',
+        "proposals",
         request,
         AbortSignal.timeout(BROWSE_TIMEOUT_MS),
       );
@@ -342,7 +342,7 @@ export class GatewayActions {
         !matchesNumberedPage(pagination, request, data.length) ||
         data.some((row) => row.return_address !== address)
       )
-        throw unavailable('unexpected return-address page');
+        throw unavailable("unexpected return-address page");
       await this.store(
         key,
         { total: pagination.total },
@@ -383,15 +383,15 @@ export class GatewayActions {
   ): Promise<{ byRef: Map<string, GatewayAction> } & ActionPoint> {
     try {
       const answer = await this.chain.readGatewayGovernance<unknown>(
-        'proposals',
-        { ids: ids.join(',') },
+        "proposals",
+        { ids: ids.join(",") },
       );
-      if (answer.next_cursor !== null) throw unavailable('incomplete batch');
+      if (answer.next_cursor !== null) throw unavailable("incomplete batch");
       const wanted = new Set(ids);
       const byRef = new Map<string, GatewayAction>();
       for (const row of z.array(actionRow).max(ids.length).parse(answer.data)) {
         const ref = actionRef(row);
-        if (!wanted.delete(ref)) throw unavailable('unexpected batch action');
+        if (!wanted.delete(ref)) throw unavailable("unexpected batch action");
         byRef.set(ref, row);
       }
       return {
@@ -416,9 +416,9 @@ export class GatewayActions {
       );
     }
     if (
-      value.state === 'match' ||
-      value.state === 'mismatch' ||
-      !action.anchor_url?.startsWith('ipfs://') ||
+      value.state === "match" ||
+      value.state === "mismatch" ||
+      !action.anchor_url?.startsWith("ipfs://") ||
       !action.anchor_hash
     )
       return value;
@@ -449,20 +449,20 @@ export class GatewayActions {
       const bytes = await this.metadata.fetch(url, IPFS_ANCHOR_DEADLINE_MS);
       if (blake2bHex(bytes, undefined, 32) === hash) {
         const document: unknown = JSON.parse(
-          new TextDecoder('utf-8', { fatal: true }).decode(bytes),
+          new TextDecoder("utf-8", { fatal: true }).decode(bytes),
         );
         if (
           document &&
-          typeof document === 'object' &&
+          typeof document === "object" &&
           !Array.isArray(document)
         )
-          value = { state: 'match', document };
+          value = { state: "match", document };
       }
     } catch {
       // An unreachable IPFS gateway must not fail the whole list or detail page.
     }
     if (!value)
-      this.logger.debug('Could not recover a verified IPFS action anchor');
+      this.logger.debug("Could not recover a verified IPFS action anchor");
     await this.store(
       key,
       { value },
@@ -512,15 +512,15 @@ export class GatewayActions {
     const found = rows.find((r) => r.url === action.anchor_url);
     let value: ActionAnchor = { state: null, document: null };
     if (found?.json_metadata != null && found.error == null)
-      value = { state: 'match', document: found.json_metadata };
+      value = { state: "match", document: found.json_metadata };
     else if (found?.error != null)
       value = {
         state: /hash mismatch/i.test(JSON.stringify(found.error))
-          ? 'mismatch'
-          : 'unreachable',
+          ? "mismatch"
+          : "unreachable",
         document: null,
       };
-    if (value.state === 'match' || value.state === 'mismatch')
+    if (value.state === "match" || value.state === "mismatch")
       await this.store(key, value);
     else
       this.pendingAnchors.set(key, {
@@ -530,8 +530,10 @@ export class GatewayActions {
     return value;
   }
 
-  async withdrawals(action: GatewayAction): Promise<ActionWithdrawal[]> {
-    if (action.governance_type !== 'treasury_withdrawals') return [];
+  async withdrawals(
+    action: Pick<GatewayAction, "tx_hash" | "cert_index" | "governance_type">,
+  ): Promise<ActionWithdrawal[]> {
+    if (action.governance_type !== "treasury_withdrawals") return [];
     const key = `withdrawals:${actionRef(action)}`;
     const memo = this.withdrawalMemo.get(key);
     if (memo) return memo;
@@ -549,17 +551,17 @@ export class GatewayActions {
         PAGE,
       );
       const parsed = z.array(withdrawalRow).safeParse(next);
-      if (!parsed.success) throw unavailable('invalid withdrawal row');
+      if (!parsed.success) throw unavailable("invalid withdrawal row");
       rows.push(...parsed.data);
       if (parsed.data.length < PAGE) break;
     }
     const value = rows
       .map(({ stake_address, amount }) => {
-        const network = stake_address.startsWith('stake_test') ? 0 : 1;
+        const network = stake_address.startsWith("stake_test") ? 0 : 1;
         return {
           address: stake_address,
           amountLovelace: amount,
-          isScript: rewardCredential(stake_address, network)?.kind === 'script',
+          isScript: rewardCredential(stake_address, network)?.kind === "script",
         };
       })
       .sort((a, b) => (a.address < b.address ? -1 : 1));
@@ -569,7 +571,9 @@ export class GatewayActions {
   }
 
   /** The action's on-chain body (`governance_description`). */
-  async description(action: GatewayAction): Promise<unknown> {
+  async description(
+    action: Pick<GatewayAction, "tx_hash" | "cert_index">,
+  ): Promise<unknown> {
     const key = `description:${actionRef(action)}`;
     const cached = await this.cached<{ value: unknown }>(key);
     if (cached) return cached.value;
@@ -615,7 +619,7 @@ export class GatewayActions {
   private readTip() {
     if (this.tip && Date.now() < this.tip.until) return this.tip.value;
     const value = this.chain
-      .readGatewayGovernance<unknown>('tip')
+      .readGatewayGovernance<unknown>("tip")
       .then((answer) => ({
         ...tipData.parse(answer.data),
         updatedAt: new Date(answer.updated_at).toISOString(),

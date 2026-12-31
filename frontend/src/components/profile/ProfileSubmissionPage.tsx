@@ -18,6 +18,7 @@ import {
 } from '@/constants/urls';
 import { publishedProfileSources } from '@/lib/profilePublication';
 import { useRouter } from '@/navigation';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 import { ExplorerLink } from '@/components/ui/ExternalLink';
 
@@ -57,7 +58,9 @@ export default function ProfileSubmissionPage() {
       <section className="p-space-5">
         <h1 className="type-title-xl">{t('title')}</h1>
         <p>{t('signInBody')}</p>
-        <Button onClick={() => requestSignIn()}>{t('signIn')}</Button>
+        <OnlineButton onClick={() => requestSignIn()}>
+          {t('signIn')}
+        </OnlineButton>
       </section>
     );
   if (owner.network !== CONFIGURED_NETWORK_ID)

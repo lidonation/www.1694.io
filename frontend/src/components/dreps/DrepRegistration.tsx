@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import type { Anchor } from '@meshsdk/common';
 import { Money, moneyValues } from '@/components/formatting/Money';
+import { OnlineButton } from '@/components/offline/OnlineOnly';
 import { Button } from '@/components/ui/Button';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { NetworkLabel } from '@/components/ui/NetworkLabel';
@@ -484,9 +485,9 @@ function Session({
             </dl>
             <div className="gap-space-3 flex flex-wrap">
               {canSign && (
-                <Button onClick={sign} disabled={busy}>
+                <OnlineButton onClick={sign} disabled={busy}>
                   {t('sign')}
-                </Button>
+                </OnlineButton>
               )}
               {!canSign && retryable.includes(status) && (
                 <Button onClick={() => prepare(profileText)} disabled={busy}>

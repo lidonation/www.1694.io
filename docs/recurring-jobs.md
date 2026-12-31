@@ -72,6 +72,8 @@ If the queue pods are down, the API keeps answering from what the jobs last save
 | --- | --- | --- | --- |
 | `sitemap` | hourly, at :25 | Builds the list of pages for search engines | Check the API it reads. The last list keeps serving |
 | `project-activity` | at :10 and :40 | Refreshes the figures on the `/roadmap` page | Check GitLab. The last figures keep serving |
+| `github-activity` | daily, 04:20, and after each deployment | Reads a year of commits and versions for the GitHub code of entities | The last figures keep serving, and one repository that fails does not stop the others. If the error names `GITHUB_PUBLIC_READ_TOKEN`, [replace the token](specs/888-github-activity.md#the-token). At GitHub's request limit the run ends without an error and the next one goes on ([spec](specs/888-github-activity.md)) |
+| `app-leaderboard` | daily, 04:35, and after each deployment | Reads app transactions and ranks from the cardano.org leaderboard | The last figures keep serving. The error names the file and what is wrong with it. If cardano.org changed the file, change the reader ([spec](specs/889-app-leaderboard.md)) |
 | `og-watch` | every 5 min (actions, surveys), every 15 min (DReps, funded entities) | Notices when a share image is out of date | Next run compares again ([spec](specs/813-share-image-watchers.md)) |
 | `og-images` | hourly and daily sweeps; clean-up daily, 04:50 | Draws share images and removes replaced ones | [Share images](og-images.md). The old image keeps serving |
 

@@ -8,15 +8,19 @@ export const useActionCardTranslations = () =>
   useTranslations('governanceActionCards');
 export function ActionCard({
   title,
+  isText = false,
   children,
 }: {
   title: string;
+  /** Holds no figure, so it stays readable in an old saved copy (#897). */
+  isText?: boolean;
   children: ReactNode;
 }) {
   const id = useId();
   return (
     <section
       aria-labelledby={id}
+      data-offline-text={isText ? '' : undefined}
       className="rounded-large border-border-subtle bg-surface-raised gap-space-5 p-space-6 flex min-w-0 flex-col border"
     >
       <h2 id={id} className="type-title-md">

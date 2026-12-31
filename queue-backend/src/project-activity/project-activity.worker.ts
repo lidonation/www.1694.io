@@ -5,6 +5,7 @@ import type { Queue } from 'bullmq';
 import { DataSource } from 'typeorm';
 import { WORKER_METRICS } from '../queue.constants';
 import { Queues } from '../queue.types';
+import { queueBootRun } from '../queues/boot-run';
 import { readProject, type SavedCommits } from './project-activity.source';
 
 @Injectable()
@@ -21,20 +22,11 @@ export class ProjectActivityWorker extends WorkerHost implements OnModuleInit {
 
   /** One run at boot, so a new deployment does not wait for the schedule. */
   async onModuleInit() {
-    try {
-      await this.queue.add(
-        'project-activity-job',
-        {},
-        {
-          deduplication: { id: 'project-activity-boot' },
-          backoff: { type: 'exponential', delay: 30_000 },
-          removeOnComplete: 24,
-          removeOnFail: 24,
-        },
-      );
-    } catch (error) {
-      this.logger.error(`Could not queue the first project refresh: ${error}`);
-    }
+    await queueBootRun(this.queue, this.logger, {
+      job: 'project-activity-job',
+      id: 'project-activity-boot',
+      delay: 30_000,
+    });
   }
 
   async process(): Promise<{ changes: number; work: number }> {

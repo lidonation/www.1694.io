@@ -24,12 +24,13 @@ fail() {
 render() {
   # $1 = preview|production; rest = extra helm args
   env=$1; shift
+  # The public API has its own test, chart-public-api.test.py.
   # NB: extra helm args arrive in $@; do not `set --` before using them.
   if [ "$env" = production ]; then set -- -f "$tmp/chart/values.prod.yaml" "$@"; fi
   "$helm" template www-1694 "$tmp/chart" \
     -f "$tmp/chart/values.yaml" -f "$tmp/chart/values.contabo.yaml" \
     --set-string ipfs.clusterApiUrl=dummy,ipfs.clusterApiUser=dummy,ipfs.clusterApiPassword=dummy,ipfs.gatewayUrl=dummy \
-    --set cnpg.superuserPassword=dummy \
+    --set cnpg.superuserPassword=dummy --set publicApi.enabled=false \
     "$@" > "$tmp/out-$env.yaml" 2> "$tmp/err-$env.txt"
 }
 

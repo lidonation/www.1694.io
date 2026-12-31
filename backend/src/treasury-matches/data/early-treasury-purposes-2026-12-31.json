@@ -1,0 +1,440 @@
+{
+  "network": "mainnet",
+  "readAt": "2026-12-31",
+  "entries": [
+    {
+      "id": "mir-treasury-241-transfer",
+      "status": "sourced",
+      "purpose": "Project Catalyst",
+      "catalystFunds": [2],
+      "sources": [
+        {
+          "url": "https://adastat.net/transactions/7bc983439dc84c81e9881f4662c482a2574a015b62196d78af181680193032d2",
+          "supports": "Five days later the wallet made eleven payments, 668,570.60 ada in all, to ten addresses."
+        },
+        {
+          "url": "https://projectcatalyst.io/funds/2",
+          "supports": "Fund 2 paid out 200,732 USD. The eleven payments are worth 200,571 USD at 0.30 USD for one ada."
+        },
+        {
+          "url": "https://docs.projectcatalyst.io/previous-funds/fund14-docs/fund-basics/project-catalyst-terms-and-conditions/legal-and-treasury-details",
+          "supports": "Catalyst publishes the Fund 2 to 9 wallet. This wallet sent its last ada to a wallet that later filled it."
+        }
+      ],
+      "openQuestion": "What the rest of the transfer paid for. Fund 3 is likely: its rewards were announced on 13 April 2021, the day the wallet sent 900,000 ada to the wallet that submits the certificates.",
+      "readAt": "2026-12-31",
+      "checkedBy": null,
+      "checkedAt": null
+    },
+    {
+      "id": "mir-treasury-278-transfer",
+      "status": "sourced",
+      "purpose": "Project Catalyst",
+      "catalystFunds": [],
+      "sources": [
+        {
+          "url": "https://adastat.net/transactions/67b355dce27ca23e6d5bfdba6765e7e8b47b9c0a99295f81d7b40a3d79e38a56",
+          "supports": "The payment went to the wallet of the transfer of epoch 241."
+        },
+        {
+          "url": "https://docs.projectcatalyst.io/previous-funds/fund14-docs/fund-basics/project-catalyst-terms-and-conditions/legal-and-treasury-details",
+          "supports": "Catalyst publishes the Fund 2 to 9 wallet. This wallet sent its last ada to a wallet that later filled it."
+        }
+      ],
+      "openQuestion": "Which funds it covered. The note in the transaction only links to a software pull request.",
+      "readAt": "2026-12-31",
+      "checkedBy": null,
+      "checkedAt": null
+    },
+    {
+      "id": "mir-treasury-320-transfer",
+      "status": "sourced",
+      "purpose": "Project Catalyst",
+      "catalystFunds": [],
+      "sources": [
+        {
+          "url": "https://adastat.net/transactions/924f59daee600c00fef3489cacba8b71f150c7da67e361531c61908dffc430f3",
+          "supports": "Note: \"catalyst\": \"proposal-rewards-seed-fund\"."
+        },
+        {
+          "url": "https://docs.projectcatalyst.io/previous-funds/fund14-docs/fund-basics/project-catalyst-terms-and-conditions/legal-and-treasury-details",
+          "supports": "Catalyst publishes the Fund 2 to 9 wallet. This wallet sent its last ada to a wallet that later filled it."
+        }
+      ],
+      "openQuestion": "Which fund it covered. Fund 7 is likely: its results were confirmed the same day, and the amount is exactly 8,000,000 USD at 1.05 USD for one ada.",
+      "readAt": "2026-12-31",
+      "checkedBy": null,
+      "checkedAt": null
+    },
+    {
+      "id": "mir-treasury-341-transfer",
+      "status": "sourced",
+      "purpose": "Project Catalyst Fund 8",
+      "catalystFunds": [8],
+      "sources": [
+        {
+          "url": "https://adastat.net/transactions/70b368bf7adb61d6149984d73f312eb51721145f0f0dd13e6e38ee02298c0382",
+          "supports": "Note: \"catalyst\": \"seed-fund8\"."
+        },
+        {
+          "url": "https://docs.projectcatalyst.io/previous-funds/fund14-docs/fund-basics/project-catalyst-terms-and-conditions/legal-and-treasury-details",
+          "supports": "Catalyst publishes the Fund 2 to 9 wallet. This wallet sent its last ada to a wallet that later filled it."
+        }
+      ],
+      "openQuestion": null,
+      "readAt": "2026-12-31",
+      "checkedBy": null,
+      "checkedAt": null
+    },
+    {
+      "id": "mir-treasury-374-transfer",
+      "status": "sourced",
+      "purpose": "Project Catalyst Fund 9",
+      "catalystFunds": [9],
+      "sources": [
+        {
+          "url": "https://adastat.net/transactions/911bbe13848935a22eccd5387fbaa5d3612cd6c509896fa73de251f8e2688b60",
+          "supports": "Note: \"catalyst\": \"seed-fund9\"."
+        },
+        {
+          "url": "https://docs.projectcatalyst.io/previous-funds/fund14-docs/fund-basics/project-catalyst-terms-and-conditions/legal-and-treasury-details",
+          "supports": "Catalyst publishes the Fund 2 to 9 wallet. This wallet sent its last ada to a wallet that later filled it."
+        }
+      ],
+      "openQuestion": null,
+      "readAt": "2026-12-31",
+      "checkedBy": null,
+      "checkedAt": null
+    },
+    {
+      "id": "mir-treasury-409-transfer",
+      "status": "sourced",
+      "purpose": "Project Catalyst",
+      "catalystFunds": [],
+      "sources": [
+        {
+          "url": "https://adastat.net/transactions/4b4ca196d524ae3877f772d5f0871e76aeedbf0330d2549178a834158593b299",
+          "supports": "Note: \"catalyst\": \"seed-catalyst-fund\", with an exchange rate of 0.3893."
+        },
+        {
+          "url": "https://docs.projectcatalyst.io/previous-funds/fund14-docs/fund-basics/project-catalyst-terms-and-conditions/legal-and-treasury-details",
+          "supports": "Catalyst publishes the Fund 2 to 9 wallet. This wallet sent its last ada to a wallet that later filled it."
+        }
+      ],
+      "openQuestion": "Which fund it covered. At the rate in the note it is worth 3,476,996 USD, which matches no fund size that we found.",
+      "readAt": "2026-12-31",
+      "checkedBy": null,
+      "checkedAt": null
+    },
+    {
+      "id": "mir-treasury-441-transfer",
+      "status": "sourced",
+      "purpose": "Project Catalyst Fund 10",
+      "catalystFunds": [10],
+      "sources": [
+        {
+          "url": "https://projectcatalyst.io/blog/co-building-the-gears-of-innovation-through-the-relaunch-of-project-catalyst-with-fund10",
+          "supports": "Fund 10 has a total budget of 50 million ada, the amount of the transfer."
+        },
+        {
+          "url": "https://adastat.net/transactions/57089a2760ed7cdac3020d84aef539792d6be0a328b819d82ef8c0f0dc4c508d",
+          "supports": "The wallet pays the Funding Wallet that Catalyst publishes."
+        },
+        {
+          "url": "https://docs.projectcatalyst.io/previous-funds/fund14-docs/fund-basics/project-catalyst-terms-and-conditions/legal-and-treasury-details",
+          "supports": "Catalyst publishes the Fund 10 wallet, which received what was left of this wallet in December 2024."
+        }
+      ],
+      "openQuestion": null,
+      "readAt": "2026-12-31",
+      "checkedBy": null,
+      "checkedAt": null
+    },
+    {
+      "id": "mir-treasury-471-transfer",
+      "status": "sourced",
+      "purpose": "Project Catalyst Fund 11 and its running costs",
+      "catalystFunds": [11],
+      "sources": [
+        {
+          "url": "https://docs.projectcatalyst.io/previous-funds/fund11-docs/fund11-parameters",
+          "supports": "Fund 11 controls 50,000,000 ada."
+        },
+        {
+          "url": "https://projectcatalyst.io/funds/10/catalyst-fund-operations/catalyst-fund-operations-by-iog-catalyst-team",
+          "supports": "The approved proposal takes 2,140,000 ada for running costs at the launch of each of the next three funds."
+        },
+        {
+          "url": "https://docs.projectcatalyst.io/previous-funds/fund14-docs/fund-basics/project-catalyst-terms-and-conditions/legal-and-treasury-details",
+          "supports": "Catalyst publishes the Fund 11 wallet. The whole transfer was moved to another wallet on 11 March 2024, and what was left there reached the Fund 11 wallet in December 2024."
+        }
+      ],
+      "openQuestion": null,
+      "readAt": "2026-12-31",
+      "checkedBy": null,
+      "checkedAt": null
+    },
+    {
+      "id": "mir-treasury-495-transfer",
+      "status": "sourced",
+      "purpose": "Project Catalyst Funds 12 and 13 and running costs",
+      "catalystFunds": [12, 13],
+      "sources": [
+        {
+          "url": "https://docs.projectcatalyst.io/previous-funds/fund12-docs/fund-parameters",
+          "supports": "Fund 12 controls 50,000,000 ada."
+        },
+        {
+          "url": "https://docs.projectcatalyst.io/previous-funds/fund13-docs/fund-parameters",
+          "supports": "Fund 13 controls 50,000,000 ada."
+        },
+        {
+          "url": "https://projectcatalyst.io/funds/10/catalyst-fund-operations/catalyst-fund-operations-by-iog-catalyst-team",
+          "supports": "The approved proposal takes 2,140,000 ada for running costs at the launch of each of the next three funds."
+        },
+        {
+          "url": "https://docs.projectcatalyst.io/previous-funds/fund14-docs/fund-basics/project-catalyst-terms-and-conditions/legal-and-treasury-details",
+          "supports": "Catalyst publishes the Fund 12 and Fund 13 wallets. About 50 million ada was set aside for each on 9 July 2024. In December 2024 the Fund 12 wallet received the 32.2 million ada that was left of its part, and the Fund 13 wallet received its part whole."
+        }
+      ],
+      "openQuestion": "Why the transfer has running costs for one fund and not two.",
+      "readAt": "2026-12-31",
+      "checkedBy": null,
+      "checkedAt": null
+    },
+    {
+      "id": "mir-treasury-242-round",
+      "status": "sourced",
+      "purpose": "Project Catalyst Fund 2 voter rewards",
+      "catalystFunds": [2],
+      "sources": [
+        {
+          "url": "https://t.me/cardanocatalyst/107",
+          "supports": "On 7 January 2021 Catalyst told voters that rewards would come \"later this month\" and needed a registered stake key. This is the only round of that month."
+        },
+        {
+          "url": "https://forum.cardano.org/t/48895/5",
+          "supports": "On 20 February 2021 a voter wrote that voting rewards had been paid together with staking rewards."
+        }
+      ],
+      "openQuestion": null,
+      "readAt": "2026-12-31",
+      "checkedBy": null,
+      "checkedAt": null
+    },
+    {
+      "id": "mir-treasury-247-round",
+      "status": "open",
+      "purpose": null,
+      "catalystFunds": [],
+      "sources": [],
+      "openQuestion": "39 payments on 11 February 2021, 1,531.96 ada in all, with no note. None of the addresses was paid in epoch 242, so a correction of the Fund 2 rewards is possible.",
+      "readAt": "2026-12-31",
+      "checkedBy": null,
+      "checkedAt": null
+    },
+    {
+      "id": "mir-treasury-278-round",
+      "status": "sourced",
+      "purpose": "Project Catalyst Fund 4 voter rewards",
+      "catalystFunds": [4],
+      "sources": [
+        {
+          "url": "https://t.me/cardanocatalyst/298",
+          "supports": "\"Fund4 voter rewards have been distributed successfully\", 15 July 2021, the day of the payments."
+        }
+      ],
+      "openQuestion": null,
+      "readAt": "2026-12-31",
+      "checkedBy": null,
+      "checkedAt": null
+    },
+    {
+      "id": "mir-treasury-298-round",
+      "status": "sourced",
+      "purpose": "Project Catalyst Fund 5 voter rewards that were missed",
+      "catalystFunds": [5],
+      "sources": [
+        {
+          "url": "https://adastat.net/transactions/4b3d604083d1694388940b4f50bfc7d88a5833b507dd2ccdcddafafd67f9b878",
+          "supports": "Note: \"catalyst\": \"rewards-fund5-missed\"."
+        },
+        {
+          "url": "https://t.me/cardanocatalyst/400",
+          "supports": "\"Fund5 voter rewards bug fix\", 22 October 2021."
+        },
+        {
+          "url": "https://github.com/IntersectMBO/cardano-ledger/issues/2506",
+          "supports": "Explains the fault: before Alonzo, a second certificate replaced the first one instead of adding to it."
+        }
+      ],
+      "openQuestion": null,
+      "readAt": "2026-12-31",
+      "checkedBy": null,
+      "checkedAt": null
+    },
+    {
+      "id": "mir-treasury-300-round",
+      "status": "sourced",
+      "purpose": "Project Catalyst Fund 6 voter rewards",
+      "catalystFunds": [6],
+      "sources": [
+        {
+          "url": "https://adastat.net/transactions/056860f26d6da69fa06f34889f4d331f5ac21c8b544473a3cfa08d7a0f026629",
+          "supports": "Note: \"catalyst\": \"rewards-fund6\"."
+        },
+        {
+          "url": "https://t.me/cardanocatalyst/410",
+          "supports": "\"Voter rewards distributed yesterday\", 5 November 2021."
+        }
+      ],
+      "openQuestion": null,
+      "readAt": "2026-12-31",
+      "checkedBy": null,
+      "checkedAt": null
+    },
+    {
+      "id": "mir-treasury-322-round",
+      "status": "sourced",
+      "purpose": "Project Catalyst Fund 7 voter rewards",
+      "catalystFunds": [7],
+      "sources": [
+        {
+          "url": "https://adastat.net/transactions/0daf03042f1012483502049acfdb5c7b59bed7be11b83f04f12b65d8e0f957cd",
+          "supports": "Note: \"catalyst\": \"rewards-fund7\"."
+        },
+        {
+          "url": "https://t.me/cardanocatalyst/482",
+          "supports": "Fund 7 voter rewards are distributed, 21 February 2022."
+        }
+      ],
+      "openQuestion": null,
+      "readAt": "2026-12-31",
+      "checkedBy": null,
+      "checkedAt": null
+    },
+    {
+      "id": "mir-treasury-341-round",
+      "status": "sourced",
+      "purpose": "Project Catalyst Fund 8 voter rewards",
+      "catalystFunds": [8],
+      "sources": [
+        {
+          "url": "https://adastat.net/transactions/409e032ada350aacdaa2089427e739b6f42980b60e1cd2ca893eab1d25a3d084",
+          "supports": "Note: \"catalyst\": \"voting-rewards-fund8\"."
+        },
+        {
+          "url": "https://t.me/cardanocatalyst/549",
+          "supports": "Fund 8 voter rewards are distributed and carry the note \"voting-rewards-fund8\", 26 May 2022."
+        }
+      ],
+      "openQuestion": null,
+      "readAt": "2026-12-31",
+      "checkedBy": null,
+      "checkedAt": null
+    },
+    {
+      "id": "mir-treasury-374-round",
+      "status": "sourced",
+      "purpose": "Project Catalyst Fund 9 voter rewards",
+      "catalystFunds": [9],
+      "sources": [
+        {
+          "url": "https://t.me/cardanocatalyst/648",
+          "supports": "Fund 9 voter rewards were allocated on 8 November 2022 with the \"MIR (Move Instantaneous Rewards) method\"."
+        },
+        {
+          "url": "https://adastat.net/transactions/058bcba9c3f57486844e241f2098ad6d3c772a64fafe86694c4dee1754f91f22",
+          "supports": "Note: \"catalyst\": \"seed-fund9\"."
+        }
+      ],
+      "openQuestion": null,
+      "readAt": "2026-12-31",
+      "checkedBy": null,
+      "checkedAt": null
+    },
+    {
+      "id": "mir-reserves-208-round",
+      "status": "sourced",
+      "purpose": "Incentivized Testnet rewards",
+      "catalystFunds": [],
+      "sources": [
+        {
+          "url": "https://forum.cardano.org/t/37544",
+          "supports": "IOHK, 4 August 2020: \"ITN rewards have now been moved onto the mainnet\"."
+        },
+        {
+          "url": "https://github.com/IntersectMBO/cardano-ledger/issues/1484",
+          "supports": "\"This is the mechanism for bringing the ITN rewards onto the mainnet.\""
+        }
+      ],
+      "openQuestion": null,
+      "readAt": "2026-12-31",
+      "checkedBy": null,
+      "checkedAt": null
+    },
+    {
+      "id": "mir-reserves-271-round",
+      "status": "open",
+      "purpose": null,
+      "catalystFunds": [],
+      "sources": [],
+      "openQuestion": "64 payments on 10 June 2021. The note only links to a software pull request, and one payment holds 98% of the amount. No address was in the testnet rewards of July 2020.",
+      "readAt": "2026-12-31",
+      "checkedBy": null,
+      "checkedAt": null
+    },
+    {
+      "id": "mir-reserves-285-round",
+      "status": "sourced",
+      "purpose": "Project Catalyst Fund 5 voter rewards",
+      "catalystFunds": [5],
+      "sources": [
+        {
+          "url": "https://t.me/cardanocatalyst/340",
+          "supports": "On 20 August 2021, the day of the last payments, Catalyst wrote that voter rewards would arrive at the next epoch boundary."
+        },
+        {
+          "url": "https://github.com/IntersectMBO/cardano-ledger/issues/2506",
+          "supports": "Names two transactions of this round as Catalyst voting rewards, and explains why only one of them was paid."
+        }
+      ],
+      "openQuestion": "Why these rewards came from the reserves and not from the treasury, and what the smaller second set was meant to be.",
+      "readAt": "2026-12-31",
+      "checkedBy": null,
+      "checkedAt": null
+    },
+    {
+      "id": "mir-reserves-297-round",
+      "status": "sourced",
+      "purpose": "Test",
+      "catalystFunds": [],
+      "sources": [
+        {
+          "url": "https://www.adaredemptiontransparency.com/investigative-report.pdf",
+          "supports": "Page 66 counts 600 ada for test transactions. Commissioned by Input Output."
+        }
+      ],
+      "openQuestion": null,
+      "readAt": "2026-12-31",
+      "checkedBy": null,
+      "checkedAt": null
+    },
+    {
+      "id": "mir-reserves-298-transfer",
+      "status": "report-only",
+      "purpose": null,
+      "catalystFunds": [],
+      "sources": [
+        {
+          "url": "https://www.adaredemptiontransparency.com/investigative-report.pdf",
+          "supports": "Section on the MIR transaction, page 65. Commissioned by Input Output."
+        }
+      ],
+      "openQuestion": null,
+      "readAt": "2026-12-31",
+      "checkedBy": null,
+      "checkedAt": null
+    }
+  ]
+}

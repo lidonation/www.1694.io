@@ -18,6 +18,7 @@ import {
 } from '@ui-sdk/react/collapsible';
 import { usePulseGroup } from '@/hooks/usePulseGroup';
 import { BudgetBallotEntry } from './BudgetBallotEntry';
+import { TreasuryMovementEntry } from './TreasuryMovementEntry';
 import { homeTimelineEntry } from '@/lib/homeActivity';
 import { HOME_DELEGATION_MIN_ADA } from '../../../types/activity';
 import type { SiteWideDelegationSummary } from './delegationBundle.types';
@@ -464,6 +465,7 @@ export function TimelineEntry({
   const drepName = name || labels('noName');
   const type = entry.type;
   const donation = type === 'treasury_donation';
+  const treasury = type === 'treasury_movement' && entry.treasury;
   const pulse = useTranslations('pulse');
   const vote = type === 'voting_activity';
   const note = type === 'note';
@@ -519,6 +521,13 @@ export function TimelineEntry({
         </h4>
       );
     }
+    if (treasury)
+      return (
+        <TreasuryMovementEntry
+          treasury={treasury}
+          headingId={articleProps ? headingId : undefined}
+        />
+      );
     if (donation) {
       const donationTitle = pulse('treasuryDonation');
       const amount = lovelaceAdaValue(entry.donationLovelace);
@@ -684,7 +693,7 @@ export function TimelineEntry({
               showAllTimes && 'md:pe-space-9',
             )}
           >
-            {donation ? pulse('treasuryDonationOrigin') : origin}
+            {donation || treasury ? pulse('treasuryDonationOrigin') : origin}
             {vote && !showAllTimes ? (
               <TimeOfDay value={entry.timestamp} />
             ) : null}

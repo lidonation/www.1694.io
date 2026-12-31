@@ -1,0 +1,116 @@
+{{- if (.Values.publicApi | default dict).enabled }}
+{{- /* Counts requests to /v1 and nothing else, so the public pods stay away from the app's
+     Redis: a full one would refuse the app's writes. Losing it only restarts the counts. */}}
+{{- $name := printf "%s-public-api-redis" .Chart.Name }}
+{{- $data := (lookup "v1" "Secret" .Values.namespace $name | default dict).data | default dict }}
+apiVersion: v1
+kind: Secret
+type: Opaque
+metadata:
+  name: {{ $name | quote }}
+  namespace: {{ .Values.namespace }}
+data:
+  {{- /* Made once, then kept by every upgrade (as in secret.redis.yaml). */}}
+  password: {{ index $data "password" | default (randAlphaNum 48 | b64enc) }}
+  # Keys the hashes that stand for addresses.
+  client-key: {{ index $data "client-key" | default (randAlphaNum 48 | b64enc) }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name | quote }}
+  namespace: {{ .Values.namespace }}
+  labels: {{- include "www-1694.publicApi.redisLabels" . | nindent 4 }}
+spec:
+  replicas: 1
+  # Two at once would count apart.
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {{- include "www-1694.publicApi.redisLabels" . | nindent 6 }}
+  template:
+    metadata:
+      labels: {{- include "www-1694.publicApi.redisLabels" . | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      nodeSelector:
+        worker: "true"
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: redis
+          image: {{ .Values.redis.image | quote }}
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          # Settings on stdin keep the password out of the process list.
+          command:
+            - sh
+            - -c
+            - |
+              exec redis-server - <<EOF
+              requirepass $REDIS_PASSWORD
+              maxmemory {{ .Values.publicApi.redis.maxmemory }}
+              maxmemory-policy volatile-ttl
+              save ""
+              appendonly no
+              EOF
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $name | quote }}
+                  key: password
+          ports:
+            - name: redis
+              containerPort: 6379
+              protocol: TCP
+          livenessProbe:
+            tcpSocket: {port: redis}
+            periodSeconds: 10
+          readinessProbe:
+            tcpSocket: {port: redis}
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 10m
+              memory: 32Mi
+            limits:
+              cpu: 200m
+              memory: 256Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name | quote }}
+  namespace: {{ .Values.namespace }}
+  labels: {{- include "www-1694.publicApi.redisLabels" . | nindent 4 }}
+spec:
+  ports:
+    - port: 6379
+      targetPort: 6379
+      protocol: TCP
+  selector: {{- include "www-1694.publicApi.redisLabels" . | nindent 4 }}
+---
+# Requests, status codes and time of each route (backend/src/public-api/usage.ts). Each pod
+# counts its own, so add them up.
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: "{{ $.Chart.Name }}-public-api"
+  namespace: {{ .Values.namespace }}
+  labels:
+    app.kubernetes.io/name: "{{ $.Chart.Name }}-public-api"
+    app.kubernetes.io/component: monitoring
+    app.kubernetes.io/part-of: {{ $.Chart.Name }}
+spec:
+  selector:
+    matchLabels: {{- include "www-1694.publicApi.labels" . | nindent 6 }}
+  podMetricsEndpoints:
+    - port: public-api
+      path: /metrics
+      interval: 60s
+      scrapeTimeout: 10s
+{{- end }}

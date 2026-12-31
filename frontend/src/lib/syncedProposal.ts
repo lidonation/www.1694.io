@@ -6,7 +6,19 @@ export const syncedProposalMetadata = z.object({
   ekklesiaId: z.string().regex(syncedProposalId).nullable(),
   withdrawn: z.boolean(),
 });
+/** What a proposer answered on the ballot's own form. */
+const ballotAnswers = z.object({
+  problem: z.string().optional(),
+  benefit: z.string().optional(),
+  deliverables: z.string().optional(),
+  resourcing: z.string().optional(),
+  experience: z.string().optional(),
+  maintenance: z.string().optional(),
+});
+export type BallotAnswers = z.infer<typeof ballotAnswers>;
 export const syncedProposalText = z.object({
+  answers: ballotAnswers.optional(),
+  links: z.array(z.object({ name: z.string(), url: z.string() })).optional(),
   summary: z.string().nullable(),
   rationale: z.string().nullable(),
   viewUrl: z.url({ protocol: /^https$/ }).refine((value) => {

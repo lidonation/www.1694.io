@@ -18,11 +18,41 @@ const figures = [
   { kind: 'on group page', groups: ['intersect'] },
   { kind: 'not attributable', reason: 'shared-between-entities' },
 ];
+const awardSources = [
+  'cardano-treasury',
+  'intersect-grants',
+  'alphagrowth',
+  'cardano-builder-dao',
+  'amaru',
+  'project-catalyst',
+];
+const tableTotals = [
+  [],
+  [{ ticker: 'ADA', amount: '364535731.25' }],
+  [
+    { ticker: 'ADA', amount: '70000' },
+    { ticker: 'USDM', amount: '791390.75' },
+  ],
+];
+/** The columns only the table shows; a funding group has none but the counts. */
+const tableColumns = (i, group) => ({
+  actionsReceivedCount: i % 5,
+  actionsAdministeredCount: i % 3,
+  ...(group
+    ? {}
+    : {
+        awardedTotals: { totals: tableTotals[i % tableTotals.length] },
+        paidTotals: { totals: tableTotals[(i + 1) % tableTotals.length] },
+        fundingSources: awardSources.slice(0, i % 4),
+        lastAwardDate: i % 4 ? `2026-0${1 + (i % 9)}-11` : null,
+      }),
+});
 export function createEntitiesBrowserFixture() {
   const {
     profile: entityProfile,
     managed,
     described,
+    work,
     record,
   } = entityProfileData();
   let count = 512;
@@ -38,6 +68,8 @@ export function createEntitiesBrowserFixture() {
       };
       if (url.pathname === `/entities/${entityProfile.slug}/record`)
         return json(200, record);
+      if (url.pathname === `/entities/${entityProfile.slug}/body-of-work`)
+        return json(200, work);
       if (url.pathname === `/entities/${entityProfile.slug}`)
         return json(200, entityProfile);
       if (url.pathname === `/entities/${managed.slug}`)
@@ -102,6 +134,7 @@ export function createEntitiesBrowserFixture() {
     const kind = url.searchParams.get('kind');
     const profile = url.searchParams.get('profile');
     const page = Number(url.searchParams.get('page') || 1);
+    const limit = Number(url.searchParams.get('limit') || 24);
     const filtered = rows.filter(
       (row) =>
         row.name.toLowerCase().includes(q) &&
@@ -111,15 +144,26 @@ export function createEntitiesBrowserFixture() {
             ? row.status === 'unclaimed'
             : row.status !== 'unclaimed')),
     );
+    if (url.searchParams.get('sort') === 'name')
+      filtered.sort((a, b) => a.name.localeCompare(b.name));
+    if (url.searchParams.get('dir') === 'desc') filtered.reverse();
+    // The cards are read as before; only the table asks for a longer page.
+    const data = filtered.slice((page - 1) * limit, page * limit);
     response.writeHead(200, { 'Content-Type': 'application/json' });
     response.end(
       JSON.stringify({
-        data: filtered.slice((page - 1) * 24, page * 24),
+        data:
+          limit === 24
+            ? data
+            : data.map((row, i) => ({
+                ...row,
+                ...tableColumns(i, row.awarded.kind === 'on group page'),
+              })),
         totalEntities: count,
         totalItems: filtered.length,
-        totalPages: Math.ceil(filtered.length / 24),
+        totalPages: Math.ceil(filtered.length / limit),
         currentPage: page,
-        itemsPerPage: 24,
+        itemsPerPage: limit,
         readAt: '2026-12-02',
         updatedAt: '2026-12-02T00:00:00Z',
         epoch: null,

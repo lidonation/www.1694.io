@@ -22,3 +22,8 @@
 app: "public-api"
 service: "public-api"
 {{- end -}}
+
+{{- define "www-1694.publicApi.redisLabels" -}}
+app: "public-api-redis"
+service: "public-api-redis"
+{{- end -}}

@@ -1,0 +1,28 @@
+diff --git a/dist/components/ApiReference.vue.js b/dist/components/ApiReference.vue.js
+index c63a937e87aae9bd6c2c7afe7d9353267da8d2e9..db7f70df7b63d2b1bca3d27ed0fe5e20f0c7a1b6 100644
+--- a/dist/components/ApiReference.vue.js
++++ b/dist/components/ApiReference.vue.js
+@@ -1240,7 +1240,7 @@ var ApiReference_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ def
+ 			updatePageTitle(id);
+ 			scrollSidebarToTop(id, void 0, documentRoot);
+ 			const url = makeUrlFromId(id, basePath.value, isMultiDocument.value);
+-			if (urlRouting.value && url && workspaceStore.workspace.activeDocument) window.history.replaceState({}, "", url.toString());
++			if (urlRouting.value && url && workspaceStore.workspace.activeDocument) window.history.replaceState(window.history.state, "", url.toString());
+ 		});
+ 		eventBus.on("toggle:nav-item", ({ id, open }) => {
+ 			if (open) {
+diff --git a/dist/components/Lazy/Lazy.vue.js b/dist/components/Lazy/Lazy.vue.js
+index 7b4abb889c61849ebab405370ed38be08ca8a638..17fddf5498155b19cf55afeccdc1094004015aec 100644
+--- a/dist/components/Lazy/Lazy.vue.js
++++ b/dist/components/Lazy/Lazy.vue.js
+@@ -40,8 +40,8 @@ var Lazy_vue_vue_type_script_setup_true_lang_default = /*@__PURE__*/ defineCompo
+ 				requestLazyRender(__props.id, true);
+ 				return;
+ 			}
+-			useIntersectionObserver(lazyContainerRef, ([entry]) => {
+-				if (entry?.isIntersecting && !isReady.value) requestLazyRender(__props.id, true);
++			useIntersectionObserver(lazyContainerRef, (entries) => {
++				if (entries.at(-1)?.isIntersecting && !isReady.value) requestLazyRender(__props.id, true);
+ 			}, { rootMargin: VIEWPORT_ROOT_MARGIN });
+ 		});
+ 		/**

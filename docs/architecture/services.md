@@ -36,14 +36,18 @@ of `/v1` then fills only its own pods. The design and its limits are in the
 
 - **Database:** its own pooler and a role that reads only the tables in
   `backend/src/public-api/database-access.ts`. A Job grants that access on each deploy.
-- **Redis:** none. Upstream answers are cached in the pod's memory, up to a fixed size.
+- **Routes:** each one is defined once, and `openapi.json` is generated from the definitions. See
+  [what `/v1` promises](../specs/901-public-api-contract.md).
+- **Redis:** its own small one, `public-api-redis`, which only counts requests. Answers are cached in the pod's
+  memory, up to a fixed size.
+- **Limits, caching, the off switch and counts:** [spec](../specs/902-public-api-limits.md).
 - **Migrations:** none. The pods wait until the backend has applied them.
 - **Full:** a `503` with `Retry-After`. The site's own routes have no such limit.
 - **Sign-in:** none. Any website may read `/v1`, and cookies are dropped.
 
 To run it locally, build the backend and start `node src/public-api/main.js` in `dist`, with
-`CARDANO_NETWORK`, `CARDANO_API_URL`, `CARDANO_API_PROJECT_ID`, `CARDANO_DAILY_LIMIT` and the `DATABASE_*`
-settings.
+`CARDANO_NETWORK`, `CARDANO_API_URL`, `CARDANO_API_PROJECT_ID`, `CARDANO_DAILY_LIMIT`, the `DATABASE_*` and
+`REDIS_*` settings, a `PUBLIC_API_CLIENT_KEY` of 32 characters or more, and `PUBLIC_API_ENABLED=true`.
 
 ## Two backend pods
 

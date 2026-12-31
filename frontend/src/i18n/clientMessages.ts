@@ -6,6 +6,7 @@ export type ClientNamespace = keyof typeof english;
 // Header, footer, search, shared dialogs (including wallet and governance sign-in),
 // and locale-level loading, not-found and error states.
 export const shellNamespaces = [
+  'appNotices',
   'cardanoSigner',
   'claimEntry',
   'common',
@@ -29,6 +30,7 @@ export const shellNamespaces = [
   'ownership',
   'preferences',
   'roleSignIn',
+  'savedItems',
   'sessionEnded',
   'shell',
   'signedMessage',

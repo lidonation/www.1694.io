@@ -21,8 +21,11 @@ import {
 import { ProviderDeferred, RequestBudget } from 'src/blockfrost/request-budget';
 import { OutboundBusyError } from 'src/common/http/shared/outbound-gate';
 import { HealthzModule } from 'src/healthz/healthz.module';
+import { Answers } from './answers';
+import { openGuards } from './public-api.fixture';
 import { configurePublicApi } from './public-api.http';
 import { PublicApiController } from './public-api.controller';
+import { PublicApiMetricsController, PublicApiUsage } from './usage';
 
 const state = { working: 0, finish: [] as (() => void)[] };
 const databaseError = (code: string) =>
@@ -59,7 +62,7 @@ const programErrors: Record<string, () => unknown> = {
   'a wrong type in our own code': () => new TypeError('x is not a function'),
 };
 
-/** Stands in for the data routes that #901 adds. */
+/** Stands in for routes that read data. */
 @Controller('v1/probe')
 class ProbeController {
   @Get('slow')
@@ -120,12 +123,16 @@ class ProbeController {
 describe('the public API over HTTP', () => {
   let app: INestApplication;
   let origin: string;
+  const isOn = vi.fn(openGuards.isOn);
+  const count = vi.fn(openGuards.limiter.count);
   const call = (path: string, init?: RequestInit) => fetch(origin + path, init);
 
   beforeEach(async () => {
     vi.spyOn(Logger.prototype, 'error').mockImplementation(() => {});
     state.working = 0;
     state.finish = [];
+    isOn.mockReset().mockImplementation(openGuards.isOn);
+    count.mockReset().mockImplementation(openGuards.limiter.count);
     const testing = await Test.createTestingModule({
       imports: [
         ConfigModule.forRoot({
@@ -135,10 +142,21 @@ describe('the public API over HTTP', () => {
         }),
         HealthzModule,
       ],
-      controllers: [PublicApiController, ProbeController],
+      controllers: [
+        PublicApiController,
+        ProbeController,
+        PublicApiMetricsController,
+      ],
+      providers: [Answers, PublicApiUsage],
     }).compile();
     app = testing.createNestApplication({ bodyParser: false });
-    configurePublicApi(app, { maxRequests: 2, requestTimeoutMs: 400 });
+    configurePublicApi(app, {
+      maxRequests: 2,
+      requestTimeoutMs: 400,
+      isOn,
+      limiter: { count },
+      usage: app.get(PublicApiUsage),
+    });
     await app.listen(0, '127.0.0.1');
     const { port } = (app.getHttpServer() as Server).address() as AddressInfo;
     origin = `http://127.0.0.1:${port}`;
@@ -295,5 +313,100 @@ describe('the public API over HTTP', () => {
     leaving.abort();
     await Promise.all(slow);
     await vi.waitFor(async () => expect((await call('/v1')).status).toBe(200));
+  });
+
+  it('keeps no place for a visitor who left before it was counted', async () => {
+    const counted: (() => void)[] = [];
+    count.mockImplementation(
+      () =>
+        new Promise((done) =>
+          counted.push(() => done({ wait: 0, windows: [] })),
+        ),
+    );
+    const leaving = new AbortController();
+    const calls = [1, 2].map(() =>
+      call('/v1', { signal: leaving.signal }).catch(() => null),
+    );
+    await vi.waitFor(() => expect(counted).toHaveLength(2));
+    leaving.abort();
+    await Promise.all(calls);
+    // The server learns that they left a moment later.
+    await vi.waitFor(async () =>
+      expect(await (await call('/metrics')).text()).toContain(
+        '{route="/v1",code="aborted"} 2',
+      ),
+    );
+    counted.forEach((done) => done());
+    count.mockImplementation(openGuards.limiter.count);
+    expect((await call('/v1')).status).toBe(200);
+  });
+
+  it('answers 404 to everything while it is off, and nothing is counted against a client', async () => {
+    isOn.mockResolvedValue(false);
+    for (const path of ['/v1', '/v1/openapi.json', '/v1/probe/slow']) {
+      const response = await call(path);
+      expect(response.status).toBe(404);
+      expect(response.headers.get('cache-control')).toBe('no-store');
+      expect(await response.json()).toEqual({
+        statusCode: 404,
+        message: 'The public API is switched off',
+      });
+    }
+    expect(count).not.toHaveBeenCalled();
+    expect((await call('/healthz/live')).status).toBe(200);
+    isOn.mockResolvedValue(true);
+    expect((await call('/v1')).status).toBe(200);
+  });
+
+  it('answers 503 while the limit cannot be read, and logs that once', async () => {
+    const warn = vi
+      .spyOn(Logger.prototype, 'warn')
+      .mockImplementation(() => {});
+    count.mockRejectedValue(new Error('no answer about 203.0.113.7'));
+    for (let n = 0; n < 3; n++) {
+      const response = await call('/v1');
+      expect(response.status).toBe(503);
+      expect(Number(response.headers.get('retry-after'))).toBeGreaterThan(0);
+    }
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(JSON.stringify(warn.mock.calls)).not.toContain('203.0.113.7');
+  });
+
+  it('lets no error be cached', async () => {
+    for (const path of [
+      '/v1/nothing',
+      '/v1/probe/missing',
+      '/v1/probe/fault',
+      '/v1/probe/pool-full',
+    ])
+      expect((await call(path)).headers.get('cache-control')).toBe('no-store');
+    const refused = await call('/v1', { method: 'POST' });
+    expect(refused.headers.get('cache-control')).toBe('no-store');
+  });
+
+  it('counts by route and status, with no input in a count or a log', async () => {
+    const error = vi.spyOn(Logger.prototype, 'error');
+    await call('/v1?q=secret-words');
+    await call('/v1/OpenAPI.json/');
+    await call('/v1/governance-actions/secret-words');
+    await call('/v1/probe/fault?q=secret-words');
+    const text = await vi.waitFor(async () => {
+      const metrics = await (await call('/metrics')).text();
+      expect(metrics).toContain('code="500"');
+      return metrics;
+    });
+    expect(text.match(/^public_api_requests_total.*$/gm)).toEqual([
+      'public_api_requests_total{route="/v1",code="200"} 1',
+      'public_api_requests_total{route="/v1/governance-actions/{id}",code="404"} 1',
+      'public_api_requests_total{route="/v1/openapi.json",code="200"} 1',
+      'public_api_requests_total{route="unknown",code="500"} 1',
+    ]);
+    expect(text).toMatch(
+      /^public_api_request_seconds_total\{route="\/v1"\} \d/m,
+    );
+    expect(text).not.toContain('secret');
+    expect(error).toHaveBeenCalled();
+    // `fault` has a secret in its message.
+    expect(JSON.stringify(error.mock.calls)).not.toMatch(/secret|project_id/);
   });
 });

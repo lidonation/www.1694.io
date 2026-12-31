@@ -1,3 +1,4 @@
+import 'fake-indexeddb/auto';
 import {
   act,
   fireEvent,
@@ -18,6 +19,8 @@ import {
 import { expectNoAxeViolations } from './ui/helpers';
 import { createAgent } from '@ui-sdk/react/agent';
 import { setDraftOwner } from '@/lib/accountDrafts';
+import { removeTextDrafts } from '@/lib/profileDraft';
+import { inDraftOrder } from '@/lib/textDraft';
 vi.mock('@/navigation', () => ({
   Link: ({ children, ...props }) => <a {...props}>{children}</a>,
 }));
@@ -60,7 +63,9 @@ function composer(props = {}) {
     />,
   );
 }
-beforeEach(() => {
+const settle = () => act(() => inDraftOrder(async () => {}));
+beforeEach(async () => {
+  await inDraftOrder(() => removeTextDrafts(() => true));
   publish.mockReset().mockResolvedValue(comment('9'));
   signIn.mockReset().mockResolvedValue(undefined);
   upload.mockReset();
@@ -337,37 +342,41 @@ test('error and Preview states keep a labelled field and pass semantic accessibi
 });
 
 test('an unsent comment is kept for its account and proposal until published', async () => {
-  sessionStorage.clear();
   const box = () => screen.getByRole('textbox');
-  const open = (draftScope = 'proposal-comment:20') => composer({ draftScope });
+  const open = async (draftScope = 'proposal-comment:20') => {
+    const opened = composer({ draftScope });
+    await settle();
+    return opened;
+  };
   setDraftOwner('stake_one', 0);
-  let view = open();
+  let view = await open();
   fireEvent.input(box(), { target: { value: 'Unsent **words**' } });
   view.unmount();
-  view = open('proposal-comment:21');
+  view = await open('proposal-comment:21');
   expect(box()).toHaveValue('');
   view.unmount();
   setDraftOwner('stake_two', 0);
-  view = open();
+  view = await open();
   expect(box()).toHaveValue('');
   view.unmount();
   setDraftOwner('stake_one', 0);
-  view = open();
+  view = await open();
   expect(box()).toHaveValue('Unsent **words**');
   publish.mockRejectedValueOnce(new ProposalCommentError('failed'));
   fireEvent.submit(screen.getByRole('form'));
   await screen.findByRole('button', { name: catalog.proposalComments.retry });
-  expect(sessionStorage).toHaveLength(1);
-  fireEvent.submit(screen.getByRole('form'));
-  await waitFor(() => expect(sessionStorage).toHaveLength(0));
   view.unmount();
-  open();
+  view = await open();
+  expect(box()).toHaveValue('Unsent **words**');
+  fireEvent.submit(screen.getByRole('form'));
+  await waitFor(() => expect(box()).toHaveValue(''));
+  view.unmount();
+  await open();
   expect(box()).toHaveValue('');
   setDraftOwner(null, 0);
 });
 
 test('a kept comment still shows its pictures in Preview', async () => {
-  sessionStorage.clear();
   setDraftOwner('stake_one', 0);
   const publicId = '11111111-1111-4111-8111-111111111111';
   const receipt = {
@@ -384,12 +393,13 @@ test('a kept comment still shows its pictures in Preview', async () => {
       target: { files: [new File(['x'], 'chart.png', { type: 'image/png' })] },
     });
   });
-  await waitFor(() => expect(sessionStorage).toHaveLength(2));
+  await settle();
   view.unmount();
   const { container } = composer({ draftScope: 'proposal-comment:20' });
+  await settle();
   fireEvent.click(screen.getByRole('button', { name: 'Preview' }));
   expect(container.querySelector('[data-user-content] img')).not.toBeNull();
   fireEvent.submit(screen.getByRole('form'));
-  await waitFor(() => expect(sessionStorage).toHaveLength(0));
+  await waitFor(() => expect(screen.getByRole('textbox')).toHaveValue(''));
   setDraftOwner(null, 0);
 });
