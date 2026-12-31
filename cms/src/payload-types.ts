@@ -117,6 +117,11 @@ export interface Config {
     'app-catalyst-entity-proposals': AppCatalystEntityProposal;
     'app-entity-work-left-out': AppEntityWorkLeftOut;
     'app-entity-work-not-found': AppEntityWorkNotFound;
+    'app-entity-relationships': AppEntityRelationship;
+    'app-people': AppPerson;
+    'app-person-roles': AppPersonRole;
+    'app-person-links': AppPersonLink;
+    'app-removed-people': AppRemovedPerson;
     'app-entity-records': AppEntityRecord;
     'app-entity-imports': AppEntityImport;
     'app-entity-merges': AppEntityMerge;
@@ -160,6 +165,7 @@ export interface Config {
     'app-treasury-sundae-difference': AppTreasurySundaeDifference;
     'app-treasury-action-matches': AppTreasuryActionMatch;
     'app-treasury-action-match-changes': AppTreasuryActionMatchChange;
+    'app-treasury-payment-labels': AppTreasuryPaymentLabel;
     'app-voting-center-ballot': AppVotingCenterBallot;
     'app-voting-center-drep-reply': AppVotingCenterDrepReply;
     'app-voting-center-note-quota': AppVotingCenterNoteQuota;
@@ -270,6 +276,11 @@ export interface Config {
     'app-catalyst-entity-proposals': AppCatalystEntityProposalsSelect<false> | AppCatalystEntityProposalsSelect<true>;
     'app-entity-work-left-out': AppEntityWorkLeftOutSelect<false> | AppEntityWorkLeftOutSelect<true>;
     'app-entity-work-not-found': AppEntityWorkNotFoundSelect<false> | AppEntityWorkNotFoundSelect<true>;
+    'app-entity-relationships': AppEntityRelationshipsSelect<false> | AppEntityRelationshipsSelect<true>;
+    'app-people': AppPeopleSelect<false> | AppPeopleSelect<true>;
+    'app-person-roles': AppPersonRolesSelect<false> | AppPersonRolesSelect<true>;
+    'app-person-links': AppPersonLinksSelect<false> | AppPersonLinksSelect<true>;
+    'app-removed-people': AppRemovedPeopleSelect<false> | AppRemovedPeopleSelect<true>;
     'app-entity-records': AppEntityRecordsSelect<false> | AppEntityRecordsSelect<true>;
     'app-entity-imports': AppEntityImportsSelect<false> | AppEntityImportsSelect<true>;
     'app-entity-merges': AppEntityMergesSelect<false> | AppEntityMergesSelect<true>;
@@ -313,6 +324,7 @@ export interface Config {
     'app-treasury-sundae-difference': AppTreasurySundaeDifferenceSelect<false> | AppTreasurySundaeDifferenceSelect<true>;
     'app-treasury-action-matches': AppTreasuryActionMatchesSelect<false> | AppTreasuryActionMatchesSelect<true>;
     'app-treasury-action-match-changes': AppTreasuryActionMatchChangesSelect<false> | AppTreasuryActionMatchChangesSelect<true>;
+    'app-treasury-payment-labels': AppTreasuryPaymentLabelsSelect<false> | AppTreasuryPaymentLabelsSelect<true>;
     'app-voting-center-ballot': AppVotingCenterBallotSelect<false> | AppVotingCenterBallotSelect<true>;
     'app-voting-center-drep-reply': AppVotingCenterDrepReplySelect<false> | AppVotingCenterDrepReplySelect<true>;
     'app-voting-center-note-quota': AppVotingCenterNoteQuotaSelect<false> | AppVotingCenterNoteQuotaSelect<true>;
@@ -1208,6 +1220,74 @@ export interface AppEntityWorkNotFound {
   looked_in?: string | null;
 }
 /**
+ * One entity is the investor, subcontractor, parent or member of another.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-relationships".
+ */
+export interface AppEntityRelationship {
+  id: string;
+  entity_id?: string | null;
+  kind?: string | null;
+  of_entity_id?: string | null;
+  started_on?: string | null;
+  ended_on?: string | null;
+  basis?: string | null;
+  recorded_on?: string | null;
+  evidence?: string | null;
+}
+/**
+ * People with a public role at an entity. To remove one, run the removal script with the ID (docs/implementation/915-people-and-relationships.md).
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-people".
+ */
+export interface AppPerson {
+  id: string;
+  recordId?: string | null;
+  slug?: string | null;
+  name?: string | null;
+  entity_id?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-person-roles".
+ */
+export interface AppPersonRole {
+  id: string;
+  person_id?: string | null;
+  entity_id?: string | null;
+  kind?: string | null;
+  started_on?: string | null;
+  ended_on?: string | null;
+  basis?: string | null;
+  recorded_on?: string | null;
+  evidence?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-person-links".
+ */
+export interface AppPersonLink {
+  id: string;
+  person_id?: string | null;
+  url?: string | null;
+  basis?: string | null;
+  recorded_on?: string | null;
+  evidence?: string | null;
+}
+/**
+ * People who were removed: the ID and the date only, so that an import does not bring them back.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-removed-people".
+ */
+export interface AppRemovedPerson {
+  id: string;
+  person_id?: string | null;
+  removed_on?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "app-entity-records".
  */
@@ -2056,6 +2136,47 @@ export interface AppTreasuryActionMatchChange {
   evidence?: string | null;
   reviewer?: string | null;
   changed_at?: string | null;
+}
+/**
+ * What each treasury payment before governance was for. The newest row of an entry is its label, and the earlier ones are its history. A row without a reviewer is not published.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-treasury-payment-labels".
+ */
+export interface AppTreasuryPaymentLabel {
+  id: string;
+  recordId?: string | null;
+  network?: string | null;
+  entry_id?: string | null;
+  pot?: string | null;
+  epoch?: number | null;
+  kind?: string | null;
+  file?: string | null;
+  purpose?: string | null;
+  catalyst_funds?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  entity_id?: string | null;
+  sources?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  read_on?: string | null;
+  reviewer?: string | null;
+  reviewed_on?: string | null;
+  confirmed?: boolean | null;
+  loaded_at?: string | null;
 }
 /**
  * Ballots in progress. Choices and rationales are withheld until they are on chain.
@@ -3551,6 +3672,68 @@ export interface AppEntityWorkNotFoundSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-entity-relationships_select".
+ */
+export interface AppEntityRelationshipsSelect<T extends boolean = true> {
+  id?: T;
+  entity_id?: T;
+  kind?: T;
+  of_entity_id?: T;
+  started_on?: T;
+  ended_on?: T;
+  basis?: T;
+  recorded_on?: T;
+  evidence?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-people_select".
+ */
+export interface AppPeopleSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  slug?: T;
+  name?: T;
+  entity_id?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-person-roles_select".
+ */
+export interface AppPersonRolesSelect<T extends boolean = true> {
+  id?: T;
+  person_id?: T;
+  entity_id?: T;
+  kind?: T;
+  started_on?: T;
+  ended_on?: T;
+  basis?: T;
+  recorded_on?: T;
+  evidence?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-person-links_select".
+ */
+export interface AppPersonLinksSelect<T extends boolean = true> {
+  id?: T;
+  person_id?: T;
+  url?: T;
+  basis?: T;
+  recorded_on?: T;
+  evidence?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-removed-people_select".
+ */
+export interface AppRemovedPeopleSelect<T extends boolean = true> {
+  id?: T;
+  person_id?: T;
+  removed_on?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "app-entity-records_select".
  */
 export interface AppEntityRecordsSelect<T extends boolean = true> {
@@ -4164,6 +4347,29 @@ export interface AppTreasuryActionMatchChangesSelect<T extends boolean = true> {
   evidence?: T;
   reviewer?: T;
   changed_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-treasury-payment-labels_select".
+ */
+export interface AppTreasuryPaymentLabelsSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  network?: T;
+  entry_id?: T;
+  pot?: T;
+  epoch?: T;
+  kind?: T;
+  file?: T;
+  purpose?: T;
+  catalyst_funds?: T;
+  entity_id?: T;
+  sources?: T;
+  read_on?: T;
+  reviewer?: T;
+  reviewed_on?: T;
+  confirmed?: T;
+  loaded_at?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

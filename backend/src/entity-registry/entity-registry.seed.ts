@@ -5,6 +5,7 @@ import {
   type EntityCatalogue,
 } from './entity-registry.schema';
 import { EntityRecordsRepository } from './entity-records.repository';
+import { insertRelationships } from './entity-relationships.seed';
 import { assertWorkShared, insertWork } from './entity-work.seed';
 
 export const ENTITY_CATALOGUE_LOCK_SQL =
@@ -87,7 +88,7 @@ const insertTies = async (
 
 /**
  * Runs one catalogue version inside the caller's transaction. New entities are created whole;
- * an existing entity only gains the catalogue's ties and work it lacks, never details, status or Record.
+ * an existing entity only gains the catalogue's ties, work and relationships it lacks, never details, status or Record.
  */
 export async function seedEntityCatalogueWith(
   manager: EntityManager,
@@ -146,6 +147,7 @@ export async function seedEntityCatalogueWith(
     });
     created++;
   }
+  tiesAdded += await insertRelationships(manager, data.entities);
   if (data.entities.some((entity) => entity.work?.length))
     await assertWorkShared(manager);
   await manager.query(

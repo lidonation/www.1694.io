@@ -1,3 +1,5 @@
+import { EntityRelationships1798711200000 } from '../src/migrations/1798711200000-EntityRelationships';
+import { EntityPeople1798711300000 } from '../src/migrations/1798711300000-EntityPeople';
 import { EntityWorkRequests1798610400000 } from '../src/migrations/1798610400000-EntityWorkRequests';
 import { EntityAwardsModule } from '../src/entity-registry/entity-awards.module';
 import { fakeEntityAwardsModule } from './entity-awards.fake';
@@ -332,6 +334,8 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
         EntityWorkRecords1798452000000,
         EntityWorkNotFound1798583000000,
         EntityWorkRequests1798610400000,
+        EntityRelationships1798711200000,
+        EntityPeople1798711300000,
       ])
         await new migration().up(r);
       await r.query(`INSERT INTO treasury_epochs(network,epoch,treasury,reserves,fees,deposits_stake,deposits_drep,deposits_proposal,withdrawals_paid,withdrawals_unpaid,incomplete_reason,read_at)
@@ -1018,6 +1022,36 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
     });
   });
 
+  it('moves the relationships and the roles of the entry that goes', async () => {
+    const goes = await entry('Backed Org', 50);
+    const stays = await entry('Backed Organisation', 60);
+    const fund = await entry('Backing Fund', 70);
+    await db.query(
+      `INSERT INTO entity_relationships(entity_id,kind,of_entity_id,basis,recorded_on,evidence)
+      VALUES($1,'investor',$2,'public_record','2026-12-31','https://example.test/')`,
+      [fund.id, goes.id],
+    );
+    await db.query(
+      "INSERT INTO people(id,slug,name) VALUES('per_00000000000000a1','invented','Invented Person')",
+    );
+    await db.query(
+      `INSERT INTO person_roles(person_id,entity_id,kind,basis,recorded_on,evidence)
+      VALUES('per_00000000000000a1',$1,'founder','public_record','2026-12-31','https://example.test/')`,
+      [goes.id],
+    );
+    await merge(goes.slug, stays.slug).expect(200);
+    expect(await db.query('SELECT entity_id,kind FROM person_roles')).toEqual([
+      { entity_id: stays.id, kind: 'founder' },
+    ]);
+    expect(
+      await db.query(
+        'SELECT entity_id,kind,of_entity_id FROM entity_relationships',
+      ),
+    ).toEqual([
+      { entity_id: fund.id, kind: 'investor', of_entity_id: stays.id },
+    ]);
+  });
+
   describe('refusals', () => {
     it('refuses an entry into itself, into one already merged, and one already merged, changing nothing', async () => {
       const a = await entry('Refuse A', 10);
@@ -1228,6 +1262,8 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
     await r.connect();
     try {
       await r.startTransaction();
+      await new EntityPeople1798711300000().down(r);
+      await new EntityRelationships1798711200000().down(r);
       await new EntityWorkNotFound1798583000000().down(r);
       await new EntityWorkRecords1798452000000().down(r);
       await new EntityMergeMoves1796425600000().down(r);
@@ -1236,6 +1272,8 @@ describe.skipIf(!databaseUrl)('merging two entries (#621)', () => {
       await new EntityMergeMoves1796425600000().up(r);
       await new EntityWorkRecords1798452000000().up(r);
       await new EntityWorkNotFound1798583000000().up(r);
+      await new EntityRelationships1798711200000().up(r);
+      await new EntityPeople1798711300000().up(r);
       await r.rollbackTransaction();
     } finally {
       await r.release();

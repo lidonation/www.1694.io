@@ -124,6 +124,25 @@ export const MERGE_TIES_SQL = [
   ...MERGE_WORK_SQL,
 ];
 
+const PARTIES = '(entity_id,of_entity_id)';
+const other = (row: string, id: string) =>
+  `CASE WHEN ${row}.entity_id=${id} THEN ${row}.of_entity_id ELSE ${row}.entity_id END`;
+
+/** $1 goes, $2 stays: relationships, people's roles, and the entity that a person is. */
+export const MERGE_NETWORK_SQL = [
+  `DELETE FROM entity_relationships WHERE ${PARTIES} IN (($1,$2),($2,$1))`,
+  // One pair has one record of a kind, whichever way round: the entry that stays keeps its own.
+  `DELETE FROM entity_relationships g USING entity_relationships s
+    WHERE $1 IN (g.entity_id,g.of_entity_id) AND $2 IN (s.entity_id,s.of_entity_id)
+      AND s.kind=g.kind AND ${other('s', '$2')}=${other('g', '$1')}`,
+  `UPDATE entity_relationships SET entity_id=CASE WHEN entity_id=$1 THEN $2 ELSE entity_id END,
+      of_entity_id=CASE WHEN of_entity_id=$1 THEN $2 ELSE of_entity_id END
+    WHERE $1 IN (entity_id,of_entity_id)`,
+  ...moveKeyed('person_roles', ['person_id', 'kind']),
+  // A person merged into a company is not that company.
+  `UPDATE people SET entity_id=(SELECT id FROM entities WHERE id=$2 AND kind='person') WHERE entity_id=$1`,
+];
+
 /**
  * $1 goes, $2 stays, $3 the reason: when one account manages both entries, the later of its
  * two approvals ends, so the account keeps the date it first managed the organisation.
