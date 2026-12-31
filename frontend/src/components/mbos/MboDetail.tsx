@@ -247,6 +247,12 @@ function Sources({
 function figuresScope(detail: MboGroupDetail, group?: MboGroup) {
   const funding = detail.process;
   if (!group || funding.status !== 'published') return undefined;
+  // A record of past payments has no funding model, and still has figures.
+  if (
+    group.fundingSummary?.state === 'not-applicable' &&
+    !isPaymentRecord(funding.mechanism?.kind)
+  )
+    return undefined;
   const cycle = funding.cycles.find(
     ({ slug }) => slug === funding.selectedCycle,
   );
