@@ -8,6 +8,7 @@ export const analyticsCalendar = {
     anchorEpoch: 208,
     length: 5 * day,
     onRecordFrom: 209,
+    changUpgrade: 507,
     governanceFrom: 508,
     // 73 five-day epochs are about a year; preview's one-day epochs are not.
     defaultSpansYear: true,
@@ -17,6 +18,7 @@ export const analyticsCalendar = {
     anchorEpoch: 0,
     length: day,
     onRecordFrom: 0,
+    changUpgrade: 646,
     governanceFrom: 646,
     defaultSpansYear: false,
   },

@@ -159,7 +159,7 @@ The page uses the shared [`Table`](../../frontend/src/components/ui/Table.tsx), 
 
 ## Chart
 
-The present "Out" chart draws only `paid`. The API already returns `legacyTreasuryRewards` for each epoch, so #926 needs no new data and the field keeps its name.
+#926 builds this. The API already returned `legacyTreasuryRewards` for each epoch, so it needs no new data and the field keeps its name. The second series, its legend entry and its table column are there only when the period has such a payment. The link to the page comes with #927.
 
 | Series | Look | Source |
 | --- | --- | --- |

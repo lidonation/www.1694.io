@@ -5,6 +5,7 @@ import { Money, moneyValues } from '@/components/formatting/Money';
 import { ChartCard } from '@/components/charts/ChartCard';
 import type {
   ChartKind,
+  ChartMarker,
   ChartRow,
   ChartSeries,
 } from '@/components/charts/chart.types';
@@ -16,6 +17,7 @@ import { InfoBubble } from '@/components/ui/InfoBubble';
 import { StatePanel } from '@/components/ui/StatePanel';
 import { ExternalLink } from '@/components/ui/ExternalLink';
 import { Link } from '@/components/ui/Link';
+import { analyticsCalendar, epochBoundary } from '@/lib/analyticsEpochs';
 import { entityPath } from '@/lib/entityRoutes';
 import { recordHandoff } from '@/lib/external/recordHandoff';
 import type {
@@ -278,11 +280,13 @@ export function TreasuryCard({
       stepped = false,
       // Off when an embedded plot repeats its parent card's part.
       notice = true,
+      marker,
     }: {
       embedded?: boolean;
       title?: string;
       stepped?: boolean;
       notice?: boolean;
+      marker?: ChartMarker;
     } = {},
   ) => (
     <ChartCard
@@ -313,6 +317,7 @@ export function TreasuryCard({
       sentence={() => sentence}
       embedded={embedded}
       stepped={stepped}
+      marker={marker}
       plotLabel={embedded ? undefined : plotLabels[id]}
       sourceCaption={sourceLine(part, t)}
     >
@@ -376,6 +381,22 @@ export function TreasuryCard({
   if (id === 'flow') {
     const income = data.income.data ?? [];
     const out = data.out.data ?? [];
+    const recorded = data.out.status === 'complete';
+    const paid = recorded ? lovelaceTotal(out.map((p) => p.paid)) : null;
+    const early = recorded
+      ? lovelaceTotal(out.map((p) => p.legacyTreasuryRewards))
+      : null;
+    // Most periods have no payments from before governance, and need no series for them.
+    const hasEarly = out.some((p) => p.legacyTreasuryRewards !== '0');
+    const calendar = analyticsCalendar[data.network];
+    const outSentence = () => {
+      if (paid === null || early === null) return t('flowOutUnavailable');
+      if (paid === '0' && early === '0') return t('flowOutNone');
+      const amounts = moneyValues({ paid: money(paid), early: money(early) });
+      if (early === '0') return t.rich('flowOutPaid', amounts);
+      if (paid === '0') return t.rich('flowOutEarly', amounts);
+      return t.rich('flowOutBoth', amounts);
+    };
     return plot(
       data.income,
       'bars',
@@ -398,42 +419,57 @@ export function TreasuryCard({
                 )
               : null,
           ),
-          paid: money(
-            data.out.status === 'complete'
-              ? lovelaceTotal(out.map((p) => p.paid))
-              : null,
-          ),
         }),
+        out: outSentence,
       }),
       <>
         {plot(
           data.out,
           'bars',
-          rows(out, ['paid']),
-          [series('paid', t('paid'))],
+          rows(out, ['paid', 'legacyTreasuryRewards']),
+          [
+            series('paid', t('paid')),
+            ...(hasEarly
+              ? [
+                  {
+                    key: 'legacyTreasuryRewards',
+                    label: t('legacyTreasuryRewards'),
+                    striped: true,
+                  },
+                ]
+              : []),
+          ],
           '',
           view === 'table' ? (
             <Table
-              // Named after its own columns: "Out" counts only paid withdrawals and
-              // already names the paid table beside this one.
-              caption={`${t('unpaid')} · ${t('legacyTreasuryRewards')}`}
+              // "Out" already names the table of paid amounts beside this one.
+              caption={t('unpaid')}
               columns={[
                 { key: 'epoch', header: t('epoch'), cell: (p) => p.epoch },
-                ...(['unpaid', 'legacyTreasuryRewards'] as const).map(
-                  (key) => ({
-                    key,
-                    header: t(key),
-                    cell: (p: (typeof out)[number]) => (
-                      <Money {...money(p[key], true)} />
-                    ),
-                  }),
-                ),
+                {
+                  key: 'unpaid',
+                  header: t('unpaid'),
+                  cell: (p) => <Money {...money(p.unpaid, true)} />,
+                },
               ]}
               rows={out}
               getRowKey={(p) => String(p.epoch)}
             />
           ) : null,
-          { embedded: true, title: t('out') },
+          {
+            embedded: true,
+            title: t('out'),
+            marker: {
+              epoch: calendar.changUpgrade,
+              label: t('changUpgrade', {
+                date: format.dateTime(
+                  epochBoundary(calendar.changUpgrade, calendar),
+                  { dateStyle: 'long', timeZone: 'UTC' },
+                ),
+              }),
+              shortLabel: 'Chang',
+            },
+          },
         )}
         {view === 'table' && income.some((p) => p.potTransfers !== '0') ? (
           <Table

@@ -3,10 +3,14 @@ import type { ChartModel } from './chart.types';
 import {
   chartNumber,
   formatChartValue,
+  markerInPeriod,
   type ChartGeometry,
 } from './chartGeometry';
 import { ChartBar } from './ChartBar';
 import { SeriesMark, seriesColors } from './SeriesMark';
+
+/** Below this width a full marker label can leave the plot or cover the axis. */
+const MIN_FULL_LABEL_WIDTH = 600;
 
 export function ChartPlot({
   model,
@@ -39,6 +43,9 @@ export function ChartPlot({
     if (index === count - 1) return 'end';
     return 'middle';
   };
+  const marker = markerInPeriod(model);
+  const markerX = marker ? g.edge(marker.epoch) : 0;
+  const markerOnRight = markerX > (g.left + g.right) / 2;
   return (
     <svg
       data-chart-svg
@@ -120,6 +127,7 @@ export function ChartPlot({
                     height={bottom - g.y(sum)}
                     seriesIndex={i}
                     derived={model.series[i].derived}
+                    striped={model.series[i].striped}
                   />
                 );
               })}
@@ -278,6 +286,26 @@ export function ChartPlot({
             );
           });
         })}
+      {marker && (
+        <g data-marker>
+          <line
+            x1={markerX}
+            x2={markerX}
+            y1={0}
+            y2={g.bottom}
+            stroke="var(--text-secondary)"
+            strokeWidth={2}
+          />
+          <text
+            x={markerX + (markerOnRight ? -8 : 8)}
+            y={10}
+            textAnchor={markerOnRight ? 'end' : 'start'}
+            className="fill-text-primary text-[12px]"
+          >
+            {width < MIN_FULL_LABEL_WIDTH ? marker.shortLabel : marker.label}
+          </text>
+        </g>
+      )}
       {selectedEpoch !== undefined && (
         <line
           data-reading-line
