@@ -5493,7 +5493,7 @@
     },
     "network": {
       "loading": "正在加载网络…",
-      "summary": "{entities, plural, other {# 个实体}} · {funders, plural, other {# 个资金来源}} · {people, plural, other {# 人}}",
+      "summary": "正在显示 {nodes, plural, other {# 个节点}}：{entities, plural, other {# 个实体}} · {funders, plural, other {# 个资金来源}}{both, plural, =0 {} other {（其中 # 个也是实体）}} · {people, plural, other {# 人}}",
       "show": "显示为",
       "picture": "图",
       "list": "列表",
@@ -5555,7 +5555,48 @@
         "board_member": "<to></to> 的董事会成员",
         "proposal_lead": "<to></to> 的提案负责人"
       },
-      "source": "来源：{host}"
+      "source": "来源：{host}",
+      "showing": "正在显示 {count, number} 个节点，共 {total, number} 个",
+      "selectHint": "点按图形可查看其详情。",
+      "matches": "{count, plural, other {# 个匹配项}}",
+      "filters": {
+        "label": "筛选网络",
+        "source": "资金来源",
+        "allSources": "所有资金来源",
+        "link": "连线类型",
+        "allLinks": "所有连线",
+        "people": "显示人员",
+        "year": "年份",
+        "allYears": "所有年份",
+        "upTo": "截至 {year} 年",
+        "undated": "{count, plural, other {包含 # 项没有日期的资助}}",
+        "yearNote": "大小和总额为所有年份的数据。没有开始日期的关系和职务会保留。"
+      },
+      "details": {
+        "given": "向这些实体提供的资金",
+        "givenNote": "每项资助只计算一次，因此总额可能小于下方各行之和。",
+        "noAward": "没有资助记录",
+        "totalsUnread": "目前无法读取金额。",
+        "awards": "按来源列出的资助",
+        "single": "各项资助",
+        "loading": "正在加载资助…",
+        "error": "无法加载各项资助。",
+        "sourceUnread": "目前无法读取 {source}。",
+        "funded": "获其资助的实体",
+        "administrators": "资助的管理方",
+        "roles": "公开职务",
+        "links": "公开链接",
+        "why": "为何列出此人",
+        "whyBody": "公司或已生效的提案提到此人担任该职务。",
+        "correct": "更正或删除此记录",
+        "correctBody": "请写信至 {email}。无需说明理由。",
+        "mailSubject": "更正或删除 1694.io 上的记录",
+        "between": "{from} 至 {to}",
+        "since": "自 {date} 起",
+        "until": "至 {date}",
+        "undated": "{count, plural, other {# 项没有日期的资助}}",
+        "read": "来源读取日期：{date}"
+      }
     }
   },
   "entityProfile": {

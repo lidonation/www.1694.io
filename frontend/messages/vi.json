@@ -5493,7 +5493,7 @@
     },
     "network": {
       "loading": "Đang tải mạng lưới…",
-      "summary": "{entities, plural, other {# tổ chức}} · {funders, plural, other {# nguồn tài trợ}} · {people, plural, other {# người}}",
+      "summary": "Đang hiện {nodes, plural, other {# nút}}: {entities, plural, other {# tổ chức}} · {funders, plural, other {# nguồn tài trợ}}{both, plural, =0 {} other { (# cũng là tổ chức)}} · {people, plural, other {# người}}",
       "show": "Hiển thị dạng",
       "picture": "Hình",
       "list": "Danh sách",
@@ -5555,7 +5555,48 @@
         "board_member": "Thành viên hội đồng của <to></to>",
         "proposal_lead": "Người phụ trách đề xuất của <to></to>"
       },
-      "source": "Nguồn: {host}"
+      "source": "Nguồn: {host}",
+      "showing": "Đang hiện {count, number} trong số {total, number} nút",
+      "selectHint": "Nhấn vào một hình để xem chi tiết.",
+      "matches": "{count, plural, other {# kết quả}}",
+      "filters": {
+        "label": "Lọc mạng lưới",
+        "source": "Nguồn tài trợ",
+        "allSources": "Tất cả nguồn tài trợ",
+        "link": "Loại liên kết",
+        "allLinks": "Tất cả liên kết",
+        "people": "Hiện người",
+        "year": "Năm",
+        "allYears": "Tất cả các năm",
+        "upTo": "Đến hết {year}",
+        "undated": "{count, plural, other {Gồm # khoản tài trợ không có ngày}}",
+        "yearNote": "Kích thước và tổng số là của tất cả các năm. Các mối quan hệ và vai trò không có ngày bắt đầu vẫn được giữ lại."
+      },
+      "details": {
+        "given": "Đã cấp cho các tổ chức này",
+        "givenNote": "Mỗi khoản tài trợ chỉ được tính một lần, nên tổng này có thể nhỏ hơn các dòng bên dưới cộng lại.",
+        "noAward": "Không có khoản tài trợ nào được ghi nhận",
+        "totalsUnread": "Hiện chưa đọc được các số tiền.",
+        "awards": "Tài trợ theo nguồn",
+        "single": "Từng khoản tài trợ",
+        "loading": "Đang tải các khoản tài trợ…",
+        "error": "Chúng tôi không tải được từng khoản tài trợ.",
+        "sourceUnread": "Hiện chưa đọc được {source}.",
+        "funded": "Các tổ chức được tài trợ",
+        "administrators": "Bên quản lý các khoản tài trợ",
+        "roles": "Vai trò công khai",
+        "links": "Liên kết công khai",
+        "why": "Vì sao người này có trong danh sách",
+        "whyBody": "Công ty hoặc một đề xuất đã có hiệu lực nêu tên họ trong vai trò này.",
+        "correct": "Sửa hoặc xóa hồ sơ này",
+        "correctBody": "Viết thư tới {email}. Bạn không cần nêu lý do.",
+        "mailSubject": "Sửa hoặc xóa một hồ sơ trên 1694.io",
+        "between": "{from} đến {to}",
+        "since": "Từ {date}",
+        "until": "Đến {date}",
+        "undated": "{count, plural, other {# khoản tài trợ không có ngày}}",
+        "read": "Nguồn được đọc ngày {date}"
+      }
     }
   },
   "entityProfile": {

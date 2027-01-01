@@ -5493,7 +5493,7 @@
     },
     "network": {
       "loading": "Loading the network…",
-      "summary": "{entities, plural, one {# entity} other {# entities}} · {funders, plural, one {# funding source} other {# funding sources}} · {people, plural, one {# person} other {# people}}",
+      "summary": "{nodes, plural, one {# node} other {# nodes}} showing: {entities, plural, one {# entity} other {# entities}} · {funders, plural, one {# funding source} other {# funding sources}}{both, plural, =0 {} one { (# is an entity too)} other { (# are entities too)}} · {people, plural, one {# person} other {# people}}",
       "show": "Show as",
       "picture": "Picture",
       "list": "List",
@@ -5555,7 +5555,48 @@
         "board_member": "Board member of <to></to>",
         "proposal_lead": "Proposal lead for <to></to>"
       },
-      "source": "Source: {host}"
+      "source": "Source: {host}",
+      "showing": "{count, number} of {total, number} nodes showing",
+      "selectHint": "Press a shape to see its details.",
+      "matches": "{count, plural, one {# match} other {# matches}}",
+      "filters": {
+        "label": "Filter the network",
+        "source": "Funding source",
+        "allSources": "All funding sources",
+        "link": "Kind of link",
+        "allLinks": "All links",
+        "people": "Show people",
+        "year": "Year",
+        "allYears": "All years",
+        "upTo": "Up to {year}",
+        "undated": "{count, plural, one {Include # award without a date} other {Include # awards without a date}}",
+        "yearNote": "Sizes and totals are those of all years. Relationships and roles without a start date stay."
+      },
+      "details": {
+        "given": "Given to these entities",
+        "givenNote": "Each award counts once, so this can be less than the lines below together.",
+        "noAward": "No award on record",
+        "totalsUnread": "The amounts could not be read just now.",
+        "awards": "Awards by source",
+        "single": "Single awards",
+        "loading": "Loading the awards…",
+        "error": "We could not load the single awards.",
+        "sourceUnread": "{source} could not be read just now.",
+        "funded": "Entities it funded",
+        "administrators": "Who administers its awards",
+        "roles": "Public roles",
+        "links": "Public links",
+        "why": "Why this person is listed",
+        "whyBody": "The company or an enacted proposal names them in this role.",
+        "correct": "Correct or remove this record",
+        "correctBody": "Write to {email}. You do not need to give a reason.",
+        "mailSubject": "Correct or remove a record on 1694.io",
+        "between": "{from} to {to}",
+        "since": "Since {date}",
+        "until": "Until {date}",
+        "undated": "{count, plural, one {# award without a date} other {# awards without a date}}",
+        "read": "Source read on {date}"
+      }
     }
   },
   "entityProfile": {

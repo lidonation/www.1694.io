@@ -58,3 +58,82 @@ test('the network is never taken for a reordered table', () => {
     false,
   );
 });
+
+const everySetting =
+  'view=network&kind=company&currency=USDM&show=list&node=entity%3Asundae-labs&source=project-catalyst&link=received&people=off&until=2026&undated=off';
+
+test('the selected node, the filters, the currency and the year are in the address', () => {
+  const { state, dropped } = parse(everySetting);
+  expect(dropped).toEqual([]);
+  expect(state).toEqual({
+    view: 'network',
+    q: '',
+    kind: 'company',
+    currency: 'USDM',
+    show: 'list',
+    node: 'entity:sundae-labs',
+    source: 'project-catalyst',
+    link: 'received',
+    people: 'off',
+    until: '2026',
+    undated: 'off',
+    page: 1,
+  });
+  expect(entityDirectoryQuery(state)).toBe(everySetting);
+  expect(entityCanonicalQuery(state)).toBe('kind=company');
+});
+
+test.each(['funder:amaru', 'entity:acme', 'person:ada-sample'])(
+  'the address can name %s',
+  (node) => {
+    expect(
+      parse(`view=network&node=${encodeURIComponent(node)}`),
+    ).toMatchObject({ state: { node }, dropped: [] });
+  },
+);
+
+test.each([
+  ['node', 'acme'],
+  ['node', 'entity:'],
+  ['node', 'entity:Not A Slug'],
+  ['node', 'funder:nobody'],
+  ['source', 'treasury'],
+  ['link', 'award'],
+  ['people', 'on'],
+  ['until', '26'],
+  ['until', '2026-05'],
+  ['until', '1999'],
+  ['undated', 'on'],
+])('%s=%s is dropped with the notice', (key, value) => {
+  const { state, dropped } = parse(
+    `view=network&${key}=${encodeURIComponent(value)}`,
+  );
+  expect(dropped).toEqual([key]);
+  expect(entityDirectoryQuery(state)).toBe('view=network');
+});
+
+test('only the network has these settings, and they go when the view changes', () => {
+  expect(parse(everySetting.replace('network', 'table')).dropped).toEqual([
+    'show',
+    'node',
+    'source',
+    'link',
+    'people',
+    'until',
+    'undated',
+  ]);
+  expect(
+    entityDirectoryNavigation(everySetting, { view: undefined }).query,
+  ).toBe('kind=company');
+});
+
+test('choosing a node can be undone with the Back button', () => {
+  expect(
+    entityDirectoryNavigation('view=network&until=2026', {
+      node: 'funder:amaru',
+    }),
+  ).toEqual({
+    query: 'view=network&node=funder%3Aamaru&until=2026',
+    method: 'push',
+  });
+});

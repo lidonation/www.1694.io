@@ -31,9 +31,9 @@ A zoom takes 200 ms, or no time for a reader who asks for reduced motion.
 
 It has every node and link of the picture: a group for each funding source, then related entities, people, and entities without a link. A test compares it with the picture. Each relationship and role links to its source.
 
-## Not here yet
+## Details, search and filters
 
-Selecting a node, its details, a search that moves the picture, and the filters for source, link, people and year are #920. Until then a search leaves the matches and what they are linked to.
+They are in [their own note](920-entity-network-details.md).
 
 ## Speed
 
@@ -41,7 +41,7 @@ Measured on 1 January 2027 with a production build, 375 nodes and 497 links, in 
 
 | What                                                    | Measured                                                                                                                        | Limit  |
 | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| JavaScript added                                        | 17 KB with the worker                                                                                                           | 30 KB  |
+| JavaScript added                                        | 25 KB with the worker (17 KB before the details of #920)                                                                        | 30 KB  |
 | Picture ready after the data arrives                    | 0.3 s, but this test does not slow the worker. Finding the places takes it 0.2 s, so about 1 s on a processor four times slower | 2.5 s  |
 | Longest block of the page                               | 87 ms                                                                                                                           | 200 ms |
 | A frame while panning with two fingers, 95th percentile | 17 ms                                                                                                                           | 40 ms  |

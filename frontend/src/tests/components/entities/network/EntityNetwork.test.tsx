@@ -24,7 +24,10 @@ vi.mock('next/navigation', async (original) => ({
   usePathname: () => '/en/cardano-treasury-funded-entities',
   useRouter: () => nav.router,
 }));
-const screenSize = vi.hoisted(() => ({ isMobile: false }));
+const screenSize = vi.hoisted(() => ({
+  isMobile: false,
+  isDesktop: true,
+}));
 vi.mock('@/hooks/useScreenDimension', () => ({
   useScreenDimension: () => screenSize,
 }));
@@ -33,7 +36,7 @@ let deviceAsks = true;
 const fetcher = vi.fn<(url: string) => Promise<Response>>();
 beforeEach(() => {
   nav.current = 'view=network';
-  screenSize.isMobile = false;
+  Object.assign(screenSize, { isMobile: false, isDesktop: true });
   deviceAsks = true;
   delete document.documentElement.dataset.motion;
   vi.clearAllMocks();
@@ -50,7 +53,13 @@ afterEach(() => vi.unstubAllGlobals());
 
 function open(query = 'view=network', view: NetworkView = networkFixture()) {
   nav.current = query;
-  fetcher.mockImplementation(async () => Response.json(view));
+  fetcher.mockImplementation(async (url) =>
+    Response.json(
+      url.endsWith('/awards')
+        ? { kind: 'awards', awards: [], sources: [] }
+        : view,
+    ),
+  );
   const client = new QueryClient();
   const page = () => (
     <QueryClientProvider client={client}>
@@ -98,10 +107,12 @@ test('the address opens the picture with every linked node, from one request', a
       name: '1 entity has no award or link on record',
     }),
   ).toBeVisible();
-  expect(screen.getByRole('link', { name: 'Quiet' })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Quiet' })).toBeVisible();
   expect(
     screen.getByRole('status', { name: 'Entity results' }),
-  ).toHaveTextContent('8 entities · 6 funding sources · 1 person');
+  ).toHaveTextContent(
+    '11 nodes showing: 8 entities · 6 funding sources (4 are entities too) · 1 person',
+  );
 });
 
 test('the currency changes sizes and never positions, and an entity without it is a ring', async () => {
@@ -130,7 +141,7 @@ test('the currency changes sizes and never positions, and an entity without it i
   // Every entity is still counted: a currency is not a filter.
   expect(
     screen.getByRole('status', { name: 'Entity results' }),
-  ).toHaveTextContent('8 entities ·');
+  ).toHaveTextContent('11 nodes showing');
   expect(screen.queryByRole('button', { name: 'Reset filters' })).toBeNull();
 });
 
@@ -233,11 +244,13 @@ test('a phone opens the list, and the picture is one press away', async () => {
 });
 
 test('the search and filters stay when the view changes', async () => {
-  const { go } = open('view=network&q=sundae&kind=company');
+  const { go } = open(
+    'view=network&q=sundae&kind=company&source=cardano-treasury',
+  );
   await picture();
   expect(
     screen.getByRole('status', { name: 'Entity results' }),
-  ).toHaveTextContent('1 of 8 entities');
+  ).toHaveTextContent('5 of 11 nodes showing');
   fireEvent.click(
     within(screen.getByRole('group', { name: 'View' })).getByRole('button', {
       name: 'Cards',
@@ -246,7 +259,7 @@ test('the search and filters stay when the view changes', async () => {
   expect(lastPush()).toBe(
     '/en/cardano-treasury-funded-entities?q=sundae&kind=company',
   );
-  go('view=network&kind=person');
+  go('view=network&kind=person&people=off');
   expect(
     screen.getByRole('heading', { name: 'No entities match' }),
   ).toBeVisible();
@@ -291,4 +304,210 @@ test('a saved copy of Catalyst is dated', async () => {
   expect(
     screen.getByText(/Project Catalyst awards are from our saved copy/),
   ).toHaveTextContent('31 December 2026');
+});
+
+const choose = (select: string, option: string) => {
+  fireEvent.click(screen.getByRole('combobox', { name: select }));
+  fireEvent.click(screen.getByRole('option', { name: option }));
+};
+const details = () => screen.queryByRole('dialog');
+
+test('each filter writes its setting, and the picture and count follow the address', async () => {
+  const { container, go } = open();
+  await picture();
+  choose('Funding source', 'Cardano treasury');
+  expect(lastPush()).toMatch(/\?view=network&source=cardano-treasury$/);
+  choose('Kind of link', 'Related entities');
+  expect(lastPush()).toMatch(/&link=related$/);
+  choose('Year', 'Up to 2025');
+  expect(lastPush()).toMatch(/&until=2025$/);
+  fireEvent.click(screen.getByRole('switch', { name: 'Show people' }));
+  expect(lastPush()).toMatch(/&people=off&until=2025$/);
+
+  go('view=network&source=cardano-treasury&people=off');
+  await picture();
+  expect(nodeIds(container).toSorted()).toEqual([
+    'entity:acme',
+    'entity:sundae',
+    'funder:cardano-treasury',
+    'funder:intersect-grants',
+  ]);
+  expect(
+    screen.getByRole('status', { name: 'Entity results' }),
+  ).toHaveTextContent('4 of 11 nodes showing');
+  expect(screen.getByRole('switch', { name: 'Show people' })).not.toBeChecked();
+  fireEvent.click(screen.getByRole('button', { name: 'Reset filters' }));
+  expect(nav.router.replace.mock.lastCall?.[0]).toMatch(/\?view=network$/);
+});
+
+test('undated awards are counted beside the year, and a reader leaves them out', async () => {
+  const { go } = open('view=network&until=2026');
+  await picture();
+  const undated = () =>
+    screen.getByRole('switch', { name: /awards? without a date/ });
+  expect(undated()).toHaveAccessibleName('Include 4 awards without a date');
+  expect(undated()).toBeChecked();
+  expect(
+    screen.getByText(/^Sizes and totals are those of all years/),
+  ).toBeVisible();
+  fireEvent.click(undated());
+  expect(lastPush()).toMatch(/&until=2026&undated=off$/);
+  go('view=network&source=amaru&undated=off');
+  expect(undated()).toHaveAccessibleName('Include 1 award without a date');
+  expect(undated()).not.toBeChecked();
+});
+
+test('a search keeps the picture whole, moves it to the best match and opens its details', async () => {
+  const { container, go } = open();
+  await picture();
+  const layer = container.querySelector('[data-layer]')!;
+  go('view=network&q=sund');
+  expect(nodeIds(container)).toHaveLength(10);
+  expect(layer.getAttribute('transform')).toContain('scale(2)');
+  const found = within(screen.getByRole('group', { name: '1 match' }));
+  fireEvent.click(found.getByRole('button', { name: 'Sundae' }));
+  expect(lastPush()).toMatch(/&q=sund&node=entity%3Asundae$/);
+});
+
+test('a press on a node selects the nearest one, and a drag or an empty press selects none', async () => {
+  const { container, go } = open();
+  const svg = (await picture()).querySelector('svg')!;
+  const [x, y] = container
+    .querySelector('[data-node="funder:amaru"]')!
+    .getAttribute('transform')!
+    .match(/[\d.]+/g)!
+    .map(Number);
+  const at = (dx: number) => ({ clientX: x + dx, clientY: y });
+  fireEvent.pointerDown(svg, at(0));
+  fireEvent.pointerMove(window, at(40));
+  fireEvent.pointerUp(window, at(40));
+  fireEvent.click(svg, at(40));
+  fireEvent.pointerDown(svg, { clientX: 1, clientY: 1 });
+  fireEvent.click(svg, { clientX: 1, clientY: 1 });
+  expect(nav.router.push).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Return to the start' }));
+  fireEvent.pointerDown(svg, at(funderRadius + 5));
+  fireEvent.click(svg, at(funderRadius + 5));
+  expect(lastPush()).toMatch(/&node=funder%3Aamaru$/);
+
+  go('view=network&node=entity:acme');
+  const faded = [
+    ...container.querySelectorAll<SVGElement>('[data-node][data-faded]'),
+  ].map(({ dataset }) => dataset.node);
+  expect(faded).toContain('entity:sundae');
+  for (const near of [
+    'entity:acme',
+    'funder:cardano-treasury',
+    'entity:beacon',
+    'person:ada-sample',
+  ])
+    expect(faded).not.toContain(near);
+  expect(container.querySelectorAll('[data-selected]')).toHaveLength(1);
+});
+
+test('a shared address opens the same node without taking the focus, also when a filter hides it', async () => {
+  open('view=network&node=entity:beacon&source=cardano-treasury&until=2026');
+  const panel = await screen.findByRole('dialog', { name: 'Beacon' });
+  expect(panel).not.toContainElement(document.activeElement as HTMLElement);
+  expect(
+    screen.getByRole('status', { name: 'Entity results' }),
+  ).toHaveTextContent('5 of 11 nodes showing');
+});
+
+test('details opened from the list take the focus, and Escape gives it back', async () => {
+  const { go } = open('view=network&show=list');
+  const name = (await screen.findAllByRole('button', { name: 'Sundae' }))[0];
+  name.focus();
+  fireEvent.click(name);
+  expect(lastPush()).toMatch(/&show=list&node=entity%3Asundae$/);
+  go('view=network&show=list&node=entity:sundae');
+  const panel = await screen.findByRole('dialog', { name: 'Sundae' });
+  await waitFor(() =>
+    expect(panel).toContainElement(document.activeElement as HTMLElement),
+  );
+  // Another node from inside the panel keeps the focus there.
+  const inside = within(panel).getAllByRole('button', {
+    name: 'Cardano treasury',
+  })[0];
+  inside.focus();
+  fireEvent.click(inside);
+  go('view=network&show=list&node=funder:cardano-treasury');
+  const next = await screen.findByRole('dialog', { name: 'Cardano treasury' });
+  await waitFor(() =>
+    expect(next).toContainElement(document.activeElement as HTMLElement),
+  );
+  fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+  expect(lastPush()).toMatch(/&show=list$/);
+  go('view=network&show=list');
+  await waitFor(() => expect(details()).toBeNull());
+  expect(name).toHaveFocus();
+});
+
+test('a name of the node that an address opened moves the focus into its details', async () => {
+  open('view=network&show=list&node=entity:sundae');
+  const panel = await screen.findByRole('dialog', { name: 'Sundae' });
+  const [name] = screen.getAllByRole('button', { name: 'Sundae' });
+  name.focus();
+  fireEvent.click(name);
+  await waitFor(() =>
+    expect(panel).toContainElement(document.activeElement as HTMLElement),
+  );
+});
+
+test('the focus goes back to the last name pressed outside the open details', async () => {
+  const { go } = open('view=network&show=list');
+  const press = async (name: HTMLElement, id: string, title: string) => {
+    name.focus();
+    fireEvent.click(name);
+    go(`view=network&show=list&node=${id}`);
+    const panel = await screen.findByRole('dialog', { name: title });
+    await waitFor(() =>
+      expect(panel).toContainElement(document.activeElement as HTMLElement),
+    );
+    return within(panel);
+  };
+  const [acme] = await screen.findAllByRole('button', { name: 'Acme' });
+  const [sundae] = screen.getAllByRole('button', { name: 'Sundae' });
+  await press(acme, 'entity:acme', 'Acme');
+  const panel = await press(sundae, 'entity:sundae', 'Sundae');
+  await press(
+    panel.getAllByRole('button', { name: 'Cardano treasury' })[0],
+    'funder:cardano-treasury',
+    'Cardano treasury',
+  );
+  fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+  go('view=network&show=list');
+  await waitFor(() => expect(details()).toBeNull());
+  expect(sundae).toHaveFocus();
+});
+
+test('below the desktop width the details are a sheet', async () => {
+  screenSize.isDesktop = false;
+  open('view=network&node=entity:acme');
+  const sheet = await screen.findByRole('dialog', { name: 'Acme' });
+  expect(sheet).toHaveAttribute('data-side', 'bottom');
+  fireEvent.click(within(sheet).getByRole('button', { name: 'Close' }));
+  expect(lastPush()).toMatch(/\?view=network$/);
+});
+
+test('a node that is not in the network is dropped with the existing notice', async () => {
+  const { container } = open('view=network&node=entity:gone');
+  await picture();
+  expect(details()).toBeNull();
+  expect(screen.getByText(/\bnode\b/)).toBeVisible();
+  expect(container.querySelector('[data-faded]')).toBeNull();
+  expect(nav.router.replace.mock.lastCall?.[0]).toMatch(/\?view=network$/);
+});
+
+test('closing details that an address opened leaves the focus in the network', async () => {
+  const { go } = open('view=network&show=list&node=entity:sundae');
+  const panel = await screen.findByRole('dialog', { name: 'Sundae' });
+  const close = within(panel).getByRole('button', { name: 'Close' });
+  close.focus();
+  fireEvent.click(close);
+  go('view=network&show=list');
+  await waitFor(() => expect(details()).toBeNull());
+  expect(document.querySelector('[data-entity-network]')).toContainElement(
+    document.activeElement as HTMLElement,
+  );
 });

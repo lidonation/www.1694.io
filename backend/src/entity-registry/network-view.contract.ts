@@ -24,6 +24,16 @@ export type FunderNode = {
   entity: { slug: string; name: string } | null;
   /** Each award once, however many entities received it. Null when the source could not be read. */
   awards: number | null;
+  /**
+   * One sum for each currency and meaning, with each award once and in full. It can be less than
+   * its lines together, because a team's award is on several. Absent like the next two when the
+   * source could not be read.
+   */
+  totals?: Array<{ meaning: AwardMeaning } & AwardSum>;
+  /** Awards without a published amount, in no total. */
+  notPublished?: number;
+  /** Awards without a published date. */
+  undated?: number;
   /** Sources that could not be read for its entity. */
   unavailable?: AwardSource[];
 };

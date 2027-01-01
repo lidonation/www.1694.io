@@ -1,17 +1,14 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { useTranslations } from 'next-intl';
 import {
   Collapsible,
   CollapsiblePanel,
   CollapsibleTrigger,
 } from '@ui-sdk/react/collapsible';
-import { Button } from '@/components/ui/Button';
 import { cx, focusRing } from '@/components/ui/classes';
 import { Icon } from '@/components/ui/Icon';
-
-const shownRows = 10;
+import { FirstRows } from './FirstRows';
 
 /** One group of the list. It opens by itself when `opened`, until a reader decides. */
 export function NetworkPanel({
@@ -25,9 +22,7 @@ export function NetworkPanel({
   opened?: boolean;
   rows: { key: string; content: ReactNode }[];
 }) {
-  const t = useTranslations('entityDirectory.network');
   const [chosen, setChosen] = useState<boolean>();
-  const [all, setAll] = useState(false);
   return (
     <Collapsible
       open={chosen ?? opened}
@@ -58,24 +53,21 @@ export function NetworkPanel({
         </CollapsibleTrigger>
       </h2>
       <CollapsiblePanel>
-        <ul className="px-space-4 flex min-w-0 flex-col">
-          {(all ? rows : rows.slice(0, shownRows)).map(({ key, content }) => (
-            <li
-              key={key}
-              data-network-row
-              className="border-border-subtle py-space-3 gap-space-3 flex min-w-0 items-center border-t wrap-anywhere"
-            >
-              {content}
-            </li>
-          ))}
-        </ul>
-        {rows.length > shownRows && (
-          <div className="px-space-4 pb-space-3">
-            <Button variant="text" onClick={() => setAll(!all)}>
-              {all ? t('showFewer') : t('showAll', { count: rows.length })}
-            </Button>
-          </div>
-        )}
+        <FirstRows items={rows} className="px-space-4 pb-space-3">
+          {(shown) => (
+            <ul className="px-space-4 flex min-w-0 flex-col">
+              {shown.map(({ key, content }) => (
+                <li
+                  key={key}
+                  data-network-row
+                  className="border-border-subtle py-space-3 gap-space-3 flex min-w-0 items-center border-t wrap-anywhere"
+                >
+                  {content}
+                </li>
+              ))}
+            </ul>
+          )}
+        </FirstRows>
       </CollapsiblePanel>
     </Collapsible>
   );

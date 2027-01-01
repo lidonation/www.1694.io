@@ -20,7 +20,7 @@ export function EntityDirectoryPage({
   initialQuery: string;
 }) {
   const hydrated = useSyncExternalStore(subscribe, clientReady, serverReady);
-  const { state, write, dropped } = useEntityDirectoryUrl();
+  const { state, write, drop, dropped } = useEntityDirectoryUrl();
   const query = entityDirectoryQuery(state);
   const isNetwork = state.view === 'network';
   const result = useQuery({
@@ -52,6 +52,13 @@ export function EntityDirectoryPage({
   useEffect(() => {
     if (result.data && state.page > lastPage) write({ page: lastPage }, true);
   }, [result.data, state.page, lastPage, write]);
+  const unknownNode =
+    isNetwork &&
+    state.node !== undefined &&
+    network.data?.view.nodes.every(({ id }) => id !== state.node);
+  useEffect(() => {
+    if (unknownNode) drop('node');
+  }, [unknownNode, drop]);
   return (
     <div data-entity-hydrated={hydrated}>
       <EntityDirectory

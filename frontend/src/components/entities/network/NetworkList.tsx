@@ -2,101 +2,32 @@
 
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { moneyValues } from '@/components/formatting/Money';
-import { ExternalLink } from '@/components/ui/ExternalLink';
-import { Link } from '@/components/ui/Link';
 import type {
   LinkOf,
   NetworkLink,
   NetworkNode,
   NodeOf,
 } from '@/lib/entityNetwork';
-import { nodeName, type FilteredNetwork } from '@/lib/entityNetworkView';
-import { entityPath } from '@/lib/entityRoutes';
-import { hostOf, recordHandoff } from '@/lib/external/recordHandoff';
+import {
+  isLink,
+  linkKey,
+  nodeName,
+  type FilteredNetwork,
+} from '@/lib/entityNetworkView';
 import { useSourceName } from '../bodyOfWork/useSourceName';
+import { Received, Sources } from './NetworkFacts';
 import { LinkSample, ShapeSample } from './NetworkMarks';
+import { NodeButton, type OpenNode } from './NodeButton';
 import { NetworkPanel } from './NetworkPanel';
-
-const isLink =
-  <Kind extends NetworkLink['kind']>(kind: Kind) =>
-  (link: NetworkLink): link is LinkOf<Kind> =>
-    link.kind === kind;
-
-const linkKey = (link: NetworkLink) =>
-  [
-    link.kind,
-    link.from,
-    link.to,
-    'relation' in link && link.relation,
-    'role' in link && link.role,
-    'startedOn' in link && link.startedOn,
-  ].join(' ');
-
-/** The entity's name, to its page. A person or the treasury has none. */
-export function NodeName({ node }: { node: NetworkNode }) {
-  const name = nodeName(node, useSourceName());
-  const slug =
-    node.kind === 'entity'
-      ? node.slug
-      : node.kind === 'funder'
-        ? node.entity?.slug
-        : undefined;
-  const text =
-    node.kind === 'funder' ? name : <span translate="no">{name}</span>;
-  return slug ? <Link href={entityPath(slug)}>{text}</Link> : <>{text}</>;
-}
-
-function Sources({ urls }: { urls: string[] }) {
-  const t = useTranslations('entityDirectory.network');
-  return urls.map((url) => {
-    const host = hostOf(url);
-    const handoff = host ? recordHandoff(url, host) : undefined;
-    return (
-      handoff && (
-        <ExternalLink key={url} handoff={handoff} label={t('source', { host })}>
-          {t('source', { host })}
-        </ExternalLink>
-      )
-    );
-  });
-}
-
-function Received({ link }: { link: LinkOf<'received'> }) {
-  const work = useTranslations('entityBodyOfWork');
-  const t = useTranslations('entityDirectory.network');
-  return (
-    <span className="type-body-small flex min-w-0 flex-col sm:items-end sm:text-end">
-      {link.totals.map(({ meaning, currency, value }) => (
-        <span key={`${meaning} ${currency}`}>
-          {work.rich(
-            `amount.${meaning}`,
-            moneyValues({ amount: { value, currency } }),
-          )}
-        </span>
-      ))}
-      {link.notPublished > 0 && (
-        <span className="text-text-secondary">
-          {work('cards.notPublished', { count: link.notPublished })}
-        </span>
-      )}
-      {link.shared && (
-        <span className="text-text-secondary">
-          {link.shared.inTotals
-            ? t('splitNotPublished')
-            : work('cards.shared', { count: link.shared.awards })}
-        </span>
-      )}
-    </span>
-  );
-}
 
 function AwardRow({
   link,
   node,
+  onOpen,
 }: {
   link: LinkOf<'received'> | LinkOf<'administered'>;
   node: NetworkNode;
+  onOpen: OpenNode;
 }) {
   const t = useTranslations('entityDirectory.network');
   return (
@@ -104,7 +35,7 @@ function AwardRow({
       <LinkSample kind={link.kind} />
       <div className="gap-x-space-4 gap-y-space-1 flex min-w-0 grow flex-col sm:flex-row sm:items-center sm:justify-between">
         <div className="flex min-w-0 flex-col items-start">
-          <NodeName node={node} />
+          <NodeButton node={node} onOpen={onOpen} />
           <span className="type-caption text-text-secondary">
             {t(link.kind === 'received' ? 'received' : 'administers', {
               count: link.awards,
@@ -112,7 +43,9 @@ function AwardRow({
           </span>
         </div>
         {link.kind === 'received' ? (
-          <Received link={link} />
+          <div className="sm:text-end">
+            <Received link={link} />
+          </div>
         ) : (
           <span className="type-body-small text-text-secondary">
             {t('paidToOthers')}
@@ -133,13 +66,13 @@ const amountIn = (link: NetworkLink, currency: string) =>
       )
     : Infinity;
 
-const entityRows = (nodes: NodeOf<'entity'>[]) =>
+const entityRows = (nodes: NodeOf<'entity'>[], onOpen: OpenNode) =>
   nodes.map((node) => ({
     key: node.id,
     content: (
       <>
         <ShapeSample shape="ring" />
-        <NodeName node={node} />
+        <NodeButton node={node} onOpen={onOpen} />
       </>
     ),
   }));
@@ -149,11 +82,13 @@ export function NetworkList({
   shown,
   currency,
   searching,
+  onOpen,
 }: {
   shown: FilteredNetwork;
   currency: string;
   /** A search opens every group, so that what it found is in view. */
   searching: boolean;
+  onOpen: OpenNode;
 }) {
   const t = useTranslations('entityDirectory.network');
   const sourceName = useSourceName();
@@ -164,7 +99,7 @@ export function NetworkList({
   const people = new Set(roles.map(({ from }) => from));
   const name = (id: string) =>
     function Name(): ReactNode {
-      return <NodeName node={nodes.get(id)!} />;
+      return <NodeButton node={nodes.get(id)!} onOpen={onOpen} />;
     };
 
   return (
@@ -202,7 +137,13 @@ export function NetworkList({
                 )
                 .map((link) => ({
                   key: linkKey(link),
-                  content: <AwardRow link={link} node={nodes.get(link.to)!} />,
+                  content: (
+                    <AwardRow
+                      link={link}
+                      node={nodes.get(link.to)!}
+                      onOpen={onOpen}
+                    />
+                  ),
                 }))}
             />
           );
@@ -246,7 +187,7 @@ export function NetworkList({
                 <ShapeSample shape="person" />
                 <div className="type-body-small flex min-w-0 flex-col items-start">
                   <span className="type-body-strong">
-                    <NodeName node={nodes.get(person)!} />
+                    <NodeButton node={nodes.get(person)!} onOpen={onOpen} />
                   </span>
                   {roles
                     .filter(({ from }) => from === person)
@@ -280,7 +221,7 @@ export function NetworkList({
               )}
               detail={t('groups.entityCount', { count: shown[group].length })}
               opened={searching}
-              rows={entityRows(shown[group])}
+              rows={entityRows(shown[group], onOpen)}
             />
           ),
       )}

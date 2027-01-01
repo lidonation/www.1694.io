@@ -1,6 +1,6 @@
 # Entity directory views: table and network (#911)
 
-The [entity directory](https://www.1694.io/en/cardano-treasury-funded-entities) shows cards today. This spec adds a dense table (`?view=table`) and a 2D network of funders, entities, awards and people (`?view=network`). Cards stay the default. Tickets #912 to #921 build it. The API has the table's columns and sorts (#912), and the table is built (#913). The API returns the [whole network](../implementation/918-entity-network-api.md) in one reply (#918). Its picture is not built yet.
+The [entity directory](https://www.1694.io/en/cardano-treasury-funded-entities) shows cards today. This spec adds a dense table (`?view=table`) and a 2D network of funders, entities, awards and people (`?view=network`). Cards stay the default. Tickets #912 to #921 build it. The API has the table's columns and sorts (#912), and the table is built (#913). The API returns the [whole network](../implementation/918-entity-network-api.md) in one reply (#918), and the page [draws it](../implementation/919-entity-network-view.md) (#919) with [details, a search, filters and a year](../implementation/920-entity-network-details.md) (#920).
 
 **Waiting for approval by Lido Nation:** points 2 and 4 in [Decisions to confirm](#decisions-to-confirm).
 
@@ -200,7 +200,7 @@ Sizes are minified bundles made with esbuild on 30 December 2026, without React.
 | --- | --- | --- |
 | `GET /entities/network`, compressed | 40 KB | 7 KB with today's data, 12 KB with 200 people. The [built reply](../implementation/918-entity-network-api.md#size-and-time) is under the limit too |
 | The same request, 95th percentile at the server | 500 ms from the saved copy, 2 s when it is built | 65 ms and 520 ms on a laptop, with the test catalogue and a stand-in for the chain. Not measured on Preview yet |
-| JavaScript added to the network view | 30 KB compressed | 17 KB as built (#919), with the worker. `pnpm test:entity-network-bundle` keeps the limit |
+| JavaScript added to the network view | 30 KB compressed | 25 KB as built (#919, #920), with the worker. `pnpm test:entity-network-bundle` keeps the limit |
 | JavaScript added to the cards and the table | 0 KB of drawing code | 0 KB as built (#919), kept by the same check |
 | Positions ready after the data arrives | 2.5 s | 2.0 s |
 | Longest block of the page | 200 ms | Drawing took 124 ms |

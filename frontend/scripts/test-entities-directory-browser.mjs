@@ -30,7 +30,10 @@ try {
     verify: capture ? undefined : verifyEntitiesKeyboard,
     ...(capture ? { captureSuite: 'entities' } : {}),
     readyPath: '/en/cardano-treasury-funded-entities',
-    specs: ['cypress/e2e/Entities/directory.cy.ts'],
+    specs: [
+      'cypress/e2e/Entities/directory.cy.ts',
+      ...(capture ? [] : ['cypress/e2e/Entities/network.cy.ts']),
+    ],
   });
 } finally {
   await api.close();
