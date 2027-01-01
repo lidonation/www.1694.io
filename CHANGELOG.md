@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+## [v2.60.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.60.0) 2027-01-01
+
 ## [v2.59.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.59.0) 2026-12-31
 
 ### Added
