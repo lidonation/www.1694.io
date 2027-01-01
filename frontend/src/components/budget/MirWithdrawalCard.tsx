@@ -6,10 +6,11 @@ import { DateValue } from '@/components/formatting/Values';
 import { Badge } from '@/components/ui/Badge';
 import { ExternalLink } from '@/components/ui/ExternalLink';
 import { Link } from '@/components/ui/Link';
-import { recordHandoff } from '@/lib/external/recordHandoff';
-import type { MirWithdrawal } from '@/lib/mirWithdrawal';
+import { recordHandoff, siteOf } from '@/lib/external/recordHandoff';
+import { withdrawalName, type MirWithdrawal } from '@/lib/mirWithdrawal';
 import { proposalCycleHref } from '@/lib/proposalDetail';
 import type { CycleProposal } from '@/services/requests/getActionsProposals';
+import { PaidDates } from './PaidDates';
 import { useProposalCardTranslations } from './useProposalCardTranslations';
 
 type Row = CycleProposal & { mirWithdrawal: MirWithdrawal };
@@ -17,22 +18,6 @@ type Label = NonNullable<CycleProposal['paymentLabel']>;
 
 export const isMirWithdrawal = (row: CycleProposal): row is Row =>
   Boolean(row.mirWithdrawal);
-
-function PaidOn({ withdrawal }: { withdrawal: MirWithdrawal }) {
-  const { firstTransactionAt: first, lastTransactionAt: last } = withdrawal;
-  const day = (time: string) => time.slice(0, 10);
-  return (
-    <>
-      <DateValue value={day(first)} hideEpoch />
-      {day(first) !== day(last) && (
-        <>
-          {' – '}
-          <DateValue value={day(last)} hideEpoch />
-        </>
-      )}
-    </>
-  );
-}
 
 /** The sources of a checked label. Without a purpose of ours, they are all we show (#922, R3). */
 function Sources({
@@ -56,7 +41,7 @@ function Sources({
           </p>
         ))}
       {label.sources.map(({ url }) => {
-        const host = new URL(url).hostname.replace(/^www\./, '');
+        const host = siteOf(url);
         const handoff = recordHandoff(url, host);
         return (
           handoff && (
@@ -83,11 +68,11 @@ export function MirWithdrawalCard({ proposal }: { proposal: Row }) {
   const format = useFormatter();
   const titleId = useId();
   const { mirWithdrawal: withdrawal, paymentLabel } = proposal;
-  const { pot, kind, epoch, recipients } = withdrawal;
+  const { pot, epoch, recipients } = withdrawal;
   const reserves = pot === 'reserves';
-  const neutralName = reserves && kind === 'transfer' ? 'presale' : kind;
   const title =
-    paymentLabel?.purpose ?? t(`withdrawal.names.${neutralName}`, { epoch });
+    paymentLabel?.purpose ??
+    t(`withdrawal.names.${withdrawalName(withdrawal)}`, { epoch });
   const fact = 'type-label text-text-secondary';
   return (
     <article
@@ -133,7 +118,10 @@ export function MirWithdrawalCard({ proposal }: { proposal: Row }) {
         <div>
           <dt className={fact}>{t('withdrawal.date')}</dt>
           <dd className="type-body">
-            <PaidOn withdrawal={withdrawal} />
+            <PaidDates
+              first={withdrawal.firstTransactionAt}
+              last={withdrawal.lastTransactionAt}
+            />
           </dd>
         </div>
         <div>

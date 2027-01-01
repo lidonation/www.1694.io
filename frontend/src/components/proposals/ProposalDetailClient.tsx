@@ -18,6 +18,7 @@ import ProposalComments from './ProposalComments';
 import { OfflineCopy, OfflineGone } from '@/components/offline/OfflineCopy';
 import { SaveForOffline } from '@/components/offline/SaveForOffline';
 import { OnlinePart } from '@/components/offline/OnlineOnly';
+import { useWithdrawalTitle } from '@/components/budget/useWithdrawalTitle';
 import { useCommentTranslations } from './useCommentTranslations';
 import { ArchivedBudgetComments } from './ArchivedBudgetComments';
 
@@ -32,6 +33,7 @@ export function ProposalDetailClient({
 }) {
   const client = useQueryClient();
   const commentText = useCommentTranslations();
+  const withdrawalTitle = useWithdrawalTitle();
   const query = useQuery({
     queryKey: ['proposal-detail-page', id],
     queryFn: async () => {
@@ -101,7 +103,7 @@ export function ProposalDetailClient({
               key={id}
               kind="proposal"
               id={id}
-              title={proposalTitle(detail)}
+              title={withdrawalTitle(record) ?? proposalTitle(detail)}
             />
           ),
           comments,

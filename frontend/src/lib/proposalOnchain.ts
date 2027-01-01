@@ -189,9 +189,7 @@ export const onchainSections = [
  */
 export function proposalOnchainSections(record: {
   agreement?: unknown;
-  mirWithdrawal?: unknown;
 }): readonly (typeof onchainSections)[number][] {
-  if (record.mirWithdrawal) return ['fundingSteps'];
   return record.agreement
     ? ['fundingSteps', 'returnedTreasury']
     : onchainSections;

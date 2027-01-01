@@ -30,6 +30,9 @@ export function recordHandoff(
   }
 }
 
+/** The site a link leads to, as a reader names it. */
+export const siteOf = (url: string) => hostOf(url).replace(/^www\./, '');
+
 /** Empty for an address that cannot be read. */
 export function hostOf(url: string) {
   try {

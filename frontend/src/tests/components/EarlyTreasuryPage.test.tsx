@@ -20,10 +20,18 @@ vi.mock('next/navigation', async (original) => ({
   ...(await original<typeof import('next/navigation')>()),
   usePathname: () => '/en/analytics/treasury-before-governance',
 }));
+const network = vi.hoisted(() => ({ value: 'mainnet' }));
+vi.mock('@/constants/urls', async (original) => ({
+  ...(await original<typeof import('@/constants/urls')>()),
+  get CONFIGURED_NETWORK() {
+    return network.value;
+  },
+}));
 const read = vi.mocked(getEarlyTreasuryPayments);
 const readTransfers = vi.mocked(getCatalystTransfers);
 beforeEach(() => {
   read.mockReset();
+  network.value = 'mainnet';
   resetPreferences();
   readTransfers.mockReset().mockRejectedValue(new Error('503'));
 });
@@ -173,6 +181,37 @@ test('a transaction with both kinds of payment names the other entry', async () 
   expect(row(treasury, 278, 'One transfer to one wallet')).toHaveTextContent(
     'Also in: Small payments, epoch 278',
   );
+});
+
+test('each entry links to the page of its withdrawal: by its purpose, or by what it was while none is confirmed', async () => {
+  const { treasury, row } = await tables({
+    'mir-treasury-374-transfer': {
+      purpose: 'Project Catalyst Fund 9',
+      sources: [],
+    },
+  });
+  const page = (epoch: number, text: string, name: string) =>
+    within(row(treasury, epoch, text))
+      .getByRole('link', { name })
+      .getAttribute('href');
+  expect(
+    page(374, 'Fund 9', 'Project Catalyst Fund 9. Transfer, epoch 374'),
+  ).toContain('/cardano-governance-proposals/mir-treasury-374-transfer');
+  const transfer = 'One transfer to one wallet';
+  expect(page(278, transfer, `${transfer}. Transfer, epoch 278`)).toContain(
+    '/cardano-governance-proposals/mir-treasury-278-transfer',
+  );
+  expect(page(278, transfer, 'Small payments, epoch 278')).toContain(
+    '/cardano-governance-proposals/mir-treasury-278-round',
+  );
+});
+
+test('a network whose withdrawals are not on record links to no withdrawal page', async () => {
+  network.value = 'preview';
+  const { container } = await tables();
+  expect(
+    container.querySelector('a[href*="/cardano-governance-proposals/"]'),
+  ).toBeNull();
 });
 
 test('the transactions of a round open in a dialog, 25 at a time', async () => {

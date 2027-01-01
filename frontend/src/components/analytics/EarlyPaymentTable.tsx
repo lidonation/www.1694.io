@@ -1,17 +1,20 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
+import { PaidDates } from '@/components/budget/PaidDates';
 import { Money } from '@/components/formatting/Money';
 import { DateValue } from '@/components/formatting/Values';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { ExplorerLink, ExternalLink } from '@/components/ui/ExternalLink';
+import { Link } from '@/components/ui/Link';
 import { Modal } from '@/components/ui/Modal';
 import { Pagination } from '@/components/ui/Pagination';
 import { Table } from '@/components/ui/Table';
-import { usePreferences } from '@/hooks/usePreferences';
-import { hostOf, recordHandoff } from '@/lib/external/recordHandoff';
+import { CONFIGURED_NETWORK } from '@/constants/urls';
+import { recordHandoff, siteOf } from '@/lib/external/recordHandoff';
+import { proposalPath } from '@/lib/proposalDetail';
 import { CatalystFunds } from './CatalystFunds';
 import { shortHash } from './donationFormat';
 import type { EarlyPayment } from './earlyTreasury.types';
@@ -28,28 +31,27 @@ function lineKind({ id, kind }: EarlyPayment) {
   return kind === 'transfer' ? 'transfer' : 'small';
 }
 
-function PaidOn({ first, last }: { first: string; last: string }) {
-  const { preferences } = usePreferences();
-  // The days of one epoch are the same relative date, such as "5 years ago".
-  const oneDate =
-    preferences.dates === 'relative' ||
-    first.slice(0, 10) === last.slice(0, 10);
-  return (
-    <>
-      <DateValue value={first} hideEpoch />
-      {!oneDate && (
-        <>
-          {' – '}
-          <DateValue value={last} hideEpoch />
-        </>
-      )}
-    </>
-  );
-}
-
 function useEntryName() {
   const t = useTranslations('earlyTreasury.names');
   return (entry: EarlyPayment) => t(lineKind(entry), { epoch: entry.epoch });
+}
+
+/** The page of a withdrawal. Only the Mainnet ones are on record (#937). */
+function WithdrawalLink({
+  id,
+  label,
+  children,
+}: {
+  id: string;
+  label?: string;
+  children: ReactNode;
+}) {
+  if (CONFIGURED_NETWORK !== 'mainnet') return children;
+  return (
+    <Link inline href={proposalPath(id)} aria-label={label}>
+      {children}
+    </Link>
+  );
 }
 
 function TransactionLink({
@@ -79,7 +81,12 @@ function TransactionLink({
       </ExplorerLink>
       {others.map((other) => (
         <span key={other.id} className="type-caption text-text-secondary block">
-          {t('alsoIn', { entry: name(other) })}
+          {t.rich('alsoIn', {
+            entry: name(other),
+            link: (entry) => (
+              <WithdrawalLink id={other.id}>{entry}</WithdrawalLink>
+            ),
+          })}
         </span>
       ))}
     </>
@@ -145,6 +152,7 @@ function Transactions({
 
 function StatedPurpose({ entry }: { entry: EarlyPayment }) {
   const t = useTranslations('earlyTreasury');
+  const name = useEntryName();
   if (isReported(entry)) return <span>{t('seeReport')}</span>;
   if (!entry.purposeConfirmed)
     return (
@@ -157,7 +165,9 @@ function StatedPurpose({ entry }: { entry: EarlyPayment }) {
   // Purposes are stored in English only.
   return (
     <span lang="en" className="font-semibold">
-      {entry.purpose}
+      <WithdrawalLink id={entry.id} label={`${entry.purpose}. ${name(entry)}`}>
+        {entry.purpose}
+      </WithdrawalLink>
     </span>
   );
 }
@@ -165,14 +175,25 @@ function StatedPurpose({ entry }: { entry: EarlyPayment }) {
 function Purpose({ entry }: { entry: EarlyPayment }) {
   const t = useTranslations('earlyTreasury');
   const { recipients: count, test } = entry;
+  const name = useEntryName();
   const kind = lineKind(entry);
+  const what = t(kind === 'reserves' ? 'what.payments' : `what.${kind}`, {
+    count,
+  });
+  const purposeIsLink = entry.purposeConfirmed && !test;
   return (
     <div className="gap-space-1 flex flex-col items-start">
       {test && <Badge kind="neutral">{t('test')}</Badge>}
       <StatedPurpose entry={entry} />
       <CatalystFunds entry={entry} />
       <span className="text-text-secondary">
-        {t(kind === 'reserves' ? 'what.payments' : `what.${kind}`, { count })}
+        {purposeIsLink ? (
+          what
+        ) : (
+          <WithdrawalLink id={entry.id} label={`${what}. ${name(entry)}`}>
+            {what}
+          </WithdrawalLink>
+        )}
       </span>
     </div>
   );
@@ -186,7 +207,7 @@ function Sources({ entry }: { entry: EarlyPayment }) {
   return (
     <div className="gap-space-1 flex flex-col items-start">
       {entry.sources.map(({ url, supports }) => {
-        const destination = hostOf(url).replace(/^www\./, '');
+        const destination = siteOf(url);
         const handoff = recordHandoff(url, destination);
         if (!handoff) return <span key={url}>{supports}</span>;
         return (
@@ -235,7 +256,7 @@ export function EarlyPaymentTable({
           width: '15%',
           cell: ({ firstPaidAt, lastPaidAt, epoch }) => (
             <>
-              <PaidOn first={firstPaidAt} last={lastPaidAt} />
+              <PaidDates first={firstPaidAt} last={lastPaidAt} />
               <span className="text-text-secondary block">
                 {values('epoch', { epoch })}
               </span>

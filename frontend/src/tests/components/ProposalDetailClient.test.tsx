@@ -6,6 +6,11 @@ vi.mock('@/components/proposals/ProposalComments', () => ({
 vi.mock('@/components/proposals/ProposalResponse', () => ({
   ProposalResponse: () => <div data-testid="response-slot" />,
 }));
+vi.mock('@/components/offline/SaveForOffline', () => ({
+  SaveForOffline: ({ title }: { title: string }) => (
+    <span data-testid="saved-title">{title}</span>
+  ),
+}));
 import { expect, test, vi } from 'vitest';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -15,6 +20,8 @@ import { detailFromEnvelope } from '@/lib/proposalDetail';
 import { envelope } from '@/dev/fixtures/proposalDetail';
 import axiosInstance from '@/services/axiosInstance';
 import { getProposalDetail } from '@/services/requests/getProposalDetail';
+import german from '../../../messages/de.json';
+import recorded from '../lib/mirWithdrawalsResponses.json';
 vi.mock('@/services/requests/getProposalDetail', () => ({
   getProposalDetail: vi.fn(),
 }));
@@ -105,4 +112,24 @@ test('renders mainnet archive provenance, final counts and threaded comments wit
     screen.queryByRole('button', { name: /reply|publish|sign in/i }),
   ).not.toBeInTheDocument();
   await expectNoAxeViolations(container);
+});
+
+test('a withdrawal is saved for offline under the title that the page shows', () => {
+  const value = detailFromEnvelope({
+    source: 'record',
+    record: recorded.record,
+  })!;
+  renderUi(
+    <QueryClientProvider client={new QueryClient()}>
+      <ProposalDetailClient
+        id={recorded.record.id}
+        seed={{ status: 'found', value }}
+      />
+    </QueryClientProvider>,
+    'de',
+    german,
+  );
+  const title = 'Überweisung, Epoche 374';
+  expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(title);
+  expect(screen.getByTestId('saved-title')).toHaveTextContent(title);
 });

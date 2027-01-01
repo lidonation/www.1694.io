@@ -155,9 +155,9 @@ A note does not say who controls a wallet. [#923](../implementation/923-early-tr
 
 "No governance vote" is the wording everywhere. "Without a vote" would be wrong for Project Catalyst, whose voters chose the projects that the money paid for.
 
-The page uses the shared [`Table`](../../frontend/src/components/ui/Table.tsx), whose rows become blocks on a phone. A purpose links to the withdrawal's page once #937 is live. The page is linked from the chart, the site map and `llms.txt`. Only its English version is indexed, as for the other pages in `sitemap.xml`.
+The page uses the shared [`Table`](../../frontend/src/components/ui/Table.tsx), whose rows become blocks on a phone. On Mainnet each entry links to the withdrawal's page: a confirmed purpose is the link, and otherwise the line that says what was paid. The page is linked from the chart, the site map and `llms.txt`. Only its English version is indexed, as for the other pages in `sitemap.xml`.
 
-- One transaction is a link. More open in a dialog, 25 at a time, because an entry has up to 322. A transaction that is in two entries names the other one, and links to its page once #937 is live (R7).
+- One transaction is a link. More open in a dialog, 25 at a time, because an entry has up to 322. A transaction that is in two entries names the other one and links to its page (R7).
 - A source link shows the site it leads to. Its accessible name adds what the source supports.
 - Until a reviewer has checked the label of October 2021, the API sends no report link, and the entry reads like any other without a label.
 
@@ -236,6 +236,8 @@ It uses the existing address of an off-chain proposal, `/cardano-governance-prop
 6. Who approved it: every key that signed, one line each. A holder is named only with a public source. Otherwise the line reads "Holder not confirmed".
 7. Transactions, 25 at a time, with the date, the number of certificates, an explorer link and the part of the amount that belongs to this withdrawal. These parts add up to the amount paid. When a transaction holds another withdrawal too, a line says so and links to it.
 
+[`MirWithdrawalDetails`](../../frontend/src/components/budget/MirWithdrawalDetails.tsx) builds this page (#937). "What it was for" and "Who approved it" stand side by side on a wide screen. The title and description of the page name the amount, the pot, the epoch and the approval, and its preview image is the withdrawal card in [OG images](../og-images.md). As for every record without a discussion of its own, there are no comments.
+
 The facts of each withdrawal are in [the record of #934](../implementation/934-mir-withdrawal-details.md). A fact that #934 could not find reads "Not on record". It is never zero and never left out without a word.
 
 ## Stored and live data
@@ -307,6 +309,7 @@ Where it shows:
 
 - **Catalyst panel** (profile, governance action and voting center): "Where the money came from" lists each fund that funded one of the proposals, with the whole amount, the date and the transaction. A transfer for two funds is on both lines, each naming the other. A note says that the amount is not what the entity received and is in no total. Without a confirmed transfer, or when the request fails, the list is not there and the rest of the panel is the same.
 - **Our page**: a confirmed transfer links to each of its funds on `projectcatalyst.io`, and a button for each fund lists the entities funded in it. If the entities cannot be read, only the fund links show.
+- **Page of a withdrawal** (#937): the same links and buttons, under "What it was for".
 
 ## Boards
 
