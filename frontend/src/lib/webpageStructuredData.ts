@@ -20,7 +20,8 @@ import {
   publicOrigin,
   type PublicMetadataPath,
 } from './publicMetadata';
-import { learnTrail } from './pageTrails';
+import { earlyTreasuryPath } from './analyticsAddress';
+import { analyticsTrail, learnTrail } from './pageTrails';
 
 /** One schema.org node. Unknown fields may be passed empty; they are left out. */
 export type GraphNode = {
@@ -343,6 +344,25 @@ export function apiDocsPageData(
     inLanguage: locale,
     publisher: sitePublisher,
     trail: learnTrail(labels.home, labels.learn, labels.title),
+    mainEntity: 'none',
+  });
+}
+
+/** The payments are left out: the browser reads them from the API. */
+export function earlyTreasuryData(
+  locale: Locale,
+  indexable: boolean,
+  labels: { home: string; analytics: string; title: string; lead: string },
+) {
+  return pageGraph({
+    locale,
+    path: earlyTreasuryPath,
+    indexable,
+    name: labels.title,
+    description: labels.lead,
+    inLanguage: locale,
+    publisher: sitePublisher,
+    trail: analyticsTrail(labels.home, labels.analytics, labels.title),
     mainEntity: 'none',
   });
 }

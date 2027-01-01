@@ -10,7 +10,7 @@ import { ExternalLink } from '@/components/ui/ExternalLink';
 import { GroupCardIdentity } from '@/components/proposals/GroupCardIdentity';
 import { cx, focusRing, raisedPanel as panel } from '@/components/ui/classes';
 import { useFundingGroupCopy } from '@/hooks/useFundingGroupCopy';
-import { recordHandoff } from '@/lib/external/recordHandoff';
+import { hostOf, recordHandoff } from '@/lib/external/recordHandoff';
 import { mboDirectoryPath, mboPageFrame, mboPath } from '@/lib/mboRoutes';
 import { mboFundingRole, type MboGroup } from '@/lib/mboGroups';
 import { isPaymentRecord } from '@/lib/proposalScope';
@@ -21,7 +21,7 @@ import { MboFundingProcess } from './MboFundingProcess';
 import { MboOwnWork } from './MboOwnWork';
 import { MboReportedFigures } from './MboReportedFigures';
 import { MboTreasuryContracts } from './MboTreasuryContracts';
-import { MboSourceLine, hostOf } from './MboSourceLine';
+import { MboSourceLine } from './MboSourceLine';
 
 function Identity({
   detail,

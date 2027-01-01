@@ -4,6 +4,7 @@
   "analytics/dreps/page.tsx",
   "analytics/governance-actions/page.tsx",
   "analytics/page.tsx",
+  "analytics/treasury-before-governance/page.tsx",
   "analytics/voting-bodies/page.tsx",
   "cardano-governance-actions/[id]/page.tsx",
   "cardano-governance-actions/[id]/votes/page.tsx",

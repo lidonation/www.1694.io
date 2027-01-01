@@ -14,7 +14,7 @@ import { raisedPanel as panel } from '@/components/ui/classes';
 import { useFrameTranslations } from '@/components/proposals/useFrameTranslations';
 import { useFundingGroupCopy } from '@/hooks/useFundingGroupCopy';
 import { useMboUrl } from '@/hooks/useMboUrl';
-import { recordHandoff } from '@/lib/external/recordHandoff';
+import { hostOf, recordHandoff } from '@/lib/external/recordHandoff';
 import { unbrokenLongDate } from '@/lib/valueFormatters';
 import { isPaymentRecord } from '@/lib/proposalScope';
 import { mboNavigation, mboPath } from '@/lib/mboRoutes';
@@ -24,7 +24,7 @@ import type {
   MboGroupProcess,
   MboProcessCycle,
 } from '@/lib/mboGroupDetail';
-import { MboSourceLine, hostOf } from './MboSourceLine';
+import { MboSourceLine } from './MboSourceLine';
 
 type Process = Extract<
   MboGroupProcess,

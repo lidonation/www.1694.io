@@ -4879,7 +4879,8 @@
       "contractsCoverageMissing": "已生效资金中进入这些合约的比例不可用。",
       "contractsNoTotal": "以下合约的数字不可用时，不显示合计：",
       "d7": "国库合约",
-      "d7b": "接收已生效提款并对外支付的合约。“已支付给供应商”是按里程碑释放的资金；“直接转出”是未经里程碑离开的资金。“其他收入”大多是兑换所得，因此不计为收到的资金。这些合约之间的转移不包含在内。"
+      "d7b": "接收已生效提款并对外支付的合约。“已支付给供应商”是按里程碑释放的资金；“直接转出”是未经里程碑离开的资金。“其他收入”大多是兑换所得，因此不计为收到的资金。这些合约之间的转移不包含在内。",
+      "beforeGovernance": "查看治理开始前的支付"
     },
     "dreps": {
       "population": {
@@ -5216,6 +5217,64 @@
       "readingEpochOnly": "纪元 {epoch}。",
       "readingNone": "无记录"
     }
+  },
+  "earlyTreasury": {
+    "title": "治理开始前的国库支付",
+    "lead": "2021 年 1 月至 2024 年 7 月期间，在 DRep 能够投票之前从 Cardano 国库支出的款项。这些支付都不是治理行动。",
+    "approval": {
+      "title": "这些支付如何获得批准",
+      "signed": "这些支付通过 Move Instantaneous Rewards（MIR）证书完成。每份证书需要七把创世密钥中的五把签名。密钥由 Input Output、Cardano Foundation 和 EMURGO 持有。没有进行治理投票。",
+      "ended": "Chang 升级于 2024 年 9 月 1 日终止了这些证书。此后，国库提款属于治理行动，由 DRep 和宪法委员会投票。"
+    },
+    "treasury": "从国库支付",
+    "reserves": "从储备支付",
+    "reservesBody": "储备是另一笔资金，即尚未发行的 ada。这笔钱从未进入国库，因此不计入上面的总额。",
+    "notListed": "我们不列出收到小额支付的人。数据通过 Cardano 网关从链上读取。",
+    "loading": "正在加载支付记录…",
+    "empty": "此网络没有治理开始前的支付。",
+    "error": {
+      "title": "无法加载支付记录",
+      "body": "Cardano 网关没有响应，因此不显示任何金额。支付本身没有变化。",
+      "retry": "重试"
+    },
+    "figures": {
+      "total": "支付总额",
+      "entries": "{count, plural, other {# 条记录}}",
+      "transfers": "{count, plural, other {# 笔大额转账}}",
+      "wallets": "{count, plural, other {支付给 # 个钱包}}",
+      "small": "小额支付",
+      "rounds": "{count, plural, other {# 轮}}共 {payments, plural, other {# 笔支付}}",
+      "reservesTotal": "从储备支付的总额",
+      "test": "纪元 {epoch} 的一笔测试支付未计入"
+    },
+    "columns": {
+      "date": "日期（UTC）",
+      "purpose": "用途",
+      "paid": "已支付",
+      "recipients": "收款方",
+      "transactions": "交易",
+      "source": "来源"
+    },
+    "unconfirmed": "用途未确认",
+    "test": "测试",
+    "seeReport": "参见调查报告",
+    "report": "调查报告",
+    "commissioned": "由 Input Output 委托",
+    "noSource": "尚未找到来源",
+    "what": {
+      "transfer": "{count, plural, other {向 # 个钱包转账}}",
+      "small": "{count, plural, other {向 # 个钱包支付小额款项}}",
+      "payments": "{count, plural, other {向 # 个钱包支付}}"
+    },
+    "names": {
+      "transfer": "转账，纪元 {epoch}",
+      "small": "小额支付，纪元 {epoch}",
+      "reserves": "从储备支付，纪元 {epoch}"
+    },
+    "transaction": "交易 {hash}",
+    "transactionCount": "{count, plural, other {# 笔交易}}",
+    "transactionsOf": "交易：{entry}",
+    "alsoIn": "同时包含于：{entry}"
   },
   "entityParts": {
     "status": {
@@ -8382,7 +8441,8 @@
       "source": "源代码",
       "support": "支持",
       "translate": "帮助翻译",
-      "roadmap": "我们正在构建什么"
+      "roadmap": "我们正在构建什么",
+      "earlyTreasury": "治理开始前的支付"
     },
     "descriptions": {
       "directory": "搜索和比较 DRep",
@@ -8415,7 +8475,8 @@
       "lido": "1694.io 的开发团队",
       "source": "公共代码仓库",
       "support": "获取帮助",
-      "translate": "审阅翻译"
+      "translate": "审阅翻译",
+      "earlyTreasury": "DRep 能够投票之前从国库支出的款项"
     }
   },
   "transactionPage": {

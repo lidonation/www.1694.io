@@ -1,0 +1,1860 @@
+{
+  "version": "entity-relationships-2026-12-31",
+  "entities": [
+    {
+      "id": "ent_adalink",
+      "slug": "adalink",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "AdaLink",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Blockverse Media, Inc. (AdaLink)."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"AdaLink\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_adastat",
+      "slug": "adastat",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "AdaStat",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: AdaStat.net Cardano blockchain explorer (1 of 2); Adastat -Dmytro Stashenko."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_tooling_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "AdaStat is one of the nine logos of the \"Founding coalition\" on the website of the DAO, which counts nine founding members: https://www.cardanotooling.com/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_anastasia_labs",
+      "slug": "anastasia-labs",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Anastasia Labs",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Anastasia Labs; Midgard; Midgard Labs."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_intersect",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Anastasia Labs\" is in Intersect’s list of its 29 Enterprise Members: https://intersectmbo.org/news/intersect-update-special-edition. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_andamio",
+      "slug": "andamio",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Andamio",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Andamio."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Andamio\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_anvil",
+      "slug": "anvil",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Anvil",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Anvil; Anvil Development Agency, Inc.."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Anvil\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_atrium_lab",
+      "slug": "atrium-lab",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Atrium Lab",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Atrium\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_bankfi",
+      "slug": "bankfi",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "BankFi",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Banker Labs\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_begin_wallet",
+      "slug": "begin-wallet",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Begin Wallet",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Begin\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_bodega_labs",
+      "slug": "bodega-labs",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Bodega Labs",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Bodega\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_cardano_foundation",
+      "slug": "cardano-foundation",
+      "kind": "organisation",
+      "details": [
+        {
+          "field": "name",
+          "value": "Cardano Foundation",
+          "source": "public_record",
+          "recordedOn": "2026-12-17",
+          "evidence": "Rebuilt on 2026-12-21 from the live 1694.io entity record, which was imported from the public record on 2026-12-17."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_intersect",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Cardano Foundation\" is in Intersect’s list of its 29 Enterprise Members: https://intersectmbo.org/news/intersect-update-special-edition. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_cexplorer",
+      "slug": "cexplorer",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Cexplorer",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Cexplorer\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        },
+        {
+          "kind": "member",
+          "of": "ent_cardano_tooling_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "Cexplorer is one of the nine logos of the \"Founding coalition\" on the website of the DAO, which counts nine founding members: https://www.cardanotooling.com/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_charli3",
+      "slug": "charli3",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Charli3",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Listed by the INDEX:80 registry (snapshot 0008) as the treasury-funded project \"Charli3\"; funding reference: https://projectcatalyst.io/proposers/djzwar."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_intersect",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Charli3\" is in Intersect’s list of its 29 Enterprise Members: https://intersectmbo.org/news/intersect-update-special-edition. The date of joining is not given. Read 2026-12-31."
+        },
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Charli3\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_clarity",
+      "slug": "clarity",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Clarity",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Clarity/Clear Contracts."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Clarity\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_cswap",
+      "slug": "cswap",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "CSWAP",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"CSwap\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_dano_finance",
+      "slug": "dano-finance",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Dano Finance",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Listed by the INDEX:80 registry (snapshot 0008) as the treasury-funded project \"Dano Finance\"; funding reference: https://app.projectcatalyst.io/proposals/d265a090-7a8f-4f6f-b5b9-085bb93eb29b."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Dano Foundation\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_deltadefi",
+      "slug": "deltadefi",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "DeltaDeFi",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: DeltaDeFi."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"DeltaDeFi\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_dexhunter",
+      "slug": "dexhunter",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "DexHunter",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Listed by the INDEX:80 registry (snapshot 0008) as the treasury-funded project \"DexHunter\"; funding reference: https://projectcatalyst.io/proposers/dexhunter."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"DexHunter\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_dquadrant",
+      "slug": "dquadrant",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "dQuadrant",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Dquadrant."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_intersect",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Dquadrant\" is in Intersect’s list of its 29 Enterprise Members: https://intersectmbo.org/news/intersect-update-special-edition. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_draper_dragon",
+      "slug": "draper-dragon",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Draper Dragon",
+          "source": "public_record",
+          "recordedOn": "2026-12-29",
+          "evidence": "Read on 2026-12-29 at https://www.draperdragon.com/."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "investor",
+          "of": "ent_strike_finance",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Draper Dragon and its Orion Fund have invested in Strike Finance\", announced on 11 December 2026: https://www.draperdragon.com/insights/strike-finance-investment. The date of the investment is not given. Read 2026-12-31."
+        },
+        {
+          "kind": "investor",
+          "of": "ent_fluidtokens",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Draper Dragon and its Orion Fund have invested in FluidTokens\", announced on 1 December 2026: https://www.draperdragon.com/insights/fluidtokens-investment. The date of the investment is not given. Read 2026-12-31."
+        },
+        {
+          "kind": "investor",
+          "of": "ent_lava",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Lava\" is in the portfolio of the Orion Fund, from the Genesis accelerator. Press \"View the portfolio\" on https://orion.draperdragon.com/dashboard. Draper Dragon manages the Orion Fund, which counts the companies it invested in \"directly or through its accelerator programs\". The date is not given. Read 2026-12-31."
+        },
+        {
+          "kind": "investor",
+          "of": "ent_rare_network",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Rare Network (ENVNT)\" is in the portfolio of the Orion Fund, from the Genesis accelerator. Press \"View the portfolio\" on https://orion.draperdragon.com/dashboard. Draper Dragon manages the Orion Fund, which counts the companies it invested in \"directly or through its accelerator programs\". The date is not given. Read 2026-12-31."
+        },
+        {
+          "kind": "investor",
+          "of": "ent_ikigai_technologies",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Ascent Rivals\" is in the portfolio of the Orion Fund, from the Apex accelerator. Press \"View the portfolio\" on https://orion.draperdragon.com/dashboard. Draper Dragon manages the Orion Fund, which counts the companies it invested in \"directly or through its accelerator programs\". Ikigai Technologies says that it works on GENUN Games, which launches Ascent Rivals: https://ikigaitech.org/. The date is not given. Read 2026-12-31."
+        },
+        {
+          "kind": "investor",
+          "of": "ent_maestro",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "Maestro, with a link to gomaestro.org, is in the list of portfolio companies: https://www.draperdragon.com/portfolio. The date is not given. Read 2026-12-31."
+        },
+        {
+          "kind": "investor",
+          "of": "ent_ledger",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "Named among the companies that Draper Dragon has backed, with a link to ledger.com: https://www.draperdragon.com/portfolio. The date is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_emurgo",
+      "slug": "emurgo",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "EMURGO",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: EMURGO; EMURGO GROUP PTE. LTD.; EMURGO LM."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "investor",
+          "of": "ent_maestro",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "EMURGO Ventures, \"the venture investment arm\" of EMURGO, announced an investment on 6 June 2023: https://www.emurgo.io/press-news/emurgo-ventures-announces-investment-in-maestro/. EMURGO announced another round on 28 May 2024: https://www.emurgo.io/press-news/emurgo-announces-additional-funding-round-in-maestro/. The dates of the investments are not given. Read 2026-12-31."
+        },
+        {
+          "kind": "investor",
+          "of": "ent_nmkr",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "EMURGO announced \"a strategic investment in NMKR\" on 18 March 2024: https://www.emurgo.io/press-news/emurgo-invests-in-nft-and-asset-tokenization-provider-nmkr/. The date of the investment is not given. Read 2026-12-31."
+        },
+        {
+          "kind": "member",
+          "of": "ent_intersect",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Emurgo\" is in Intersect’s list of its 29 Enterprise Members: https://intersectmbo.org/news/intersect-update-special-edition. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_ensurable_systems",
+      "slug": "ensurable-systems",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Ensurable Systems",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Ensurable Systems Ltd."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "subcontractor",
+          "of": "ent_input_output",
+          "basis": "action_metadata",
+          "recordedOn": "2026-12-31",
+          "evidence": "Input Output’s enacted maintenance proposal says that it works \"with Ensurable Systems to deliver and sustain Cardano’s core maintenance\": https://www.1694.io/en/cardano-governance-actions/gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3qx4njfhm. The proposal calls this a collaboration, not a subcontract; Input Output alone signs the contract for the work. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_eryx",
+      "slug": "eryx",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Eryx",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Cooperativa de Trabajo Eryx; Eryx; Eryx Cooperativa."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "subcontractor",
+          "of": "ent_input_output",
+          "basis": "action_metadata",
+          "recordedOn": "2026-12-31",
+          "evidence": "Input Output’s enacted research proposal names Eryx in the consortium that it leads and pays for: https://www.1694.io/en/cardano-governance-actions/gov_action1ttgs45ulfxs0jwkfrecystc3flduhszmyzk8wnd7yw5za77tsg9qq4afmus. The budget \"includes subcontracting\", but does not name Eryx as a subcontractor. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_fluidtokens",
+      "slug": "fluidtokens",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "FluidTokens",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Listed by the INDEX:80 registry (snapshot 0008) as the treasury-funded project \"FluidTokens\"; funding reference: https://projectcatalyst.io/proposers/fluidtokens."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Fluid Tokens\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_flux_point_studios",
+      "slug": "flux-point-studios",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Flux Point Studios",
+          "source": "public_record",
+          "recordedOn": "2026-12-27",
+          "evidence": "Named as grantee in the Cardano PRIME vote record or quarterly report, read 2026-12-27."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Flux Point Studios\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_gero",
+      "slug": "gero",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "GeroWallet",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: GERO."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Gero\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_hlabs",
+      "slug": "hlabs",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "HLabs (Harmonic Laboratories)",
+          "source": "public_record",
+          "recordedOn": "2026-12-17",
+          "evidence": "Rebuilt on 2026-12-21 from the live 1694.io entity record, which was imported from the public record on 2026-12-17."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "subcontractor",
+          "of": "ent_input_output",
+          "basis": "action_metadata",
+          "recordedOn": "2026-12-31",
+          "evidence": "Input Output’s enacted proposal for high assurance names Harmonic Labs among the teams that \"contribute defined work packages\": https://www.1694.io/en/cardano-governance-actions/gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3q2yd5rxu. The proposal calls this a consortium, not a subcontract; Input Output alone signs the contract for the work. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_iagon",
+      "slug": "iagon",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Iagon",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Listed by the INDEX:80 registry (snapshot 0008) as the treasury-funded project \"Iagon\"; funding reference: https://projectcatalyst.io/proposers/iagon."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_intersect",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Iagon\" is in Intersect’s list of its 29 Enterprise Members: https://intersectmbo.org/news/intersect-update-special-edition. The date of joining is not given. Read 2026-12-31."
+        },
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Iagon\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_ikigai_technologies",
+      "slug": "ikigai-technologies",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Ikigai Technologies",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Ikigai\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_input_output",
+      "slug": "input-output",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Input Output",
+          "source": "public_record",
+          "recordedOn": "2026-12-17",
+          "evidence": "Rebuilt on 2026-12-21 from the live 1694.io entity record, which was imported from the public record on 2026-12-17."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_intersect",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Input Output\" is in Intersect’s list of its 29 Enterprise Members: https://intersectmbo.org/news/intersect-update-special-edition. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_intersect",
+      "slug": "intersect",
+      "kind": "member_based_organisation",
+      "details": [
+        {
+          "field": "name",
+          "value": "Intersect",
+          "source": "public_record",
+          "recordedOn": "2026-12-02",
+          "evidence": "docs/specs/ui-ux/17-entities.md sections 15.2 and 20; funding-groups/data/research-2026-11-19.json groups[0]"
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_tooling_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "Intersect is one of the nine logos of the \"Founding coalition\" on the website of the DAO, which counts nine founding members: https://www.cardanotooling.com/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_kora_labs",
+      "slug": "kora-labs",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Kora Labs",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Kora Labs, LLC."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Handle\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. Handle is the ADA Handle of Kora Labs: https://www.koralabs.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_l4va",
+      "slug": "l4va",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "L4VA",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Listed by the INDEX:80 registry (snapshot 0008) as the treasury-funded project \"L4VA\"; funding reference: https://app.projectcatalyst.io/proposals/964fc201-ffb9-4ec8-b62d-c5510db1493f."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"L4VA\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_lantr",
+      "slug": "lantr",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Lantr",
+          "source": "public_record",
+          "recordedOn": "2026-12-17",
+          "evidence": "Rebuilt on 2026-12-21 from the live 1694.io entity record, which was imported from the public record on 2026-12-17."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "subcontractor",
+          "of": "ent_input_output",
+          "basis": "action_metadata",
+          "recordedOn": "2026-12-31",
+          "evidence": "Input Output’s enacted proposal for high assurance names Lantr among the teams that \"contribute defined work packages\": https://www.1694.io/en/cardano-governance-actions/gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3q2yd5rxu. The proposal calls this a consortium, not a subcontract; Input Output alone signs the contract for the work. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_liqwid_labs",
+      "slug": "liqwid-labs",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Liqwid Labs",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Liqwid Labs."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Liqwid\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_maestro",
+      "slug": "maestro",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Maestro",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: GO MAESTRO INC; Maestro."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_tooling_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "Maestro is one of the nine logos of the \"Founding coalition\" on the website of the DAO, which counts nine founding members: https://www.cardanotooling.com/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_mayz",
+      "slug": "mayz",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "MAYZ",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: MAYZ."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"MAYZ\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_metera_protocol",
+      "slug": "metera-protocol",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Metera Protocol",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Metera\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_midgard_labs",
+      "slug": "midgard-labs",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Midgard Labs",
+          "source": "public_record",
+          "recordedOn": "2026-12-27",
+          "evidence": "Named as grantee in the Cardano PRIME vote record or quarterly report, read 2026-12-27."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "subcontractor",
+          "of": "ent_input_output",
+          "basis": "action_metadata",
+          "recordedOn": "2026-12-31",
+          "evidence": "Input Output’s enacted proposal for high assurance names Midgard Labs among the teams that \"contribute defined work packages\": https://www.1694.io/en/cardano-governance-actions/gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3q2yd5rxu. The proposal calls this a consortium, not a subcontract; Input Output alone signs the contract for the work. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_minswap",
+      "slug": "minswap",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Minswap",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Listed by the INDEX:80 registry (snapshot 0008) as the treasury-funded project \"Minswap\"; funding reference: https://projectcatalyst.io/proposers/minswapdex."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Minswap\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_mlabs",
+      "slug": "mlabs",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "MLabs",
+          "source": "public_record",
+          "recordedOn": "2026-12-17",
+          "evidence": "Rebuilt on 2026-12-21 from the live 1694.io entity record, which was imported from the public record on 2026-12-17."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_intersect",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"MLabs\" is in Intersect’s list of its 29 Enterprise Members: https://intersectmbo.org/news/intersect-update-special-edition. The date of joining is not given. Read 2026-12-31."
+        },
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"MLabs\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_no_witness_labs",
+      "slug": "no-witness-labs",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "No Witness Labs",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: No.Witness Labs."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "subcontractor",
+          "of": "ent_input_output",
+          "basis": "action_metadata",
+          "recordedOn": "2026-12-31",
+          "evidence": "Input Output’s enacted proposal for high assurance names No.Witness Labs among the teams that \"contribute defined work packages\": https://www.1694.io/en/cardano-governance-actions/gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3q2yd5rxu. The proposal calls this a consortium, not a subcontract; Input Output alone signs the contract for the work. Read 2026-12-31."
+        },
+        {
+          "kind": "member",
+          "of": "ent_intersect",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"No Witness Labs\" is in Intersect’s list of its 29 Enterprise Members: https://intersectmbo.org/news/intersect-update-special-edition. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_nuvola_digital",
+      "slug": "nuvola-digital",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Nuvola Digital",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Nuvola Digital\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_orcfax",
+      "slug": "orcfax",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Orcfax",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"ORCFAX\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        },
+        {
+          "kind": "member",
+          "of": "ent_cardano_tooling_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "Orcfax is one of the nine logos of the \"Founding coalition\" on the website of the DAO, which counts nine founding members: https://www.cardanotooling.com/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_rare_network",
+      "slug": "rare-network",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Rare Network",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Rare Network; Rare Network (Rare Evo) & SCRIB3; Rare Network LLC."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_intersect",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Rare Network\" is in Intersect’s list of its 29 Enterprise Members: https://intersectmbo.org/news/intersect-update-special-edition. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_se7en_labs",
+      "slug": "se7en-labs",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Se7en Labs",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Se7en Labs."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "subcontractor",
+          "of": "ent_input_output",
+          "endedOn": "2026-08-31",
+          "basis": "action_metadata",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"A direct IOG contract for Daedalus maintenance since January 2026, closing August 31, 2026\", in the enacted Daedalus proposal: https://www.1694.io/en/cardano-governance-actions/gov_action1mr0qdz2jmagvsch6r08fhqvq6vu8jakt4c8m9s7ea7z0p740vntqq4yjd6j. Only the month of the start is given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_serviceplan",
+      "slug": "serviceplan",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Serviceplan Group",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Serviceplan Group."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_intersect",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"ServicePlan\" is in Intersect’s list of its 29 Enterprise Members: https://intersectmbo.org/news/intersect-update-special-edition. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_sidan_lab",
+      "slug": "sidan-lab",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "SIDAN Lab",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Listed by the INDEX:80 registry (snapshot 0008) as the treasury-funded project \"SIDAN Lab\"; funding reference: https://projectcatalyst.io/proposers/sidanlab."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_intersect",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Sidan Labs\" is in Intersect’s list of its 29 Enterprise Members: https://intersectmbo.org/news/intersect-update-special-edition. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_snek_foundation",
+      "slug": "snek-foundation",
+      "kind": "organisation",
+      "details": [
+        {
+          "field": "name",
+          "value": "Snek Foundation",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_intersect",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Snek\" is in Intersect’s list of its 29 Enterprise Members: https://intersectmbo.org/news/intersect-update-special-edition. The date of joining is not given. Read 2026-12-31."
+        },
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Snek\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_socious",
+      "slug": "socious",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Socious",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Socious Global Inc.."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_intersect",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Socious\" is in Intersect’s list of its 29 Enterprise Members: https://intersectmbo.org/news/intersect-update-special-edition. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_storm_partners",
+      "slug": "storm-partners",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "STORM Partners",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: STORM Partners."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_intersect",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Storm Partners\" is in Intersect’s list of its 29 Enterprise Members: https://intersectmbo.org/news/intersect-update-special-edition. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_strike_finance",
+      "slug": "strike-finance",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Strike Finance",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Strike Finance\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_sundaeswap_labs",
+      "slug": "sundaeswap-labs",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Sundae Labs",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: SundaeSwap Labs."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"SundaeSwap\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_tapdano",
+      "slug": "tapdano",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Tapdano",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Tapdano."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Tapdano\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        },
+        {
+          "kind": "member",
+          "of": "ent_cardano_tooling_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "TapDano is one of the nine logos of the \"Founding coalition\" on the website of the DAO, which counts nine founding members: https://www.cardanotooling.com/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_taptools",
+      "slug": "taptools",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "TapTools",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"TapTools\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        },
+        {
+          "kind": "member",
+          "of": "ent_cardano_tooling_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "TapTools is one of the nine logos of the \"Founding coalition\" on the website of the DAO, which counts nine founding members: https://www.cardanotooling.com/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_txpipe",
+      "slug": "txpipe",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "TxPipe",
+          "source": "public_record",
+          "recordedOn": "2026-12-17",
+          "evidence": "Rebuilt on 2026-12-21 from the live 1694.io entity record, which was imported from the public record on 2026-12-17."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "subcontractor",
+          "of": "ent_input_output",
+          "basis": "action_metadata",
+          "recordedOn": "2026-12-31",
+          "evidence": "Input Output’s enacted proposal for high assurance names TxPipe among the teams that \"contribute defined work packages\": https://www.1694.io/en/cardano-governance-actions/gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3q2yd5rxu. The proposal calls this a consortium, not a subcontract; Input Output alone signs the contract for the work. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_utxo_ag",
+      "slug": "utxo-ag",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "utxo AG",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "parent",
+          "of": "ent_nmkr",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Its parent studio, utxo AG\", on the NMKR page of Sokosumi, which utxo AG runs: https://www.sokosumi.com/vendors/nmkr. The utxo AG website lists NMKR as its own: https://utxo.ag/en. The date is not given. Read 2026-12-31."
+        },
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Masumi\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. Masumi is a product of utxo AG: https://utxo.ag/en. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_utxos",
+      "slug": "utxos",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "UTXOS",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"UTXOS Dev\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_vacuumlabs",
+      "slug": "vacuumlabs",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Vacuumlabs",
+          "source": "public_record",
+          "recordedOn": "2026-12-17",
+          "evidence": "Rebuilt on 2026-12-21 from the live 1694.io entity record, which was imported from the public record on 2026-12-17."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "subcontractor",
+          "of": "ent_input_output",
+          "basis": "action_metadata",
+          "recordedOn": "2026-12-31",
+          "evidence": "Input Output’s enacted Plutus proposal pays for \"VacuumLabs co-proposer contributions across all three workstreams\": https://www.1694.io/en/cardano-governance-actions/gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3qvczhx6t. The proposal calls this a co-venture, not a subcontract; Input Output alone signs the contract for the work. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_vespr",
+      "slug": "vespr",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "VESPR",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Vespr."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Vespr\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_wada",
+      "slug": "wada",
+      "kind": "organisation",
+      "details": [
+        {
+          "field": "name",
+          "value": "WADA",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: WADA | Josh Fielding & Mercy Fordwoo; Wada Global; Wada Global Ltd."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_intersect",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"West African Decentralised Alliance\" is in Intersect’s list of its 29 Enterprise Members: https://intersectmbo.org/news/intersect-update-special-edition. Wada introduced itself as the \"West Africa Decentralized Alliance\": https://medium.com/wadaorg/hello-wada-af976fef952b. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_walkers",
+      "slug": "walkers",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Walkers",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Walkers\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_wingriders",
+      "slug": "wingriders",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "WingRiders",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: WingRiders Ltd.."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"WingRiders\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_xerberus",
+      "slug": "xerberus",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Xerberus",
+          "source": "public_record",
+          "recordedOn": "2026-12-21",
+          "evidence": "Vendor or proposer name in Intersect off-chain proposals: Xerberus Labs."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"Xerberus\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    },
+    {
+      "id": "ent_xray_network",
+      "slug": "xray-network",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "XRAY Network",
+          "source": "public_record",
+          "recordedOn": "2026-12-28",
+          "evidence": "Named in a Cardano Builder DAO member vote and its application, read 2026-12-28."
+        }
+      ],
+      "actions": [],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "relationships": [
+        {
+          "kind": "member",
+          "of": "ent_cardano_builder_dao",
+          "basis": "public_record",
+          "recordedOn": "2026-12-31",
+          "evidence": "\"XRay\" is under \"Our Members\" on the website of the DAO: https://buildingoncardano.io/. The date of joining is not given. Read 2026-12-31."
+        }
+      ]
+    }
+  ]
+}

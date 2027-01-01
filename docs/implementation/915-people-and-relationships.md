@@ -1,6 +1,6 @@
 # People and the relationships between entities (#915)
 
-The records behind the network view: which entities are connected, and which people hold a public role at one. This change stores, loads and removes the records. Nothing is shown yet: #918 serves them, and #916 and #917 collect them. The rules come from the [spec](../specs/911-entity-directory-views.md).
+The records behind the network view: which entities are connected, and which people hold a public role at one. This change stores, loads and removes the records. Nothing is shown yet: #918 serves them, [#916](916-entity-relationships.md) collected the first relationships, and #917 collects the people. The rules come from the [spec](../specs/911-entity-directory-views.md).
 
 ## Relationships
 
@@ -47,7 +47,7 @@ People are not in `entities`, so they are in no directory, search or profile. Th
 
 ### The file is private
 
-**Never commit a people file or a real name.** This repository is copied to a public one, and Git keeps deleted lines. Tests use invented names. #917 chooses where the file is kept and who reviews it.
+**Never commit a people file or a real name.** This repository is copied to a public one, and Git keeps deleted lines. Tests use invented names. It is kept and reviewed in a private project ([how](917-entity-people-records.md)).
 
 ```json
 {
@@ -88,16 +88,18 @@ Run them in `backend`, with the `DATABASE_*` settings of the intended database:
 
 ```sh
 pnpm exec ts-node scripts/people.ts check path/to/people.json
+pnpm exec ts-node scripts/people.ts sources path/to/people.json
+pnpm exec ts-node scripts/people.ts sample path/to/people.json
 pnpm exec ts-node scripts/people.ts import path/to/people.json
 pnpm exec ts-node scripts/people.ts remove per_3f9c1a7be2d04586
 ```
 
-`check` needs no database. `import` can run again at any time: a stored person only gains what they lack, and a removed person is skipped.
+`check`, `sources` and `sample` need no database. `sources` opens every source and reports those that do not name the person and the role. `sample` lists one source in five for a second reader. `import` can run again at any time: a stored person only gains what they lack, and a removed person is skipped.
 
 ### Removing or correcting a person
 
 1. Run `remove` on every database that holds the person.
-2. Delete the person from the private file.
+2. Delete the person from the private file and from the history of its project. Its README says how.
 
 An import knows a removed person by the ID alone. **Before adding someone under a new ID, check that they did not ask to be removed.** Database backups keep the record until they expire.
 

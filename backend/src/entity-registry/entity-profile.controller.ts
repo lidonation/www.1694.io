@@ -8,6 +8,7 @@ import { CatalystProposalsService } from './catalyst-proposals.service';
 import { EntityAwardsService } from './entity-awards.service';
 import { EntityBodyOfWorkService } from './entity-body-of-work.service';
 import { EntityProfileService } from './entity-profile.service';
+import { NetworkViewService } from './network-view.service';
 
 @Controller('entities')
 export class EntityProfileController {
@@ -16,7 +17,14 @@ export class EntityProfileController {
     private readonly catalyst: CatalystProposalsService,
     private readonly entityAwards: EntityAwardsService,
     private readonly work: EntityBodyOfWorkService,
+    private readonly networkView: NetworkViewService,
   ) {}
+  /** Before `:slug`, which would read "network" as the address of an entity. */
+  @Header('Cache-Control', 'no-store')
+  @Get('network')
+  network() {
+    return this.networkView.read();
+  }
   @Header('Cache-Control', 'no-store')
   @Get(':slug')
   read(@Param('slug') slug: string) {

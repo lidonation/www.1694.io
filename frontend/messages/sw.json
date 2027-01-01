@@ -4879,7 +4879,8 @@
       "contractsCoverageMissing": "Sehemu ya fedha zilizotekelezwa iliyoenda kwa mikataba hii haipatikani.",
       "contractsNoTotal": "Hakuna jumla wakati takwimu za mikataba hii hazipatikani:",
       "d7": "Mkataba wa hazina",
-      "d7b": "Mkataba unaopokea uondoaji uliotekelezwa na kuulipa. “Zilizolipwa kwa wauzaji” ni fedha zilizotolewa na hatua muhimu; “Zilizotumwa moja kwa moja” zilitoka bila hatua hiyo. “Fedha nyingine zilizoingia” mara nyingi ni matokeo ya kubadilisha sarafu, kwa hiyo hazihesabiwi kama zilizopokelewa. Uhamisho kati ya mikataba hii haujajumuishwa."
+      "d7b": "Mkataba unaopokea uondoaji uliotekelezwa na kuulipa. “Zilizolipwa kwa wauzaji” ni fedha zilizotolewa na hatua muhimu; “Zilizotumwa moja kwa moja” zilitoka bila hatua hiyo. “Fedha nyingine zilizoingia” mara nyingi ni matokeo ya kubadilisha sarafu, kwa hiyo hazihesabiwi kama zilizopokelewa. Uhamisho kati ya mikataba hii haujajumuishwa.",
+      "beforeGovernance": "Tazama malipo ya kabla ya utawala"
     },
     "dreps": {
       "population": {
@@ -5216,6 +5217,64 @@
       "readingEpochOnly": "Epoch {epoch}.",
       "readingNone": "Hakuna kilichorekodiwa"
     }
+  },
+  "earlyTreasury": {
+    "title": "Malipo ya hazina kabla ya utawala",
+    "lead": "Kilichotoka kwenye hazina ya Cardano kati ya Januari 2021 na Julai 2024, kabla DReps hawajaweza kupiga kura. Hakuna hata moja ya malipo haya lililokuwa hatua ya utawala.",
+    "approval": {
+      "title": "Jinsi malipo haya yalivyoidhinishwa",
+      "signed": "Yalifanywa kwa vyeti vya Move Instantaneous Rewards (MIR). Funguo tano kati ya saba za genesis zilipaswa kusaini kila kimoja. Input Output, Cardano Foundation na EMURGO walishikilia funguo hizo. Hakukuwa na kura ya utawala.",
+      "ended": "Sasisho la Chang lilikomesha vyeti hivi tarehe 1 Septemba 2024. Tangu hapo, utoaji kutoka hazina ni hatua ya utawala ambayo DReps na Kamati ya Katiba huipigia kura."
+    },
+    "treasury": "Yaliyolipwa kutoka hazina",
+    "reserves": "Yaliyolipwa kutoka akiba",
+    "reservesBody": "Akiba ni mfuko tofauti: ada ambayo bado haijatolewa. Fedha hizi hazikuwahi kuwa kwenye hazina, kwa hiyo si sehemu ya jumla iliyo juu.",
+    "notListed": "Hatuorodheshi watu waliopokea malipo madogo. Imesomwa kutoka kwenye mnyororo kupitia lango la Cardano.",
+    "loading": "Inapakia malipo…",
+    "empty": "Mtandao huu hauna malipo ya kabla ya utawala.",
+    "error": {
+      "title": "Malipo hayakuweza kupakiwa",
+      "body": "Lango la Cardano halikujibu, kwa hiyo hakuna kiasi kinachoonyeshwa. Malipo yenyewe hayajabadilika.",
+      "retry": "Jaribu tena"
+    },
+    "figures": {
+      "total": "Jumla iliyolipwa",
+      "entries": "{count, plural, one {Rekodi #} other {Rekodi #}}",
+      "transfers": "{count, plural, one {Uhamisho mkubwa #} other {Uhamisho mkubwa #}}",
+      "wallets": "{count, plural, one {Kwa pochi #} other {Kwa pochi #}}",
+      "small": "Malipo madogo",
+      "rounds": "{payments, plural, one {Malipo #} other {Malipo #}} katika {count, plural, one {awamu #} other {awamu #}}",
+      "reservesTotal": "Jumla iliyolipwa kutoka akiba",
+      "test": "Malipo ya majaribio katika enzi {epoch} hayajahesabiwa"
+    },
+    "columns": {
+      "date": "Tarehe (UTC)",
+      "purpose": "Yalikuwa ya nini",
+      "paid": "Kiasi kilicholipwa",
+      "recipients": "Wapokeaji",
+      "transactions": "Miamala",
+      "source": "Chanzo"
+    },
+    "unconfirmed": "Kusudi halijathibitishwa",
+    "test": "Jaribio",
+    "seeReport": "Tazama ripoti ya uchunguzi",
+    "report": "Ripoti ya uchunguzi",
+    "commissioned": "Iliagizwa na Input Output",
+    "noSource": "Bado hakuna chanzo kilichopatikana",
+    "what": {
+      "transfer": "{count, plural, one {Uhamisho mmoja kwa pochi moja} other {Uhamisho kwa pochi #}}",
+      "small": "{count, plural, one {Malipo madogo kwa pochi moja} other {Malipo madogo kwa pochi #}}",
+      "payments": "{count, plural, one {Malipo kwa pochi moja} other {Malipo kwa pochi #}}"
+    },
+    "names": {
+      "transfer": "Uhamisho, enzi {epoch}",
+      "small": "Malipo madogo, enzi {epoch}",
+      "reserves": "Malipo kutoka akiba, enzi {epoch}"
+    },
+    "transaction": "Muamala {hash}",
+    "transactionCount": "{count, plural, one {Muamala #} other {Miamala #}}",
+    "transactionsOf": "Miamala: {entry}",
+    "alsoIn": "Pia katika: {entry}"
   },
   "entityParts": {
     "status": {
@@ -8382,7 +8441,8 @@
       "source": "Msimbo chanzo",
       "support": "Usaidizi",
       "translate": "Saidia kutafsiri",
-      "roadmap": "Tunachojenga"
+      "roadmap": "Tunachojenga",
+      "earlyTreasury": "Malipo kabla ya utawala"
     },
     "descriptions": {
       "directory": "Tafuta na ulinganishe DReps",
@@ -8415,7 +8475,8 @@
       "lido": "Wanaounda 1694.io",
       "source": "Hazina ya msimbo ya umma",
       "support": "Pata msaada",
-      "translate": "Kagua tafsiri"
+      "translate": "Kagua tafsiri",
+      "earlyTreasury": "Kilichotoka hazina kabla DReps kuweza kupiga kura"
     }
   },
   "transactionPage": {

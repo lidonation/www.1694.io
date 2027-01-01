@@ -319,6 +319,8 @@ export const PUBLIC_RECORD_LOGO_ENTITIES = [
   'ent_cyber_castellum',
   'ent_open_the_lead',
 ];
+/** Addresses under `/entities` that are not an entity's. */
+const RESERVED_SLUGS = ['network'];
 export const entityCatalogueSchema = z
   .strictObject({
     version: text,
@@ -369,6 +371,11 @@ export const entityCatalogueSchema = z
       'relationship',
     );
     for (const e of c.entities) {
+      if (RESERVED_SLUGS.includes(e.slug))
+        ctx.addIssue({
+          code: 'custom',
+          message: `${e.slug} is an address of the site, not of an entity`,
+        });
       if (e.relationships?.some((r) => r.of === e.id))
         ctx.addIssue({
           code: 'custom',

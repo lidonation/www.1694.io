@@ -1,6 +1,7 @@
 'use client';
 import { useRef, type ReactNode } from 'react';
 import { useFormatter } from 'next-intl';
+import { earlyTreasuryPath } from '@/lib/analyticsAddress';
 import { Money, moneyValues } from '@/components/formatting/Money';
 import { ChartCard } from '@/components/charts/ChartCard';
 import type {
@@ -486,6 +487,11 @@ export function TreasuryCard({
             getRowKey={(p) => String(p.epoch)}
           />
         ) : null}
+        <p>
+          <Link href={earlyTreasuryPath} arrow>
+            {t('beforeGovernance')}
+          </Link>
+        </p>
       </>,
     );
   }

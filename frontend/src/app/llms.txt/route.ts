@@ -1,3 +1,4 @@
+import { earlyTreasuryPath } from '@/lib/analyticsAddress';
 import { actionTypesPath } from '@/lib/governanceActionTypes';
 import { publicCanonical, type PublicMetadataPath } from '@/lib/publicMetadata';
 import { isRuntimeSettingEnabled } from '@/lib/runtimeConfig.server';
@@ -54,6 +55,11 @@ export async function GET() {
       'Cardano Entities',
       '/cardano-treasury-funded-entities',
       'who asked for treasury funds and what they received',
+    ),
+    link(
+      'Treasury payments before governance',
+      earlyTreasuryPath,
+      'what left the treasury from 2021 to 2024, before DReps could vote on it',
     ),
     '',
     '## Learn',

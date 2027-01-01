@@ -218,6 +218,12 @@ test('table view keeps every chart and table region name unique', () => {
   const { container } = page(treasuryFixture(), 'from=670&to=671&view=table');
   expectUniqueRegionNames(container);
 });
+test('the flow card links to the payments before governance', () => {
+  page();
+  expect(
+    screen.getByRole('link', { name: 'See the payments before governance' }),
+  ).toHaveAttribute('href', '/en/analytics/treasury-before-governance');
+});
 
 type OutPoint = NonNullable<
   ReturnType<typeof treasuryFixture>['out']['data']
@@ -310,7 +316,8 @@ test('a period with only withdrawals draws one series and names one amount', () 
   expect(out.querySelector('[data-marker]')).toBeNull();
   expect(card.querySelectorAll('[data-legend]')).toHaveLength(1);
   expect(card).toHaveTextContent('₳ 2 was paid in governance withdrawals.');
-  expect(card).not.toHaveTextContent('before governance');
+  expect(card).not.toHaveTextContent('Paid before governance');
+  expect(card).not.toHaveTextContent('from the treasury before governance');
 });
 test('a period without payments says so, and unknown amounts are not zero', () => {
   const none = outPage([600, 601], { 600: ['0', '0'], 601: ['0', '0'] });

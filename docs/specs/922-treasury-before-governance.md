@@ -146,7 +146,7 @@ A note does not say who controls a wallet. [#923](../implementation/923-early-tr
 
 ## Page
 
-`/analytics/treasury-before-governance`, for July 2020 to September 2024.
+`/analytics/treasury-before-governance`, for July 2020 to September 2024. #927 builds this.
 
 1. Title, and one sentence that says these were not governance actions.
 2. **How these payments were approved**: MIR certificates, five of seven genesis keys, who held the keys, that there was no governance vote, and what replaced the certificates.
@@ -155,7 +155,11 @@ A note does not say who controls a wallet. [#923](../implementation/923-early-tr
 
 "No governance vote" is the wording everywhere. "Without a vote" would be wrong for Project Catalyst, whose voters chose the projects that the money paid for.
 
-The page uses the shared [`Table`](../../frontend/src/components/ui/Table.tsx), whose rows become blocks on a phone. A purpose links to the withdrawal's page once #937 is live. The page is linked from the chart, the site map and `llms.txt`.
+The page uses the shared [`Table`](../../frontend/src/components/ui/Table.tsx), whose rows become blocks on a phone. A purpose links to the withdrawal's page once #937 is live. The page is linked from the chart, the site map and `llms.txt`. Only its English version is indexed, as for the other pages in `sitemap.xml`.
+
+- One transaction is a link. More open in a dialog, 25 at a time, because an entry has up to 322. A transaction that is in two entries names the other one, and links to its page once #937 is live (R7).
+- A source link shows the site it leads to. Its accessible name adds what the source supports.
+- Until a reviewer has checked the label of October 2021, the API sends no report link, and the entry reads like any other without a label.
 
 ## Chart
 

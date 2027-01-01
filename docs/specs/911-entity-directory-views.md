@@ -1,8 +1,8 @@
 # Entity directory views: table and network (#911)
 
-The [entity directory](https://www.1694.io/en/cardano-treasury-funded-entities) shows cards today. This spec adds a dense table (`?view=table`) and a 2D network of funders, entities, awards and people (`?view=network`). Cards stay the default. Tickets #912 to #921 build it. The API has the table's columns and sorts (#912), and the table is built (#913). The network is not built yet.
+The [entity directory](https://www.1694.io/en/cardano-treasury-funded-entities) shows cards today. This spec adds a dense table (`?view=table`) and a 2D network of funders, entities, awards and people (`?view=network`). Cards stay the default. Tickets #912 to #921 build it. The API has the table's columns and sorts (#912), and the table is built (#913). The API returns the [whole network](../implementation/918-entity-network-api.md) in one reply (#918). Its picture is not built yet.
 
-**Waiting for approval by Lido Nation:** points 2 to 4 in [Decisions to confirm](#decisions-to-confirm).
+**Waiting for approval by Lido Nation:** points 2 and 4 in [Decisions to confirm](#decisions-to-confirm).
 
 ## Starting point
 
@@ -107,7 +107,7 @@ The phone rows use the table's own `renderCard`. The default would print ten lab
 
 Colour repeats what the shape and the line style say, and never adds a meaning of its own.
 
-**An entity that is also a funding source is one node.** Intersect, AlphaGrowth, Cardano Builder DAO and Amaru are drawn as funding sources. `GET /entities/:slug/awards` answers `on group page` for them, so #918 must read their lines to the Cardano Treasury from `entity_governance_actions.role`. Without that, the picture has no administered line.
+**An entity that is also a funding source is one node.** Intersect, AlphaGrowth, Cardano Builder DAO and Amaru are drawn as funding sources. `GET /entities/:slug/awards` answers `on group page` for them, so `GET /entities/network` reads their lines to the Cardano Treasury from `entity_governance_actions.role`. Without that, the picture has no administered line. An administered award counts once it is enacted, so the number can be lower than "actions administered" in the table.
 
 **An entity that is a person** is drawn once, as an entity. The person's roles start from that node.
 
@@ -176,7 +176,7 @@ People are not in the public API (`/v1`) or in the agent tools. That needs its o
 2. The person and their roles are deleted. The database keeps only the record's ID and the date, so that an import skips it.
 3. The API's saved copy is cleared at the same time.
 
-**Names must stay out of this repository.** `dev` and `main` are copied to a public GitHub repository, and Git keeps deleted lines. A name in a catalogue file could never be fully removed. So the people file lives in private storage, is reviewed there, and is imported with checks as strict as those of the other catalogue files ([how](../implementation/915-people-and-relationships.md)). #915 and #917 plan a file in the repository, so they change. Tests use invented names.
+**Names must stay out of this repository.** `dev` and `main` are copied to a public GitHub repository, and Git keeps deleted lines. A name in a catalogue file could never be fully removed. So the people file lives in private storage, is reviewed there, and is imported with checks as strict as those of the other catalogue files ([how](../implementation/915-people-and-relationships.md)). #915 and #917 planned a file in the repository, so they changed. Tests use invented names.
 
 ## How it is drawn
 
@@ -197,8 +197,8 @@ Sizes are minified bundles made with esbuild on 30 December 2026, without React.
 
 | What | Limit | Measured on a trial |
 | --- | --- | --- |
-| `GET /entities/network`, compressed | 40 KB | 7 KB with today's data, 12 KB with 200 people |
-| The same request, 95th percentile at the server | 500 ms from the saved copy, 2 s when it is built | Not built. `GET /entities` took 0.4 to 0.5 s, and 2 s at first |
+| `GET /entities/network`, compressed | 40 KB | 7 KB with today's data, 12 KB with 200 people. The [built reply](../implementation/918-entity-network-api.md#size-and-time) is under the limit too |
+| The same request, 95th percentile at the server | 500 ms from the saved copy, 2 s when it is built | 65 ms and 520 ms on a laptop, with the test catalogue and a stand-in for the chain. Not measured on Preview yet |
 | JavaScript added to the network view | 30 KB compressed | 23 KB |
 | JavaScript added to the cards and the table | 0 KB of drawing code | Not built |
 | Positions ready after the data arrives | 2.5 s | 2.0 s |
@@ -257,7 +257,7 @@ In Penpot, [1694.io — 44 Entity directory views](https://penpot.2lovelaces.io/
 
 ## Decisions to confirm
 
-1. **People stay out of the repository.** This changes how #915 and #917 store and review them. Confirmed for #915 on 31 December 2026.
-2. **Catalyst amounts count in full for each company of a team**, as on the profile. #918 says to leave them out of the node's total. That would give the same entity two different totals.
-3. **The removal contact is `hello@1694.io`**, with the wording above. #917 needs this approval before any person is shown.
+1. **People stay out of the repository.** This changes how #915 and #917 store and review them. Confirmed for #915 and #917 on 31 December 2026. The records are in the private GitLab project `voltaire/entity-people`.
+2. **Catalyst amounts count in full for each company of a team**, as on the profile. #918 says to leave them out of the node's total. That would give the same entity two different totals, so the API counts them in full and marks them.
+3. **The removal contact is `hello@1694.io`**, with the wording above. Approved for Lido Nation on 31 December 2026 (#917).
 4. **The roles that count as public** are founder, executive lead, board member and proposal lead.
