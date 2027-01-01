@@ -636,6 +636,13 @@
     },
     "workstreams": {
       "mainnetSource": "mạng chính"
+    },
+    "treasury": {
+      "title": "Các khoản chi từ ngân quỹ được phê duyệt như thế nào",
+      "beforeTitle": "Trước CIP-1694",
+      "before": "Ada rời ngân quỹ bằng chứng chỉ Move Instantaneous Rewards (MIR). Mỗi chứng chỉ cần chữ ký của ít nhất năm trong bảy khóa genesis. Không có cuộc bỏ phiếu quản trị nào.",
+      "afterTitle": "Từ khi có CIP-1694",
+      "after": "Việc rút tiền từ ngân quỹ là một hành động quản trị do DRep và Ủy ban Hiến pháp bỏ phiếu. Bản nâng cấp Chang mang đến thay đổi này vào ngày 1 tháng 9 năm 2024 và chấm dứt các chứng chỉ MIR."
     }
   },
   "system": {
@@ -3895,6 +3902,16 @@
     "treasuryAction": "{count, plural, =1 {Xem hành động quản trị} other {Xem hành động quản trị {number}/{count}}}",
     "treasuryActionName": "{count, plural, =1 {Xem hành động quản trị của {name}} other {Xem hành động quản trị {number}/{count} của {name}}}",
     "readingTreasury": "Luồng này cũng cho biết khi hợp đồng ngân quỹ thanh toán, tạm dừng, hoàn trả hoặc gửi tiền đi.",
+    "beforeGovernance": "Khoản chi trước khi có quản trị",
+    "beforeGovernanceTransfer": "Khoản chuyển từ ngân quỹ, kỷ nguyên {epoch}",
+    "beforeGovernanceApproved": "Được phê duyệt bằng khóa genesis, không có bỏ phiếu quản trị",
+    "beforeGovernanceUnconfirmed": "Mục đích chưa được xác nhận",
+    "beforeGovernanceView": "Xem khoản chi",
+    "beforeGovernanceViewName": "Xem khoản chi: {title}",
+    "certificatesEnded": "Chứng chỉ MIR chấm dứt",
+    "certificatesEndedBody": "Bản nâng cấp Chang đã chấm dứt các chứng chỉ Move Instantaneous Rewards (MIR), vốn chi ada từ ngân quỹ khi có đủ khóa genesis ký. Từ đó, việc rút tiền từ ngân quỹ là một hành động quản trị do DRep và Ủy ban Hiến pháp bỏ phiếu.",
+    "certificatesEndedLink": "Các khoản chi từ ngân quỹ trước khi có quản trị",
+    "readingBeforeGovernance": "Xa hơn về trước, luồng này hiển thị các khoản chi lớn từ ngân quỹ trước khi có quản trị. Các khoản chi nhỏ thời đó không được liệt kê.",
     "title": "Nhịp đập quản trị",
     "description": "Phiếu bầu, ghi chú và ủy quyền của mọi DRep, ngay khi được ghi nhận. Mới nhất ở trên cùng.",
     "source": "Nguồn:",
@@ -8329,7 +8346,15 @@
       "survey": "Khảo sát",
       "entity": "Tổ chức được tài trợ",
       "mbo": "MBO & nhóm",
-      "voter": "Cử tri"
+      "voter": "Cử tri",
+      "page": "Trang"
+    },
+    "pages": {
+      "earlyTreasury": {
+        "title": "Các khoản chi từ ngân quỹ trước khi có quản trị",
+        "detail": "Những khoản đã rời ngân quỹ trước khi DRep có thể bỏ phiếu",
+        "keywords": "chứng chỉ MIR, khóa genesis, ngân quỹ Catalyst, dự trữ"
+      }
     }
   },
   "catalystProposals": {

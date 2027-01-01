@@ -6915,6 +6915,187 @@
         }
       }
     },
+    "/v1/treasury/before-governance": {
+      "get": {
+        "operationId": "getTreasuryBeforeGovernance",
+        "tags": [
+          "Treasury"
+        ],
+        "summary": "Get the treasury payments from before governance",
+        "description": "What left the treasury and the reserves through Move Instantaneous Rewards (MIR) certificates, from July 2020 until the Chang upgrade of September 2024. These are not governance withdrawals: genesis keys approved them, and there was no governance vote. Treasury and reserve payments are two separate groups and must not be added together. Payments are given as totals for each epoch, without who received them. Amounts and transactions are read from the Cardano blockchain, and purposes come from sources that a person checked. Both groups are empty on a network without such payments.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "description": "Keep the answer for 300 seconds. `max-age` has the exact time.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "description": "Names this version of the data.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/TreasuryBeforeGovernance"
+                    },
+                    "freshness": {
+                      "$ref": "#/components/schemas/Freshness"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "freshness"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "treasury": {
+                      "paidLovelace": "302274674814947",
+                      "payments": 121598,
+                      "entries": [
+                        {
+                          "id": "mir-treasury-341-transfer",
+                          "epoch": 341,
+                          "kind": "transfer",
+                          "test": false,
+                          "firstPaidAt": "2022-05-26T13:14:28Z",
+                          "lastPaidAt": "2022-05-26T13:14:28Z",
+                          "paidLovelace": "28641975308642",
+                          "payments": 1,
+                          "transactions": [
+                            {
+                              "hash": "70b368bf7adb61d6149984d73f312eb51721145f0f0dd13e6e38ee02298c0382",
+                              "at": "2022-05-26T13:14:28Z"
+                            }
+                          ],
+                          "purpose": "Project Catalyst Fund 8",
+                          "catalystFunds": [
+                            8
+                          ],
+                          "entity": null,
+                          "sources": [
+                            {
+                              "url": "https://adastat.net/transactions/70b368bf7adb61d6149984d73f312eb51721145f0f0dd13e6e38ee02298c0382",
+                              "supports": "Note: \"catalyst\": \"seed-fund8\".",
+                              "readAt": "2026-12-31"
+                            }
+                          ],
+                          "url": "https://www.1694.io/cardano-governance-proposals/mir-treasury-341-transfer"
+                        }
+                      ]
+                    },
+                    "reserves": {
+                      "paidLovelace": "913000590686688",
+                      "payments": 54829,
+                      "entries": []
+                    }
+                  },
+                  "freshness": {
+                    "updatedAt": "2025-06-24T09:30:00.000Z",
+                    "epoch": 567,
+                    "stale": false
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Nothing changed since the `ETag` you sent."
+          },
+          "400": {
+            "description": "An input was not accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The API is busy or a source cannot be read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/surveys": {
       "get": {
         "operationId": "listSurveys",
@@ -8039,7 +8220,7 @@
                 "type": "null"
               }
             ],
-            "description": "What was paid out so far. Null when it is not published, and for a treasury withdrawal: its payments are not in this API yet. Also null for a MIR withdrawal, made before governance: its amounts are not in this API yet."
+            "description": "What was paid out so far. Null when it is not published, and for a treasury withdrawal: its payments are not in this API yet. Also null for a MIR withdrawal, made before governance: `/v1/treasury/before-governance` has the amount under the same ID."
           },
           "governanceActionId": {
             "description": "CIP-129 ID of the governance action that carries it on chain.",
@@ -8182,7 +8363,7 @@
                 "type": "null"
               }
             ],
-            "description": "What was paid out so far. Null when it is not published, and for a treasury withdrawal: its payments are not in this API yet. Also null for a MIR withdrawal, made before governance: its amounts are not in this API yet."
+            "description": "What was paid out so far. Null when it is not published, and for a treasury withdrawal: its payments are not in this API yet. Also null for a MIR withdrawal, made before governance: `/v1/treasury/before-governance` has the amount under the same ID."
           },
           "governanceActionId": {
             "description": "CIP-129 ID of the governance action that carries it on chain.",
@@ -8913,6 +9094,146 @@
           "voted",
           "txHash",
           "rationale"
+        ]
+      },
+      "EarlyTreasuryEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "Its pot, epoch and kind, such as `mir-treasury-341-transfer`."
+          },
+          "epoch": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Epoch of the transactions. The ada could be spent from the next one."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "transfer",
+              "round"
+            ],
+            "description": "`transfer`: the payments of one million ada or more from the treasury, or the reserve payments of October 2021. `round`: all other payments of the epoch together."
+          },
+          "test": {
+            "type": "boolean",
+            "description": "A test of the certificates. It is in no total."
+          },
+          "firstPaidAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Time of its first transaction, in UTC."
+          },
+          "lastPaidAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Time of its last transaction, in UTC."
+          },
+          "paidLovelace": {
+            "type": "string",
+            "pattern": "^\\d+$",
+            "description": "Paid, in lovelace."
+          },
+          "payments": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many payments. Who received them is not given."
+          },
+          "transactions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "hash": {
+                  "type": "string"
+                },
+                "at": {
+                  "type": "string",
+                  "format": "date-time",
+                  "description": "Date and time in UTC, ISO 8601."
+                }
+              },
+              "required": [
+                "hash",
+                "at"
+              ]
+            },
+            "description": "Oldest first. A transaction can be in two entries when it made payments of both kinds."
+          },
+          "purpose": {
+            "description": "What it was for, in English. Null when that is not confirmed by a source that a person checked.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "catalystFunds": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Numbers of the Project Catalyst funds it was for."
+          },
+          "entity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityLink"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The entity on 1694.io it was for. Null when none is linked."
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "url": {
+                  "type": "string"
+                },
+                "supports": {
+                  "type": "string",
+                  "description": "What the source says, in English."
+                },
+                "readAt": {
+                  "type": "string",
+                  "format": "date",
+                  "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))$",
+                  "description": "Day 1694.io read it."
+                }
+              },
+              "required": [
+                "url",
+                "supports",
+                "readAt"
+              ]
+            },
+            "description": "They can be there without a purpose, such as a report to read."
+          },
+          "url": {
+            "type": "string",
+            "description": "Its page on 1694.io."
+          }
+        },
+        "required": [
+          "id",
+          "epoch",
+          "kind",
+          "test",
+          "firstPaidAt",
+          "lastPaidAt",
+          "paidLovelace",
+          "payments",
+          "transactions",
+          "purpose",
+          "catalystFunds",
+          "entity",
+          "sources",
+          "url"
         ]
       },
       "Entity": {
@@ -10974,6 +11295,69 @@
           "document",
           "governanceActionIds",
           "url"
+        ]
+      },
+      "TreasuryBeforeGovernance": {
+        "type": "object",
+        "properties": {
+          "treasury": {
+            "type": "object",
+            "properties": {
+              "paidLovelace": {
+                "type": "string",
+                "pattern": "^\\d+$",
+                "description": "Paid from the treasury, in lovelace. Never add it to the total of the other pot."
+              },
+              "payments": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "How many payments. One account paid in one epoch is one payment."
+              },
+              "entries": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EarlyTreasuryEntry"
+                },
+                "description": "The newest first."
+              }
+            },
+            "required": [
+              "paidLovelace",
+              "payments",
+              "entries"
+            ]
+          },
+          "reserves": {
+            "type": "object",
+            "properties": {
+              "paidLovelace": {
+                "type": "string",
+                "pattern": "^\\d+$",
+                "description": "Paid from the reserves, in lovelace. Never add it to the total of the other pot."
+              },
+              "payments": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "How many payments. One account paid in one epoch is one payment."
+              },
+              "entries": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/EarlyTreasuryEntry"
+                },
+                "description": "The newest first."
+              }
+            },
+            "required": [
+              "paidLovelace",
+              "payments",
+              "entries"
+            ]
+          }
+        },
+        "required": [
+          "treasury",
+          "reserves"
         ]
       },
       "TreasuryTotals": {

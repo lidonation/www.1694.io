@@ -141,6 +141,19 @@ export const activityItemSchema = z.object({
       'Missing amounts need a reason',
     )
     .optional(),
+  beforeGovernance: z
+    .discriminatedUnion('event', [
+      z.object({
+        event: z.literal('transfer'),
+        id: z.string().regex(/^mir-treasury-\d+-transfer$/),
+        epoch: z.number().int().nonnegative(),
+        lovelace: z.string().regex(/^[1-9]\d{0,19}$/),
+        purpose: z.string().nullable(),
+        transactions: z.array(z.string().regex(/^[0-9a-f]{64}$/)).min(1),
+      }),
+      z.object({ event: z.literal('certificates_ended') }),
+    ])
+    .optional(),
   action: z
     .object({
       id: z.string(),

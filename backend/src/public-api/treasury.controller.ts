@@ -1,13 +1,20 @@
 import { Controller } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import type { LabelledPayment } from 'src/analytics/early-treasury-payments';
+import { EarlyTreasuryPaymentsService } from 'src/analytics/early-treasury-payments.service';
 import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { GatewayActions } from 'src/governance/gateway-actions';
 import { GovernanceService } from 'src/governance/governance.service';
+import { actionFreshness } from 'src/governance-actions/governance-action-freshness';
 import { fetchTreasuryPots } from 'src/upkeep/shared/treasury/treasury-pots';
 import { pageInfo, type RouteAnswer, type RouteInput } from './contract';
+import { SiteLinks } from './entity-readers';
 import { Input, PublicRoute } from './public-route';
 import { gatewayFreshness, orUnavailable } from './strict-gateway';
-import { listTreasuryTotals } from './treasury.routes';
+import {
+  getTreasuryBeforeGovernance,
+  listTreasuryTotals,
+} from './treasury.routes';
 
 /** The first epoch whose pots the ledger has: on mainnet, the first after Shelley began. */
 const FIRST_EPOCH = { mainnet: 209, preview: 1 };
@@ -21,6 +28,8 @@ export class PublicTreasuryController {
     private readonly chain: BlockfrostService,
     private readonly actions: GatewayActions,
     private readonly governance: GovernanceService,
+    private readonly early: EarlyTreasuryPaymentsService,
+    private readonly links: SiteLinks,
   ) {
     this.first =
       FIRST_EPOCH[config.get<keyof typeof FIRST_EPOCH>('CARDANO_NETWORK')];
@@ -61,6 +70,55 @@ export class PublicTreasuryController {
       })),
       page: pageInfo(Math.max(0, last - first + 1), input),
       freshness,
+    };
+  }
+
+  @PublicRoute(getTreasuryBeforeGovernance)
+  async beforeGovernance(): Promise<
+    RouteAnswer<typeof getTreasuryBeforeGovernance>
+  > {
+    const [{ source, treasury, reserves }, chainEpoch] = await Promise.all([
+      this.early.read(),
+      this.governance.getChainEpoch(),
+    ]);
+    const group = ({ paid, payments, entries }: typeof treasury) => ({
+      paidLovelace: paid,
+      payments,
+      entries: entries.map((entry) => this.earlyEntry(entry)),
+    });
+    return {
+      data: { treasury: group(treasury), reserves: group(reserves) },
+      // The reader keeps this closed history for an hour, so the tip can be newer.
+      freshness: actionFreshness(
+        { updated_at: source.readAt, epoch: source.epoch },
+        chainEpoch,
+      ),
+    };
+  }
+
+  /** Without `wallets`: no stake address leaves `/v1` (#901). */
+  private earlyEntry(entry: LabelledPayment) {
+    return {
+      id: entry.id,
+      epoch: entry.epoch,
+      kind: entry.kind,
+      test: entry.test,
+      firstPaidAt: entry.firstPaidAt,
+      lastPaidAt: entry.lastPaidAt,
+      paidLovelace: entry.paid,
+      payments: entry.recipients,
+      transactions: entry.transactions,
+      purpose: entry.purpose,
+      catalystFunds: entry.catalystFunds,
+      entity: entry.entity && {
+        ...entry.entity,
+        url: this.links.entity(entry.entity.slug),
+      },
+      sources: entry.sources.map((source) => ({
+        ...source,
+        readAt: entry.sourcesReadOn,
+      })),
+      url: this.links.proposal(entry.id),
     };
   }
 }

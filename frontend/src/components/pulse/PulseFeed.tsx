@@ -66,7 +66,8 @@ function Reading({ disclosure = false }: { disclosure?: boolean }) {
   const body = (
     <div className="type-body-small text-text-secondary gap-space-3 flex flex-col">
       <p>
-        {t('readingChain')} {t('readingDonations')} {t('readingTreasury')}
+        {t('readingChain')} {t('readingDonations')} {t('readingTreasury')}{' '}
+        {t('readingBeforeGovernance')}
       </p>
       <p>{t('readingGroups')}</p>
       <p>{t('readingLive')}</p>

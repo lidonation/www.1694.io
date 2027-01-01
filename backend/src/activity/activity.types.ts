@@ -18,6 +18,7 @@ export const ACTIVITY_KINDS = [
   'treasury_donation',
   'budget_ballot_vote',
   'treasury_movement',
+  'treasury_before_governance',
 ] as const;
 export type ActivityKind = (typeof ACTIVITY_KINDS)[number];
 /** Feed chips: votes on actions, delegations, notes, polls, Ekklesia budget ballots. */
@@ -59,6 +60,19 @@ export interface ActivityTreasury {
     actions: string[];
   }[];
 }
+/** What the feed shows of the time before governance (docs/specs/922-treasury-before-governance.md). */
+export type ActivityBeforeGovernance =
+  | {
+      event: 'transfer';
+      /** The ID of the entry, which is also that of the withdrawal's page. */
+      id: string;
+      epoch: number;
+      lovelace: string;
+      /** Null until somebody has confirmed it. */
+      purpose: string | null;
+      transactions: string[];
+    }
+  | { event: 'certificates_ended' };
 export interface PollReference {
   txHash: string;
   index: number;
@@ -89,6 +103,7 @@ export interface ActivityItem extends ActivityPosition {
   poll?: PollReference;
   ballot?: ActivityBallot;
   treasury?: ActivityTreasury;
+  beforeGovernance?: ActivityBeforeGovernance;
   rationale?: ActivityRationale | null;
   /** The same bounded, tag-stripped preview as the DRep Timeline. */
   preview?: string;

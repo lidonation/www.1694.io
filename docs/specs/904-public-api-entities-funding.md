@@ -15,6 +15,7 @@ proposals and surveys turned out. The shared rules are in [#901](901-public-api-
 | `GET /v1/budget-proposals` | The proposals, awards and grants of one cycle | `CycleProposalsService` |
 | `GET /v1/budget-proposals/{id}` | One of them, with its text and poll result | The same, `EkklesiaResultsReader` |
 | `GET /v1/treasury` | Treasury, reserves, fees and deposits at the start of each epoch | The gateway's `treasury` route |
+| `GET /v1/treasury/before-governance` | The payments before governance, in two groups ([#922](922-treasury-before-governance.md#the-public-api-and-the-agent-tool)) | `EarlyTreasuryPaymentsService` |
 | `GET /v1/surveys` | Valid CIP-179 surveys | `GatewaySurveys` |
 | `GET /v1/surveys/{id}` | One survey, with its result once that is final | The same |
 

@@ -1,3 +1,4 @@
+import { MAINNET_CHANG_EPOCH } from '../common/epoch-calendar';
 import { isoDate } from '../governance-actions/governance-action-freshness';
 import { canonicalActionId } from '../proposals/proposal-votes.service';
 import {
@@ -27,7 +28,7 @@ export interface IndexedConstitutionAction {
 }
 
 const genesisEpoch: Record<ConstitutionNetwork, number> = {
-  mainnet: 507,
+  mainnet: MAINNET_CHANG_EPOCH,
   preview: 646,
 };
 const mainnetNames = new Map([

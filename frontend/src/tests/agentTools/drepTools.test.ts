@@ -44,6 +44,7 @@ test('a tool that can return text from outside the team is marked as untrusted',
       'get_cip1694_history',
       'get_activity',
       'get_governance_stats',
+      'get_early_treasury_payments',
       'get_project_status',
     ].map((name) => [
       name,

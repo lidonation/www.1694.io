@@ -138,6 +138,42 @@ describe('get_activity', () => {
     expect(other.result).not.toHaveProperty('nextCursor');
   });
 
+  test('tells payments before governance from treasury movements', async () => {
+    const old = {
+      ...delegations.items[0],
+      kind: 'treasury_before_governance',
+      drep: null,
+    };
+    const transfer = {
+      event: 'transfer',
+      id: 'mir-treasury-374-transfer',
+      epoch: 374,
+      lovelace: '33901607403799',
+      purpose: null,
+      transactions: ['b'.repeat(64)],
+    };
+    const items = [
+      { ...old, beforeGovernance: { event: 'certificates_ended' } },
+      { ...old, beforeGovernance: transfer },
+      { ...old, beforeGovernance: { ...transfer, purpose: 'Fund 9' } },
+    ];
+    const { result } = await read({}, { ...events, items, nextCursor: null });
+    const [ended, unconfirmed, confirmed] = (result as unknown as Shown).events;
+    expect(ended).toMatchObject({
+      kind: 'before_governance',
+      title: 'End of MIR certificates',
+    });
+    expect(ended).not.toHaveProperty('amountAda');
+    expect(unconfirmed).toMatchObject({
+      kind: 'before_governance',
+      title:
+        'Treasury transfer approved by genesis keys, purpose not confirmed',
+      amountAda: '33901607.403799',
+      transactionId: 'b'.repeat(64),
+    });
+    expect(confirmed).toMatchObject({ title: 'Fund 9' });
+  });
+
   test('sends the filters, and links to the page with the same ones', async () => {
     const drepId = events.items[0].drep!.id;
     const actionId = events.items[0].action!.id;

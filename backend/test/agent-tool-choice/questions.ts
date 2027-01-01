@@ -224,6 +224,13 @@ export const questions: readonly Question[] = [
     facts: ({ treasury }) => [near(treasury.balanceAda)],
   },
   {
+    id: 'early-treasury',
+    ask: 'How much ada left the Cardano treasury through MIR certificates, before DReps could vote?',
+    tools: [['get_early_treasury_payments']],
+    read: ['get_early_treasury_payments', {}],
+    facts: ({ treasury }) => [near(treasury.paidAda)],
+  },
+  {
     id: 'pool-turnout',
     ask: 'What is the average turnout of stake pools in governance votes?',
     tools: [['get_governance_stats']],

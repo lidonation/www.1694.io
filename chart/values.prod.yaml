@@ -33,12 +33,12 @@ cnpg:
   cluster:
     instances: 2
     storage:
-      # 20Gi since the 2026-10-15 restore onto the new cluster (the database is
-      # ~100 MB of dump; Longhorn has no room for 200Gi x2 replicas there). A
-      # PVC grows in place but never shrinks, so raise this only with disk.
-      size: "20Gi"
-    # ~30% of the 20Gi data volume, per the #231 rule (its table assumed a
-    # 200Gi volume and 60GB; the live PVC is 20Gi). Reload-only: patching the
+      # 40Gi since 2027-01-01, when failed WAL archiving had filled 70% of 20Gi.
+      # A PVC grows in place but never shrinks, so a smaller size here fails the
+      # deploy. Raise it only with disk for both Longhorn replicas.
+      size: "40Gi"
+    # 15% of the 40Gi data volume, under the ~30% of the #231 rule, to leave
+    # room for WAL when archiving fails. Reload-only: patching the
     # live Cluster applies it with no restart. Set only once WAL archiving
     # works (see values.yaml).
     maxSlotWalKeepSize: "6GB"
