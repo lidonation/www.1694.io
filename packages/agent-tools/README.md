@@ -11,6 +11,7 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 - `catalogue.ts`: the list of tools, and their schemas as JSON Schema. `browserCatalogue` adds `open_page`.
 - `constitution-tools.ts`: `get_constitution` and `get_cip1694_history`.
 - `drep-tools.ts`: `list_dreps`, `get_drep` and `get_drep_votes`.
+- `early-treasury-tool.ts`: `get_early_treasury_payments`.
 - `entity-tools.ts`: `list_entities` and `get_entity`.
 - `funding-group-tool.ts`: `get_funding_group`.
 - `governance-action-tools.ts`: `list_governance_actions`, `get_governance_action` and `get_action_votes`.
@@ -32,31 +33,32 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 
 ## Tools
 
-| Tool                      | Answers                                                                                    |
-| ------------------------- | ------------------------------------------------------------------------------------------ |
-| `search`                  | Which DReps, governance actions, budget proposals, surveys, entities or MBOs go by a name. |
-| `list_dreps`              | Which DReps there are, by voting power or live stake.                                      |
-| `get_drep`                | Who a DRep is, how often it votes and how often it publishes a rationale.                  |
-| `get_drep_votes`          | How a DRep voted, five actions per page.                                                   |
-| `list_governance_actions` | Which governance actions there are, by type and status, five per page.                     |
-| `get_governance_action`   | What an action asks for, its status and epochs, and its votes against the thresholds.      |
-| `get_action_votes`        | Who voted on an action, how and why, three votes per page.                                 |
-| `list_budget_proposals`   | Which budget proposals and grants a funding round has, four per page.                      |
-| `get_budget_proposal`     | What a budget proposal asks for, how the DReps voted on it off chain and how far it got.   |
-| `list_entities`           | Who asked for treasury funds, and what all programs awarded each, per currency.            |
-| `get_entity`              | What one of them was awarded and paid, what for, and its Project Catalyst funding.         |
-| `get_funding_group`       | Which groups run Cardano funding, or one group with the figures of one round.              |
-| `list_surveys`            | Which surveys or GovTool polls there are, and whether their results are final.             |
-| `get_survey`              | What a survey asks, and what each role answered.                                           |
-| `list_notes`              | Which notes DReps share with everyone, five per page.                                      |
-| `get_note`                | What one of those notes says, and who wrote it.                                            |
-| `get_voter`               | Which DRep one voter delegates to now, and its earlier choices.                            |
-| `get_constitution`        | What the constitution in force says, one section at a time and word for word.              |
-| `get_cip1694_history`     | What was said in the GitHub discussion of CIP-1694, four comments per page.                |
-| `get_activity`            | What happened lately: votes, delegations, notes, surveys, ballots and donations.           |
-| `get_governance_stats`    | The headline figures of one analytics page, with its latest epochs.                        |
-| `get_project_status`      | How the development of 1694.io itself is going.                                            |
-| `open_page`               | Nothing: it takes the person to the page of one record. Browsers only.                     |
+| Tool                          | Answers                                                                                    |
+| ----------------------------- | ------------------------------------------------------------------------------------------ |
+| `search`                      | Which DReps, governance actions, budget proposals, surveys, entities or MBOs go by a name. |
+| `list_dreps`                  | Which DReps there are, by voting power or live stake.                                      |
+| `get_drep`                    | Who a DRep is, how often it votes and how often it publishes a rationale.                  |
+| `get_drep_votes`              | How a DRep voted, five actions per page.                                                   |
+| `list_governance_actions`     | Which governance actions there are, by type and status, five per page.                     |
+| `get_governance_action`       | What an action asks for, its status and epochs, and its votes against the thresholds.      |
+| `get_action_votes`            | Who voted on an action, how and why, three votes per page.                                 |
+| `list_budget_proposals`       | Which budget proposals and grants a funding round has, four per page.                      |
+| `get_budget_proposal`         | What a budget proposal asks for, how the DReps voted on it off chain and how far it got.   |
+| `list_entities`               | Who asked for treasury funds, and what all programs awarded each, per currency.            |
+| `get_entity`                  | What one of them was awarded and paid, what for, and its Project Catalyst funding.         |
+| `get_funding_group`           | Which groups run Cardano funding, or one group with the figures of one round.              |
+| `list_surveys`                | Which surveys or GovTool polls there are, and whether their results are final.             |
+| `get_survey`                  | What a survey asks, and what each role answered.                                           |
+| `list_notes`                  | Which notes DReps share with everyone, five per page.                                      |
+| `get_note`                    | What one of those notes says, and who wrote it.                                            |
+| `get_voter`                   | Which DRep one voter delegates to now, and its earlier choices.                            |
+| `get_constitution`            | What the constitution in force says, one section at a time and word for word.              |
+| `get_cip1694_history`         | What was said in the GitHub discussion of CIP-1694, four comments per page.                |
+| `get_activity`                | What happened lately: votes, delegations, notes, surveys, ballots and donations.           |
+| `get_governance_stats`        | The headline figures of one analytics page, with its latest epochs.                        |
+| `get_early_treasury_payments` | What left the treasury and the reserves before DReps could vote, five entries per page.    |
+| `get_project_status`          | How the development of 1694.io itself is going.                                            |
+| `open_page`                   | Nothing: it takes the person to the page of one record. Browsers only.                     |
 
 - `get_entity` gives the overview, or one page of a `section`. The old address of a merged entity leads to the current one, and `entity` then differs from the input.
 - Rows of the entity and group tools have no room for their links either, so the descriptions say how to build them.
@@ -97,6 +99,7 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 - `get_activity` has no page number: `nextCursor` continues after the last event that fits. Raw events hold delegators' stake addresses, which are never passed on. `unavailable` says that delegations are missing from the list. The API answers an unknown DRep or action with an empty list, so the tool then reads its record to tell "not found" from "no events". An automatic option gets delegations only: the API would add survey responses of other people.
 - `get_governance_stats` reads each figure as its analytics page does: at the last epoch of the page's default period, or at the newest settled one. `statsTool.test.tsx` renders the page's figures next to the tool's, so change both together. A figure the page shows as a dash is null. One that does not apply, such as a median without any enacted action, is left out.
 - `now` in the `dreps` topic comes from `/misc/metrics`, which is refreshed within the epoch. The other figures are per epoch, so the two can differ.
+- `get_early_treasury_payments` reads the site's own route, so its totals are those of the page. With an `id` it gives one entry with what each source says. The route also has the wallets of the large transfers; the tool never names that field, so they stay out.
 
 ## Add a tool
 

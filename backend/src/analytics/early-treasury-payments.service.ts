@@ -34,7 +34,7 @@ const SOURCE = 'Cardano gateway / payments before governance';
 /** This history is closed. The hour only limits how long a corrected answer waits. */
 const TTL = 60 * 60;
 const WARNING_INTERVAL = 60_000;
-type Snapshot = { payments: PaymentsByPot; readAt: string };
+type Snapshot = { payments: PaymentsByPot; readAt: string; epoch: number };
 
 @Injectable()
 export class EarlyTreasuryPaymentsService {
@@ -52,7 +52,7 @@ export class EarlyTreasuryPaymentsService {
 
   /** Throws 503 when the gateway cannot answer, so labels are never sent without amounts. */
   async read(): Promise<EarlyTreasuryPayments> {
-    const { payments, readAt } = await this.snapshot();
+    const { payments, readAt, epoch } = await this.snapshot();
     const labels = await readPaymentLabels(
       this.db,
       this.config.get<string>('CARDANO_NETWORK'),
@@ -60,7 +60,7 @@ export class EarlyTreasuryPaymentsService {
       { warn: (message: string) => this.warn(message) },
     );
     return {
-      source: { name: SOURCE, readAt },
+      source: { name: SOURCE, readAt, epoch },
       treasury: paymentGroup(payments.treasury, labels),
       reserves: paymentGroup(payments.reserves, labels),
     };
@@ -111,11 +111,11 @@ export class EarlyTreasuryPaymentsService {
 
   private async load(): Promise<Snapshot> {
     const network = this.config.get<string>('CARDANO_NETWORK');
-    const key = `analytics:early-treasury-payments:v1:${network}`;
+    const key = `analytics:early-treasury-payments:v2:${network}`;
     const cached = await this.cache.get<Snapshot>(key).catch((): null => null);
     if (cached) return cached;
     return this.fromGateway(async () => {
-      const { data, readAt } = await this.readAll(ROUTE, batchesSchema, {
+      const { data, readAt, epoch } = await this.readAll(ROUTE, batchesSchema, {
         // The raw answer has wallets that must not be kept, so only our own entries are cached.
         bypass: true,
       });
@@ -126,7 +126,7 @@ export class EarlyTreasuryPaymentsService {
         !(payments.treasury.length && payments.reserves.length)
       )
         throw new Error('a pot without payments on Mainnet');
-      const snapshot = { payments, readAt };
+      const snapshot = { payments, readAt, epoch };
       await this.cache.set(key, snapshot, TTL).catch(() => {});
       return snapshot;
     });
@@ -136,7 +136,7 @@ export class EarlyTreasuryPaymentsService {
     route: string,
     schema: ZodType<Row[]>,
     cache?: HttpCacheOptions,
-  ): Promise<{ data: Row[]; readAt: string }> {
+  ): Promise<{ data: Row[]; readAt: string; epoch: number }> {
     const answer = await this.chain.readGatewayGovernance<unknown>(
       route,
       {},
@@ -146,7 +146,11 @@ export class EarlyTreasuryPaymentsService {
     const data = schema.parse(answer.data);
     if (answer.next_cursor || data.some(({ epoch }) => epoch > answer.epoch))
       throw new Error('incomplete list of MIR payments');
-    return { data, readAt: new Date(answer.updated_at).toISOString() };
+    return {
+      data,
+      readAt: new Date(answer.updated_at).toISOString(),
+      epoch: answer.epoch,
+    };
   }
 
   private async fromGateway<T>(read: () => Promise<T>): Promise<T> {

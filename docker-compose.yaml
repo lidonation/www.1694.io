@@ -134,6 +134,7 @@ services:
       - ./packages/agent-tools/src/catalogue.ts:/packages/agent-tools/src/catalogue.ts:ro
       - ./packages/agent-tools/src/constitution-tools.ts:/packages/agent-tools/src/constitution-tools.ts:ro
       - ./packages/agent-tools/src/drep-tools.ts:/packages/agent-tools/src/drep-tools.ts:ro
+      - ./packages/agent-tools/src/early-treasury-tool.ts:/packages/agent-tools/src/early-treasury-tool.ts:ro
       - ./packages/agent-tools/src/entity-tools.ts:/packages/agent-tools/src/entity-tools.ts:ro
       - ./packages/agent-tools/src/fields.ts:/packages/agent-tools/src/fields.ts:ro
       - ./packages/agent-tools/src/funding-group-tool.ts:/packages/agent-tools/src/funding-group-tool.ts:ro

@@ -18,6 +18,7 @@ import {
   vi,
 } from 'vitest';
 import { actionReads, chainAction } from '../../test/gateway-actions.fake';
+import { hiddenWallet, mirBatches } from '../../test/mir-batches.fake';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { HttpClientModule } from '../common/http/shared/http-client.module';
 import { GatewayGovernanceUnavailable } from '../blockfrost/gateway-governance';
@@ -40,7 +41,10 @@ import { configurePublicApi } from './public-api.http';
 import { publicApiHttpOptions } from './public-api.module';
 import { hasStakeAddress } from './stake-address';
 import { getSurvey, listSurveys } from './surveys.routes';
-import { listTreasuryTotals } from './treasury.routes';
+import {
+  getTreasuryBeforeGovernance,
+  listTreasuryTotals,
+} from './treasury.routes';
 
 vi.hoisted(() => {
   process.env.CARDANO_API_URL ??= 'https://gateway.test';
@@ -273,6 +277,7 @@ describe.skipIf(!url)('entities, funding, treasury and surveys on /v1', () => {
           })).filter(({ epoch }) => !broken.has(`epoch ${epoch}`)),
         );
       }
+      if (route === 'treasury/mir-batches') return envelope(mirBatches);
       if (route === 'surveys')
         return envelope(
           surveys.filter(
@@ -762,6 +767,61 @@ describe.skipIf(!url)('entities, funding, treasury and surveys on /v1', () => {
     it('answers 503 rather than leave out an epoch', async () => {
       broken.add('epoch 650');
       expect((await get('/v1/treasury?from=649&to=651')).status).toBe(503);
+    });
+  });
+
+  describe('treasury before governance', () => {
+    const path = '/v1/treasury/before-governance';
+    const label = (entryId: string, file: string, more: object = {}) => {
+      const row: Record<string, unknown> = {
+        network: 'mainnet',
+        entry_id: entryId,
+        purpose: 'Project Catalyst Fund 8',
+        catalyst_funds: [8],
+        entity_id: null,
+        sources: JSON.stringify([
+          { url: 'https://example.org/fund8', supports: 'Names the fund' },
+        ]),
+        read_on: '2026-12-31',
+        reviewer: 'Reviewer name',
+        reviewed_on: '2027-01-01',
+        file,
+        ...more,
+      };
+      const names = Object.keys(row);
+      return owner.query(
+        `INSERT INTO treasury_payment_labels(${names.join(',')})
+         VALUES (${names.map((_, i) => `$${i + 1}`).join(',')})`,
+        Object.values(row),
+      );
+    };
+
+    it('reads a confirmed label, with its entity, as the public role', async () => {
+      const id = 'mir-treasury-341-transfer';
+      const find = async () =>
+        (
+          await read(getTreasuryBeforeGovernance, path)
+        ).data.treasury.entries.find((entry) => entry.id === id);
+      expect(await find()).toMatchObject({ purpose: null, sources: [] });
+      const [{ id: txpipe }] = await owner.query<{ id: string }[]>(
+        `SELECT id FROM entities WHERE slug='txpipe'`,
+      );
+      await label(id, 'test-confirmed-2027-01-01', { entity_id: txpipe });
+      expect(await find()).toMatchObject({
+        purpose: 'Project Catalyst Fund 8',
+        catalystFunds: [8],
+        entity: { slug: 'txpipe', name: 'TxPipe' },
+        sources: [
+          {
+            url: 'https://example.org/fund8',
+            supports: 'Names the fund',
+            readAt: '2026-12-31',
+          },
+        ],
+      });
+      const { body } = await get(path);
+      expect(JSON.stringify(body)).not.toMatch(/Reviewer name|test-confirmed/);
+      expect(JSON.stringify(body)).not.toContain(hiddenWallet);
     });
   });
 

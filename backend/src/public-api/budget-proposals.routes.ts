@@ -2,6 +2,7 @@ import { z } from 'zod';
 import {
   count,
   defineRoute,
+  entityLink,
   figure,
   lovelace,
   noInput,
@@ -56,9 +57,7 @@ const summary = {
     .string()
     .nullable()
     .describe('Name of who asked or was paid, as the source gives it.'),
-  entity: z
-    .object({ slug: z.string(), name: z.string(), url: z.string() })
-    .meta({ id: 'EntityLink' })
+  entity: entityLink
     .nullable()
     .describe(
       'The entity on 1694.io behind it. Null when none is linked, or more than one. Among the proposals of one entity: that entity.',
@@ -84,7 +83,7 @@ const summary = {
   paid: figure
     .nullable()
     .describe(
-      'What was paid out so far. Null when it is not published, and for a treasury withdrawal: its payments are not in this API yet. Also null for a MIR withdrawal, made before governance: its amounts are not in this API yet.',
+      'What was paid out so far. Null when it is not published, and for a treasury withdrawal: its payments are not in this API yet. Also null for a MIR withdrawal, made before governance: `/v1/treasury/before-governance` has the amount under the same ID.',
     ),
   governanceActionId: z
     .string()

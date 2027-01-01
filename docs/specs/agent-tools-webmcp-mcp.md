@@ -1,6 +1,6 @@
 # Agent tools: WebMCP first, MCP server later
 
-Status: the catalogue package ([README](../../packages/agent-tools/README.md), #845), the browser adapter (#846) and the off switch with the Chrome trial token (#847) exist, with `search` and the three DRep tools (#848), the two governance action tools and `get_action_votes` (#849), the two budget proposal tools (#851), the two entity tools and `get_funding_group` (#852), the survey and note tools (#853), `get_voter` (#854), the constitution, CIP-1694 history, activity, statistics and project status tools (#855), `open_page` (#856), and the MCP server (#858) with its limits, usage counts and off switch (#859), and the page about it with `llms.txt` (#860). Target: `dev`. Audited on 24 December 2026.
+Status: the catalogue package ([README](../../packages/agent-tools/README.md), #845), the browser adapter (#846) and the off switch with the Chrome trial token (#847) exist, with `search` and the three DRep tools (#848), the two governance action tools and `get_action_votes` (#849), the two budget proposal tools (#851), the two entity tools and `get_funding_group` (#852), the survey and note tools (#853), `get_voter` (#854), the constitution, CIP-1694 history, activity, statistics and project status tools (#855), `open_page` (#856), `get_early_treasury_payments` (#931), and the MCP server (#858) with its limits, usage counts and off switch (#859), and the page about it with `llms.txt` (#860). Target: `dev`. Audited on 24 December 2026.
 
 AI agents can read everything 1694.io shows the public, through named tools with typed results. The first release runs in the visitor's browser (WebMCP). The second serves the same tools at a public MCP endpoint. Both use one catalogue.
 
@@ -75,10 +75,11 @@ Phase 1 is `search`, the three DRep tools, the two governance action tools and `
 | Voters | `get_voter` | `/voters/:id`, one stake address the person already has; no balance |
 | Constitution and CIP-1694 | `get_constitution`, `get_cip1694_history` | `/constitution`, `/cip1694/history` |
 | Pulse and analytics | `get_activity`, `get_governance_stats` (by topic) | `/misc/activity`, `/analytics/*`, `/misc/metrics` |
+| Treasury payments before governance | `get_early_treasury_payments` | `/analytics/treasury-before-governance` |
 | 1694.io roadmap | `get_project_status` | `/project-activity/summary` |
 | Navigation | `open_page` (browser only) | site routes |
 
-That is 23 tools. Agents choose worse as the list grows, so phase 2 measures tool choice before all are registered on every page.
+That is 24 tools. Agents choose worse as the list grows, so phase 2 measures tool choice before all are registered on every page.
 
 **Never exposed by these tools:** sessions and login providers, notifications and their subscriptions, entity claims, managers, wallet links, tie requests, draft details, disputes, review queues, donor names, feedback, everything under `/voting-center` (saved ballots, role votes, teams, rationale drafts, AI connections), lists of voters, delegators or their addresses, wallet balances (`/misc/address/*`, `/misc/stake-addr/*`), and any figure the site itself withholds, such as sentiment that is not public yet.
 
@@ -132,7 +133,7 @@ To see which tools were used in the last week, and the average time of a call, i
 - Navigation: `open_page` refuses an address, keeps the language, answers only after the page has changed, and with an unsaved note shows the warning and reports that it did not navigate.
 - Cancellation: aborting a call aborts its request.
 - Voters (phase 2): a malformed identity is 400 or 404, an unknown one is 404, and a gateway outage stays 503.
-- Choice of tool (#857): an agent with every tool on offer uses the right one for each of 37 questions, and invents no answer to those that no tool can answer. Started by hand: [how to run it and the last results](../../backend/test/agent-tool-choice/README.md).
+- Choice of tool (#857): an agent with every tool on offer uses the right one for each of 38 questions, and invents no answer to those that no tool can answer. Started by hand: [how to run it and the last results](../../backend/test/agent-tool-choice/README.md).
 - Phase 3: a `POST /mcp` without `Origin` works while every other such `POST` is still 403. A `POST /mcp` with an `Origin` that is not allowed is 403. A session cookie changes nothing. The limit holds when requests are spread over two pods, the site still answers while a client is limited, and no input is in a log or a count.
 - Page: it lists exactly the tools `/mcp` offers, states the limits the server applies, shows the address of its own deployment, says so while the server is off, and has no accessibility violations.
 

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [UNRELEASED]
 
+### Added
+
+- The public API and the tools for AI agents give the payments that left the treasury and the reserves before governance, with what each was for and its sources: `GET /v1/treasury/before-governance` and `get_early_treasury_payments`. The totals are those of the site, the two pots stay apart, and no address of a recipient is given. Both answer with an error until the Cardano gateway has these payments (#931)
+
 ## [v2.60.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.60.0) 2027-01-01
 
 ## [v2.59.0](https://github.com/lidonation/www.1694.io/releases/tag/v2.59.0) 2026-12-31
