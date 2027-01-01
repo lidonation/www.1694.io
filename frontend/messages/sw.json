@@ -2034,7 +2034,16 @@
     "handleRules": "ADA Handle ina herufi ndogo, nambari, vistari, mistari chini au nukta 1 hadi 15, baada ya alama ya $.",
     "handleLookupFailed": "Imeshindwa kutafuta handle hii",
     "handleLookupFailedBody": "Huduma ya ADA Handle haikujibu, kwa hivyo hatukuweza kujua anwani inayoshikilia handle hii. Jaribu tena baada ya muda mfupi.",
-    "searchDReps": "Tafuta DReps"
+    "searchDReps": "Tafuta DReps",
+    "earlyPayments": {
+      "title": "Malipo kabla ya utawala",
+      "body": "Malipo haya yalilipwa kwa anwani hii kama zawadi, kabla DReps hawajaweza kupigia kura hazina. Hayakuwa utoaji kutoka hazina ulioidhinishwa na DReps, na hayahesabiwi katika takwimu za athari za anwani hii.",
+      "pot": "Yamelipwa kutoka",
+      "treasury": "Hazina",
+      "reserves": "Akiba",
+      "failed": "Imeshindikana kuangalia malipo",
+      "failedBody": "Lango la Cardano halikujibu, kwa hiyo hatujui kama anwani hii ililipwa kabla ya utawala."
+    }
   },
   "profileStates": {
     "loadingChain": "Inapakia utambulisho na takwimu za mnyororo",

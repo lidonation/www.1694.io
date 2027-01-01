@@ -30,6 +30,22 @@ export interface EarlyPayment {
   sources: Array<{ url: string; supports: string }>;
 }
 
+/** The answer of `GET /voters/:stakeKey/payments-before-governance` (#929), newest first. */
+export interface WalletEarlyPayments {
+  payments: WalletPayment[];
+}
+
+export type LabelledEntry = Pick<
+  EarlyPayment,
+  'id' | 'test' | 'purposeConfirmed' | 'purpose' | 'sources'
+>;
+
+/** What one address received of an entry. */
+export type WalletPayment = LabelledEntry &
+  Pick<EarlyPayment, 'epoch' | 'firstPaidAt' | 'lastPaidAt' | 'paid'> & {
+    pot: 'treasury' | 'reserves';
+  };
+
 /** The answer of `GET /analytics/treasury-before-governance/catalyst-transfers` (#928). */
 export interface CatalystTransfers {
   transfers: CatalystTransfer[];

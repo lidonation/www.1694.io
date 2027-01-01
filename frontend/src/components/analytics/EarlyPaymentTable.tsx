@@ -17,13 +17,13 @@ import { recordHandoff, siteOf } from '@/lib/external/recordHandoff';
 import { proposalPath } from '@/lib/proposalDetail';
 import { CatalystFunds } from './CatalystFunds';
 import { shortHash } from './donationFormat';
-import type { EarlyPayment } from './earlyTreasury.types';
+import type { EarlyPayment, LabelledEntry } from './earlyTreasury.types';
 
 const PAGE_SIZE = 25;
 /** October 2021. We show the report on it and no purpose of ours (#922, R3). */
 const REPORTED_PAYMENT = 'mir-reserves-298-transfer';
 
-const isReported = ({ id, purposeConfirmed, sources }: EarlyPayment) =>
+const isReported = ({ id, purposeConfirmed, sources }: LabelledEntry) =>
   id === REPORTED_PAYMENT && !purposeConfirmed && sources.length > 0;
 
 function lineKind({ id, kind }: EarlyPayment) {
@@ -150,9 +150,14 @@ function Transactions({
   );
 }
 
-function StatedPurpose({ entry }: { entry: EarlyPayment }) {
+interface StatedPurposeProps {
+  entry: LabelledEntry;
+  /** Names the link to the withdrawal's page. Without it, the purpose is plain text. */
+  linkLabel?: string;
+}
+
+function PurposeText({ entry, linkLabel }: StatedPurposeProps) {
   const t = useTranslations('earlyTreasury');
-  const name = useEntryName();
   if (isReported(entry)) return <span>{t('seeReport')}</span>;
   if (!entry.purposeConfirmed)
     return (
@@ -165,10 +170,24 @@ function StatedPurpose({ entry }: { entry: EarlyPayment }) {
   // Purposes are stored in English only.
   return (
     <span lang="en" className="font-semibold">
-      <WithdrawalLink id={entry.id} label={`${entry.purpose}. ${name(entry)}`}>
-        {entry.purpose}
-      </WithdrawalLink>
+      {linkLabel ? (
+        <WithdrawalLink id={entry.id} label={linkLabel}>
+          {entry.purpose}
+        </WithdrawalLink>
+      ) : (
+        entry.purpose
+      )}
     </span>
+  );
+}
+
+export function StatedPurpose({ entry, linkLabel }: StatedPurposeProps) {
+  const t = useTranslations('earlyTreasury');
+  return (
+    <>
+      {entry.test && <Badge kind="neutral">{t('test')}</Badge>}
+      <PurposeText entry={entry} linkLabel={linkLabel} />
+    </>
   );
 }
 
@@ -183,8 +202,10 @@ function Purpose({ entry }: { entry: EarlyPayment }) {
   const purposeIsLink = entry.purposeConfirmed && !test;
   return (
     <div className="gap-space-1 flex flex-col items-start">
-      {test && <Badge kind="neutral">{t('test')}</Badge>}
-      <StatedPurpose entry={entry} />
+      <StatedPurpose
+        entry={entry}
+        linkLabel={`${entry.purpose}. ${name(entry)}`}
+      />
       <CatalystFunds entry={entry} />
       <span className="text-text-secondary">
         {purposeIsLink ? (
@@ -199,7 +220,7 @@ function Purpose({ entry }: { entry: EarlyPayment }) {
   );
 }
 
-function Sources({ entry }: { entry: EarlyPayment }) {
+export function Sources({ entry }: { entry: LabelledEntry }) {
   const t = useTranslations('earlyTreasury');
   if (!entry.sources.length)
     return <span className="text-text-secondary">{t('noSource')}</span>;

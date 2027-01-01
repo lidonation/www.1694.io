@@ -2034,7 +2034,16 @@
     "handleRules": "ADA Handle gồm 1 đến 15 chữ thường, chữ số, dấu gạch ngang, gạch dưới hoặc dấu chấm, sau ký hiệu $.",
     "handleLookupFailed": "Không thể tra cứu handle này",
     "handleLookupFailedBody": "Dịch vụ ADA Handle không phản hồi nên chúng tôi không biết địa chỉ nào giữ handle này. Hãy thử lại sau giây lát.",
-    "searchDReps": "Tìm DRep"
+    "searchDReps": "Tìm DRep",
+    "earlyPayments": {
+      "title": "Các khoản chi trước khi có quản trị",
+      "body": "Các khoản này được trả cho địa chỉ này dưới dạng phần thưởng, trước khi DRep có thể bỏ phiếu về ngân quỹ. Chúng không phải là các khoản rút tiền từ ngân quỹ được DRep phê duyệt và không được tính vào số liệu tác động của địa chỉ này.",
+      "pot": "Chi từ",
+      "treasury": "Ngân quỹ",
+      "reserves": "Dự trữ",
+      "failed": "Không thể kiểm tra các khoản chi",
+      "failedBody": "Cổng Cardano không phản hồi nên chúng tôi không biết địa chỉ này có được trả tiền trước khi có quản trị hay không."
+    }
   },
   "profileStates": {
     "loadingChain": "Đang tải danh tính và số liệu trên chuỗi",

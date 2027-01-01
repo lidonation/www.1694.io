@@ -1,6 +1,6 @@
 # Treasury payments before governance (#922)
 
-Before DReps could vote, ada left the treasury through Move Instantaneous Rewards (MIR) certificates. This spec settles how 1694.io names, counts, stores and shows those payments. Tickets #923 to #937 (without #933) and the gateway ticket [infrastructure #135](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/work_items/135) build it. The [label table](#the-label-table), the [stored group](#how-the-group-is-stored) and our [API routes](#our-api-route) are built. The proposals page and the page of the group show [the group](#how-the-group-is-shown). The treasury page and the Catalyst panel read the routes. The routes answer 503 until the gateway has [its own](#the-gateway-route).
+Before DReps could vote, ada left the treasury through Move Instantaneous Rewards (MIR) certificates. This spec settles how 1694.io names, counts, stores and shows those payments. Tickets #923 to #937 (without #933) and the gateway ticket [infrastructure #135](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/work_items/135) build it. The [label table](#the-label-table), the [stored group](#how-the-group-is-stored) and our [API routes](#our-api-route) are built. The proposals page and the page of the group show [the group](#how-the-group-is-shown). The treasury page, the Catalyst panel and the page of a stake address read the routes. The routes answer 503 until the gateway has [its own](#the-gateway-route).
 
 **Waiting for approval by Lido Nation:** the points in [Decisions to confirm](#decisions-to-confirm).
 
@@ -295,6 +295,17 @@ A transaction is `{ "tx_hash", "at" }`, with the time in UTC. It is in both part
 - `purposeConfirmed`, `purpose`, `catalystFunds`, `entity`, `sources` and `sourcesReadOn` come from a confirmed label. Without one they are `false`, `null` or empty. October 2021 has `sources` and no purpose once its label is checked. The name of the reviewer is not sent.
 - The test of epoch 297 has `test: true` and is not in `paid` or `payments`.
 - An answer of the gateway is kept for one hour, because this history is closed. Labels are read on every request. A failure of the gateway gives 503 and is not kept, by us or by a browser.
+
+### The payments of one address
+
+`GET /voters/:stakeKey/payments-before-governance` (#929) returns `source` and `payments`, newest first, for one stake address of the network. It takes bech32, or the hex that a wallet reports. Anything else is a 400.
+
+- It reads `GET /api/v2/governance/stake/{stake_address}/mir-payments` (infrastructure #135), which has one item for each epoch and pot with `epoch`, `pot`, `certified`, `paid` and `transactions`. We do not read `certified`.
+- A payment has the `id` of its entry, `pot`, `epoch`, `test`, `firstPaidAt`, `lastPaidAt` and `paid`, and the same label fields as an entry. The ID follows the rules of [What one entry is](#what-one-entry-is): a treasury payment of one million ada or more belongs to the transfer of its epoch, and a smaller one to the round.
+- There is no total, and no way to list or search addresses. An address without payments has an empty list.
+- The answer of the gateway is kept for five minutes, as for every other read of one address. It does not name the address. A failure gives 503 and is not kept.
+
+The overview of a stake address shows the list under its delegation history, as "Payments before governance". While it loads, and when the list is empty, nothing shows. When the gateway cannot answer, the section has an error with "Try again", because we do not know whether the address was paid. The Impact tab does not read these payments.
 
 ### Transfers and Catalyst funds
 

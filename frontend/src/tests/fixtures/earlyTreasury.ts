@@ -2,6 +2,7 @@ import record from '../../../../backend/src/treasury-matches/data/mir-withdrawal
 import type {
   EarlyPayment,
   EarlyTreasuryPayments,
+  WalletPayment,
 } from '@/components/analytics/earlyTreasury.types';
 
 type Label = Pick<EarlyPayment, 'purpose' | 'sources'> &
@@ -16,6 +17,23 @@ export const reportLabel: Label = {
     },
   ],
 };
+
+/** One payment to an address, without a confirmed purpose (#929). */
+export const walletPayment = (
+  more: Partial<WalletPayment> = {},
+): WalletPayment => ({
+  id: 'mir-treasury-341-round',
+  pot: 'treasury',
+  epoch: 341,
+  test: false,
+  firstPaidAt: '2022-05-27T10:00:00Z',
+  lastPaidAt: '2022-05-27T10:00:00Z',
+  paid: '5250000',
+  purposeConfirmed: false,
+  purpose: null,
+  sources: [],
+  ...more,
+});
 
 /** The API's answer for the recorded payments (#934), with these labels confirmed. */
 export function earlyTreasuryFixture(

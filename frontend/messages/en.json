@@ -2610,7 +2610,16 @@
     "handleRules": "An ADA Handle has 1 to 15 lowercase letters, numbers, hyphens, underscores or full stops, after a $ sign.",
     "handleLookupFailed": "Could not look up this handle",
     "handleLookupFailedBody": "The ADA Handle service did not answer, so we could not tell which address holds this handle. Try again in a moment.",
-    "searchDReps": "Search DReps"
+    "searchDReps": "Search DReps",
+    "earlyPayments": {
+      "title": "Payments before governance",
+      "body": "These were paid to this address as rewards, before DReps could vote on the treasury. They were not treasury withdrawals that DReps approved, and they are not part of this address’s impact figures.",
+      "pot": "Paid from",
+      "treasury": "Treasury",
+      "reserves": "Reserves",
+      "failed": "Could not check for payments",
+      "failedBody": "The Cardano gateway did not answer, so we do not know whether this address was paid before governance."
+    }
   },
   "profileStates": {
     "loadingChain": "Loading chain identity and figures",

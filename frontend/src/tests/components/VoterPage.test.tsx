@@ -9,25 +9,32 @@ import {
   within,
 } from '@testing-library/react';
 import { bech32 } from 'bech32';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { NextIntlClientProvider, createTranslator } from 'next-intl';
 import messages from '../../../messages/en.json';
 function renderUi(ui: React.ReactElement, locale: string) {
+  const client = new QueryClient();
   return render(ui, {
     wrapper: ({ children }) => (
-      <NextIntlClientProvider
-        locale={locale}
-        messages={messages}
-        timeZone="UTC"
-      >
-        {children}
-      </NextIntlClientProvider>
+      <QueryClientProvider client={client}>
+        <NextIntlClientProvider
+          locale={locale}
+          messages={messages}
+          timeZone="UTC"
+        >
+          {children}
+        </NextIntlClientProvider>
+      </QueryClientProvider>
     ),
   });
 }
 import { VoterFrame } from '@/components/voters/VoterFrame';
 import Overview from '@/app/[locale]/voters/[voterId]/page';
 import type { VoterData } from '../../../types/api';
+import type { WalletPayment } from '@/components/analytics/earlyTreasury.types';
+import { getWalletEarlyPayments } from '@/services/requests/getWalletEarlyPayments';
 import { createAgent } from '@ui-sdk/react/agent';
+import { walletPayment } from '../fixtures/earlyTreasury';
 import { expectNoAxeViolations } from './ui/helpers';
 import { generateMetadata } from '@/app/[locale]/voters/[voterId]/layout';
 import { normalizeStakeAddress } from '@/components/voters/voterPresentation';
@@ -45,6 +52,7 @@ const mocks = vi.hoisted(() => ({
   path: '',
   showHandles: true,
   session: null as number | null,
+  payments: [] as WalletPayment[],
 }));
 vi.mock('@/hooks/useShowAdaHandles', () => ({
   useShowAdaHandles: () => mocks.showHandles,
@@ -61,6 +69,9 @@ vi.mock('@/hooks/useGetVoterDataByIdentityQuery', async (original) => ({
   useVoterDataByIdentityQuery: () => mocks.query,
 }));
 vi.mock('@/context/authContext', () => ({ useAuth: () => mocks.auth }));
+vi.mock('@/services/requests/getWalletEarlyPayments', () => ({
+  getWalletEarlyPayments: vi.fn(async () => ({ payments: mocks.payments })),
+}));
 vi.mock('next/navigation', async (original) => ({
   ...(await original<typeof import('next/navigation')>()),
   usePathname: () => mocks.path,
@@ -125,6 +136,34 @@ function show(
 }
 
 describe('public voter page', () => {
+  afterEach(() => {
+    mocks.payments = [];
+  });
+
+  it('lists early payments on the Overview only, and changes no other figure', async () => {
+    const figures = (except?: HTMLElement) =>
+      screen
+        .getAllByRole('definition')
+        .filter((figure) => !except?.contains(figure))
+        .map((figure) => figure.textContent);
+    const without = show();
+    const before = figures();
+    without.unmount();
+    mocks.payments = [walletPayment()];
+    const overview = show();
+    const name = 'Payments before governance';
+    const section = await screen.findByRole('region', { name });
+    expect(getWalletEarlyPayments).toHaveBeenLastCalledWith(
+      address,
+      expect.anything(),
+    );
+    expect(figures(section)).toEqual(before);
+    overview.unmount();
+
+    vi.mocked(getWalletEarlyPayments).mockClear();
+    show(data(), {}, 'en', true);
+    expect(getWalletEarlyPayments).not.toHaveBeenCalled();
+  });
   it('owns one mono address h1, a nonvisual Overview h2, two figures and public identity only', () => {
     show();
     const title = screen.getByRole('heading', { level: 1, name: address });

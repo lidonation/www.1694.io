@@ -2034,7 +2034,16 @@
     "handleRules": "Ein ADA Handle besteht nach einem $-Zeichen aus 1 bis 15 Kleinbuchstaben, Ziffern, Bindestrichen, Unterstrichen oder Punkten.",
     "handleLookupFailed": "Handle konnte nicht nachgeschlagen werden",
     "handleLookupFailedBody": "Der ADA-Handle-Dienst hat nicht geantwortet, daher wissen wir nicht, welche Adresse diesen Handle hält. Versuchen Sie es gleich noch einmal.",
-    "searchDReps": "DReps suchen"
+    "searchDReps": "DReps suchen",
+    "earlyPayments": {
+      "title": "Zahlungen vor der Governance",
+      "body": "Diese Zahlungen gingen als Belohnungen an diese Adresse, bevor DReps über die Treasury abstimmen konnten. Es waren keine von DReps genehmigten Auszahlungen aus der Treasury, und sie zählen nicht zu den Wirkungszahlen dieser Adresse.",
+      "pot": "Bezahlt aus",
+      "treasury": "Cardano-Treasury",
+      "reserves": "Reserven",
+      "failed": "Zahlungen konnten nicht geprüft werden",
+      "failedBody": "Das Cardano-Gateway hat nicht geantwortet. Deshalb wissen wir nicht, ob diese Adresse vor der Governance Zahlungen erhalten hat."
+    }
   },
   "profileStates": {
     "loadingChain": "Blockchain-Identität und Kennzahlen werden geladen",
