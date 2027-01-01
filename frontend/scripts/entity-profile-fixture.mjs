@@ -32,7 +32,9 @@ export async function startEntityProfileFixture({
         data: [{ slug: profile.slug }],
         totalPages: 1,
       });
-    if (entity) {
+    // The directory's own fixture answers for its network view.
+    const isNetwork = directoryPassthrough && entity?.[1] === 'network';
+    if (entity && !isNetwork) {
       if (entity[1] === profile.slug) return json(response, 200, profile);
       if (entity[1] === managed.slug) return json(response, 200, managed);
       if (entity[1] === 'old-kijani')

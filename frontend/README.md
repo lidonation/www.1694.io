@@ -1133,7 +1133,7 @@ Run `pnpm test:entities-directory-browser` after `pnpm build` with
 `NEXT_PUBLIC_BASE_URL_API=http://127.0.0.1:19560`. Set `CHROME_BIN` and
 `CYPRESS_BROWSER` to a local Chromium executable when needed. The runner owns and
 stops a loopback API and production server, checks native keyboard opening and
-Escape focus, and runs the Entities directory spec. Its 512/5-entry data and state
+Escape focus, and runs the Entities directory and network specs. Its 512/5-entry data and state
 switches are in `scripts/entities-browser-fixture.mjs`; CI's archive fixture
 uses the same handler. Screenshots are disposable Cypress outputs, not source.
 
