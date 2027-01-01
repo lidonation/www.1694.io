@@ -220,7 +220,7 @@ export function sourceSummary({
   source,
   readAt,
   awards,
-}: SourceRead): AwardSourceSummary {
+}: SourceRead): Extract<AwardSourceSummary, { availability: 'read' }> {
   const own = awards.filter(({ shared }) => !shared);
   const totals = (
     ['withdrawn', 'awarded', 'paid', 'received'] as const

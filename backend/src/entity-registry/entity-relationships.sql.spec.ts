@@ -76,6 +76,12 @@ describe('relationships in a catalogue', () => {
     );
   });
 
+  it('refuses an entity at an address that the API uses itself (#918)', () => {
+    expect(() => validateEntityCatalogue(catalogue(entity('network')))).toThrow(
+      /network is an address of the site/,
+    );
+  });
+
   it('refuses one pair and kind twice, in either direction', () => {
     expect(() =>
       validateEntityCatalogue(

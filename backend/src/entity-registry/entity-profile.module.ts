@@ -7,6 +7,7 @@ import { EntityProfileController } from './entity-profile.controller';
 import { EntityAwardsModule } from './entity-awards.module';
 import { EntityBodyOfWorkService } from './entity-body-of-work.service';
 import { EntityProfileService } from './entity-profile.service';
+import { NetworkViewService } from './network-view.service';
 import { FundingGroupsModule } from '../funding-groups/funding-groups.module';
 import { SyncedProposalsReader } from '../actions-proposals/synced-proposals.reader';
 
@@ -23,6 +24,7 @@ import { SyncedProposalsReader } from '../actions-proposals/synced-proposals.rea
   providers: [
     EntityProfileService,
     EntityBodyOfWorkService,
+    NetworkViewService,
     SyncedProposalsReader,
   ],
 })

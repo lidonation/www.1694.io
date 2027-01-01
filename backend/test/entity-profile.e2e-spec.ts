@@ -94,12 +94,16 @@ import { EntityTieRoles1797001008000 } from '../src/migrations/1797001008000-Ent
 import { BudgetUpstreamStorage1797001009000 } from '../src/migrations/1797001009000-BudgetUpstreamStorage';
 import { EntityWorkRecords1798452000000 } from '../src/migrations/1798452000000-EntityWorkRecords';
 import { GithubRepositories1798509600000 } from '../src/migrations/1798509600000-GithubRepositories';
+import { EntityRelationships1798711200000 } from '../src/migrations/1798711200000-EntityRelationships';
+import { EntityPeople1798711300000 } from '../src/migrations/1798711300000-EntityPeople';
 import { AppLeaderboard1798570800000 } from '../src/migrations/1798570800000-AppLeaderboard';
 import type {
   EntityProfile,
   EntityPage,
   PublicEntityRecord,
 } from '../src/entity-registry/entity-profile.contract';
+
+import type { NetworkView } from '../src/entity-registry/network-view.contract';
 
 const url = process.env.ENTITIES_TEST_DATABASE_URL;
 let db: DataSource, admin: DataSource, app: INestApplication;
@@ -133,6 +137,8 @@ beforeAll(async () => {
     await new EntityWorkRecords1798452000000().up(r);
     await new GithubRepositories1798509600000().up(r);
     await new AppLeaderboard1798570800000().up(r);
+    await new EntityRelationships1798711200000().up(r);
+    await new EntityPeople1798711300000().up(r);
     await r.commitTransaction();
   } catch (e) {
     await r.rollbackTransaction();
@@ -746,4 +752,14 @@ it('#516 publishes links in force with the shared count and Last confirmed; endi
     ['Wallet link withdrawn', 'Moved'],
     ['Wallet linked by signed message', undefined],
   ]);
+});
+
+it('gives the network at its own address, not the profile of an entity called "network"', async () => {
+  const response = await get('network').expect(200);
+  expect(response.headers['cache-control']).toBe('no-store');
+  const { nodes, sources } = response.body as NetworkView;
+  expect(sources).toHaveLength(6);
+  expect(nodes.map(({ id }) => id)).toEqual(
+    expect.arrayContaining(['funder:cardano-treasury', 'entity:solo']),
+  );
 });
