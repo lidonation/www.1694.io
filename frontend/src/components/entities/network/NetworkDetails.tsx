@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
 import { moneyValues } from '@/components/formatting/Money';
 import { Button } from '@/components/ui/Button';
+import { cx, focusRing } from '@/components/ui/classes';
 import { ExternalLink } from '@/components/ui/ExternalLink';
 import { Link } from '@/components/ui/Link';
 import type {
@@ -269,7 +270,10 @@ function PersonRecord({
         <p className="type-body-small">
           <a
             href={mail}
-            className="text-action-primary rounded-small ui-focus:outline-2 ui-focus:outline-offset-2 ui-focus:outline-focus-ring underline underline-offset-4"
+            className={cx(
+              'text-action-primary rounded-small underline underline-offset-4',
+              focusRing,
+            )}
           >
             {t('correct')}
           </a>
