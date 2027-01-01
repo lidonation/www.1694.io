@@ -5556,7 +5556,6 @@
         "yearNote": "Größen und Summen gelten für alle Jahre. Beziehungen und Rollen ohne Anfangsdatum bleiben sichtbar."
       },
       "details": {
-        "open": "Einzelheiten zu {name}",
         "given": "An diese Organisationen vergeben",
         "givenNote": "Jede Förderung zählt einmal. Die Summe kann daher kleiner sein als die Zeilen unten zusammen.",
         "noAward": "Keine Förderung verzeichnet",

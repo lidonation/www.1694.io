@@ -5556,7 +5556,6 @@
         "yearNote": "Kích thước và tổng số là của tất cả các năm. Các mối quan hệ và vai trò không có ngày bắt đầu vẫn được giữ lại."
       },
       "details": {
-        "open": "Chi tiết về {name}",
         "given": "Đã cấp cho các tổ chức này",
         "givenNote": "Mỗi khoản tài trợ chỉ được tính một lần, nên tổng này có thể nhỏ hơn các dòng bên dưới cộng lại.",
         "noAward": "Không có khoản tài trợ nào được ghi nhận",

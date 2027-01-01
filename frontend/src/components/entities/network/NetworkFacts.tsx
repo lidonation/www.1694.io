@@ -6,20 +6,25 @@ import { ExternalLink } from '@/components/ui/ExternalLink';
 import type { LinkOf } from '@/lib/entityNetwork';
 import { hostOf, recordHandoff } from '@/lib/external/recordHandoff';
 
+/** A public page by the name of its site. Nothing for an address that cannot be opened. */
+export function SiteLink({
+  url,
+  label = (host) => host,
+}: {
+  url: string;
+  label?: (host: string) => string;
+}) {
+  const host = hostOf(url);
+  const handoff = host ? recordHandoff(url, host) : undefined;
+  return handoff && <ExternalLink handoff={handoff} label={label(host)} />;
+}
+
 /** The public pages a fact comes from. */
 export function Sources({ urls }: { urls: string[] }) {
   const t = useTranslations('entityDirectory.network');
-  return urls.map((url) => {
-    const host = hostOf(url);
-    const handoff = host ? recordHandoff(url, host) : undefined;
-    return (
-      handoff && (
-        <ExternalLink key={url} handoff={handoff} label={t('source', { host })}>
-          {t('source', { host })}
-        </ExternalLink>
-      )
-    );
-  });
+  return urls.map((url) => (
+    <SiteLink key={url} url={url} label={(host) => t('source', { host })} />
+  ));
 }
 
 /** What one source gave, a line for each currency and meaning. */

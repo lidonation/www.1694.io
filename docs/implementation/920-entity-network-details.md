@@ -6,9 +6,9 @@ What a reader can ask the [network view](919-entity-network-view.md). The rules 
 
 A press in the picture opens the nearest node within 12 px. Names in the list, in the search matches and in the details open a node too, so nothing needs a mouse. The picture marks the node and fades what is not linked to it.
 
-From 1024 px the details are beside the picture. Below that they are a sheet of at most 55% of the screen, so the picture stays in view. Both leave the page usable. Focus moves to the title, Escape closes, and focus returns to what opened them. Details that a shared address opens leave the focus alone.
+From 1024 px the details are beside the picture. Below that they are a sheet of at most 55% of the screen, so the picture stays in view. Both leave the page usable. Focus moves to the title, Escape closes, and focus returns to what opened them, or to the network when that is gone. Details that a shared address opens leave the focus alone.
 
-Filters change none of the facts, and a node that a filter hides still opens, as long as the filters leave something to show. Single awards are read from `GET /entities/:slug/awards` when the details open. If that fails, the other facts stay and the reader can try again.
+Filters change none of the facts, and a node that a filter hides still opens, as long as the filters leave something to show. Single awards are read from `GET /entities/:slug/awards` when the details of an entity open. A funding source that is an entity too has its record on its group page, so its details ask for none. If that fails, the other facts stay and the reader can try again.
 
 | Fact                     | Its evidence                                           |
 | ------------------------ | ------------------------------------------------------ |
@@ -52,4 +52,4 @@ They are never given a year. Their number is beside the year, each award once, a
 | `until`   | A year                                              | All years         |
 | `undated` | `off`                                               | They are included |
 
-A value that cannot be read is dropped with the directory's notice. So is a node that the network does not have.
+A value that cannot be read is dropped with the directory's notice. So is a node that the network does not have, once the network is read.

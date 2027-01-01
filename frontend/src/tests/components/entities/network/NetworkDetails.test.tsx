@@ -249,3 +249,27 @@ test('a funding source that could not be read shows no amount', () => {
   ).toBeVisible();
   expect(document.body).not.toHaveTextContent('₳');
 });
+
+test('a funding source that is an entity names what could not be read for it, and asks for no single awards', () => {
+  const view = networkFixture();
+  const funder = view.nodes.find(({ id }) => id === 'funder:intersect-grants')!;
+  Object.assign(funder, { unavailable: ['project-catalyst'] });
+  open(funder.id, view);
+  expect(section('Awards by source').getAllByRole('listitem')).toHaveLength(2);
+  expect(
+    screen.getByText('Project Catalyst could not be read just now.'),
+  ).toBeVisible();
+  // Its record is on its group page, so the API has no list of them.
+  expect(screen.queryByRole('heading', { name: 'Single awards' })).toBeNull();
+  expect(fetcher).not.toHaveBeenCalled();
+});
+
+test('a funding source without a published amount has no empty list', () => {
+  const view = networkFixture();
+  const funder = view.nodes.find(({ id }) => id === 'funder:amaru')!;
+  Object.assign(funder, { totals: [], notPublished: 3 });
+  open(funder.id, view);
+  const given = section('Given to these entities');
+  expect(given.queryByRole('list')).toBeNull();
+  expect(given.getByText(/^3 awards ·/)).toBeVisible();
+});

@@ -5556,7 +5556,6 @@
         "yearNote": "Sizes and totals are those of all years. Relationships and roles without a start date stay."
       },
       "details": {
-        "open": "Details of {name}",
         "given": "Given to these entities",
         "givenNote": "Each award counts once, so this can be less than the lines below together.",
         "noAward": "No award on record",

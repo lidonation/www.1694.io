@@ -6,7 +6,6 @@ import { useTranslations } from 'next-intl';
 import { moneyValues } from '@/components/formatting/Money';
 import { Button } from '@/components/ui/Button';
 import { cx, focusRing } from '@/components/ui/classes';
-import { ExternalLink } from '@/components/ui/ExternalLink';
 import { Link } from '@/components/ui/Link';
 import type {
   LinkOf,
@@ -17,7 +16,7 @@ import type {
 } from '@/lib/entityNetwork';
 import { linkKey, linksOf } from '@/lib/entityNetworkView';
 import { entityDirectoryPath, entityPath } from '@/lib/entityRoutes';
-import { hostOf, recordHandoff } from '@/lib/external/recordHandoff';
+import type { AwardSource } from '@/lib/entityBodyOfWork';
 import { getEntityAwards } from '@/services/requests/getEntityAwards';
 import { AwardedAmounts, AwardsMissing } from '../AwardedTotals';
 import { WorkAwards } from '../bodyOfWork/WorkAwards';
@@ -26,7 +25,7 @@ import { EntityStatusBadge } from '../EntityStatusBadge';
 import { useEntityDate } from '../useEntityDate';
 import { FirstRows } from './FirstRows';
 import { NodeButton, type OpenNode } from './NodeButton';
-import { Received, Sources } from './NetworkFacts';
+import { Received, SiteLink, Sources } from './NetworkFacts';
 
 const contact = 'hello@1694.io';
 const noWork = () => [];
@@ -121,10 +120,19 @@ function Evidence({ link }: { link: LinkOf<'related'> | LinkOf<'role'> }) {
   );
 }
 
+function Unread({ sources }: { sources?: AwardSource[] }) {
+  const t = useTranslations('entityDirectory.network.details');
+  const sourceName = useSourceName();
+  return sources?.map((source) => (
+    <p key={source} className="type-body-small text-text-secondary">
+      {t('sourceUnread', { source: sourceName(source) })}
+    </p>
+  ));
+}
+
 function SingleAwards({ slug }: { slug: string }) {
   const t = useTranslations('entityDirectory.network.details');
   const retry = useTranslations('entityDirectory')('retry');
-  const sourceName = useSourceName();
   const { data, isPending, refetch } = useQuery({
     queryKey: ['entity-awards', slug],
     queryFn: ({ signal }) => getEntityAwards(slug, signal),
@@ -157,13 +165,11 @@ function SingleAwards({ slug }: { slug: string }) {
             }))}
             workOf={noWork}
           />
-          {data.sources
-            .filter(({ availability }) => availability === 'unavailable')
-            .map(({ source }) => (
-              <p key={source} className="type-body-small text-text-secondary">
-                {t('sourceUnread', { source: sourceName(source) })}
-              </p>
-            ))}
+          <Unread
+            sources={data.sources
+              .filter(({ availability }) => availability === 'unavailable')
+              .map(({ source }) => source)}
+          />
         </>
       )}
     </Section>
@@ -180,16 +186,18 @@ function FunderTotals({ node }: { node: NodeOf<'funder'> }) {
     return <p className="type-body-small">{t('noAward')}</p>;
   return (
     <Section title={t('given')}>
-      <ul className="type-body">
-        {node.totals?.map(({ meaning, currency, value }) => (
-          <li key={`${meaning} ${currency}`}>
-            {work.rich(
-              `amount.${meaning}`,
-              moneyValues({ amount: { value, currency } }),
-            )}
-          </li>
-        ))}
-      </ul>
+      {Boolean(node.totals?.length) && (
+        <ul className="type-body">
+          {node.totals!.map(({ meaning, currency, value }) => (
+            <li key={`${meaning} ${currency}`}>
+              {work.rich(
+                `amount.${meaning}`,
+                moneyValues({ amount: { value, currency } }),
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
       <p className={quiet}>
         {work('cards.awards', { count: node.awards })}
         {Boolean(node.undated) &&
@@ -214,7 +222,6 @@ function EntityTotals({
   awarded: boolean;
 }) {
   const t = useTranslations('entityDirectory.network.details');
-  const sourceName = useSourceName();
   const totals = node.awardedTotals?.totals ?? [];
   return (
     <div className="gap-space-1 flex min-w-0 flex-col">
@@ -223,11 +230,7 @@ function EntityTotals({
         <p className="type-body">{t('noAward')}</p>
       )}
       <AwardsMissing missing={node.awardedTotals?.missing} />
-      {node.unavailable?.map((source) => (
-        <p key={source} className="type-body-small text-text-secondary">
-          {t('sourceUnread', { source: sourceName(source) })}
-        </p>
-      ))}
+      <Unread sources={node.unavailable} />
     </div>
   );
 }
@@ -249,19 +252,11 @@ function PersonRecord({
       {links.length > 0 && (
         <Section title={t('links')}>
           <ul className="type-body-small">
-            {links.map(({ url }) => {
-              const host = hostOf(url);
-              const handoff = host ? recordHandoff(url, host) : undefined;
-              return (
-                handoff && (
-                  <li key={url}>
-                    <ExternalLink handoff={handoff} label={host}>
-                      {host}
-                    </ExternalLink>
-                  </li>
-                )
-              );
-            })}
+            {links.map(({ url }) => (
+              <li key={url} className="empty:hidden">
+                <SiteLink url={url} />
+              </li>
+            ))}
           </ul>
         </Section>
       )}
@@ -374,6 +369,7 @@ export function NetworkDetails({
           </>
         )}
       </Rows>
+      {node.kind === 'funder' && <Unread sources={node.unavailable} />}
       <Rows title={t('details.roles')} links={held}>
         {(link) => (
           <>
@@ -408,7 +404,9 @@ export function NetworkDetails({
           </>
         )}
       </Rows>
-      {slug && received.length > 0 && <SingleAwards slug={slug} />}
+      {node.kind === 'entity' && received.length > 0 && (
+        <SingleAwards slug={node.slug} />
+      )}
       {person && <PersonRecord node={node} links={person} />}
     </div>
   );
