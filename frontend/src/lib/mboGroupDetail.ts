@@ -138,7 +138,8 @@ const mechanism = z.object({
   recordedAt: z.array(z.object({ label: text, url: http })),
 });
 const processBase = {
-  fundingModel: z.enum(['per-proposal', 'lump-sum']),
+  // Not applicable: a record of past payments, which nobody can apply to.
+  fundingModel: z.enum(['per-proposal', 'lump-sum', 'not-applicable']),
   mechanism: mechanism.nullable(),
   cycles: z.array(processCycle),
   defaultCycle: slug.nullable(),

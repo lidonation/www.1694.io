@@ -177,7 +177,8 @@ export class GroupDetailService {
     group: FundingGroup,
     requested: unknown,
   ): Promise<GroupProcess> {
-    if (group.fundingModel === 'not-applicable')
+    // A record of past payments has no funding model, but it has cycles to show.
+    if (group.fundingModel === 'not-applicable' && !group.mechanism)
       return { status: 'no-process', reason: group.fundingModelReason };
     try {
       const rows = await this.db.query<Array<{ cycle: unknown }>>(

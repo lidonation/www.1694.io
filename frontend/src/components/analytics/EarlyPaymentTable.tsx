@@ -12,6 +12,8 @@ import { Pagination } from '@/components/ui/Pagination';
 import { Table } from '@/components/ui/Table';
 import { usePreferences } from '@/hooks/usePreferences';
 import { hostOf, recordHandoff } from '@/lib/external/recordHandoff';
+import { CatalystFunds } from './CatalystFunds';
+import { shortHash } from './donationFormat';
 import type { EarlyPayment } from './earlyTreasury.types';
 
 const PAGE_SIZE = 25;
@@ -61,7 +63,7 @@ function TransactionLink({
 }) {
   const t = useTranslations('earlyTreasury');
   const name = useEntryName();
-  const short = `${hash.slice(0, 8)}…${hash.slice(-6)}`;
+  const short = shortHash(hash);
   const others = all.filter(
     ({ id, transactions }) =>
       id !== entry.id && transactions.some((tx) => tx.hash === hash),
@@ -168,6 +170,7 @@ function Purpose({ entry }: { entry: EarlyPayment }) {
     <div className="gap-space-1 flex flex-col items-start">
       {test && <Badge kind="neutral">{t('test')}</Badge>}
       <StatedPurpose entry={entry} />
+      <CatalystFunds entry={entry} />
       <span className="text-text-secondary">
         {t(kind === 'reserves' ? 'what.payments' : `what.${kind}`, { count })}
       </span>

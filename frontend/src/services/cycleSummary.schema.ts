@@ -96,6 +96,14 @@ const response = z.discriminatedUnion('kind', [
     }),
   }),
   base.extend({
+    kind: z.literal('historical-record'),
+    cards: z.object({
+      pot: z.enum(['treasury', 'reserves']),
+      paid: money,
+      withdrawals: number,
+    }),
+  }),
+  base.extend({
     kind: z.literal('lump-sum'),
     cards: z.object({
       lumpSum: z.object({

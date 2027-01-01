@@ -4,7 +4,8 @@ import type {
   EarlyTreasuryPayments,
 } from '@/components/analytics/earlyTreasury.types';
 
-type Label = Pick<EarlyPayment, 'purpose' | 'sources'>;
+type Label = Pick<EarlyPayment, 'purpose' | 'sources'> &
+  Partial<Pick<EarlyPayment, 'catalystFunds'>>;
 
 export const reportLabel: Label = {
   purpose: null,
@@ -25,7 +26,11 @@ export function earlyTreasuryFixture(
       .filter((entry) => entry.pot === pot)
       .sort((a, b) => b.epoch - a.epoch)
       .map((entry): EarlyPayment => {
-        const { purpose = null, sources = [] } = labels[entry.id] ?? {};
+        const {
+          purpose = null,
+          sources = [],
+          catalystFunds = [],
+        } = labels[entry.id] ?? {};
         return {
           id: entry.id,
           epoch: entry.epoch,
@@ -42,6 +47,7 @@ export function earlyTreasuryFixture(
           })),
           purposeConfirmed: purpose !== null,
           purpose,
+          catalystFunds,
           sources,
         };
       });

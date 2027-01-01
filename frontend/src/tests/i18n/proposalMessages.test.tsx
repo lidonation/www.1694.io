@@ -202,6 +202,11 @@ test('proposal group copy and the capture fixture track the canonical backend ca
     participation?: { label?: string };
     relatedOrganisation?: { relation?: string };
     mechanism?: { title?: string; how?: string; passed?: string };
+    filters?: {
+      key: string;
+      label: string;
+      values: { value: string; label: string }[];
+    }[];
   };
   const canonical = JSON.parse(
     readFileSync(
@@ -225,6 +230,16 @@ test('proposal group copy and the capture fixture track the canonical backend ca
       'utf8',
     ),
   ) as { groups: Group[] };
+  // Its own migration stores this group.
+  const { group: withdrawals } = JSON.parse(
+    readFileSync(
+      resolve(
+        '../backend/src/funding-groups/data/mir-withdrawals-group-2026-12-31.json',
+      ),
+      'utf8',
+    ),
+  ) as { group: Group };
+  current.groups.push(withdrawals);
   for (const [slug, fields] of Object.entries(copy)) {
     const group = current.groups.find((item) => item.slug === slug);
     expect(group, slug).toBeDefined();
@@ -236,6 +251,12 @@ test('proposal group copy and the capture fixture track the canonical backend ca
       decisionTitle: group?.mechanism?.title,
       decisionHow: group?.mechanism?.how,
       decisionPassed: group?.mechanism?.passed,
+      ...Object.fromEntries(
+        (group?.filters ?? []).flatMap(({ key, label, values }) => [
+          [`filter-${key}`, label],
+          ...values.map((one) => [`filter-${key}-${one.value}`, one.label]),
+        ]),
+      ),
     };
     // A stale copy would silently fall back to English for that field.
     for (const [field, text] of Object.entries(fields))

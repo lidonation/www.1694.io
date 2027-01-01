@@ -2,7 +2,7 @@ import { cache } from 'react';
 import { z } from 'zod';
 import { getPublicJson } from './getPublicJson';
 import {
-  fundingGroupSchema,
+  type FundingGroup,
   proposalFundingGroupsSchema,
   fundingCycleSchema,
   type ProposalFrameSeed,
@@ -15,7 +15,7 @@ export const getProposalFrame = cache(
   async (query: string): Promise<ProposalFrameSeed> => {
     const params = Object.fromEntries(new URLSearchParams(query));
     const [groups, result] = await Promise.all([
-      getPublicJson<z.infer<typeof fundingGroupSchema>[]>(
+      getPublicJson<FundingGroup[]>(
         'funding-groups',
         proposalFundingGroupsSchema,
       ),

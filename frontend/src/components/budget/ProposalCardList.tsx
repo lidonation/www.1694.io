@@ -7,6 +7,8 @@ import type {
 import { CycleProposalCard } from '@/components/molecules/CycleProposalCard';
 import { FigureStub } from './FigureStub';
 import { GrantProposalCard } from './GrantProposalCard';
+import { MirWithdrawalCard, isMirWithdrawal } from './MirWithdrawalCard';
+import { ReportButton } from '@/components/reports/ReportProvider';
 import { Link } from '@/components/ui/Link';
 import { proposalGridClass } from '@/components/ui/ShapedLoader';
 import { useProposalCardTranslations } from './useProposalCardTranslations';
@@ -41,7 +43,10 @@ export function ProposalCardList({
       </article>
     );
   const awards = proposals.some(
-    (row) => row.kind === 'award' && !row.agreement,
+    (row) => row.kind === 'award' && !row.agreement && !row.mirWithdrawal,
+  );
+  const unconfirmed = proposals.some(
+    (row) => row.mirWithdrawal && !row.paymentLabel,
   );
   return (
     <div className="gap-space-4 flex min-w-0 flex-col">
@@ -54,7 +59,9 @@ export function ProposalCardList({
       <ul className={proposalGridClass}>
         {proposals.map((proposal) => (
           <li key={proposal.id} className="min-w-0">
-            {proposal.kind === 'grant' ? (
+            {isMirWithdrawal(proposal) ? (
+              <MirWithdrawalCard proposal={proposal} />
+            ) : proposal.kind === 'grant' ? (
               <GrantProposalCard proposal={proposal} />
             ) : renderCard ? (
               renderCard(proposal)
@@ -64,6 +71,12 @@ export function ProposalCardList({
           </li>
         ))}
       </ul>
+      {unconfirmed && (
+        <div className="type-body-small text-text-secondary gap-space-3 flex flex-col items-start">
+          <p>{t('withdrawal.noSource')}</p>
+          <ReportButton />
+        </div>
+      )}
     </div>
   );
 }

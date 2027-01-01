@@ -3862,7 +3862,13 @@
     "action": "国库行动",
     "awardedSentence": "已授予 {awarded}。",
     "unavailableTitle": "摘要不可用",
-    "unavailableBody": "无法加载摘要来源。提案记录仍然可用。"
+    "unavailableBody": "无法加载摘要来源。提案记录仍然可用。",
+    "withdrawnAmount": "提款金额",
+    "paidFromReserves": "从储备支付",
+    "notInTreasury": "储备是另一笔资金。这一金额不计入任何国库总额。",
+    "withdrawals": "提款",
+    "testNotCounted": "列出了一笔测试支付，但未计入。",
+    "earlyTreasury": "治理开始前的国库支付"
   },
   "pulse": {
     "treasuryDonation": "国库捐赠",
@@ -4013,7 +4019,9 @@
     "unavailableBody": "无法加载团体记录。请重新加载以重试。",
     "closeSources": "关闭来源",
     "incompatibleSort": "已移除仅限民意调查的排序，因为该团体不使用 DRep 民意调查。",
-    "snapshotPending": "尚未记录投票权快照。最终占比待定。"
+    "snapshotPending": "尚未记录投票权快照。最终占比待定。",
+    "sortRemoved": "已移除该排序，因为该团体只能按日期或金额排序。",
+    "recordMeaning": "{cycle} 已关闭，其记录为最终记录。"
   },
   "proposalToolbar": {
     "upstreamLastRead": "每小时从 Intersect 更新。最近读取：<date></date>。",
@@ -4039,7 +4047,9 @@
       "budget": "预算",
       "conversationRate": "讨论率",
       "pollYesShare": "民意调查赞成比例",
-      "pollResponses": "民意调查回复数"
+      "pollResponses": "民意调查回复数",
+      "paidOn": "支付日期",
+      "paidAmount": "支付金额"
     },
     "proposals": "提案",
     "count": "{count, plural, one {# 项提案} other {# 项提案}}",
@@ -4078,7 +4088,12 @@
     "freshnessUnavailableBody": "无法检查该周期的数据新鲜度。",
     "groupsUnavailable": "团体控件不可用",
     "groupsUnavailableBody": "无法加载团体记录。请重新加载以重试。",
-    "countsRegion": "周期计数和下载"
+    "countsRegion": "周期计数和下载",
+    "searchWithdrawals": "搜索提款",
+    "searchWithdrawalsPlaceholder": "按用途或交易 ID 搜索",
+    "withdrawalCount": "{count, plural, one {# 笔提款} other {# 笔提款}}",
+    "noWithdrawalsMatch": "没有匹配的提款",
+    "noWithdrawalsMatchBody": "没有提款符合当前的搜索和筛选条件。"
   },
   "proposalCards": {
     "withdrawn": "已撤回",
@@ -4130,7 +4145,33 @@
     "proposalRecord": "提案记录",
     "actionIdentity": "{shortId} · {drepShare}",
     "recipientAddress": "收款方：{address}",
-    "noProgrammeAwards": "{group} 尚未公布任何授予。"
+    "noProgrammeAwards": "{group} 尚未公布任何授予。",
+    "withdrawal": {
+      "approved": "由创世密钥批准，未进行治理投票",
+      "commissioned": "由 Input Output 委托",
+      "confirmed": "用途已确认",
+      "unconfirmed": "用途未确认",
+      "date": "日期",
+      "fromReserves": "从储备支付。不计入任何国库总额。",
+      "names": {
+        "transfer": "转账，纪元 {epoch}",
+        "round": "小额支付，纪元 {epoch}",
+        "presale": "向六个钱包支付，纪元 {epoch}"
+      },
+      "noSource": "我们查阅的来源均未说明这些支付的用途。如果您知道相关来源，请告诉我们。",
+      "notCounted": "未计入。",
+      "note": "交易中的附注",
+      "notOnRecord": "无记录",
+      "pot": "资金池",
+      "treasury": "国库",
+      "reserves": "储备",
+      "recipients": "收款方",
+      "report": "调查报告",
+      "sourceRead": "来源阅读日期：<date></date>",
+      "test": "测试",
+      "view": "查看提款",
+      "viewName": "查看提款：{title}"
+    }
   },
   "cycleFigures": {
     "chartsTitle": "周期图表",
@@ -4650,6 +4691,19 @@
       "decisionTitle": "运营小组决策",
       "decisionHow": "由七名成员组成的运营小组审议建议；Intersect 和托管方负责执行。",
       "decisionPassed": "运营小组中至少 51% 投赞成票，资助即获通过。是否发放 Phase 3 资金由小组另行投票。"
+    },
+    "mir-withdrawals": {
+      "kindLabel": "历史记录",
+      "description": "在 DRep 能够投票之前，通过 Move Instantaneous Rewards（MIR）证书完成的支付。由创世密钥批准，未进行治理投票。来自国库和来自储备的支付分开列出。",
+      "decisionTitle": "由创世密钥批准，未进行治理投票",
+      "decisionHow": "在治理开始前，ada 通过交易中的证书离开国库或储备。创世密钥的持有者对其签名。",
+      "decisionPassed": "七把创世密钥中至少需要五把签名。",
+      "filter-purpose": "用途",
+      "filter-purpose-other": "其他已确认的用途",
+      "filter-purpose-not-confirmed": "用途未确认",
+      "filter-pot": "资金池",
+      "filter-pot-treasury": "国库",
+      "filter-pot-reserves": "储备"
     }
   },
   "analytics": {
@@ -5220,7 +5274,13 @@
     "transaction": "交易 {hash}",
     "transactionCount": "{count, plural, other {# 笔交易}}",
     "transactionsOf": "交易：{entry}",
-    "alsoIn": "同时包含于：{entry}"
+    "alsoIn": "同时包含于：{entry}",
+    "catalyst": {
+      "fund": "Project Catalyst 网站上的 Fund {fund}",
+      "entities": "{count, plural, other {# 个受资助实体}}",
+      "entitiesOf": "在 Project Catalyst Fund {fund} 中获得资助的实体",
+      "entitiesNote": "仅包括在本网站有页面的实体。该 Fund 也支付给了其他对象，转账金额未在它们之间拆分。"
+    }
   },
   "entityParts": {
     "status": {
@@ -6018,6 +6078,10 @@
       "lump-sum": {
         "title": "一次性预先拨款",
         "body": "一次国库提款预先为该团体提供资金，之后由其自身流程决定资助对象。拨付给该团体的资金并不能说明有多少到达了接收方。"
+      },
+      "not-applicable": {
+        "title": "治理开始前的支付",
+        "body": "没有人能在此申请这笔资金，也没有人对其投票。这是过去支付的封闭记录。"
       }
     },
     "cycle": "资助周期",
@@ -6054,7 +6118,9 @@
       "open": "{cycle} 开放中。随着来源更新，其记录可能会变化。",
       "closed": "{cycle} 已关闭，其记录为最终记录。",
       "ongoing": "{cycle} 进行中。随着来源更新，其记录可能会变化。"
-    }
+    },
+    "withdrawalRecords": "查看提款",
+    "approved": "支付如何获批"
   },
   "entityDispute": {
     "title": "提出异议",
@@ -8266,7 +8332,14 @@
     "loading": "正在加载 Project Catalyst 提案",
     "failed": "Catalyst Explorer 暂时没有响应。",
     "retry": "重试",
-    "emptyFilter": "此筛选条件下没有内容。"
+    "emptyFilter": "此筛选条件下没有内容。",
+    "transfers": {
+      "title": "资金来源",
+      "note": "每个金额都是从 Cardano 国库转出的全额，而不是 {name} 收到的金额，也不计入此处的任何合计。",
+      "also": "同一笔转账还用于 {funds}。金额未作拆分。",
+      "transaction": "交易 {hash}",
+      "more": "治理开始前的国库支付"
+    }
   },
   "grants": {
     "tag": "委员会资助",

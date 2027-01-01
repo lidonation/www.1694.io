@@ -10,9 +10,12 @@ import type { DataSource } from 'typeorm';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { CHAIN_CACHE, type ChainCache } from '../governance/gateway-actions';
 import { gatewayFailureReason } from '../governance/gateway-failure';
+import { readFundedEntities } from '../entity-registry/catalyst-funds.reader';
 import { readPaymentLabels } from '../treasury-matches/payment-labels.reader';
 import {
   batchesSchema,
+  type CatalystTransfers,
+  catalystTransfers,
   type EarlyTreasuryPayments,
   paymentGroup,
   type PaymentsByPot,
@@ -53,6 +56,19 @@ export class EarlyTreasuryPaymentsService {
       source: { name: SOURCE, readAt },
       treasury: paymentGroup(payments.treasury, labels),
       reserves: paymentGroup(payments.reserves, labels),
+    };
+  }
+
+  /** The transfers behind Catalyst awards. Like `read`, it throws 503 without the gateway. */
+  async catalystTransfers(): Promise<CatalystTransfers> {
+    const transfers = catalystTransfers((await this.read()).treasury.entries);
+    const funds = [...new Set(transfers.flatMap(({ funds }) => funds))];
+    return {
+      transfers,
+      funds: await readFundedEntities(
+        this.db,
+        funds.sort((a, b) => b - a),
+      ),
     };
   }
 

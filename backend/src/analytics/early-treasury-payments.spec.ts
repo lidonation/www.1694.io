@@ -9,7 +9,10 @@ import { GatewayGovernanceUnavailable } from '../blockfrost/gateway-governance';
 import { CHAIN_CACHE } from '../governance/gateway-actions';
 import record from '../treasury-matches/data/mir-withdrawals-2026-12-31.json';
 import { EarlyTreasuryPaymentsController } from './early-treasury-payments.controller';
-import type { EarlyTreasuryPayments } from './early-treasury-payments';
+import type {
+  CatalystTransfers,
+  EarlyTreasuryPayments,
+} from './early-treasury-payments';
 import { EarlyTreasuryPaymentsService } from './early-treasury-payments.service';
 
 const MINUTE = 60_000;
@@ -409,5 +412,75 @@ describe('GET /analytics/treasury-before-governance', () => {
       { id: 'mir-reserves-298-round', wallets: [], test: false },
       { id: 'mir-reserves-297-round', wallets: [], test: false },
     ]);
+  });
+
+  describe('/catalyst-transfers', () => {
+    const catalyst = () =>
+      request(app.getHttpServer() as Parameters<typeof request>[0]).get(
+        '/analytics/treasury-before-governance/catalyst-transfers',
+      );
+    const funded = [
+      { fund: 13, entities: [{ slug: 'alpha', name: 'Alpha' }] },
+      { fund: 12, entities: [] },
+      { fund: 8, entities: [] },
+    ];
+
+    it('gives a transfer once with all of its funds and its whole amount', async () => {
+      query
+        .mockResolvedValueOnce([
+          label('mir-treasury-341-transfer'),
+          label('mir-treasury-495-transfer', { catalystFunds: [12, 13] }),
+        ])
+        .mockResolvedValueOnce(funded);
+      const response = await catalyst().expect(200);
+      const { transfers, funds } = response.body as CatalystTransfers;
+      expect(transfers.map(({ id, funds }) => [id, funds])).toEqual([
+        ['mir-treasury-495-transfer', [12, 13]],
+        ['mir-treasury-341-transfer', [8]],
+      ]);
+      const recorded = record.entries.find(
+        ({ id }) => id === 'mir-treasury-495-transfer',
+      );
+      expect(transfers[0]).toEqual({
+        id: recorded.id,
+        firstPaidAt: recorded.transactions[0].time,
+        paid: recorded.paid,
+        transactions: [
+          {
+            hash: recorded.transactions[0].hash,
+            at: recorded.transactions[0].time,
+          },
+        ],
+        funds: [12, 13],
+      });
+      expect(funds).toEqual(funded);
+      expect(query).toHaveBeenLastCalledWith(expect.any(String), [
+        [13, 12, 8],
+        expect.any(Array),
+      ]);
+      expect(response.headers['cache-control']).toBe('public, max-age=60');
+    });
+
+    it('leaves out voter rewards, reserve payments, and transfers without a confirmed fund', async () => {
+      query.mockResolvedValueOnce([
+        label('mir-treasury-341-round'),
+        label('mir-reserves-285-round', { catalystFunds: [5] }),
+        label('mir-treasury-320-transfer', { catalystFunds: [] }),
+        label('mir-treasury-374-transfer', { confirmed: false }),
+      ]);
+      expect((await catalyst().expect(200)).body).toEqual({
+        transfers: [],
+        funds: [],
+      });
+      expect(query).toHaveBeenCalledTimes(1);
+    });
+
+    it('answers 503, and lets nobody keep it, when the gateway cannot answer', async () => {
+      gateway.mockRejectedValue(
+        new GatewayGovernanceUnavailable('treasury/mir-batches', 404),
+      );
+      const response = await catalyst().expect(503);
+      expect(response.headers['cache-control'] ?? '').not.toContain('max-age');
+    });
   });
 });
