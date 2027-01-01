@@ -1,3 +1,5 @@
+import { awardSources, type AwardSource } from './entityBodyOfWork';
+
 export const entityKinds = [
   'organisation',
   'company',
@@ -33,6 +35,15 @@ export const entityCurrencies = ['USDM', 'USD'] as const;
 
 const entityViews = ['table', 'network'] as const;
 export const networkShows = ['picture', 'list'] as const;
+export const networkLinkKinds = [
+  'received',
+  'administered',
+  'related',
+  'role',
+] as const;
+/** A node as the API and the address name it. */
+export const networkNodeId =
+  /^(?:funder|entity|person):[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export type EntityDirectoryState = {
   /** Cards when absent. */
@@ -47,11 +58,42 @@ export type EntityDirectoryState = {
   currency?: (typeof entityCurrencies)[number];
   /** Network only: a picture when absent, or a list on a phone. */
   show?: (typeof networkShows)[number];
+  /** The rest is for the network only. The node whose details are open. */
+  node?: string;
+  source?: AwardSource;
+  link?: (typeof networkLinkKinds)[number];
+  people?: 'off';
+  /** The last year whose links show. */
+  until?: string;
+  /** Leaves out awards without a published date. */
+  undated?: 'off';
   page: number;
 };
 
 const oneOf = <T extends string>(values: readonly T[], value: string) =>
   values.find((candidate) => candidate === value);
+
+/** What only the network has, in the order of its address. */
+const networkSettings = {
+  show: (value) => oneOf(networkShows, value),
+  node: (value) => {
+    const [kind, name] = value.split(':');
+    const known = kind !== 'funder' || oneOf(awardSources, name);
+    return known && networkNodeId.test(value) ? value : undefined;
+  },
+  source: (value) => oneOf(awardSources, value),
+  link: (value) => oneOf(networkLinkKinds, value),
+  people: (value) => oneOf(['off'], value),
+  until: (value) => (/^20\d\d$/.test(value) ? value : undefined),
+  undated: (value) => oneOf(['off'], value),
+} satisfies {
+  [Key in keyof EntityDirectoryState]?: (
+    value: string,
+  ) => EntityDirectoryState[Key];
+};
+const networkKeys = Object.keys(
+  networkSettings,
+) as (keyof typeof networkSettings)[];
 
 export const entityPageSize = ({ view }: Pick<EntityDirectoryState, 'view'>) =>
   view === 'table' ? entityTablePageSize : entityDirectoryPageSize;
@@ -138,11 +180,6 @@ export function parseEntityDirectory(params: URLSearchParams) {
           : undefined;
         if (!state.currency) dropped.add(key);
         break;
-      case 'show':
-        state.show =
-          state.view === 'network' ? oneOf(networkShows, value) : undefined;
-        if (!state.show) dropped.add(key);
-        break;
       case 'page': {
         const page = Number(value);
         if (
@@ -154,8 +191,15 @@ export function parseEntityDirectory(params: URLSearchParams) {
         else dropped.add(key);
         break;
       }
-      default:
-        dropped.add(key);
+      default: {
+        const setting = networkKeys.find((known) => known === key);
+        const read =
+          setting &&
+          state.view === 'network' &&
+          networkSettings[setting](value);
+        if (read) Object.assign(state, { [key]: read });
+        else dropped.add(key);
+      }
     }
   }
   if (dir && dir !== usualDirection(entityDirectorySort(state)))
@@ -184,7 +228,10 @@ export function entityDirectoryQuery(state: EntityDirectoryState) {
   }
   if (state.view && state.currency) params.set('currency', state.currency);
   if (state.view === 'network') {
-    if (state.show) params.set('show', state.show);
+    for (const key of networkKeys) {
+      const value = state[key];
+      if (value) params.set(key, value);
+    }
   } else if (state.page > 1 && isEntityPage(state.page, entityPageSize(state)))
     params.set('page', String(state.page));
   return params.toString();

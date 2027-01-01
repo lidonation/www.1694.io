@@ -1,11 +1,9 @@
 import { z } from 'zod';
 import { awardSources } from './entityBodyOfWork';
-import { entityKinds } from './entityDirectory';
+import { entityKinds, networkNodeId } from './entityDirectory';
 import { awardedTotals } from './entityProfile';
 
-const nodeId = z
-  .string()
-  .regex(/^(?:funder|entity|person):[a-z0-9]+(?:-[a-z0-9]+)*$/);
+const nodeId = z.string().regex(networkNodeId);
 const slug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
 const source = z.enum(awardSources);
 const count = z.number().int().nonnegative();
