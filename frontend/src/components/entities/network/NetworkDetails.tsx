@@ -40,14 +40,14 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-function Rows<Link extends NetworkLink>({
+function Rows<Row extends NetworkLink>({
   title,
   links,
   children,
 }: {
   title: string;
-  links: Link[];
-  children: (link: Link) => ReactNode;
+  links: Row[];
+  children: (link: Row) => ReactNode;
 }) {
   if (!links.length) return null;
   return (

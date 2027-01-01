@@ -45,11 +45,12 @@ export function DetailsPanel({
   const { isDesktop } = useScreenDimension();
   const { reduceMotion } = usePreferences().preferences;
   const heading = useRef<HTMLHeadingElement>(null);
-  const shown = useRef(id);
+  const shown = useRef({ id, takesFocus });
   // The panel stays open from one node to the next, so its own opening focus runs only once.
   useEffect(() => {
-    if (shown.current === id) return;
-    shown.current = id;
+    const { id: before, takesFocus: took } = shown.current;
+    if (before === id && took === takesFocus) return;
+    shown.current = { id, takesFocus };
     if (takesFocus) heading.current?.focus();
   }, [id, takesFocus]);
 

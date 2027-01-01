@@ -443,6 +443,17 @@ test('details opened from the list take the focus, and Escape gives it back', as
   expect(name).toHaveFocus();
 });
 
+test('a name of the node that an address opened moves the focus into its details', async () => {
+  open('view=network&show=list&node=entity:sundae');
+  const panel = await screen.findByRole('dialog', { name: 'Sundae' });
+  const [name] = screen.getAllByRole('button', { name: 'Sundae' });
+  name.focus();
+  fireEvent.click(name);
+  await waitFor(() =>
+    expect(panel).toContainElement(document.activeElement as HTMLElement),
+  );
+});
+
 test('the focus goes back to the last name pressed outside the open details', async () => {
   const { go } = open('view=network&show=list');
   const press = async (name: HTMLElement, id: string, title: string) => {

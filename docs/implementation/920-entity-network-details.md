@@ -8,7 +8,7 @@ A press in the picture opens the nearest node within 12 px. Names in the list, i
 
 From 1024 px the details are beside the picture. Below that they are a sheet of at most 55% of the screen, so the picture stays in view. Both leave the page usable. Focus moves to the title, Escape closes, and focus returns to what opened them. Details that a shared address opens leave the focus alone.
 
-Filters change none of the facts, and a node that a filter hides still opens. Single awards are read from `GET /entities/:slug/awards` when the details open. If that fails, the other facts stay and the reader can try again.
+Filters change none of the facts, and a node that a filter hides still opens, as long as the filters leave something to show. Single awards are read from `GET /entities/:slug/awards` when the details open. If that fails, the other facts stay and the reader can try again.
 
 | Fact                     | Its evidence                                           |
 | ------------------------ | ------------------------------------------------------ |
