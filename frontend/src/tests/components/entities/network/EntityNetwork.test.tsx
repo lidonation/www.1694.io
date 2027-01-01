@@ -496,4 +496,18 @@ test('a node that is not in the network is dropped with the existing notice', as
   expect(details()).toBeNull();
   expect(screen.getByText(/\bnode\b/)).toBeVisible();
   expect(container.querySelector('[data-faded]')).toBeNull();
+  expect(nav.router.replace.mock.lastCall?.[0]).toMatch(/\?view=network$/);
+});
+
+test('closing details that an address opened leaves the focus in the network', async () => {
+  const { go } = open('view=network&show=list&node=entity:sundae');
+  const panel = await screen.findByRole('dialog', { name: 'Sundae' });
+  const close = within(panel).getByRole('button', { name: 'Close' });
+  close.focus();
+  fireEvent.click(close);
+  go('view=network&show=list');
+  await waitFor(() => expect(details()).toBeNull());
+  expect(document.querySelector('[data-entity-network]')).toContainElement(
+    document.activeElement as HTMLElement,
+  );
 });

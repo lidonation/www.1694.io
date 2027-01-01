@@ -39,13 +39,17 @@ export function useEntityDirectoryUrl() {
         { scroll: false },
       );
   }, [current, pathname, router]);
-  const write = (changes: Partial<EntityDirectoryState>, replace = false) => {
+  const write = (
+    changes: Partial<EntityDirectoryState>,
+    replace = false,
+    dropped = navigation.dropped,
+  ) => {
     const next = entityDirectoryNavigation(effective, changes);
     if (next.query === effective) return;
     setNavigation({
       observed: current,
       pending: [...pending, next.query],
-      dropped: navigation.dropped,
+      dropped,
     });
     startTransition(() =>
       router[replace ? 'replace' : next.method](
@@ -54,5 +58,10 @@ export function useEntityDirectoryUrl() {
       ),
     );
   };
-  return { state: parsed.state, write, dropped: navigation.dropped };
+  /** Leaves out a setting that only the data shows to be wrong, with the same notice. */
+  const drop = (key: keyof EntityDirectoryState) =>
+    write({ [key]: undefined }, true, [
+      ...new Set([...navigation.dropped, key]),
+    ]);
+  return { state: parsed.state, write, drop, dropped: navigation.dropped };
 }

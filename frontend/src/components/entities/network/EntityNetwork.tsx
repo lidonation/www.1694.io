@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Alert } from '@/components/ui/Alert';
-import { raisedPanel } from '@/components/ui/classes';
+import { cx, focusRing, raisedPanel } from '@/components/ui/classes';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { LoadingPlaceholder } from '@/components/ui/LoadingPlaceholder';
 import { StatePanel } from '@/components/ui/StatePanel';
@@ -164,6 +164,7 @@ export function EntityNetwork({
   const [opened, setOpened] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
   const opener = useRef<Element>(null);
+  const results = useRef<HTMLDivElement>(null);
   const open: OpenNode = (node) => {
     const from = document.activeElement;
     if (!panel.current?.contains(from)) opener.current = from;
@@ -174,10 +175,11 @@ export function EntityNetwork({
     setOpened(false);
     onChange({ node: undefined });
   };
+  // Details that an address opened have no opener, and a new search can remove it.
   const backTo = () =>
     opener.current instanceof HTMLElement && opener.current.isConnected
       ? opener.current
-      : null;
+      : results.current;
 
   return (
     <div
@@ -244,7 +246,14 @@ export function EntityNetwork({
           'gap-space-5 grid min-w-0 lg:grid-cols-[minmax(0,1fr)_22rem]'
         }
       >
-        <div className="gap-space-4 flex min-w-0 flex-col">
+        <div
+          ref={results}
+          tabIndex={-1}
+          className={cx(
+            'gap-space-4 rounded-large flex min-w-0 flex-col',
+            focusRing,
+          )}
+        >
           {show === 'picture' ? (
             <>
               {shown.matches.length > 0 && (

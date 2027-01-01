@@ -83,6 +83,27 @@ describe('Entity network details and filters (#920)', () => {
     cy.screenshot('network-shared-1280', { capture: 'viewport' });
   });
 
+  it('a node that does not exist leaves the address, and the notice stays', () => {
+    cy.viewport(1280, 900);
+    visit('view=network&node=entity:gone&until=2026');
+    cy.get('[data-network-picture]').should('be.visible');
+    cy.location('search').should('equal', '?view=network&until=2026');
+    cy.contains('These address settings were not recognised: node.').should(
+      'be.visible',
+    );
+  });
+
+  it('closing details that an address opened leaves the focus in the network', () => {
+    cy.viewport(1280, 900);
+    visit('view=network&node=entity:network-5');
+    cy.get('[data-network-picture]').should('be.visible');
+    cy.get(panel).find('button:has(.lucide-x)').focus();
+    cy.focused().should('match', `${panel} button`);
+    cy.press(Cypress.Keyboard.Keys.SPACE);
+    cy.get(panel).should('not.exist');
+    cy.focused().closest('[data-entity-network]').should('exist');
+  });
+
   it('a search moves the picture to what it found', () => {
     cy.viewport(1280, 900);
     visit('view=network');

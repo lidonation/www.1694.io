@@ -174,13 +174,6 @@ export function EntityDirectory({
         (state.show ?? networkPreset(isMobile)) === 'list',
       )
     : undefined;
-  const ignored = [...dropped];
-  if (
-    isNetwork &&
-    state.node &&
-    network?.view.nodes.every(({ id }) => id !== state.node)
-  )
-    ignored.push('node');
   // In the network, a currency changes sizes and leaves every entity in.
   const active = Boolean(
     state.q ||
@@ -368,9 +361,9 @@ export function EntityDirectory({
             />
           )}
         </div>
-        {ignored.length > 0 && (
+        {dropped.length > 0 && (
           <Alert kind="info" title={t('correctedTitle')}>
-            {t('corrected', { keys: ignored.join(', ') })}
+            {t('corrected', { keys: dropped.join(', ') })}
           </Alert>
         )}
         {unavailable && (
