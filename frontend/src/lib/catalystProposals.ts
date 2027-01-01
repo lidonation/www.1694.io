@@ -106,6 +106,23 @@ export type CatalystProposalsResult =
   | { status: 'none' }
   | { status: 'failed' };
 
+/** The name Project Catalyst uses, in every language. */
+export const catalystFundName = (fund: number) => `Fund ${fund}`;
+
+/** The numbers of the funds that funded these proposals, newest first. */
+export const fundedCatalystFunds = (
+  proposals: readonly Pick<CatalystProposal, 'fund' | 'fundingStatus'>[],
+): number[] =>
+  [
+    ...new Set(
+      proposals
+        .filter(({ fundingStatus }) => fundingStatus === 'funded')
+        .map(({ fund }) => Number(/^Fund (\d+)$/.exec(fund)?.[1] ?? 0)),
+    ),
+  ]
+    .filter((fund) => fund > 0)
+    .sort((a, b) => b - a);
+
 export const catalystFilters = [
   'all',
   'completed',

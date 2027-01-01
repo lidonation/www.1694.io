@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from 'next-intl';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { EarlyTreasuryPage } from '@/components/analytics/EarlyTreasuryPage';
 import { resetPreferences, setPreference } from '@/lib/preferences/store';
+import { getCatalystTransfers } from '@/services/requests/getCatalystTransfers';
 import { getEarlyTreasuryPayments } from '@/services/requests/getEarlyTreasuryPayments';
 import messages from '../../../messages/en.json';
 import { earlyTreasuryFixture, reportLabel } from '../fixtures/earlyTreasury';
@@ -12,14 +13,19 @@ import { expectNoAxeViolations } from './ui/helpers';
 vi.mock('@/services/requests/getEarlyTreasuryPayments', () => ({
   getEarlyTreasuryPayments: vi.fn(),
 }));
+vi.mock('@/services/requests/getCatalystTransfers', () => ({
+  getCatalystTransfers: vi.fn(),
+}));
 vi.mock('next/navigation', async (original) => ({
   ...(await original<typeof import('next/navigation')>()),
   usePathname: () => '/en/analytics/treasury-before-governance',
 }));
 const read = vi.mocked(getEarlyTreasuryPayments);
+const readTransfers = vi.mocked(getCatalystTransfers);
 beforeEach(() => {
   read.mockReset();
   resetPreferences();
+  readTransfers.mockReset().mockRejectedValue(new Error('503'));
 });
 
 function page() {
@@ -238,4 +244,71 @@ test('the page has no accessibility violations', async () => {
     'mir-reserves-298-transfer': reportLabel,
   });
   await expectNoAxeViolations(container);
+});
+
+const catalystLabel = (catalystFunds: number[]) => ({
+  purpose: 'Project Catalyst',
+  catalystFunds,
+  sources: [{ url: 'https://example.org/fund', supports: 'The fund.' }],
+});
+
+test('a Catalyst transfer links to each of its funds and to the entities funded in it', async () => {
+  readTransfers.mockResolvedValue({
+    transfers: [],
+    funds: [
+      { fund: 13, entities: [] },
+      {
+        fund: 12,
+        entities: [
+          { slug: 'blink-labs', name: 'Blink Labs' },
+          { slug: 'txpipe', name: 'TxPipe' },
+        ],
+      },
+    ],
+  });
+  const { container, treasury, row } = await tables({
+    'mir-treasury-495-transfer': catalystLabel([12, 13]),
+  });
+  const transfer = within(row(treasury, 495, 'One transfer'));
+  for (const fund of [12, 13])
+    expect(
+      transfer.getByRole('link', { name: new RegExp(`^Fund ${fund} on`) }),
+    ).toHaveAttribute('href', `https://projectcatalyst.io/funds/${fund}`);
+  const open = await transfer.findByRole('button', {
+    name: '2 funded entities. Entities funded in Project Catalyst Fund 12',
+  });
+  expect(transfer.queryByRole('button', { name: /Fund 13/ })).toBeNull();
+  await expectNoAxeViolations(container);
+
+  fireEvent.click(open);
+  const dialog = within(await screen.findByRole('dialog'));
+  expect(dialog.getByText(/is not split between them/)).toBeVisible();
+  expect(
+    dialog.getByRole('link', { name: 'Blink Labs' }).getAttribute('href'),
+  ).toMatch(/\/cardano-treasury-funded-entities\/blink-labs$/);
+  expect(dialog.getAllByRole('link')).toHaveLength(2);
+});
+
+test('the funds stay linked when their entities cannot be read, and voter rewards have no fund link', async () => {
+  const { treasury, row } = await tables({
+    'mir-treasury-374-transfer': catalystLabel([9]),
+    'mir-treasury-374-round': catalystLabel([9]),
+  });
+  expect(
+    within(row(treasury, 374, 'One transfer')).getByRole('link', {
+      name: /^Fund 9 on/,
+    }),
+  ).toBeVisible();
+  expect(
+    within(treasury).getAllByRole('link', { name: /^Fund 9 on/ }),
+  ).toHaveLength(1);
+  expect(
+    within(treasury).queryByRole('button', { name: /funded entit/ }),
+  ).toBeNull();
+});
+
+test('an unconfirmed transfer names no fund and asks for none', async () => {
+  const { treasury } = await tables();
+  expect(within(treasury).queryByRole('link', { name: /^Fund/ })).toBeNull();
+  expect(readTransfers).not.toHaveBeenCalled();
 });

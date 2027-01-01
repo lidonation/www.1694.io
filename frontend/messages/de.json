@@ -5274,7 +5274,13 @@
     "transaction": "Transaktion {hash}",
     "transactionCount": "{count, plural, one {# Transaktion} other {# Transaktionen}}",
     "transactionsOf": "Transaktionen: {entry}",
-    "alsoIn": "Auch in: {entry}"
+    "alsoIn": "Auch in: {entry}",
+    "catalyst": {
+      "fund": "Fund {fund} auf der Website von Project Catalyst",
+      "entities": "{count, plural, one {# geförderte Organisation} other {# geförderte Organisationen}}",
+      "entitiesOf": "In Project Catalyst Fund {fund} geförderte Organisationen",
+      "entitiesNote": "Nur Organisationen, die auf dieser Website eine Seite haben. Der Fund hat auch andere bezahlt, und der Betrag der Überweisung ist nicht auf sie aufgeteilt."
+    }
   },
   "entityParts": {
     "status": {
@@ -8259,7 +8265,14 @@
     "loading": "Project-Catalyst-Anträge werden geladen",
     "failed": "Catalyst Explorer antwortet gerade nicht.",
     "retry": "Erneut versuchen",
-    "emptyFilter": "Für diesen Filter gibt es nichts."
+    "emptyFilter": "Für diesen Filter gibt es nichts.",
+    "transfers": {
+      "title": "Woher das Geld kam",
+      "note": "Jeder Betrag ist die gesamte Überweisung aus der Cardano-Treasury, nicht das, was {name} erhalten hat. Er ist hier in keiner Summe enthalten.",
+      "also": "Dieselbe Überweisung deckte {funds} ab. Der Betrag ist nicht aufgeteilt.",
+      "transaction": "Transaktion {hash}",
+      "more": "Treasury-Zahlungen vor der Governance"
+    }
   },
   "grants": {
     "tag": "Ausschuss-Förderung",

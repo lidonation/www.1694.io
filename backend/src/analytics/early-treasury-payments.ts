@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { FundedEntities } from '../entity-registry/catalyst-funds.reader';
 import type { PaymentLabel } from '../treasury-matches/payment-labels.contract';
 
 const LARGE_PAYMENT = 1_000_000_000_000n;
@@ -96,6 +97,21 @@ interface PaymentGroup {
   entries: LabelledPayment[];
 }
 
+/**
+ * A treasury transfer that a confirmed label ties to Project Catalyst funds. `paid` is the whole
+ * transfer, also when it covered several funds: it is never split between them (#922, R25).
+ */
+export type CatalystTransfer = Pick<
+  EarlyPayment,
+  'id' | 'firstPaidAt' | 'paid' | 'transactions'
+> & { funds: number[] };
+
+export interface CatalystTransfers {
+  transfers: CatalystTransfer[];
+  /** Each fund of the transfers once, newest first. */
+  funds: FundedEntities[];
+}
+
 export type PaymentsByPot = Record<Batch['pot'], EarlyPayment[]>;
 
 /** The entries of each pot, newest first. The wallets of small and reserve recipients stop here. */
@@ -137,6 +153,22 @@ export function paymentGroup(
     }),
   };
 }
+
+/** Rounds are left out: they paid voters, not the projects of the fund on their label. */
+export const catalystTransfers = (
+  entries: LabelledPayment[],
+): CatalystTransfer[] =>
+  entries
+    .filter(
+      ({ kind, catalystFunds }) => kind === 'transfer' && catalystFunds.length,
+    )
+    .map(({ id, firstPaidAt, paid, transactions, catalystFunds: funds }) => ({
+      id,
+      firstPaidAt,
+      paid,
+      transactions,
+      funds,
+    }));
 
 function treasuryEntries(batch: Batch): EarlyPayment[] {
   const { large_payments: large, small_payments: small } = batch;

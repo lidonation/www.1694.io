@@ -5274,7 +5274,13 @@
     "transaction": "Muamala {hash}",
     "transactionCount": "{count, plural, one {Muamala #} other {Miamala #}}",
     "transactionsOf": "Miamala: {entry}",
-    "alsoIn": "Pia katika: {entry}"
+    "alsoIn": "Pia katika: {entry}",
+    "catalyst": {
+      "fund": "Fund {fund} kwenye tovuti ya Project Catalyst",
+      "entities": "{count, plural, one {Shirika # lililofadhiliwa} other {Mashirika # yaliyofadhiliwa}}",
+      "entitiesOf": "Mashirika yaliyofadhiliwa katika Project Catalyst Fund {fund}",
+      "entitiesNote": "Ni mashirika yenye ukurasa kwenye tovuti hii pekee. Fund hii iliwalipa wengine pia, na kiasi cha uhamisho hakijagawanywa kati yao."
+    }
   },
   "entityParts": {
     "status": {
@@ -8259,7 +8265,14 @@
     "loading": "Inapakia mapendekezo ya Project Catalyst",
     "failed": "Catalyst Explorer haijibu kwa sasa.",
     "retry": "Jaribu tena",
-    "emptyFilter": "Hakuna kitu kwenye kichujio hiki."
+    "emptyFilter": "Hakuna kitu kwenye kichujio hiki.",
+    "transfers": {
+      "title": "Pesa zilitoka wapi",
+      "note": "Kila kiasi ni uhamisho mzima kutoka hazina ya Cardano, si kile ambacho {name} ilipokea. Hakimo katika jumla yoyote hapa.",
+      "also": "Uhamisho huohuo uligharamia {funds}. Kiasi hakijagawanywa.",
+      "transaction": "Muamala {hash}",
+      "more": "Malipo ya hazina kabla ya utawala"
+    }
   },
   "grants": {
     "tag": "Ruzuku ya kamati",

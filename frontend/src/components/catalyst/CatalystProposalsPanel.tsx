@@ -28,6 +28,7 @@ import {
   FundingTotals,
   useCatalystTranslations,
 } from './CatalystParts';
+import { CatalystFundTransfers } from './CatalystFundTransfers';
 import { useEntityDate } from '../entities/useEntityDate';
 import { useCatalystProposals } from './useCatalystProposals';
 
@@ -248,6 +249,11 @@ function Loaded({
           summary={summary}
           className="border-border-subtle px-space-4 py-space-3 border-t"
         />
+        <CatalystFundTransfers
+          proposals={data.proposals}
+          name={name}
+          className="border-border-subtle px-space-4 py-space-3 border-t"
+        />
         <div className="border-border-subtle type-caption text-text-secondary gap-space-3 px-space-4 py-space-3 flex flex-wrap justify-between border-t">
           <span>
             {source} <GroupLinks groups={data.groups} />
@@ -271,6 +277,11 @@ function Loaded({
       <FundingTotals
         summary={summary}
         className="px-space-5 py-space-4 border-t border-(--cx-band-border) bg-(--cx-tint)"
+      />
+      <CatalystFundTransfers
+        proposals={data.proposals}
+        name={name}
+        className="border-border-subtle px-space-5 py-space-4 border-t"
       />
       <div className="border-border-subtle type-caption text-text-secondary gap-space-3 px-space-5 py-space-3 flex flex-wrap justify-between border-t">
         <span>

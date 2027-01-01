@@ -5274,7 +5274,13 @@
     "transaction": "交易 {hash}",
     "transactionCount": "{count, plural, other {# 笔交易}}",
     "transactionsOf": "交易：{entry}",
-    "alsoIn": "同时包含于：{entry}"
+    "alsoIn": "同时包含于：{entry}",
+    "catalyst": {
+      "fund": "Project Catalyst 网站上的 Fund {fund}",
+      "entities": "{count, plural, other {# 个受资助实体}}",
+      "entitiesOf": "在 Project Catalyst Fund {fund} 中获得资助的实体",
+      "entitiesNote": "仅包括在本网站有页面的实体。该 Fund 也支付给了其他对象，转账金额未在它们之间拆分。"
+    }
   },
   "entityParts": {
     "status": {
@@ -8259,7 +8265,14 @@
     "loading": "正在加载 Project Catalyst 提案",
     "failed": "Catalyst Explorer 暂时没有响应。",
     "retry": "重试",
-    "emptyFilter": "此筛选条件下没有内容。"
+    "emptyFilter": "此筛选条件下没有内容。",
+    "transfers": {
+      "title": "资金来源",
+      "note": "每个金额都是从 Cardano 国库转出的全额，而不是 {name} 收到的金额，也不计入此处的任何合计。",
+      "also": "同一笔转账还用于 {funds}。金额未作拆分。",
+      "transaction": "交易 {hash}",
+      "more": "治理开始前的国库支付"
+    }
   },
   "grants": {
     "tag": "委员会资助",

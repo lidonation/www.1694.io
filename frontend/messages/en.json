@@ -1972,7 +1972,13 @@
     "transaction": "Transaction {hash}",
     "transactionCount": "{count, plural, one {# transaction} other {# transactions}}",
     "transactionsOf": "Transactions: {entry}",
-    "alsoIn": "Also in: {entry}"
+    "alsoIn": "Also in: {entry}",
+    "catalyst": {
+      "fund": "Fund {fund} on the Project Catalyst website",
+      "entities": "{count, plural, one {# funded entity} other {# funded entities}}",
+      "entitiesOf": "Entities funded in Project Catalyst Fund {fund}",
+      "entitiesNote": "Only entities that have a page on this site. The fund paid others too, and the amount of the transfer is not split between them."
+    }
   },
   "comingLater": {
     "badge": "Page to build later",
@@ -8259,7 +8265,14 @@
     "loading": "Loading Project Catalyst proposals",
     "failed": "Catalyst Explorer is not answering right now.",
     "retry": "Try again",
-    "emptyFilter": "Nothing in this filter."
+    "emptyFilter": "Nothing in this filter.",
+    "transfers": {
+      "title": "Where the money came from",
+      "note": "Each amount is the whole transfer from the Cardano treasury, not what {name} received. It is in no total here.",
+      "also": "The same transfer covered {funds}. The amount is not split.",
+      "transaction": "Transaction {hash}",
+      "more": "Treasury payments before governance"
+    }
   },
   "grants": {
     "tag": "Committee grant",

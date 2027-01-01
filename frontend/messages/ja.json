@@ -5274,7 +5274,13 @@
     "transaction": "トランザクション {hash}",
     "transactionCount": "{count, plural, other {#件のトランザクション}}",
     "transactionsOf": "トランザクション：{entry}",
-    "alsoIn": "次にも含まれます：{entry}"
+    "alsoIn": "次にも含まれます：{entry}",
+    "catalyst": {
+      "fund": "Project CatalystのウェブサイトのFund {fund}",
+      "entities": "{count, plural, other {資金を受けた団体 #件}}",
+      "entitiesOf": "Project Catalyst Fund {fund}で資金を受けた団体",
+      "entitiesNote": "このサイトにページがある団体のみです。このFundはほかの相手にも支払っており、送金の金額は団体ごとに分割していません。"
+    }
   },
   "entityParts": {
     "status": {
@@ -8259,7 +8265,14 @@
     "loading": "Project Catalyst提案を読み込んでいます",
     "failed": "Catalyst Explorerが現在応答していません。",
     "retry": "再試行",
-    "emptyFilter": "このフィルターに該当するものはありません。"
+    "emptyFilter": "このフィルターに該当するものはありません。",
+    "transfers": {
+      "title": "資金の出どころ",
+      "note": "金額はいずれもCardanoトレジャリーからの送金の全額で、{name}が受け取った額ではありません。ここの合計には含まれません。",
+      "also": "同じ送金が{funds}にも充てられました。金額は分割していません。",
+      "transaction": "トランザクション {hash}",
+      "more": "ガバナンス以前のトレジャリー支払い"
+    }
   },
   "grants": {
     "tag": "委員会助成",
