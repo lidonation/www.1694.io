@@ -2,7 +2,11 @@ import { Injectable, Logger } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { CatalystProposalsService } from './catalyst-proposals.service';
-import { EntityAwardsService, type AwardReads } from './entity-awards.service';
+import {
+  EntityAwardsService,
+  messageOf,
+  type AwardReads,
+} from './entity-awards.service';
 import { EntityFundsService } from './entity-funds.service';
 import { awardedTotals } from './entity-totals';
 import {
@@ -22,9 +26,6 @@ const FIGURES_KEEP_MS = 60 * 60_000;
 
 type Entities = NetworkRecords['entities'];
 type Figures = { awards: Map<string, AwardReads>; totals: NetworkTotals };
-
-const messageOf = (error: unknown) =>
-  error instanceof Error ? error.message : 'unknown error';
 
 /** The network of funding sources, entities and people (#918). */
 @Injectable()
@@ -58,26 +59,32 @@ export class NetworkViewService {
     const of = entities.map(({ id, slug }) => `${id} ${slug}`).join();
     const kept = this.kept?.of === of ? this.kept : null;
     const age = kept ? Date.now() - kept.at : Infinity;
-    if (kept && age < kept.ttl) return kept.figures;
-    const figures = this.readShared(of, entities);
-    if (age >= FIGURES_KEEP_MS) return figures;
-    figures.catch((error: unknown) =>
-      this.logger.warn(`The network keeps older figures: ${messageOf(error)}`),
-    );
+    if (age >= FIGURES_KEEP_MS) return this.readShared(of, entities);
+    if (age >= kept.ttl && this.reading?.of !== of)
+      this.readShared(of, entities).catch((error: unknown) =>
+        this.logger.warn(
+          `The network keeps older figures: ${messageOf(error)}`,
+        ),
+      );
     return kept.figures;
   }
 
   /** Requests that arrive together share one read. */
-  private readShared(of: string, entities: Entities): Promise<Figures> {
+  private async readShared(of: string, entities: Entities): Promise<Figures> {
     if (this.reading?.of === of) return this.reading.figures;
-    const figures = this.readFigures(of, entities).finally(() => {
-      if (this.reading?.figures === figures) this.reading = null;
-    });
-    this.reading = { of, figures };
-    return figures;
+    const reading = { of, figures: this.readFigures(entities) };
+    this.reading = reading;
+    try {
+      const figures = await reading.figures;
+      // A slower read of an older list must not replace the figures of the current one.
+      if (this.reading === reading) this.keep(of, figures);
+      return figures;
+    } finally {
+      if (this.reading === reading) this.reading = null;
+    }
   }
 
-  private async readFigures(of: string, entities: Entities): Promise<Figures> {
+  private async readFigures(entities: Entities): Promise<Figures> {
     const [awards, totals] = await Promise.all([
       this.entityAwards.ofMany(entities),
       this.totalsOf(entities).catch((error: unknown): NetworkTotals => {
@@ -85,16 +92,19 @@ export class NetworkViewService {
         return null;
       }),
     ]);
+    return { awards, totals };
+  }
+
+  private keep(of: string, figures: Figures) {
     const complete =
-      totals && [...awards.values()].every((a) => !a.unavailable.length);
-    const figures = { awards, totals };
+      figures.totals &&
+      [...figures.awards.values()].every((a) => !a.unavailable.length);
     this.kept = {
       of,
       at: Date.now(),
       ttl: complete ? FIGURES_TTL_MS : INCOMPLETE_TTL_MS,
       figures,
     };
-    return figures;
   }
 
   /** The totals of the directory's cards. A funding source has none. */

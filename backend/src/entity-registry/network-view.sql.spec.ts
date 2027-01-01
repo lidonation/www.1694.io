@@ -26,7 +26,7 @@ import {
   fakeChain,
   treasuryAction,
 } from './entity-awards.fixture';
-import { EntityAwardsService } from './entity-awards.service';
+import { EntityAwardsService, type AwardReads } from './entity-awards.service';
 import {
   readEntityFunds,
   type EntityFundsService,
@@ -409,6 +409,54 @@ describe.skipIf(!url)('the network of every entity', () => {
     expect(entity(view, 'anvil')).not.toHaveProperty('unavailable');
   });
 
+  it('keeps the treasury awards of the other entities when one withdrawal cannot be read', async () => {
+    const [ref] = enact(1);
+    await addEntity('unreadable');
+    await tie('ent_unreadable', ref, 'recipient');
+    const warn = vi.spyOn(Logger.prototype, 'warn').mockReturnValue();
+    const read = gateway.withdrawals;
+    const withdrawals = vi
+      .spyOn(gateway, 'withdrawals')
+      .mockImplementation((action) =>
+        `${action.tx_hash}#${action.cert_index}` === ref
+          ? Promise.reject(new Error('timed out'))
+          : read(action),
+      );
+    try {
+      const view = await service().read();
+      expect(view.sources[0]).toMatchObject({ availability: 'incomplete' });
+      expect(entity(view, 'unreadable').unavailable).toEqual([
+        'cardano-treasury',
+      ]);
+      expect(entity(view, 'txpipe')).not.toHaveProperty('unavailable');
+      expect(received(view, 'entity:txpipe')[0].source).toBe(
+        'cardano-treasury',
+      );
+    } finally {
+      withdrawals.mockRestore();
+      warn.mockRestore();
+    }
+  });
+
+  it('logs an administered withdrawal that the chain does not have', async () => {
+    const [ref] = enact(1);
+    await addEntity('runs-unknown');
+    await tie('ent_runs_unknown', ref, 'administrator');
+    chain.actions = chain.actions.filter(
+      (action) => `${action.tx_hash}#${action.cert_index}` !== ref,
+    );
+    const warn = vi.spyOn(Logger.prototype, 'warn').mockReturnValue();
+    try {
+      const view = await service().read();
+      expect(entity(view, 'runs-unknown').unavailable).toEqual([
+        'cardano-treasury',
+      ]);
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining(ref));
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
   it('reads as often for two entities as for all of them', async () => {
     const all = await db.query<{ id: string; slug: string }[]>(
       'SELECT id,slug FROM entities ORDER BY slug',
@@ -440,7 +488,13 @@ describe.skipIf(!url)('the network of every entity', () => {
       const network = service();
       await network.read();
       gateway.byIds.mockClear();
-      return { network, wait: (ms: number) => (now += ms) };
+      return {
+        network,
+        wait: (ms: number) => (now += ms),
+        /** The read behind an answer has ended, so that it cannot run into the next test. */
+        settled: () =>
+          vi.waitFor(() => expect(network['reading']).toBeNull(), 20_000),
+      };
     };
     afterEach(() => {
       vi.restoreAllMocks();
@@ -448,13 +502,14 @@ describe.skipIf(!url)('the network of every entity', () => {
     });
 
     it('answers from them for five minutes, and then reads them again behind the answer', async () => {
-      const { network, wait } = await setup();
+      const { network, wait, settled } = await setup();
       wait(5 * minute - 1);
       await network.read();
       expect(gateway.byIds).not.toHaveBeenCalled();
       wait(1);
       await network.read();
-      await vi.waitFor(() => expect(gateway.byIds).toHaveBeenCalled());
+      await settled();
+      expect(gateway.byIds).toHaveBeenCalled();
     });
 
     it('waits for new ones after an hour', async () => {
@@ -469,13 +524,12 @@ describe.skipIf(!url)('the network of every entity', () => {
     it('tries a source that was down again after a minute', async () => {
       vi.spyOn(Logger.prototype, 'warn').mockReturnValue();
       gateway.byIds.mockRejectedValue(new Error('down'));
-      const { network, wait } = await setup();
+      const { network, wait, settled } = await setup();
       gateway.byIds.mockReset();
       wait(minute);
       await network.read();
-      await vi.waitFor(async () =>
-        expect((await network.read()).sources[0].availability).toBe('read'),
-      );
+      await settled();
+      expect((await network.read()).sources[0].availability).toBe('read');
     });
 
     it('reads once for requests that arrive together', async () => {
@@ -486,6 +540,98 @@ describe.skipIf(!url)('the network of every entity', () => {
       await service().read();
       expect(calls).toBe(gateway.byIds.mock.calls.length);
       expect(first.nodes.length).toBeGreaterThan(50);
+    });
+
+    const figures = () => {
+      const reads: Array<{
+        resolve: (awards: Map<string, AwardReads>) => void;
+        reject: (error: Error) => void;
+      }> = [];
+      const ofMany = vi.fn(
+        () =>
+          new Promise<Map<string, AwardReads>>((resolve, reject) =>
+            reads.push({ resolve, reject }),
+          ),
+      );
+      let slugs = ['one'];
+      const network = new NetworkViewService(
+        {
+          query: () =>
+            Promise.resolve([
+              {
+                entities: slugs.map((slug) => ({ id: slug, slug, groups: [] })),
+                relationships: [],
+                people: [],
+              },
+            ]),
+        } as unknown as DataSource,
+        { ofMany } as unknown as EntityAwardsService,
+        {
+          read: () => Promise.reject(new Error('no figures')),
+        } as unknown as EntityFundsService,
+        { funding: vi.fn() } as unknown as CatalystProposalsService,
+      );
+      const awards = () =>
+        new Map(
+          slugs.map((slug) => [
+            slug,
+            { reads: [], administered: [], unavailable: [] },
+          ]),
+        );
+      return {
+        network,
+        ofMany,
+        reads,
+        awards,
+        list: (...now: string[]) => (slugs = now),
+      };
+    };
+
+    it('gives the awards without totals when the totals cannot be read', async () => {
+      vi.spyOn(Logger.prototype, 'warn').mockReturnValue();
+      const { network, ofMany, reads, awards } = figures();
+      const reply = network.read();
+      await vi.waitFor(() => expect(ofMany).toHaveBeenCalledOnce());
+      reads[0].resolve(awards());
+      expect(entity(await reply, 'one').awardedTotals).toBeNull();
+    });
+
+    it('does not replace the figures of the current entities with a slower read of older ones', async () => {
+      vi.spyOn(Logger.prototype, 'warn').mockReturnValue();
+      const { network, ofMany, reads, awards, list } = figures();
+      const before = network.read();
+      await vi.waitFor(() => expect(ofMany).toHaveBeenCalledTimes(1));
+      const old = awards();
+      list('one', 'two');
+      const after = network.read();
+      await vi.waitFor(() => expect(ofMany).toHaveBeenCalledTimes(2));
+      reads[1].resolve(awards());
+      await after;
+      reads[0].resolve(old);
+      await before;
+      await network.read();
+      expect(ofMany).toHaveBeenCalledTimes(2);
+    });
+
+    it('logs a failed read once, however many requests it answers from older figures', async () => {
+      let now = 1_800_000_000_000;
+      vi.spyOn(Date, 'now').mockImplementation(() => now);
+      const warn = vi.spyOn(Logger.prototype, 'warn').mockReturnValue();
+      const { network, ofMany, reads, awards } = figures();
+      const first = network.read();
+      await vi.waitFor(() => expect(ofMany).toHaveBeenCalledTimes(1));
+      reads[0].resolve(awards());
+      await first;
+      now += 10 * minute;
+      warn.mockClear();
+      await Promise.all([network.read(), network.read(), network.read()]);
+      expect(ofMany).toHaveBeenCalledTimes(2);
+      reads[1].reject(new Error('down'));
+      const kept = () =>
+        warn.mock.calls.filter(([line]) => /keeps older/.test(String(line)));
+      await vi.waitFor(() => expect(kept()).not.toHaveLength(0));
+      await new Promise(setImmediate);
+      expect(kept()).toHaveLength(1);
     });
   });
 
