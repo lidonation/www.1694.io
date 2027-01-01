@@ -288,13 +288,23 @@ A transaction is `{ "tx_hash", "at" }`, with the time in UTC. It is in both part
 
 ### Our API route
 
-`GET /analytics/treasury-before-governance` (#925) takes no parameters. It returns `source`, `treasury` and `reserves`. Each pot has its `paid`, its number of `payments` and its `entries`, newest first. No field has the sum of the pots.
+`GET /analytics/treasury-before-governance` (#925) takes no parameters. It returns `source`, `treasury` and `reserves`. `source` has the time and epoch of the newest block the gateway had read. Each pot has its `paid`, its number of `payments` and its `entries`, newest first. No field has the sum of the pots.
 
 - An entry has `id`, `epoch`, `kind`, `test`, `firstPaidAt`, `lastPaidAt`, `paid`, `recipients`, `wallets` and `transactions`. The first and last date are those of its transactions.
 - `wallets` is filled only for the nine transfers and October 2021. Other addresses are dropped before the answer is cached.
 - `purposeConfirmed`, `purpose`, `catalystFunds`, `entity`, `sources` and `sourcesReadOn` come from a confirmed label. Without one they are `false`, `null` or empty. October 2021 has `sources` and no purpose once its label is checked. The name of the reviewer is not sent.
 - The test of epoch 297 has `test: true` and is not in `paid` or `payments`.
 - An answer of the gateway is kept for one hour, because this history is closed. Labels are read on every request. A failure of the gateway gives 503 and is not kept, by us or by a browser.
+
+### The public API and the agent tool
+
+`GET /v1/treasury/before-governance` and the agent tool `get_early_treasury_payments` (#931) use the reader of the route above, so the totals are the same everywhere. Both descriptions say that these are not governance withdrawals, and that the two pots must not be added together.
+
+- **`/v1`** gives both groups with every entry and transaction. It has no wallet at all, not even those of the nine transfers and October 2021, because [no stake address leaves `/v1`](901-public-api-contract.md#stake-addresses). `payments` is the number of recipients of an entry.
+- **The tool** gives both totals and five entries of one pot, or one entry with its sources. It names no wallet either.
+- The database role of the public pods could already read `treasury_payment_labels`, for the list of MIR withdrawals (#935). #931 gives it nothing new.
+- `freshness` on `/v1` is that of the gateway's answer, which can be kept for an hour, and not of the newest block.
+- Both answer as the site does when the gateway fails: 503 on `/v1`, and an error from the tool.
 
 ### The payments of one address
 

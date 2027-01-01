@@ -3,6 +3,7 @@ import { GatewaySurveys } from 'src/action-surveys/gateway-surveys';
 import { CycleProposalsService } from 'src/actions-proposals/cycle-proposals.service';
 import { EkklesiaResultsReader } from 'src/actions-proposals/ekklesia-results.reader';
 import { SyncedProposalsReader } from 'src/actions-proposals/synced-proposals.reader';
+import { EarlyTreasuryPaymentsService } from 'src/analytics/early-treasury-payments.service';
 import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { MetadataFetcher } from 'src/drep/metadata-fetcher';
 import { FundingGroupsService } from 'src/funding-groups/funding-groups.service';
@@ -40,6 +41,7 @@ import { PublicTreasuryController } from './treasury.controller';
     FundingGroupsService,
     SyncedProposalsReader,
     EkklesiaResultsReader,
+    EarlyTreasuryPaymentsService,
     {
       provide: CycleProposalsService,
       inject: [FundingGroupsService, SyncedProposalsReader],

@@ -53,6 +53,7 @@ COPY packages/agent-tools/src/catalogue-rules.ts /packages/agent-tools/src/catal
 COPY packages/agent-tools/src/catalogue.ts /packages/agent-tools/src/catalogue.ts
 COPY packages/agent-tools/src/constitution-tools.ts /packages/agent-tools/src/constitution-tools.ts
 COPY packages/agent-tools/src/drep-tools.ts /packages/agent-tools/src/drep-tools.ts
+COPY packages/agent-tools/src/early-treasury-tool.ts /packages/agent-tools/src/early-treasury-tool.ts
 COPY packages/agent-tools/src/entity-tools.ts /packages/agent-tools/src/entity-tools.ts
 COPY packages/agent-tools/src/fields.ts /packages/agent-tools/src/fields.ts
 COPY packages/agent-tools/src/funding-group-tool.ts /packages/agent-tools/src/funding-group-tool.ts

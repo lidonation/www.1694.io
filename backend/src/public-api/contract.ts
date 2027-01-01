@@ -114,7 +114,12 @@ export const epochPoint = z
   .object({ epoch: epoch.nullable(), date: utcDate.nullable() })
   .meta({ id: 'EpochPoint', description: 'An epoch and its date in UTC.' });
 
-const day = z.iso.date().describe('Date, ISO 8601.');
+/** An entity of the registry, with its page. */
+export const entityLink = z
+  .object({ slug: z.string(), name: z.string(), url: z.string() })
+  .meta({ id: 'EntityLink' });
+
+export const day = z.iso.date().describe('Date, ISO 8601.');
 
 export const money = z
   .object({

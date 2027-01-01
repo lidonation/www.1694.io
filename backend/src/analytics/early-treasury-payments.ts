@@ -112,7 +112,8 @@ export interface WalletEarlyPayments {
 
 /** The two pots are never added together, so no field has their sum (#922, R2). */
 export interface EarlyTreasuryPayments {
-  source: { name: string; readAt: string };
+  /** `readAt` and `epoch` are those of the newest block the gateway had read. */
+  source: { name: string; readAt: string; epoch: number };
   treasury: PaymentGroup;
   reserves: PaymentGroup;
 }

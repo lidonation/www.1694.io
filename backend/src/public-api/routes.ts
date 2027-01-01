@@ -24,7 +24,10 @@ import {
   listGovernanceActionVotes,
 } from './governance-actions.routes';
 import { getSurvey, listSurveys } from './surveys.routes';
-import { listTreasuryTotals } from './treasury.routes';
+import {
+  getTreasuryBeforeGovernance,
+  listTreasuryTotals,
+} from './treasury.routes';
 
 /** Every route of `/v1`, in the order the reference shows them. */
 export const PUBLIC_ROUTES: readonly RouteDefinition[] = [
@@ -48,6 +51,7 @@ export const PUBLIC_ROUTES: readonly RouteDefinition[] = [
   listBudgetProposals,
   getBudgetProposal,
   listTreasuryTotals,
+  getTreasuryBeforeGovernance,
   listSurveys,
   getSurvey,
   describeApi,

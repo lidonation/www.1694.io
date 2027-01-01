@@ -3,6 +3,7 @@ import { getActivity, getProjectStatus } from './activity-tools';
 import { getBudgetProposal, listBudgetProposals } from './budget-tools';
 import { getCip1694History, getConstitution } from './constitution-tools';
 import { getDRep, getDRepVotes, listDReps } from './drep-tools';
+import { getEarlyTreasuryPayments } from './early-treasury-tool';
 import { getEntity, listEntities } from './entity-tools';
 import { getFundingGroup } from './funding-group-tool';
 import {
@@ -41,6 +42,7 @@ export const catalogue: readonly AgentTool[] = [
   getCip1694History,
   getActivity,
   getGovernanceStats,
+  getEarlyTreasuryPayments,
   getProjectStatus,
 ];
 
