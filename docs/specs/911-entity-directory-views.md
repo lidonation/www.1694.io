@@ -180,11 +180,12 @@ People are not in the public API (`/v1`) or in the agent tools. That needs its o
 
 ## How it is drawn
 
-Use `d3-force` for the positions, `d3-zoom` and `d3-drag` for movement, and draw SVG with React.
+Use `d3-force` for the positions, and draw SVG with React. Moving, zooming and dragging are about 100 lines of our own (`panZoom.ts` and `NetworkPicture.tsx`). This spec first chose `d3-zoom` and `d3-drag` for that. Built with them, the view added about 35 KB, over the limit below, because `d3-zoom` also loads animation and colour code that the picture does not use.
 
 | Candidate | Size, gzip | Licence | Accessibility | Result |
 | --- | --- | --- | --- | --- |
-| `d3-force` 3.0.1, `d3-zoom` 3.0.1, `d3-drag` 3.0.1 | 23 KB | ISC | SVG in the page: real text, design tokens, both themes | **Chosen** |
+| `d3-force` 3.0.1 | 5 KB | ISC | SVG in the page: real text, design tokens, both themes | **Chosen** |
+| The same with `d3-zoom` 3.0.1 and `d3-drag` 3.0.1 | 23 KB | ISC | The same | Chosen at first. Too large with our own code |
 | `react-force-graph-2d` 1.29.4 | 84 KB | MIT | Canvas: nothing to read, colours set by hand | Too large for less |
 | `@xyflow/react` 13.1.0 | 87 KB | MIT | HTML nodes with focus | Made for editing diagrams, and has no layout |
 | `sigma` 4.1.4 with `graphology` and its layout | 119 KB | MIT | WebGL canvas | Made for many thousands of nodes |
@@ -199,8 +200,8 @@ Sizes are minified bundles made with esbuild on 30 December 2026, without React.
 | --- | --- | --- |
 | `GET /entities/network`, compressed | 40 KB | 7 KB with today's data, 12 KB with 200 people. The [built reply](../implementation/918-entity-network-api.md#size-and-time) is under the limit too |
 | The same request, 95th percentile at the server | 500 ms from the saved copy, 2 s when it is built | 65 ms and 520 ms on a laptop, with the test catalogue and a stand-in for the chain. Not measured on Preview yet |
-| JavaScript added to the network view | 30 KB compressed | 23 KB |
-| JavaScript added to the cards and the table | 0 KB of drawing code | Not built |
+| JavaScript added to the network view | 30 KB compressed | 17 KB as built (#919), with the worker. `pnpm test:entity-network-bundle` keeps the limit |
+| JavaScript added to the cards and the table | 0 KB of drawing code | 0 KB as built (#919), kept by the same check |
 | Positions ready after the data arrives | 2.5 s | 2.0 s |
 | Longest block of the page | 200 ms | Drawing took 124 ms |
 | A frame while panning, 95th percentile | 40 ms | 35 ms |
