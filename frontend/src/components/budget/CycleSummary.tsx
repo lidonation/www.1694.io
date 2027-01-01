@@ -422,6 +422,27 @@ export function CycleSummaryCards({
       },
       returnedCard(c.returnedToTreasury),
     ];
+  } else if (data?.kind === 'historical-record') {
+    const { pot, paid, withdrawals } = data.cards;
+    const reserves = pot === 'reserves';
+    const paidLabel = t(reserves ? 'paidFromReserves' : 'withdrawnAmount');
+    cards = [
+      {
+        key: 'withdrawn',
+        label: paidLabel,
+        body: figure(paid, paidLabel, undefined, true),
+        failed: hasFailure(paid),
+        details: reserves && <p>{t('notInTreasury')}</p>,
+      },
+      {
+        key: 'withdrawals',
+        label: t('withdrawals'),
+        body: figure(withdrawals, t('withdrawals')),
+        failed: hasFailure(withdrawals),
+        // The reserves paid the only test, in October 2021.
+        details: reserves && <p>{t('testNotCounted')}</p>,
+      },
+    ];
   } else if (data?.kind === 'lump-sum') {
     const c = data.cards;
     const lump = c.lumpSum;
@@ -690,6 +711,8 @@ export function CycleSummaryCards({
     ];
     if (fallbackKind === 'lump-sum')
       labels = ['received', 'awards', 'distributed', 'returned'];
+    else if (fallbackKind === 'historical-record')
+      labels = ['withdrawnAmount', 'withdrawals'];
     else if (fallbackKind === 'closed-per-proposal')
       labels = ['reached', 'outcome', 'payments', 'returned'];
     cards = labels.map((key) => ({
@@ -738,7 +761,7 @@ export function CycleSummaryCards({
         data-cycle-summary-grid=""
         className={cx(
           'gap-space-4 tablet:grid-cols-2 grid min-w-0 grid-cols-1',
-          !embedded && 'desktop:grid-cols-4',
+          !embedded && cards.length > 2 && 'desktop:grid-cols-4',
         )}
       >
         {cards.map((card) => (

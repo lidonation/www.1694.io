@@ -2,6 +2,7 @@
 import { ProposalGridSkeleton } from '@/components/ui/ShapedLoader';
 import { CycleFiguresRegion } from '@/components/budget/CycleFigures';
 import type { CycleFiguresSeed } from '@/services/cycleFigures.schema';
+import { useProposalFilters } from '@/hooks/useProposalFilters';
 import { useProposalUrl } from '@/hooks/useProposalUrl';
 import { useProposalTranslations } from '@/hooks/useProposalTranslations';
 import {
@@ -12,7 +13,6 @@ import { Pagination } from '@/components/ui/Pagination';
 import {
   countsOnchainRecords,
   editProposalQuery,
-  proposalFilters,
   filterValues,
 } from '@/lib/proposalToolbar';
 import { useEffect, useRef, useState } from 'react';
@@ -36,7 +36,8 @@ import { proposalListTrail } from '@/lib/pageTrails';
 import {
   changeProposalScope,
   correctedProposalAddress,
-  dropsPollSort,
+  dropsSort,
+  isPaymentRecord,
   resolveProposalScope,
   supportsPoll,
 } from '@/lib/proposalScope';
@@ -52,6 +53,7 @@ import { ProposalCardList } from '@/components/budget/ProposalCardList';
 import { ConnectedProposalCard } from '@/components/budget/ConnectedProposalCard';
 import { Alert } from '@/components/ui/Alert';
 import axiosInstance from '@/services/axiosInstance';
+import type { CycleSummary } from '@/services/cycleSummary.types';
 import type {
   CycleProposalList,
   ProposalCardContext,
@@ -183,8 +185,12 @@ function ProposalsPage({
       key === 'group' ? menu.data?.find((g) => g.slug === value) : undefined;
     const next = changeProposalScope(effective, key, value, target);
     setNotice(
-      key === 'group' && dropsPollSort(query.sort, target)
-        ? t('incompatibleSort')
+      key === 'group' && dropsSort(query.sort, target)
+        ? t(
+            isPaymentRecord(target?.mechanism.kind)
+              ? 'sortRemoved'
+              : 'incompatibleSort',
+          )
         : '',
     );
     const targetQuery = new URLSearchParams(next);
@@ -206,9 +212,11 @@ function ProposalsPage({
         />
       );
     if (!summaryGroup || !summaryCycle) return null;
-    let fallbackKind: 'lump-sum' | 'open-per-proposal' | 'closed-per-proposal' =
-      'closed-per-proposal';
-    if (summaryGroup.fundingModel === 'lump-sum') fallbackKind = 'lump-sum';
+    let fallbackKind: CycleSummary['kind'] = 'closed-per-proposal';
+    if (isPaymentRecord(summaryGroup.mechanism.kind))
+      fallbackKind = 'historical-record';
+    else if (summaryGroup.fundingModel === 'lump-sum')
+      fallbackKind = 'lump-sum';
     else if (['open', 'not-started'].includes(summaryCycle.state))
       fallbackKind = 'open-per-proposal';
     return (
@@ -280,12 +288,16 @@ function ProposalsPage({
     address,
     effective,
   ]);
-  const filters = proposalFilters(
-    group,
-    tt('onchain'),
-    tt('linked'),
-    tt('unlinked'),
-  );
+  const filters = useProposalFilters(group);
+  const paymentRecord = isPaymentRecord(cardContext.mechanism);
+  const countLabel = (list: CycleProposalList) => {
+    if (paymentRecord) return 'withdrawalCount';
+    return list.cycleTotals.offchainOnly === undefined &&
+      countsOnchainRecords(list)
+      ? 'onchainCount'
+      : 'count';
+  };
+  const noMatches = tt(paymentRecord ? 'noWithdrawalsMatch' : 'noMatches');
   const applied = filters.flatMap((filter) => {
     const values = filterValues(query, filter.key);
     return values.length
@@ -431,21 +443,11 @@ function ProposalsPage({
                 : null}
               {!paging && !unavailable && result && (
                 <>
-                  <p>
-                    {tt(
-                      result.cycleTotals.offchainOnly === undefined &&
-                        countsOnchainRecords(result)
-                        ? 'onchainCount'
-                        : 'count',
-                      {
-                        count: result.total,
-                      },
-                    )}
-                  </p>
+                  <p>{tt(countLabel(result), { count: result.total })}</p>
                   {result.total === 0 &&
                     !noRecords &&
                     result.recordState !== 'no-cycle' &&
-                    !programme && <p>{tt('noMatches')}</p>}
+                    !programme && <p>{noMatches}</p>}
                   {result.cycleTotals.offchainOnly !== undefined && (
                     <p className="text-text-secondary">
                       {tt('offchainOnly', {
@@ -524,12 +526,18 @@ function ProposalsPage({
                 </StatePanel>
               ) : (
                 <StatePanel
-                  title={tt('noMatches')}
+                  title={noMatches}
                   actions={[
                     { children: tt('clearFilters'), onClick: clearFilters },
                   ]}
                 >
-                  <p>{tt('noMatchesBody')}</p>
+                  <p>
+                    {tt(
+                      paymentRecord
+                        ? 'noWithdrawalsMatchBody'
+                        : 'noMatchesBody',
+                    )}
+                  </p>
                   {query.search && (
                     <p>{tt('searchApplied', { search: query.search })}</p>
                   )}

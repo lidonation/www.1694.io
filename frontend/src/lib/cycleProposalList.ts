@@ -3,6 +3,7 @@ import { grantSchema, trackRecordSchema } from './grantRecord';
 import { agreementSchema } from '@/lib/agreement';
 import { entityAttributionSchema } from './entityAttribution';
 import { memberRequestSchema } from '@/lib/memberRequest';
+import { mirWithdrawalSchema, paymentLabelSchema } from './mirWithdrawal';
 import { missingFigure } from './missingFigure';
 import {
   syncedProposalId,
@@ -78,6 +79,8 @@ export const cycleProposalListSchema = z.object({
       grant: grantSchema.nullable().optional(),
       memberRequest: memberRequestSchema.nullable().optional(),
       agreement: agreementSchema.nullable().optional(),
+      mirWithdrawal: mirWithdrawalSchema.optional(),
+      paymentLabel: paymentLabelSchema.optional(),
       trackRecord: trackRecordSchema.optional(),
       title: z.string(),
       group: z.string(),

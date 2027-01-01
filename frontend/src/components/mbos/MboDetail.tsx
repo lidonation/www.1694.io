@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
+import { EarlyTreasuryLink } from '@/components/budget/EarlyTreasuryLink';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { Badge } from '@/components/ui/Badge';
 import { Link } from '@/components/ui/Link';
@@ -12,6 +13,7 @@ import { useFundingGroupCopy } from '@/hooks/useFundingGroupCopy';
 import { hostOf, recordHandoff } from '@/lib/external/recordHandoff';
 import { mboDirectoryPath, mboPageFrame, mboPath } from '@/lib/mboRoutes';
 import { mboFundingRole, type MboGroup } from '@/lib/mboGroups';
+import { isPaymentRecord } from '@/lib/proposalScope';
 import type { MboGroupDetail } from '@/lib/mboGroupDetail';
 import { MboCycleFigures, MboCycleSources } from './MboCycleFigures';
 import { mboDetailFrame, mboDetailGrid } from './MboDetailRecovery';
@@ -23,9 +25,11 @@ import { MboSourceLine } from './MboSourceLine';
 
 function Identity({
   detail,
+  ownerless,
   headingId,
 }: {
   detail: MboGroupDetail;
+  ownerless: boolean;
   headingId: string;
 }) {
   const t = useTranslations('mboDetail');
@@ -85,6 +89,7 @@ function Identity({
         headingLevel={1}
         headingRef={heading}
         logo={identity.logo}
+        ownerless={ownerless}
         name={name}
         kindLabel={kindLabel}
       />
@@ -241,10 +246,11 @@ function Sources({
 /** Figures follow the cycle the funding process selected, never the raw address. */
 function figuresScope(detail: MboGroupDetail, group?: MboGroup) {
   const funding = detail.process;
+  if (!group || funding.status !== 'published') return undefined;
+  // A record of past payments has no funding model, and still has figures.
   if (
-    !group ||
-    funding.status !== 'published' ||
-    group.fundingSummary?.state === 'not-applicable'
+    group.fundingSummary?.state === 'not-applicable' &&
+    !isPaymentRecord(funding.mechanism?.kind)
   )
     return undefined;
   const cycle = funding.cycles.find(
@@ -266,7 +272,11 @@ export function MboDetail({
   const t = useTranslations('mboRoutes');
   const shell = useTranslations('shell');
   const figures = figuresScope(detail, group);
+  const paymentRecord =
+    'mechanism' in detail.process &&
+    isPaymentRecord(detail.process.mechanism?.kind);
   const hasFunding =
+    !paymentRecord &&
     detail.process.status !== 'no-process' &&
     group?.fundingSummary?.state !== 'not-applicable';
   const headingId = useId();
@@ -280,7 +290,12 @@ export function MboDetail({
       {/* One page: below 1024 px the sources follow the content. */}
       <div className={mboDetailGrid} data-content-reveal>
         <div data-slot="main" className="gap-space-6 flex min-w-0 flex-col">
-          <Identity detail={detail} headingId={headingId} />
+          <Identity
+            detail={detail}
+            ownerless={paymentRecord}
+            headingId={headingId}
+          />
+          {paymentRecord && <EarlyTreasuryLink />}
           <Relationships detail={detail} groups={groups} />
           <MboFundingProcess detail={detail} groups={groups} />
           {figures && <MboCycleFigures {...figures} />}
@@ -302,7 +317,7 @@ export function MboDetail({
           </Link>
         </div>
         <Sources detail={detail}>
-          {figures && <MboCycleSources {...figures} />}
+          {figures && !paymentRecord && <MboCycleSources {...figures} />}
         </Sources>
       </div>
     </div>

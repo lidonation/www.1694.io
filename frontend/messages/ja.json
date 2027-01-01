@@ -3862,7 +3862,13 @@
     "action": "トレジャリーアクション",
     "awardedSentence": "{awarded} が交付されました。",
     "unavailableTitle": "概要を取得できません",
-    "unavailableBody": "概要のソースを読み込めませんでした。提案の記録は引き続き利用できます。"
+    "unavailableBody": "概要のソースを読み込めませんでした。提案の記録は引き続き利用できます。",
+    "withdrawnAmount": "引き出し額",
+    "paidFromReserves": "リザーブからの支払い",
+    "notInTreasury": "リザーブは別の資金です。この金額はトレジャリーの合計には含まれません。",
+    "withdrawals": "引き出し",
+    "testNotCounted": "テスト支払い1件は一覧にありますが、件数には含みません。",
+    "earlyTreasury": "ガバナンス以前のトレジャリー支払い"
   },
   "pulse": {
     "treasuryDonation": "トレジャリーへの寄付",
@@ -4013,7 +4019,9 @@
     "unavailableBody": "グループの記録を読み込めませんでした。再読み込みして再試行してください。",
     "closeSources": "ソースを閉じる",
     "incompatibleSort": "このグループはDRepポールを使用しないため、ポール専用の並べ替えを削除しました。",
-    "snapshotPending": "投票力のスナップショットが記録されていません。最終的なシェアは確定待ちです。"
+    "snapshotPending": "投票力のスナップショットが記録されていません。最終的なシェアは確定待ちです。",
+    "sortRemoved": "このグループは日付または金額でのみ並べ替えられるため、並べ替えを解除しました。",
+    "recordMeaning": "{cycle}は終了しており、記録は確定しています。"
   },
   "proposalToolbar": {
     "upstreamLastRead": "Intersect から毎時更新。最終取得：<date></date>。",
@@ -4039,7 +4047,9 @@
       "budget": "予算",
       "conversationRate": "会話率",
       "pollYesShare": "ポールの賛成割合",
-      "pollResponses": "ポールの回答数"
+      "pollResponses": "ポールの回答数",
+      "paidOn": "支払日",
+      "paidAmount": "支払額"
     },
     "proposals": "提案",
     "count": "{count, plural, one {#件の提案} other {#件の提案}}",
@@ -4078,7 +4088,12 @@
     "freshnessUnavailableBody": "サイクルの鮮度を確認できませんでした。",
     "groupsUnavailable": "グループの操作を利用できません",
     "groupsUnavailableBody": "グループの記録を読み込めませんでした。再読み込みして再試行してください。",
-    "countsRegion": "サイクルの件数とダウンロード"
+    "countsRegion": "サイクルの件数とダウンロード",
+    "searchWithdrawals": "引き出しを検索",
+    "searchWithdrawalsPlaceholder": "目的またはトランザクションIDで検索",
+    "withdrawalCount": "{count, plural, one {#件の引き出し} other {#件の引き出し}}",
+    "noWithdrawalsMatch": "一致する引き出しはありません",
+    "noWithdrawalsMatchBody": "適用した検索とフィルターに一致する引き出しはありません。"
   },
   "proposalCards": {
     "withdrawn": "取り下げ済み",
@@ -4130,7 +4145,33 @@
     "proposalRecord": "提案の記録",
     "actionIdentity": "{shortId} · {drepShare}",
     "recipientAddress": "受取人: {address}",
-    "noProgrammeAwards": "{group} は交付を公開していません。"
+    "noProgrammeAwards": "{group} は交付を公開していません。",
+    "withdrawal": {
+      "approved": "ジェネシスキーによる承認、ガバナンス投票なし",
+      "commissioned": "Input Outputの委託による",
+      "confirmed": "目的は確認済み",
+      "unconfirmed": "目的は未確認",
+      "date": "日付",
+      "fromReserves": "リザーブからの支払いです。トレジャリーの合計には含まれません。",
+      "names": {
+        "transfer": "送金、エポック{epoch}",
+        "round": "少額の支払い、エポック{epoch}",
+        "presale": "6つのウォレットへの支払い、エポック{epoch}"
+      },
+      "noSource": "確認した出典には、これらの支払いの目的を示すものはありませんでした。ご存じの場合はお知らせください。",
+      "notCounted": "件数には含みません。",
+      "note": "トランザクション内のメモ",
+      "notOnRecord": "記録なし",
+      "pot": "資金",
+      "treasury": "トレジャリー",
+      "reserves": "リザーブ",
+      "recipients": "受取人数",
+      "report": "調査報告書",
+      "sourceRead": "出典の確認日：<date></date>",
+      "test": "テスト",
+      "view": "引き出しを見る",
+      "viewName": "引き出しを見る：{title}"
+    }
   },
   "cycleFigures": {
     "chartsTitle": "サイクルのグラフ",
@@ -4650,6 +4691,19 @@
       "decisionTitle": "運営グループの決定",
       "decisionHow": "7名の運営グループが推奨事項を審査し、Intersectとカストディアンが実行します。",
       "decisionPassed": "運営グループの51%以上が賛成すると助成が承認されます。Phase 3の資金放出については別途投票します。"
+    },
+    "mir-withdrawals": {
+      "kindLabel": "過去の記録",
+      "description": "DRepが投票できるようになる前に、Move Instantaneous Rewards（MIR）証明書によって行われた支払いです。ジェネシスキーが承認し、ガバナンス投票は行われていません。トレジャリーからの支払いとリザーブからの支払いは分けて示しています。",
+      "decisionTitle": "ジェネシスキーによる承認、ガバナンス投票なし",
+      "decisionHow": "ガバナンス以前は、トランザクション内の証明書によってadaがトレジャリーまたはリザーブから出ていました。ジェネシスキーの保有者が署名しました。",
+      "decisionPassed": "7つのジェネシスキーのうち少なくとも5つの署名が必要でした。",
+      "filter-purpose": "目的",
+      "filter-purpose-other": "その他の確認済みの目的",
+      "filter-purpose-not-confirmed": "目的は未確認",
+      "filter-pot": "資金",
+      "filter-pot-treasury": "トレジャリー",
+      "filter-pot-reserves": "リザーブ"
     }
   },
   "analytics": {
@@ -5951,6 +6005,10 @@
       "lump-sum": {
         "title": "一括で前払い",
         "body": "1回のトレジャリーからの引き出しで、グループに前もって資金が提供されます。その後、グループ独自のプロセスで交付先が決まります。グループへの拠出は、受領者に届いた額を示すものではありません。"
+      },
+      "not-applicable": {
+        "title": "ガバナンス以前の支払い",
+        "body": "ここでこの資金に応募することはできず、投票も行われていません。これは過去の支払いの確定した記録です。"
       }
     },
     "cycle": "資金提供サイクル",
@@ -5987,7 +6045,9 @@
       "open": "{cycle} は受付中です。情報源の更新に伴い、記録が変わる場合があります。",
       "closed": "{cycle} は終了し、記録は確定しています。",
       "ongoing": "{cycle} は進行中です。情報源の更新に伴い、記録が変わる場合があります。"
-    }
+    },
+    "withdrawalRecords": "引き出しを見る",
+    "approved": "支払いの承認方法"
   },
   "entityDispute": {
     "title": "異議を申し立てる",

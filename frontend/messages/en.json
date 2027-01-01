@@ -4545,7 +4545,13 @@
     "action": "Treasury action",
     "awardedSentence": "{awarded} awarded.",
     "unavailableTitle": "Summary unavailable",
-    "unavailableBody": "The summary source could not be loaded. Proposal records remain available."
+    "unavailableBody": "The summary source could not be loaded. Proposal records remain available.",
+    "withdrawnAmount": "Amount withdrawn",
+    "paidFromReserves": "Paid from the reserves",
+    "notInTreasury": "The reserves are a separate pot. This amount is in no treasury total.",
+    "withdrawals": "Withdrawals",
+    "testNotCounted": "One test payment is listed and not counted.",
+    "earlyTreasury": "Treasury payments before governance"
   },
   "proposalFrame": {
     "home": "Home",
@@ -4583,7 +4589,9 @@
     "unavailableBody": "The group record could not be loaded. Please reload to retry.",
     "closeSources": "Close sources",
     "incompatibleSort": "The poll-only sort was removed because this group does not use a DRep poll.",
-    "snapshotPending": "The voting-power snapshot has not been recorded. Final shares are pending."
+    "snapshotPending": "The voting-power snapshot has not been recorded. Final shares are pending.",
+    "sortRemoved": "The sort was removed because this group can only be sorted by date or amount.",
+    "recordMeaning": "{cycle} is closed and its record is final."
   },
   "proposalToolbar": {
     "upstreamLastRead": "Updated hourly from Intersect. Last read: <date></date>.",
@@ -4609,7 +4617,9 @@
       "budget": "Budget",
       "conversationRate": "Conversation rate",
       "pollYesShare": "Poll yes share",
-      "pollResponses": "Poll responses"
+      "pollResponses": "Poll responses",
+      "paidOn": "Date paid",
+      "paidAmount": "Amount paid"
     },
     "proposals": "Proposals",
     "count": "{count, plural, one {# proposal} other {# proposals}}",
@@ -4648,7 +4658,12 @@
     "freshnessUnavailableBody": "The cycle’s freshness could not be checked.",
     "groupsUnavailable": "Group controls unavailable",
     "groupsUnavailableBody": "The group record could not be loaded. Please reload to retry.",
-    "countsRegion": "Cycle counts and download"
+    "countsRegion": "Cycle counts and download",
+    "searchWithdrawals": "Search withdrawals",
+    "searchWithdrawalsPlaceholder": "Search by purpose or transaction ID",
+    "withdrawalCount": "{count, plural, one {# withdrawal} other {# withdrawals}}",
+    "noWithdrawalsMatch": "No withdrawals match",
+    "noWithdrawalsMatchBody": "No withdrawals match the search and filters applied."
   },
   "proposalCards": {
     "withdrawn": "Withdrawn",
@@ -4700,7 +4715,33 @@
     "proposalRecord": "Proposal record",
     "actionIdentity": "{shortId} · {drepShare}",
     "recipientAddress": "Recipient: {address}",
-    "noProgrammeAwards": "{group} has published no awards."
+    "noProgrammeAwards": "{group} has published no awards.",
+    "withdrawal": {
+      "approved": "Approved by genesis keys, no governance vote",
+      "commissioned": "Commissioned by Input Output",
+      "confirmed": "Purpose confirmed",
+      "unconfirmed": "Purpose not confirmed",
+      "date": "Date",
+      "fromReserves": "Paid from the reserves. It is in no treasury total.",
+      "names": {
+        "transfer": "Transfer, epoch {epoch}",
+        "round": "Small payments, epoch {epoch}",
+        "presale": "Payments to six wallets, epoch {epoch}"
+      },
+      "noSource": "No source that we checked says what these payments were for. Do you know one? Tell us.",
+      "notCounted": "It is not counted.",
+      "note": "Note in the transaction",
+      "notOnRecord": "Not on record",
+      "pot": "Pot",
+      "treasury": "Treasury",
+      "reserves": "Reserves",
+      "recipients": "Recipients",
+      "report": "Investigation report",
+      "sourceRead": "Source read on <date></date>",
+      "test": "Test",
+      "view": "View withdrawal",
+      "viewName": "View withdrawal: {title}"
+    }
   },
   "cycleFigures": {
     "chartsTitle": "Cycle charts",
@@ -5220,6 +5261,19 @@
       "decisionTitle": "Operating Group decision",
       "decisionHow": "A seven-member Operating Group reviews recommendations; Intersect and the custodian execute.",
       "decisionPassed": "A grant passes when at least 51% of the Operating Group votes yes. Releasing Phase 3 needs its own vote."
+    },
+    "mir-withdrawals": {
+      "kindLabel": "Historical record",
+      "description": "Payments made with Move Instantaneous Rewards (MIR) certificates, before DReps could vote. Genesis keys approved them, with no governance vote. Payments from the treasury and from the reserves are kept apart.",
+      "decisionTitle": "Approved by genesis keys, no governance vote",
+      "decisionHow": "Before governance, ada left the treasury or the reserves with a certificate in a transaction. Holders of the genesis keys signed it.",
+      "decisionPassed": "At least five of the seven genesis keys had to sign.",
+      "filter-purpose": "Purpose",
+      "filter-purpose-other": "Other confirmed purpose",
+      "filter-purpose-not-confirmed": "Purpose not confirmed",
+      "filter-pot": "Pot",
+      "filter-pot-treasury": "Treasury",
+      "filter-pot-reserves": "Reserves"
     }
   },
   "entityParts": {
@@ -5951,6 +6005,10 @@
       "lump-sum": {
         "title": "Lump sum up front",
         "body": "One treasury withdrawal funds the group up front. Its own process then decides awards. A release to the group does not show what reached recipients."
+      },
+      "not-applicable": {
+        "title": "Payments made before governance",
+        "body": "Nobody could apply for this money here, and nobody voted on it. This is a closed record of past payments."
       }
     },
     "cycle": "Funding cycle",
@@ -5987,7 +6045,9 @@
       "open": "{cycle} is open. Its record may change as sources are updated.",
       "closed": "{cycle} is closed and its record is final.",
       "ongoing": "{cycle} is ongoing. Its record may change as sources are updated."
-    }
+    },
+    "withdrawalRecords": "View withdrawals",
+    "approved": "How the payments were approved"
   },
   "entityDispute": {
     "title": "Raise a dispute",

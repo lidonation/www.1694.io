@@ -128,14 +128,14 @@ export const proposalFundingGroupsSchema = z
       .transform(({ entries }) => entries),
   ])
   .transform((groups) =>
-    groups.filter(
-      (g): g is z.infer<typeof fundingGroupSchema> =>
-        g.fundingModel !== 'not-applicable',
-    ),
+    groups.filter((g): g is FundingGroup => g.mechanism !== null),
   );
 export const fundingCycleSchema = z.object({
   mandateAction: mandateActionField.optional(),
-  group: fundingGroupSchema.omit({ cycles: true, defaultCycle: true }),
+  group: z.union([
+    fundingGroupSchema.omit({ cycles: true, defaultCycle: true }),
+    historicalGroupSchema.omit({ cycles: true, defaultCycle: true }),
+  ]),
   cycle: z.object({
     slug: text,
     label: text,
@@ -177,7 +177,8 @@ export const fundingCycleSchema = z.object({
     sources: z.array(source),
   }),
 });
-export type FundingGroup = z.infer<typeof fundingGroupSchema>;
+export type FundingGroup =
+  z.infer<typeof fundingGroupSchema> | z.infer<typeof historicalGroupSchema>;
 export type FundingCycle = z.infer<typeof fundingCycleSchema>['cycle'];
 export type ProposalFrameSeed = {
   query: string;

@@ -11,6 +11,13 @@ const shared = new Set([
   'onchain',
 ]);
 
+/** Payments from before governance: a closed record, with no vote and no governance action. */
+export function isPaymentRecord(kind: string | undefined) {
+  return kind === 'genesis-keys';
+}
+/** What such a record can be sorted by. The date comes first, as for every group. */
+export const recordSorts = ['updatedAt', 'budget'];
+
 // Poll-only sorts are rejected by the list API outside DRep-poll groups.
 const pollSorts = new Set(['pollYesShare', 'pollResponses']);
 
@@ -22,11 +29,13 @@ export function supportsPoll(group?: { mechanism?: { kind: string } }) {
   return isPollMechanism(group?.mechanism?.kind);
 }
 
-/** True when moving to `group` must drop the current poll-only `sort`. */
-export function dropsPollSort(
+/** True when `group` cannot be sorted by the current `sort`, so moving to it must drop that. */
+export function dropsSort(
   sort: string | null | undefined,
   group?: { mechanism?: { kind: string } },
 ) {
+  if (isPaymentRecord(group?.mechanism?.kind))
+    return Boolean(sort) && !recordSorts.includes(sort!);
   return pollSorts.has(sort ?? '') && !supportsPoll(group);
 }
 
@@ -53,7 +62,8 @@ export function changeProposalScope(
   else next.delete(key);
   if (key !== 'page') next.delete('page');
   if (key === 'group') {
-    if (dropsPollSort(next.get('sort'), target)) next.delete('sort');
+    if (dropsSort(next.get('sort'), target)) next.delete('sort');
+    if (isPaymentRecord(target?.mechanism.kind)) next.delete('onchain');
     if (target?.defaultCycle) next.set('cycle', target.defaultCycle);
     else next.delete('cycle');
     for (const name of [...next.keys()])

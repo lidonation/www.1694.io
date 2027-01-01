@@ -1,9 +1,10 @@
 import type { CycleProposalList } from './cycleProposalList';
 import type { FundingGroup } from './fundingGroups';
-import { supportsPoll } from './proposalScope';
+import { isPaymentRecord, recordSorts, supportsPoll } from './proposalScope';
 
 export type ProposalFilter = FundingGroup['filters'][number];
-export type FundingToolbarGroup = Pick<FundingGroup, 'filters' | 'mechanism'>;
+export type FundingToolbarGroup = Pick<FundingGroup, 'filters' | 'mechanism'> &
+  Partial<Pick<FundingGroup, 'slug'>>;
 
 /** Applies toolbar edits to an address. Every edit returns to page 1 unless it sets a valid page. */
 export function editProposalQuery(
@@ -33,6 +34,7 @@ export function proposalFilters(
   linked: string,
   unlinked: string,
 ): ProposalFilter[] {
+  if (group && isPaymentRecord(group.mechanism.kind)) return group.filters;
   return [
     {
       key: 'onchain',
@@ -47,6 +49,7 @@ export function proposalFilters(
 }
 
 export function proposalSorts(group?: Pick<FundingGroup, 'mechanism'>) {
+  if (isPaymentRecord(group?.mechanism.kind)) return recordSorts;
   return [
     'updatedAt',
     'alphabetical',

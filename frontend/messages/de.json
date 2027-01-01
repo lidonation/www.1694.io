@@ -3862,7 +3862,13 @@
     "action": "Treasury-Aktion",
     "awardedSentence": "{awarded} bewilligt.",
     "unavailableTitle": "Übersicht nicht verfügbar",
-    "unavailableBody": "Die Quelle der Übersicht konnte nicht geladen werden. Die Vorschlagsdaten bleiben verfügbar."
+    "unavailableBody": "Die Quelle der Übersicht konnte nicht geladen werden. Die Vorschlagsdaten bleiben verfügbar.",
+    "withdrawnAmount": "Ausgezahlter Betrag",
+    "paidFromReserves": "Aus den Reserven bezahlt",
+    "notInTreasury": "Die Reserven sind ein eigener Topf. Dieser Betrag ist in keiner Treasury-Summe enthalten.",
+    "withdrawals": "Auszahlungen",
+    "testNotCounted": "Eine Testzahlung ist aufgeführt, aber nicht mitgezählt.",
+    "earlyTreasury": "Treasury-Zahlungen vor der Governance"
   },
   "pulse": {
     "treasuryDonation": "Spende an die Schatzkammer",
@@ -4013,7 +4019,9 @@
     "unavailableBody": "Der Gruppeneintrag konnte nicht geladen werden. Bitte neu laden und erneut versuchen.",
     "closeSources": "Quellen schließen",
     "incompatibleSort": "Die Sortierung nur nach Umfrage wurde entfernt, da diese Gruppe keine DRep-Umfrage verwendet.",
-    "snapshotPending": "Der Snapshot der Stimmkraft wurde noch nicht erfasst. Die endgültigen Anteile stehen noch aus."
+    "snapshotPending": "Der Snapshot der Stimmkraft wurde noch nicht erfasst. Die endgültigen Anteile stehen noch aus.",
+    "sortRemoved": "Die Sortierung wurde entfernt, da diese Gruppe nur nach Datum oder Betrag sortiert werden kann.",
+    "recordMeaning": "{cycle} ist abgeschlossen und die Aufzeichnung ist endgültig."
   },
   "proposalToolbar": {
     "upstreamLastRead": "Stündlich von Intersect aktualisiert. Zuletzt gelesen: <date></date>.",
@@ -4039,7 +4047,9 @@
       "budget": "Haushalt",
       "conversationRate": "Gesprächsquote",
       "pollYesShare": "Ja-Anteil der Umfrage",
-      "pollResponses": "Umfrageantworten"
+      "pollResponses": "Umfrageantworten",
+      "paidOn": "Zahlungsdatum",
+      "paidAmount": "Gezahlter Betrag"
     },
     "proposals": "Vorschläge",
     "count": "{count, plural, one {# Vorschlag} other {# Vorschläge}}",
@@ -4078,7 +4088,12 @@
     "freshnessUnavailableBody": "Die Aktualität des Zyklus konnte nicht geprüft werden.",
     "groupsUnavailable": "Gruppensteuerung nicht verfügbar",
     "groupsUnavailableBody": "Der Gruppeneintrag konnte nicht geladen werden. Bitte neu laden und erneut versuchen.",
-    "countsRegion": "Zyklusanzahlen und Download"
+    "countsRegion": "Zyklusanzahlen und Download",
+    "searchWithdrawals": "Auszahlungen suchen",
+    "searchWithdrawalsPlaceholder": "Nach Zweck oder Transaktions-ID suchen",
+    "withdrawalCount": "{count, plural, one {# Auszahlung} other {# Auszahlungen}}",
+    "noWithdrawalsMatch": "Keine passenden Auszahlungen",
+    "noWithdrawalsMatchBody": "Keine Auszahlung entspricht der Suche und den angewendeten Filtern."
   },
   "proposalCards": {
     "withdrawn": "Zurückgezogen",
@@ -4130,7 +4145,33 @@
     "proposalRecord": "Vorschlagseintrag",
     "actionIdentity": "{shortId} · {drepShare}",
     "recipientAddress": "Empfänger: {address}",
-    "noProgrammeAwards": "{group} hat keine Bewilligungen veröffentlicht."
+    "noProgrammeAwards": "{group} hat keine Bewilligungen veröffentlicht.",
+    "withdrawal": {
+      "approved": "Durch Genesis-Schlüssel genehmigt, keine Governance-Abstimmung",
+      "commissioned": "Im Auftrag von Input Output",
+      "confirmed": "Zweck bestätigt",
+      "unconfirmed": "Zweck nicht bestätigt",
+      "date": "Datum",
+      "fromReserves": "Aus den Reserven bezahlt. In keiner Treasury-Summe enthalten.",
+      "names": {
+        "transfer": "Überweisung, Epoche {epoch}",
+        "round": "Kleine Zahlungen, Epoche {epoch}",
+        "presale": "Zahlungen an sechs Wallets, Epoche {epoch}"
+      },
+      "noSource": "Keine der von uns geprüften Quellen sagt, wofür diese Zahlungen waren. Kennen Sie eine? Sagen Sie es uns.",
+      "notCounted": "Sie wird nicht mitgezählt.",
+      "note": "Notiz in der Transaktion",
+      "notOnRecord": "Nicht verzeichnet",
+      "pot": "Topf",
+      "treasury": "Cardano-Treasury",
+      "reserves": "Reserven",
+      "recipients": "Empfänger",
+      "report": "Untersuchungsbericht",
+      "sourceRead": "Quelle gelesen am <date></date>",
+      "test": "Testzahlung",
+      "view": "Auszahlung ansehen",
+      "viewName": "Auszahlung ansehen: {title}"
+    }
   },
   "cycleFigures": {
     "chartsTitle": "Diagramme zum Zyklus",
@@ -4650,6 +4691,19 @@
       "decisionTitle": "Entscheidung der Operating Group",
       "decisionHow": "Eine siebenköpfige Operating Group prüft die Empfehlungen; Intersect und die Verwahrstelle setzen sie um.",
       "decisionPassed": "Eine Förderung ist angenommen, wenn mindestens 51 % der Operating Group mit Ja stimmen. Über die Freigabe von Phase 3 stimmt die Gruppe gesondert ab."
+    },
+    "mir-withdrawals": {
+      "kindLabel": "Historische Aufzeichnung",
+      "description": "Zahlungen mit Zertifikaten vom Typ Move Instantaneous Rewards (MIR), bevor DReps abstimmen konnten. Genesis-Schlüssel genehmigten sie, ohne Governance-Abstimmung. Zahlungen aus der Treasury und aus den Reserven werden getrennt aufgeführt.",
+      "decisionTitle": "Durch Genesis-Schlüssel genehmigt, keine Governance-Abstimmung",
+      "decisionHow": "Vor der Governance verließ ada die Treasury oder die Reserven mit einem Zertifikat in einer Transaktion. Die Inhaber der Genesis-Schlüssel signierten es.",
+      "decisionPassed": "Mindestens fünf der sieben Genesis-Schlüssel mussten signieren.",
+      "filter-purpose": "Zweck",
+      "filter-purpose-other": "Anderer bestätigter Zweck",
+      "filter-purpose-not-confirmed": "Zweck nicht bestätigt",
+      "filter-pot": "Topf",
+      "filter-pot-treasury": "Cardano-Treasury",
+      "filter-pot-reserves": "Reserven"
     }
   },
   "analytics": {
@@ -5951,6 +6005,10 @@
       "lump-sum": {
         "title": "Pauschalbetrag vorab",
         "body": "Eine Auszahlung aus der Treasury finanziert die Gruppe vorab. Danach entscheidet ihr eigener Prozess über Vergaben. Eine Freigabe an die Gruppe zeigt nicht, was bei den Empfängern angekommen ist."
+      },
+      "not-applicable": {
+        "title": "Zahlungen vor der Governance",
+        "body": "Für dieses Geld konnte sich hier niemand bewerben, und niemand hat darüber abgestimmt. Dies ist eine abgeschlossene Aufzeichnung vergangener Zahlungen."
       }
     },
     "cycle": "Finanzierungszyklus",
@@ -5987,7 +6045,9 @@
       "open": "{cycle} ist offen. Der Eintrag kann sich ändern, wenn Quellen aktualisiert werden.",
       "closed": "{cycle} ist geschlossen und der Eintrag ist endgültig.",
       "ongoing": "{cycle} läuft. Der Eintrag kann sich ändern, wenn Quellen aktualisiert werden."
-    }
+    },
+    "withdrawalRecords": "Auszahlungen ansehen",
+    "approved": "Wie die Zahlungen genehmigt wurden"
   },
   "entityDispute": {
     "title": "Einen Einwand melden",
