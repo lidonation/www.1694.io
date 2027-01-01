@@ -31,17 +31,22 @@ export type EntitySortDirection = (typeof entitySortDirections)[number];
 /** Currencies in the data besides ada, which is the unwritten default. */
 export const entityCurrencies = ['USDM', 'USD'] as const;
 
+const entityViews = ['table', 'network'] as const;
+export const networkShows = ['picture', 'list'] as const;
+
 export type EntityDirectoryState = {
   /** Cards when absent. */
-  view?: 'table';
+  view?: (typeof entityViews)[number];
   q: string;
   kind?: (typeof entityKinds)[number];
   profile?: 'claimed' | 'unclaimed';
   sort?: Exclude<EntitySort, typeof defaultEntitySort>;
   /** Table only, and only when it is not the usual direction of the sort. */
   dir?: EntitySortDirection;
-  /** Table only: the one currency that Awarded and Paid out are sorted by. */
+  /** The one currency that sorts the table's amounts, or sizes the network's nodes. */
   currency?: (typeof entityCurrencies)[number];
+  /** Network only: a picture when absent, or a list on a phone. */
+  show?: (typeof networkShows)[number];
   page: number;
 };
 
@@ -81,6 +86,7 @@ function sortFor(
   view: EntityDirectoryState['view'],
   sort: string | undefined,
 ): EntityDirectoryState['sort'] {
+  if (view === 'network') return undefined;
   const known = oneOf(view ? entityTableSorts : entitySorts, sort ?? '');
   return known === defaultEntitySort ? undefined : known;
 }
@@ -89,7 +95,7 @@ export function parseEntityDirectory(params: URLSearchParams) {
   const state: EntityDirectoryState = { q: '', page: 1 };
   const dropped = new Set<string>();
   // The other settings depend on the view, wherever it stands in the address.
-  if (params.get('view') === 'table') state.view = 'table';
+  state.view = oneOf(entityViews, params.get('view') ?? '');
   let dir: EntitySortDirection | undefined;
   for (const key of new Set(params.keys())) {
     const values = params.getAll(key);
@@ -120,7 +126,10 @@ export function parseEntityDirectory(params: URLSearchParams) {
         if (!state.sort) dropped.add(key);
         break;
       case 'dir':
-        dir = state.view ? oneOf(entitySortDirections, value) : undefined;
+        dir =
+          state.view === 'table'
+            ? oneOf(entitySortDirections, value)
+            : undefined;
         if (!dir) dropped.add(key);
         break;
       case 'currency':
@@ -129,9 +138,15 @@ export function parseEntityDirectory(params: URLSearchParams) {
           : undefined;
         if (!state.currency) dropped.add(key);
         break;
+      case 'show':
+        state.show =
+          state.view === 'network' ? oneOf(networkShows, value) : undefined;
+        if (!state.show) dropped.add(key);
+        break;
       case 'page': {
         const page = Number(value);
         if (
+          state.view !== 'network' &&
           /^[1-9][0-9]*$/.test(value) &&
           isEntityPage(page, entityPageSize(state))
         )
@@ -160,15 +175,17 @@ export function entityDirectoryQuery(state: EntityDirectoryState) {
   if (state.profile) params.set('profile', state.profile);
   const sort = sortFor(state.view, state.sort);
   if (sort) params.set('sort', sort);
-  if (state.view) {
+  if (state.view === 'table') {
     const { dir } = entityOrder(
       sort ?? defaultEntitySort,
       entitySortDirection(state),
     );
     if (dir) params.set('dir', dir);
-    if (state.currency) params.set('currency', state.currency);
   }
-  if (state.page > 1 && isEntityPage(state.page, entityPageSize(state)))
+  if (state.view && state.currency) params.set('currency', state.currency);
+  if (state.view === 'network') {
+    if (state.show) params.set('show', state.show);
+  } else if (state.page > 1 && isEntityPage(state.page, entityPageSize(state)))
     params.set('page', String(state.page));
   return params.toString();
 }
@@ -176,7 +193,7 @@ export function entityDirectoryQuery(state: EntityDirectoryState) {
 /** What the API is asked for. It has no views, only a page length and its own sorts. */
 export function entityApiQuery(state: EntityDirectoryState) {
   const params = new URLSearchParams(entityDirectoryQuery(state));
-  if (state.view) {
+  if (state.view === 'table') {
     params.delete('view');
     params.set('limit', String(entityTablePageSize));
     // The column shows off-chain proposals; `proposals` also counts governance actions.
@@ -200,7 +217,7 @@ export function onlyReordered(from: string, to: string) {
     const { state } = parseEntityDirectory(new URLSearchParams(query));
     const { sort, dir, currency, ...rest } = state;
     return {
-      table: Boolean(state.view),
+      table: state.view === 'table',
       order: [sort, dir, currency].join(),
       entities: entityDirectoryQuery({ ...rest, page: 1 }),
     };

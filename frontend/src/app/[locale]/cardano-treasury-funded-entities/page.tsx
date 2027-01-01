@@ -57,7 +57,11 @@ async function Results({ params, searchParams }: Props) {
   if (!isLocale(locale)) notFound();
   const t = await getTranslations({ locale, namespace: 'entityDirectory' });
   const { state } = await directoryState(searchParams);
-  const initialData = await getEntitiesPage(state).catch(() => undefined);
+  // The network has its own request, which its own code makes in the browser.
+  const initialData =
+    state.view === 'network'
+      ? undefined
+      : await getEntitiesPage(state).catch(() => undefined);
   return (
     <>
       <WebpageJsonLd

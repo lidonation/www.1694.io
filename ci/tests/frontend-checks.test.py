@@ -102,6 +102,7 @@ class FrontendChecks(unittest.TestCase):
             'pnpm --dir frontend typecheck',
             'pnpm --dir frontend test:notification-bundle',
             'pnpm --dir frontend test:agent-tools-bundle',
+            'pnpm --dir frontend test:entity-network-bundle',
         ])
         self.assertEqual(self.manifest['scripts']['lint'], 'eslint .')
         self.assertEqual(self.manifest['scripts']['typecheck'],
@@ -140,7 +141,8 @@ class FrontendChecks(unittest.TestCase):
     def test_script_propagates_each_failure_without_running_later_checks(self):
         script = self.job.get('script', [])
         expected = ['npm', 'install', 'format', 'lint', 'typecheck',
-                    'test:notification-bundle', 'test:agent-tools-bundle']
+                    'test:notification-bundle', 'test:agent-tools-bundle',
+                    'test:entity-network-bundle']
         self.assertEqual(len(script), len(expected))
         with tempfile.TemporaryDirectory() as tmp:
             work = Path(tmp)

@@ -5407,7 +5407,8 @@
     "view": {
       "label": "Ansicht",
       "cards": "Karten",
-      "table": "Tabelle"
+      "table": "Tabelle",
+      "network": "Netzwerk"
     },
     "table": {
       "columns": {
@@ -5463,6 +5464,72 @@
       "unreadBody": "Die Bewilligungen aus {count, plural, one {dieser Quelle} other {diesen Quellen}} fehlen. Die anderen Finanzierungsquellen sind vollständig.",
       "catalystRead": "Die Förderungen von Project Catalyst stammen aus unserer gespeicherten Kopie, gelesen am {date}.",
       "sortedIn": "Bewilligte und ausgezahlte Beträge sind nach {currency} sortiert."
+    },
+    "network": {
+      "loading": "Netzwerk wird geladen…",
+      "summary": "{entities, plural, one {# Organisation} other {# Organisationen}} · {funders, plural, one {# Finanzierungsquelle} other {# Finanzierungsquellen}} · {people, plural, one {# Person} other {# Personen}}",
+      "show": "Anzeigen als",
+      "picture": "Bild",
+      "list": "Liste",
+      "sizeBy": "Größe nach",
+      "ada": "Ada",
+      "listLead": "Alle Knoten und Verbindungen des Bildes, nach Finanzierungsquelle gruppiert.",
+      "pictureName": "Netzwerkbild: {entities, plural, one {# Organisation} other {# Organisationen}}, {funders, plural, one {# Finanzierungsquelle} other {# Finanzierungsquellen}} und {people, plural, one {# Person} other {# Personen}}, verbunden durch {links, plural, one {# Verbindung} other {# Verbindungen}}. Die Liste enthält dieselben Angaben. Mit den Pfeiltasten lässt sich das Bild verschieben, mit Plus und Minus zoomen, und 0 führt zum Anfang zurück.",
+      "pictureErrorTitle": "Das Bild konnte nicht gezeichnet werden",
+      "pictureErrorBody": "Die Liste enthält dieselben Angaben. Ein erneuter Versuch ist auch möglich.",
+      "zoomIn": "Vergrößern",
+      "zoomOut": "Verkleinern",
+      "toStart": "Zurück zum Anfang",
+      "moveHint": "Zum Verschieben das Bild ziehen. Zum Zoomen die Schaltflächen nutzen oder mit gedrückter Strg- oder ⌘-Taste scrollen. Auf einem Touchscreen zwei Finger verwenden.",
+      "legend": {
+        "title": "Was die Formen und Linien bedeuten",
+        "funder": "Finanzierungsquelle",
+        "entity": "Organisation, Größe nach {currency, select, ADA {Ada} other {{currency}}}",
+        "ring": "{currency, select, ADA {Kein Ada-Betrag verzeichnet} other {Kein {currency}-Betrag verzeichnet}}",
+        "person": "Person mit öffentlicher Rolle",
+        "received": "Erhielt Förderungen",
+        "administered": "Verwaltet Förderungen für andere",
+        "related": "Verbundene Organisationen",
+        "role": "Öffentliche Rolle",
+        "note": "Gleiche Größe in zwei Währungen bedeutet nicht gleichen Wert."
+      },
+      "unlinkedTitle": "{count, plural, one {Für # Organisation} other {Für # Organisationen}} ist keine Förderung oder Verbindung verzeichnet",
+      "unlinkedBody": "Sie haben Mittel beantragt oder werden in einem Eintrag genannt, aber nichts belegt, dass sie gefördert wurden.",
+      "showAll": "Alle {count, number} anzeigen",
+      "showFewer": "Weniger anzeigen",
+      "unreadBody": "{count, plural, one {Ihre Förderungen fehlen} other {Die Förderungen dieser Quellen fehlen}}{entities, plural, =0 {} one {, und # Organisation ohne andere Verbindung ist nicht gezeichnet} other {, und # Organisationen ohne andere Verbindung sind nicht gezeichnet}}. Alles aus den anderen Finanzierungsquellen ist vollständig.",
+      "incompleteTitle": "{sources}: nicht vollständig lesbar",
+      "incompleteBody": "Einige Förderungen können fehlen. Die betroffenen Organisationen haben möglicherweise mehr Mittel erhalten, als hier steht.",
+      "groups": {
+        "funded": "{count, number} gefördert",
+        "administer": "{count, plural, one {# verwaltet Förderungen} other {# verwalten Förderungen}}",
+        "none": "Hier ist keine Förderung verzeichnet",
+        "unread": "Gerade nicht lesbar",
+        "related": "Verbundene Organisationen",
+        "relatedCount": "{count, plural, one {# Verbindung} other {# Verbindungen}}",
+        "people": "Personen",
+        "peopleCount": "{people, plural, one {# Person} other {# Personen}}, {roles, plural, one {# öffentliche Rolle} other {# öffentliche Rollen}}",
+        "unlinked": "Keine Förderung oder Verbindung verzeichnet",
+        "unreadEntities": "Nicht gezeichnet, weil eine Finanzierungsquelle nicht lesbar war",
+        "entityCount": "{count, plural, one {# Organisation} other {# Organisationen}}"
+      },
+      "received": "{count, plural, one {Erhielt # Förderung} other {Erhielt # Förderungen}}",
+      "administers": "{count, plural, one {Verwaltet # Förderung für andere} other {Verwaltet # Förderungen für andere}}",
+      "paidToOthers": "An andere ausgezahlt",
+      "splitNotPublished": "Aufteilung nicht veröffentlicht",
+      "relations": {
+        "investor": "<from></from> hat in <to></to> investiert",
+        "subcontractor": "<from></from> ist Unterauftragnehmer von <to></to>",
+        "parent": "<from></from> ist die Muttergesellschaft von <to></to>",
+        "member": "<from></from> ist Mitglied von <to></to>"
+      },
+      "roles": {
+        "founder": "Gründungsmitglied von <to></to>",
+        "executive_lead": "Geschäftsleitung von <to></to>",
+        "board_member": "Vorstandsmitglied von <to></to>",
+        "proposal_lead": "Leitet einen Antrag für <to></to>"
+      },
+      "source": "Quelle: {host}"
     }
   },
   "entityProfile": {

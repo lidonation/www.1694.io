@@ -12,6 +12,7 @@ import { StatePanel } from '@/components/ui/StatePanel';
 import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
+import { raisedPanel } from '@/components/ui/classes';
 import {
   LoadingPlaceholder,
   Skeleton,
@@ -41,6 +42,7 @@ import { EntityTable } from './EntityTable';
 import { entityReference } from './entityReference';
 import { useEntityDate } from './useEntityDate';
 import type { EntityCardFigure } from './entity.types';
+import type { LoadedNetwork } from './network/loadNetwork';
 
 const grid =
   'gap-space-5 grid min-w-0 grid-cols-1 md:grid-cols-2 lg:grid-cols-3 2xl:grid-cols-4';
@@ -129,7 +131,8 @@ function EntitySearch({
 
 export function EntityDirectory({
   state,
-  data,
+  data: page,
+  network,
   loading,
   reordering = false,
   failed,
@@ -139,6 +142,8 @@ export function EntityDirectory({
 }: {
   state: EntityDirectoryState;
   data?: EntitiesPage;
+  /** Only in the network view, which has its own request and loads its own code. */
+  network?: LoadedNetwork;
   loading: boolean;
   /** The table still shows its rows in the order before the last sort. */
   reordering?: boolean;
@@ -156,13 +161,17 @@ export function EntityDirectory({
   const sourceName = useSourceName();
   const formatDate = useEntityDate();
   const table = state.view === 'table';
+  const isNetwork = state.view === 'network';
+  const data = isNetwork ? undefined : page;
+  const shown = isNetwork
+    ? network?.filterNetwork(network.view, state, sourceName)
+    : undefined;
+  // In the network, a currency changes sizes and leaves every entity in.
   const active = Boolean(
     state.q ||
     state.kind ||
     state.profile ||
-    state.sort ||
-    state.dir ||
-    state.currency,
+    (!isNetwork && (state.sort || state.dir || state.currency)),
   );
   const reset = () =>
     onChange({
@@ -171,10 +180,12 @@ export function EntityDirectory({
       profile: undefined,
       sort: undefined,
       dir: undefined,
-      currency: undefined,
+      currency: isNetwork ? state.currency : undefined,
       page: 1,
     });
-  const unavailable = failed && !data;
+  const unavailable = failed && !data && !shown;
+  const noEntities = data?.totalEntities === 0 || shown?.count.of === 0;
+  const noMatch = data ? data.totalItems === 0 : Boolean(shown?.empty);
   const unread = table && data ? unreadSources(data.data) : [];
   const sort = entityDirectorySort(state);
   const read = data?.readAt
@@ -226,7 +237,7 @@ export function EntityDirectory({
           })
         }
       />
-      {table ? (
+      {isNetwork ? null : table ? (
         // From 768 px the column headers sort.
         <div className="md:hidden">
           <SelectButton
@@ -291,6 +302,14 @@ export function EntityDirectory({
           >
             {reordering && t('loading')}
             {!loading &&
+              shown &&
+              (active
+                ? t('filteredCount', {
+                    count: shown.count.entities,
+                    total: shown.count.of,
+                  })
+                : t('network.summary', shown.count))}
+            {!loading &&
               !reordering &&
               !unavailable &&
               data &&
@@ -301,16 +320,17 @@ export function EntityDirectory({
                   })
                 : t('count', { count: data.totalItems }))}
           </p>
-          {!unavailable && (
+          {(!unavailable || isNetwork) && (
             <SegmentedControl
               label={t('view.label')}
               options={[
                 { value: 'cards', label: t('view.cards') },
                 { value: 'table', label: t('view.table') },
+                { value: 'network', label: t('view.network') },
               ]}
               value={state.view ?? 'cards'}
               onValueChange={(view) =>
-                onChange({ view: view === 'table' ? view : undefined })
+                onChange({ view: view === 'cards' ? undefined : view })
               }
             />
           )}
@@ -331,7 +351,16 @@ export function EntityDirectory({
             </StatePanel>
           </div>
         )}
-        {!unavailable && loading && (
+        {!unavailable && loading && isNetwork && (
+          <LoadingPlaceholder label={t('network.loading')}>
+            <div
+              className={`${raisedPanel} type-body text-text-secondary flex h-80 items-center justify-center`}
+            >
+              {t('network.loading')}
+            </div>
+          </LoadingPlaceholder>
+        )}
+        {!unavailable && loading && !isNetwork && (
           <LoadingPlaceholder label={t('loading')}>
             {table ? (
               <TableSkeleton />
@@ -352,7 +381,7 @@ export function EntityDirectory({
             )}
           </LoadingPlaceholder>
         )}
-        {!unavailable && !loading && data && (
+        {!unavailable && !loading && (data || shown) && (
           <>
             {active && (
               <div>
@@ -361,12 +390,12 @@ export function EntityDirectory({
                 </Button>
               </div>
             )}
-            {(data.stale || failed) && (
+            {(data?.stale || failed) && (
               <Alert kind="warning" title={t('staleTitle')}>
                 {t('staleBody', { date: read })}
               </Alert>
             )}
-            {data.totalEntities === 0 && (
+            {noEntities && (
               <StatePanel
                 headingLevel={2}
                 title={t('emptyTitle')}
@@ -380,7 +409,7 @@ export function EntityDirectory({
                 {t('emptyBody')}
               </StatePanel>
             )}
-            {data.totalEntities > 0 && data.totalItems === 0 && (
+            {!noEntities && noMatch && (
               <StatePanel
                 headingLevel={2}
                 title={t('noMatchTitle')}
@@ -401,7 +430,7 @@ export function EntityDirectory({
                 {t('table.unreadBody', { count: unread.length })}
               </Alert>
             )}
-            {table && data.catalystReadAt && (
+            {table && data?.catalystReadAt && (
               <p className="type-body-small text-text-secondary">
                 {t('table.catalystRead', {
                   date: formatDate(data.catalystReadAt),
@@ -415,7 +444,7 @@ export function EntityDirectory({
                   {t('table.sortedIn', { currency: state.currency })}
                 </p>
               )}
-            {data.totalItems > 0 && table && (
+            {data && !noMatch && table && (
               <div data-entity-table aria-busy={reordering}>
                 <EntityTable
                   rows={data.data}
@@ -425,7 +454,15 @@ export function EntityDirectory({
                 />
               </div>
             )}
-            {data.totalItems > 0 && !table && (
+            {network && shown && !noMatch && (
+              <network.EntityNetwork
+                view={network.view}
+                shown={shown}
+                state={state}
+                onChange={onChange}
+              />
+            )}
+            {data && !noMatch && !table && (
               <div className={grid} data-entity-grid data-content-reveal>
                 {data.data.map((row) => (
                   <EntityCard
@@ -440,7 +477,7 @@ export function EntityDirectory({
                 ))}
               </div>
             )}
-            {data.totalPages > 1 && (
+            {data && data.totalPages > 1 && (
               <Pagination
                 page={state.page}
                 pageCount={data.totalPages}

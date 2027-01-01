@@ -41,6 +41,11 @@ describe('Entities directory (#503)', () => {
     cy.intercept('GET', `${Cypress.expose('backendUrl')}/entities*`, (req) =>
       req.continue(),
     );
+    cy.intercept(
+      'GET',
+      `${Cypress.expose('backendUrl')}/entities/network`,
+      (req) => req.continue(),
+    );
     cy.intercept('**/auth/session', { statusCode: 401, body: {} });
     cy.intercept('**/epochs/latest/parameters', { epoch: 670 });
     cy.intercept('**/misc/epochs/first', { no: 0, start_time: 1506203091 });
@@ -235,6 +240,56 @@ describe('Entities directory (#503)', () => {
       );
       cy.screenshot(`entities-table-375-${locale}`, { capture: 'viewport' });
     });
+  it('opens the network from its address, zooms, pans and returns, and keeps the filters in the other views', () => {
+    fixture(5);
+    cy.viewport(1280, 900);
+    visit(`${root}?view=network&kind=company`);
+    const layer = () => cy.get('[data-network-picture] [data-layer]');
+    const start = 'translate(0,0) scale(1)';
+    cy.get('[data-network-picture]').should('be.visible');
+    cy.get('[data-node^="funder:"]').should('have.length', 6);
+    cy.get('[role="status"]').should('contain.text', ' of 173 entities');
+
+    cy.get('button:has(.lucide-plus)').click();
+    layer().invoke('attr', 'transform').should('contain', 'scale(1.5)');
+    cy.get('button:has(.lucide-rotate-ccw)').click();
+    layer().should('have.attr', 'transform', start);
+    const mouse = { eventConstructor: 'PointerEvent', pointerType: 'mouse' };
+    cy.get('[data-network-picture] svg')
+      .trigger('pointerdown', 3, 300, { ...mouse, button: 0 })
+      .trigger('pointermove', 63, 300, mouse)
+      .trigger('pointerup', 63, 300, mouse);
+    layer()
+      .invoke('attr', 'transform')
+      .should('match', /^translate\([1-9]/);
+    cy.get('[data-network-picture]').focus();
+    cy.press('0');
+    layer().should('have.attr', 'transform', start);
+
+    cy.contains('[role="group"] button', 'USDM').click();
+    cy.location('search').should('contain', 'currency=USDM');
+    cy.contains('[role="group"] button', /^List$/).click();
+    cy.get('[data-network-row]').should('be.visible');
+    cy.location('search').should('contain', 'show=list');
+    cy.contains('[role="group"] button', 'Cards').click();
+    cy.location('search').should('equal', '?kind=company');
+    cy.get('[data-entity-card]').should('exist');
+  });
+  it('shows the network as a list first on a phone, and the existing error when it cannot load', () => {
+    fixture(5);
+    cy.viewport(375, 812);
+    visit(`${root}?view=network`);
+    cy.get('[data-network-row]').should('be.visible');
+    cy.get('[data-network-picture]').should('not.exist');
+    cy.contains('[role="group"] button', 'Picture').click();
+    cy.get('[data-network-picture]').should('be.visible');
+    fixture(5, false, true);
+    visit(`${root}?view=network`);
+    cy.contains('We could not load the entities').should('be.visible');
+    fixture(5);
+    cy.contains('button', 'Try again').click();
+    cy.get('[data-network-row]').should('be.visible');
+  });
   it('keyboard controls and live count are accessible', () => {
     visit();
     cy.get('input[type="search"]')

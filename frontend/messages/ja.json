@@ -5407,7 +5407,8 @@
     "view": {
       "label": "表示",
       "cards": "カード",
-      "table": "表"
+      "table": "表",
+      "network": "ネットワーク"
     },
     "table": {
       "columns": {
@@ -5463,6 +5464,72 @@
       "unreadBody": "{count, plural, other {この資金源}}からの採択は含まれていません。ほかの資金源はすべて揃っています。",
       "catalystRead": "Project Catalystの助成は、{date}に読み取った保存データによるものです。",
       "sortedIn": "採択額と支払額は {currency} で並べ替えています。"
+    },
+    "network": {
+      "loading": "ネットワークを読み込んでいます…",
+      "summary": "{entities, plural, other {#件のエンティティ}} · {funders, plural, other {#件の資金源}} · {people, plural, other {#人}}",
+      "show": "表示形式",
+      "picture": "図",
+      "list": "リスト",
+      "sizeBy": "大きさの基準",
+      "ada": "ADA",
+      "listLead": "図のすべてのノードとつながりを、資金源ごとにまとめています。",
+      "pictureName": "ネットワーク図：{entities, plural, other {#件のエンティティ}}、{funders, plural, other {#件の資金源}}、{people, plural, other {#人}}が{links, plural, other {#件のつながり}}で結ばれています。リストにも同じ内容があります。矢印キーで図を動かし、プラスとマイナスで拡大・縮小し、0で最初に戻ります。",
+      "pictureErrorTitle": "図を描画できませんでした",
+      "pictureErrorBody": "リストにも同じ内容があります。もう一度試すこともできます。",
+      "zoomIn": "拡大",
+      "zoomOut": "縮小",
+      "toStart": "最初に戻る",
+      "moveHint": "ドラッグで図を動かせます。拡大・縮小するには、ボタンを使うか、Ctrlまたは⌘を押しながらスクロールします。タッチ画面では2本の指を使います。",
+      "legend": {
+        "title": "形と線の意味",
+        "funder": "資金源",
+        "entity": "エンティティ（大きさは{currency, select, ADA {ADA} other {{currency}}}）",
+        "ring": "{currency, select, ADA {ADAの金額の記録なし} other {{currency}の金額の記録なし}}",
+        "person": "人物",
+        "received": "資金を受領",
+        "administered": "ほかの団体の資金を管理",
+        "related": "関係のあるエンティティ",
+        "role": "公的な役割",
+        "note": "2つの通貨で同じ大きさでも、同じ価値ではありません。"
+      },
+      "unlinkedTitle": "{count, plural, other {#件のエンティティ}}には資金もつながりも記録されていません",
+      "unlinkedBody": "資金を申請したか、記録に名前がありますが、資金を受け取ったことを示すものはありません。",
+      "showAll": "{count, number}件をすべて表示",
+      "showFewer": "表示を減らす",
+      "unreadBody": "{count, plural, other {この資金源}}からの資金は含まれていません{entities, plural, =0 {} other {。ほかにつながりのない#件のエンティティは描かれていません}}。ほかの資金源の内容はすべてそろっています。",
+      "incompleteTitle": "{sources}を一部読み取れませんでした",
+      "incompleteBody": "一部の資金が抜けている可能性があります。該当するエンティティは、ここに表示された額より多く受け取っているかもしれません。",
+      "groups": {
+        "funded": "{count, number}件に資金提供",
+        "administer": "{count, plural, other {#件が資金を管理}}",
+        "none": "ここには資金の記録がありません",
+        "unread": "現在読み取れません",
+        "related": "関係のあるエンティティ",
+        "relatedCount": "{count, plural, other {#件のつながり}}",
+        "people": "人物",
+        "peopleCount": "{people, plural, other {#人}}、{roles, plural, other {#件の公的な役割}}",
+        "unlinked": "資金もつながりも記録なし",
+        "unreadEntities": "資金源を読み取れなかったため、描かれていません",
+        "entityCount": "{count, plural, other {#件のエンティティ}}"
+      },
+      "received": "{count, plural, other {#件の資金を受領}}",
+      "administers": "{count, plural, other {ほかの団体の資金#件を管理}}",
+      "paidToOthers": "ほかの団体に支払い",
+      "splitNotPublished": "配分は非公開",
+      "relations": {
+        "investor": "<from></from>は<to></to>の投資者です",
+        "subcontractor": "<from></from>は<to></to>の下請けです",
+        "parent": "<from></from>は<to></to>の親会社です",
+        "member": "<from></from>は<to></to>のメンバーです"
+      },
+      "roles": {
+        "founder": "<to></to>の創設者",
+        "executive_lead": "<to></to>の経営責任者",
+        "board_member": "<to></to>の理事・取締役",
+        "proposal_lead": "<to></to>の提案責任者"
+      },
+      "source": "出典：{host}"
     }
   },
   "entityProfile": {
