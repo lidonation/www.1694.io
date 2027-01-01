@@ -25,5 +25,22 @@ export interface EarlyPayment {
   transactions: Array<{ hash: string; at: string }>;
   purposeConfirmed: boolean;
   purpose: string | null;
+  /** The Project Catalyst funds on a confirmed label. */
+  catalystFunds: number[];
   sources: Array<{ url: string; supports: string }>;
 }
+
+/** The answer of `GET /analytics/treasury-before-governance/catalyst-transfers` (#928). */
+export interface CatalystTransfers {
+  transfers: CatalystTransfer[];
+  funds: Array<{
+    fund: number;
+    entities: Array<{ slug: string; name: string }>;
+  }>;
+}
+
+/** `paid` is the whole transfer, also when it covered several funds. */
+export type CatalystTransfer = Pick<
+  EarlyPayment,
+  'id' | 'firstPaidAt' | 'paid' | 'transactions'
+> & { funds: number[] };

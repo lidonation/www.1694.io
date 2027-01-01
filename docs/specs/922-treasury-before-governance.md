@@ -1,6 +1,6 @@
 # Treasury payments before governance (#922)
 
-Before DReps could vote, ada left the treasury through Move Instantaneous Rewards (MIR) certificates. This spec settles how 1694.io names, counts, stores and shows those payments. Tickets #923 to #937 (without #933) and the gateway ticket [infrastructure #135](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/work_items/135) build it. The [label table](#the-label-table), the [stored group](#how-the-group-is-stored) and our [API route](#our-api-route) are built. The proposals page and the page of the group show [the group](#how-the-group-is-shown). No page shows the route yet. The route answers 503 until the gateway has [its own](#the-gateway-route).
+Before DReps could vote, ada left the treasury through Move Instantaneous Rewards (MIR) certificates. This spec settles how 1694.io names, counts, stores and shows those payments. Tickets #923 to #937 (without #933) and the gateway ticket [infrastructure #135](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/work_items/135) build it. The [label table](#the-label-table), the [stored group](#how-the-group-is-stored) and our [API routes](#our-api-route) are built. The proposals page and the page of the group show [the group](#how-the-group-is-shown). The treasury page and the Catalyst panel read the routes. The routes answer 503 until the gateway has [its own](#the-gateway-route).
 
 **Waiting for approval by Lido Nation:** the points in [Decisions to confirm](#decisions-to-confirm).
 
@@ -232,7 +232,7 @@ It uses the existing address of an off-chain proposal, `/cardano-governance-prop
 2. Paid, certified, pot, date or first and last date, epoch and the epoch from which it could be spent.
 3. Recipients. A round adds the smallest, middle and largest payment. A transfer has its wallet.
 4. The balance of the pot before and after, and the share of it that was paid.
-5. What it was for: the purpose, its source, the day it was read, who checked it, and the note copied exactly. A confirmed Catalyst transfer also links to its fund and the proposals it paid for, once #928 is live.
+5. What it was for: the purpose, its source, the day it was read, who checked it, and the note copied exactly. A confirmed Catalyst transfer also links to its funds and to the entities funded in them, as on [the page](#transfers-and-catalyst-funds).
 6. Who approved it: every key that signed, one line each. A holder is named only with a public source. Otherwise the line reads "Holder not confirmed".
 7. Transactions, 25 at a time, with the date, the number of certificates, an explorer link and the part of the amount that belongs to this withdrawal. These parts add up to the amount paid. When a transaction holds another withdrawal too, a line says so and links to it.
 
@@ -293,6 +293,20 @@ A transaction is `{ "tx_hash", "at" }`, with the time in UTC. It is in both part
 - `purposeConfirmed`, `purpose`, `catalystFunds`, `entity`, `sources` and `sourcesReadOn` come from a confirmed label. Without one they are `false`, `null` or empty. October 2021 has `sources` and no purpose once its label is checked. The name of the reviewer is not sent.
 - The test of epoch 297 has `test: true` and is not in `paid` or `payments`.
 - An answer of the gateway is kept for one hour, because this history is closed. Labels are read on every request. A failure of the gateway gives 503 and is not kept, by us or by a browser.
+
+### Transfers and Catalyst funds
+
+`GET /analytics/treasury-before-governance/catalyst-transfers` (#928) returns `transfers` and `funds`. It is small, so that a page with one Catalyst award does not load every entry.
+
+- A transfer is a treasury entry of the kind transfer whose confirmed label names at least one fund. It has `id`, `firstPaidAt`, `paid`, `transactions` and `funds`. `paid` is the whole transfer.
+- Rounds and reserve entries are left out, although a label can name a fund for them. They paid voters, not the projects of that fund.
+- A fund has its number and its `entities`: those with a funded proposal in the [saved Catalyst proposals](914-saved-catalyst-awards.md), by name.
+- A failure of the gateway gives 503, as above.
+
+Where it shows:
+
+- **Catalyst panel** (profile, governance action and voting center): "Where the money came from" lists each fund that funded one of the proposals, with the whole amount, the date and the transaction. A transfer for two funds is on both lines, each naming the other. A note says that the amount is not what the entity received and is in no total. Without a confirmed transfer, or when the request fails, the list is not there and the rest of the panel is the same.
+- **Our page**: a confirmed transfer links to each of its funds on `projectcatalyst.io`, and a button for each fund lists the entities funded in it. If the entities cannot be read, only the fund links show.
 
 ## Boards
 

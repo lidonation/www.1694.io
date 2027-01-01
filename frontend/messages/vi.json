@@ -5274,7 +5274,13 @@
     "transaction": "Giao dịch {hash}",
     "transactionCount": "{count, plural, other {# giao dịch}}",
     "transactionsOf": "Giao dịch: {entry}",
-    "alsoIn": "Cũng có trong: {entry}"
+    "alsoIn": "Cũng có trong: {entry}",
+    "catalyst": {
+      "fund": "Fund {fund} trên trang web của Project Catalyst",
+      "entities": "{count, plural, other {# tổ chức được tài trợ}}",
+      "entitiesOf": "Các tổ chức được tài trợ trong Project Catalyst Fund {fund}",
+      "entitiesNote": "Chỉ gồm các tổ chức có trang trên website này. Fund này cũng chi trả cho bên khác, và số tiền của khoản chuyển không được chia giữa họ."
+    }
   },
   "entityParts": {
     "status": {
@@ -8259,7 +8265,14 @@
     "loading": "Đang tải các đề xuất Project Catalyst",
     "failed": "Catalyst Explorer hiện không phản hồi.",
     "retry": "Thử lại",
-    "emptyFilter": "Không có mục nào trong bộ lọc này."
+    "emptyFilter": "Không có mục nào trong bộ lọc này.",
+    "transfers": {
+      "title": "Tiền đến từ đâu",
+      "note": "Mỗi số tiền là toàn bộ khoản chuyển từ ngân quỹ Cardano, không phải số tiền {name} đã nhận. Số này không nằm trong tổng nào ở đây.",
+      "also": "Cùng khoản chuyển này chi trả cho {funds}. Số tiền không được chia nhỏ.",
+      "transaction": "Giao dịch {hash}",
+      "more": "Các khoản chi từ ngân quỹ trước khi có quản trị"
+    }
   },
   "grants": {
     "tag": "Tài trợ của ủy ban",

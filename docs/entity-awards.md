@@ -26,6 +26,9 @@ The types are in `backend/src/entity-registry/entity-awards.contract.ts`.
   entity, so Catalyst totals of two entities must never be added together.
 - A source that cannot be read is `unavailable`, and the others still answer. A tie to a record
   that nobody has does this too, so a typo cannot hide an award.
+- The treasury transfer that paid for a Catalyst fund is the same ada as the awards of that fund. The
+  Catalyst panel names it (#928), but it is not an award: it is in no total here or in the
+  directory. See [the spec](specs/922-treasury-before-governance.md#transfers-and-catalyst-funds).
 - Catalyst awards have no date. Catalyst Explorer's `funded_at` is the same day for most awards of
   Funds 11 to 13, long after their votes.
 - The four entities that are funding groups answer `{ kind: 'on group page', groups }`.
