@@ -1,5 +1,5 @@
 import type { AwardSource } from './entityBodyOfWork';
-import type { EntityDirectoryState } from './entityDirectory';
+import { entityCurrencies, type EntityDirectoryState } from './entityDirectory';
 import type { NetworkNode, NetworkView, NodeOf } from './entityNetwork';
 
 export type SourceName = (source: AwardSource) => string;
@@ -8,17 +8,31 @@ export type SourceName = (source: AwardSource) => string;
 export const nodeName = (node: NetworkNode, sourceName: SourceName) =>
   node.kind === 'funder' ? sourceName(node.source) : node.name;
 
-/** Ada first, then the others by name. */
+/** Ada first, then the others that an entity was awarded. */
 export function networkCurrencies({ nodes }: Pick<NetworkView, 'nodes'>) {
-  const others = new Set(
+  const awarded = new Set<string>(
     nodes.flatMap((node) =>
       node.kind === 'entity'
         ? (node.awardedTotals?.totals.map(({ ticker }) => ticker) ?? [])
         : [],
     ),
   );
-  others.delete('ADA');
-  return ['ADA', ...[...others].sort()];
+  return [
+    'ADA',
+    ...entityCurrencies.filter((currency) => awarded.has(currency)),
+  ] as const;
+}
+
+const ends = (links: NetworkView['links']) =>
+  new Set(links.flatMap(({ from, to }) => [from, to]));
+
+/** Everything the picture can show, before any filter. Its places come from this. */
+export function drawnNetwork({ nodes, links }: NetworkView) {
+  const linked = ends(links);
+  return {
+    nodes: nodes.filter(({ id, kind }) => kind === 'funder' || linked.has(id)),
+    links,
+  };
 }
 
 /** What the filters leave of the network. The picture and the list both show this. */
@@ -42,8 +56,6 @@ export function filterNetwork(
   const keptLinks = view.links.filter(
     ({ from, to }) => kept.has(from) && kept.has(to),
   );
-  const ends = (links: NetworkView['links']) =>
-    new Set(links.flatMap(({ from, to }) => [from, to]));
   const connected = ends(keptLinks);
   const found = view.nodes.filter(
     (node) =>

@@ -5347,7 +5347,8 @@
     "view": {
       "label": "View",
       "cards": "Cards",
-      "table": "Table"
+      "table": "Table",
+      "network": "Network"
     },
     "table": {
       "columns": {
@@ -5403,6 +5404,72 @@
       "unreadBody": "The awards from {count, plural, one {this source} other {these sources}} are left out. The other funding sources are complete.",
       "catalystRead": "Project Catalyst awards are from our saved copy, read on {date}.",
       "sortedIn": "Awarded and paid amounts are sorted by {currency}."
+    },
+    "network": {
+      "loading": "Loading the network…",
+      "summary": "{entities, plural, one {# entity} other {# entities}} · {funders, plural, one {# funding source} other {# funding sources}} · {people, plural, one {# person} other {# people}}",
+      "show": "Show as",
+      "picture": "Picture",
+      "list": "List",
+      "sizeBy": "Size by",
+      "ada": "ada",
+      "listLead": "Every node and link of the picture, grouped by funding source.",
+      "pictureName": "Network picture: {entities, plural, one {# entity} other {# entities}}, {funders, plural, one {# funding source} other {# funding sources}} and {people, plural, one {# person} other {# people}}, joined by {links, plural, one {# link} other {# links}}. The list has the same facts. Use the arrow keys to move the picture, plus and minus to zoom, and 0 to return to the start.",
+      "pictureErrorTitle": "We could not draw the picture",
+      "pictureErrorBody": "The list has the same facts. You can also try again.",
+      "zoomIn": "Zoom in",
+      "zoomOut": "Zoom out",
+      "toStart": "Return to the start",
+      "moveHint": "Drag to move the picture. To zoom, use the buttons, or hold Ctrl or ⌘ and scroll. On a touch screen, use two fingers.",
+      "legend": {
+        "title": "What the shapes and lines mean",
+        "funder": "Funding source",
+        "entity": "Entity, sized by {currency, select, ADA {ada} other {{currency}}}",
+        "ring": "{currency, select, ADA {No ada amount on record} other {No {currency} amount on record}}",
+        "person": "Person",
+        "received": "Received awards",
+        "administered": "Administers awards for others",
+        "related": "Related entities",
+        "role": "Public role",
+        "note": "The same size in two currencies is not the same value."
+      },
+      "unlinkedTitle": "{count, plural, one {# entity has} other {# entities have}} no award or link on record",
+      "unlinkedBody": "They asked for funding, or are named in a record, but nothing says that they were funded.",
+      "showAll": "Show all {count, number}",
+      "showFewer": "Show fewer",
+      "unreadBody": "{count, plural, one {Its} other {Their}} awards are left out{entities, plural, =0 {} one {, and # entity that has no other link is not drawn} other {, and # entities that have no other link are not drawn}}. Everything from the other funding sources is complete.",
+      "incompleteTitle": "{sources} could not be read in full",
+      "incompleteBody": "Some awards may be missing. The entities they belong to may have more funding than this shows.",
+      "groups": {
+        "funded": "Funded {count, number}",
+        "administer": "{count, plural, one {# administers awards} other {# administer awards}}",
+        "none": "No awards on record here",
+        "unread": "Could not be read just now",
+        "related": "Related entities",
+        "relatedCount": "{count, plural, one {# link} other {# links}}",
+        "people": "People",
+        "peopleCount": "{people, plural, one {# person} other {# people}}, {roles, plural, one {# public role} other {# public roles}}",
+        "unlinked": "No award or link on record",
+        "unreadEntities": "Not drawn, because a funding source could not be read",
+        "entityCount": "{count, plural, one {# entity} other {# entities}}"
+      },
+      "received": "{count, plural, one {Received # award} other {Received # awards}}",
+      "administers": "{count, plural, one {Administers # award for others} other {Administers # awards for others}}",
+      "paidToOthers": "Paid to others",
+      "splitNotPublished": "Split not published",
+      "relations": {
+        "investor": "<from></from> is an investor in <to></to>",
+        "subcontractor": "<from></from> is a subcontractor of <to></to>",
+        "parent": "<from></from> is the parent of <to></to>",
+        "member": "<from></from> is a member of <to></to>"
+      },
+      "roles": {
+        "founder": "Founder of <to></to>",
+        "executive_lead": "Executive lead of <to></to>",
+        "board_member": "Board member of <to></to>",
+        "proposal_lead": "Proposal lead for <to></to>"
+      },
+      "source": "Source: {host}"
     }
   },
   "entityProfile": {

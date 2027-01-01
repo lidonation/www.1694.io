@@ -5347,7 +5347,8 @@
     "view": {
       "label": "视图",
       "cards": "卡片",
-      "table": "表格"
+      "table": "表格",
+      "network": "网络"
     },
     "table": {
       "columns": {
@@ -5403,6 +5404,72 @@
       "unreadBody": "未包含来自{count, plural, other {这些来源}}的授予。其他资金来源的数据完整。",
       "catalystRead": "Project Catalyst 的资助来自我们保存的副本，读取于{date}。",
       "sortedIn": "获授和已支付金额按 {currency} 排序。"
+    },
+    "network": {
+      "loading": "正在加载网络…",
+      "summary": "{entities, plural, other {# 个实体}} · {funders, plural, other {# 个资金来源}} · {people, plural, other {# 人}}",
+      "show": "显示为",
+      "picture": "图",
+      "list": "列表",
+      "sizeBy": "大小依据",
+      "ada": "ADA",
+      "listLead": "图中的所有节点和连线，按资金来源分组。",
+      "pictureName": "网络图：{entities, plural, other {# 个实体}}、{funders, plural, other {# 个资金来源}}和{people, plural, other {# 人}}，由{links, plural, other {# 条连线}}相连。列表包含相同的信息。用方向键移动图，用加号和减号缩放，按 0 回到起始位置。",
+      "pictureErrorTitle": "无法绘制此图",
+      "pictureErrorBody": "列表包含相同的信息。您也可以重试。",
+      "zoomIn": "放大",
+      "zoomOut": "缩小",
+      "toStart": "回到起始位置",
+      "moveHint": "拖动可移动图。要缩放，请使用按钮，或按住 Ctrl 或 ⌘ 并滚动。在触摸屏上请用两根手指。",
+      "legend": {
+        "title": "形状和线条的含义",
+        "funder": "资金来源",
+        "entity": "实体，大小依据 {currency, select, ADA {ADA} other {{currency}}}",
+        "ring": "{currency, select, ADA {没有 ADA 金额记录} other {没有 {currency} 金额记录}}",
+        "person": "人员",
+        "received": "获得资助",
+        "administered": "为他人管理资助",
+        "related": "相关实体",
+        "role": "公开职务",
+        "note": "两种货币中大小相同并不代表价值相同。"
+      },
+      "unlinkedTitle": "{count, plural, other {# 个实体}}没有资助或连线记录",
+      "unlinkedBody": "它们申请过资金，或在某项记录中被提到，但没有资料表明它们获得了资助。",
+      "showAll": "显示全部 {count, number} 个",
+      "showFewer": "收起",
+      "unreadBody": "{count, plural, other {其资助}}未包含在内{entities, plural, =0 {} other {，且 # 个没有其他连线的实体未绘出}}。其他资金来源的内容均完整。",
+      "incompleteTitle": "{sources} 未能完整读取",
+      "incompleteBody": "可能缺少部分资助。相关实体获得的资金可能比此处显示的更多。",
+      "groups": {
+        "funded": "资助了 {count, number} 个",
+        "administer": "{count, plural, other {# 个管理资助}}",
+        "none": "此处没有资助记录",
+        "unread": "目前无法读取",
+        "related": "相关实体",
+        "relatedCount": "{count, plural, other {# 条连线}}",
+        "people": "人员",
+        "peopleCount": "{people, plural, other {# 人}}，{roles, plural, other {# 个公开职务}}",
+        "unlinked": "没有资助或连线记录",
+        "unreadEntities": "因无法读取某个资金来源而未绘出",
+        "entityCount": "{count, plural, other {# 个实体}}"
+      },
+      "received": "{count, plural, other {获得 # 项资助}}",
+      "administers": "{count, plural, other {为他人管理 # 项资助}}",
+      "paidToOthers": "支付给他人",
+      "splitNotPublished": "分配方式未公布",
+      "relations": {
+        "investor": "<from></from> 是 <to></to> 的投资方",
+        "subcontractor": "<from></from> 是 <to></to> 的分包商",
+        "parent": "<from></from> 是 <to></to> 的母公司",
+        "member": "<from></from> 是 <to></to> 的成员"
+      },
+      "roles": {
+        "founder": "<to></to> 的创始人",
+        "executive_lead": "<to></to> 的执行负责人",
+        "board_member": "<to></to> 的董事会成员",
+        "proposal_lead": "<to></to> 的提案负责人"
+      },
+      "source": "来源：{host}"
     }
   },
   "entityProfile": {

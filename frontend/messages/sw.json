@@ -5347,7 +5347,8 @@
     "view": {
       "label": "Mwonekano",
       "cards": "Kadi",
-      "table": "Jedwali"
+      "table": "Jedwali",
+      "network": "Mtandao"
     },
     "table": {
       "columns": {
@@ -5403,6 +5404,72 @@
       "unreadBody": "Tuzo kutoka {count, plural, one {chanzo hiki} other {vyanzo hivi}} hazijajumuishwa. Vyanzo vingine vya ufadhili vimekamilika.",
       "catalystRead": "Ufadhili wa Project Catalyst unatoka kwenye nakala yetu iliyohifadhiwa, iliyosomwa {date}.",
       "sortedIn": "Kiasi kilichotolewa na kilicholipwa kimepangwa kwa {currency}."
+    },
+    "network": {
+      "loading": "Inapakia mtandao…",
+      "summary": "{entities, plural, one {Shirika #} other {Mashirika #}} · {funders, plural, one {Chanzo # cha ufadhili} other {Vyanzo # vya ufadhili}} · {people, plural, one {Mtu #} other {Watu #}}",
+      "show": "Onyesha kama",
+      "picture": "Picha",
+      "list": "Orodha",
+      "sizeBy": "Ukubwa kwa",
+      "ada": "ADA",
+      "listLead": "Kila nodi na kiungo cha picha, vimepangwa kwa chanzo cha ufadhili.",
+      "pictureName": "Picha ya mtandao: {entities, plural, one {shirika #} other {mashirika #}}, {funders, plural, one {chanzo # cha ufadhili} other {vyanzo # vya ufadhili}} na {people, plural, one {mtu #} other {watu #}}, vimeunganishwa kwa {links, plural, one {kiungo #} other {viungo #}}. Orodha ina taarifa zilezile. Tumia vitufe vya mishale kusogeza picha, jumlisha na toa kukuza au kupunguza, na 0 kurudi mwanzo.",
+      "pictureErrorTitle": "Hatukuweza kuchora picha",
+      "pictureErrorBody": "Orodha ina taarifa zilezile. Unaweza pia kujaribu tena.",
+      "zoomIn": "Kuza",
+      "zoomOut": "Punguza",
+      "toStart": "Rudi mwanzo",
+      "moveHint": "Buruta ili kusogeza picha. Ili kukuza, tumia vitufe, au shikilia Ctrl au ⌘ na usogeze gurudumu. Kwenye skrini ya kugusa, tumia vidole viwili.",
+      "legend": {
+        "title": "Maana ya maumbo na mistari",
+        "funder": "Chanzo cha ufadhili",
+        "entity": "Shirika, ukubwa kwa {currency, select, ADA {ADA} other {{currency}}}",
+        "ring": "{currency, select, ADA {Hakuna kiasi cha ADA kilichorekodiwa} other {Hakuna kiasi cha {currency} kilichorekodiwa}}",
+        "person": "Mtu",
+        "received": "Lilipokea ufadhili",
+        "administered": "Linasimamia ufadhili kwa wengine",
+        "related": "Mashirika yanayohusiana",
+        "role": "Jukumu la umma",
+        "note": "Ukubwa sawa katika sarafu mbili si thamani sawa."
+      },
+      "unlinkedTitle": "{count, plural, one {Shirika # halina} other {Mashirika # hayana}} ufadhili wala kiungo kilichorekodiwa",
+      "unlinkedBody": "Yaliomba ufadhili, au yametajwa kwenye rekodi, lakini hakuna kinachosema kuwa yalifadhiliwa.",
+      "showAll": "Onyesha zote {count, number}",
+      "showFewer": "Onyesha chache",
+      "unreadBody": "{count, plural, one {Ufadhili wake haujajumuishwa} other {Ufadhili wao haujajumuishwa}}{entities, plural, =0 {} one {, na shirika # lisilo na kiungo kingine halijachorwa} other {, na mashirika # yasiyo na kiungo kingine hayajachorwa}}. Kila kitu kutoka vyanzo vingine vya ufadhili kimekamilika.",
+      "incompleteTitle": "{sources}: haikuweza kusomwa kikamilifu",
+      "incompleteBody": "Baadhi ya ufadhili huenda haupo. Mashirika husika huenda yana ufadhili zaidi ya unaoonyeshwa hapa.",
+      "groups": {
+        "funded": "Yamefadhiliwa {count, number}",
+        "administer": "{count, plural, one {# linasimamia ufadhili} other {# yanasimamia ufadhili}}",
+        "none": "Hakuna ufadhili uliorekodiwa hapa",
+        "unread": "Hakikuweza kusomwa kwa sasa",
+        "related": "Mashirika yanayohusiana",
+        "relatedCount": "{count, plural, one {Kiungo #} other {Viungo #}}",
+        "people": "Watu",
+        "peopleCount": "{people, plural, one {Mtu #} other {Watu #}}, {roles, plural, one {jukumu # la umma} other {majukumu # ya umma}}",
+        "unlinked": "Hakuna ufadhili wala kiungo kilichorekodiwa",
+        "unreadEntities": "Hayajachorwa, kwa sababu chanzo cha ufadhili hakikuweza kusomwa",
+        "entityCount": "{count, plural, one {Shirika #} other {Mashirika #}}"
+      },
+      "received": "{count, plural, one {Lilipokea ufadhili #} other {Lilipokea ufadhili #}}",
+      "administers": "{count, plural, one {Linasimamia ufadhili # kwa wengine} other {Linasimamia ufadhili # kwa wengine}}",
+      "paidToOthers": "Zililipwa kwa wengine",
+      "splitNotPublished": "Mgawanyo haujachapishwa",
+      "relations": {
+        "investor": "<from></from> ni mwekezaji katika <to></to>",
+        "subcontractor": "<from></from> ni mkandarasi mdogo wa <to></to>",
+        "parent": "<from></from> ni kampuni mama ya <to></to>",
+        "member": "<from></from> ni mwanachama wa <to></to>"
+      },
+      "roles": {
+        "founder": "Mwanzilishi wa <to></to>",
+        "executive_lead": "Kiongozi mtendaji wa <to></to>",
+        "board_member": "Mjumbe wa bodi ya <to></to>",
+        "proposal_lead": "Kiongozi wa pendekezo la <to></to>"
+      },
+      "source": "Chanzo: {host}"
     }
   },
   "entityProfile": {

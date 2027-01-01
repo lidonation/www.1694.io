@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { entityNetworkResponse } from '@/lib/entityNetwork';
+import { createEntityNetwork } from '../../../scripts/entity-network-fixture.mjs';
 import { filterNetwork, networkCurrencies } from '@/lib/entityNetworkView';
 import { nodeRadius, sizeStep } from '@/lib/networkSizes';
 import { entity, networkFixture } from './entityNetworkFixture';
@@ -128,4 +129,9 @@ test('a search shows what it finds with its direct links', () => {
   expect(filter({ q: 'builder dao' }).count.entities).toBe(1);
   expect(filter({ q: 'nobody' }).empty).toBe(true);
   expect(ids(filter({ q: 'quiet' }).unlinked)).toEqual(['entity:quiet']);
+});
+
+test("the browser tests' reply keeps the contract, at the size of the speed limits", () => {
+  const { nodes, links } = entityNetworkResponse.parse(createEntityNetwork());
+  expect([nodes.length, links.length]).toEqual([375, 497]);
 });

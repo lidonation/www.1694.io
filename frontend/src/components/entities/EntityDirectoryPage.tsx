@@ -22,9 +22,11 @@ export function EntityDirectoryPage({
   const hydrated = useSyncExternalStore(subscribe, clientReady, serverReady);
   const { state, write, dropped } = useEntityDirectoryUrl();
   const query = entityDirectoryQuery(state);
+  const isNetwork = state.view === 'network';
   const result = useQuery({
     queryKey: ['entities-directory', query],
     queryFn: ({ signal }) => getEntitiesPage(state, signal),
+    enabled: !isNetwork,
     initialData: query === initialQuery ? initialData : undefined,
     // Sorting the table keeps its rows until the new order arrives, so the
     // pressed column header keeps the focus.
@@ -36,6 +38,16 @@ export function EntityDirectoryPage({
     retry: false,
     refetchOnWindowFocus: false,
   });
+  const network = useQuery({
+    queryKey: ['entities-network'],
+    queryFn: async ({ signal }) =>
+      (await import('./network/loadNetwork')).loadNetwork(signal),
+    enabled: isNetwork,
+    staleTime: 30_000,
+    retry: false,
+    refetchOnWindowFocus: false,
+  });
+  const shown = isNetwork ? network : result;
   const lastPage = Math.max(1, result.data?.totalPages ?? state.page);
   useEffect(() => {
     if (result.data && state.page > lastPage) write({ page: lastPage }, true);
@@ -45,11 +57,12 @@ export function EntityDirectoryPage({
       <EntityDirectory
         state={state}
         data={result.data}
-        loading={result.isPending || state.page > lastPage}
-        reordering={result.isPlaceholderData}
-        failed={result.isError}
+        network={network.data}
+        loading={shown.isPending || state.page > lastPage}
+        reordering={!isNetwork && result.isPlaceholderData}
+        failed={shown.isError}
         onChange={write}
-        retry={() => void result.refetch()}
+        retry={() => void shown.refetch()}
         dropped={dropped}
       />
     </div>

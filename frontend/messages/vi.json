@@ -5347,7 +5347,8 @@
     "view": {
       "label": "Chế độ xem",
       "cards": "Thẻ",
-      "table": "Bảng"
+      "table": "Bảng",
+      "network": "Mạng lưới"
     },
     "table": {
       "columns": {
@@ -5403,6 +5404,72 @@
       "unreadBody": "{count, plural, other {Các khoản trao từ nguồn này}} chưa được tính. Các nguồn tài trợ khác đều đầy đủ.",
       "catalystRead": "Các khoản tài trợ của Project Catalyst lấy từ bản đã lưu của chúng tôi, đọc ngày {date}.",
       "sortedIn": "Số tiền được trao và đã chi trả được sắp xếp theo {currency}."
+    },
+    "network": {
+      "loading": "Đang tải mạng lưới…",
+      "summary": "{entities, plural, other {# tổ chức}} · {funders, plural, other {# nguồn tài trợ}} · {people, plural, other {# người}}",
+      "show": "Hiển thị dạng",
+      "picture": "Hình",
+      "list": "Danh sách",
+      "sizeBy": "Kích thước theo",
+      "ada": "ADA",
+      "listLead": "Mọi nút và liên kết trong hình, nhóm theo nguồn tài trợ.",
+      "pictureName": "Hình mạng lưới: {entities, plural, other {# tổ chức}}, {funders, plural, other {# nguồn tài trợ}} và {people, plural, other {# người}}, nối với nhau bằng {links, plural, other {# liên kết}}. Danh sách có cùng thông tin. Dùng các phím mũi tên để di chuyển hình, phím cộng và trừ để thu phóng, và phím 0 để về ban đầu.",
+      "pictureErrorTitle": "Chúng tôi không vẽ được hình",
+      "pictureErrorBody": "Danh sách có cùng thông tin. Bạn cũng có thể thử lại.",
+      "zoomIn": "Phóng to",
+      "zoomOut": "Thu nhỏ",
+      "toStart": "Về ban đầu",
+      "moveHint": "Kéo để di chuyển hình. Để thu phóng, dùng các nút, hoặc giữ Ctrl hay ⌘ rồi cuộn. Trên màn hình cảm ứng, dùng hai ngón tay.",
+      "legend": {
+        "title": "Ý nghĩa của hình dạng và đường nối",
+        "funder": "Nguồn tài trợ",
+        "entity": "Tổ chức, kích thước theo {currency, select, ADA {ADA} other {{currency}}}",
+        "ring": "{currency, select, ADA {Không ghi nhận số tiền bằng ADA} other {Không ghi nhận số tiền bằng {currency}}}",
+        "person": "Người",
+        "received": "Đã nhận tài trợ",
+        "administered": "Quản lý tài trợ cho bên khác",
+        "related": "Tổ chức có liên quan",
+        "role": "Vai trò công khai",
+        "note": "Cùng kích thước ở hai loại tiền không có nghĩa là cùng giá trị."
+      },
+      "unlinkedTitle": "{count, plural, other {# tổ chức}} không có khoản tài trợ hay liên kết nào được ghi nhận",
+      "unlinkedBody": "Họ đã xin tài trợ, hoặc có tên trong một hồ sơ, nhưng không có gì cho biết họ đã được tài trợ.",
+      "showAll": "Hiện tất cả {count, number}",
+      "showFewer": "Hiện ít hơn",
+      "unreadBody": "{count, plural, other {Các khoản tài trợ từ đó}} chưa được tính{entities, plural, =0 {} other {, và # tổ chức không có liên kết nào khác không được vẽ}}. Mọi thứ từ các nguồn tài trợ khác đều đầy đủ.",
+      "incompleteTitle": "Không đọc được đầy đủ {sources}",
+      "incompleteBody": "Một số khoản tài trợ có thể bị thiếu. Các tổ chức liên quan có thể đã nhận nhiều hơn số hiển thị ở đây.",
+      "groups": {
+        "funded": "Đã tài trợ {count, number}",
+        "administer": "{count, plural, other {# quản lý tài trợ}}",
+        "none": "Không có khoản tài trợ nào được ghi nhận ở đây",
+        "unread": "Hiện chưa đọc được",
+        "related": "Tổ chức có liên quan",
+        "relatedCount": "{count, plural, other {# liên kết}}",
+        "people": "Mọi người",
+        "peopleCount": "{people, plural, other {# người}}, {roles, plural, other {# vai trò công khai}}",
+        "unlinked": "Không ghi nhận tài trợ hay liên kết",
+        "unreadEntities": "Không được vẽ vì không đọc được một nguồn tài trợ",
+        "entityCount": "{count, plural, other {# tổ chức}}"
+      },
+      "received": "{count, plural, other {Đã nhận # khoản tài trợ}}",
+      "administers": "{count, plural, other {Quản lý # khoản tài trợ cho bên khác}}",
+      "paidToOthers": "Đã trả cho bên khác",
+      "splitNotPublished": "Chưa công bố cách chia",
+      "relations": {
+        "investor": "<from></from> là nhà đầu tư của <to></to>",
+        "subcontractor": "<from></from> là nhà thầu phụ của <to></to>",
+        "parent": "<from></from> là công ty mẹ của <to></to>",
+        "member": "<from></from> là thành viên của <to></to>"
+      },
+      "roles": {
+        "founder": "Người sáng lập <to></to>",
+        "executive_lead": "Lãnh đạo điều hành của <to></to>",
+        "board_member": "Thành viên hội đồng của <to></to>",
+        "proposal_lead": "Người phụ trách đề xuất của <to></to>"
+      },
+      "source": "Nguồn: {host}"
     }
   },
   "entityProfile": {
