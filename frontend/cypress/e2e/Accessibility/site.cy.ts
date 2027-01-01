@@ -25,6 +25,16 @@ const cases = [
     ready: '[data-entity-table] table',
   },
   {
+    name: 'entities network picture',
+    path: '/en/cardano-treasury-funded-entities?view=network&show=picture',
+    ready: '[data-network-picture]',
+  },
+  {
+    name: 'entities network list',
+    path: '/en/cardano-treasury-funded-entities?view=network&show=list',
+    ready: '[data-network-row]',
+  },
+  {
     name: 'payments before governance',
     path: '/en/analytics/treasury-before-governance',
     ready: 'dl [data-money]',
@@ -77,6 +87,9 @@ function stubCatalyst() {
     catalyst: true,
   });
   cy.intercept('GET', `${api}/entities?*`, (request) => request.continue());
+  cy.intercept('GET', `${api}/entities/network`, (request) =>
+    request.continue(),
+  );
   cy.intercept('GET', `${api}/entities/*/catalyst-proposals`, {
     groups: [
       {
@@ -182,6 +195,27 @@ function readableText() {
       ).to.be.at.most(block.getBoundingClientRect().top + 1);
     }
   });
+}
+
+/** Opens every group and every row with the keyboard alone. */
+function openNetworkList() {
+  const group = '[data-network-group]';
+  cy.get(`${group} h2 button`).each(($button) => {
+    cy.wrap($button).focus();
+    if ($button.attr('aria-expanded') === 'false')
+      cy.press(Cypress.Keyboard.Keys.SPACE);
+    cy.wrap($button).should('have.attr', 'aria-expanded', 'true');
+  });
+  // Six funding sources, the related entities, the people and the entities without a link.
+  cy.get(group).should('have.length', 9);
+  cy.get(`${group} button:contains("Show all")`).each(($button) => {
+    cy.wrap($button).focus();
+    cy.press(Cypress.Keyboard.Keys.SPACE);
+  });
+  // One row for each award, relationship, person and entity without a link.
+  cy.get('[data-network-row]').should('have.length', 285 + 12 + 200 + 28);
+  cy.get('[data-network-list] [data-link]').should('have.length', 497);
+  cy.get('[data-network-list] [tabindex="-1"]').should('not.exist');
 }
 
 for (const theme of ['light', 'dark']) {
@@ -309,6 +343,10 @@ for (const theme of ['light', 'dark']) {
             // Its phone rows are other elements than the table.
             cy.viewport(375, 900);
             cy.contains('main li button', 'More figures').click();
+            axe();
+          }
+          if (page.name === 'entities network list') {
+            openNetworkList();
             axe();
           }
           for (const width of widths) {
