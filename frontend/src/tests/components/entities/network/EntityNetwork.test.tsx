@@ -164,11 +164,19 @@ test('a zoom takes a moment, or none when the reader chose less motion here', as
   const { container } = open();
   await picture();
   const layer = container.querySelector('[data-layer]')!;
+  const frames: FrameRequestCallback[] = [];
+  const request = vi
+    .spyOn(window, 'requestAnimationFrame')
+    .mockImplementation((frame) => frames.push(frame));
+  const began = performance.now();
   fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
   expect(layer.getAttribute('transform')).toContain('scale(1)');
-  await waitFor(() =>
-    expect(layer.getAttribute('transform')).toContain('scale(1.5)'),
-  );
+  frames.shift()!(began);
+  expect(frames).toHaveLength(1);
+  frames.shift()!(began + 60_000);
+  expect(layer.getAttribute('transform')).toContain('scale(1.5)');
+  expect(frames).toEqual([]);
+  request.mockRestore();
   document.documentElement.dataset.motion = 'reduce';
   fireEvent.click(screen.getByRole('button', { name: 'Return to the start' }));
   expect(layer).toHaveAttribute('transform', 'translate(0,0) scale(1)');

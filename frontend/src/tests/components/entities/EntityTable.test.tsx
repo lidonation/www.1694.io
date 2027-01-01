@@ -94,12 +94,13 @@ const cellsOf = (name: string) =>
     .getAllByRole('cell')
     .map((cell) => cell.textContent);
 
-test('the switch offers the two views that exist and reports a change', () => {
+test('the switch offers the three views and reports a change', () => {
   show([sundae]);
   const views = within(screen.getByRole('group', { name: 'View' }));
   expect(views.getAllByRole('button').map((view) => view.textContent)).toEqual([
     'Cards',
     'Table',
+    'Network',
   ]);
   expect(views.getByRole('button', { name: 'Table' })).toHaveAttribute(
     'aria-pressed',
