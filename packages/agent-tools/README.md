@@ -54,7 +54,7 @@ Nothing here knows about React, NestJS or an agent protocol. The package imports
 | `get_voter`                   | Which DRep one voter delegates to now, and its earlier choices.                            |
 | `get_constitution`            | What the constitution in force says, one section at a time and word for word.              |
 | `get_cip1694_history`         | What was said in the GitHub discussion of CIP-1694, four comments per page.                |
-| `get_activity`                | What happened lately: votes, delegations, notes, surveys, ballots and donations.           |
+| `get_activity`                | What happened lately: votes, delegations, notes, surveys, ballots and treasury events.     |
 | `get_governance_stats`        | The headline figures of one analytics page, with its latest epochs.                        |
 | `get_early_treasury_payments` | What left the treasury and the reserves before DReps could vote, five entries per page.    |
 | `get_project_status`          | How the development of 1694.io itself is going.                                            |

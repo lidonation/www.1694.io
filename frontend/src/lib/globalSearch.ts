@@ -21,14 +21,14 @@ export type SearchHit = {
   pictureOf?: string;
 };
 export type SearchGroup = {
-  kind: Exclude<VisitKind, 'voter'>;
+  kind: Exclude<VisitKind, 'voter'> | 'page';
   hits: SearchHit[];
   /** Rows the model's own search matched, when its API reports a count. */
   total?: number;
   /** A model whose API only searches one scope must name that scope. */
   scope?: string;
-  /** The model's list page with the same search applied. */
-  moreHref: string;
+  /** The model's list page with the same search applied. Pages have no list. */
+  moreHref?: string;
 };
 
 const enc = encodeURIComponent;

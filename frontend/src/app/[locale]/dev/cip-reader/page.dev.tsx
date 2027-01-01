@@ -1,3 +1,4 @@
+import { TreasuryApproval } from '@/components/learn/TreasuryApproval';
 import { OngoingWorkstreams } from '@/components/learn/OngoingWorkstreams';
 import { workstreams, carriers } from '@/lib/workstreams/content';
 import { readFile } from 'node:fs/promises';
@@ -35,6 +36,7 @@ export default async function ReaderPreview({
   return (
     <CipReader
       state={state}
+      treasury={<TreasuryApproval />}
       workstreams={
         <OngoingWorkstreams content={workstreams} carriers={carriers} />
       }

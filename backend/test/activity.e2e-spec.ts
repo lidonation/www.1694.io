@@ -24,6 +24,10 @@ import type {
   TreasuryActivity,
   TreasuryActivityReader,
 } from '../src/activity/treasury-activity';
+import type {
+  EarlyTreasuryActivity,
+  EarlyTreasuryActivityReader,
+} from '../src/activity/early-treasury-activity';
 import type { BlockfrostService } from '../src/blockfrost/blockfrost.service';
 import { timelineVoteReferenceSql } from '../src/governance/timeline.queries';
 import {
@@ -461,6 +465,91 @@ describe('site-wide activity over PostgreSQL and HTTP', () => {
     }
     const other = encode(Buffer.alloc(28, 8));
     expect((await feed({ category: 'n', drep: other })).items).toEqual([]);
+  });
+
+  it('puts the treasury history before governance behind everything else, and never announces it as new', async () => {
+    const transfer = (epoch: number, at: string): EarlyTreasuryActivity => ({
+      id: `mir-treasury-${epoch}-transfer`,
+      at,
+      beforeGovernance: {
+        event: 'transfer',
+        id: `mir-treasury-${epoch}-transfer`,
+        epoch,
+        lovelace: '102140000000000',
+        purpose: null,
+        transactions: [String(epoch).padStart(64, '0')],
+      },
+    });
+    const early: EarlyTreasuryActivity[] = [
+      transfer(471, '2024-03-06T15:01:44.000Z'),
+      transfer(495, '2024-07-03T21:46:16.000Z'),
+      {
+        id: 'mir-certificates-ended',
+        at: '2024-09-01T21:44:51.000Z',
+        beforeGovernance: { event: 'certificates_ended' },
+      },
+    ];
+    let known: EarlyTreasuryActivity[] = [];
+    const reader = { read: () => Promise.resolve(early), known: () => known };
+    const before = await feed({ limit: '100' });
+    service = new ActivityService(
+      runtimeFixture(new ConfigService()),
+      source,
+      new ConfigService(),
+      gatewayAtEpoch(650) as unknown as BlockfrostService,
+      fakeActivity(seededDrepVotes(source), seededDelegations(source)),
+      seededGateway(source),
+      seededDrepNames(source),
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+      reader as unknown as EarlyTreasuryActivityReader,
+    );
+    // The newest page is the same, and does not wait for this history.
+    const newest = await feed({ limit: '2' });
+    expect(newest.items).toEqual(before.items.slice(0, 2));
+    expect(newest.headCursor).toBe(before.headCursor);
+    expect(newest.epochs).toEqual(
+      before.epochs.filter(({ epoch }) =>
+        newest.items.some((item) => item.epoch === epoch),
+      ),
+    );
+
+    const walked = [...newest.items];
+    let page = newest;
+    while (page.nextCursor) {
+      page = await feed({ limit: '2', cursor: page.nextCursor });
+      walked.push(...page.items);
+    }
+    expect(walked.slice(0, before.items.length)).toEqual(before.items);
+    expect(walked.slice(before.items.length)).toMatchObject(
+      [...early].reverse().map(({ id, beforeGovernance }) => ({
+        kind: 'treasury_before_governance',
+        id,
+        drep: null,
+        beforeGovernance,
+      })),
+    );
+    for (const epoch of page.epochs)
+      expect(
+        walked.filter((item) => item.epoch === epoch.epoch).length,
+      ).toBeLessThanOrEqual(epoch.count);
+
+    // Read while a page is open: still not an arrival.
+    known = early;
+    expect((await head(newest.headCursor)).items).toEqual([]);
+    for (const filter of [
+      { category: 'n' },
+      { drep: 'drep1' },
+      { action: ACTION },
+      { type: 'info_action' },
+    ])
+      expect(
+        (await feed({ ...filter, limit: '100' })).items.some(
+          ({ kind }) => kind === 'treasury_before_governance',
+        ),
+      ).toBe(false);
   });
 
   it('merges frozen Ekklesia ballot entries as one item per DRep per ballot, filtered by the b chip', async () => {

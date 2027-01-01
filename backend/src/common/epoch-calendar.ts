@@ -7,6 +7,8 @@ export const MAINNET_CALENDAR: EpochCalendar = [
   Date.parse('2017-09-23T21:44:51Z'),
   432_000_000,
 ];
+/** The Chang upgrade took effect with this epoch: governance began, and MIR certificates ended. */
+export const MAINNET_CHANG_EPOCH = 507;
 export const PREVIEW_CALENDAR: EpochCalendar = [
   Date.parse('2022-10-25T00:00:00Z'),
   86_400_000,

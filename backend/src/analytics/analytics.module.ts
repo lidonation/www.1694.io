@@ -25,7 +25,7 @@ import { WalletEarlyPaymentsController } from './wallet-early-payments.controlle
 
 @Module({
   imports: [BlockfrostModule, GatewayActionsModule],
-  exports: [GatewayTreasuryDonations],
+  exports: [EarlyTreasuryPaymentsService, GatewayTreasuryDonations],
   controllers: [
     AnalyticsController,
     DRepVotingPowerHistoryController,

@@ -121,6 +121,48 @@ test('searches every model and links each group to its own list page', async () 
   );
 });
 
+test('finds a page of the site by its subject, before the other searches answer', async () => {
+  vi.stubGlobal('fetch', () => new Promise(() => {}));
+  const input = await open();
+  fireEvent.change(input, { target: { value: 'mir' } });
+  const pages = await screen.findByTestId('global-search-group-page');
+  expect(within(pages).getByText('Pages')).toBeVisible();
+  // It has no list to open more of.
+  expect(screen.queryByTestId('global-search-more-page')).toBeNull();
+  fireEvent.click(
+    within(pages).getByText('Treasury payments before governance'),
+  );
+  expect(state.push).toHaveBeenCalledWith(
+    '/analytics/treasury-before-governance',
+  );
+});
+
+test('a search that matches only a page does not say that nothing matches', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (input: URL) => {
+      const key = new URL(input).pathname.replace(/^\//, '');
+      if (key === 'funding-groups') return Response.json([]);
+      return Response.json({
+        ...(bodies[key] as object),
+        data: [],
+        total: 0,
+        totalItems: 0,
+        cycleLabel: null,
+      });
+    }),
+  );
+  const input = await open();
+  fireEvent.change(input, { target: { value: 'genesis keys' } });
+  await act(() => vi.advanceTimersByTimeAsync(300));
+  expect(await screen.findByTestId('global-search-group-page')).toBeVisible();
+  expect(screen.queryByText(/Nothing matches/)).toBeNull();
+  fireEvent.change(input, { target: { value: 'qqqq' } });
+  await act(() => vi.advanceTimersByTimeAsync(300));
+  expect(await screen.findByText(/Nothing matches/)).toBeVisible();
+  expect(screen.queryByTestId('global-search-group-page')).toBeNull();
+});
+
 test('shows DRep pictures and permitted entity logos, else initials', async () => {
   const saved = { dreps: bodies.dreps, entities: bodies.entities };
   bodies.dreps = {

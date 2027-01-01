@@ -636,6 +636,13 @@
     },
     "workstreams": {
       "mainnetSource": "mtandao mkuu"
+    },
+    "treasury": {
+      "title": "Jinsi malipo ya hazina yanavyoidhinishwa",
+      "beforeTitle": "Kabla ya CIP-1694",
+      "before": "Ada ilitoka kwenye hazina kwa vyeti vya Move Instantaneous Rewards (MIR). Angalau funguo tano kati ya saba za genesis zilipaswa kusaini kila kimoja. Hakukuwa na kura ya utawala.",
+      "afterTitle": "Tangu CIP-1694",
+      "after": "Utoaji kutoka hazina ni hatua ya utawala ambayo DReps na Kamati ya Katiba huipigia kura. Sasisho la Chang lilileta mabadiliko haya tarehe 1 Septemba 2024 na kukomesha vyeti vya MIR."
     }
   },
   "system": {
@@ -3895,6 +3902,16 @@
     "treasuryAction": "{count, plural, one {Tazama hatua ya utawala} other {Tazama hatua ya utawala {number} kati ya {count}}}",
     "treasuryActionName": "{count, plural, one {Tazama hatua ya utawala ya {name}} other {Tazama hatua ya utawala {number} kati ya {count} ya {name}}}",
     "readingTreasury": "Pia huonyesha mkataba wa hazina unapolipa, kusitisha, kurudisha au kutuma fedha.",
+    "beforeGovernance": "Malipo kabla ya utawala",
+    "beforeGovernanceTransfer": "Uhamisho kutoka hazina, enzi {epoch}",
+    "beforeGovernanceApproved": "Imeidhinishwa kwa funguo za genesis, bila kura ya utawala",
+    "beforeGovernanceUnconfirmed": "Kusudi halijathibitishwa",
+    "beforeGovernanceView": "Tazama malipo",
+    "beforeGovernanceViewName": "Tazama malipo: {title}",
+    "certificatesEnded": "Mwisho wa vyeti vya MIR",
+    "certificatesEndedBody": "Sasisho la Chang lilikomesha vyeti vya Move Instantaneous Rewards (MIR), vilivyolipa ada kutoka hazina baada ya funguo za genesis za kutosha kusaini. Tangu hapo, utoaji kutoka hazina ni hatua ya utawala ambayo DReps na Kamati ya Katiba huipigia kura.",
+    "certificatesEndedLink": "Malipo ya hazina kabla ya utawala",
+    "readingBeforeGovernance": "Ukirudi nyuma zaidi, huonyesha malipo makubwa ya hazina ya kabla ya utawala. Malipo madogo ya wakati huo hayajaorodheshwa.",
     "title": "Mapigo ya Utawala",
     "description": "Kura, maelezo na ukabidhi wa kila DRep, kadiri zinavyorekodiwa. Mpya kwanza.",
     "source": "Chanzo:",
@@ -8288,7 +8305,15 @@
       "survey": "Tafiti",
       "entity": "Taasisi zilizofadhiliwa",
       "mbo": "MBO na vikundi",
-      "voter": "Wapiga kura"
+      "voter": "Wapiga kura",
+      "page": "Kurasa"
+    },
+    "pages": {
+      "earlyTreasury": {
+        "title": "Malipo ya hazina kabla ya utawala",
+        "detail": "Kilichotoka kwenye hazina kabla DReps hawajaweza kupiga kura",
+        "keywords": "vyeti vya MIR, funguo za genesis, hazina ya Catalyst, akiba"
+      }
     }
   },
   "catalystProposals": {

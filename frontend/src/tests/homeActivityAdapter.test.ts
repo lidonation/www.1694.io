@@ -44,12 +44,21 @@ test('the server-rendered page accepts every kind the feed can send, with what e
     milestones: 3,
     sources: [{ name: 'Ledger maintenance', actions: [] }],
   };
+  const beforeGovernance = {
+    event: 'transfer' as const,
+    id: 'mir-treasury-374-transfer',
+    epoch: 374,
+    lovelace: '33901607403799',
+    purpose: null,
+    transactions: ['b'.repeat(64)],
+  };
   const items: ActivityItem[] = ACTIVITY_KINDS.filter(
     (kind) => kind !== 'delegation_group',
   ).map((kind) => ({
     ...item,
     kind,
     ...(kind === 'treasury_movement' ? { treasury } : {}),
+    ...(kind === 'treasury_before_governance' ? { beforeGovernance } : {}),
     ...(kind === 'treasury_donation' ? { donationLovelace: '92100000' } : {}),
   }));
   const page = {
@@ -65,8 +74,14 @@ test('the server-rendered page accepts every kind the feed can send, with what e
     (part) => homeActivityResponse.parse({ ...page, items: part }).items,
   );
   expect(parsed).toEqual(items);
-  expect(homeTimelineEntry(parsed.at(-1) as ActivityItem)).toMatchObject({
-    type: 'treasury_movement',
-    treasury,
-  });
+  const entries = (parsed as ActivityItem[]).map(homeTimelineEntry);
+  expect(entries).toContainEqual(
+    expect.objectContaining({ type: 'treasury_movement', treasury }),
+  );
+  expect(entries).toContainEqual(
+    expect.objectContaining({
+      type: 'treasury_before_governance',
+      beforeGovernance,
+    }),
+  );
 });

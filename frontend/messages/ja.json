@@ -636,6 +636,13 @@
     },
     "workstreams": {
       "mainnetSource": "メインネット"
+    },
+    "treasury": {
+      "title": "トレジャリー支払いの承認方法",
+      "beforeTitle": "CIP-1694以前",
+      "before": "ADAはMove Instantaneous Rewards（MIR）証明書によってトレジャリーから支払われました。各証明書には、7つのジェネシスキーのうち少なくとも5つの署名が必要でした。ガバナンス投票は行われていません。",
+      "afterTitle": "CIP-1694以降",
+      "after": "トレジャリーからの引き出しは、DRepと憲法委員会が投票するガバナンスアクションです。2024年9月1日のChangアップグレードでこの仕組みに変わり、MIR証明書は廃止されました。"
     }
   },
   "system": {
@@ -3895,6 +3902,16 @@
     "treasuryAction": "{count, plural, =1 {ガバナンスアクションを表示} other {ガバナンスアクションを表示（{number}/{count}）}}",
     "treasuryActionName": "{count, plural, =1 {{name}のガバナンスアクションを表示} other {{name}のガバナンスアクションを表示（{number}/{count}）}}",
     "readingTreasury": "トレジャリーコントラクトによる支払い、一時停止、返還、送金も表示します。",
+    "beforeGovernance": "ガバナンス以前の支払い",
+    "beforeGovernanceTransfer": "トレジャリーからの送金、エポック{epoch}",
+    "beforeGovernanceApproved": "ジェネシスキーによる承認、ガバナンス投票なし",
+    "beforeGovernanceUnconfirmed": "目的は未確認",
+    "beforeGovernanceView": "支払いを表示",
+    "beforeGovernanceViewName": "支払いを表示：{title}",
+    "certificatesEnded": "MIR証明書の廃止",
+    "certificatesEndedBody": "Changアップグレードにより、Move Instantaneous Rewards（MIR）証明書が廃止されました。この証明書は、必要な数のジェネシスキーが署名するとトレジャリーからADAを支払うものでした。それ以降、トレジャリーからの引き出しは、DRepと憲法委員会が投票するガバナンスアクションです。",
+    "certificatesEndedLink": "ガバナンス以前のトレジャリー支払い",
+    "readingBeforeGovernance": "さらにさかのぼると、ガバナンス以前の高額なトレジャリー支払いも表示します。当時の少額の支払いは掲載していません。",
     "title": "ガバナンス・パルス",
     "description": "すべてのDRepの投票、ノート、委任を記録された順に。新しいものが先頭です。",
     "source": "出典：",
@@ -8288,7 +8305,15 @@
       "survey": "アンケート",
       "entity": "資金提供団体",
       "mbo": "MBO・グループ",
-      "voter": "投票者"
+      "voter": "投票者",
+      "page": "ページ"
+    },
+    "pages": {
+      "earlyTreasury": {
+        "title": "ガバナンス以前のトレジャリー支払い",
+        "detail": "DRepが投票できるようになる前にトレジャリーから支払われたもの",
+        "keywords": "MIR証明書、ジェネシスキー、Catalyst、トレジャリー、リザーブ"
+      }
     }
   },
   "catalystProposals": {

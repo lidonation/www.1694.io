@@ -42,9 +42,9 @@ const feedDonations = `jsonb_to_recordset($15::jsonb) AS t(id text,timestamp tim
 /** Frozen Ekklesia ballot entries, read from local data by the caller and already filtered by DRep. */
 const feedBallots = (parameter: number) =>
   `jsonb_to_recordset($${parameter}::jsonb) AS b(id text,drep_id text,at timestamptz,ballot jsonb)`;
-/** What the treasury contracts did, read from local data by the caller, who also adds the details. */
+/** Treasury history, read by the caller, who also adds the details: contract movements and payments before governance. */
 const feedTreasury = (parameter: number) =>
-  `jsonb_to_recordset($${parameter}::jsonb) AS m(id text,at timestamptz)`;
+  `jsonb_to_recordset($${parameter}::jsonb) AS m(kind text,id text,at timestamptz)`;
 const votePredicate = `v.block_time IS NOT NULL AND ${kindEnabled('va')}`;
 const noteIdentity = `COALESCE(NULLIF(s."voterId",''),NULLIF(s.drep_bech32,''))`;
 /** The DRep filter ($11) holds every encoding of one ID: a signature keeps the one its wallet gave. */
@@ -216,7 +216,7 @@ export function activitySourceSql(
       treasuryParameter === null
         ? ''
         : `UNION ALL
-    SELECT (extract(epoch FROM m.at) * 1000000)::bigint, 'treasury_movement', m.id, m.at,
+    SELECT (extract(epoch FROM m.at) * 1000000)::bigint, m.kind, m.id, m.at,
       ${epochAt('m.at')}, NULL::text, '{}'::jsonb, NULL::numeric
     FROM ${feedTreasury(treasuryParameter)}`
     }
@@ -275,7 +275,7 @@ export function activityLatestSql(
       treasuryParameter === null
         ? ''
         : `UNION ALL
-    (SELECT (extract(epoch FROM m.at) * 1000000)::bigint, 'treasury_movement', m.id FROM ${feedTreasury(treasuryParameter)})`
+    (SELECT (extract(epoch FROM m.at) * 1000000)::bigint, m.kind, m.id FROM ${feedTreasury(treasuryParameter)})`
     }
   ) latest ORDER BY time DESC, kind DESC, id DESC LIMIT 1`;
 }

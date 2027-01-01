@@ -58,6 +58,10 @@ import {
   TreasuryActivityReader,
   type TreasuryActivity,
 } from './treasury-activity';
+import {
+  EarlyTreasuryActivityReader,
+  type EarlyTreasuryActivity,
+} from './early-treasury-activity';
 import { activityFiguresSchema, activityScope } from './activity.schemas';
 import type {
   ActivityFigures,
@@ -167,8 +171,18 @@ const ballotRows = (rows: BudgetBallotActivity[]) =>
     })),
   );
 /** The details stay here; the query only places each row in the feed. */
-const treasuryRows = (rows: TreasuryActivity[]) =>
-  JSON.stringify(rows.map(({ id, at }) => ({ id, at })));
+const treasuryRows = (
+  movements: TreasuryActivity[],
+  early: EarlyTreasuryActivity[],
+) =>
+  JSON.stringify([
+    ...movements.map(({ id, at }) => ({ kind: 'treasury_movement', id, at })),
+    ...early.map(({ id, at }) => ({
+      kind: 'treasury_before_governance',
+      id,
+      at,
+    })),
+  ]);
 const key = (alias: string) => `(${alias}.time,${alias}.kind,${alias}.id)`;
 const requested = '($4::bigint,$5::text COLLATE "C",$6::text COLLATE "C")';
 
@@ -212,6 +226,7 @@ export class ActivityService {
     @Optional() private readonly ballotReader?: BudgetBallotActivityReader,
     @Optional() private readonly handles?: HandleWarmup,
     @Optional() private readonly treasury?: TreasuryActivityReader,
+    @Optional() private readonly earlyTreasury?: EarlyTreasuryActivityReader,
   ) {}
 
   /** Fill handles for what this page shows without making the feed wait. */
@@ -421,7 +436,7 @@ export class ActivityService {
       !query.action &&
       !query.type &&
       (!query.category || query.category.includes('b'));
-    // Neither donations nor treasury contracts belong to a kind, DRep or action.
+    // No donation, treasury contract or payment before governance belongs to a kind, DRep or action.
     const unfiltered =
       !query.drep &&
       !query.action &&
@@ -435,6 +450,7 @@ export class ActivityService {
       latestPolls,
       ballots,
       treasury,
+      early,
     ] = await Promise.all([
       voteFilter
         ? readVoteWindow(this.activity, voteFilter, { head, since, ...reads })
@@ -483,17 +499,26 @@ export class ActivityService {
       unfiltered && this.treasury
         ? this.treasury.read()
         : ([] as TreasuryActivity[]),
+      unfiltered && this.earlyTreasury
+        ? position && !head
+          ? this.earlyTreasury.read()
+          : this.earlyTreasury.known()
+        : ([] as EarlyTreasuryActivity[]),
     ]);
     // Ballot rows follow the poll parameters, whose count depends on the page kind.
     const ballotParameter = ballots
       ? 16 + (pollsEnabled ? (head ? 1 : 2) : 0)
       : null;
     // Treasury rows come last of all.
-    const treasuryParameter = treasury.length
-      ? 16 + (pollsEnabled ? (head ? 1 : 2) : 0) + (ballots ? 1 : 0)
-      : null;
+    const treasuryParameter =
+      treasury.length + early.length
+        ? 16 + (pollsEnabled ? (head ? 1 : 2) : 0) + (ballots ? 1 : 0)
+        : null;
     const treasuryDetails = new Map(
       treasury.map((row) => [row.id, row.treasury]),
+    );
+    const earlyDetails = new Map(
+      early.map((row) => [row.id, row.beforeGovernance]),
     );
     // A contract gives money back by donating it, which is one event and not two.
     const donations = (donationSnapshot?.rows ?? []).filter(
@@ -551,12 +576,15 @@ export class ActivityService {
           ]
         : []),
       ...(ballots ? [ballotRows(ballots)] : []),
-      ...(treasuryParameter === null ? [] : [treasuryRows(treasury)]),
+      ...(treasuryParameter === null ? [] : [treasuryRows(treasury, early)]),
     ]);
     const row = rows[0];
-    for (const item of row.items)
+    for (const item of row.items) {
       if (item.kind === 'treasury_movement')
         item.treasury = treasuryDetails.get(item.id);
+      if (item.kind === 'treasury_before_governance')
+        item.beforeGovernance = earlyDetails.get(item.id);
+    }
     await this.resolveNames([...row.items, ...row.updated_groups]);
     const withCursor = (item: Omit<ActivityItem, 'cursor'>): ActivityItem => ({
       ...item,
@@ -608,6 +636,7 @@ export class ActivityService {
         ...[
           ...(ballots ?? []).map(({ closesAt }) => closesAt),
           ...treasury.map(({ at }) => at),
+          ...early.map(({ at }) => at),
         ].map((at) => Math.floor((Date.parse(at) - anchor) / duration)),
       ])
         suppliedCounts.set(epoch, (suppliedCounts.get(epoch) ?? 0) + 1);

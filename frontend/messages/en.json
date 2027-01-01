@@ -636,6 +636,13 @@
     },
     "workstreams": {
       "mainnetSource": "mainnet"
+    },
+    "treasury": {
+      "title": "How treasury payments are approved",
+      "beforeTitle": "Before CIP-1694",
+      "before": "Ada left the treasury with Move Instantaneous Rewards (MIR) certificates. At least five of the seven genesis keys had to sign each one. There was no governance vote.",
+      "afterTitle": "Since CIP-1694",
+      "after": "A treasury withdrawal is a governance action that DReps and the Constitutional Committee vote on. The Chang upgrade made this change on 1 September 2024 and ended MIR certificates."
     }
   },
   "system": {
@@ -4159,6 +4166,16 @@
     "treasuryAction": "{count, plural, one {View governance action} other {View governance action {number} of {count}}}",
     "treasuryActionName": "{count, plural, one {View governance action for {name}} other {View governance action {number} of {count} for {name}}}",
     "readingTreasury": "It also shows when a treasury contract pays, pauses, returns or sends out money.",
+    "beforeGovernance": "Payment before governance",
+    "beforeGovernanceTransfer": "Treasury transfer, epoch {epoch}",
+    "beforeGovernanceApproved": "Approved by genesis keys, no governance vote",
+    "beforeGovernanceUnconfirmed": "Purpose not confirmed",
+    "beforeGovernanceView": "View payment",
+    "beforeGovernanceViewName": "View payment: {title}",
+    "certificatesEnded": "End of MIR certificates",
+    "certificatesEndedBody": "The Chang upgrade ended Move Instantaneous Rewards (MIR) certificates, which paid ada from the treasury when enough genesis keys had signed. Since then, a treasury withdrawal is a governance action that DReps and the Constitutional Committee vote on.",
+    "certificatesEndedLink": "Treasury payments before governance",
+    "readingBeforeGovernance": "Further back, it shows the large treasury payments from before governance. Small payments of that time are not listed.",
     "title": "Governance Pulse",
     "description": "Votes, notes and delegations from every DRep, as they are recorded. Newest first.",
     "source": "Source:",
@@ -8288,7 +8305,15 @@
       "survey": "Surveys",
       "entity": "Funded entities",
       "mbo": "MBOs & groups",
-      "voter": "Voters"
+      "voter": "Voters",
+      "page": "Pages"
+    },
+    "pages": {
+      "earlyTreasury": {
+        "title": "Treasury payments before governance",
+        "detail": "What left the treasury before DReps could vote",
+        "keywords": "MIR certificates, genesis keys, Catalyst treasury, reserves"
+      }
     }
   },
   "catalystProposals": {

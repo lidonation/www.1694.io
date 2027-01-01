@@ -31,6 +31,7 @@ import type { GroupState } from '@/lib/globalSearch';
 import {
   GLOBAL_SEARCH_MIN,
   GLOBAL_SEARCH_PER_GROUP,
+  findPages,
   groupsWithoutResults,
   isGroupShown,
   loadingGroups,
@@ -43,6 +44,11 @@ import {
 } from '@/lib/recentVisits';
 
 const DEBOUNCE_MS = 250;
+
+const groupOrder: GroupState['kind'][] = [
+  ...searchModels.map(({ kind }) => kind),
+  'page',
+];
 
 const loadSearch = () => import('@/lib/globalSearch');
 
@@ -135,11 +141,10 @@ function useGlobalResults(query: string) {
             (item) => item.kind !== group.kind,
           );
           next.push(group);
-          const order = searchModels.map((model) => model.kind);
           return {
             query: q,
             groups: next.toSorted(
-              (a, b) => order.indexOf(a.kind) - order.indexOf(b.kind),
+              (a, b) => groupOrder.indexOf(a.kind) - groupOrder.indexOf(b.kind),
             ),
           };
         });
@@ -188,10 +193,15 @@ export function GlobalSearch({
   const groups = useGlobalResults(query);
   const searching = query.trim().length >= GLOBAL_SEARCH_MIN;
   const loading = groups.some((group) => group.status === 'loading');
-  const shown = groups.filter(isGroupShown);
+  const pages: GroupState = {
+    kind: 'page',
+    status: 'ok',
+    hits: searching ? findPages(query, t) : [],
+  };
+  const shown = [...groups, pages].filter(isGroupShown);
   const list = useGlideOnReflow<HTMLDivElement>();
   const allDone = groups.length === searchModels.length && !loading;
-  const kindLabel = (kind: VisitKind) => t(`kinds.${kind}`);
+  const kindLabel = (kind: VisitKind | 'page') => t(`kinds.${kind}`);
 
   const go = (href: string) => {
     setOpen(false);
@@ -283,7 +293,7 @@ export function GlobalSearch({
               {searching ? (
                 <>
                   {allDone &&
-                  groups.every(
+                  [...groups, pages].every(
                     (group) => group.status === 'ok' && group.hits.length === 0,
                   ) ? (
                     <p
@@ -314,11 +324,7 @@ export function GlobalSearch({
                       key={group.kind}
                       data-glide={group.kind}
                       data-search-side={
-                        searchModels.findIndex(
-                          (model) => model.kind === group.kind,
-                        ) % 2
-                          ? 'right'
-                          : 'left'
+                        groupOrder.indexOf(group.kind) % 2 ? 'right' : 'left'
                       }
                     >
                       {index > 0 ? (
@@ -394,17 +400,19 @@ export function GlobalSearch({
                               </CommandItem>
                             ))
                           : null}
-                        <CommandItem
-                          value={`${MORE}${group.moreHref}`}
-                          label={t('more', { kind: kindLabel(group.kind) })}
-                          className={cx(itemClass, 'text-text-link min-h-11')}
-                          data-testid={`global-search-more-${group.kind}`}
-                        >
-                          <span className="type-body-small flex-1">
-                            {t('more', { kind: kindLabel(group.kind) })}
-                          </span>
-                          <Icon name="arrow-right" size={16} />
-                        </CommandItem>
+                        {group.moreHref ? (
+                          <CommandItem
+                            value={`${MORE}${group.moreHref}`}
+                            label={t('more', { kind: kindLabel(group.kind) })}
+                            className={cx(itemClass, 'text-text-link min-h-11')}
+                            data-testid={`global-search-more-${group.kind}`}
+                          >
+                            <span className="type-body-small flex-1">
+                              {t('more', { kind: kindLabel(group.kind) })}
+                            </span>
+                            <Icon name="arrow-right" size={16} />
+                          </CommandItem>
+                        ) : null}
                       </CommandGroup>
                     </div>
                   ))

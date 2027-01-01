@@ -332,6 +332,23 @@ Where it shows:
 - **Our page**: a confirmed transfer links to each of its funds on `projectcatalyst.io`, and a button for each fund lists the entities funded in it. If the entities cannot be read, only the fund links show.
 - **Page of a withdrawal** (#937): the same links and buttons, under "What it was for".
 
+### Activity history, Learn and search
+
+#930 builds these.
+
+**Activity history.** The unfiltered Pulse feed has ten more items of the kind `treasury_before_governance`, on Mainnet only. Their contract is R17 of the [feed](site-wide-activity.md).
+
+- Each large treasury transfer, on the date of its transaction. It has the badge "Payment before governance", the amount, the approval line, and links to its withdrawal page and its transaction. Its title is the confirmed purpose, or "Treasury transfer, epoch 374" with the badge "Purpose not confirmed".
+- The end of MIR certificates, at the Chang upgrade: the start of epoch 507, 1 September 2024 at 21:44:51 UTC. It is no payment, so it has no such badge. It comes from the epoch calendar, so it also shows when the gateway cannot answer.
+- Small payments and reserve payments are left out. The notes on how to read Pulse say that small payments are not listed, because the feed also says "No activity" between two epochs that it has items for.
+- The transfers are older than every vote, so they are never on the home page and never arrive as new. Nothing that sends notifications reads this feed.
+- The newest page uses what is already in memory and starts the read for later pages, so it never waits for the gateway. An older page waits for the first read after a start of the API, and for no later one. If the gateway fails, the feed is served without the transfers, or with those of the last good read, and asks again after a minute.
+- Agents get them from `get_activity` with the kind `before_governance`.
+
+**Learn.** The page of CIP-1694 has the section "How treasury payments are approved", with the rules before and since the CIP and a link to the page of these payments. It also shows when the text of the CIP cannot be loaded.
+
+**Search.** The site search has the group "Pages", with this page in it. It is found in the browser, without a request, by its title, by "MIR", "genesis keys" and "Catalyst treasury" in every language, and by the local words for them. Each word of a query has to start a word of that text, so "Amir" does not find it. Japanese and Chinese words are found anywhere in the text, also when typed against a Latin word without a space, as in "MIR证书". The group is not there when nothing matches.
+
 ## Boards
 
 In Penpot, [1694.io — 45 Treasury before governance](https://penpot.2lovelaces.io/?screen=workspace&team-id=d80f2735-27cc-8194-8008-648e6a3bb597&file-id=e71c201e-cb2c-8162-8009-2de8d30da932). Amounts, dates and transactions are real. A value written with the letter n is not known yet, and the signer lines only show the layout. [About these boards](https://penpot.2lovelaces.io/?screen=viewer&file-id=e71c201e-cb2c-8162-8009-2de8d30da932&page-id=8174f4ab-c67b-5b44-91d9-34dcd2c05066&section=interactions&frame-id=9a16978b-1659-5577-88d2-38331e1ee9ba) has the details.
