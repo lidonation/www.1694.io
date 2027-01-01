@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import {
-  createEvent,
   fireEvent,
   render,
   screen,
@@ -30,16 +29,19 @@ vi.mock('@/hooks/useScreenDimension', () => ({
   useScreenDimension: () => screenSize,
 }));
 
+let deviceAsks = true;
 const fetcher = vi.fn<(url: string) => Promise<Response>>();
 beforeEach(() => {
   nav.current = 'view=network';
   screenSize.isMobile = false;
+  deviceAsks = true;
+  delete document.documentElement.dataset.motion;
   vi.clearAllMocks();
   fetcher.mockReset();
   vi.stubGlobal('fetch', fetcher);
   vi.stubGlobal('matchMedia', (media: string) => ({
     media,
-    matches: media.includes('reduced-motion: reduce'),
+    matches: deviceAsks && media.includes('reduced-motion: reduce'),
     addEventListener: () => {},
     removeEventListener: () => {},
   }));
@@ -157,6 +159,21 @@ test('the keyboard and the buttons zoom, pan and return to the start', async () 
   expect(layer).toHaveAttribute('transform', 'translate(0,0) scale(1)');
 });
 
+test('a zoom takes a moment, or none when the reader chose less motion here', async () => {
+  deviceAsks = false;
+  const { container } = open();
+  await picture();
+  const layer = container.querySelector('[data-layer]')!;
+  fireEvent.click(screen.getByRole('button', { name: 'Zoom in' }));
+  expect(layer.getAttribute('transform')).toContain('scale(1)');
+  await waitFor(() =>
+    expect(layer.getAttribute('transform')).toContain('scale(1.5)'),
+  );
+  document.documentElement.dataset.motion = 'reduce';
+  fireEvent.click(screen.getByRole('button', { name: 'Return to the start' }));
+  expect(layer).toHaveAttribute('transform', 'translate(0,0) scale(1)');
+});
+
 test('a dragged node stays where it is put until the start button is pressed', async () => {
   const { container } = open();
   const svg = (await picture()).querySelector('svg')!;
@@ -166,28 +183,34 @@ test('a dragged node stays where it is put until the start button is pressed', a
       .getAttribute('transform');
   const start = place();
   const [x, y] = start!.match(/[\d.]+/g)!.map(Number);
-  const at = (dx: number) => ({
-    clientX: x + dx,
-    clientY: y,
-  });
-  // jsdom takes no `view`, and d3 follows the pointer on it.
-  const mouse = (
-    type: 'mouseDown' | 'mouseMove' | 'mouseUp',
-    on: Element | Window,
-    dx: number,
-  ) => {
-    const event = createEvent[type](on, at(dx));
-    Object.defineProperty(event, 'view', { value: window });
-    fireEvent(on, event);
-  };
-  mouse('mouseDown', svg, funderRadius + 5);
-  mouse('mouseMove', window, funderRadius + 105);
-  mouse('mouseUp', window, funderRadius + 105);
+  const at = (dx: number) => ({ clientX: x + dx, clientY: y });
+  fireEvent.pointerDown(svg, at(funderRadius + 5));
+  fireEvent.pointerMove(window, at(funderRadius + 105));
+  fireEvent.pointerUp(window, at(funderRadius + 105));
+  fireEvent.pointerMove(window, at(900));
   expect(place()).toBe(`translate(${x + 100} ${y})`);
-  // d3 swallows the click that ends a drag, until the next task.
-  await new Promise((resolve) => setTimeout(resolve));
   fireEvent.click(screen.getByRole('button', { name: 'Return to the start' }));
   expect(place()).toBe(start);
+});
+
+test('a wheel or one finger scrolls the page, and Ctrl with a wheel or two fingers move the picture', async () => {
+  const { container } = open();
+  const svg = (await picture()).querySelector('svg')!;
+  const layer = container.querySelector('[data-layer]')!;
+  expect(fireEvent.wheel(svg, { deltaY: -100 })).toBe(true);
+  const finger = (clientX: number) => ({ clientX, clientY: 300 });
+  fireEvent.touchStart(svg, { touches: [finger(300)] });
+  expect(fireEvent.touchMove(svg, { touches: [finger(200)] })).toBe(true);
+  expect(layer.getAttribute('transform')).toBeNull();
+
+  expect(fireEvent.wheel(svg, { deltaY: -100, ctrlKey: true })).toBe(false);
+  expect(layer.getAttribute('transform')).toMatch(/scale\(1\.4/);
+  fireEvent.click(screen.getByRole('button', { name: 'Return to the start' }));
+  fireEvent.touchStart(svg, { touches: [finger(500), finger(600)] });
+  expect(
+    fireEvent.touchMove(svg, { touches: [finger(450), finger(650)] }),
+  ).toBe(false);
+  expect(layer).toHaveAttribute('transform', 'translate(-550,-300) scale(2)');
 });
 
 test('a phone opens the list, and the picture is one press away', async () => {

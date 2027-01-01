@@ -9,20 +9,11 @@ import {
   type KeyboardEvent,
 } from 'react';
 import { useTranslations } from 'next-intl';
-import { drag, type D3DragEvent } from 'd3-drag';
-import { select } from 'd3-selection';
-// Gives a selection its transitions, which d3-zoom brings with it.
-import type {} from 'd3-transition';
-import {
-  zoom,
-  zoomIdentity,
-  type D3ZoomEvent,
-  type ZoomBehavior,
-} from 'd3-zoom';
 import { cx, focusRing } from '@/components/ui/classes';
 import { IconButton } from '@/components/ui/IconButton';
 import type { NetworkLink, NetworkNode } from '@/lib/entityNetwork';
 import { nodeName, type FilteredNetwork } from '@/lib/entityNetworkView';
+import { prefersReducedMotion } from '@/lib/motion';
 import { labelSize, networkLabels } from '@/lib/networkLabels';
 import {
   networkBoxes,
@@ -31,6 +22,7 @@ import {
   type NetworkShape,
   type Point,
 } from '@/lib/networkSizes';
+import { panBy, startView, zoomBy, type PictureView } from '@/lib/panZoom';
 import { useSourceName } from '../bodyOfWork/useSourceName';
 import { linkStyles, NodeShape } from './NetworkMarks';
 
@@ -38,8 +30,7 @@ const zoomStep = 1.5;
 const panStep = 60;
 /** CSS pixels around a node that still pick it. */
 const reach = 12;
-/** How far beyond its edges the picture moves, as a share of its size. */
-const slack = 0.25;
+const zoomTime = 200;
 const lines = ['received', 'administered', 'related', 'role'] as const;
 
 type At = (id: string) => Point;
@@ -121,7 +112,6 @@ export function NetworkPicture({
   const { width, height } = networkBoxes[shape];
   const svg = useRef<SVGSVGElement>(null);
   const canvas = useRef<SVGGElement>(null);
-  const behavior = useRef<ZoomBehavior<SVGSVGElement, unknown>>(null);
   const [moved, setMoved] = useState<NetworkPlaces>({});
   const [scale, setScale] = useState(1);
   /** The picture's units in one CSS pixel, before any zoom. */
@@ -132,83 +122,155 @@ export function NetworkPicture({
   useEffect(() => {
     drawn.current = { nodes: shown.nodes, at, currency };
   });
+  const motion = useRef<{
+    go: (to: (from: PictureView) => PictureView, animated?: boolean) => void;
+  }>(null);
 
   useEffect(() => {
+    const box = { width, height };
     const element = svg.current!;
     const layer = canvas.current!;
-    const picture = select<SVGSVGElement, unknown>(element);
-    const pixel = () =>
-      width / (element.getBoundingClientRect().width || width);
-    const k = () => Number(layer.dataset.scale ?? 1);
-    const setPixel = () =>
-      layer.style.setProperty('--pixel', String(pixel() / k()));
+    const stop = new AbortController();
+    const { signal } = stop;
+    let view = startView;
+    /** Where a running zoom ends, so that quick presses add up. */
+    let target = view;
+    let frame = 0;
+    let settled = 0;
 
-    const nodeNear = ({ x, y }: Point) => {
+    const bounds = () => element.getBoundingClientRect();
+    const pixel = () => width / (bounds().width || width);
+    const setPixel = () =>
+      layer.style.setProperty('--pixel', String(pixel() / view.k));
+    const show = (next: PictureView) => {
+      view = next;
+      const { x, y, k } = view;
+      layer.setAttribute('transform', `translate(${x},${y}) scale(${k})`);
+      setPixel();
+      // The names are chosen again once the picture rests.
+      clearTimeout(settled);
+      settled = window.setTimeout(() => setScale(view.k), 100);
+    };
+    const jump = (next: PictureView) => {
+      cancelAnimationFrame(frame);
+      target = next;
+      show(next);
+    };
+    const go = (to: (from: PictureView) => PictureView, animated = true) => {
+      const from = view;
+      const next = to(target);
+      const still = !animated || prefersReducedMotion();
+      jump(still ? next : from);
+      if (still) return;
+      target = next;
+      const began = performance.now();
+      const step = (now: number) => {
+        const done = Math.min(1, Math.max(0, (now - began) / zoomTime));
+        const part = (key: keyof PictureView) =>
+          from[key] + (next[key] - from[key]) * done;
+        show(done < 1 ? { x: part('x'), y: part('y'), k: part('k') } : next);
+        if (done < 1) frame = requestAnimationFrame(step);
+      };
+      frame = requestAnimationFrame(step);
+    };
+    motion.current = { go };
+
+    /** A point of the window in the picture's units, before its zoom. */
+    const inBox = ({
+      clientX,
+      clientY,
+    }: {
+      clientX: number;
+      clientY: number;
+    }) => {
+      const { left, top } = bounds();
+      return { x: (clientX - left) * pixel(), y: (clientY - top) * pixel() };
+    };
+    const nodeNear = (point: Point) => {
       const { nodes, at: place, currency: sizedBy } = drawn.current;
-      const near = (reach * pixel()) / k();
+      const x = (point.x - view.x) / view.k;
+      const y = (point.y - view.y) / view.k;
       let best: { id: string; gap: number } | undefined;
       for (const node of nodes) {
-        const point = place(node.id);
+        const centre = place(node.id);
         const gap =
-          Math.hypot(point.x - x, point.y - y) - nodeRadius(node, sizedBy);
-        if (gap <= near && gap < (best?.gap ?? Infinity))
+          Math.hypot(centre.x - x, centre.y - y) - nodeRadius(node, sizedBy);
+        if (gap * view.k <= reach * pixel() && gap < (best?.gap ?? Infinity))
           best = { id: node.id, gap };
       }
       return best && { id: best.id, ...place(best.id) };
     };
 
-    // Before the zoom, so that a press on a node moves the node and not the picture.
-    picture.call(
-      drag<SVGSVGElement, unknown>()
-        // One finger scrolls the page.
-        .touchable(false)
-        .container(() => layer as unknown as SVGSVGElement)
-        .subject(nodeNear)
-        .on(
-          'drag',
-          ({
-            x,
-            y,
-            subject,
-          }: D3DragEvent<SVGSVGElement, unknown, Point & { id: string }>) =>
-            setMoved((current) => ({
-              ...current,
-              [subject.id]: {
-                x: Math.max(0, Math.min(width, x)),
-                y: Math.max(0, Math.min(height, y)),
-              },
-            })),
-        ),
+    // One finger scrolls the page, so only a mouse or a pen moves a node or the picture.
+    element.addEventListener(
+      'pointerdown',
+      (event) => {
+        if (event.pointerType === 'touch' || event.button || event.ctrlKey)
+          return;
+        const start = inBox(event);
+        const from = view;
+        const node = nodeNear(start);
+        const pressed = new AbortController();
+        const options = { signal: AbortSignal.any([signal, pressed.signal]) };
+        const end = () => pressed.abort();
+        window.addEventListener(
+          'pointermove',
+          (moving) => {
+            if (moving.pointerId !== event.pointerId) return;
+            const now = inBox(moving);
+            const dx = now.x - start.x;
+            const dy = now.y - start.y;
+            if (!node) return jump(panBy(from, dx, dy, box));
+            const x = Math.max(0, Math.min(width, node.x + dx / view.k));
+            const y = Math.max(0, Math.min(height, node.y + dy / view.k));
+            setMoved((current) => ({ ...current, [node.id]: { x, y } }));
+          },
+          options,
+        );
+        window.addEventListener('pointerup', end, options);
+        window.addEventListener('pointercancel', end, options);
+      },
+      { signal },
     );
 
-    const zooming = zoom<SVGSVGElement, unknown>()
-      .extent([
-        [0, 0],
-        [width, height],
-      ])
-      .scaleExtent([1, 8])
-      .translateExtent([
-        [-width * slack, -height * slack],
-        [width * (1 + slack), height * (1 + slack)],
-      ])
-      .filter((event: MouseEvent | WheelEvent | TouchEvent) => {
-        if ('touches' in event) return event.touches.length > 1;
-        if (event.type === 'wheel') return event.ctrlKey || event.metaKey;
-        return !event.ctrlKey && event.button === 0;
-      })
-      .wheelDelta((event) =>
-        Math.max(-0.5, Math.min(0.5, -event.deltaY * 0.01)),
-      )
-      .on('zoom', ({ transform }: D3ZoomEvent<SVGSVGElement, unknown>) => {
-        layer.setAttribute('transform', transform.toString());
-        layer.dataset.scale = String(transform.k);
-        setPixel();
-      })
-      .on('end', ({ transform }: D3ZoomEvent<SVGSVGElement, unknown>) =>
-        setScale(transform.k),
-      );
-    picture.call(zooming).on('dblclick.zoom', null);
-    behavior.current = zooming;
+    let fingers: (Point & { apart: number }) | undefined;
+    const pinch = (event: TouchEvent) => {
+      if (event.touches.length !== 2) return undefined;
+      const [a, b] = [inBox(event.touches[0]), inBox(event.touches[1])];
+      return {
+        x: (a.x + b.x) / 2,
+        y: (a.y + b.y) / 2,
+        apart: Math.hypot(a.x - b.x, a.y - b.y) || 1,
+      };
+    };
+    const hold = (event: TouchEvent) => {
+      fingers = pinch(event);
+    };
+    for (const type of ['touchstart', 'touchend', 'touchcancel'] as const)
+      element.addEventListener(type, hold, { signal, passive: true });
+    element.addEventListener(
+      'touchmove',
+      (event) => {
+        const now = pinch(event);
+        if (!now || !fingers || !event.cancelable) return;
+        event.preventDefault();
+        const zoomed = zoomBy(view, now.apart / fingers.apart, fingers, box);
+        jump(panBy(zoomed, now.x - fingers.x, now.y - fingers.y, box));
+        fingers = now;
+      },
+      { signal, passive: false },
+    );
+    element.addEventListener(
+      'wheel',
+      (event) => {
+        if (!event.ctrlKey && !event.metaKey) return;
+        event.preventDefault();
+        const turned = event.deltaY * (event.deltaMode ? 20 : 1) * 0.01;
+        const factor = 2 ** -Math.max(-0.5, Math.min(0.5, turned));
+        jump(zoomBy(view, factor, inBox(event), box));
+      },
+      { signal, passive: false },
+    );
 
     const resize = () => {
       setUnit(pixel());
@@ -218,42 +280,35 @@ export function NetworkPicture({
     const observer = new ResizeObserver(resize);
     observer.observe(element);
     return () => {
+      stop.abort();
       observer.disconnect();
-      picture.interrupt().on('.zoom', null).on('.drag', null);
+      cancelAnimationFrame(frame);
+      clearTimeout(settled);
     };
   }, [width, height]);
 
-  const move = (
-    how: (
-      behavior: ZoomBehavior<SVGSVGElement, unknown>,
-      picture: Parameters<ZoomBehavior<SVGSVGElement, unknown>['scaleBy']>[0],
-    ) => void,
-    animated = true,
-  ) => {
-    if (!behavior.current || !svg.current) return;
-    const picture = select<SVGSVGElement, unknown>(svg.current);
-    const still =
-      !animated || matchMedia('(prefers-reduced-motion: reduce)').matches;
-    how(behavior.current, still ? picture : picture.transition().duration(200));
-  };
-  const zoomBy = (factor: number) =>
-    move((by, picture) => by.scaleBy(picture, factor));
+  const box = { width, height };
+  const zoom = (factor: number) =>
+    motion.current?.go((view) =>
+      zoomBy(view, factor, { x: width / 2, y: height / 2 }, box),
+    );
   const toStart = () => {
     setMoved({});
-    move((by, picture) => by.transform(picture, zoomIdentity));
+    motion.current?.go(() => startView);
   };
-  const panBy = (x: number, y: number) => {
-    const step = (panStep * unit) / scale;
-    move((by, picture) => by.translateBy(picture, x * step, y * step), false);
-  };
+  const pan = (x: number, y: number) =>
+    motion.current?.go(
+      (view) => panBy(view, x * panStep * unit, y * panStep * unit, box),
+      false,
+    );
   const keys: Record<string, () => void> = {
-    ArrowLeft: () => panBy(1, 0),
-    ArrowRight: () => panBy(-1, 0),
-    ArrowUp: () => panBy(0, 1),
-    ArrowDown: () => panBy(0, -1),
-    '+': () => zoomBy(zoomStep),
-    '=': () => zoomBy(zoomStep),
-    '-': () => zoomBy(1 / zoomStep),
+    ArrowLeft: () => pan(1, 0),
+    ArrowRight: () => pan(-1, 0),
+    ArrowUp: () => pan(0, 1),
+    ArrowDown: () => pan(0, -1),
+    '+': () => zoom(zoomStep),
+    '=': () => zoom(zoomStep),
+    '-': () => zoom(1 / zoomStep),
     '0': toStart,
   };
   const onKeyDown = (event: KeyboardEvent) => {
@@ -337,13 +392,13 @@ export function NetworkPicture({
           icon="plus"
           label={t('zoomIn')}
           tooltipSide="left"
-          onClick={() => zoomBy(zoomStep)}
+          onClick={() => zoom(zoomStep)}
         />
         <IconButton
           icon="minus"
           label={t('zoomOut')}
           tooltipSide="left"
-          onClick={() => zoomBy(1 / zoomStep)}
+          onClick={() => zoom(1 / zoomStep)}
         />
         <IconButton
           icon="rotate-ccw"
