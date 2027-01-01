@@ -19,11 +19,11 @@ So a phone, which opens the list first, never loads the drawing code unless the 
 
 ## Moving the picture
 
-| With | Move | Zoom | Move a node |
-| --- | --- | --- | --- |
-| Mouse or pen | Drag | Ctrl or ⌘ and the wheel, or the buttons | Drag it. It stays until "Return to the start" or a reload |
-| Touch | Two fingers | Two fingers, or the buttons | No, because one finger scrolls the page |
-| Keyboard | Arrow keys | Plus and minus, and 0 for the start | No |
+| With         | Move        | Zoom                                    | Move a node                                               |
+| ------------ | ----------- | --------------------------------------- | --------------------------------------------------------- |
+| Mouse or pen | Drag        | Ctrl or ⌘ and the wheel, or the buttons | Drag it. It stays until "Return to the start" or a reload |
+| Touch        | Two fingers | Two fingers, or the buttons             | No, because one finger scrolls the page                   |
+| Keyboard     | Arrow keys  | Plus and minus, and 0 for the start     | No                                                        |
 
 A zoom takes 200 ms, or no time for a reader who asks for reduced motion.
 
@@ -39,9 +39,9 @@ Selecting a node, its details, a search that moves the picture, and the filters 
 
 Measured on 1 January 2027 with a production build, 375 nodes and 497 links, in headless Chromium at 375 px with the page's processor slowed four times. That is not a real phone; #921 measures one.
 
-| What | Measured | Limit |
-| --- | --- | --- |
-| JavaScript added | 17 KB with the worker | 30 KB |
-| Picture ready after the data arrives | 0.3 s, but this test does not slow the worker. Finding the places takes it 0.2 s, so about 1 s on a processor four times slower | 2.5 s |
-| Longest block of the page | 96 ms | 200 ms |
-| A frame while panning with two fingers, 95th percentile | 17 ms | 40 ms |
+| What                                                    | Measured                                                                                                                        | Limit  |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| JavaScript added                                        | 17 KB with the worker                                                                                                           | 30 KB  |
+| Picture ready after the data arrives                    | 0.3 s, but this test does not slow the worker. Finding the places takes it 0.2 s, so about 1 s on a processor four times slower | 2.5 s  |
+| Longest block of the page                               | 87 ms                                                                                                                           | 200 ms |
+| A frame while panning with two fingers, 95th percentile | 17 ms                                                                                                                           | 40 ms  |

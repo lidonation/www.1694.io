@@ -34,8 +34,8 @@ function placeInWorker(request: LayoutRequest, signal: AbortSignal) {
 }
 
 /**
- * Where each node of the whole network goes, whatever the filters hide. It takes a phone
- * up to two seconds, so a worker does it, or the page itself where there are no workers.
+ * Where each node of the whole network goes, whatever the filters hide. It could
+ * block a phone for a second, so a worker does it, or the page itself where there are no workers.
  */
 export async function placeNetwork(
   view: NetworkView,
