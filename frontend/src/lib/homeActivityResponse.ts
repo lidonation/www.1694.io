@@ -76,6 +76,19 @@ export const homeActivityResponse = z.object({
             ),
           })
           .optional(),
+        beforeGovernance: z
+          .discriminatedUnion('event', [
+            z.object({
+              event: z.literal('transfer'),
+              id: z.string(),
+              epoch: z.number().int().nonnegative(),
+              lovelace: z.string(),
+              purpose: z.string().nullable(),
+              transactions: z.array(z.string()),
+            }),
+            z.object({ event: z.literal('certificates_ended') }),
+          ])
+          .optional(),
       }),
     )
     .max(HOME_ACTIVITY_LIMIT),

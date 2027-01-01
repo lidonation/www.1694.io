@@ -1,5 +1,6 @@
+import { earlyTreasuryPath } from '@/lib/analyticsAddress';
 import { listSearchHref, type SearchableList } from '@/lib/listSearch';
-import type { GroupState } from '@/lib/globalSearch';
+import type { GroupState, SearchHit } from '@/lib/globalSearch';
 
 /** Shortest query the global search sends: one letter matches everything. */
 export const GLOBAL_SEARCH_MIN = 2;
@@ -22,6 +23,45 @@ export const searchModels = [
   kind: GroupState['kind'];
   list: SearchableList;
 }[];
+
+/** Pages that are no record of a model. `terms` are the English names people search in any language. */
+const searchPages = [
+  {
+    key: 'earlyTreasury',
+    href: earlyTreasuryPath,
+    terms: 'MIR Move Instantaneous Rewards genesis keys Catalyst treasury',
+  },
+] as const;
+
+type PageText =
+  `pages.${(typeof searchPages)[number]['key']}.${'title' | 'detail' | 'keywords'}`;
+
+/** Lower case, with one space in place of spaces and punctuation. */
+const plain = (text: string) =>
+  text
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[\s\p{P}]+/gu, ' ');
+/** Japanese and Chinese put no space between words, nor always beside a Latin one. */
+const unspaced = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u;
+
+/** Finds pages on the spot: each word of the query has to start a word of the page's text. */
+export function findPages(
+  query: string,
+  t: (key: PageText) => string,
+): SearchHit[] {
+  const words = plain(query).split(' ').filter(Boolean);
+  if (words.length === 0) return [];
+  return searchPages.flatMap(({ key, href, terms }) => {
+    const title = t(`pages.${key}.title`);
+    const text = ` ${plain([title, terms, t(`pages.${key}.keywords`)].join(' '))}`;
+    const joined = text.replaceAll(' ', '');
+    const found = words.every((word) =>
+      unspaced.test(word) ? joined.includes(word) : text.includes(` ${word}`),
+    );
+    return found ? [{ href, title, detail: t(`pages.${key}.detail`) }] : [];
+  });
+}
 
 /** What a group's placeholders need to stand in for it. */
 function roomOf(group: GroupState | undefined) {

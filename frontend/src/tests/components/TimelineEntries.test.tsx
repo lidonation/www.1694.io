@@ -218,6 +218,69 @@ describe('Timeline entries', () => {
       }),
     ).toHaveTextContent('View governance action 2 of 2');
   });
+  const transfer = (purpose: string | null) => ({
+    id: 'treasury_before_governance:mir-treasury-374-transfer',
+    type: 'treasury_before_governance',
+    ...at,
+    beforeGovernance: {
+      event: 'transfer' as const,
+      id: 'mir-treasury-374-transfer',
+      epoch: 374,
+      lovelace: '33901607403799',
+      purpose,
+      transactions: ['ab'.repeat(32)],
+    },
+  });
+  test('a transfer from before governance says so, and links to its page and transaction', async () => {
+    const { container } = show(transfer(null));
+    expect(
+      screen.getByRole('heading', { name: 'Treasury transfer, epoch 374' }),
+    ).toBeVisible();
+    expect(screen.getByText('Cardano chain')).toBeVisible();
+    expect(screen.getByText('Payment before governance')).toBeVisible();
+    expect(screen.getByText('Purpose not confirmed')).toBeVisible();
+    expect(
+      screen.getByText('Approved by genesis keys, no governance vote'),
+    ).toBeVisible();
+    expect(screen.getByRole('img', { name: /33,901,607/ })).toBeVisible();
+    expect(
+      screen.getByRole('link', {
+        name: 'View payment: Treasury transfer, epoch 374',
+      }),
+    ).toHaveAttribute(
+      'href',
+      '/cardano-governance-proposals/mir-treasury-374-transfer',
+    );
+    expect(
+      screen.getByRole('link', { name: /^View transaction: Treasury/ }),
+    ).toHaveAttribute('href', expect.stringContaining('ab'.repeat(32)));
+    await expectNoAxeViolations(container);
+  });
+  test('a confirmed purpose is the title of a transfer', () => {
+    show(transfer('Project Catalyst Fund 9'));
+    expect(
+      screen.getByRole('heading', { name: 'Project Catalyst Fund 9' }),
+    ).toBeVisible();
+    expect(screen.queryByText('Purpose not confirmed')).toBeNull();
+  });
+  test('the end of MIR certificates explains them and links to the payments', async () => {
+    const { container } = show({
+      id: 'treasury_before_governance:mir-certificates-ended',
+      type: 'treasury_before_governance',
+      ...at,
+      beforeGovernance: { event: 'certificates_ended' },
+    });
+    expect(
+      screen.getByRole('heading', { name: 'End of MIR certificates' }),
+    ).toBeVisible();
+    expect(screen.getByText(/Move Instantaneous Rewards/)).toBeVisible();
+    // It is no payment.
+    expect(screen.queryByText('Payment before governance')).toBeNull();
+    expect(
+      screen.getByRole('link', { name: 'Treasury payments before governance' }),
+    ).toHaveAttribute('href', '/analytics/treasury-before-governance');
+    await expectNoAxeViolations(container);
+  });
   test('notes are non-chain h4 previews with audience and contextual destination, never interpreted as HTML', async () => {
     const { container } = show({
       id: 'note-42',

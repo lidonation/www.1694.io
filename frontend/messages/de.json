@@ -636,6 +636,13 @@
     },
     "workstreams": {
       "mainnetSource": "Hauptnetz"
+    },
+    "treasury": {
+      "title": "Wie Treasury-Zahlungen genehmigt werden",
+      "beforeTitle": "Vor CIP-1694",
+      "before": "Ada verließ die Treasury mit Zertifikaten vom Typ Move Instantaneous Rewards (MIR). Mindestens fünf der sieben Genesis-Schlüssel mussten jedes Zertifikat signieren. Es gab keine Governance-Abstimmung.",
+      "afterTitle": "Seit CIP-1694",
+      "after": "Eine Auszahlung aus der Treasury ist eine Governance-Aktion, über die DReps und der Verfassungsausschuss abstimmen. Das Chang-Upgrade führte dies am 1. September 2024 ein und beendete die MIR-Zertifikate."
     }
   },
   "system": {
@@ -3895,6 +3902,16 @@
     "treasuryAction": "{count, plural, one {Governance-Aktion ansehen} other {Governance-Aktion {number} von {count} ansehen}}",
     "treasuryActionName": "{count, plural, one {Governance-Aktion für {name} ansehen} other {Governance-Aktion {number} von {count} für {name} ansehen}}",
     "readingTreasury": "Er zeigt auch, wann ein Treasury-Vertrag Geld auszahlt, pausiert, zurückzahlt oder versendet.",
+    "beforeGovernance": "Zahlung vor der Governance",
+    "beforeGovernanceTransfer": "Überweisung aus der Treasury, Epoche {epoch}",
+    "beforeGovernanceApproved": "Durch Genesis-Schlüssel genehmigt, keine Governance-Abstimmung",
+    "beforeGovernanceUnconfirmed": "Zweck nicht bestätigt",
+    "beforeGovernanceView": "Zahlung ansehen",
+    "beforeGovernanceViewName": "Zahlung ansehen: {title}",
+    "certificatesEnded": "Ende der MIR-Zertifikate",
+    "certificatesEndedBody": "Das Chang-Upgrade beendete die Zertifikate vom Typ Move Instantaneous Rewards (MIR). Mit ihnen wurde Ada aus der Treasury bezahlt, wenn genügend Genesis-Schlüssel signiert hatten. Seitdem ist eine Auszahlung aus der Treasury eine Governance-Aktion, über die DReps und der Verfassungsausschuss abstimmen.",
+    "certificatesEndedLink": "Treasury-Zahlungen vor der Governance",
+    "readingBeforeGovernance": "Weiter zurück zeigt er die großen Treasury-Zahlungen aus der Zeit vor der Governance. Kleine Zahlungen aus dieser Zeit sind nicht aufgeführt.",
     "title": "Governance-Puls",
     "description": "Abstimmungen, Notizen und Delegationen aller DReps, sobald sie erfasst sind. Neueste zuerst.",
     "source": "Quelle:",
@@ -8288,7 +8305,15 @@
       "survey": "Umfragen",
       "entity": "Geförderte Organisationen",
       "mbo": "MBOs & Gruppen",
-      "voter": "Wähler"
+      "voter": "Wähler",
+      "page": "Seiten"
+    },
+    "pages": {
+      "earlyTreasury": {
+        "title": "Treasury-Zahlungen vor der Governance",
+        "detail": "Was die Treasury verließ, bevor DReps abstimmen konnten",
+        "keywords": "MIR-Zertifikate, Genesis-Schlüssel, Catalyst-Treasury, Schatzkammer, Reserven"
+      }
     }
   },
   "catalystProposals": {

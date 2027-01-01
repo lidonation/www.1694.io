@@ -1,4 +1,7 @@
-import type { ActivityTreasury } from '../../backend/src/activity/activity.types';
+import type {
+  ActivityBeforeGovernance,
+  ActivityTreasury,
+} from '../../backend/src/activity/activity.types';
 import type {
   DelegationTarget,
   TimelineDelegationAvailability,
@@ -25,6 +28,8 @@ export interface TimelineApiEntry {
   donationLovelace?: string;
   /** What a tracked treasury contract did in one transaction. */
   treasury?: ActivityTreasury;
+  /** Treasury history from before governance. */
+  beforeGovernance?: ActivityBeforeGovernance;
   total_stake?: string | null;
   stake_address?: string;
   from?: DelegationTarget;

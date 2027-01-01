@@ -636,6 +636,13 @@
     },
     "workstreams": {
       "mainnetSource": "主网"
+    },
+    "treasury": {
+      "title": "国库支付如何获得批准",
+      "beforeTitle": "CIP-1694 之前",
+      "before": "ada 通过 Move Instantaneous Rewards（MIR）证书从国库支出。每份证书需要七把创世密钥中的至少五把签名。没有进行治理投票。",
+      "afterTitle": "CIP-1694 之后",
+      "after": "国库提款属于治理行动，由 DRep 和宪法委员会投票。Chang 升级于 2024 年 9 月 1 日带来这一变化，并终止了 MIR 证书。"
     }
   },
   "system": {
@@ -3895,6 +3902,16 @@
     "treasuryAction": "{count, plural, =1 {查看治理行动} other {查看治理行动（{number}/{count}）}}",
     "treasuryActionName": "{count, plural, =1 {查看{name}的治理行动} other {查看{name}的治理行动（{number}/{count}）}}",
     "readingTreasury": "动态还会显示国库合约的付款、暂停、退款和转出。",
+    "beforeGovernance": "治理开始前的支付",
+    "beforeGovernanceTransfer": "国库转账，纪元 {epoch}",
+    "beforeGovernanceApproved": "由创世密钥批准，未进行治理投票",
+    "beforeGovernanceUnconfirmed": "用途未确认",
+    "beforeGovernanceView": "查看支付",
+    "beforeGovernanceViewName": "查看支付：{title}",
+    "certificatesEnded": "MIR 证书终止",
+    "certificatesEndedBody": "Chang 升级终止了 Move Instantaneous Rewards（MIR）证书。此前，只要有足够的创世密钥签名，这种证书就能从国库支付 ada。此后，国库提款属于治理行动，由 DRep 和宪法委员会投票。",
+    "certificatesEndedLink": "治理开始前的国库支付",
+    "readingBeforeGovernance": "再往前，动态会显示治理开始前的大额国库支付。当时的小额支付不会列出。",
     "title": "治理脉动",
     "description": "所有 DRep 的投票、笔记和委托，随记录实时呈现。最新的在最上方。",
     "source": "来源：",
@@ -8288,7 +8305,15 @@
       "survey": "调查",
       "entity": "受资助机构",
       "mbo": "MBO 与团体",
-      "voter": "投票人"
+      "voter": "投票人",
+      "page": "页面"
+    },
+    "pages": {
+      "earlyTreasury": {
+        "title": "治理开始前的国库支付",
+        "detail": "在 DRep 能够投票之前从国库支出的款项",
+        "keywords": "MIR 证书、创世密钥、Catalyst 国库、储备"
+      }
     }
   },
   "catalystProposals": {

@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation';
 import { isLocale, type Locale } from '@/constants/locales';
 import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
 import { cipReaderData } from '@/lib/webpageStructuredData';
+import { TreasuryApproval } from '@/components/learn/TreasuryApproval';
 import { OngoingWorkstreams } from '@/components/learn/OngoingWorkstreams';
 import { workstreams, carriers } from '@/lib/workstreams/content';
 import { loadPublishedWorkstreams } from '@/lib/workstreams/published.server';
@@ -89,6 +90,7 @@ export default async function Page({
       {state.kind === 'ready' && <OfflineCopy />}
       <CipReader
         state={state}
+        treasury={<TreasuryApproval />}
         workstreams={
           <Suspense
             fallback={

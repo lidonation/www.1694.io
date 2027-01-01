@@ -35,6 +35,7 @@ const kinds = {
   treasury_donation: 'treasury_donation',
   budget_ballot_vote: 'budget_ballot',
   treasury_movement: 'treasury_movement',
+  treasury_before_governance: 'before_governance',
 } as const;
 
 /** What a treasury contract can do in the feed. */
@@ -95,6 +96,17 @@ const activityResponse = z.object({
           sources: z.array(z.object({ name: z.string().nullable() })),
         })
         .optional(),
+      beforeGovernance: z
+        .discriminatedUnion('event', [
+          z.object({
+            event: z.literal('transfer'),
+            lovelace: lovelaceAsAda,
+            purpose: z.string().nullable(),
+            transactions: z.array(z.string().regex(/^[0-9a-f]{64}$/)).min(1),
+          }),
+          z.object({ event: z.literal('certificates_ended') }),
+        ])
+        .optional(),
     }),
   ),
 });
@@ -106,6 +118,20 @@ const described = (title: string | null | undefined) =>
 /** The projects or contracts the money came from. */
 const treasuryNames = ({ treasury }: Event) =>
   treasury?.sources.flatMap(({ name }) => name ?? []).join(', ') || undefined;
+
+/** The time before governance: nine transfers, and the end of the certificates that made them. */
+function beforeGovernanceFields({ beforeGovernance: item }: Event) {
+  if (!item) return {};
+  if (item.event === 'certificates_ended')
+    return { title: 'End of MIR certificates' };
+  return {
+    title:
+      described(item.purpose) ??
+      'Treasury transfer approved by genesis keys, purpose not confirmed',
+    amountAda: item.lovelace,
+    transactionId: item.transactions[0],
+  };
+}
 
 const eventFields = (event: Event) => ({
   at: event.timestamp,
@@ -138,6 +164,7 @@ const eventFields = (event: Event) => ({
   amounts: event.treasury?.amounts?.length ? event.treasury.amounts : undefined,
   unknownTokens: event.treasury?.unknownTokens,
   transactionId: event.treasury?.txHash,
+  ...beforeGovernanceFields(event),
 });
 
 type Filters = {
@@ -165,7 +192,7 @@ const confirmExists = ({ drepId, actionId }: Filters, api: PublicFetcher) =>
 export const getActivity = defineTool({
   name: 'get_activity',
   description:
-    'Lists recent Cardano governance events, newest first: DRep votes, delegations, notes, surveys, budget ballots, and treasury donations and movements. Most events are delegations, so name a kind to see others. Treasury events have no kind; get_governance_stats has the donation total. Filter by DRep or action. Delegators and survey voters are not named. An action has its page at /cardano-governance-actions/{actionId} and a DRep at /dreps/{id}, after the language in the address.',
+    'Lists recent Cardano governance events, newest first: DRep votes, delegations, notes, surveys, budget ballots, and treasury donations, movements and transfers before governance. Most are delegations: name a kind to see others. Treasury events have no kind; get_governance_stats has the donation total. Filter by DRep or action. Delegators and survey voters are not named. An action has its page at /cardano-governance-actions/{actionId} and a DRep at /dreps/{id}, after the language in the address.',
   annotations: { readOnly: true, untrustedContent: true },
   input: z.object({
     kind: z
@@ -211,7 +238,9 @@ export const getActivity = defineTool({
         title: z
           .string()
           .optional()
-          .describe('Of the action, survey, note, ballot or funded project.'),
+          .describe(
+            'Of the action, survey, note, ballot or funded project, or what a transfer before governance was for.',
+          ),
         proposalsVoted: count.optional(),
         proposals: count.optional().describe('Proposals on the ballot.'),
         amountAda: adaAmountSchema.optional().describe('Left out if unknown.'),

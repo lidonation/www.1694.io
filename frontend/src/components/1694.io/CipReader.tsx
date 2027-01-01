@@ -2,6 +2,7 @@
 import { PlaceholderPanel } from '@/components/ui/ShapedLoader';
 import type { ReactNode } from 'react';
 import { OriginalLanguageNote } from '@/components/learn/OriginalLanguageNote';
+import { TREASURY_APPROVAL_ID } from '@/components/learn/TreasuryApproval';
 import { WORKSTREAMS_ID } from '@/lib/workstreams/schema.mjs';
 import { HISTORY_ID } from '@/lib/cip1694/history';
 import { useTranslations } from 'next-intl';
@@ -33,13 +34,17 @@ function timestamp(value: string) {
 export default function CipReader({
   state,
   history,
+  treasury,
   workstreams,
 }: {
   state: CipReaderState | { kind: 'loading' };
   history?: ReactNode;
+  /** How treasury payments were approved before and after the CIP. */
+  treasury?: ReactNode;
   workstreams?: ReactNode;
 }) {
   const t = useTranslations('cipReader');
+  const learn = useTranslations('learn');
   const document = state.kind === 'ready' ? state.document : null;
   return (
     <ReaderFrame
@@ -100,11 +105,20 @@ export default function CipReader({
         ) : null
       }
       contents={
-        document || workstreams || history ? (
+        document || treasury || workstreams || history ? (
           <TableOfContents
             headings={[
               ...(document
                 ? contentsHeadings(getHeadings(document.markdown))
+                : []),
+              ...(treasury
+                ? [
+                    {
+                      id: TREASURY_APPROVAL_ID,
+                      text: learn('treasury.title'),
+                      depth: 2,
+                    },
+                  ]
                 : []),
               ...(workstreams
                 ? [
@@ -166,6 +180,7 @@ export default function CipReader({
           </div>
         </>
       ) : null}
+      {treasury}
       {workstreams}
       {history}
     </ReaderFrame>
