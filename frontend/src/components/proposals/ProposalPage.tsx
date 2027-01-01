@@ -18,6 +18,11 @@ import { UpstreamPollSummary } from '@/components/budget/UpstreamPollSummary';
 import { EkklesiaResultsCard } from '@/components/budget/EkklesiaResultsCard';
 import { GrantDetails, GrantStatus } from '@/components/budget/GrantDetails';
 import { AgreementDetails } from '@/components/budget/ContributorAgreement';
+import {
+  MirWithdrawalDetails,
+  PurposeBadge,
+} from '@/components/budget/MirWithdrawalDetails';
+import { useWithdrawalTitle } from '@/components/budget/useWithdrawalTitle';
 import { MemberRequestDetails } from '@/components/budget/MemberRequest';
 import { TrackRecordCard } from '@/components/budget/TrackRecordCard';
 import { EkklesiaWhoVotedCard } from '@/components/governance/WhoVotedCard';
@@ -101,6 +106,7 @@ export function ProposalPage({
 }) {
   const t = useDetailTranslations();
   const ot = useOnchainTranslations();
+  const withdrawalTitle = useWithdrawalTitle();
   const locale = useLocale();
   const format = useFormatter();
   const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>(
@@ -112,7 +118,7 @@ export function ProposalPage({
   const request = record?.memberRequest ?? null;
   const agreement = record?.agreement ?? null;
   // Paid before governance: no vendor, no proposer and nothing to vote on.
-  const historical = Boolean(record?.mirWithdrawal);
+  const withdrawal = record?.mirWithdrawal ?? null;
   // An unpaid member request never reaches the chain, but its record is complete.
   const recorded = onchain || Boolean(request);
   let vendorLine = ot('notPublished');
@@ -127,8 +133,10 @@ export function ProposalPage({
   const attributes = document?.attributes;
   let title = t('failed');
   if (loading) title = t('loading');
-  else if (detail) title = proposalTitle(detail);
+  else if (detail) title = withdrawalTitle(record) ?? proposalTitle(detail);
   else if (result.status === 'not-found') title = t('notFound');
+  // A name of ours is translated. A confirmed purpose is stored in English only.
+  const neutralName = Boolean(withdrawal && !record?.paymentLabel?.purpose);
   const list = proposalListHref(record);
   const canonical =
     canonicalUrl ?? `${publicOrigin()}/${locale}${proposalPath(id)}`;
@@ -244,6 +252,38 @@ export function ProposalPage({
       <p className="type-body-small text-text-secondary">{t('notPublished')}</p>
     ),
   );
+  const sourcesPanel = (
+    <section className={panel} aria-labelledby="sources-title">
+      <h2 id="sources-title" className="type-title-sm mb-space-3">
+        {t('sources')}
+      </h2>
+      {onchain && record && <ProposalOnchainSources record={record} />}
+      {record?.sources.length ? (
+        <ul className="space-y-space-4">
+          {record.sources.map((source, i) => (
+            <li key={`${source.url}-${i}`} className="type-body-small">
+              {httpsDestination(source.url) ? (
+                <Link external href={source.url}>
+                  {source.name}
+                </Link>
+              ) : (
+                <span>
+                  {source.name}: {source.url}
+                </span>
+              )}
+              <p className="text-text-secondary mt-space-1">
+                {t('readAt')}: <DateValue value={source.readAt} hideEpoch />
+              </p>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="type-body-small text-text-secondary">
+          {t('sourcesMissing')}
+        </p>
+      )}
+    </section>
+  );
   const crumbs = proposalTrail(t, title, record);
   return (
     <article
@@ -356,6 +396,7 @@ export function ProposalPage({
                   {t('membershipMissing')}
                 </Badge>
               )}
+              {withdrawal && <PurposeBadge label={record!.paymentLabel} />}
               {summary?.type_name?.data?.attributes.type_name && (
                 <Badge kind="neutral" outlined>
                   {summary.type_name.data.attributes.type_name}
@@ -365,7 +406,8 @@ export function ProposalPage({
             <h1
               data-offline-text=""
               className="type-title-xl max-w-[1100px] [&_.ada-title-glyph]:font-sans"
-              translate="no"
+              translate={neutralName ? undefined : 'no'}
+              lang={withdrawal && !neutralName ? 'en' : undefined}
             >
               {onchain
                 ? title.split('₳').map((part, i) => (
@@ -382,7 +424,7 @@ export function ProposalPage({
                 attribution={record.entity}
               />
             )}
-            {!agreement && (
+            {!agreement && !withdrawal && (
               <FundingFigures
                 publishLink
                 requested={
@@ -402,9 +444,9 @@ export function ProposalPage({
                 )}
               />
             )}
-            {recorded ? (
+            {withdrawal ? null : recorded ? (
               <div className="type-body-small text-text-secondary space-y-space-2">
-                {!historical && <p>{vendorLine}</p>}
+                <p>{vendorLine}</p>
                 {record?.onchain?.distribution?.contracts.map((contract) => (
                   <div
                     key={contract.id}
@@ -539,7 +581,7 @@ export function ProposalPage({
               {t('freshnessFailed')}
             </Alert>
           )}
-          {closed && !historical && (
+          {closed && !withdrawal && (
             <p className="type-body-small text-text-secondary">{t('closed')}</p>
           )}
           {!agreement && !(record && (recorded || grant)) && (
@@ -573,168 +615,180 @@ export function ProposalPage({
               </div>
             </dl>
           )}
-          <div className={detailGrid}>
-            {contents.length > 0 && (
-              <nav
-                aria-label={t('toc')}
-                className="wide:sticky-rail wide:col-start-1 wide:row-start-1 wide:block hidden"
-              >
-                <ul className="space-y-space-3">
-                  {contents.map((name) => (
-                    <li key={name}>
-                      <a
-                        className="type-body-small text-action-primary underline focus-visible:outline-2"
-                        href={`#${name}`}
-                      >
-                        {(fields as readonly string[]).includes(name)
-                          ? t(name as Field)
-                          : ot(name as (typeof onchainSections)[number])}
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            )}
-            <SplitReadingRail className="gap-space-6 shell:sticky-rail shell:col-start-2 shell:row-start-1 shell:flex shell:flex-col wide:col-start-3 contents min-w-0">
-              <div
-                data-slot="decision-stack"
-                className="space-y-space-4 min-w-0"
-              >
-                <div data-slot="response">
-                  {hasPollMechanism ? responseSlot : null}
+          {withdrawal ? (
+            <>
+              <MirWithdrawalDetails
+                key={record!.id}
+                withdrawal={withdrawal}
+                label={record!.paymentLabel}
+              />
+              {sourcesPanel}
+            </>
+          ) : (
+            <div className={detailGrid}>
+              {contents.length > 0 && (
+                <nav
+                  aria-label={t('toc')}
+                  className="wide:sticky-rail wide:col-start-1 wide:row-start-1 wide:block hidden"
+                >
+                  <ul className="space-y-space-3">
+                    {contents.map((name) => (
+                      <li key={name}>
+                        <a
+                          className="type-body-small text-action-primary underline focus-visible:outline-2"
+                          href={`#${name}`}
+                        >
+                          {(fields as readonly string[]).includes(name)
+                            ? t(name as Field)
+                            : ot(name as (typeof onchainSections)[number])}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              )}
+              <SplitReadingRail className="gap-space-6 shell:sticky-rail shell:col-start-2 shell:row-start-1 shell:flex shell:flex-col wide:col-start-3 contents min-w-0">
+                <div
+                  data-slot="decision-stack"
+                  className="space-y-space-4 min-w-0"
+                >
+                  <div data-slot="response">
+                    {hasPollMechanism ? responseSlot : null}
+                  </div>
+                  <div id="decision" data-slot="decision" className={panel}>
+                    {grant ? (
+                      <GrantStatus grant={grant} />
+                    ) : detail.archive ? (
+                      <>
+                        <h2 className="type-title-md">{t('archivePoll')}</h2>
+                        {detail.archive.counts ? (
+                          <p>{t('archiveCounts', detail.archive.counts)}</p>
+                        ) : (
+                          <p>{t('archiveNoPoll')}</p>
+                        )}
+                      </>
+                    ) : (
+                      (slots.decision ?? (
+                        <DecisionCard
+                          group={record?.group ?? { name: '' }}
+                          figures={record?.roundReportedFigures}
+                          poll={fallbackPoll}
+                        />
+                      ))
+                    )}
+                  </div>
                 </div>
-                <div id="decision" data-slot="decision" className={panel}>
+                <div
+                  data-slot="proposal-body"
+                  className="space-y-space-7 type-body shell:col-start-1 shell:row-start-1 wide:col-start-2 max-w-[720px] min-w-0"
+                >
                   {grant ? (
-                    <GrantStatus grant={grant} />
-                  ) : detail.archive ? (
+                    <GrantDetails grant={grant} />
+                  ) : onchain && record ? (
+                    <div data-slot="onchain" className="space-y-space-6">
+                      {request && <MemberRequestDetails request={request} />}
+                      {agreement && <AgreementDetails agreement={agreement} />}
+                      {slots.onchain ?? <ProposalOnchain record={record} />}
+                      {answers?.problem &&
+                        heading('problem', text(answers.problem))}
+                      {answers?.benefit &&
+                        heading('benefit', text(answers.benefit))}
+                      {answerSections}
+                      {answered.includes('links') && linkSection}
+                      {answers?.experience &&
+                        heading('who', text(answers.experience))}
+                    </div>
+                  ) : request ? (
+                    <MemberRequestDetails request={request} />
+                  ) : (
                     <>
-                      <h2 className="type-title-md">{t('archivePoll')}</h2>
-                      {detail.archive.counts ? (
-                        <p>{t('archiveCounts', detail.archive.counts)}</p>
-                      ) : (
-                        <p>{t('archiveNoPoll')}</p>
+                      {heading(
+                        'problem',
+                        text(summary?.problem_statement ?? answers?.problem),
+                      )}
+                      {heading(
+                        'benefit',
+                        text(summary?.proposal_benefit ?? answers?.benefit),
+                      )}
+                      {answerSections}
+                      {heading(
+                        'costs',
+                        <div
+                          data-table-scroll
+                          role="region"
+                          tabIndex={0}
+                          aria-labelledby="costs-title"
+                          className="border-border-subtle rounded-large min-w-0 border"
+                        >
+                          <table className="w-full min-w-[400px] text-start">
+                            <thead className="bg-surface-sunken">
+                              <tr>
+                                <th
+                                  scope="col"
+                                  className="type-label p-space-3 text-start"
+                                >
+                                  {t('costDescription')}
+                                </th>
+                                <th
+                                  scope="col"
+                                  className="type-label p-space-3 text-end"
+                                >
+                                  {t('costAmount')}
+                                </th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              <tr>
+                                <td className="p-space-3">
+                                  {text(costing?.cost_breakdown)}
+                                </td>
+                                <td className="p-space-3 text-end">
+                                  {requestedAmount}
+                                </td>
+                              </tr>
+                            </tbody>
+                            <tfoot>
+                              <tr>
+                                <th
+                                  scope="row"
+                                  className="border-border-subtle type-label p-space-3 border-t text-start"
+                                >
+                                  {t('total')}
+                                </th>
+                                <td className="border-border-subtle p-space-3 border-t text-end">
+                                  {requestedAmount}
+                                </td>
+                              </tr>
+                            </tfoot>
+                          </table>
+                        </div>,
+                      )}
+                      {linkSection}
+                      {heading(
+                        'who',
+                        <>
+                          {proposer && <p translate="no">{proposer}</p>}
+                          {(handles || !experience) && text(handles)}
+                          {experience && text(experience)}
+                        </>,
                       )}
                     </>
-                  ) : (
-                    (slots.decision ?? (
-                      <DecisionCard
-                        group={record?.group ?? { name: '' }}
-                        figures={record?.roundReportedFigures}
-                        poll={fallbackPoll}
-                      />
-                    ))
                   )}
                 </div>
-              </div>
-              <div
-                data-slot="proposal-body"
-                className="space-y-space-7 type-body shell:col-start-1 shell:row-start-1 wide:col-start-2 max-w-[720px] min-w-0"
-              >
-                {grant ? (
-                  <GrantDetails grant={grant} />
-                ) : onchain && record ? (
-                  <div data-slot="onchain" className="space-y-space-6">
-                    {request && <MemberRequestDetails request={request} />}
-                    {agreement && <AgreementDetails agreement={agreement} />}
-                    {slots.onchain ?? <ProposalOnchain record={record} />}
-                    {answers?.problem &&
-                      heading('problem', text(answers.problem))}
-                    {answers?.benefit &&
-                      heading('benefit', text(answers.benefit))}
-                    {answerSections}
-                    {answered.includes('links') && linkSection}
-                    {answers?.experience &&
-                      heading('who', text(answers.experience))}
-                  </div>
-                ) : request ? (
-                  <MemberRequestDetails request={request} />
-                ) : (
-                  <>
-                    {heading(
-                      'problem',
-                      text(summary?.problem_statement ?? answers?.problem),
-                    )}
-                    {heading(
-                      'benefit',
-                      text(summary?.proposal_benefit ?? answers?.benefit),
-                    )}
-                    {answerSections}
-                    {heading(
-                      'costs',
-                      <div
-                        data-table-scroll
-                        role="region"
-                        tabIndex={0}
-                        aria-labelledby="costs-title"
-                        className="border-border-subtle rounded-large min-w-0 border"
-                      >
-                        <table className="w-full min-w-[400px] text-start">
-                          <thead className="bg-surface-sunken">
-                            <tr>
-                              <th
-                                scope="col"
-                                className="type-label p-space-3 text-start"
-                              >
-                                {t('costDescription')}
-                              </th>
-                              <th
-                                scope="col"
-                                className="type-label p-space-3 text-end"
-                              >
-                                {t('costAmount')}
-                              </th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            <tr>
-                              <td className="p-space-3">
-                                {text(costing?.cost_breakdown)}
-                              </td>
-                              <td className="p-space-3 text-end">
-                                {requestedAmount}
-                              </td>
-                            </tr>
-                          </tbody>
-                          <tfoot>
-                            <tr>
-                              <th
-                                scope="row"
-                                className="border-border-subtle type-label p-space-3 border-t text-start"
-                              >
-                                {t('total')}
-                              </th>
-                              <td className="border-border-subtle p-space-3 border-t text-end">
-                                {requestedAmount}
-                              </td>
-                            </tr>
-                          </tfoot>
-                        </table>
-                      </div>,
-                    )}
-                    {linkSection}
-                    {heading(
-                      'who',
-                      <>
-                        {proposer && <p translate="no">{proposer}</p>}
-                        {(handles || !experience) && text(handles)}
-                        {experience && text(experience)}
-                      </>,
-                    )}
-                  </>
-                )}
-              </div>
-              <div data-slot="source-stack" className="space-y-space-4 min-w-0">
-                {record?.trackRecord && (
-                  <TrackRecordCard trackRecord={record.trackRecord} />
-                )}
-                {record?.mandateAction && (
-                  <div data-slot="mandate">
-                    {slots.mandate ?? (
-                      <MandateActionCard mandate={record.mandateAction} />
-                    )}
-                  </div>
-                )}
-                {!historical && (
+                <div
+                  data-slot="source-stack"
+                  className="space-y-space-4 min-w-0"
+                >
+                  {record?.trackRecord && (
+                    <TrackRecordCard trackRecord={record.trackRecord} />
+                  )}
+                  {record?.mandateAction && (
+                    <div data-slot="mandate">
+                      {slots.mandate ?? (
+                        <MandateActionCard mandate={record.mandateAction} />
+                      )}
+                    </div>
+                  )}
                   <section className={panel} aria-labelledby="catalyst-title">
                     <h2
                       id="catalyst-title"
@@ -771,46 +825,11 @@ export function ProposalPage({
                       </div>
                     )}
                   </section>
-                )}
-                <section className={panel} aria-labelledby="sources-title">
-                  <h2 id="sources-title" className="type-title-sm mb-space-3">
-                    {t('sources')}
-                  </h2>
-                  {onchain && record && (
-                    <ProposalOnchainSources record={record} />
-                  )}
-                  {record?.sources.length ? (
-                    <ul className="space-y-space-4">
-                      {record.sources.map((source, i) => (
-                        <li
-                          key={`${source.url}-${i}`}
-                          className="type-body-small"
-                        >
-                          {httpsDestination(source.url) ? (
-                            <Link external href={source.url}>
-                              {source.name}
-                            </Link>
-                          ) : (
-                            <span>
-                              {source.name}: {source.url}
-                            </span>
-                          )}
-                          <p className="text-text-secondary mt-space-1">
-                            {t('readAt')}:{' '}
-                            <DateValue value={source.readAt} hideEpoch />
-                          </p>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="type-body-small text-text-secondary">
-                      {t('sourcesMissing')}
-                    </p>
-                  )}
-                </section>
-              </div>
-            </SplitReadingRail>
-          </div>
+                  {sourcesPanel}
+                </div>
+              </SplitReadingRail>
+            </div>
+          )}
           <div data-slot="comments" className="empty:hidden">
             {slots.comments}
           </div>

@@ -114,6 +114,7 @@ const reader = (
   action: vi.fn(async () => linked),
   liveIds: vi.fn(async () => live),
   allIds: vi.fn(async () => live),
+  withdrawalIds: vi.fn(async () => []),
 });
 
 describe('budget proposal OG image', () => {
@@ -218,7 +219,7 @@ describe('budget proposal OG image', () => {
   it('draws the figures in the language of the page', async () => {
     const definition = budgetProposalType(reader(proposal(), action()));
     const model = await definition.source(ID);
-    const drawn = texts(renderBudgetProposal(model('de'), 'de')).join('\n');
+    const drawn = texts(definition.render(model('de'), 'de')).join('\n');
     expect(drawn).toMatch(/\d von \d Ja/);
     expect(drawn).toMatch(/Mrd\.\sStake abgestimmt/);
     expect(drawn).not.toMatch(/ of | Yes/);
@@ -263,6 +264,7 @@ describe('budget proposal OG image', () => {
           action: async () => linked,
           liveIds: async () => [ID],
           allIds: async () => [ID],
+          withdrawalIds: async () => [],
         }),
       ]),
       store,
@@ -297,6 +299,76 @@ describe('budget proposal OG image', () => {
     await expect(
       budgetProposalType(reader(proposal(), down)).load(ID),
     ).resolves.toBeNull();
+  });
+});
+
+describe('the image of a payment made before governance', () => {
+  const withdrawal = {
+    pot: 'treasury' as const,
+    kind: 'transfer' as const,
+    epoch: 374,
+    paid: '33901607403799',
+    recipients: { count: 1 },
+  };
+  const record = (
+    change: Partial<BudgetProposalSource['record']['mirWithdrawal']> = {},
+    purpose: string | null = null,
+  ) =>
+    proposal({
+      id: 'mir-treasury-374-transfer',
+      action: null,
+      mirWithdrawal: { ...withdrawal, ...change },
+      paymentLabel: purpose === null ? null : { purpose },
+    });
+  const draw = async (source: BudgetProposalSource['record']) => {
+    const type = budgetProposalType(reader(source));
+    return type.render(await type.load(source.id), 'en');
+  };
+
+  it('shows the amount, the pot and the approval, and claims no purpose or ballot', async () => {
+    const node = await draw(record());
+    expect(texts(node)).toEqual([
+      'MIR withdrawal',
+      'Paid from the treasury',
+      'Transfer, epoch 374',
+      'Approved by genesis keys, no governance vote',
+      'Amount paid',
+      '₳\u00a033,901,607',
+      'epoch 374',
+      'Wallets paid',
+      '1',
+      '1694.io · by 2 Lovelaces',
+    ]);
+    const png = await new OgRenderer().png(node);
+    expect(pngSize(png)).toEqual({ width: 1200, height: 630 });
+  });
+
+  it('shows a purpose once it is confirmed, and is drawn again for it', async () => {
+    expect(texts(await draw(record({}, 'Project Catalyst Fund 9')))).toContain(
+      'Project Catalyst Fund 9',
+    );
+    const type = budgetProposalType(reader(record()));
+    const data = await type.load('mir-treasury-374-transfer');
+    expect(type.cadence.frozen?.(data)).toBe(false);
+  });
+
+  it('draws a dash when no recipients are on record', async () => {
+    expect(texts(await draw(record({ recipients: null })))).toContain('—');
+  });
+
+  it('names October 2021 by its six wallets and its pot', async () => {
+    expect(
+      texts(
+        await draw(
+          record({ pot: 'reserves', epoch: 298, recipients: { count: 6 } }),
+        ),
+      ),
+    ).toEqual(
+      expect.arrayContaining([
+        'Paid from the reserves',
+        'Payments to six wallets, epoch 298',
+      ]),
+    );
   });
 });
 
@@ -364,9 +436,34 @@ describe('backend budget proposal reader', () => {
       respond(answers[url.replace('http://backend', '')]),
     );
     const read = backendBudgetProposalReader(() => 'http://backend', fetcher);
-    await expect(budgetProposalType(read).backfillIds?.()).resolves.toEqual([
-      'p1',
-      'p9',
-    ]);
+    await expect(read.allIds()).resolves.toEqual(['p1', 'p9']);
+  });
+
+  it('lists every payment made before governance, for the sweep and the backfill', async () => {
+    const list = '/actions-proposals?group=mir-withdrawals&cycle=';
+    const answers: Record<string, unknown> = {
+      '/funding-groups/mir-withdrawals': {
+        process: { cycles: [{ slug: 'reserves' }, { slug: '2024' }] },
+      },
+      [`${list}reserves&page=1`]: { data: [{ id: 'mir-r' }], last_page: 1 },
+      [`${list}2024&page=1`]: { data: [{ id: 'mir-1' }], last_page: 2 },
+      [`${list}2024&page=2`]: { data: [{ id: 'mir-2' }], last_page: 2 },
+    };
+    const fetcher = vi.fn(async (url: string) => {
+      const path = url.replace('https://api.test', '');
+      if (path.startsWith('/governance-actions?'))
+        return respond({ data: [], totalPages: 0 });
+      return path in answers ? respond(answers[path]) : respond({}, 404);
+    });
+    const type = budgetProposalType(
+      backendBudgetProposalReader(() => 'https://api.test', fetcher),
+    );
+    const ids = ['mir-r', 'mir-1', 'mir-2'];
+    await expect(type.cadence.sweep?.ids()).resolves.toEqual(ids);
+    await expect(type.backfillIds?.()).resolves.toEqual(ids);
+
+    // A network without this group has no such payment.
+    delete answers['/funding-groups/mir-withdrawals'];
+    await expect(type.backfillIds?.()).resolves.toEqual([]);
   });
 });

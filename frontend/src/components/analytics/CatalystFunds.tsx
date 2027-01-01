@@ -46,7 +46,11 @@ function FundedEntities({
 }
 
 /** The funds of a confirmed Catalyst transfer. Rounds have none: they paid voters, not projects. */
-export function CatalystFunds({ entry }: { entry: EarlyPayment }) {
+export function CatalystFunds({
+  entry,
+}: {
+  entry: Pick<EarlyPayment, 'kind' | 'catalystFunds'>;
+}) {
   const t = useTranslations('earlyTreasury.catalyst');
   const funds = entry.kind === 'transfer' ? entry.catalystFunds : [];
   const funded = useCatalystTransfers(funds.length > 0)?.funds ?? [];

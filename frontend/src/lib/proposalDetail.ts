@@ -3,6 +3,10 @@ import { z } from 'zod';
 import { grantSchema, trackRecordSchema } from './grantRecord';
 import { agreementSchema } from './agreement';
 import { memberRequestSchema } from './memberRequest';
+import {
+  mirWithdrawalRecordSchema,
+  paymentLabelRecordSchema,
+} from './mirWithdrawal';
 import { missingFigure } from './missingFigure';
 import {
   syncedProposalId,
@@ -78,10 +82,8 @@ const recordSchema = z.object({
   grant: grantSchema.nullable().default(null),
   memberRequest: memberRequestSchema.nullable().default(null),
   agreement: agreementSchema.nullable().default(null),
-  mirWithdrawal: z
-    .object({ pot: z.enum(['treasury', 'reserves']) })
-    .nullable()
-    .default(null),
+  mirWithdrawal: mirWithdrawalRecordSchema.nullable().default(null),
+  paymentLabel: paymentLabelRecordSchema.optional().default(null),
   trackRecord: trackRecordSchema.nullable().default(null),
   group: z.object({
     slug: z.string(),

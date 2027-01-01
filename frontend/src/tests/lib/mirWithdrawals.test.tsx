@@ -88,9 +88,7 @@ describe('MIR withdrawals in the pages that exist', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'Transfer, epoch 374' }),
     ).toBeVisible();
-    expect(
-      screen.getByRole('heading', { name: 'Funding steps' }),
-    ).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Transactions' })).toBeVisible();
     expect(container).not.toHaveTextContent(
       /lump sum|not published|not imported|Governance outcome|Returned to treasury|Catalyst record|This proposal/i,
     );

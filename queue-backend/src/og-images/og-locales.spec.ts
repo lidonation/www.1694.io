@@ -5,7 +5,10 @@ import { OgRenderRunner } from './og-render';
 import { isOgMessageKey, OG_MESSAGES, ogText } from './og-text';
 import { defineOgType, OgTypeRegistry } from './og-type';
 import { OG_LOCALES, ogImagePath, type OgLocale } from './queue';
-import { renderBudgetProposal } from './types/budget-proposal';
+import {
+  renderBudgetProposal,
+  renderMirWithdrawal,
+} from './types/budget-proposal';
 import { renderDRep } from './types/drep';
 import { fundedEntityOg, renderFundedEntity } from './types/funded-entity';
 import { renderGovernanceAction } from './types/governance-action';
@@ -104,6 +107,21 @@ function cards(locale: OgLocale) {
         locale,
       ),
     ]),
+    ...(['treasury', 'reserves'] as const).flatMap((pot) =>
+      (['transfer', 'round', 'presale'] as const).map((name) =>
+        renderMirWithdrawal(
+          {
+            pot,
+            name,
+            purpose: null,
+            epoch: 298,
+            paidAda: 318_199_980,
+            wallets: 31_422,
+          },
+          locale,
+        ),
+      ),
+    ),
     ...(
       [
         ['active', 'checkingHistory', 'noRateYet'],

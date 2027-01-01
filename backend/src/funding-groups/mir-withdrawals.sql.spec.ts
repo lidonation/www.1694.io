@@ -279,6 +279,24 @@ describe.skipIf(!url)('MIR withdrawals migration (#935)', () => {
     );
   });
 
+  it('names a wallet only for the large transfers, and its transactions add up to what was paid', async () => {
+    const { cycles } = await stored();
+    const ids = new Set(JSON.stringify(cycles).match(/mir-\w+-\d+-\w+/g));
+    expect(ids.size).toBe(22);
+    for (const id of ids) {
+      const record = await records.findOne(id);
+      const { paid, transactions } = record.mirWithdrawal;
+      const sum = transactions.reduce(
+        (total, part) => total + BigInt(part.paid),
+        BigInt(0),
+      );
+      expect(String(sum), id).toBe(paid);
+      expect(JSON.stringify(record).includes('stake1'), id).toBe(
+        id.endsWith('-transfer'),
+      );
+    }
+  });
+
   it('sums each cycle for one pot, without the test payment', async () => {
     await expect(summaries.read(slug, '2024')).resolves.toMatchObject({
       kind: 'historical-record',
