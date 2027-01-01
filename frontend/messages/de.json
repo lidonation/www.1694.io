@@ -5476,7 +5476,7 @@
     },
     "network": {
       "loading": "Netzwerk wird geladen…",
-      "summary": "{entities, plural, one {# Organisation} other {# Organisationen}} · {funders, plural, one {# Finanzierungsquelle} other {# Finanzierungsquellen}} · {people, plural, one {# Person} other {# Personen}}",
+      "summary": "{nodes, plural, one {# Knoten} other {# Knoten}} sichtbar: {entities, plural, one {# Organisation} other {# Organisationen}} · {funders, plural, one {# Finanzierungsquelle} other {# Finanzierungsquellen}}{both, plural, =0 {} one { (# ist auch eine Organisation)} other { (# sind auch Organisationen)}} · {people, plural, one {# Person} other {# Personen}}",
       "show": "Anzeigen als",
       "picture": "Bild",
       "list": "Liste",
@@ -5538,7 +5538,49 @@
         "board_member": "Vorstandsmitglied von <to></to>",
         "proposal_lead": "Leitet einen Antrag für <to></to>"
       },
-      "source": "Quelle: {host}"
+      "source": "Quelle: {host}",
+      "showing": "{count, number} von {total, number} Knoten sichtbar",
+      "selectHint": "Eine Form anklicken, um ihre Einzelheiten zu sehen.",
+      "matches": "{count, plural, one {# Treffer} other {# Treffer}}",
+      "filters": {
+        "label": "Netzwerk filtern",
+        "source": "Finanzierungsquelle",
+        "allSources": "Alle Finanzierungsquellen",
+        "link": "Art der Verbindung",
+        "allLinks": "Alle Verbindungen",
+        "people": "Personen anzeigen",
+        "year": "Jahr",
+        "allYears": "Alle Jahre",
+        "upTo": "Bis {year}",
+        "undated": "{count, plural, one {# Förderung ohne Datum einbeziehen} other {# Förderungen ohne Datum einbeziehen}}",
+        "yearNote": "Größen und Summen gelten für alle Jahre. Beziehungen und Rollen ohne Anfangsdatum bleiben sichtbar."
+      },
+      "details": {
+        "open": "Einzelheiten zu {name}",
+        "given": "An diese Organisationen vergeben",
+        "givenNote": "Jede Förderung zählt einmal. Die Summe kann daher kleiner sein als die Zeilen unten zusammen.",
+        "noAward": "Keine Förderung verzeichnet",
+        "totalsUnread": "Die Beträge sind gerade nicht lesbar.",
+        "awards": "Förderungen nach Quelle",
+        "single": "Einzelne Förderungen",
+        "loading": "Förderungen werden geladen…",
+        "error": "Die einzelnen Förderungen konnten nicht geladen werden.",
+        "sourceUnread": "{source} ist gerade nicht lesbar.",
+        "funded": "Geförderte Organisationen",
+        "administrators": "Wer die Förderungen verwaltet",
+        "roles": "Öffentliche Rollen",
+        "links": "Öffentliche Links",
+        "why": "Warum diese Person aufgeführt ist",
+        "whyBody": "Das Unternehmen oder ein in Kraft getretener Antrag nennt sie in dieser Rolle.",
+        "correct": "Diesen Eintrag berichtigen oder entfernen",
+        "correctBody": "Schreiben Sie an {email}. Ein Grund ist nicht nötig.",
+        "mailSubject": "Eintrag auf 1694.io berichtigen oder entfernen",
+        "between": "{from} bis {to}",
+        "since": "Seit {date}",
+        "until": "Bis {date}",
+        "undated": "{count, plural, one {# Förderung ohne Datum} other {# Förderungen ohne Datum}}",
+        "read": "Quelle gelesen am {date}"
+      }
     }
   },
   "entityProfile": {

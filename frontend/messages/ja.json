@@ -5476,7 +5476,7 @@
     },
     "network": {
       "loading": "ネットワークを読み込んでいます…",
-      "summary": "{entities, plural, other {#件のエンティティ}} · {funders, plural, other {#件の資金源}} · {people, plural, other {#人}}",
+      "summary": "{nodes, plural, other {#件のノード}}を表示中：{entities, plural, other {#件のエンティティ}} · {funders, plural, other {#件の資金源}}{both, plural, =0 {} other {（うち#件はエンティティでもあります）}} · {people, plural, other {#人}}",
       "show": "表示形式",
       "picture": "図",
       "list": "リスト",
@@ -5538,7 +5538,49 @@
         "board_member": "<to></to>の理事・取締役",
         "proposal_lead": "<to></to>の提案責任者"
       },
-      "source": "出典：{host}"
+      "source": "出典：{host}",
+      "showing": "全{total, number}件中{count, number}件のノードを表示中",
+      "selectHint": "図形を押すと詳細が表示されます。",
+      "matches": "{count, plural, other {#件の一致}}",
+      "filters": {
+        "label": "ネットワークを絞り込む",
+        "source": "資金源",
+        "allSources": "すべての資金源",
+        "link": "つながりの種類",
+        "allLinks": "すべてのつながり",
+        "people": "人物を表示",
+        "year": "年",
+        "allYears": "すべての年",
+        "upTo": "{year}年まで",
+        "undated": "{count, plural, other {日付のない資金#件を含める}}",
+        "yearNote": "大きさと合計は全期間のものです。開始日のない関係と役割は表示されたままです。"
+      },
+      "details": {
+        "open": "{name}の詳細",
+        "given": "これらのエンティティへの提供額",
+        "givenNote": "各資金は1回だけ数えるため、下の各行の合計より少ないことがあります。",
+        "noAward": "資金の記録なし",
+        "totalsUnread": "現在、金額を読み取れません。",
+        "awards": "資金源ごとの資金",
+        "single": "個別の資金",
+        "loading": "資金を読み込んでいます…",
+        "error": "個別の資金を読み込めませんでした。",
+        "sourceUnread": "現在、{source}を読み取れません。",
+        "funded": "資金を提供したエンティティ",
+        "administrators": "資金を管理しているところ",
+        "roles": "公的な役割",
+        "links": "公開リンク",
+        "why": "この人物が掲載されている理由",
+        "whyBody": "会社または発効した提案が、この役割の人物として名前を挙げています。",
+        "correct": "この記録を訂正または削除する",
+        "correctBody": "{email} までご連絡ください。理由は必要ありません。",
+        "mailSubject": "1694.ioの記録の訂正または削除",
+        "between": "{from}から{to}まで",
+        "since": "{date}から",
+        "until": "{date}まで",
+        "undated": "{count, plural, other {日付のない資金#件}}",
+        "read": "出典の確認日：{date}"
+      }
     }
   },
   "entityProfile": {

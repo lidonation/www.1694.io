@@ -32,6 +32,7 @@ export function networkLabels({
   nodes,
   at,
   name,
+  first,
   currency,
   pixel,
   width,
@@ -39,6 +40,8 @@ export function networkLabels({
   nodes: NetworkNode[];
   at: (id: string) => Point;
   name: (node: NetworkNode) => string;
+  /** Named before all others: the selected node and what it is linked to. */
+  first?: ReadonlySet<string>;
   currency: string;
   pixel: number;
   width: number;
@@ -52,7 +55,10 @@ export function networkLabels({
     });
   const labels = new Map<string, { text: string; shift: number }>();
   const ordered = nodes.toSorted(
-    (a, b) => rank(b, currency) - rank(a, currency) || (a.id < b.id ? -1 : 1),
+    (a, b) =>
+      Number(first?.has(b.id) ?? 0) - Number(first?.has(a.id) ?? 0) ||
+      rank(b, currency) - rank(a, currency) ||
+      (a.id < b.id ? -1 : 1),
   );
   for (const node of ordered) {
     const text = name(node);

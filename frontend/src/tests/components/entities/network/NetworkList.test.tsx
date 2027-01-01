@@ -1,10 +1,9 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import { NetworkList } from '@/components/entities/network/NetworkList';
 import { programmeNames, type AwardSource } from '@/lib/entityBodyOfWork';
 import type { NetworkView } from '@/lib/entityNetwork';
-import { entityPath } from '@/lib/entityRoutes';
 import { filterNetwork, nodeName } from '@/lib/entityNetworkView';
 import en from '../../../../../messages/en.json';
 import {
@@ -18,11 +17,17 @@ const sourceName = (source: AwardSource) =>
   source === 'cardano-treasury' ? treasuryName : programmeNames[source];
 const treasuryGroup = () => within(group(new RegExp(`^${treasuryName}`)));
 
+const onOpen = vi.fn();
 function open(view: NetworkView = networkFixture(), q = '') {
-  const shown = filterNetwork(view, { q }, sourceName);
+  const shown = filterNetwork(view, { q }, sourceName, true);
   const result = render(
     <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
-      <NetworkList shown={shown} currency="ADA" searching={q !== ''} />
+      <NetworkList
+        shown={shown}
+        currency="ADA"
+        searching={q !== ''}
+        onOpen={onOpen}
+      />
     </NextIntlClientProvider>,
   );
   return { ...result, shown };
@@ -46,10 +51,10 @@ test('the list has every node and link of the picture, and the entities without 
     shown.links.length,
   );
   expect(
-    within(group(/^No award or link on record/)).getByRole('link', {
+    within(group(/^No award or link on record/)).getByRole('button', {
       name: 'Quiet',
     }),
-  ).toHaveAttribute('href', expect.stringContaining(entityPath('quiet')));
+  ).toBeVisible();
 });
 
 test('only the first group is open, and a button opens another', () => {
@@ -57,10 +62,11 @@ test('only the first group is open, and a button opens another', () => {
   expect(
     screen.getAllByRole('button', { expanded: true }).map((b) => b.textContent),
   ).toEqual([`${treasuryName}Funded 3 · 1 administers awards`]);
-  fireEvent.click(screen.getByRole('button', { name: /^Intersect/ }));
-  expect(
-    within(group(/^Intersect/)).getByRole('link', { name: 'Sundae' }),
-  ).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: /^Intersect.*Funded/ }));
+  fireEvent.click(
+    within(group(/^Intersect.*Funded/)).getByRole('button', { name: 'Sundae' }),
+  );
+  expect(onOpen).toHaveBeenCalledWith('entity:sundae');
 });
 
 test('awards received and administered are two lines, and an administered one has no amount', () => {
@@ -112,5 +118,5 @@ test('a search opens the groups that hold what it found', () => {
   expect(
     screen.queryByRole('button', { expanded: false, name: /Intersect/ }),
   ).toBeNull();
-  expect(screen.getAllByRole('link', { name: 'Sundae' })).toHaveLength(2);
+  expect(screen.getAllByRole('button', { name: 'Sundae' })).toHaveLength(2);
 });

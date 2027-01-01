@@ -17,12 +17,24 @@ const evidence = z.object({
 const publicLinks = z.array(z.object({ url: web, source: evidence }));
 const unavailable = z.array(source).optional();
 
+const awardTotals = z.array(
+  z.object({
+    meaning: z.enum(['withdrawn', 'awarded', 'paid', 'received']),
+    currency: z.string().min(1),
+    value: z.string().regex(/^\d+(?:\.\d+)?$/),
+  }),
+);
+
 const funderNode = z.object({
   id: nodeId,
   kind: z.literal('funder'),
   source,
   entity: z.object({ slug, name: z.string().min(1) }).nullable(),
+  /** Null when the source could not be read, and then the next three are absent. */
   awards: count.nullable(),
+  totals: awardTotals.optional(),
+  notPublished: count.optional(),
+  undated: count.optional(),
   unavailable,
 });
 const entityNode = z.object({
@@ -62,13 +74,7 @@ const connection = {
 const receivedLink = z.object({
   kind: z.literal('received'),
   ...awardLine,
-  totals: z.array(
-    z.object({
-      meaning: z.enum(['withdrawn', 'awarded', 'paid', 'received']),
-      currency: z.string().min(1),
-      value: z.string().regex(/^\d+(?:\.\d+)?$/),
-    }),
-  ),
+  totals: awardTotals,
   notPublished: count,
   shared: z.object({ awards: count, inTotals: z.boolean() }).optional(),
 });

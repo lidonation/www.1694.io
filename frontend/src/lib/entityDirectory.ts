@@ -95,6 +95,10 @@ const networkKeys = Object.keys(
   networkSettings,
 ) as (keyof typeof networkSettings)[];
 
+/** A phone starts with the list. */
+export const networkPreset = (isMobile: boolean) =>
+  isMobile ? 'list' : 'picture';
+
 export const entityPageSize = ({ view }: Pick<EntityDirectoryState, 'view'>) =>
   view === 'table' ? entityTablePageSize : entityDirectoryPageSize;
 

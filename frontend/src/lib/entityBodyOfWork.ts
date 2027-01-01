@@ -159,6 +159,18 @@ export const entityBodyOfWorkSchema = z.object({
 });
 export type EntityBodyOfWork = z.infer<typeof entityBodyOfWorkSchema>;
 
+/** What the details need of `GET /entities/:slug/awards`. */
+export const entityAwardsSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('awards'),
+    awards: z.array(award),
+    sources: z.array(
+      z.object({ source, availability: z.enum(['read', 'unavailable']) }),
+    ),
+  }),
+  z.object({ kind: z.literal('on group page'), groups: z.array(z.string()) }),
+]);
+
 /** `linked`: funded work. `unlinked`: an award without work. `unfunded`: work without an award. */
 export type WorkRow = {
   key: string;

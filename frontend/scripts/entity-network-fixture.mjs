@@ -24,6 +24,28 @@ const entities = 169;
 const unlinked = 28;
 const people = 200;
 
+/** A reply of `GET /entities/:slug/awards`. */
+export const networkEntityAwards = () => ({
+  kind: 'awards',
+  awards: ['2026-11-01', '2025-08-01', null].map((date, i) => ({
+    source: sources[i],
+    id: `sample-award-${i}`,
+    round: null,
+    title: `Sample award ${i}`,
+    record: { kind: 'proposal', id: `sample-award-${i}` },
+    status: 'awarded',
+    date,
+    amount: {
+      availability: 'published',
+      meaning: 'awarded',
+      currency: 'ADA',
+      value: '250000',
+    },
+    shared: false,
+  })),
+  sources: [],
+});
+
 /**
  * A reply of `GET /entities/network` of the size the spec sets its limits for:
  * 375 nodes and 497 links. The names are invented.
@@ -39,9 +61,13 @@ export function createEntityNetwork() {
     from: `funder:${source}`,
     to,
     awards: 1 + (i % 4),
-    firstDate: '2025-08-01',
-    lastDate: '2026-11-01',
-    undated: 0,
+    ...(source === 'alphagrowth' && i % 9 === 0
+      ? { firstDate: null, lastDate: null, undated: 1 + (i % 4) }
+      : {
+          firstDate: i % 3 ? '2025-08-01' : '2026-02-03',
+          lastDate: '2026-11-01',
+          undated: 0,
+        }),
     totals:
       i % 7
         ? [{ meaning: 'withdrawn', currency: ticker(i), value: amount(i) }]
@@ -57,6 +83,12 @@ export function createEntityNetwork() {
         ? { slug: `sample-${source}`, name: groups[source] }
         : null,
       awards: 40,
+      totals: [
+        { meaning: 'withdrawn', currency: 'ADA', value: '120700000' },
+        { meaning: 'withdrawn', currency: 'USDM', value: '791390.75' },
+      ],
+      notPublished: 2,
+      undated: source === 'alphagrowth' ? 4 : 0,
     })),
     ...Array.from({ length: entities }, (_, i) => ({
       id: `entity:network-${i}`,

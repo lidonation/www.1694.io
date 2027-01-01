@@ -22,23 +22,37 @@ import {
   type NetworkShape,
   type Point,
 } from '@/lib/networkSizes';
-import { panBy, startView, zoomBy, type PictureView } from '@/lib/panZoom';
+import {
+  centreOn,
+  inView,
+  panBy,
+  startView,
+  zoomBy,
+  type PictureView,
+} from '@/lib/panZoom';
 import { useSourceName } from '../bodyOfWork/useSourceName';
 import { linkStyles, NodeShape } from './NetworkMarks';
+import type { OpenNode } from './NodeButton';
 
 const zoomStep = 1.5;
 const panStep = 60;
 /** CSS pixels around a node that still pick it. */
 const reach = 12;
 const zoomTime = 200;
+/** CSS pixels that a press may move and still be a press. */
+const steady = 4;
+/** The zoom at which a search shows what it found. */
+const matchScale = 2;
+const faded = 0.2;
 const lines = ['received', 'administered', 'related', 'role'] as const;
 
 type At = (id: string) => Point;
 
-/** One path for all lines of a kind. Lines between the same two nodes curve apart. */
-function linePaths(links: NetworkLink[], at: At) {
+/** One path for all lines of a kind, those of the selected node apart. Lines between the same two nodes curve apart. */
+function linePaths(links: NetworkLink[], at: At, selected?: string) {
   const between = new Map<string, number>();
-  const paths = { received: '', administered: '', related: '', role: '' };
+  const none = { received: '', administered: '', related: '', role: '' };
+  const paths = { direct: { ...none }, others: { ...none } };
   for (const { kind, from, to } of links) {
     const [start, end] = [from, to].sort();
     const pair = `${start} ${end}`;
@@ -49,7 +63,9 @@ function linePaths(links: NetworkLink[], at: At) {
     const bend = Math.ceil(nth / 2) * (nth % 2 ? 0.3 : -0.3);
     const x = (a.x + b.x) / 2 - (b.y - a.y) * bend;
     const y = (a.y + b.y) / 2 + (b.x - a.x) * bend;
-    paths[kind] += nth
+    const group =
+      !selected || from === selected || to === selected ? 'direct' : 'others';
+    paths[group][kind] += nth
       ? `M${a.x} ${a.y}Q${x} ${y} ${b.x} ${b.y}`
       : `M${a.x} ${a.y}L${b.x} ${b.y}`;
   }
@@ -59,11 +75,35 @@ function linePaths(links: NetworkLink[], at: At) {
 const Node = memo(function Node({
   node,
   currency,
+  selected,
+  fades,
   x,
   y,
-}: Point & { node: NetworkNode; currency: string }) {
+}: Point & {
+  node: NetworkNode;
+  currency: string;
+  selected: boolean;
+  fades: boolean;
+}) {
   return (
-    <g transform={`translate(${x} ${y})`} data-node={node.id}>
+    <g
+      transform={`translate(${x} ${y})`}
+      data-node={node.id}
+      data-faded={fades || undefined}
+      opacity={fades ? faded : undefined}
+      className="cursor-pointer"
+    >
+      {selected && (
+        <circle
+          data-selected
+          r={
+            nodeRadius(node, currency) * (node.kind === 'funder' ? 1.4 : 1) + 5
+          }
+          strokeWidth="3"
+          vectorEffect="non-scaling-stroke"
+          className="stroke-action-primary fill-none"
+        />
+      )}
       <NodeShape node={node} currency={currency} />
     </g>
   );
@@ -71,13 +111,15 @@ const Node = memo(function Node({
 
 const Label = memo(function Label({
   text,
+  fades,
   x,
   y,
 }: Point & {
   text: string;
+  fades: boolean;
 }) {
   return (
-    <g transform={`translate(${x} ${y})`}>
+    <g transform={`translate(${x} ${y})`} opacity={fades ? faded : undefined}>
       <text
         textAnchor="middle"
         dominantBaseline="hanging"
@@ -101,11 +143,21 @@ export function NetworkPicture({
   places,
   shape,
   currency,
+  selected,
+  match,
+  onOpen,
+  onClose,
 }: {
   shown: FilteredNetwork;
   places: NetworkPlaces;
   shape: NetworkShape;
   currency: string;
+  /** The node whose details are open. */
+  selected?: string;
+  /** What a search found first. */
+  match?: string;
+  onOpen: OpenNode;
+  onClose: () => void;
 }) {
   const t = useTranslations('entityDirectory.network');
   const sourceName = useSourceName();
@@ -118,9 +170,9 @@ export function NetworkPicture({
   const [unit, setUnit] = useState(1);
   const at: At = (id) => moved[id] ?? places[id];
 
-  const drawn = useRef({ nodes: shown.nodes, at, currency });
+  const drawn = useRef({ nodes: shown.nodes, at, currency, onOpen });
   useEffect(() => {
-    drawn.current = { nodes: shown.nodes, at, currency };
+    drawn.current = { nodes: shown.nodes, at, currency, onOpen };
   });
   const motion = useRef<{
     go: (to: (from: PictureView) => PictureView, animated?: boolean) => void;
@@ -137,6 +189,7 @@ export function NetworkPicture({
     let target = view;
     let frame = 0;
     let settled = 0;
+    let dragged = false;
 
     const bounds = () => element.getBoundingClientRect();
     const pixel = () => width / (bounds().width || width);
@@ -205,6 +258,7 @@ export function NetworkPicture({
     element.addEventListener(
       'pointerdown',
       (event) => {
+        dragged = false;
         if (event.pointerType === 'touch' || event.button || event.ctrlKey)
           return;
         const start = inBox(event);
@@ -220,6 +274,8 @@ export function NetworkPicture({
             const now = inBox(moving);
             const dx = now.x - start.x;
             const dy = now.y - start.y;
+            dragged ||= Math.hypot(dx, dy) > steady * pixel();
+            if (!dragged) return;
             if (!node) return jump(panBy(from, dx, dy, box));
             const x = Math.max(0, Math.min(width, node.x + dx / view.k));
             const y = Math.max(0, Math.min(height, node.y + dy / view.k));
@@ -229,6 +285,16 @@ export function NetworkPicture({
         );
         window.addEventListener('pointerup', end, options);
         window.addEventListener('pointercancel', end, options);
+      },
+      { signal },
+    );
+
+    // A tap is a click too, and a finger that scrolls the page is none.
+    element.addEventListener(
+      'click',
+      (event) => {
+        const node = dragged ? undefined : nodeNear(inBox(event));
+        if (node) drawn.current.onOpen(node.id);
       },
       { signal },
     );
@@ -287,6 +353,23 @@ export function NetworkPicture({
     };
   }, [width, height]);
 
+  // A search moves to what it found first. A node opened elsewhere only comes into view.
+  const visible = selected && shown.nodes.some(({ id }) => id === selected);
+  useEffect(() => {
+    const box = { width, height };
+    const place = match && drawn.current.at(match);
+    if (place)
+      motion.current?.go((view) => centreOn(view, place, matchScale, box));
+  }, [match, width, height]);
+  useEffect(() => {
+    const box = { width, height };
+    const place = visible && drawn.current.at(selected);
+    if (place)
+      motion.current?.go((view) =>
+        inView(view, place, box) ? view : centreOn(view, place, view.k, box),
+      );
+  }, [visible, selected, width, height]);
+
   const box = { width, height };
   const zoom = (factor: number) =>
     motion.current?.go((view) =>
@@ -310,6 +393,7 @@ export function NetworkPicture({
     '=': () => zoom(zoomStep),
     '-': () => zoom(1 / zoomStep),
     '0': toStart,
+    ...(selected && { Escape: onClose }),
   };
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.ctrlKey || event.metaKey || event.altKey) return;
@@ -318,13 +402,23 @@ export function NetworkPicture({
     keys[event.key]();
   };
 
-  const paths = linePaths(shown.links, at);
+  const marked = visible ? selected : undefined;
+  const near = new Set(
+    marked &&
+      shown.links
+        .filter(({ from, to }) => from === marked || to === marked)
+        .flatMap(({ from, to }) => [from, to])
+        .concat(marked),
+  );
+  const fades = (id: string) => marked !== undefined && !near.has(id);
+  const paths = linePaths(shown.links, at, marked);
   // The names follow when there is time, so that a drag stays smooth.
   const labelled = useDeferredValue(moved);
   const labels = networkLabels({
     nodes: shown.nodes,
     at: (id) => labelled[id] ?? places[id],
     name: (node) => nodeName(node, sourceName),
+    first: near,
     currency,
     pixel: unit / scale,
     width,
@@ -351,22 +445,30 @@ export function NetworkPicture({
           className="block h-auto w-full cursor-grab touch-pan-x touch-pan-y select-none active:cursor-grabbing"
         >
           <g ref={canvas} data-layer>
-            {lines.map((kind) => (
-              <path
-                key={kind}
-                d={paths[kind]}
-                fill="none"
-                strokeLinecap="round"
-                vectorEffect="non-scaling-stroke"
-                data-line={kind}
-                {...linkStyles[kind]}
-              />
-            ))}
+            {(marked
+              ? (['others', 'direct'] as const)
+              : (['direct'] as const)
+            ).flatMap((group) =>
+              lines.map((kind) => (
+                <path
+                  key={`${group} ${kind}`}
+                  d={paths[group][kind]}
+                  opacity={group === 'others' ? faded : undefined}
+                  fill="none"
+                  strokeLinecap="round"
+                  vectorEffect="non-scaling-stroke"
+                  data-line={kind}
+                  {...linkStyles[kind]}
+                />
+              )),
+            )}
             {shown.nodes.map((node) => (
               <Node
                 key={node.id}
                 node={node}
                 currency={currency}
+                selected={node.id === marked}
+                fades={fades(node.id)}
                 {...at(node.id)}
               />
             ))}
@@ -378,6 +480,7 @@ export function NetworkPicture({
                   <Label
                     key={node.id}
                     text={label.text}
+                    fades={fades(node.id)}
                     x={x + label.shift}
                     y={y + nodeRadius(node, currency)}
                   />

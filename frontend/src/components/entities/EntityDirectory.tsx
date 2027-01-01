@@ -29,12 +29,14 @@ import {
   defaultEntitySort,
   entitySearchMaxLength,
   entityDirectoryQuery,
+  networkPreset,
   type EntityDirectoryState,
   type EntitySort,
   type EntitySortDirection,
 } from '@/lib/entityDirectory';
 import { entityDirectoryPath } from '@/lib/entityRoutes';
 import type { EntitiesPage, EntityListRow } from '@/lib/entitiesResponse';
+import { useScreenDimension } from '@/hooks/useScreenDimension';
 import { useTheme } from '@/hooks/useTheme';
 import { useSourceName } from './bodyOfWork/useSourceName';
 import { EntityCard } from './EntityCard';
@@ -163,15 +165,34 @@ export function EntityDirectory({
   const table = state.view === 'table';
   const isNetwork = state.view === 'network';
   const data = isNetwork ? undefined : page;
+  const { isMobile } = useScreenDimension();
   const shown = isNetwork
-    ? network?.filterNetwork(network.view, state, sourceName)
+    ? network?.filterNetwork(
+        network.view,
+        state,
+        sourceName,
+        (state.show ?? networkPreset(isMobile)) === 'list',
+      )
     : undefined;
+  const ignored = [...dropped];
+  if (
+    isNetwork &&
+    state.node &&
+    network?.view.nodes.every(({ id }) => id !== state.node)
+  )
+    ignored.push('node');
   // In the network, a currency changes sizes and leaves every entity in.
   const active = Boolean(
     state.q ||
     state.kind ||
     state.profile ||
-    (!isNetwork && (state.sort || state.dir || state.currency)),
+    (isNetwork
+      ? state.source ||
+        state.link ||
+        state.people ||
+        state.until ||
+        state.undated
+      : state.sort || state.dir || state.currency),
   );
   const reset = () =>
     onChange({
@@ -181,6 +202,11 @@ export function EntityDirectory({
       sort: undefined,
       dir: undefined,
       currency: isNetwork ? state.currency : undefined,
+      source: undefined,
+      link: undefined,
+      people: undefined,
+      until: undefined,
+      undated: undefined,
       page: 1,
     });
   const unavailable = failed && !data && !shown;
@@ -278,6 +304,13 @@ export function EntityDirectory({
           }
         />
       )}
+      {isNetwork && network && (
+        <network.NetworkFilters
+          view={network.view}
+          state={state}
+          onChange={onChange}
+        />
+      )}
     </div>
   );
   return (
@@ -304,8 +337,8 @@ export function EntityDirectory({
             {!loading &&
               shown &&
               (active
-                ? t('filteredCount', {
-                    count: shown.count.entities,
+                ? t('network.showing', {
+                    count: shown.count.nodes,
                     total: shown.count.of,
                   })
                 : t('network.summary', shown.count))}
@@ -335,9 +368,9 @@ export function EntityDirectory({
             />
           )}
         </div>
-        {dropped.length > 0 && (
+        {ignored.length > 0 && (
           <Alert kind="info" title={t('correctedTitle')}>
-            {t('corrected', { keys: dropped.join(', ') })}
+            {t('corrected', { keys: ignored.join(', ') })}
           </Alert>
         )}
         {unavailable && (

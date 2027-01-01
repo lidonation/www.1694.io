@@ -19,6 +19,9 @@ export const funder = (
   source,
   entity,
   awards: 3,
+  totals: [{ meaning: 'withdrawn', currency: 'ADA', value: '12070000' }],
+  notPublished: 0,
+  undated: source === 'alphagrowth' ? 3 : source === 'amaru' ? 1 : 0,
 });
 
 export const entity = (

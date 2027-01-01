@@ -248,7 +248,7 @@ describe('Entities directory (#503)', () => {
     const start = 'translate(0,0) scale(1)';
     cy.get('[data-network-picture]').should('be.visible');
     cy.get('[data-node^="funder:"]').should('have.length', 6);
-    cy.get('[role="status"]').should('contain.text', ' of 173 entities');
+    cy.get('[role="status"]').should('contain.text', ' of 375 nodes showing');
 
     cy.get('button:has(.lucide-plus)').click();
     layer().invoke('attr', 'transform').should('contain', 'scale(1.5)');

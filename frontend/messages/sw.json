@@ -5476,7 +5476,7 @@
     },
     "network": {
       "loading": "Inapakia mtandao…",
-      "summary": "{entities, plural, one {Shirika #} other {Mashirika #}} · {funders, plural, one {Chanzo # cha ufadhili} other {Vyanzo # vya ufadhili}} · {people, plural, one {Mtu #} other {Watu #}}",
+      "summary": "{nodes, plural, one {Nodi # inaonekana} other {Nodi # zinaonekana}}: {entities, plural, one {shirika #} other {mashirika #}} · {funders, plural, one {chanzo # cha ufadhili} other {vyanzo # vya ufadhili}}{both, plural, =0 {} one { (# pia ni shirika)} other { (# pia ni mashirika)}} · {people, plural, one {mtu #} other {watu #}}",
       "show": "Onyesha kama",
       "picture": "Picha",
       "list": "Orodha",
@@ -5538,7 +5538,49 @@
         "board_member": "Mjumbe wa bodi ya <to></to>",
         "proposal_lead": "Kiongozi wa pendekezo la <to></to>"
       },
-      "source": "Chanzo: {host}"
+      "source": "Chanzo: {host}",
+      "showing": "Nodi {count, number} kati ya {total, number} zinaonekana",
+      "selectHint": "Bonyeza umbo ili kuona maelezo yake.",
+      "matches": "{count, plural, one {Tokeo #} other {Matokeo #}}",
+      "filters": {
+        "label": "Chuja mtandao",
+        "source": "Chanzo cha ufadhili",
+        "allSources": "Vyanzo vyote vya ufadhili",
+        "link": "Aina ya kiungo",
+        "allLinks": "Viungo vyote",
+        "people": "Onyesha watu",
+        "year": "Mwaka",
+        "allYears": "Miaka yote",
+        "upTo": "Hadi {year}",
+        "undated": "{count, plural, one {Jumuisha ufadhili # usio na tarehe} other {Jumuisha ufadhili # usio na tarehe}}",
+        "yearNote": "Ukubwa na jumla ni za miaka yote. Uhusiano na majukumu yasiyo na tarehe ya kuanza hubaki."
+      },
+      "details": {
+        "open": "Maelezo ya {name}",
+        "given": "Kilichotolewa kwa mashirika haya",
+        "givenNote": "Kila ufadhili huhesabiwa mara moja, kwa hiyo jumla hii inaweza kuwa ndogo kuliko mistari iliyo hapa chini kwa pamoja.",
+        "noAward": "Hakuna ufadhili uliorekodiwa",
+        "totalsUnread": "Kiasi hakikuweza kusomwa kwa sasa.",
+        "awards": "Ufadhili kwa chanzo",
+        "single": "Ufadhili mmoja mmoja",
+        "loading": "Inapakia ufadhili…",
+        "error": "Hatukuweza kupakia ufadhili mmoja mmoja.",
+        "sourceUnread": "{source}: haikuweza kusomwa kwa sasa.",
+        "funded": "Mashirika yaliyofadhiliwa",
+        "administrators": "Wanaosimamia ufadhili wake",
+        "roles": "Majukumu ya umma",
+        "links": "Viungo vya umma",
+        "why": "Kwa nini mtu huyu ameorodheshwa",
+        "whyBody": "Kampuni au pendekezo lililotekelezwa linamtaja katika jukumu hili.",
+        "correct": "Sahihisha au ondoa rekodi hii",
+        "correctBody": "Andika kwa {email}. Huhitaji kutoa sababu.",
+        "mailSubject": "Sahihisha au ondoa rekodi kwenye 1694.io",
+        "between": "{from} hadi {to}",
+        "since": "Tangu {date}",
+        "until": "Hadi {date}",
+        "undated": "{count, plural, one {Ufadhili # usio na tarehe} other {Ufadhili # usio na tarehe}}",
+        "read": "Chanzo kilisomwa {date}"
+      }
     }
   },
   "entityProfile": {
