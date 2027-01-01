@@ -19,11 +19,13 @@ const transactions = z
     }),
   )
   .min(1);
+const pot = z.enum(['treasury', 'reserves']);
+type Pot = z.infer<typeof pot>;
 
 const batchSchema = z
   .object({
     epoch: z.number().int().nonnegative(),
-    pot: z.enum(['treasury', 'reserves']),
+    pot,
     paid: amount,
     recipients: count,
     /** Every payment of one million ada or more. */
@@ -47,15 +49,25 @@ const batchSchema = z
   );
 type Batch = z.infer<typeof batchSchema>;
 
+const onePerPotAndEpoch = (rows: Array<{ pot: Pot; epoch: number }>) =>
+  new Set(rows.map((row) => `${row.pot}-${row.epoch}`)).size === rows.length;
+
 /** The gateway's whole answer: one batch for each epoch and pot (infrastructure #135). */
 export const batchesSchema = z
   .array(batchSchema)
-  .refine(
-    (batches) =>
-      new Set(batches.map(({ pot, epoch }) => `${pot}-${epoch}`)).size ===
-      batches.length,
-    'A batch can be in the answer only once',
-  );
+  .refine(onePerPotAndEpoch, 'A batch can be in the answer only once');
+
+const walletPaymentSchema = z.object({
+  epoch: z.number().int().nonnegative(),
+  pot,
+  paid: amount,
+  transactions,
+});
+
+/** Everything that one stake address was paid, one item for each epoch and pot. */
+export const walletPaymentsSchema = z
+  .array(walletPaymentSchema)
+  .refine(onePerPotAndEpoch, 'A payment can be in the answer only once');
 
 /** One pot, one epoch and one kind. Amounts are in lovelace. */
 export interface EarlyPayment {
@@ -73,7 +85,7 @@ export interface EarlyPayment {
   transactions: Array<{ hash: string; at: string }>;
 }
 
-export interface LabelledPayment extends EarlyPayment {
+interface LabelFields {
   /** False also when `sources` has a report to read but no purpose of ours. */
   purposeConfirmed: boolean;
   purpose: string | null;
@@ -81,6 +93,21 @@ export interface LabelledPayment extends EarlyPayment {
   entity: PaymentLabel['entity'];
   sources: PaymentLabel['sources'];
   sourcesReadOn: string | null;
+}
+
+export type LabelledPayment = EarlyPayment & LabelFields;
+
+/** What one address received of an entry. Its ID is that of the entry. */
+export interface WalletPayment extends Pick<
+  EarlyPayment,
+  'id' | 'epoch' | 'test' | 'firstPaidAt' | 'lastPaidAt' | 'paid'
+> {
+  pot: Pot;
+}
+
+export interface WalletEarlyPayments {
+  source: { name: string; readAt: string };
+  payments: Array<WalletPayment & LabelFields>;
 }
 
 /** The two pots are never added together, so no field has their sum (#922, R2). */
@@ -112,7 +139,7 @@ export interface CatalystTransfers {
   funds: FundedEntities[];
 }
 
-export type PaymentsByPot = Record<Batch['pot'], EarlyPayment[]>;
+export type PaymentsByPot = Record<Pot, EarlyPayment[]>;
 
 /** The entries of each pot, newest first. The wallets of small and reserve recipients stop here. */
 export function paymentsByPot(
@@ -120,8 +147,7 @@ export function paymentsByPot(
   network: string | undefined,
 ): PaymentsByPot {
   const newestFirst = [...batches].sort((a, b) => b.epoch - a.epoch);
-  const inPot = (pot: Batch['pot']) =>
-    newestFirst.filter((batch) => batch.pot === pot);
+  const inPot = (pot: Pot) => newestFirst.filter((batch) => batch.pot === pot);
   return {
     treasury: inPot('treasury').flatMap(treasuryEntries),
     reserves: inPot('reserves').map((batch) =>
@@ -138,21 +164,59 @@ export function paymentGroup(
   return {
     paid: sum(counted.map(({ paid }) => paid)),
     payments: counted.reduce((total, entry) => total + entry.recipients, 0),
-    entries: entries.map((entry) => {
-      const label = labels.get(entry.id);
-      const purpose = label?.purpose ?? null;
-      return {
-        ...entry,
-        purposeConfirmed: purpose !== null,
-        purpose,
-        catalystFunds: label?.catalystFunds ?? [],
-        entity: label?.entity ?? null,
-        sources: label?.sources ?? [],
-        sourcesReadOn: label?.readOn ?? null,
-      };
-    }),
+    entries: entries.map((entry) => withLabel(entry, labels)),
   };
 }
+
+/** The payments to one address, newest first. */
+export function walletPayments(
+  payments: z.infer<typeof walletPaymentsSchema>,
+  network: string | undefined,
+): WalletPayment[] {
+  const mainnet = network === 'mainnet';
+  return [...payments]
+    .sort((a, b) => b.epoch - a.epoch || b.pot.localeCompare(a.pot))
+    .map(({ epoch, pot, paid, transactions }) => {
+      const large =
+        pot === 'treasury'
+          ? BigInt(paid) >= LARGE_PAYMENT
+          : isReserveTransfer(epoch, mainnet);
+      const listed = inOrder(transactions);
+      return {
+        id: entryId(pot, epoch, large ? 'transfer' : 'round'),
+        pot,
+        epoch,
+        test: pot === 'reserves' && isReserveTest(epoch, mainnet),
+        firstPaidAt: listed[0].at,
+        lastPaidAt: listed[listed.length - 1].at,
+        paid,
+      };
+    });
+}
+
+export function withLabel<Payment extends { id: string }>(
+  payment: Payment,
+  labels: Map<string, PaymentLabel>,
+): Payment & LabelFields {
+  const label = labels.get(payment.id);
+  const purpose = label?.purpose ?? null;
+  return {
+    ...payment,
+    purposeConfirmed: purpose !== null,
+    purpose,
+    catalystFunds: label?.catalystFunds ?? [],
+    entity: label?.entity ?? null,
+    sources: label?.sources ?? [],
+    sourcesReadOn: label?.readOn ?? null,
+  };
+}
+
+const isReserveTransfer = (epoch: number, mainnet: boolean) =>
+  mainnet && epoch === RESERVE_TRANSFER;
+const isReserveTest = (epoch: number, mainnet: boolean) =>
+  mainnet && epoch === RESERVE_TEST;
+const entryId = (pot: Pot, epoch: number, kind: EarlyPayment['kind']) =>
+  `mir-${pot}-${epoch}-${kind}`;
 
 /** Rounds are left out: they paid voters, not the projects of the fund on their label. */
 export const catalystTransfers = (
@@ -198,7 +262,7 @@ function treasuryEntries(batch: Batch): EarlyPayment[] {
 
 /** A reserve epoch is never split: a large reward in it can belong to a private person. */
 function reserveEntry(batch: Batch, mainnet: boolean): EarlyPayment {
-  const transfer = mainnet && batch.epoch === RESERVE_TRANSFER;
+  const transfer = isReserveTransfer(batch.epoch, mainnet);
   return {
     ...entry(batch, transfer ? 'transfer' : 'round', {
       paid: batch.paid,
@@ -209,7 +273,7 @@ function reserveEntry(batch: Batch, mainnet: boolean): EarlyPayment {
         ...(batch.small_payments?.transactions ?? []),
       ],
     }),
-    test: mainnet && batch.epoch === RESERVE_TEST,
+    test: isReserveTest(batch.epoch, mainnet),
   };
 }
 
@@ -220,12 +284,9 @@ function entry(
     transactions: z.infer<typeof transactions>;
   },
 ): EarlyPayment {
-  const unique = new Map(part.transactions.map((tx) => [tx.tx_hash, tx.at]));
-  const listed = [...unique]
-    .map(([hash, at]) => ({ hash, at }))
-    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
+  const listed = inOrder(part.transactions);
   return {
-    id: `mir-${pot}-${epoch}-${kind}`,
+    id: entryId(pot, epoch, kind),
     epoch,
     kind,
     test: false,
@@ -234,6 +295,15 @@ function entry(
     ...part,
     transactions: listed,
   };
+}
+
+function inOrder(
+  listed: z.infer<typeof transactions>,
+): EarlyPayment['transactions'] {
+  const unique = new Map(listed.map((tx) => [tx.tx_hash, tx.at]));
+  return [...unique]
+    .map(([hash, at]) => ({ hash, at }))
+    .sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
 }
 
 const walletsOf = (batch: Batch): EarlyPayment['wallets'] =>

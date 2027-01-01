@@ -2034,7 +2034,16 @@
     "handleRules": "ADA Handle 以 $ 开头，后接 1 到 15 个小写字母、数字、连字符、下划线或句点。",
     "handleLookupFailed": "无法查询该 Handle",
     "handleLookupFailedBody": "ADA Handle 服务没有响应，因此无法确定哪个地址持有该 Handle。请稍后重试。",
-    "searchDReps": "搜索 DRep"
+    "searchDReps": "搜索 DRep",
+    "earlyPayments": {
+      "title": "治理开始前的支付",
+      "body": "这些款项在 DRep 能够就国库投票之前作为奖励支付给此地址。它们不是经 DRep 批准的国库提款，也不计入此地址的影响数据。",
+      "pot": "支付来源",
+      "treasury": "国库",
+      "reserves": "储备",
+      "failed": "无法查询支付记录",
+      "failedBody": "Cardano 网关没有响应，因此我们不知道此地址在治理开始前是否收到过支付。"
+    }
   },
   "profileStates": {
     "loadingChain": "正在加载链上身份和指标",

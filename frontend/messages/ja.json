@@ -2034,7 +2034,16 @@
     "handleRules": "ADA Handleは$記号の後に、1〜15文字の小文字、数字、ハイフン、アンダースコア、ピリオドで構成されます。",
     "handleLookupFailed": "このHandleを検索できませんでした",
     "handleLookupFailedBody": "ADA Handleサービスが応答しなかったため、このHandleを保有するアドレスを確認できませんでした。しばらくしてからもう一度お試しください。",
-    "searchDReps": "DRepを検索"
+    "searchDReps": "DRepを検索",
+    "earlyPayments": {
+      "title": "ガバナンス以前の支払い",
+      "body": "これらは、DRepがトレジャリーについて投票できるようになる前に、このアドレスに報酬として支払われたものです。DRepが承認したトレジャリーからの引き出しではなく、このアドレスの影響の数値にも含まれません。",
+      "pot": "支払い元",
+      "treasury": "トレジャリー",
+      "reserves": "リザーブ",
+      "failed": "支払いを確認できませんでした",
+      "failedBody": "Cardanoゲートウェイから応答がないため、このアドレスがガバナンス以前に支払いを受けたかどうかは不明です。"
+    }
   },
   "profileStates": {
     "loadingChain": "チェーン上の識別情報と指標を読み込み中",

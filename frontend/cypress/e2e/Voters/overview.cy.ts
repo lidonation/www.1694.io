@@ -43,12 +43,43 @@ const fixture = {
 };
 const api = () => Cypress.expose('backendUrl') as string;
 const path = `/en/voters/${address}`;
+const earlyPayment = {
+  id: 'mir-treasury-341-round',
+  pot: 'treasury',
+  epoch: 341,
+  test: false,
+  firstPaidAt: '2022-05-27T10:00:00Z',
+  lastPaidAt: '2022-05-27T10:00:00Z',
+  paid: '5250000',
+  purposeConfirmed: false,
+  purpose: null,
+  sources: [],
+};
+const earlyPayments = (payments: object[]) =>
+  cy.intercept('GET', `${api()}/voters/${address}/payments-before-governance`, {
+    payments,
+  });
+
+beforeEach(() => {
+  earlyPayments([]);
+});
 
 for (const width of [320, 375, 768, 1024, 1280, 1536]) {
   for (const theme of ['light', 'dark']) {
     it(`keeps voter overview readable at ${width}px in ${theme}`, () => {
       cy.viewport(width, 1000);
       cy.intercept('GET', `${api()}/voters/${address}`, fixture).as('voter');
+      earlyPayments([
+        earlyPayment,
+        {
+          ...earlyPayment,
+          id: 'mir-reserves-285-round',
+          pot: 'reserves',
+          epoch: 285,
+          firstPaidAt: '2021-08-19T21:44:51Z',
+          lastPaidAt: '2021-08-20T08:00:00Z',
+        },
+      ]);
       cy.visit(path, {
         onBeforeLoad(win) {
           setThemePreference(win, theme);
@@ -68,6 +99,10 @@ for (const width of [320, 375, 768, 1024, 1280, 1536]) {
       cy.get('nav[aria-label="Voter navigation"] a')
         .first()
         .should('have.attr', 'aria-current', 'page');
+      cy.get('[aria-labelledby="voter-early-payments"]')
+        .should('contain.text', 'paid to this address as rewards')
+        .find(width < 768 ? 'ul li' : 'tbody tr')
+        .should('have.length', 2);
       cy.document().then((doc) => {
         expect(doc.documentElement.scrollWidth).to.be.at.most(width);
         const grid = doc.querySelector('#voter-overview + div')!;

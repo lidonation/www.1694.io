@@ -36,6 +36,7 @@ import { normalizeStakeAddress, shortenVoterId } from './voterPresentation';
 import type { VoterData } from '../../../types/api';
 
 type VoterOverview = {
+  address: string;
   voterData: VoterData;
   retry: () => void;
   fetching: boolean;
@@ -116,6 +117,7 @@ export function VoterFrame({
     content = (
       <VoterContext.Provider
         value={{
+          address,
           voterData: query.voterData,
           retry,
           fetching: query.isFetching,

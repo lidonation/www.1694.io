@@ -21,6 +21,7 @@ import { DRepVotingPowerHistoryService } from './drep-voting-power-history.servi
 import { DRepPopulationController } from './drep-population.controller';
 import { EarlyTreasuryPaymentsController } from './early-treasury-payments.controller';
 import { EarlyTreasuryPaymentsService } from './early-treasury-payments.service';
+import { WalletEarlyPaymentsController } from './wallet-early-payments.controller';
 
 @Module({
   imports: [BlockfrostModule, GatewayActionsModule],
@@ -30,6 +31,7 @@ import { EarlyTreasuryPaymentsService } from './early-treasury-payments.service'
     DRepVotingPowerHistoryController,
     DRepPopulationController,
     EarlyTreasuryPaymentsController,
+    WalletEarlyPaymentsController,
   ],
   providers: [
     AnalyticsService,

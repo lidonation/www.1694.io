@@ -101,6 +101,11 @@ for (const [locale, messages] of Object.entries(
         }).format(new Date('2026-03-14T12:00:00Z')),
       ).should('be.visible');
       fits(width);
+      cy.intercept(
+        'GET',
+        `${api()}/voters/${fixtureStake}/payments-before-governance`,
+        { payments: [] },
+      );
       cy.intercept('GET', `${api()}/voters/${fixtureStake}`, {
         address: fixtureStake,
         stake_address: fixtureStake,
