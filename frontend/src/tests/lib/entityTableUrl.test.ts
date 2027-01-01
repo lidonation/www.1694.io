@@ -26,7 +26,7 @@ test('the table keeps its own settings, wherever the view stands in the address'
   });
 });
 
-test.each(['network', 'cards', ''])(
+test.each(['picture', 'cards', ''])(
   'view "%s" falls back to the cards and is reported',
   (view) => {
     expect(parse(`view=${view}`)).toEqual({
