@@ -82,6 +82,7 @@ This covers `backend/` only. `queue-backend` takes no HTTP input and keeps no va
 | other `GET /dreps/:voterId/*`, `/:stakeKey/profile-data` | id non-empty ≤ 512 | — | various getters |
 | `GET /voters/:voterIdentity` | stake address of this network (bech32, or the hex a wallet reports) or DRep ID, checksum included | — | `getVoterDataByIdentity`, `get_voter` agent tool |
 | `GET /voters/:stakeKey/delegation` | id non-empty ≤ 512 | — | `getAdaHolderCurrentDelegation` |
+| `GET /voters/:stakeKey/payments-before-governance` | stake address of this network (bech32, or the hex a wallet reports), checksum included; a DRep ID is 400 | — | `getWalletEarlyPayments` |
 | `GET /voters/:voterIdentity/governance-actions` | `page` (1), `perPage` 1..100 (6) | strip | `getVoterGovActions` |
 | `GET /comments/:parentId/:parentEntity` | `parentId` positive integer; `parentEntity` ∈ `note`/`comment` | — | `getComments` |
 | `POST /comments/:parentId/:parentEntity/add` | params as above; `comment` not blank, `voter`; `rootEntity` ∈ `note`/`comment`; `rootEntityId` positive integer | strip | `postAddComment` (`SingleNote`, `Comment`) |

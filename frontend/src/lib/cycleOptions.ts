@@ -5,7 +5,7 @@ type CycleChoice = {
   label: string;
   state: string;
   position: number;
-  round?: 'vote' | 'grant';
+  round?: 'vote' | 'grant' | 'record';
 };
 
 export function cycleOptions(
@@ -22,6 +22,8 @@ export function cycleOptions(
     .map((c) => ({
       value: c.slug,
       label: `${c.label} · ${labels.state(c.state)}`,
-      ...(grouped ? { group: labels[c.round ?? 'vote'] } : {}),
+      ...(grouped
+        ? { group: c.round === 'grant' ? labels.grant : labels.vote }
+        : {}),
     }));
 }

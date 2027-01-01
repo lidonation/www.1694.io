@@ -33,7 +33,10 @@ type Unpublished = { availability: 'not published'; reason: string };
 type Figure =
   | Exclude<
       ProposalFigure,
-      { availability: 'not published' | 'not imported' | 'not awarded' }
+      {
+        availability:
+          'not published' | 'not imported' | 'not awarded' | 'not applicable';
+      }
     >
   | Unpublished;
 type ReturnFigure =

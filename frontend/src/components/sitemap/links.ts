@@ -7,7 +7,7 @@ import {
   NOTES_FOOTER_ENABLED,
   translationSiteUrl,
 } from '@/components/layout/footer';
-import { analyticsHref } from '@/lib/analyticsAddress';
+import { analyticsHref, earlyTreasuryPath } from '@/lib/analyticsAddress';
 import { entityDirectoryPath } from '@/lib/entityRoutes';
 import { actionTypesPath } from '@/lib/governanceActionTypes';
 import { mboDirectoryPath } from '@/lib/mboRoutes';
@@ -61,6 +61,7 @@ export function sitemapGroups(external: External): readonly SitemapGroup[] {
             { key: 'delegation', href: analyticsHref('delegation') },
             { key: 'actions', href: analyticsHref('governance-actions') },
             { key: 'bodies', href: analyticsHref('voting-bodies') },
+            { key: 'earlyTreasury', href: earlyTreasuryPath },
           ],
         },
       ],

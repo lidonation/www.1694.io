@@ -59,6 +59,7 @@ describe('sitemap inventory', () => {
     expect(paths).toEqual(
       expect.arrayContaining([
         '/en/roadmap',
+        '/en/analytics/treasury-before-governance',
         '/en/learn/ai-agents',
         '/en/learn/api',
         '/en/learn/cardano-governance-action-types',
@@ -117,6 +118,30 @@ describe('sitemap inventory', () => {
     expect(files.flatMap((file) => file.paths)).toContain(
       '/en/cardano-governance-proposals?group=intersect&cycle=2027',
     );
+  });
+
+  test('payments made before governance have a page for their group, each cycle and each withdrawal', async () => {
+    const read = vi.fn(async (path: string) =>
+      path === '/funding-groups'
+        ? {
+            entries: [
+              { slug: 'intersect', cycles: [{ slug: '2026', round: 'vote' }] },
+              {
+                slug: 'mir-withdrawals',
+                cycles: [{ slug: '2024', round: 'record' }],
+              },
+            ],
+          }
+        : path.includes('group=mir-withdrawals&cycle=2024')
+          ? { data: [{ id: 'mir-treasury-495-transfer' }], last_page: 1 }
+          : lists[path],
+    );
+    const paths = (await sitemapFiles(read)).flatMap((file) => file.paths);
+    expect(paths.filter((path) => path.includes('mir-')).sort()).toEqual([
+      '/en/cardano-governance-proposals/mir-treasury-495-transfer',
+      '/en/cardano-governance-proposals?group=mir-withdrawals&cycle=2024',
+      '/en/cardano-mbos-groups/mir-withdrawals',
+    ]);
   });
 
   test('a failed run writes nothing and says so', async () => {

@@ -5,7 +5,15 @@ export type ChartKind = 'line' | 'bands' | 'bars' | 'marks';
 /** Money the chart names by its own ticker. */
 export type ChartToken = 'USDM' | 'USDCx';
 export type ChartUnit = 'ada' | ChartToken | 'count' | 'percent' | 'epochs';
-export type ChartSeries = { key: string; label: string; derived?: boolean };
+export type ChartSeries = {
+  key: string;
+  label: string;
+  derived?: boolean;
+  /** Bars only: a second sign beside colour for a series of another kind. */
+  striped?: boolean;
+};
+/** An event drawn at the start of its epoch when that epoch is in the period. */
+export type ChartMarker = { epoch: number; label: string; shortLabel: string };
 export type ChartRow = {
   id: string;
   epoch: number;
@@ -25,6 +33,7 @@ export type ChartModel = {
   startAtZero?: boolean;
   stepped?: boolean;
   domain?: readonly [number, number];
+  marker?: ChartMarker;
   rollingAverage?: readonly { epoch: number; value: number | null }[];
 };
 export type ChartSentenceContext = {

@@ -4,6 +4,11 @@ import { grantSchema, trackRecordSchema } from './grantRecord';
 import { agreementSchema } from './agreement';
 import { memberRequestSchema } from './memberRequest';
 import {
+  mirWithdrawalRecordSchema,
+  paymentLabelRecordSchema,
+} from './mirWithdrawal';
+import { missingFigure } from './missingFigure';
+import {
   syncedProposalId,
   syncedProposalPoll,
   syncedProposalText,
@@ -66,10 +71,7 @@ const figure = z.union([
     value: z.number().finite().nonnegative(),
     unit: z.literal('ADA'),
   }),
-  z.object({
-    availability: z.enum(['not published', 'not imported', 'not awarded']),
-    reason: z.string(),
-  }),
+  missingFigure,
 ]);
 const recordSchema = z.object({
   entity: entityAttributionSchema.nullable().default(null),
@@ -80,6 +82,8 @@ const recordSchema = z.object({
   grant: grantSchema.nullable().default(null),
   memberRequest: memberRequestSchema.nullable().default(null),
   agreement: agreementSchema.nullable().default(null),
+  mirWithdrawal: mirWithdrawalRecordSchema.nullable().default(null),
+  paymentLabel: paymentLabelRecordSchema.optional().default(null),
   trackRecord: trackRecordSchema.nullable().default(null),
   group: z.object({
     slug: z.string(),

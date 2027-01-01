@@ -1,12 +1,8 @@
-import {
-  Logger,
-  NotFoundException,
-  ServiceUnavailableException,
-} from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
-import type { HttpService } from '@nestjs/axios';
-import { NEVER, of, throwError } from 'rxjs';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { randomUUID } from 'node:crypto';
+import { NotFoundException, ServiceUnavailableException } from '@nestjs/common';
+import { DataSource } from 'typeorm';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { CatalystProposals1798707600000 } from '../migrations/1798707600000-CatalystProposals';
 import {
   completionOf,
   summarise,
@@ -18,7 +14,6 @@ import {
   catalystGroups,
   catalystProposalIdsFor,
   catalystProposalLinks,
-  catalystSlugs,
   hasCatalystProposals,
 } from './catalyst-groups';
 import catalogue from './data/public-record-2026-12-21-v3.json';
@@ -40,6 +35,8 @@ vi.mock('./catalyst-groups', async (importOriginal) => {
     catalystGroups: groups,
     catalystGroupsFor: (slug: string) =>
       Object.hasOwn(groups, slug) ? groups[slug] : [],
+    hasCatalystProposals: (slug: string) =>
+      slug === 'two-groups' || actual.hasCatalystProposals(slug),
   };
 });
 
@@ -58,25 +55,18 @@ const row = (overrides: Record<string, unknown> = {}) => ({
   ...overrides,
 });
 
-function setup(
-  pages: unknown[] | Error,
-  byGroup: Record<string, unknown[]> = {},
-) {
-  const get = vi.fn((url: string) => {
-    if (pages instanceof Error) return throwError(() => pages);
-    const params = new URL(url).searchParams;
-    const page = Number(params.get('page'));
-    return of({
-      data: (byGroup[params.get('groups') ?? ''] ?? pages)[page - 1],
-    });
-  });
-  const config = {
-    get: () => 'https://ce.test/api',
-  } as unknown as ConfigService;
-  const service = new CatalystProposalsService(config, {
-    get,
-  } as unknown as HttpService);
-  return { service, get };
+const readAt = new Date('2026-12-31T05:05:00Z');
+/** What the queue saved, by entity. An entity it never read is absent. */
+function setup(saved: Record<string, object[]>) {
+  const query = vi.fn(async (_sql: string, [slugs]: [string[]]) =>
+    slugs.flatMap((slug) =>
+      Object.hasOwn(saved, slug)
+        ? [{ slug, read_at: readAt, rows: saved[slug] }]
+        : [],
+    ),
+  );
+  const service = new CatalystProposalsService({ query } as never);
+  return { service, query };
 }
 
 describe('catalystGroupsFor', () => {
@@ -259,58 +249,47 @@ describe('toCatalystProposal', () => {
 });
 
 describe('CatalystProposalsService', () => {
-  beforeEach(() => vi.useFakeTimers());
-  afterEach(() => vi.useRealTimers());
+  const ada = {
+    totals: [{ currency: 'ADA', awarded: 100000, received: 100000 }],
+    unpublished: false,
+    readAt: readAt.toISOString(),
+  };
 
-  it('404s for an entity without linked proposals, without calling upstream', async () => {
-    const { service, get } = setup([]);
+  it('404s for an entity without linked proposals, without reading anything', async () => {
+    const { service, query } = setup({});
     await expect(service.read('intersect')).rejects.toBeInstanceOf(
       NotFoundException,
     );
-    expect(get).not.toHaveBeenCalled();
+    expect(query).not.toHaveBeenCalled();
   });
 
-  it('asks Catalyst Explorer for the group by id and reads every page', async () => {
-    const { service, get } = setup([
-      {
-        data: [row({ id: 'a', fund: { title: 'Fund 9' } })],
-        next_page_url: 'https://ce.test/api/proposals?page=2',
-        total: 3,
-      },
-      {
-        data: [
-          row({
-            id: 'b',
-            fund: { title: 'Fund 13' },
-            status: 'in_progress',
-            amount_received: 40000,
-          }),
-          row({
-            id: 'c',
-            funding_status: 'over_budget',
-            status: 'unfunded',
-            fund: { title: 'Fund 13' },
-            title: 'Apollo',
-          }),
-        ],
-        next_page_url: null,
-        total: 3,
-      },
-    ]);
-    const result = await service.read('liqwid-labs');
-    const first = new URL(get.mock.calls[0][0]);
-    expect(first.origin + first.pathname).toBe('https://ce.test/api/proposals');
-    expect(first.searchParams.get('groups')).toBe(
-      catalystGroupsFor('liqwid-labs')[0].id,
+  it('gives the saved proposals with the date they were read, newest fund first', async () => {
+    const { service } = setup({
+      'two-groups': [
+        row({ id: 'a', fund: { title: 'Fund 9' } }),
+        row({
+          id: 'b',
+          fund: { title: 'Fund 13' },
+          status: 'in_progress',
+          amount_received: 40000,
+        }),
+        row({
+          id: 'c',
+          funding_status: 'over_budget',
+          status: 'unfunded',
+          fund: { title: 'Fund 13' },
+          title: 'Apollo',
+        }),
+      ],
+    });
+    const result = await service.read('two-groups');
+    expect(result.readAt).toBe('2026-12-31T05:05:00.000Z');
+    expect(result.groups).toEqual(
+      ['one', 'two'].map((slug) => ({
+        slug,
+        url: `https://www.catalystexplorer.com/en/groups/${slug}/proposals`,
+      })),
     );
-    expect(first.searchParams.get('per_page')).toBe('60');
-    expect(get).toHaveBeenCalledTimes(2);
-    expect(result.groups).toEqual([
-      {
-        slug: 'liqwid',
-        url: 'https://www.catalystexplorer.com/en/groups/liqwid/proposals',
-      },
-    ]);
     expect(result.proposals.map((p) => p.id)).toEqual(['c', 'b', 'a']);
     expect(result.summary).toEqual({
       total: 3,
@@ -323,295 +302,123 @@ describe('CatalystProposalsService', () => {
     });
   });
 
-  describe('funding', () => {
-    const page = [{ data: [row()], next_page_url: null, total: 1 }];
-    const ada = {
-      totals: [{ currency: 'ADA', awarded: 100000, received: 100000 }],
-      unpublished: false,
-    };
-
-    it('answers for linked entities only, and shares one read between callers', async () => {
-      const { service, get } = setup(page);
-      const [first, second] = await Promise.all([
-        service.funding(['txpipe', 'intersect']),
-        service.funding(['txpipe']),
-      ]);
-      expect([...first]).toEqual([['txpipe', ada]]);
-      expect([...second]).toEqual([['txpipe', ada]]);
-      const reads = get.mock.calls.length;
-      await service.funding(['txpipe']);
-      expect(get).toHaveBeenCalledTimes(reads);
-    });
-
-    it('says when a funded proposal has no amount or an unknown currency, and never adds it', async () => {
-      for (const gap of [{ amount_requested: null }, { currency: 'USDC' }]) {
-        const { service } = setup([
-          {
-            data: [row(), row({ id: 'gap', ...gap })],
-            next_page_url: null,
-            total: 2,
-          },
-        ]);
-        expect((await service.funding(['txpipe'])).get('txpipe')).toEqual({
-          ...ada,
-          unpublished: true,
-        });
-      }
-    });
-
-    it('says when what a funded proposal received is not published', async () => {
-      const { service } = setup([
-        {
-          data: [row(), row({ id: 'gap', amount_received: null })],
-          next_page_url: null,
-          total: 2,
-        },
-      ]);
-      expect((await service.funding(['txpipe'])).get('txpipe')).toMatchObject({
-        unpublished: false,
-        receivedUnpublished: true,
-      });
-    });
-
-    it('gives the rows of linked entities, and null while they are not known', async () => {
-      const { service } = setup(page);
-      const known = await service.known(['txpipe', 'intersect']);
-      expect([...known.keys()]).toEqual(['txpipe']);
-      expect(known.get('txpipe')?.rows).toMatchObject([{ id: row().id }]);
-      const down = setup(new Error('down'));
-      expect([...(await down.service.known(['txpipe']))]).toEqual([
-        ['txpipe', null],
-      ]);
-    });
-
-    it('does not wait again for a caller that already did', async () => {
-      const { service, get } = setup(page);
-      get.mockReturnValue(NEVER);
-      const answer = await service.known(['txpipe'], { wait: false });
-      expect(answer.get('txpipe')).toBeNull();
-    });
-
-    it('answers at once with the last amounts while newer ones load or fail', async () => {
-      const { service, get } = setup(page);
-      await service.funding(['txpipe']);
-      const reads = get.mock.calls.length;
-      get.mockReturnValue(throwError(() => new Error('down')));
-      vi.advanceTimersByTime(15 * 60_000);
-      expect((await service.funding(['txpipe'])).get('txpipe')).toEqual(ada);
-      await vi.advanceTimersByTimeAsync(0);
-      const failed = get.mock.calls.length;
-      expect(failed).toBeGreaterThan(reads);
-      // A failed read is not asked for again on every page.
-      expect((await service.funding(['txpipe'])).get('txpipe')).toEqual(ada);
-      expect(get).toHaveBeenCalledTimes(failed);
-      vi.advanceTimersByTime(60_000);
-      await service.funding(['txpipe']);
-      expect(get.mock.calls.length).toBeGreaterThan(failed);
-    });
-
-    it('gives a profile the last read at once, with its date, while a newer one loads', async () => {
-      const { service, get } = setup(page);
-      const first = await service.read('txpipe');
-      get.mockReturnValue(NEVER);
-      vi.advanceTimersByTime(15 * 60_000);
-      expect(await service.read('txpipe')).toEqual(first);
-    });
-
-    it('waits two seconds at most for amounts it has never read', async () => {
-      const { service, get } = setup(page);
-      get.mockReturnValue(NEVER);
-      const answer = service.funding(['txpipe']);
-      await vi.advanceTimersByTimeAsync(2_000);
-      expect((await answer).get('txpipe')).toBeNull();
-    });
-
-    it('reads every linked entity at the start', async () => {
-      const { service } = setup(page);
-      service.onApplicationBootstrap();
-      await vi.advanceTimersByTimeAsync(0);
-      const known = await service.funding(catalystSlugs);
-      expect(known.size).toBe(catalystSlugs.length);
-      expect([...known.values()]).not.toContain(null);
-    });
-  });
-
-  it('reads every group of an entity and counts a shared proposal once', async () => {
-    const { service, get } = setup([], {
-      'g-one': [
-        {
-          data: [
-            row({ id: 'a', fund: { title: 'Fund 9' } }),
-            row({ id: 'shared' }),
-          ],
-          next_page_url: null,
-          total: 2,
-        },
-      ],
-      'g-two': [
-        {
-          data: [
-            row({ id: 'shared' }),
-            row({ id: 'b', fund: { title: 'Fund 13' } }),
-          ],
-          next_page_url: null,
-          total: 2,
-        },
-      ],
-    });
-    const result = await service.read('two-groups');
-    expect(
-      get.mock.calls.map(([url]) => new URL(url).searchParams.get('groups')),
-    ).toEqual(['g-one', 'g-two']);
-    expect(result.groups.map((g) => g.slug)).toEqual(['one', 'two']);
-    expect(result.proposals.map((p) => p.id).sort()).toEqual([
-      'a',
-      'b',
-      'shared',
-    ]);
-    expect(result.summary.total).toBe(3);
-  });
-
-  it('reads an entity without a group by proposal id', async () => {
-    const [id] = catalystProposalIdsFor('zkfold');
-    const { service, get } = setup([
-      { data: [row({ id })], next_page_url: null, total: 1 },
-    ]);
-    const result = await service.read('zkfold');
-    const { searchParams } = new URL(get.mock.calls[0][0]);
-    expect(searchParams.get('ids')).toBe(
-      catalystProposalIdsFor('zkfold').join(','),
+  it('is unavailable, not empty, while nothing was saved', async () => {
+    const { service } = setup({});
+    await expect(service.read('txpipe')).rejects.toBeInstanceOf(
+      ServiceUnavailableException,
     );
-    expect(searchParams.has('groups')).toBe(false);
-    expect(result.groups).toEqual([]);
-    expect(result.summary.total).toBe(1);
-  });
-
-  it('splits a long list of ids into pages of 60', async () => {
-    const ids = catalystProposalIdsFor('wada');
-    expect(ids.length).toBeGreaterThan(60);
-    const { service, get } = setup([
-      { data: [], next_page_url: null, total: 0 },
+    expect([...(await service.known(['txpipe', 'intersect']))]).toEqual([
+      ['txpipe', null],
     ]);
-    await service.read('wada');
-    const asked = get.mock.calls
-      .map(([url]) => new URL(url).searchParams.get('ids'))
-      .filter((value) => value !== null)
-      .map((value) => value.split(','));
-    expect(asked.map((part) => part.length)).toEqual([60, ids.length - 60]);
-    expect(asked.flat()).toEqual(ids);
+    expect([...(await service.funding(['txpipe', 'intersect']))]).toEqual([
+      ['txpipe', null],
+    ]);
   });
 
-  it('adds the linked proposals to those of the group, each counted once', async () => {
-    const [group] = catalystGroupsFor('blink-labs');
-    const [first, second] = catalystProposalIdsFor('blink-labs');
-    const { service } = setup(
-      [
-        {
-          data: [row({ id: first }), row({ id: second })],
-          next_page_url: null,
-          total: 2,
-        },
-      ],
-      {
-        [group.id]: [
+  it('reads many entities at once, and answers for linked ones only', async () => {
+    const { service, query } = setup({ txpipe: [row()], zkfold: [] });
+    const funding = await service.funding(['txpipe', 'intersect', 'zkfold']);
+    expect([...funding]).toEqual([
+      ['txpipe', ada],
+      ['zkfold', { ...ada, totals: [] }],
+    ]);
+    expect(query).toHaveBeenCalledOnce();
+  });
+
+  it.each([{ amount_requested: null }, { currency: 'USDC' }])(
+    'says when a funded proposal has %o, and never adds it',
+    async (gap) => {
+      const { service } = setup({
+        txpipe: [row(), row({ id: 'gap', ...gap })],
+      });
+      expect((await service.funding(['txpipe'])).get('txpipe')).toEqual({
+        ...ada,
+        unpublished: true,
+      });
+    },
+  );
+
+  it('says when what a funded proposal received is not published', async () => {
+    const { service } = setup({
+      txpipe: [row(), row({ id: 'gap', amount_received: null })],
+    });
+    expect((await service.funding(['txpipe'])).get('txpipe')).toMatchObject({
+      unpublished: false,
+      receivedUnpublished: true,
+    });
+  });
+});
+
+const url = process.env.BUDGET_TEST_DATABASE_URL;
+describe.skipIf(!url)('the saved copy (#914, Postgres)', () => {
+  const schema = `catalyst_${randomUUID().replaceAll('-', '')}`;
+  let admin: DataSource, db: DataSource;
+
+  beforeAll(async () => {
+    admin = await new DataSource({ type: 'postgres', url }).initialize();
+    await admin.query(`CREATE SCHEMA "${schema}"`);
+    db = await new DataSource({
+      type: 'postgres',
+      url,
+      extra: { options: `-c search_path=${schema}` },
+    }).initialize();
+    await db.transaction(({ queryRunner }) =>
+      new CatalystProposals1798707600000().up(queryRunner),
+    );
+    await db.query(`
+      INSERT INTO catalyst_proposals VALUES
+        ('p1','Pallas','Fund 10','F10: Development','complete','funded',100000,40000.5,'ADA',NULL,'pallas-f10','2026-12-31T05:05Z'),
+        ('p2','Oura',NULL,NULL,NULL,'funded',5000,NULL,'USDM',NULL,NULL,'2026-12-31T05:05Z');
+      INSERT INTO catalyst_entity_reads VALUES
+        ('txpipe','2026-12-31T05:05Z'),('blink-labs','2026-12-30T05:05Z'),('mlabs','2026-12-31T05:05Z');
+      INSERT INTO catalyst_entity_proposals VALUES
+        ('txpipe','p1','g1'),('txpipe','p2',NULL),('blink-labs','p1',NULL);
+    `);
+  });
+  afterAll(async () => {
+    await db?.destroy();
+    if (admin?.isInitialized) {
+      await admin.query(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);
+      await admin.destroy();
+    }
+  });
+
+  it('gives a proposal of two entities to both, and tells empty from never read', async () => {
+    const known = await new CatalystProposalsService(db).known([
+      'txpipe',
+      'blink-labs',
+      'mlabs',
+      'zkfold',
+    ]);
+    const pallas = row({
+      id: 'p1',
+      amount_received: 40000.5,
+      link: null,
+      campaign: { title: 'F10: Development' },
+    });
+    expect(Object.fromEntries(known)).toEqual({
+      txpipe: {
+        readAt: '2026-12-31T05:05:00.000Z',
+        rows: [
+          pallas,
           {
-            data: [row({ id: 'a' }), row({ id: first })],
-            next_page_url: null,
-            total: 2,
+            id: 'p2',
+            title: 'Oura',
+            slug: null,
+            status: null,
+            funding_status: 'funded',
+            amount_requested: 5000,
+            amount_received: null,
+            currency: 'USDM',
+            link: null,
+            fund: { title: null },
+            campaign: { title: null },
           },
         ],
       },
-    );
-    const result = await service.read('blink-labs');
-    expect(result.groups.map((g) => g.slug)).toEqual([group.slug]);
-    expect(result.proposals.map((p) => p.id).sort()).toEqual(
-      ['a', first, second].sort(),
-    );
-    expect(result.summary.total).toBe(3);
-  });
-
-  it('names the entity, not its ids, when a linked proposal is gone or a read fails', async () => {
-    const warn = vi
-      .spyOn(Logger.prototype, 'warn')
-      .mockImplementation(() => undefined);
-    const [id] = catalystProposalIdsFor('zkfold');
-    await setup([
-      { data: [row({ id })], next_page_url: null, total: 1 },
-    ]).service.read('zkfold');
-    await setup(new Error('down'))
-      .service.read('zkfold')
-      .catch(() => undefined);
-    expect(warn.mock.calls.map(([message]) => message)).toEqual([
-      'Catalyst Explorer no longer has 15 of 16 proposals linked to zkfold',
-      'Catalyst Explorer proposals failed for zkfold, by ids: down',
-    ]);
-    warn.mockRestore();
-  });
-
-  it('refuses an answer that ignored the id filter', async () => {
-    const { service } = setup([
-      { data: [row()], next_page_url: null, total: 11528 },
-    ]);
-    await expect(service.read('zkfold')).rejects.toBeInstanceOf(
-      ServiceUnavailableException,
-    );
-  });
-
-  it('answers 503 when any one of the groups cannot be read', async () => {
-    const { service } = setup([], {
-      'g-one': [{ data: [row()], next_page_url: null, total: 1 }],
-      'g-two': [{ nope: true }],
+      'blink-labs': { readAt: '2026-12-30T05:05:00.000Z', rows: [pallas] },
+      mlabs: { readAt: '2026-12-31T05:05:00.000Z', rows: [] },
+      zkfold: null,
     });
-    await expect(service.read('two-groups')).rejects.toBeInstanceOf(
-      ServiceUnavailableException,
-    );
-  });
-
-  it('serves a repeat read from memory for 15 minutes', async () => {
-    const { service, get } = setup([
-      { data: [row()], next_page_url: null, total: 1 },
-    ]);
-    await service.read('txpipe');
-    await service.read('txpipe');
-    expect(get).toHaveBeenCalledTimes(1);
-    vi.advanceTimersByTime(15 * 60_000 + 1);
-    await service.read('txpipe');
-    expect(get).toHaveBeenCalledTimes(2);
-  });
-
-  it('answers 503 when Catalyst Explorer fails or answers garbage', async () => {
-    await expect(
-      setup(new Error('down')).service.read('txpipe'),
-    ).rejects.toBeInstanceOf(ServiceUnavailableException);
-    await expect(
-      setup([{ nope: true }]).service.read('txpipe'),
-    ).rejects.toBeInstanceOf(ServiceUnavailableException);
-  });
-
-  it('refuses an answer that ignored the group filter instead of showing other groups', async () => {
-    const { service } = setup([
-      { data: [row()], next_page_url: 'https://ce.test/next', total: 10766 },
-    ]);
-    await expect(service.read('txpipe')).rejects.toBeInstanceOf(
-      ServiceUnavailableException,
-    );
-  });
-
-  it('refuses a page without a total, which could hide an ignored group filter', async () => {
-    const { service } = setup([{ data: [row()], next_page_url: null }]);
-    await expect(service.read('txpipe')).rejects.toBeInstanceOf(
-      ServiceUnavailableException,
-    );
-  });
-
-  it('stops at the page cap instead of following next links forever', async () => {
-    const loop = {
-      data: [row()],
-      next_page_url: 'https://ce.test/next',
-      total: 1,
-    };
-    const { service, get } = setup(Array.from({ length: 20 }, () => loop));
-    await service.read('txpipe');
-    expect(get).toHaveBeenCalledTimes(5);
   });
 });

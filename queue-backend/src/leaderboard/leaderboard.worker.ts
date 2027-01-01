@@ -1,18 +1,12 @@
 import { InjectQueue, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Logger, OnModuleInit } from '@nestjs/common';
 import type { Queue } from 'bullmq';
+import { errorReason } from '../common/error-reason';
 import { WORKER_METRICS } from '../queue.constants';
 import { Queues } from '../queue.types';
 import { queueBootRun } from '../queues/boot-run';
 import { PERIODS, readStats } from './leaderboard.source';
 import { LeaderboardStore } from './leaderboard.store';
-
-/** `fetch` says only "fetch failed" and keeps the reason in the cause. */
-function reason(error: Error) {
-  const cause = error.cause as { code?: string; message?: string } | undefined;
-  const detail = cause?.code ?? cause?.message;
-  return detail ? `${error.message} (${detail})` : error.message;
-}
 
 /** App transactions and ranks from the cardano.org leaderboard: docs/specs/889-app-leaderboard.md. */
 @Processor(Queues.APP_LEADERBOARD, { metrics: WORKER_METRICS })
@@ -46,7 +40,9 @@ export class LeaderboardWorker extends WorkerHost implements OnModuleInit {
         await this.store.save(snapshot, startedAt);
         saved[period.file] = snapshot.generatedOn;
       } catch (error) {
-        failed.push(`${period.file}: ${reason(error as Error).slice(0, 300)}`);
+        failed.push(
+          `${period.file}: ${errorReason(error as Error).slice(0, 300)}`,
+        );
       }
     if (failed.length) {
       const message = `The cardano.org leaderboard was not saved, keeping the last figures: ${failed.join('; ')}`;

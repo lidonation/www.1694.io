@@ -2034,7 +2034,16 @@
     "handleRules": "ADA Handle ina herufi ndogo, nambari, vistari, mistari chini au nukta 1 hadi 15, baada ya alama ya $.",
     "handleLookupFailed": "Imeshindwa kutafuta handle hii",
     "handleLookupFailedBody": "Huduma ya ADA Handle haikujibu, kwa hivyo hatukuweza kujua anwani inayoshikilia handle hii. Jaribu tena baada ya muda mfupi.",
-    "searchDReps": "Tafuta DReps"
+    "searchDReps": "Tafuta DReps",
+    "earlyPayments": {
+      "title": "Malipo kabla ya utawala",
+      "body": "Malipo haya yalilipwa kwa anwani hii kama zawadi, kabla DReps hawajaweza kupigia kura hazina. Hayakuwa utoaji kutoka hazina ulioidhinishwa na DReps, na hayahesabiwi katika takwimu za athari za anwani hii.",
+      "pot": "Yamelipwa kutoka",
+      "treasury": "Hazina",
+      "reserves": "Akiba",
+      "failed": "Imeshindikana kuangalia malipo",
+      "failedBody": "Lango la Cardano halikujibu, kwa hiyo hatujui kama anwani hii ililipwa kabla ya utawala."
+    }
   },
   "profileStates": {
     "loadingChain": "Inapakia utambulisho na takwimu za mnyororo",
@@ -3789,6 +3798,9 @@
     "notAwarded": "Hakuna tuzo kwenye mnyororo",
     "notAwardedName": "{metric}: hakuna tuzo kwenye mnyororo",
     "notAwardedExplanation": "Hakuna utoaji wa hazina unaolipa pendekezo hili.",
+    "notApplicable": "Haitumiki",
+    "notApplicableName": "{metric}: haitumiki",
+    "notApplicableExplanation": "Takwimu hii haitumiki kwa rekodi hii.",
     "linkWallet": "Unganisha pochi ya shirika",
     "claimToPublish": "Je, wewe ni {name}? Dai wasifu huu ili kuichapisha",
     "linkForTransparency": "Unganisha pochi kwa uwazi",
@@ -3859,7 +3871,13 @@
     "action": "Hatua ya hazina",
     "awardedSentence": "{awarded} zimetolewa.",
     "unavailableTitle": "Muhtasari haupatikani",
-    "unavailableBody": "Chanzo cha muhtasari hakikuweza kupakiwa. Rekodi za mapendekezo bado zinapatikana."
+    "unavailableBody": "Chanzo cha muhtasari hakikuweza kupakiwa. Rekodi za mapendekezo bado zinapatikana.",
+    "withdrawnAmount": "Kiasi kilichotolewa",
+    "paidFromReserves": "Yaliyolipwa kutoka akiba",
+    "notInTreasury": "Akiba ni mfuko tofauti. Kiasi hiki hakimo katika jumla yoyote ya hazina.",
+    "withdrawals": "Utoaji",
+    "testNotCounted": "Malipo moja ya majaribio yameorodheshwa lakini hayajahesabiwa.",
+    "earlyTreasury": "Malipo ya hazina kabla ya utawala"
   },
   "pulse": {
     "treasuryDonation": "Mchango kwa hazina",
@@ -4010,7 +4028,9 @@
     "unavailableBody": "Rekodi ya kikundi haikuweza kupakiwa. Tafadhali pakia upya ili ujaribu tena.",
     "closeSources": "Funga vyanzo",
     "incompatibleSort": "Upangaji wa kura ya maoni pekee uliondolewa kwa sababu kikundi hiki hakitumii kura ya maoni ya DRep.",
-    "snapshotPending": "Picha ya nguvu ya kupiga kura haijarekodiwa. Sehemu za mwisho zinasubiri."
+    "snapshotPending": "Picha ya nguvu ya kupiga kura haijarekodiwa. Sehemu za mwisho zinasubiri.",
+    "sortRemoved": "Upangaji umeondolewa kwa sababu kundi hili linaweza kupangwa kwa tarehe au kiasi pekee.",
+    "recordMeaning": "{cycle} imefungwa na rekodi yake ni ya mwisho."
   },
   "proposalToolbar": {
     "upstreamLastRead": "Husasishwa kila saa kutoka Intersect. Ilisomwa mwisho: <date></date>.",
@@ -4036,7 +4056,9 @@
       "budget": "Bajeti",
       "conversationRate": "Kiwango cha mazungumzo",
       "pollYesShare": "Sehemu ya ndiyo ya kura ya maoni",
-      "pollResponses": "Majibu ya kura ya maoni"
+      "pollResponses": "Majibu ya kura ya maoni",
+      "paidOn": "Tarehe ya malipo",
+      "paidAmount": "Kiasi kilicholipwa"
     },
     "proposals": "Mapendekezo",
     "count": "{count, plural, one {Pendekezo #} other {Mapendekezo #}}",
@@ -4075,7 +4097,12 @@
     "freshnessUnavailableBody": "Usasa wa mzunguko haukuweza kukaguliwa.",
     "groupsUnavailable": "Vidhibiti vya kikundi havipatikani",
     "groupsUnavailableBody": "Rekodi ya kikundi haikuweza kupakiwa. Tafadhali pakia upya ili ujaribu tena.",
-    "countsRegion": "Idadi za mzunguko na upakuaji"
+    "countsRegion": "Idadi za mzunguko na upakuaji",
+    "searchWithdrawals": "Tafuta utoaji",
+    "searchWithdrawalsPlaceholder": "Tafuta kwa kusudi au kitambulisho cha muamala",
+    "withdrawalCount": "{count, plural, one {Utoaji #} other {Utoaji #}}",
+    "noWithdrawalsMatch": "Hakuna utoaji unaolingana",
+    "noWithdrawalsMatchBody": "Hakuna utoaji unaolingana na utafutaji na vichujio vilivyotumika."
   },
   "proposalCards": {
     "withdrawn": "Imeondolewa",
@@ -4127,7 +4154,33 @@
     "proposalRecord": "Rekodi ya pendekezo",
     "actionIdentity": "{shortId} · {drepShare}",
     "recipientAddress": "Mpokeaji: {address}",
-    "noProgrammeAwards": "{group} haijachapisha ruzuku zozote."
+    "noProgrammeAwards": "{group} haijachapisha ruzuku zozote.",
+    "withdrawal": {
+      "approved": "Imeidhinishwa kwa funguo za genesis, bila kura ya utawala",
+      "commissioned": "Iliagizwa na Input Output",
+      "confirmed": "Kusudi limethibitishwa",
+      "unconfirmed": "Kusudi halijathibitishwa",
+      "date": "Tarehe",
+      "fromReserves": "Yamelipwa kutoka akiba. Hayamo katika jumla yoyote ya hazina.",
+      "names": {
+        "transfer": "Uhamisho, enzi {epoch}",
+        "round": "Malipo madogo, enzi {epoch}",
+        "presale": "Malipo kwa pochi sita, enzi {epoch}"
+      },
+      "noSource": "Hakuna chanzo tulichokagua kinachosema malipo haya yalikuwa ya nini. Je, unakijua kimoja? Tuambie.",
+      "notCounted": "Hayajahesabiwa.",
+      "note": "Maelezo ndani ya muamala",
+      "notOnRecord": "Haipo kwenye rekodi",
+      "pot": "Mfuko",
+      "treasury": "Hazina",
+      "reserves": "Akiba",
+      "recipients": "Wapokeaji",
+      "report": "Ripoti ya uchunguzi",
+      "sourceRead": "Chanzo kilisomwa <date></date>",
+      "test": "Jaribio",
+      "view": "Tazama utoaji",
+      "viewName": "Tazama utoaji: {title}"
+    }
   },
   "cycleFigures": {
     "chartsTitle": "Chati za mzunguko",
@@ -4647,6 +4700,19 @@
       "decisionTitle": "Uamuzi wa Kundi la Uendeshaji",
       "decisionHow": "Kundi la Uendeshaji lenye wanachama saba hupitia mapendekezo; Intersect na mhifadhi wa fedha hutekeleza.",
       "decisionPassed": "Ruzuku hupitishwa pale angalau 51% ya Kundi la Uendeshaji wanapopiga kura ya ndiyo. Kundi hupiga kura tofauti kuhusu utoaji wa Phase 3."
+    },
+    "mir-withdrawals": {
+      "kindLabel": "Rekodi ya kihistoria",
+      "description": "Malipo yaliyofanywa kwa vyeti vya Move Instantaneous Rewards (MIR), kabla DRep hawajaweza kupiga kura. Funguo za genesis ziliyaidhinisha, bila kura ya utawala. Malipo kutoka hazina na kutoka akiba yametenganishwa.",
+      "decisionTitle": "Imeidhinishwa kwa funguo za genesis, bila kura ya utawala",
+      "decisionHow": "Kabla ya utawala, ada iliondoka kwenye hazina au akiba kwa cheti ndani ya muamala. Walioshikilia funguo za genesis walikisaini.",
+      "decisionPassed": "Angalau funguo tano kati ya saba za genesis zilipaswa kusaini.",
+      "filter-purpose": "Kusudi",
+      "filter-purpose-other": "Kusudi lingine lililothibitishwa",
+      "filter-purpose-not-confirmed": "Kusudi halijathibitishwa",
+      "filter-pot": "Mfuko",
+      "filter-pot-treasury": "Hazina",
+      "filter-pot-reserves": "Akiba"
     }
   },
   "analytics": {
@@ -4735,9 +4801,9 @@
       "fromReserves": "Kutoka hifadhi",
       "fromFees": "Kutoka ada za miamala",
       "donationSeries": "Michango",
-      "paid": "Uondoaji uliolipwa",
+      "paid": "Uondoaji wa utawala uliolipwa",
       "unpaid": "Haijalipwa",
-      "legacyTreasuryRewards": "Zawadi za hazina kabla ya Conway",
+      "legacyTreasuryRewards": "Yaliyolipwa kabla ya utawala",
       "potTransfers": "Uhamisho kwa cheti",
       "enactedEpoch": "Umetekelezwa katika epoch",
       "runningTotal": "Jumla inayoendelea",
@@ -4763,7 +4829,13 @@
       "showRows": "Onyesha michango yote {count}",
       "noDonations": "Hakuna michango katika epoch hizi.",
       "balanceSentence": "Hazina ilikuwa na {amount} mwishoni mwa epoch {epoch}; mabadiliko yake tangu epoch {from} yalikuwa {change}.",
-      "flowSentence": "Katika epoch zilizorekodiwa, {income} ziliingia hazinani na {paid} zililipwa. Mapato kutoka ada za miamala na akiba yamekokotolewa; michango inasomwa kutoka leja.",
+      "flowSentence": "Katika epoch zilizorekodiwa, {income} ziliingia hazinani. Mapato kutoka ada za miamala na akiba yamekokotolewa; michango inasomwa kutoka leja. <out></out>",
+      "flowOutBoth": "{paid} zililipwa kama uondoaji wa utawala. {early} zililipwa kutoka hazinani kabla ya utawala.",
+      "flowOutPaid": "{paid} zililipwa kama uondoaji wa utawala.",
+      "flowOutEarly": "{early} zililipwa kutoka hazinani kabla ya utawala.",
+      "flowOutNone": "Hakuna kilicholipwa.",
+      "flowOutUnavailable": "Kiasi kilicholipwa hakipatikani.",
+      "changUpgrade": "Sasisho la Chang, {date}",
       "withdrawalsSentence": "Katika kipindi, uondoaji {count} ulitekelezwa kwa {amount}. Jumla inayoendelea tangu utawala uanze ni {running}.",
       "requestedSentence": "Kati ya {requested} zilizoombwa, {enacted} zilitekelezwa na {expired} ziliisha muda bila kutekelezwa.",
       "limitSentence": "{withdrawn} kati ya kikomo cha {limit} zimeondolewa; epoch {passed} kati ya epoch {epochs} za kikomo zimepita.",
@@ -4797,7 +4869,7 @@
       "d3": "Hifadhi",
       "d3b": "Ada ambayo bado haijatolewa kwenye mzunguko. Upanuzi wa fedha huchukua ada kutoka akiba kwenda kwenye mfuko wa zawadi kila epoch.",
       "d4": "Kutoka hifadhi, kutoka ada za miamala",
-      "d4b": "Mapato kutoka ada za miamala na akiba hukokotolewa kutoka mabadiliko ya hazina pamoja na uondoaji uliolipwa, ukiondoa michango. Uhamisho kwa cheti kabla ya Conway ni tofauti. Kinachotoka huhesabu uondoaji uliolipwa pekee.",
+      "d4b": "Mapato kutoka ada za miamala na akiba hukokotolewa kutoka mabadiliko ya hazina pamoja na uondoaji uliolipwa, ukiondoa michango. Uhamisho kwa cheti kabla ya Conway ni tofauti. Kinachotoka huonyesha uondoaji wa utawala uliolipwa na, kando yake, malipo kutoka hazinani kabla ya utawala.",
       "d5": "Kikomo cha Mabadiliko Halisi",
       "d5b": "Kikomo kilichokubaliwa kupitia hatua ya taarifa kuhusu kiasi kinachoweza kuondolewa katika epoch zake. Si kigezo cha itifaki.",
       "d6": "Mchango",
@@ -4816,7 +4888,8 @@
       "contractsCoverageMissing": "Sehemu ya fedha zilizotekelezwa iliyoenda kwa mikataba hii haipatikani.",
       "contractsNoTotal": "Hakuna jumla wakati takwimu za mikataba hii hazipatikani:",
       "d7": "Mkataba wa hazina",
-      "d7b": "Mkataba unaopokea uondoaji uliotekelezwa na kuulipa. “Zilizolipwa kwa wauzaji” ni fedha zilizotolewa na hatua muhimu; “Zilizotumwa moja kwa moja” zilitoka bila hatua hiyo. “Fedha nyingine zilizoingia” mara nyingi ni matokeo ya kubadilisha sarafu, kwa hiyo hazihesabiwi kama zilizopokelewa. Uhamisho kati ya mikataba hii haujajumuishwa."
+      "d7b": "Mkataba unaopokea uondoaji uliotekelezwa na kuulipa. “Zilizolipwa kwa wauzaji” ni fedha zilizotolewa na hatua muhimu; “Zilizotumwa moja kwa moja” zilitoka bila hatua hiyo. “Fedha nyingine zilizoingia” mara nyingi ni matokeo ya kubadilisha sarafu, kwa hiyo hazihesabiwi kama zilizopokelewa. Uhamisho kati ya mikataba hii haujajumuishwa.",
+      "beforeGovernance": "Tazama malipo ya kabla ya utawala"
     },
     "dreps": {
       "population": {
@@ -5154,6 +5227,70 @@
       "readingNone": "Hakuna kilichorekodiwa"
     }
   },
+  "earlyTreasury": {
+    "title": "Malipo ya hazina kabla ya utawala",
+    "lead": "Kilichotoka kwenye hazina ya Cardano kati ya Januari 2021 na Julai 2024, kabla DReps hawajaweza kupiga kura. Hakuna hata moja ya malipo haya lililokuwa hatua ya utawala.",
+    "approval": {
+      "title": "Jinsi malipo haya yalivyoidhinishwa",
+      "signed": "Yalifanywa kwa vyeti vya Move Instantaneous Rewards (MIR). Funguo tano kati ya saba za genesis zilipaswa kusaini kila kimoja. Input Output, Cardano Foundation na EMURGO walishikilia funguo hizo. Hakukuwa na kura ya utawala.",
+      "ended": "Sasisho la Chang lilikomesha vyeti hivi tarehe 1 Septemba 2024. Tangu hapo, utoaji kutoka hazina ni hatua ya utawala ambayo DReps na Kamati ya Katiba huipigia kura."
+    },
+    "treasury": "Yaliyolipwa kutoka hazina",
+    "reserves": "Yaliyolipwa kutoka akiba",
+    "reservesBody": "Akiba ni mfuko tofauti: ada ambayo bado haijatolewa. Fedha hizi hazikuwahi kuwa kwenye hazina, kwa hiyo si sehemu ya jumla iliyo juu.",
+    "notListed": "Hatuorodheshi watu waliopokea malipo madogo. Imesomwa kutoka kwenye mnyororo kupitia lango la Cardano.",
+    "loading": "Inapakia malipo…",
+    "empty": "Mtandao huu hauna malipo ya kabla ya utawala.",
+    "error": {
+      "title": "Malipo hayakuweza kupakiwa",
+      "body": "Lango la Cardano halikujibu, kwa hiyo hakuna kiasi kinachoonyeshwa. Malipo yenyewe hayajabadilika.",
+      "retry": "Jaribu tena"
+    },
+    "figures": {
+      "total": "Jumla iliyolipwa",
+      "entries": "{count, plural, one {Rekodi #} other {Rekodi #}}",
+      "transfers": "{count, plural, one {Uhamisho mkubwa #} other {Uhamisho mkubwa #}}",
+      "wallets": "{count, plural, one {Kwa pochi #} other {Kwa pochi #}}",
+      "small": "Malipo madogo",
+      "rounds": "{payments, plural, one {Malipo #} other {Malipo #}} katika {count, plural, one {awamu #} other {awamu #}}",
+      "reservesTotal": "Jumla iliyolipwa kutoka akiba",
+      "test": "Malipo ya majaribio katika enzi {epoch} hayajahesabiwa"
+    },
+    "columns": {
+      "date": "Tarehe (UTC)",
+      "purpose": "Yalikuwa ya nini",
+      "paid": "Kiasi kilicholipwa",
+      "recipients": "Wapokeaji",
+      "transactions": "Miamala",
+      "source": "Chanzo"
+    },
+    "unconfirmed": "Kusudi halijathibitishwa",
+    "test": "Jaribio",
+    "seeReport": "Tazama ripoti ya uchunguzi",
+    "report": "Ripoti ya uchunguzi",
+    "commissioned": "Iliagizwa na Input Output",
+    "noSource": "Bado hakuna chanzo kilichopatikana",
+    "what": {
+      "transfer": "{count, plural, one {Uhamisho mmoja kwa pochi moja} other {Uhamisho kwa pochi #}}",
+      "small": "{count, plural, one {Malipo madogo kwa pochi moja} other {Malipo madogo kwa pochi #}}",
+      "payments": "{count, plural, one {Malipo kwa pochi moja} other {Malipo kwa pochi #}}"
+    },
+    "names": {
+      "transfer": "Uhamisho, enzi {epoch}",
+      "small": "Malipo madogo, enzi {epoch}",
+      "reserves": "Malipo kutoka akiba, enzi {epoch}"
+    },
+    "transaction": "Muamala {hash}",
+    "transactionCount": "{count, plural, one {Muamala #} other {Miamala #}}",
+    "transactionsOf": "Miamala: {entry}",
+    "alsoIn": "Pia katika: <link>{entry}</link>",
+    "catalyst": {
+      "fund": "Fund {fund} kwenye tovuti ya Project Catalyst",
+      "entities": "{count, plural, one {Shirika # lililofadhiliwa} other {Mashirika # yaliyofadhiliwa}}",
+      "entitiesOf": "Mashirika yaliyofadhiliwa katika Project Catalyst Fund {fund}",
+      "entitiesNote": "Ni mashirika yenye ukurasa kwenye tovuti hii pekee. Fund hii iliwalipa wengine pia, na kiasi cha uhamisho hakijagawanywa kati yao."
+    }
+  },
   "entityParts": {
     "status": {
       "unclaimed": "Haijadaiwa",
@@ -5279,7 +5416,8 @@
     "view": {
       "label": "Mwonekano",
       "cards": "Kadi",
-      "table": "Jedwali"
+      "table": "Jedwali",
+      "network": "Mtandao"
     },
     "table": {
       "columns": {
@@ -5333,7 +5471,74 @@
       "fewerFiguresOf": "Takwimu chache za {name}",
       "unreadTitle": "{sources}: imeshindikana kusomwa",
       "unreadBody": "Tuzo kutoka {count, plural, one {chanzo hiki} other {vyanzo hivi}} hazijajumuishwa. Vyanzo vingine vya ufadhili vimekamilika.",
+      "catalystRead": "Ufadhili wa Project Catalyst unatoka kwenye nakala yetu iliyohifadhiwa, iliyosomwa {date}.",
       "sortedIn": "Kiasi kilichotolewa na kilicholipwa kimepangwa kwa {currency}."
+    },
+    "network": {
+      "loading": "Inapakia mtandao…",
+      "summary": "{entities, plural, one {Shirika #} other {Mashirika #}} · {funders, plural, one {Chanzo # cha ufadhili} other {Vyanzo # vya ufadhili}} · {people, plural, one {Mtu #} other {Watu #}}",
+      "show": "Onyesha kama",
+      "picture": "Picha",
+      "list": "Orodha",
+      "sizeBy": "Ukubwa kwa",
+      "ada": "ADA",
+      "listLead": "Kila nodi na kiungo cha picha, vimepangwa kwa chanzo cha ufadhili.",
+      "pictureName": "Picha ya mtandao: {entities, plural, one {shirika #} other {mashirika #}}, {funders, plural, one {chanzo # cha ufadhili} other {vyanzo # vya ufadhili}} na {people, plural, one {mtu #} other {watu #}}, vimeunganishwa kwa {links, plural, one {kiungo #} other {viungo #}}. Orodha ina taarifa zilezile. Tumia vitufe vya mishale kusogeza picha, jumlisha na toa kukuza au kupunguza, na 0 kurudi mwanzo.",
+      "pictureErrorTitle": "Hatukuweza kuchora picha",
+      "pictureErrorBody": "Orodha ina taarifa zilezile. Unaweza pia kujaribu tena.",
+      "zoomIn": "Kuza",
+      "zoomOut": "Punguza",
+      "toStart": "Rudi mwanzo",
+      "moveHint": "Buruta ili kusogeza picha. Ili kukuza, tumia vitufe, au shikilia Ctrl au ⌘ na usogeze gurudumu. Kwenye skrini ya kugusa, tumia vidole viwili.",
+      "legend": {
+        "title": "Maana ya maumbo na mistari",
+        "funder": "Chanzo cha ufadhili",
+        "entity": "Shirika, ukubwa kwa {currency, select, ADA {ADA} other {{currency}}}",
+        "ring": "{currency, select, ADA {Hakuna kiasi cha ADA kilichorekodiwa} other {Hakuna kiasi cha {currency} kilichorekodiwa}}",
+        "person": "Mtu",
+        "received": "Lilipokea ufadhili",
+        "administered": "Linasimamia ufadhili kwa wengine",
+        "related": "Mashirika yanayohusiana",
+        "role": "Jukumu la umma",
+        "note": "Ukubwa sawa katika sarafu mbili si thamani sawa."
+      },
+      "unlinkedTitle": "{count, plural, one {Shirika # halina} other {Mashirika # hayana}} ufadhili wala kiungo kilichorekodiwa",
+      "unlinkedBody": "Yaliomba ufadhili, au yametajwa kwenye rekodi, lakini hakuna kinachosema kuwa yalifadhiliwa.",
+      "showAll": "Onyesha zote {count, number}",
+      "showFewer": "Onyesha chache",
+      "unreadBody": "{count, plural, one {Ufadhili wake haujajumuishwa} other {Ufadhili wao haujajumuishwa}}{entities, plural, =0 {} one {, na shirika # lisilo na kiungo kingine halijachorwa} other {, na mashirika # yasiyo na kiungo kingine hayajachorwa}}. Kila kitu kutoka vyanzo vingine vya ufadhili kimekamilika.",
+      "incompleteTitle": "{sources}: haikuweza kusomwa kikamilifu",
+      "incompleteBody": "Baadhi ya ufadhili huenda haupo. Mashirika husika huenda yana ufadhili zaidi ya unaoonyeshwa hapa.",
+      "groups": {
+        "funded": "Yamefadhiliwa {count, number}",
+        "administer": "{count, plural, one {# linasimamia ufadhili} other {# yanasimamia ufadhili}}",
+        "none": "Hakuna ufadhili uliorekodiwa hapa",
+        "unread": "Hakikuweza kusomwa kwa sasa",
+        "related": "Mashirika yanayohusiana",
+        "relatedCount": "{count, plural, one {Kiungo #} other {Viungo #}}",
+        "people": "Watu",
+        "peopleCount": "{people, plural, one {Mtu #} other {Watu #}}, {roles, plural, one {jukumu # la umma} other {majukumu # ya umma}}",
+        "unlinked": "Hakuna ufadhili wala kiungo kilichorekodiwa",
+        "unreadEntities": "Hayajachorwa, kwa sababu chanzo cha ufadhili hakikuweza kusomwa",
+        "entityCount": "{count, plural, one {Shirika #} other {Mashirika #}}"
+      },
+      "received": "{count, plural, one {Lilipokea ufadhili #} other {Lilipokea ufadhili #}}",
+      "administers": "{count, plural, one {Linasimamia ufadhili # kwa wengine} other {Linasimamia ufadhili # kwa wengine}}",
+      "paidToOthers": "Zililipwa kwa wengine",
+      "splitNotPublished": "Mgawanyo haujachapishwa",
+      "relations": {
+        "investor": "<from></from> ni mwekezaji katika <to></to>",
+        "subcontractor": "<from></from> ni mkandarasi mdogo wa <to></to>",
+        "parent": "<from></from> ni kampuni mama ya <to></to>",
+        "member": "<from></from> ni mwanachama wa <to></to>"
+      },
+      "roles": {
+        "founder": "Mwanzilishi wa <to></to>",
+        "executive_lead": "Kiongozi mtendaji wa <to></to>",
+        "board_member": "Mjumbe wa bodi ya <to></to>",
+        "proposal_lead": "Kiongozi wa pendekezo la <to></to>"
+      },
+      "source": "Chanzo: {host}"
     }
   },
   "entityProfile": {
@@ -5882,6 +6087,10 @@
       "lump-sum": {
         "title": "Mkupuo mapema",
         "body": "Utoaji mmoja kutoka hazina hufadhili kikundi mapema. Kisha mchakato wake wenyewe huamua tuzo. Utoaji kwa kikundi hauonyeshi kilichowafikia wapokeaji."
+      },
+      "not-applicable": {
+        "title": "Malipo yaliyofanywa kabla ya utawala",
+        "body": "Hakuna aliyeweza kuomba fedha hizi hapa, na hakuna aliyezipigia kura. Hii ni rekodi iliyofungwa ya malipo ya zamani."
       }
     },
     "cycle": "Mzunguko wa ufadhili",
@@ -5918,7 +6127,9 @@
       "open": "Mzunguko wa {cycle} uko wazi. Rekodi yake inaweza kubadilika vyanzo vinaposasishwa.",
       "closed": "Mzunguko wa {cycle} umefungwa na rekodi yake ni ya mwisho.",
       "ongoing": "Mzunguko wa {cycle} unaendelea. Rekodi yake inaweza kubadilika vyanzo vinaposasishwa."
-    }
+    },
+    "withdrawalRecords": "Tazama utoaji",
+    "approved": "Jinsi malipo yalivyoidhinishwa"
   },
   "entityDispute": {
     "title": "Wasilisha pingamizi",
@@ -8116,7 +8327,7 @@
     "requested": "zilizoombwa",
     "paidOf": "zimelipwa kati ya {amount}",
     "open": "Fungua kwenye Catalyst Explorer",
-    "source": "{count, plural, =0 {Moja kwa moja kutoka Catalyst Explorer} one {Moja kwa moja kutoka Catalyst Explorer · kikundi} other {Moja kwa moja kutoka Catalyst Explorer · vikundi}}",
+    "source": "{count, plural, =0 {Kutoka Catalyst Explorer, ilisomwa {date}} one {Kutoka Catalyst Explorer, ilisomwa {date} · kikundi} other {Kutoka Catalyst Explorer, ilisomwa {date} · vikundi}}",
     "viewGroup": "Tazama kikundi",
     "showAll": "Onyesha yote {count}",
     "showFewer": "Onyesha machache",
@@ -8130,7 +8341,14 @@
     "loading": "Inapakia mapendekezo ya Project Catalyst",
     "failed": "Catalyst Explorer haijibu kwa sasa.",
     "retry": "Jaribu tena",
-    "emptyFilter": "Hakuna kitu kwenye kichujio hiki."
+    "emptyFilter": "Hakuna kitu kwenye kichujio hiki.",
+    "transfers": {
+      "title": "Pesa zilitoka wapi",
+      "note": "Kila kiasi ni uhamisho mzima kutoka hazina ya Cardano, si kile ambacho {name} ilipokea. Hakimo katika jumla yoyote hapa.",
+      "also": "Uhamisho huohuo uligharamia {funds}. Kiasi hakijagawanywa.",
+      "transaction": "Muamala {hash}",
+      "more": "Malipo ya hazina kabla ya utawala"
+    }
   },
   "grants": {
     "tag": "Ruzuku ya kamati",
@@ -8192,6 +8410,53 @@
     "milestones": "Hatua zilizokubaliwa",
     "milestone": "Hatua",
     "due": "Tarehe ya mwisho"
+  },
+  "mirWithdrawal": {
+    "intro": {
+      "transfer": "Uhamisho mmoja kutoka hazina kwenda pochi moja, uliofanywa kwa cheti cha MIR.",
+      "round": "Malipo kutoka {pot, select, reserves {akiba} other {hazina}} kwenda pochi kadhaa, yaliyofanywa kwa vyeti vya MIR.",
+      "presale": "Muamala mmoja kutoka akiba kwenda pochi sita, uliofanywa kwa cheti cha MIR."
+    },
+    "summary": "Kilicholipwa",
+    "certified": "Kiasi kwenye cheti",
+    "paidFrom": "Imelipwa kutoka",
+    "date": "Tarehe (UTC)",
+    "epoch": "Enzi",
+    "spendable": "{epoch}, ingeweza kutumika kuanzia {spendable}",
+    "wallets": "{count, plural, one {Pochi #} other {Pochi #}}",
+    "wallet": "{count, plural, one {Pochi} other {Pochi}}",
+    "smallest": "Ndogo zaidi",
+    "middle": "Ya kati",
+    "largest": "Kubwa zaidi",
+    "before": "{pot, select, reserves {Akiba} other {Hazina}} kabla",
+    "after": "{pot, select, reserves {Akiba} other {Hazina}} baada",
+    "share": "Sehemu ya salio iliyolipwa",
+    "balanceNote": "Salio ni la mwanzo wa enzi hii na mwanzo wa enzi iliyofuata. Mapato na malipo mengine pia yaliyabadilisha, kwa hiyo tofauti si kiasi kilicholipwa.",
+    "deregistered": "{count, plural, one {Malipo #} other {Malipo #}}, jumla <amount></amount>, yaliwekwa kwenye cheti lakini hayakufanywa, kwa sababu pochi haikuwa imesajiliwa tena.",
+    "replaced": "{count, plural, one {Malipo #} other {Malipo #}}, jumla <amount></amount>, yaliwekwa kwenye cheti lakini hayakufanywa, kwa sababu cheti cha baadaye kilitaja pochi ileile. Ni cha baadaye tu kilicholipwa, kwa hiyo baadhi ya miamala hapa chini haikulipa chochote.",
+    "notListed": "Hatuorodheshi watu waliolipwa.",
+    "purpose": "Yalikuwa ya nini",
+    "checked": "Ilikaguliwa na {name} tarehe <date></date>",
+    "notes": "Maelezo, yamenakiliwa kama yalivyo",
+    "noteCount": "Katika {count, plural, one {muamala #} other {miamala #}}",
+    "noNotes": "Miamala haina maelezo.",
+    "approval": "Nani aliidhinisha",
+    "approved": "Funguo za genesis. Hakukuwa na kura ya utawala. Angalau tano kati ya saba zilipaswa kusaini.",
+    "signedCount": "Funguo {count} kati ya 7 za genesis zilisaini",
+    "key": "Ufunguo {number}",
+    "signed": "Umesaini",
+    "holderUnknown": "Mmiliki hajathibitishwa",
+    "holderNote": "Mmiliki hutajwa tu kukiwa na chanzo cha umma.",
+    "transactions": "Miamala",
+    "transaction": "Muamala",
+    "certificates": "Vyeti",
+    "part": "Kilicholipwa katika utoaji huu",
+    "alsoIn": "Muamala huu pia ulilipa <link>{entry}</link>. Huo ni utoaji wake na haumo katika kiasi hiki.",
+    "sum": "Viasi hivi vikijumlishwa ni sawa na kiasi kilicholipwa.",
+    "meta": {
+      "title": "{purpose}, enzi {epoch}",
+      "description": "{amount} zililipwa kutoka {pot, select, reserves {akiba} other {hazina}} katika enzi {epoch} ({date}). Ziliidhinishwa kwa funguo za genesis, bila kura ya utawala."
+    }
   },
   "memberRequests": {
     "title": "Ombi la ufadhili",
@@ -8312,7 +8577,8 @@
       "source": "Msimbo chanzo",
       "support": "Usaidizi",
       "translate": "Saidia kutafsiri",
-      "roadmap": "Tunachojenga"
+      "roadmap": "Tunachojenga",
+      "earlyTreasury": "Malipo kabla ya utawala"
     },
     "descriptions": {
       "directory": "Tafuta na ulinganishe DReps",
@@ -8345,7 +8611,8 @@
       "lido": "Wanaounda 1694.io",
       "source": "Hazina ya msimbo ya umma",
       "support": "Pata msaada",
-      "translate": "Kagua tafsiri"
+      "translate": "Kagua tafsiri",
+      "earlyTreasury": "Kilichotoka hazina kabla DReps kuweza kupiga kura"
     }
   },
   "transactionPage": {

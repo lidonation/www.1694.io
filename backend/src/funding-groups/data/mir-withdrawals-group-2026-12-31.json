@@ -1,0 +1,112 @@
+{
+  "group": {
+    "slug": "mir-withdrawals",
+    "name": "MIR withdrawals",
+    "position": 5,
+    "kind": "Group",
+    "kindLabel": "Historical record",
+    "fundingModel": "not-applicable",
+    "fundingModelReason": "This is a closed record of payments made before governance. It is no organisation, and nobody can ask it for money.",
+    "description": "Payments made with Move Instantaneous Rewards (MIR) certificates, before DReps could vote. Genesis keys approved them, with no governance vote. Payments from the treasury and from the reserves are kept apart.",
+    "officialUrl": null,
+    "logo": null,
+    "participation": null,
+    "relatedOrganisation": null,
+    "aliases": ["Move Instantaneous Rewards", "Treasury payments before governance"],
+    "relationships": [],
+    "reportedFigures": [],
+    "identitySource": {
+      "url": "https://cips.cardano.org/cip/CIP-1694",
+      "readAt": "2026-12-31",
+      "note": "Says that MIR certificates moved ada out of the treasury and the reserves before CIP-1694."
+    },
+    "fundingRoles": {
+      "recipient": {
+        "status": "none",
+        "evidence": [
+          {
+            "url": "https://cips.cardano.org/cip/CIP-1694",
+            "readAt": "2026-12-31",
+            "note": "MIR certificates are a mechanism of the ledger. The record received nothing."
+          }
+        ]
+      },
+      "administrator": {
+        "status": "none",
+        "evidence": [
+          {
+            "url": "https://cips.cardano.org/cip/CIP-1694",
+            "readAt": "2026-12-31",
+            "note": "MIR certificates are a mechanism of the ledger. The record manages no money."
+          }
+        ]
+      }
+    },
+    "filters": [
+      {
+        "key": "purpose",
+        "label": "Purpose",
+        "values": [
+          { "value": "project-catalyst", "label": "Project Catalyst" },
+          { "value": "other", "label": "Other confirmed purpose" },
+          { "value": "not-confirmed", "label": "Purpose not confirmed" }
+        ]
+      },
+      {
+        "key": "pot",
+        "label": "Pot",
+        "values": [
+          { "value": "treasury", "label": "Treasury" },
+          { "value": "reserves", "label": "Reserves" }
+        ]
+      }
+    ],
+    "mechanism": {
+      "kind": "genesis-keys",
+      "title": "Approved by genesis keys, no governance vote",
+      "how": "Before governance, ada left the treasury or the reserves with a certificate in a transaction. Holders of the genesis keys signed it.",
+      "passed": "At least five of the seven genesis keys had to sign.",
+      "recordedAt": [
+        {
+          "label": "Shelley genesis file: seven keys, and five needed",
+          "url": "https://book.world.dev.cardano.org/environments/mainnet/shelley-genesis.json"
+        }
+      ]
+    },
+    "sources": [
+      {
+        "key": "cip1694",
+        "label": "CIP-1694: how ada left the treasury before governance",
+        "url": "https://cips.cardano.org/cip/CIP-1694",
+        "readAt": "2026-12-31",
+        "parts": ["identity"]
+      },
+      {
+        "key": "genesis",
+        "label": "Shelley genesis file: genesis keys and the number that must sign",
+        "url": "https://book.world.dev.cardano.org/environments/mainnet/shelley-genesis.json",
+        "readAt": "2026-12-31",
+        "parts": ["mechanism"]
+      },
+      {
+        "key": "koios",
+        "label": "Koios public API: transactions, certificates and rewards",
+        "url": "https://api.koios.rest",
+        "readAt": "2026-12-31",
+        "parts": ["withdrawals"]
+      }
+    ],
+    "evidence": [
+      { "path": "identitySource", "mark": "verified", "sources": ["cip1694"], "note": "The certificates and the two pots they paid from." },
+      { "path": "fundingRoles", "mark": "derived", "sources": ["cip1694"], "note": "A record of past payments has no role in funding." },
+      { "path": "mechanism", "mark": "verified", "sources": ["genesis", "koios"], "note": "The genesis file asks for five of seven keys, and every transaction has at least five." }
+    ]
+  },
+  "cycles": [
+    { "slug": "reserves", "label": "Reserves, 2020 to 2021", "pot": "reserves", "years": [2020, 2021] },
+    { "slug": "2021", "label": "2021", "pot": "treasury", "years": [2021] },
+    { "slug": "2022", "label": "2022", "pot": "treasury", "years": [2022] },
+    { "slug": "2023", "label": "2023", "pot": "treasury", "years": [2023] },
+    { "slug": "2024", "label": "2024", "pot": "treasury", "years": [2024] }
+  ]
+}

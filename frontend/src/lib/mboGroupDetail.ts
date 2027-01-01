@@ -77,7 +77,8 @@ const identity = z.discriminatedUnion('variant', [
     identitySource: dated,
     logo: fundingGroupSchema.shape.logo.nullable(),
     description: text,
-    officialSite: z.object({ url: http, host: text }),
+    // A historical record is not an organisation, so it has no site of its own.
+    officialSite: z.object({ url: http, host: text }).nullable(),
   }),
 ]);
 const processCycle = z
@@ -129,6 +130,7 @@ const mechanism = z.object({
     'committee',
     'operating-group',
     'none-published',
+    'genesis-keys',
   ]),
   title: text,
   how: text,
@@ -136,7 +138,8 @@ const mechanism = z.object({
   recordedAt: z.array(z.object({ label: text, url: http })),
 });
 const processBase = {
-  fundingModel: z.enum(['per-proposal', 'lump-sum']),
+  // Not applicable: a record of past payments, which nobody can apply to.
+  fundingModel: z.enum(['per-proposal', 'lump-sum', 'not-applicable']),
   mechanism: mechanism.nullable(),
   cycles: z.array(processCycle),
   defaultCycle: slug.nullable(),

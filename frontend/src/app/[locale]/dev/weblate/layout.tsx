@@ -17,6 +17,8 @@ export default routeMessagesLayout([
   'mandateAction',
   'noteResponses',
   'pollResponse',
+  'mirWithdrawal',
+  'earlyTreasury',
   'proposalCards',
   'proposalComments',
   'proposalDecision',

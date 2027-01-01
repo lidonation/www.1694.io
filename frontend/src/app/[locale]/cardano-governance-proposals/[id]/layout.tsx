@@ -9,6 +9,7 @@ import {
 import {
   proposalDetailGraph,
   proposalDetailMetadata,
+  withdrawalMetadata,
 } from '@/lib/proposalMetadata';
 import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
 import { getOgImageHash } from '@/services/requests/ogImages';
@@ -26,7 +27,14 @@ export async function generateMetadata({
     loadProposalDetail(id),
     getOgImageHash('budget-proposal', canonicalProposalId(id), locale),
   ]);
-  return proposalDetailMetadata(locale, id, detail, t('proposal'), hash);
+  return proposalDetailMetadata(
+    locale,
+    id,
+    detail,
+    t('proposal'),
+    hash,
+    await withdrawalMetadata(locale, detail),
+  );
 }
 
 async function DetailJsonLd({

@@ -9,7 +9,7 @@
 
 PostgreSQL holds what must last. Redis holds queues, shared caches and short locks. Chain data is
 read from the gateway and never copied into the database ([spec](../specs/remove-chain-sync.md)),
-except the planned [treasury contract tables](../specs/864-treasury-tracking.md#storing-chain-data).
+except the planned [treasury contract tables](../specs/864-treasury-tracking.md#storing-chain-data) and the closed record of [MIR withdrawals](../specs/922-treasury-before-governance.md#stored-and-live-data).
 
 ## The backend starts no work by itself
 

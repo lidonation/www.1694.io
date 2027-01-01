@@ -59,7 +59,7 @@ translated pages show the English image. After turning it on, run a backfill.
 | Type | Pages | Renders on change | Hold | Recurring refresh | Stops refreshing |
 | --- | --- | --- | --- | --- | --- |
 | `governance-action` | `/cardano-governance-actions/<id>` | Watcher (every 5 min) sees a tally or status change | 15 min | Hourly (`0 * * * *`): voting, pending and ratified actions | Enacted, expired or dropped, once rendered |
-| `budget-proposal` | `/cardano-governance-proposals/<id>` | Ballot or status change on the linked treasury action | 60 min | Daily 03:20 UTC: proposals of live treasury actions | Linked action enacted, expired or dropped |
+| `budget-proposal` | `/cardano-governance-proposals/<id>` | Ballot or status change on the linked treasury action | 60 min | Daily 03:20 UTC: proposals of live treasury actions, and the MIR withdrawals, whose purpose can be confirmed later | Linked action enacted, expired or dropped. MIR withdrawals: never |
 | `drep` | `/dreps/<drep id>` | Watcher (every 15 min) sees a name, photo, metadata or retirement change | 1 min | Once per epoch (checked hourly at :20): active DReps | Retired: only a change event or a backfill redraws it |
 | `survey` | `/cardano-governance-surveys/<tx>/<index>` | Watcher (every 5 min) sees a new or counted response, status or final tally | 15 min | Daily 03:40 UTC: open, sealed, and closed awaiting the final tally | Cancelled, or closed with a final tally |
 | `funded-entity` | `/cardano-treasury-funded-entities/<slug>`, `/cardano-mbos-groups/<slug>` | Watcher (every 15 min) sees a profile edit or newly enacted payout | 5 min | Daily 03:40 UTC: every published entity | Never |

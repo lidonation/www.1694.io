@@ -31,6 +31,6 @@ export function mboGroupSubject(
     ...organisation,
     description: identity.description,
     logo: identity.logo && logoImage(identity.logo.light),
-    url: identity.officialSite.url,
+    url: identity.officialSite?.url,
   };
 }

@@ -10,6 +10,8 @@ import type { CycleProposalList } from './cycleProposalList';
 import { correctedProposalAddress, proposalQuery } from './proposalScope';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
+import { transactionPeriod, withdrawalName } from './mirWithdrawal';
+import { lovelaceAdaValue, moneyValue } from './valueFormatters';
 import { proposalTrail } from './pageTrails';
 import { proposalSubject } from './proposalStructuredData';
 import { pageGraph } from './webpageStructuredData';
@@ -105,7 +107,9 @@ export async function proposalDetailGraph(
   const { record } = result.value;
   const group = record && (await loadMboGroupDetail(record.group.slug));
   const t = await getTranslations({ locale, namespace: 'proposalDetail' });
-  const title = proposalTitle(result.value);
+  const title =
+    (await withdrawalMetadata(locale, result))?.title ??
+    proposalTitle(result.value);
   return pageGraph({
     locale,
     path: proposalPath(id),
@@ -122,6 +126,40 @@ export async function proposalDetailGraph(
   });
 }
 
+/** The words for a payment made before governance (#922), or null for any other proposal. */
+export async function withdrawalMetadata(
+  locale: Locale,
+  result: ProposalDetailResult,
+) {
+  const record = result.status === 'found' ? result.value.record : null;
+  if (!record?.mirWithdrawal) return null;
+  const { pot, epoch, paid, transactions } = record.mirWithdrawal;
+  const purpose = record.paymentLabel?.purpose;
+  const [t, card] = await Promise.all([
+    getTranslations({ locale, namespace: 'mirWithdrawal.meta' }),
+    getTranslations({ locale, namespace: 'proposalCards.withdrawal.names' }),
+  ]);
+  const { first, last } = transactionPeriod(transactions);
+  return {
+    // Several transfers have the same purpose, so the epoch tells them apart.
+    title: purpose
+      ? t('title', { purpose, epoch })
+      : card(withdrawalName(record.mirWithdrawal), { epoch }),
+    description: t('description', {
+      pot,
+      epoch,
+      amount: moneyValue(lovelaceAdaValue(paid), {
+        locale,
+        context: 'whole',
+      }),
+      date: new Intl.DateTimeFormat(locale, {
+        dateStyle: 'medium',
+        timeZone: 'UTC',
+      }).formatRange(new Date(first), new Date(last)),
+    }),
+  };
+}
+
 /**
  * `ogHash` is the budget proposal's stored OG image hash (#796); a found
  * proposal links its own card when there is one, else the branded card.
@@ -132,12 +170,15 @@ export function proposalDetailMetadata(
   result?: ProposalDetailResult,
   fallbackTitle = english.proposal,
   ogHash?: string | null,
+  withdrawal?: { title: string; description: string } | null,
 ): Metadata {
   const numeric = /^\d+$/.test(id);
   const title =
-    result?.status === 'found' ? proposalTitle(result.value) : fallbackTitle;
+    withdrawal?.title ??
+    (result?.status === 'found' ? proposalTitle(result.value) : fallbackTitle);
   const description =
-    result?.status === 'found'
+    withdrawal?.description ??
+    (result?.status === 'found'
       ? [
           proposalTitle(result.value),
           result.value.record?.group.name,
@@ -145,7 +186,7 @@ export function proposalDetailMetadata(
         ]
           .filter(Boolean)
           .join(' · ')
-      : undefined;
+      : undefined);
   const route = publicRouteMetadata(locale, proposalPath(id), {
     query: '',
     indexable: result ? isIndexedProposal(result) : numeric,

@@ -2034,7 +2034,16 @@
     "handleRules": "ADA Handle gồm 1 đến 15 chữ thường, chữ số, dấu gạch ngang, gạch dưới hoặc dấu chấm, sau ký hiệu $.",
     "handleLookupFailed": "Không thể tra cứu handle này",
     "handleLookupFailedBody": "Dịch vụ ADA Handle không phản hồi nên chúng tôi không biết địa chỉ nào giữ handle này. Hãy thử lại sau giây lát.",
-    "searchDReps": "Tìm DRep"
+    "searchDReps": "Tìm DRep",
+    "earlyPayments": {
+      "title": "Các khoản chi trước khi có quản trị",
+      "body": "Các khoản này được trả cho địa chỉ này dưới dạng phần thưởng, trước khi DRep có thể bỏ phiếu về ngân quỹ. Chúng không phải là các khoản rút tiền từ ngân quỹ được DRep phê duyệt và không được tính vào số liệu tác động của địa chỉ này.",
+      "pot": "Chi từ",
+      "treasury": "Ngân quỹ",
+      "reserves": "Dự trữ",
+      "failed": "Không thể kiểm tra các khoản chi",
+      "failedBody": "Cổng Cardano không phản hồi nên chúng tôi không biết địa chỉ này có được trả tiền trước khi có quản trị hay không."
+    }
   },
   "profileStates": {
     "loadingChain": "Đang tải danh tính và số liệu trên chuỗi",
@@ -3789,6 +3798,9 @@
     "notAwarded": "Không được cấp trên chuỗi",
     "notAwardedName": "{metric}: không được cấp trên chuỗi",
     "notAwardedExplanation": "Không có khoản rút ngân khố nào chi trả cho đề xuất này.",
+    "notApplicable": "Không áp dụng",
+    "notApplicableName": "{metric}: không áp dụng",
+    "notApplicableExplanation": "Số liệu này không áp dụng cho bản ghi này.",
     "linkWallet": "Liên kết ví của tổ chức",
     "claimToPublish": "Bạn là {name}? Hãy nhận hồ sơ này để công bố số liệu",
     "linkForTransparency": "Liên kết ví để minh bạch",
@@ -3859,7 +3871,13 @@
     "action": "Hành động ngân quỹ",
     "awardedSentence": "{awarded} đã được trao.",
     "unavailableTitle": "Không có bản tóm tắt",
-    "unavailableBody": "Không thể tải nguồn của bản tóm tắt. Hồ sơ đề xuất vẫn khả dụng."
+    "unavailableBody": "Không thể tải nguồn của bản tóm tắt. Hồ sơ đề xuất vẫn khả dụng.",
+    "withdrawnAmount": "Số tiền đã rút",
+    "paidFromReserves": "Chi từ dự trữ",
+    "notInTreasury": "Dự trữ là một quỹ riêng. Số tiền này không nằm trong tổng số nào của ngân quỹ.",
+    "withdrawals": "Các khoản rút",
+    "testNotCounted": "Một khoản chi thử nghiệm có trong danh sách nhưng không được tính.",
+    "earlyTreasury": "Các khoản chi từ ngân quỹ trước khi có quản trị"
   },
   "pulse": {
     "treasuryDonation": "Đóng góp vào ngân quỹ",
@@ -4010,7 +4028,9 @@
     "unavailableBody": "Không thể tải hồ sơ nhóm. Hãy tải lại trang để thử lại.",
     "closeSources": "Đóng nguồn",
     "incompatibleSort": "Kiểu sắp xếp chỉ theo thăm dò đã bị gỡ vì nhóm này không dùng thăm dò DRep.",
-    "snapshotPending": "Chưa ghi nhận ảnh chụp quyền biểu quyết. Tỷ lệ cuối cùng đang chờ."
+    "snapshotPending": "Chưa ghi nhận ảnh chụp quyền biểu quyết. Tỷ lệ cuối cùng đang chờ.",
+    "sortRemoved": "Kiểu sắp xếp đã bị gỡ vì nhóm này chỉ có thể sắp xếp theo ngày hoặc số tiền.",
+    "recordMeaning": "{cycle} đã đóng và hồ sơ đã chốt."
   },
   "proposalToolbar": {
     "upstreamLastRead": "Cập nhật mỗi giờ từ Intersect. Lần đọc gần nhất: <date></date>.",
@@ -4036,7 +4056,9 @@
       "budget": "Ngân sách",
       "conversationRate": "Tỷ lệ thảo luận",
       "pollYesShare": "Tỷ lệ Có trong thăm dò",
-      "pollResponses": "Phản hồi thăm dò"
+      "pollResponses": "Phản hồi thăm dò",
+      "paidOn": "Ngày chi",
+      "paidAmount": "Số tiền đã chi"
     },
     "proposals": "Đề xuất",
     "count": "{count, plural, one {# đề xuất} other {# đề xuất}}",
@@ -4075,7 +4097,12 @@
     "freshnessUnavailableBody": "Không thể kiểm tra độ mới của chu kỳ.",
     "groupsUnavailable": "Không có điều khiển nhóm",
     "groupsUnavailableBody": "Không thể tải hồ sơ nhóm. Hãy tải lại trang để thử lại.",
-    "countsRegion": "Số lượng chu kỳ và tải xuống"
+    "countsRegion": "Số lượng chu kỳ và tải xuống",
+    "searchWithdrawals": "Tìm khoản rút",
+    "searchWithdrawalsPlaceholder": "Tìm theo mục đích hoặc mã giao dịch",
+    "withdrawalCount": "{count, plural, one {# khoản rút} other {# khoản rút}}",
+    "noWithdrawalsMatch": "Không có khoản rút phù hợp",
+    "noWithdrawalsMatchBody": "Không có khoản rút nào phù hợp với tìm kiếm và bộ lọc đã áp dụng."
   },
   "proposalCards": {
     "withdrawn": "Đã rút",
@@ -4127,7 +4154,33 @@
     "proposalRecord": "Hồ sơ đề xuất",
     "actionIdentity": "{shortId} · {drepShare}",
     "recipientAddress": "Người nhận: {address}",
-    "noProgrammeAwards": "{group} chưa công bố khoản trao nào."
+    "noProgrammeAwards": "{group} chưa công bố khoản trao nào.",
+    "withdrawal": {
+      "approved": "Được phê duyệt bằng khóa genesis, không có bỏ phiếu quản trị",
+      "commissioned": "Do Input Output đặt thực hiện",
+      "confirmed": "Mục đích đã được xác nhận",
+      "unconfirmed": "Mục đích chưa được xác nhận",
+      "date": "Ngày",
+      "fromReserves": "Chi từ dự trữ. Không nằm trong tổng số nào của ngân quỹ.",
+      "names": {
+        "transfer": "Khoản chuyển, kỷ nguyên {epoch}",
+        "round": "Các khoản chi nhỏ, kỷ nguyên {epoch}",
+        "presale": "Các khoản chi cho sáu ví, kỷ nguyên {epoch}"
+      },
+      "noSource": "Không nguồn nào chúng tôi đã kiểm tra cho biết các khoản chi này dành cho việc gì. Bạn biết nguồn nào không? Hãy cho chúng tôi biết.",
+      "notCounted": "Khoản này không được tính.",
+      "note": "Ghi chú trong giao dịch",
+      "notOnRecord": "Không có trong hồ sơ",
+      "pot": "Quỹ",
+      "treasury": "Ngân quỹ",
+      "reserves": "Dự trữ",
+      "recipients": "Người nhận",
+      "report": "Báo cáo điều tra",
+      "sourceRead": "Đã đọc nguồn vào <date></date>",
+      "test": "Thử nghiệm",
+      "view": "Xem khoản rút",
+      "viewName": "Xem khoản rút: {title}"
+    }
   },
   "cycleFigures": {
     "chartsTitle": "Biểu đồ của chu kỳ",
@@ -4647,6 +4700,19 @@
       "decisionTitle": "Quyết định của Nhóm Vận hành",
       "decisionHow": "Nhóm Vận hành gồm bảy thành viên xem xét các khuyến nghị; Intersect và bên lưu ký thực thi.",
       "decisionPassed": "Một khoản tài trợ được thông qua khi ít nhất 51% Nhóm Vận hành bỏ phiếu thuận. Nhóm bỏ phiếu riêng về việc giải ngân Phase 3."
+    },
+    "mir-withdrawals": {
+      "kindLabel": "Hồ sơ lịch sử",
+      "description": "Các khoản chi được thực hiện bằng chứng chỉ Move Instantaneous Rewards (MIR), trước khi DRep có thể bỏ phiếu. Các khóa genesis đã phê duyệt, không có bỏ phiếu quản trị. Khoản chi từ ngân quỹ và từ dự trữ được tách riêng.",
+      "decisionTitle": "Được phê duyệt bằng khóa genesis, không có bỏ phiếu quản trị",
+      "decisionHow": "Trước khi có quản trị, ada rời khỏi ngân quỹ hoặc dự trữ bằng một chứng chỉ trong giao dịch. Những người nắm giữ khóa genesis đã ký chứng chỉ đó.",
+      "decisionPassed": "Ít nhất năm trong bảy khóa genesis phải ký.",
+      "filter-purpose": "Mục đích",
+      "filter-purpose-other": "Mục đích khác đã được xác nhận",
+      "filter-purpose-not-confirmed": "Mục đích chưa được xác nhận",
+      "filter-pot": "Quỹ",
+      "filter-pot-treasury": "Ngân quỹ",
+      "filter-pot-reserves": "Dự trữ"
     }
   },
   "analytics": {
@@ -4735,9 +4801,9 @@
       "fromReserves": "Từ dự trữ",
       "fromFees": "Từ phí",
       "donationSeries": "Quyên góp",
-      "paid": "Các khoản rút đã thanh toán",
+      "paid": "Các khoản rút quản trị đã thanh toán",
       "unpaid": "Chưa thanh toán",
-      "legacyTreasuryRewards": "Phần thưởng ngân quỹ trước Conway",
+      "legacyTreasuryRewards": "Đã chi trước khi có quản trị",
       "potTransfers": "Chuyển tiền bằng chứng chỉ",
       "enactedEpoch": "Ban hành trong epoch",
       "runningTotal": "Tổng lũy kế",
@@ -4763,7 +4829,13 @@
       "showRows": "Hiển thị tất cả {count} khoản quyên góp",
       "noDonations": "Không có khoản quyên góp trong các epoch này.",
       "balanceSentence": "Ngân quỹ giữ {amount} vào cuối epoch {epoch}; thay đổi kể từ epoch {from} là {change}.",
-      "flowSentence": "Trong các epoch được ghi nhận, {income} vào ngân quỹ và {paid} được chi trả. Thu nhập từ phí và dự trữ là số suy ra; quyên góp được đọc từ sổ cái.",
+      "flowSentence": "Trong các epoch được ghi nhận, {income} vào ngân quỹ. Thu nhập từ phí và dự trữ là số suy ra; quyên góp được đọc từ sổ cái. <out></out>",
+      "flowOutBoth": "{paid} được chi trả qua các khoản rút quản trị. {early} được chi từ ngân quỹ trước khi có quản trị.",
+      "flowOutPaid": "{paid} được chi trả qua các khoản rút quản trị.",
+      "flowOutEarly": "{early} được chi từ ngân quỹ trước khi có quản trị.",
+      "flowOutNone": "Không có khoản nào được chi ra.",
+      "flowOutUnavailable": "Không có dữ liệu về số tiền đã chi ra.",
+      "changUpgrade": "Nâng cấp Chang, {date}",
       "withdrawalsSentence": "Trong giai đoạn này, {count} khoản rút được ban hành với tổng {amount}. Tổng lũy kế từ khi quản trị bắt đầu là {running}.",
       "requestedSentence": "Trong {requested} được yêu cầu, {enacted} đã ban hành và {expired} hết hạn mà không được ban hành.",
       "limitSentence": "Đã rút {withdrawn} trên giới hạn {limit}; {passed} trong {epochs} epoch của giới hạn đã trôi qua.",
@@ -4797,7 +4869,7 @@
       "d3": "Dự trữ",
       "d3b": "Ada chưa được đưa vào lưu hành. Mở rộng tiền tệ chuyển ada từ dự trữ vào quỹ phần thưởng mỗi epoch.",
       "d4": "Từ dự trữ, từ phí",
-      "d4b": "Thu nhập từ phí và dự trữ được suy ra từ thay đổi ngân quỹ cộng các khoản rút đã thanh toán, trừ quyên góp. Chuyển tiền bằng chứng chỉ trước Conway được tách riêng. Chi ra chỉ tính các khoản rút đã thanh toán.",
+      "d4b": "Thu nhập từ phí và dự trữ được suy ra từ thay đổi ngân quỹ cộng các khoản rút đã thanh toán, trừ quyên góp. Chuyển tiền bằng chứng chỉ trước Conway được tách riêng. Phần chi ra hiển thị các khoản rút quản trị đã thanh toán và, tách riêng, các khoản chi từ ngân quỹ trước khi có quản trị.",
       "d5": "Giới hạn thay đổi ròng",
       "d5b": "Giới hạn được thống nhất qua hành động thông tin về số tiền có thể rút trong các epoch của nó. Đây không phải tham số giao thức.",
       "d6": "Quyên góp",
@@ -4816,7 +4888,8 @@
       "contractsCoverageMissing": "Chưa có tỷ lệ số tiền đã ban hành được chuyển vào các hợp đồng này.",
       "contractsNoTotal": "Không có tổng khi số liệu của các hợp đồng sau chưa có:",
       "d7": "Hợp đồng ngân quỹ",
-      "d7b": "Hợp đồng nhận các khoản rút đã ban hành và chi trả chúng. “Đã trả cho nhà cung cấp” là tiền được giải ngân theo cột mốc; “Gửi đi trực tiếp” là tiền rời đi mà không qua cột mốc. “Các khoản vào khác” phần lớn là tiền thu về từ việc hoán đổi nên không được tính là đã nhận. Không tính các khoản chuyển giữa những hợp đồng này."
+      "d7b": "Hợp đồng nhận các khoản rút đã ban hành và chi trả chúng. “Đã trả cho nhà cung cấp” là tiền được giải ngân theo cột mốc; “Gửi đi trực tiếp” là tiền rời đi mà không qua cột mốc. “Các khoản vào khác” phần lớn là tiền thu về từ việc hoán đổi nên không được tính là đã nhận. Không tính các khoản chuyển giữa những hợp đồng này.",
+      "beforeGovernance": "Xem các khoản chi trước khi có quản trị"
     },
     "dreps": {
       "population": {
@@ -5154,6 +5227,70 @@
       "readingNone": "Chưa ghi nhận mục nào"
     }
   },
+  "earlyTreasury": {
+    "title": "Các khoản chi từ ngân quỹ trước khi có quản trị",
+    "lead": "Những khoản đã rời ngân quỹ Cardano từ tháng 1 năm 2021 đến tháng 7 năm 2024, trước khi DRep có thể bỏ phiếu. Không khoản nào trong số này là hành động quản trị.",
+    "approval": {
+      "title": "Các khoản chi này được phê duyệt như thế nào",
+      "signed": "Chúng được thực hiện bằng chứng chỉ Move Instantaneous Rewards (MIR). Mỗi chứng chỉ cần chữ ký của năm trong bảy khóa genesis. Input Output, Cardano Foundation và EMURGO nắm giữ các khóa này. Không có cuộc bỏ phiếu quản trị nào.",
+      "ended": "Bản nâng cấp Chang đã chấm dứt các chứng chỉ này vào ngày 1 tháng 9 năm 2024. Từ đó, việc rút tiền từ ngân quỹ là một hành động quản trị do DRep và Ủy ban Hiến pháp bỏ phiếu."
+    },
+    "treasury": "Chi từ ngân quỹ",
+    "reserves": "Chi từ dự trữ",
+    "reservesBody": "Dự trữ là một quỹ riêng: lượng ada chưa được phát hành. Số tiền này chưa bao giờ nằm trong ngân quỹ nên không thuộc tổng số ở trên.",
+    "notListed": "Chúng tôi không liệt kê những người đã nhận các khoản chi nhỏ. Dữ liệu được đọc từ chuỗi qua cổng Cardano.",
+    "loading": "Đang tải các khoản chi…",
+    "empty": "Mạng này không có khoản chi nào từ trước khi có quản trị.",
+    "error": {
+      "title": "Không thể tải các khoản chi",
+      "body": "Cổng Cardano không phản hồi nên không có số tiền nào được hiển thị. Bản thân các khoản chi không thay đổi.",
+      "retry": "Thử lại"
+    },
+    "figures": {
+      "total": "Tổng đã chi",
+      "entries": "{count, plural, other {# mục}}",
+      "transfers": "{count, plural, other {# khoản chuyển lớn}}",
+      "wallets": "{count, plural, other {Đến # ví}}",
+      "small": "Các khoản chi nhỏ",
+      "rounds": "{payments, plural, other {# khoản chi}} trong {count, plural, other {# đợt}}",
+      "reservesTotal": "Tổng đã chi từ dự trữ",
+      "test": "Không tính một khoản chi thử nghiệm trong kỷ nguyên {epoch}"
+    },
+    "columns": {
+      "date": "Ngày (UTC)",
+      "purpose": "Mục đích",
+      "paid": "Đã chi",
+      "recipients": "Người nhận",
+      "transactions": "Giao dịch",
+      "source": "Nguồn"
+    },
+    "unconfirmed": "Mục đích chưa được xác nhận",
+    "test": "Thử nghiệm",
+    "seeReport": "Xem báo cáo điều tra",
+    "report": "Báo cáo điều tra",
+    "commissioned": "Do Input Output đặt thực hiện",
+    "noSource": "Chưa tìm thấy nguồn",
+    "what": {
+      "transfer": "{count, plural, other {Chuyển đến # ví}}",
+      "small": "{count, plural, other {Các khoản chi nhỏ đến # ví}}",
+      "payments": "{count, plural, other {Chi đến # ví}}"
+    },
+    "names": {
+      "transfer": "Khoản chuyển, kỷ nguyên {epoch}",
+      "small": "Các khoản chi nhỏ, kỷ nguyên {epoch}",
+      "reserves": "Chi từ dự trữ, kỷ nguyên {epoch}"
+    },
+    "transaction": "Giao dịch {hash}",
+    "transactionCount": "{count, plural, other {# giao dịch}}",
+    "transactionsOf": "Giao dịch: {entry}",
+    "alsoIn": "Cũng có trong: <link>{entry}</link>",
+    "catalyst": {
+      "fund": "Fund {fund} trên trang web của Project Catalyst",
+      "entities": "{count, plural, other {# tổ chức được tài trợ}}",
+      "entitiesOf": "Các tổ chức được tài trợ trong Project Catalyst Fund {fund}",
+      "entitiesNote": "Chỉ gồm các tổ chức có trang trên website này. Fund này cũng chi trả cho bên khác, và số tiền của khoản chuyển không được chia giữa họ."
+    }
+  },
   "entityParts": {
     "status": {
       "unclaimed": "Chưa được nhận",
@@ -5279,7 +5416,8 @@
     "view": {
       "label": "Chế độ xem",
       "cards": "Thẻ",
-      "table": "Bảng"
+      "table": "Bảng",
+      "network": "Mạng lưới"
     },
     "table": {
       "columns": {
@@ -5333,7 +5471,74 @@
       "fewerFiguresOf": "Bớt số liệu về {name}",
       "unreadTitle": "Không đọc được {sources}",
       "unreadBody": "{count, plural, other {Các khoản trao từ nguồn này}} chưa được tính. Các nguồn tài trợ khác đều đầy đủ.",
+      "catalystRead": "Các khoản tài trợ của Project Catalyst lấy từ bản đã lưu của chúng tôi, đọc ngày {date}.",
       "sortedIn": "Số tiền được trao và đã chi trả được sắp xếp theo {currency}."
+    },
+    "network": {
+      "loading": "Đang tải mạng lưới…",
+      "summary": "{entities, plural, other {# tổ chức}} · {funders, plural, other {# nguồn tài trợ}} · {people, plural, other {# người}}",
+      "show": "Hiển thị dạng",
+      "picture": "Hình",
+      "list": "Danh sách",
+      "sizeBy": "Kích thước theo",
+      "ada": "ADA",
+      "listLead": "Mọi nút và liên kết trong hình, nhóm theo nguồn tài trợ.",
+      "pictureName": "Hình mạng lưới: {entities, plural, other {# tổ chức}}, {funders, plural, other {# nguồn tài trợ}} và {people, plural, other {# người}}, nối với nhau bằng {links, plural, other {# liên kết}}. Danh sách có cùng thông tin. Dùng các phím mũi tên để di chuyển hình, phím cộng và trừ để thu phóng, và phím 0 để về ban đầu.",
+      "pictureErrorTitle": "Chúng tôi không vẽ được hình",
+      "pictureErrorBody": "Danh sách có cùng thông tin. Bạn cũng có thể thử lại.",
+      "zoomIn": "Phóng to",
+      "zoomOut": "Thu nhỏ",
+      "toStart": "Về ban đầu",
+      "moveHint": "Kéo để di chuyển hình. Để thu phóng, dùng các nút, hoặc giữ Ctrl hay ⌘ rồi cuộn. Trên màn hình cảm ứng, dùng hai ngón tay.",
+      "legend": {
+        "title": "Ý nghĩa của hình dạng và đường nối",
+        "funder": "Nguồn tài trợ",
+        "entity": "Tổ chức, kích thước theo {currency, select, ADA {ADA} other {{currency}}}",
+        "ring": "{currency, select, ADA {Không ghi nhận số tiền bằng ADA} other {Không ghi nhận số tiền bằng {currency}}}",
+        "person": "Người",
+        "received": "Đã nhận tài trợ",
+        "administered": "Quản lý tài trợ cho bên khác",
+        "related": "Tổ chức có liên quan",
+        "role": "Vai trò công khai",
+        "note": "Cùng kích thước ở hai loại tiền không có nghĩa là cùng giá trị."
+      },
+      "unlinkedTitle": "{count, plural, other {# tổ chức}} không có khoản tài trợ hay liên kết nào được ghi nhận",
+      "unlinkedBody": "Họ đã xin tài trợ, hoặc có tên trong một hồ sơ, nhưng không có gì cho biết họ đã được tài trợ.",
+      "showAll": "Hiện tất cả {count, number}",
+      "showFewer": "Hiện ít hơn",
+      "unreadBody": "{count, plural, other {Các khoản tài trợ từ đó}} chưa được tính{entities, plural, =0 {} other {, và # tổ chức không có liên kết nào khác không được vẽ}}. Mọi thứ từ các nguồn tài trợ khác đều đầy đủ.",
+      "incompleteTitle": "Không đọc được đầy đủ {sources}",
+      "incompleteBody": "Một số khoản tài trợ có thể bị thiếu. Các tổ chức liên quan có thể đã nhận nhiều hơn số hiển thị ở đây.",
+      "groups": {
+        "funded": "Đã tài trợ {count, number}",
+        "administer": "{count, plural, other {# quản lý tài trợ}}",
+        "none": "Không có khoản tài trợ nào được ghi nhận ở đây",
+        "unread": "Hiện chưa đọc được",
+        "related": "Tổ chức có liên quan",
+        "relatedCount": "{count, plural, other {# liên kết}}",
+        "people": "Mọi người",
+        "peopleCount": "{people, plural, other {# người}}, {roles, plural, other {# vai trò công khai}}",
+        "unlinked": "Không ghi nhận tài trợ hay liên kết",
+        "unreadEntities": "Không được vẽ vì không đọc được một nguồn tài trợ",
+        "entityCount": "{count, plural, other {# tổ chức}}"
+      },
+      "received": "{count, plural, other {Đã nhận # khoản tài trợ}}",
+      "administers": "{count, plural, other {Quản lý # khoản tài trợ cho bên khác}}",
+      "paidToOthers": "Đã trả cho bên khác",
+      "splitNotPublished": "Chưa công bố cách chia",
+      "relations": {
+        "investor": "<from></from> là nhà đầu tư của <to></to>",
+        "subcontractor": "<from></from> là nhà thầu phụ của <to></to>",
+        "parent": "<from></from> là công ty mẹ của <to></to>",
+        "member": "<from></from> là thành viên của <to></to>"
+      },
+      "roles": {
+        "founder": "Người sáng lập <to></to>",
+        "executive_lead": "Lãnh đạo điều hành của <to></to>",
+        "board_member": "Thành viên hội đồng của <to></to>",
+        "proposal_lead": "Người phụ trách đề xuất của <to></to>"
+      },
+      "source": "Nguồn: {host}"
     }
   },
   "entityProfile": {
@@ -5882,6 +6087,10 @@
       "lump-sum": {
         "title": "Trọn gói trả trước",
         "body": "Một khoản rút tiền từ ngân quỹ tài trợ trước cho nhóm. Sau đó quy trình riêng của nhóm quyết định các khoản trao. Khoản giải ngân cho nhóm không cho biết số tiền đã đến tay bên nhận."
+      },
+      "not-applicable": {
+        "title": "Các khoản chi trước khi có quản trị",
+        "body": "Không ai có thể đăng ký nhận số tiền này tại đây và không ai bỏ phiếu về nó. Đây là hồ sơ đã đóng về các khoản chi trong quá khứ."
       }
     },
     "cycle": "Chu kỳ tài trợ",
@@ -5918,7 +6127,9 @@
       "open": "{cycle} đang mở. Hồ sơ có thể thay đổi khi các nguồn được cập nhật.",
       "closed": "{cycle} đã đóng và hồ sơ đã chốt.",
       "ongoing": "{cycle} đang diễn ra. Hồ sơ có thể thay đổi khi các nguồn được cập nhật."
-    }
+    },
+    "withdrawalRecords": "Xem các khoản rút",
+    "approved": "Các khoản chi được phê duyệt như thế nào"
   },
   "entityDispute": {
     "title": "Gửi phản đối",
@@ -8116,7 +8327,7 @@
     "requested": "được đề nghị cấp",
     "paidOf": "đã chi trên {amount}",
     "open": "Mở trên Catalyst Explorer",
-    "source": "{count, plural, =0 {Dữ liệu trực tiếp từ Catalyst Explorer} other {Dữ liệu trực tiếp từ Catalyst Explorer · nhóm}}",
+    "source": "{count, plural, =0 {Từ Catalyst Explorer, đọc ngày {date}} other {Từ Catalyst Explorer, đọc ngày {date} · nhóm}}",
     "viewGroup": "Xem nhóm",
     "showAll": "Hiển thị cả {count}",
     "showFewer": "Thu gọn",
@@ -8130,7 +8341,14 @@
     "loading": "Đang tải các đề xuất Project Catalyst",
     "failed": "Catalyst Explorer hiện không phản hồi.",
     "retry": "Thử lại",
-    "emptyFilter": "Không có mục nào trong bộ lọc này."
+    "emptyFilter": "Không có mục nào trong bộ lọc này.",
+    "transfers": {
+      "title": "Tiền đến từ đâu",
+      "note": "Mỗi số tiền là toàn bộ khoản chuyển từ ngân quỹ Cardano, không phải số tiền {name} đã nhận. Số này không nằm trong tổng nào ở đây.",
+      "also": "Cùng khoản chuyển này chi trả cho {funds}. Số tiền không được chia nhỏ.",
+      "transaction": "Giao dịch {hash}",
+      "more": "Các khoản chi từ ngân quỹ trước khi có quản trị"
+    }
   },
   "grants": {
     "tag": "Tài trợ của ủy ban",
@@ -8192,6 +8410,53 @@
     "milestones": "Các cột mốc đã thỏa thuận",
     "milestone": "Cột mốc",
     "due": "Hạn"
+  },
+  "mirWithdrawal": {
+    "intro": {
+      "transfer": "Một khoản chuyển từ ngân quỹ đến một ví, được thực hiện bằng chứng chỉ MIR.",
+      "round": "Các khoản chi từ {pot, select, reserves {dự trữ} other {ngân quỹ}} đến nhiều ví, được thực hiện bằng chứng chỉ MIR.",
+      "presale": "Một giao dịch từ dự trữ đến sáu ví, được thực hiện bằng chứng chỉ MIR."
+    },
+    "summary": "Khoản đã chi",
+    "certified": "Số tiền trên chứng chỉ",
+    "paidFrom": "Chi từ",
+    "date": "Ngày (UTC)",
+    "epoch": "Kỷ nguyên",
+    "spendable": "{epoch}, có thể chi tiêu từ {spendable}",
+    "wallets": "{count, plural, other {# ví}}",
+    "wallet": "{count, plural, other {Ví}}",
+    "smallest": "Nhỏ nhất",
+    "middle": "Ở giữa",
+    "largest": "Lớn nhất",
+    "before": "{pot, select, reserves {Dự trữ} other {Ngân quỹ}} trước đó",
+    "after": "{pot, select, reserves {Dự trữ} other {Ngân quỹ}} sau đó",
+    "share": "Tỷ lệ số dư đã chi",
+    "balanceNote": "Các số dư là vào đầu kỷ nguyên này và đầu kỷ nguyên tiếp theo. Các khoản thu và chi khác cũng làm số dư thay đổi, nên phần chênh lệch không phải là số tiền đã chi.",
+    "deregistered": "{count, plural, other {# khoản chi}}, tổng cộng <amount></amount>, đã có trên chứng chỉ nhưng không được thực hiện, vì ví không còn được đăng ký.",
+    "replaced": "{count, plural, other {# khoản chi}}, tổng cộng <amount></amount>, đã có trên chứng chỉ nhưng không được thực hiện, vì một chứng chỉ sau đó ghi cùng ví. Chỉ chứng chỉ sau được chi, nên một số giao dịch bên dưới không chi gì.",
+    "notListed": "Chúng tôi không liệt kê những người đã được chi trả.",
+    "purpose": "Khoản chi này dùng để làm gì",
+    "checked": "{name} đã kiểm tra vào <date></date>",
+    "notes": "Ghi chú, sao chép nguyên văn",
+    "noteCount": "Trong {count, plural, other {# giao dịch}}",
+    "noNotes": "Các giao dịch không có ghi chú.",
+    "approval": "Ai đã phê duyệt",
+    "approved": "Các khóa genesis. Không có cuộc bỏ phiếu quản trị nào. Cần ít nhất năm trong bảy khóa ký.",
+    "signedCount": "{count} trong 7 khóa genesis đã ký",
+    "key": "Khóa {number}",
+    "signed": "Đã ký",
+    "holderUnknown": "Chưa xác nhận người giữ khóa",
+    "holderNote": "Người giữ khóa chỉ được nêu tên khi có nguồn công khai.",
+    "transactions": "Giao dịch",
+    "transaction": "Giao dịch",
+    "certificates": "Chứng chỉ",
+    "part": "Đã chi trong khoản rút này",
+    "alsoIn": "Giao dịch này cũng đã chi <link>{entry}</link>. Đó là một khoản rút riêng và không nằm trong số tiền này.",
+    "sum": "Tổng các số tiền này bằng số tiền đã chi.",
+    "meta": {
+      "title": "{purpose}, kỷ nguyên {epoch}",
+      "description": "{amount} được chi từ {pot, select, reserves {dự trữ} other {ngân quỹ}} trong kỷ nguyên {epoch} ({date}). Được phê duyệt bằng khóa genesis, không có bỏ phiếu quản trị."
+    }
   },
   "memberRequests": {
     "title": "Yêu cầu cấp vốn",
@@ -8312,7 +8577,8 @@
       "source": "Mã nguồn",
       "support": "Hỗ trợ",
       "translate": "Góp sức dịch thuật",
-      "roadmap": "Chúng tôi đang xây dựng gì"
+      "roadmap": "Chúng tôi đang xây dựng gì",
+      "earlyTreasury": "Các khoản chi trước khi có quản trị"
     },
     "descriptions": {
       "directory": "Tìm kiếm và so sánh các DRep",
@@ -8345,7 +8611,8 @@
       "lido": "Đơn vị xây dựng 1694.io",
       "source": "Kho mã nguồn công khai",
       "support": "Nhận trợ giúp",
-      "translate": "Duyệt bản dịch"
+      "translate": "Duyệt bản dịch",
+      "earlyTreasury": "Những khoản rời ngân quỹ trước khi DRep có thể bỏ phiếu"
     }
   },
   "transactionPage": {

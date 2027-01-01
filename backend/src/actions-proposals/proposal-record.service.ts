@@ -27,6 +27,7 @@ import {
   rowDistribution,
   trackedRef,
 } from '../treasury-contracts/action-distribution';
+import { withPaymentLabels } from '../treasury-matches/withdrawal-labels.reader';
 import { requestedFigure } from './proposal-funding';
 import { readSundaeEvidence } from '../treasury-contracts/milestone-evidence';
 import { readTreasuryRecord } from '../treasury-contracts/treasury-record.reader';
@@ -101,7 +102,7 @@ export class ProposalRecordService {
       throw new ServiceUnavailableException(
         'Proposal membership is inconsistent.',
       );
-    const row = rows[0];
+    const [row] = await withPaymentLabels(this.db, rows);
     const steps = [...cycle.steps].sort((a, b) => a.position - b.position);
     if (
       !row.reachedSteps.length ||
@@ -117,6 +118,7 @@ export class ProposalRecordService {
     if (
       row.kind === 'award' &&
       !row.agreement &&
+      !row.mirWithdrawal &&
       (row.action ||
         group.fundingModel !== 'lump-sum' ||
         !row.recipientAddress ||
@@ -173,6 +175,7 @@ export class ProposalRecordService {
       ...(row.grant ? [row.grant.source] : []),
       ...(row.memberRequest ? [row.memberRequest.source] : []),
       ...(row.agreement ? [row.agreement.source] : []),
+      ...(row.mirWithdrawal ? [row.mirWithdrawal.source] : []),
       ...(detail?.sources ?? []),
       ...(live?.contracts.map((c) => c.source) ?? []),
     ];
@@ -199,7 +202,12 @@ export class ProposalRecordService {
       ...new Map(sources.map((s) => [JSON.stringify(s), s])).values(),
     ];
     let vendor: unknown = row.vendor;
-    if (row.kind === 'award' && !row.memberRequest && !row.agreement) {
+    if (
+      row.kind === 'award' &&
+      !row.memberRequest &&
+      !row.agreement &&
+      !row.mirWithdrawal
+    ) {
       vendor = {
         availability: 'not published',
         reason: 'The recipient name is not published.',
@@ -212,6 +220,8 @@ export class ProposalRecordService {
       grant: row.grant ?? null,
       memberRequest: row.memberRequest ?? null,
       agreement: row.agreement ?? null,
+      mirWithdrawal: row.mirWithdrawal ?? null,
+      paymentLabel: row.paymentLabel ?? null,
       trackRecord,
       title: row.title,
       group: {

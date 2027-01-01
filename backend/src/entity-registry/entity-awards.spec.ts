@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   upstreamProposalSchema,
   type UpstreamProposal,
-} from './catalyst-proposals.contract';
+} from '../catalyst/shared/upstream';
 import { addSums, catalystAwards, sourceSummary } from './entity-awards';
 
 const proposal = (over: Partial<UpstreamProposal> = {}) =>

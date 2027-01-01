@@ -16,11 +16,13 @@ import {
   chartRows,
   chartGeometry,
   formatChartValue,
+  markerInPeriod,
   isChartToken,
 } from './chartGeometry';
 import { SeriesMark, seriesColors } from './SeriesMark';
 import { useChartTranslations } from './useChartTranslations';
 import { ChartReading } from './chartReading';
+import { ChartBar } from './ChartBar';
 import { ChartPlot } from './ChartPlot';
 import { ChartRowBars } from './ChartRowBars';
 
@@ -65,6 +67,7 @@ export function ChartCard(props: ChartCardProps) {
     selectedEpoch === undefined
       ? []
       : rows.filter((r) => r.epoch === selectedEpoch);
+  const hasStripes = series.some(({ striped }) => striped);
   const format = (value: ChartValue | null) =>
     formatChartValue(value, unit, locale);
   const display = (value: ChartValue | null) =>
@@ -291,7 +294,7 @@ export function ChartCard(props: ChartCardProps) {
           )}
         </ChartReading>
         <p id={`${id}-keys`} className="sr-only">
-          {t('keys')}
+          {[t('keys'), markerInPeriod(model)?.label].filter(Boolean).join(' ')}
         </p>
         <p
           data-testid="chart-live"
@@ -392,7 +395,19 @@ export function ChartCard(props: ChartCardProps) {
                   className="shrink-0"
                   style={{ color: seriesColors[i] }}
                 >
-                  <SeriesMark index={i} outline={s.derived} />
+                  {hasStripes ? (
+                    <ChartBar
+                      x={1}
+                      y={1}
+                      width={14}
+                      height={14}
+                      seriesIndex={i}
+                      derived={s.derived}
+                      striped={s.striped}
+                    />
+                  ) : (
+                    <SeriesMark index={i} outline={s.derived} />
+                  )}
                 </svg>
                 <span className="wrap-anywhere">
                   {s.label}{' '}

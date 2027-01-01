@@ -129,10 +129,12 @@ export class GroupDetailService {
             variant: 'standalone' as const,
             logo: group.logo,
             description: group.description,
-            officialSite: {
-              url: group.officialUrl,
-              host: new URL(group.officialUrl).host,
-            },
+            officialSite: group.officialUrl
+              ? {
+                  url: group.officialUrl,
+                  host: new URL(group.officialUrl).host,
+                }
+              : null,
           }),
     };
     const [process, ownWork] = await Promise.all([
@@ -175,7 +177,8 @@ export class GroupDetailService {
     group: FundingGroup,
     requested: unknown,
   ): Promise<GroupProcess> {
-    if (group.fundingModel === 'not-applicable')
+    // A record of past payments has no funding model, but it has cycles to show.
+    if (group.fundingModel === 'not-applicable' && !group.mechanism)
       return { status: 'no-process', reason: group.fundingModelReason };
     try {
       const rows = await this.db.query<Array<{ cycle: unknown }>>(

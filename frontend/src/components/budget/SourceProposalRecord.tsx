@@ -4,6 +4,7 @@ import { Money } from '@/components/formatting/Money';
 import { Link } from '@/components/ui/Link';
 import { Badge } from '@/components/ui/Badge';
 import { headerDestinations } from '@/components/layout/header.types';
+import { missingFigure } from '@/lib/missingFigure';
 import { FigureStub } from './FigureStub';
 import { missingFigureState } from './figureValues';
 import { useProposalCardTranslations } from './useProposalCardTranslations';
@@ -14,10 +15,7 @@ const figure = z.union([
     value: z.number().finite().nonnegative(),
     unit: z.literal('ADA'),
   }),
-  z.object({
-    availability: z.enum(['not published', 'not imported', 'not awarded']),
-    reason: z.string(),
-  }),
+  missingFigure,
 ]);
 const sourceRecord = z.object({
   title: z.string().min(1),

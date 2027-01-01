@@ -2034,7 +2034,16 @@
     "handleRules": "ADA Handleは$記号の後に、1〜15文字の小文字、数字、ハイフン、アンダースコア、ピリオドで構成されます。",
     "handleLookupFailed": "このHandleを検索できませんでした",
     "handleLookupFailedBody": "ADA Handleサービスが応答しなかったため、このHandleを保有するアドレスを確認できませんでした。しばらくしてからもう一度お試しください。",
-    "searchDReps": "DRepを検索"
+    "searchDReps": "DRepを検索",
+    "earlyPayments": {
+      "title": "ガバナンス以前の支払い",
+      "body": "これらは、DRepがトレジャリーについて投票できるようになる前に、このアドレスに報酬として支払われたものです。DRepが承認したトレジャリーからの引き出しではなく、このアドレスの影響の数値にも含まれません。",
+      "pot": "支払い元",
+      "treasury": "トレジャリー",
+      "reserves": "リザーブ",
+      "failed": "支払いを確認できませんでした",
+      "failedBody": "Cardanoゲートウェイから応答がないため、このアドレスがガバナンス以前に支払いを受けたかどうかは不明です。"
+    }
   },
   "profileStates": {
     "loadingChain": "チェーン上の識別情報と指標を読み込み中",
@@ -3789,6 +3798,9 @@
     "notAwarded": "オンチェーンの採択なし",
     "notAwardedName": "{metric}：オンチェーンの採択なし",
     "notAwardedExplanation": "この提案に支払うトレジャリー引き出しはありません。",
+    "notApplicable": "該当なし",
+    "notApplicableName": "{metric}：該当なし",
+    "notApplicableExplanation": "この数値はこの記録には該当しません。",
     "linkWallet": "組織のウォレットをリンク",
     "claimToPublish": "{name} の方ですか？このプロフィールを申請して公開してください",
     "linkForTransparency": "透明性のためにウォレットを連携",
@@ -3859,7 +3871,13 @@
     "action": "トレジャリーアクション",
     "awardedSentence": "{awarded} が交付されました。",
     "unavailableTitle": "概要を取得できません",
-    "unavailableBody": "概要のソースを読み込めませんでした。提案の記録は引き続き利用できます。"
+    "unavailableBody": "概要のソースを読み込めませんでした。提案の記録は引き続き利用できます。",
+    "withdrawnAmount": "引き出し額",
+    "paidFromReserves": "リザーブからの支払い",
+    "notInTreasury": "リザーブは別の資金です。この金額はトレジャリーの合計には含まれません。",
+    "withdrawals": "引き出し",
+    "testNotCounted": "テスト支払い1件は一覧にありますが、件数には含みません。",
+    "earlyTreasury": "ガバナンス以前のトレジャリー支払い"
   },
   "pulse": {
     "treasuryDonation": "トレジャリーへの寄付",
@@ -4010,7 +4028,9 @@
     "unavailableBody": "グループの記録を読み込めませんでした。再読み込みして再試行してください。",
     "closeSources": "ソースを閉じる",
     "incompatibleSort": "このグループはDRepポールを使用しないため、ポール専用の並べ替えを削除しました。",
-    "snapshotPending": "投票力のスナップショットが記録されていません。最終的なシェアは確定待ちです。"
+    "snapshotPending": "投票力のスナップショットが記録されていません。最終的なシェアは確定待ちです。",
+    "sortRemoved": "このグループは日付または金額でのみ並べ替えられるため、並べ替えを解除しました。",
+    "recordMeaning": "{cycle}は終了しており、記録は確定しています。"
   },
   "proposalToolbar": {
     "upstreamLastRead": "Intersect から毎時更新。最終取得：<date></date>。",
@@ -4036,7 +4056,9 @@
       "budget": "予算",
       "conversationRate": "会話率",
       "pollYesShare": "ポールの賛成割合",
-      "pollResponses": "ポールの回答数"
+      "pollResponses": "ポールの回答数",
+      "paidOn": "支払日",
+      "paidAmount": "支払額"
     },
     "proposals": "提案",
     "count": "{count, plural, one {#件の提案} other {#件の提案}}",
@@ -4075,7 +4097,12 @@
     "freshnessUnavailableBody": "サイクルの鮮度を確認できませんでした。",
     "groupsUnavailable": "グループの操作を利用できません",
     "groupsUnavailableBody": "グループの記録を読み込めませんでした。再読み込みして再試行してください。",
-    "countsRegion": "サイクルの件数とダウンロード"
+    "countsRegion": "サイクルの件数とダウンロード",
+    "searchWithdrawals": "引き出しを検索",
+    "searchWithdrawalsPlaceholder": "目的またはトランザクションIDで検索",
+    "withdrawalCount": "{count, plural, one {#件の引き出し} other {#件の引き出し}}",
+    "noWithdrawalsMatch": "一致する引き出しはありません",
+    "noWithdrawalsMatchBody": "適用した検索とフィルターに一致する引き出しはありません。"
   },
   "proposalCards": {
     "withdrawn": "取り下げ済み",
@@ -4127,7 +4154,33 @@
     "proposalRecord": "提案の記録",
     "actionIdentity": "{shortId} · {drepShare}",
     "recipientAddress": "受取人: {address}",
-    "noProgrammeAwards": "{group} は交付を公開していません。"
+    "noProgrammeAwards": "{group} は交付を公開していません。",
+    "withdrawal": {
+      "approved": "ジェネシスキーによる承認、ガバナンス投票なし",
+      "commissioned": "Input Outputの委託による",
+      "confirmed": "目的は確認済み",
+      "unconfirmed": "目的は未確認",
+      "date": "日付",
+      "fromReserves": "リザーブからの支払いです。トレジャリーの合計には含まれません。",
+      "names": {
+        "transfer": "送金、エポック{epoch}",
+        "round": "少額の支払い、エポック{epoch}",
+        "presale": "6つのウォレットへの支払い、エポック{epoch}"
+      },
+      "noSource": "確認した出典には、これらの支払いの目的を示すものはありませんでした。ご存じの場合はお知らせください。",
+      "notCounted": "件数には含みません。",
+      "note": "トランザクション内のメモ",
+      "notOnRecord": "記録なし",
+      "pot": "資金",
+      "treasury": "トレジャリー",
+      "reserves": "リザーブ",
+      "recipients": "受取人数",
+      "report": "調査報告書",
+      "sourceRead": "出典の確認日：<date></date>",
+      "test": "テスト",
+      "view": "引き出しを見る",
+      "viewName": "引き出しを見る：{title}"
+    }
   },
   "cycleFigures": {
     "chartsTitle": "サイクルのグラフ",
@@ -4647,6 +4700,19 @@
       "decisionTitle": "運営グループの決定",
       "decisionHow": "7名の運営グループが推奨事項を審査し、Intersectとカストディアンが実行します。",
       "decisionPassed": "運営グループの51%以上が賛成すると助成が承認されます。Phase 3の資金放出については別途投票します。"
+    },
+    "mir-withdrawals": {
+      "kindLabel": "過去の記録",
+      "description": "DRepが投票できるようになる前に、Move Instantaneous Rewards（MIR）証明書によって行われた支払いです。ジェネシスキーが承認し、ガバナンス投票は行われていません。トレジャリーからの支払いとリザーブからの支払いは分けて示しています。",
+      "decisionTitle": "ジェネシスキーによる承認、ガバナンス投票なし",
+      "decisionHow": "ガバナンス以前は、トランザクション内の証明書によってadaがトレジャリーまたはリザーブから出ていました。ジェネシスキーの保有者が署名しました。",
+      "decisionPassed": "7つのジェネシスキーのうち少なくとも5つの署名が必要でした。",
+      "filter-purpose": "目的",
+      "filter-purpose-other": "その他の確認済みの目的",
+      "filter-purpose-not-confirmed": "目的は未確認",
+      "filter-pot": "資金",
+      "filter-pot-treasury": "トレジャリー",
+      "filter-pot-reserves": "リザーブ"
     }
   },
   "analytics": {
@@ -4735,9 +4801,9 @@
       "fromReserves": "リザーブから",
       "fromFees": "手数料から",
       "donationSeries": "寄付",
-      "paid": "支払い済みの引き出し",
+      "paid": "支払い済みのガバナンス引き出し",
       "unpaid": "未払い",
-      "legacyTreasuryRewards": "Conway以前のトレジャリー報酬",
+      "legacyTreasuryRewards": "ガバナンス以前の支払い",
       "potTransfers": "証明書による移転",
       "enactedEpoch": "そのエポックで施行",
       "runningTotal": "累計",
@@ -4763,7 +4829,13 @@
       "showRows": "全{count}件の寄付を表示",
       "noDonations": "これらのエポックに寄付はありません。",
       "balanceSentence": "エポック{epoch}終了時のトレジャリー残高は{amount}で、エポック{from}からの変化は{change}でした。",
-      "flowSentence": "記録されたエポックではトレジャリーに{income}が入り、{paid}が支払われました。手数料と準備金からの収入は導出値で、寄付は台帳から読み取ります。",
+      "flowSentence": "記録されたエポックではトレジャリーに{income}が入りました。手数料と準備金からの収入は導出値で、寄付は台帳から読み取ります。<out></out>",
+      "flowOutBoth": "ガバナンスの引き出しとして{paid}が支払われました。ガバナンス以前にトレジャリーから{early}が支払われました。",
+      "flowOutPaid": "ガバナンスの引き出しとして{paid}が支払われました。",
+      "flowOutEarly": "ガバナンス以前にトレジャリーから{early}が支払われました。",
+      "flowOutNone": "支払いはありませんでした。",
+      "flowOutUnavailable": "支払われた金額は確認できません。",
+      "changUpgrade": "Changアップグレード、{date}",
       "withdrawalsSentence": "期間中に{count}件、総額{amount}の引き出しが施行されました。ガバナンス開始以来の累計は{running}です。",
       "requestedSentence": "要求額{requested}のうち{enacted}が施行され、{expired}は施行されずに期限切れとなりました。",
       "limitSentence": "上限{limit}のうち{withdrawn}を引き出し済みです。上限の全{epochs}エポック中、{passed}エポックが経過しました。",
@@ -4797,7 +4869,7 @@
       "d3": "リザーブ",
       "d3b": "まだ流通していないada。通貨拡張により、各エポックで準備金から報酬ポットにadaが移されます。",
       "d4": "リザーブから、手数料から",
-      "d4b": "手数料と準備金からの収入は、トレジャリーの変化に支払い済み引き出しを加え、寄付を引いて導出します。Conway以前の証明書による移転は別扱いです。支出には支払い済み引き出しのみを数えます。",
+      "d4b": "手数料と準備金からの収入は、トレジャリーの変化に支払い済み引き出しを加え、寄付を引いて導出します。Conway以前の証明書による移転は別扱いです。流出には、支払い済みのガバナンス引き出しと、それとは別にガバナンス以前のトレジャリーからの支払いを示します。",
       "d5": "ネットチェンジリミット",
       "d5b": "対象エポック中に引き出せる額について情報アクションで合意された上限。プロトコルパラメータではありません。",
       "d6": "寄付",
@@ -4816,7 +4888,8 @@
       "contractsCoverageMissing": "施行された資金のうち、これらのコントラクトに入った割合は表示できません。",
       "contractsNoTotal": "次のコントラクトの数値が利用できない間は、合計を表示しません：",
       "d7": "トレジャリーコントラクト",
-      "d7b": "施行された引き出しを受け取り、支払うコントラクトです。「ベンダーへの支払い」はマイルストーンによって支払われた資金、「直接送金」はマイルストーンを経ずに出た資金です。「その他の入金」の多くは交換で戻った資金なので、受取額には数えません。これらのコントラクト間の移動は含みません。"
+      "d7b": "施行された引き出しを受け取り、支払うコントラクトです。「ベンダーへの支払い」はマイルストーンによって支払われた資金、「直接送金」はマイルストーンを経ずに出た資金です。「その他の入金」の多くは交換で戻った資金なので、受取額には数えません。これらのコントラクト間の移動は含みません。",
+      "beforeGovernance": "ガバナンス以前の支払いを見る"
     },
     "dreps": {
       "population": {
@@ -5154,6 +5227,70 @@
       "readingNone": "記録なし"
     }
   },
+  "earlyTreasury": {
+    "title": "ガバナンス以前のトレジャリー支払い",
+    "lead": "DRepが投票できるようになる前、2021年1月から2024年7月までにCardanoトレジャリーから支払われたものです。いずれの支払いもガバナンスアクションではありません。",
+    "approval": {
+      "title": "支払いの承認方法",
+      "signed": "これらはMove Instantaneous Rewards（MIR）証明書によって行われました。各証明書には、7つのジェネシスキーのうち5つの署名が必要でした。キーはInput Output、Cardano Foundation、EMURGOが保有していました。ガバナンス投票は行われていません。",
+      "ended": "この証明書は、2024年9月1日のChangアップグレードで廃止されました。それ以降、トレジャリーからの引き出しは、DRepと憲法委員会が投票するガバナンスアクションです。"
+    },
+    "treasury": "トレジャリーからの支払い",
+    "reserves": "リザーブからの支払い",
+    "reservesBody": "リザーブは別の資金で、まだ流通していないadaです。このお金がトレジャリーに入ったことはないため、上の合計には含まれません。",
+    "notListed": "少額の支払いを受け取った人は掲載しません。Cardanoゲートウェイを通じてチェーンから読み取っています。",
+    "loading": "支払いを読み込み中…",
+    "empty": "このネットワークには、ガバナンス以前の支払いはありません。",
+    "error": {
+      "title": "支払いを読み込めませんでした",
+      "body": "Cardanoゲートウェイから応答がないため、金額は表示していません。支払い自体は変わっていません。",
+      "retry": "再試行"
+    },
+    "figures": {
+      "total": "支払い合計",
+      "entries": "{count, plural, other {#件の記録}}",
+      "transfers": "{count, plural, other {#件の大口送金}}",
+      "wallets": "{count, plural, other {#件のウォレット宛て}}",
+      "small": "少額の支払い",
+      "rounds": "{count, plural, other {#回}}で{payments, plural, other {#件}}の支払い",
+      "reservesTotal": "リザーブからの支払い合計",
+      "test": "エポック{epoch}のテスト支払いは含みません"
+    },
+    "columns": {
+      "date": "日付（UTC）",
+      "purpose": "目的",
+      "paid": "支払額",
+      "recipients": "受取人数",
+      "transactions": "トランザクション",
+      "source": "出典"
+    },
+    "unconfirmed": "目的は未確認",
+    "test": "テスト",
+    "seeReport": "調査報告書を参照",
+    "report": "調査報告書",
+    "commissioned": "Input Outputの委託による",
+    "noSource": "出典はまだ見つかっていません",
+    "what": {
+      "transfer": "{count, plural, other {#件のウォレットへの送金}}",
+      "small": "{count, plural, other {#件のウォレットへの少額の支払い}}",
+      "payments": "{count, plural, other {#件のウォレットへの支払い}}"
+    },
+    "names": {
+      "transfer": "送金、エポック{epoch}",
+      "small": "少額の支払い、エポック{epoch}",
+      "reserves": "リザーブからの支払い、エポック{epoch}"
+    },
+    "transaction": "トランザクション {hash}",
+    "transactionCount": "{count, plural, other {#件のトランザクション}}",
+    "transactionsOf": "トランザクション：{entry}",
+    "alsoIn": "次にも含まれます：<link>{entry}</link>",
+    "catalyst": {
+      "fund": "Project CatalystのウェブサイトのFund {fund}",
+      "entities": "{count, plural, other {資金を受けた団体 #件}}",
+      "entitiesOf": "Project Catalyst Fund {fund}で資金を受けた団体",
+      "entitiesNote": "このサイトにページがある団体のみです。このFundはほかの相手にも支払っており、送金の金額は団体ごとに分割していません。"
+    }
+  },
   "entityParts": {
     "status": {
       "unclaimed": "未申請",
@@ -5279,7 +5416,8 @@
     "view": {
       "label": "表示",
       "cards": "カード",
-      "table": "表"
+      "table": "表",
+      "network": "ネットワーク"
     },
     "table": {
       "columns": {
@@ -5333,7 +5471,74 @@
       "fewerFiguresOf": "{name} の数値を隠す",
       "unreadTitle": "{sources} を読み込めませんでした",
       "unreadBody": "{count, plural, other {この資金源}}からの採択は含まれていません。ほかの資金源はすべて揃っています。",
+      "catalystRead": "Project Catalystの助成は、{date}に読み取った保存データによるものです。",
       "sortedIn": "採択額と支払額は {currency} で並べ替えています。"
+    },
+    "network": {
+      "loading": "ネットワークを読み込んでいます…",
+      "summary": "{entities, plural, other {#件のエンティティ}} · {funders, plural, other {#件の資金源}} · {people, plural, other {#人}}",
+      "show": "表示形式",
+      "picture": "図",
+      "list": "リスト",
+      "sizeBy": "大きさの基準",
+      "ada": "ADA",
+      "listLead": "図のすべてのノードとつながりを、資金源ごとにまとめています。",
+      "pictureName": "ネットワーク図：{entities, plural, other {#件のエンティティ}}、{funders, plural, other {#件の資金源}}、{people, plural, other {#人}}が{links, plural, other {#件のつながり}}で結ばれています。リストにも同じ内容があります。矢印キーで図を動かし、プラスとマイナスで拡大・縮小し、0で最初に戻ります。",
+      "pictureErrorTitle": "図を描画できませんでした",
+      "pictureErrorBody": "リストにも同じ内容があります。もう一度試すこともできます。",
+      "zoomIn": "拡大",
+      "zoomOut": "縮小",
+      "toStart": "最初に戻る",
+      "moveHint": "ドラッグで図を動かせます。拡大・縮小するには、ボタンを使うか、Ctrlまたは⌘を押しながらスクロールします。タッチ画面では2本の指を使います。",
+      "legend": {
+        "title": "形と線の意味",
+        "funder": "資金源",
+        "entity": "エンティティ（大きさは{currency, select, ADA {ADA} other {{currency}}}）",
+        "ring": "{currency, select, ADA {ADAの金額の記録なし} other {{currency}の金額の記録なし}}",
+        "person": "人物",
+        "received": "資金を受領",
+        "administered": "ほかの団体の資金を管理",
+        "related": "関係のあるエンティティ",
+        "role": "公的な役割",
+        "note": "2つの通貨で同じ大きさでも、同じ価値ではありません。"
+      },
+      "unlinkedTitle": "{count, plural, other {#件のエンティティ}}には資金もつながりも記録されていません",
+      "unlinkedBody": "資金を申請したか、記録に名前がありますが、資金を受け取ったことを示すものはありません。",
+      "showAll": "{count, number}件をすべて表示",
+      "showFewer": "表示を減らす",
+      "unreadBody": "{count, plural, other {この資金源}}からの資金は含まれていません{entities, plural, =0 {} other {。ほかにつながりのない#件のエンティティは描かれていません}}。ほかの資金源の内容はすべてそろっています。",
+      "incompleteTitle": "{sources}を一部読み取れませんでした",
+      "incompleteBody": "一部の資金が抜けている可能性があります。該当するエンティティは、ここに表示された額より多く受け取っているかもしれません。",
+      "groups": {
+        "funded": "{count, number}件に資金提供",
+        "administer": "{count, plural, other {#件が資金を管理}}",
+        "none": "ここには資金の記録がありません",
+        "unread": "現在読み取れません",
+        "related": "関係のあるエンティティ",
+        "relatedCount": "{count, plural, other {#件のつながり}}",
+        "people": "人物",
+        "peopleCount": "{people, plural, other {#人}}、{roles, plural, other {#件の公的な役割}}",
+        "unlinked": "資金もつながりも記録なし",
+        "unreadEntities": "資金源を読み取れなかったため、描かれていません",
+        "entityCount": "{count, plural, other {#件のエンティティ}}"
+      },
+      "received": "{count, plural, other {#件の資金を受領}}",
+      "administers": "{count, plural, other {ほかの団体の資金#件を管理}}",
+      "paidToOthers": "ほかの団体に支払い",
+      "splitNotPublished": "配分は非公開",
+      "relations": {
+        "investor": "<from></from>は<to></to>の投資者です",
+        "subcontractor": "<from></from>は<to></to>の下請けです",
+        "parent": "<from></from>は<to></to>の親会社です",
+        "member": "<from></from>は<to></to>のメンバーです"
+      },
+      "roles": {
+        "founder": "<to></to>の創設者",
+        "executive_lead": "<to></to>の経営責任者",
+        "board_member": "<to></to>の理事・取締役",
+        "proposal_lead": "<to></to>の提案責任者"
+      },
+      "source": "出典：{host}"
     }
   },
   "entityProfile": {
@@ -5882,6 +6087,10 @@
       "lump-sum": {
         "title": "一括で前払い",
         "body": "1回のトレジャリーからの引き出しで、グループに前もって資金が提供されます。その後、グループ独自のプロセスで交付先が決まります。グループへの拠出は、受領者に届いた額を示すものではありません。"
+      },
+      "not-applicable": {
+        "title": "ガバナンス以前の支払い",
+        "body": "ここでこの資金に応募することはできず、投票も行われていません。これは過去の支払いの確定した記録です。"
       }
     },
     "cycle": "資金提供サイクル",
@@ -5918,7 +6127,9 @@
       "open": "{cycle} は受付中です。情報源の更新に伴い、記録が変わる場合があります。",
       "closed": "{cycle} は終了し、記録は確定しています。",
       "ongoing": "{cycle} は進行中です。情報源の更新に伴い、記録が変わる場合があります。"
-    }
+    },
+    "withdrawalRecords": "引き出しを見る",
+    "approved": "支払いの承認方法"
   },
   "entityDispute": {
     "title": "異議を申し立てる",
@@ -8116,7 +8327,7 @@
     "requested": "の申請",
     "paidOf": "{amount}のうち支払済み",
     "open": "Catalyst Explorerで開く",
-    "source": "{count, plural, =0 {Catalyst Explorerからのライブデータ} other {Catalyst Explorerからのライブデータ・グループ}}",
+    "source": "{count, plural, =0 {Catalyst Explorerから{date}に読み取り} other {Catalyst Explorerから{date}に読み取り・グループ}}",
     "viewGroup": "グループを見る",
     "showAll": "{count}件をすべて表示",
     "showFewer": "表示を減らす",
@@ -8130,7 +8341,14 @@
     "loading": "Project Catalyst提案を読み込んでいます",
     "failed": "Catalyst Explorerが現在応答していません。",
     "retry": "再試行",
-    "emptyFilter": "このフィルターに該当するものはありません。"
+    "emptyFilter": "このフィルターに該当するものはありません。",
+    "transfers": {
+      "title": "資金の出どころ",
+      "note": "金額はいずれもCardanoトレジャリーからの送金の全額で、{name}が受け取った額ではありません。ここの合計には含まれません。",
+      "also": "同じ送金が{funds}にも充てられました。金額は分割していません。",
+      "transaction": "トランザクション {hash}",
+      "more": "ガバナンス以前のトレジャリー支払い"
+    }
   },
   "grants": {
     "tag": "委員会助成",
@@ -8192,6 +8410,53 @@
     "milestones": "合意されたマイルストーン",
     "milestone": "マイルストーン",
     "due": "期日"
+  },
+  "mirWithdrawal": {
+    "intro": {
+      "transfer": "MIR証明書による、トレジャリーから1つのウォレットへの1件の送金です。",
+      "round": "MIR証明書による、{pot, select, reserves {リザーブ} other {トレジャリー}}から複数のウォレットへの支払いです。",
+      "presale": "MIR証明書による、リザーブから6つのウォレットへの1件のトランザクションです。"
+    },
+    "summary": "支払いの内容",
+    "certified": "証明書の金額",
+    "paidFrom": "支払い元",
+    "date": "日付（UTC）",
+    "epoch": "エポック",
+    "spendable": "{epoch}（{spendable}から使用可能）",
+    "wallets": "{count, plural, other {#個のウォレット}}",
+    "wallet": "{count, plural, other {ウォレット}}",
+    "smallest": "最小",
+    "middle": "中央",
+    "largest": "最大",
+    "before": "支払い前の{pot, select, reserves {リザーブ} other {トレジャリー}}",
+    "after": "支払い後の{pot, select, reserves {リザーブ} other {トレジャリー}}",
+    "share": "残高に占める割合",
+    "balanceNote": "残高は、このエポックの開始時と次のエポックの開始時のものです。ほかの収入や支払いでも変わるため、差額は支払額と一致しません。",
+    "deregistered": "{count, plural, other {#件の支払い}}（合計<amount></amount>）は、証明書には記載されましたが、ウォレットの登録が解除されていたため実行されませんでした。",
+    "replaced": "{count, plural, other {#件の支払い}}（合計<amount></amount>）は、証明書には記載されましたが、後の証明書が同じウォレットを指定したため実行されませんでした。後の証明書の分だけが支払われたため、下のトランザクションには支払いがないものもあります。",
+    "notListed": "支払いを受けた人の一覧は掲載しません。",
+    "purpose": "支払いの目的",
+    "checked": "確認者：{name}、確認日：<date></date>",
+    "notes": "メモ（原文のまま）",
+    "noteCount": "{count, plural, other {#件のトランザクション}}に記載",
+    "noNotes": "トランザクションにメモはありません。",
+    "approval": "承認者",
+    "approved": "ジェネシスキーです。ガバナンス投票はありませんでした。7つのうち少なくとも5つの署名が必要でした。",
+    "signedCount": "7つのジェネシスキーのうち{count}つが署名",
+    "key": "キー{number}",
+    "signed": "署名済み",
+    "holderUnknown": "保有者は未確認",
+    "holderNote": "保有者は、公開された出典がある場合にのみ記載します。",
+    "transactions": "トランザクション",
+    "transaction": "トランザクション",
+    "certificates": "証明書",
+    "part": "この引き出しでの支払額",
+    "alsoIn": "このトランザクションは<link>{entry}</link>の支払いも行いました。それは別の引き出しであり、この金額には含まれません。",
+    "sum": "これらの金額の合計が支払額です。",
+    "meta": {
+      "title": "{purpose}、エポック{epoch}",
+      "description": "エポック{epoch}（{date}）に{pot, select, reserves {リザーブ} other {トレジャリー}}から{amount}が支払われました。ジェネシスキーによる承認で、ガバナンス投票はありませんでした。"
+    }
   },
   "memberRequests": {
     "title": "資金申請",
@@ -8312,7 +8577,8 @@
       "source": "ソースコード",
       "support": "サポート",
       "translate": "翻訳に協力する",
-      "roadmap": "開発状況"
+      "roadmap": "開発状況",
+      "earlyTreasury": "ガバナンス以前の支払い"
     },
     "descriptions": {
       "directory": "DRepを検索して比較する",
@@ -8345,7 +8611,8 @@
       "lido": "1694.io の開発元",
       "source": "公開リポジトリ",
       "support": "ヘルプを受ける",
-      "translate": "翻訳をレビューする"
+      "translate": "翻訳をレビューする",
+      "earlyTreasury": "DRepが投票できるようになる前のトレジャリー支払い"
     }
   },
   "transactionPage": {

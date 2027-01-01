@@ -28,7 +28,7 @@ const groupRow = z.object({
   aliases: z.array(z.string()),
   kindLabel: z.string(),
   description: z.string(),
-  officialUrl: z.string(),
+  officialUrl: z.string().nullable(),
   fundingModel,
   fundingRole: z.object({ label: z.string() }),
   cycles: z.array(z.object({ slug: z.string() })),
@@ -49,7 +49,7 @@ const detailResponse = z.object({
         z.object({
           slug: z.string(),
           label: z.string(),
-          round: z.enum(['vote', 'grant']),
+          round: z.enum(['vote', 'grant', 'record']),
           state: roundState,
           startDate: z.string(),
           endDate: z.string(),
@@ -150,6 +150,20 @@ const summaryResponse = z.discriminatedUnion('kind', [
         returnedAda: cards.returnedToTreasury,
       })),
   }),
+  z.object({
+    kind: z.literal('historical-record'),
+    cards: z
+      .object({
+        pot: z.enum(['treasury', 'reserves']),
+        paid: amount,
+        withdrawals: number,
+      })
+      // The reserves are not the treasury, so the two never share a name.
+      .transform(({ pot, paid, withdrawals }) => ({
+        [pot === 'treasury' ? 'withdrawnAda' : 'paidFromReservesAda']: paid,
+        withdrawals,
+      })),
+  }),
 ]);
 type Summary = z.output<typeof summaryResponse>;
 
@@ -182,6 +196,13 @@ const figuresShape = z.object({
   returnedAda: adaAmountSchema
     .optional()
     .describe('Given back to the treasury.'),
+  withdrawnAda: adaAmountSchema
+    .optional()
+    .describe('Paid from the treasury before governance, with no vote.'),
+  paidFromReservesAda: adaAmountSchema
+    .optional()
+    .describe('Paid from the reserves, not from the treasury.'),
+  withdrawals: count.optional().describe('Payments made before governance.'),
 });
 const figureName = figuresShape.keyof();
 type FigureName = z.output<typeof figureName>;
@@ -345,7 +366,7 @@ export const getFundingGroup = defineTool({
       .object({
         round: z.string(),
         label: z.string(),
-        type: z.enum(['vote', 'grant']),
+        type: z.enum(['vote', 'grant', 'record']),
         start: z.string(),
         end: z.string(),
         stale: z
@@ -443,7 +464,7 @@ export const getFundingGroup = defineTool({
         selected ? `?${new URLSearchParams({ cycle: selected.slug })}` : ''
       }`,
       ...common(group, 60),
-      website: group.officialUrl,
+      website: group.officialUrl ?? undefined,
       entity: detail.identity.entity?.slug,
       decidedBy: mechanism === 'none-published' ? undefined : mechanism,
       rounds: rounds?.slice(0, shown),

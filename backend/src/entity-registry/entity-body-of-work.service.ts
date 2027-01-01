@@ -52,9 +52,9 @@ type Awards = Omit<
 >;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-/** Both daily jobs, after two runs that did not happen or failed. */
+/** The daily jobs, after two runs that did not happen or failed. */
 const JOB_MAX_AGE_MS = 3 * DAY_MS;
-/** Rounds are saved copies that people renew, as on the profile. The others are read live. */
+/** Rounds are saved copies that people renew, as on the profile. Treasury awards are read live. */
 const ROUND_MAX_AGE_MS = 30 * DAY_MS;
 const FUNDING_MAX_AGE_MS: Record<AwardSource, number> = {
   'cardano-treasury': DAY_MS,
@@ -62,7 +62,7 @@ const FUNDING_MAX_AGE_MS: Record<AwardSource, number> = {
   alphagrowth: ROUND_MAX_AGE_MS,
   'cardano-builder-dao': ROUND_MAX_AGE_MS,
   amaru: ROUND_MAX_AGE_MS,
-  'project-catalyst': DAY_MS,
+  'project-catalyst': JOB_MAX_AGE_MS,
 };
 const isOutOfDate = (readAt: string | Date, maxAge: number) =>
   Date.now() - new Date(readAt).getTime() > maxAge;

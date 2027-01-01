@@ -2,6 +2,8 @@ import { z } from 'zod';
 import {
   adaValue,
   countValue,
+  epochValue,
+  figureSlot,
   ogFrame,
   row,
   spacer,
@@ -37,6 +39,9 @@ import {
  * threshold bar per voting body and the DRep stake turnout. Only a proposal
  * tied to an on-chain treasury action has a ballot to show; any other keeps
  * the branded card. Figures come from the same public records the page reads.
+ *
+ * A payment made before governance (#937) had no ballot. Its image says what
+ * was paid, from which pot and that genesis keys approved it.
  */
 
 export const BUDGET_PROPOSAL_OG = 'budget-proposal';
@@ -68,6 +73,13 @@ const figure = z
   })
   .nullish();
 const linkedAction = z.object({ id: z.string() }).passthrough();
+const mirWithdrawal = z.object({
+  pot: z.enum(['treasury', 'reserves']),
+  kind: z.enum(['transfer', 'round']),
+  epoch: z.number().int().positive(),
+  paid: z.string().regex(/^\d+$/),
+  recipients: z.object({ count: z.number().int().positive() }).nullable(),
+});
 
 /** The slice of `GET /actions-proposals/records/:id` the image needs. */
 export const budgetProposalSource = z.object({
@@ -78,6 +90,8 @@ export const budgetProposalSource = z.object({
     // A bare action, or `{ availability: 'imported', action }`; anything else
     // (`not published`, `unavailable`) has no ballot to show.
     action: z.unknown().nullish(),
+    mirWithdrawal: mirWithdrawal.nullish(),
+    paymentLabel: z.object({ purpose: z.string().nullable() }).nullish(),
   }),
 });
 export type BudgetProposalSource = z.infer<typeof budgetProposalSource>;
@@ -118,6 +132,19 @@ export type BudgetProposalOg = {
   withdrawnEpoch: number | null;
   bars: GovernanceActionBar[];
   turnout: BudgetProposalTurnout | null;
+};
+
+/** What the image of a payment made before governance draws. */
+export type MirWithdrawalOg = {
+  pot: 'treasury' | 'reserves';
+  name: 'transfer' | 'round' | 'presale';
+  /** Null until somebody has checked what the payment was for. */
+  purpose: string | null;
+  epoch: number;
+  /** Whole ADA, rounded down. */
+  paidAda: number;
+  /** Null when nobody found who was paid. */
+  wallets: number | null;
 };
 
 /** The linked action's id, when the proposal record carries an imported one. */
@@ -194,6 +221,53 @@ export function budgetProposalOg(
   };
 }
 
+export function mirWithdrawalOg({
+  mirWithdrawal: withdrawal,
+  paymentLabel,
+}: BudgetProposalSource['record']): MirWithdrawalOg | null {
+  if (!withdrawal) return null;
+  const { pot, kind, epoch, paid, recipients } = withdrawal;
+  return {
+    pot,
+    // The six payments of October 2021 are no transfer to one wallet.
+    name: pot === 'reserves' && kind === 'transfer' ? 'presale' : kind,
+    purpose: paymentLabel?.purpose ?? null,
+    epoch,
+    paidAda: Number(BigInt(paid) / BigInt(1_000_000)),
+    wallets: recipients?.count ?? null,
+  };
+}
+
+export function renderMirWithdrawal(
+  data: MirWithdrawalOg,
+  locale: OgLocale = OG_DEFAULT_LOCALE,
+) {
+  const t = ogText(locale);
+  const epoch = epochValue(data.epoch);
+  return ogFrame({
+    section: t('withdrawal'),
+    children: [
+      statusChip(t(`withdrawal.pot.${data.pot}`), 'info'),
+      title(
+        data.purpose ?? t(`withdrawal.name.${data.name}`, { epoch }),
+        t('withdrawal.approved'),
+      ),
+      spacer(),
+      row(
+        figureSlot({
+          label: t('withdrawal.paid'),
+          value: `₳\u00a0${countValue(data.paidAda, locale)}`,
+          note: t('epoch', { epoch }),
+        }),
+        figureSlot({
+          label: t('withdrawal.wallets'),
+          value: data.wallets === null ? '—' : countValue(data.wallets, locale),
+        }),
+      ),
+    ],
+  });
+}
+
 export function renderBudgetProposal(
   data: BudgetProposalOg,
   locale: OgLocale = OG_DEFAULT_LOCALE,
@@ -265,6 +339,8 @@ export type BudgetProposalReader = {
   liveIds(): Promise<string[]>;
   /** Proposals tied to a treasury action of any status, for the backfill. */
   allIds(): Promise<string[]>;
+  /** The payments made before governance; none on a network without them. */
+  withdrawalIds(): Promise<string[]>;
 };
 
 const actionOrigin = z.object({
@@ -273,6 +349,17 @@ const actionOrigin = z.object({
       proposals: z.array(z.object({ id: z.string() })).optional(),
     })
     .nullish(),
+});
+
+const WITHDRAWALS = 'mir-withdrawals';
+/** A runaway pager stops here: a year has at most two pages. */
+const MAX_WITHDRAWAL_PAGES = 10;
+const withdrawalGroup = z.object({
+  process: z.object({ cycles: z.array(z.object({ slug: z.string() })) }),
+});
+const withdrawalPage = z.object({
+  data: z.array(z.object({ id: z.string() })),
+  last_page: z.number().int().nonnegative(),
 });
 
 export function backendBudgetProposalReader(
@@ -298,6 +385,22 @@ export function backendBudgetProposalReader(
     },
     liveIds: async () => proposalIds(await liveActionIds(get, TREASURY_FILTER)),
     allIds: async () => proposalIds(await allActionIds(get, TREASURY_FILTER)),
+    async withdrawalIds() {
+      const group = await get(`/funding-groups/${WITHDRAWALS}`);
+      if (group === null) return [];
+      const ids = new Set<string>();
+      for (const { slug } of withdrawalGroup.parse(group).process.cycles)
+        for (let page = 1; page <= MAX_WITHDRAWAL_PAGES; page++) {
+          const body = await get(
+            `/actions-proposals?group=${WITHDRAWALS}&cycle=${encodeURIComponent(slug)}&page=${page}`,
+          );
+          if (body === null) break;
+          const list = withdrawalPage.parse(body);
+          for (const { id } of list.data) ids.add(id);
+          if (page >= list.last_page) break;
+        }
+      return [...ids];
+    },
   };
 
   async function proposalIds(actions: string[]) {
@@ -317,10 +420,12 @@ const TREASURY_FILTER = '&type=treasury-withdrawal';
 export function budgetProposalType(
   reader: BudgetProposalReader = backendBudgetProposalReader(),
 ) {
-  return defineOgType<BudgetProposalOg>({
+  return defineOgType<BudgetProposalOg | MirWithdrawalOg>({
     type: BUDGET_PROPOSAL_OG,
     async source(id) {
       const proposal = await reader.proposal(id);
+      const withdrawal = proposal && mirWithdrawalOg(proposal);
+      if (withdrawal) return () => withdrawal;
       const actionId = proposal && linkedActionId(proposal.action);
       if (!proposal || !actionId) return null;
       const action = await reader.action(actionId);
@@ -332,10 +437,23 @@ export function budgetProposalType(
     cadence: {
       throttleMs: BUDGET_PROPOSAL_OG_THROTTLE_MS,
       // Open ballots refresh daily; terminal ones are not listed, and frozen.
-      sweep: { pattern: '20 3 * * *', ids: () => reader.liveIds() },
-      frozen: (data) => TERMINAL.has(data.status),
+      // A withdrawal is never frozen: its purpose may be confirmed later.
+      sweep: {
+        pattern: '20 3 * * *',
+        ids: async () => [
+          ...(await reader.liveIds()),
+          ...(await reader.withdrawalIds()),
+        ],
+      },
+      frozen: (data) => 'status' in data && TERMINAL.has(data.status),
     },
-    backfillIds: () => reader.allIds(),
-    render: renderBudgetProposal,
+    backfillIds: async () => [
+      ...(await reader.allIds()),
+      ...(await reader.withdrawalIds()),
+    ],
+    render: (data, locale) =>
+      'status' in data
+        ? renderBudgetProposal(data, locale)
+        : renderMirWithdrawal(data, locale),
   });
 }

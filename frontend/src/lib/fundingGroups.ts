@@ -82,8 +82,24 @@ const noProcessGroupSchema = fundingGroupSchema.extend({
   filters: z.array(z.never()).max(0),
   reportedFigures: z.array(z.never()).max(0),
 });
+// Withdrawals made before governance: rounds that recorded payments, never a vote.
+const historicalGroupSchema = fundingGroupSchema.extend({
+  fundingModel: z.literal('not-applicable'),
+  fundingModelReason: text,
+  logo: z.null(),
+  mechanism: decisionMechanismSchema.extend({
+    kind: z.literal('genesis-keys'),
+  }),
+  cycles: z
+    .array(
+      fundingGroupSchema.shape.cycles.element.extend({
+        round: z.literal('record'),
+      }),
+    )
+    .min(1),
+});
 const directoryEntriesSchema = z.array(
-  z.union([fundingGroupSchema, noProcessGroupSchema]),
+  z.union([fundingGroupSchema, noProcessGroupSchema, historicalGroupSchema]),
 );
 const cataloguePosition = (entry: unknown) =>
   typeof entry === 'object' &&
@@ -112,14 +128,14 @@ export const proposalFundingGroupsSchema = z
       .transform(({ entries }) => entries),
   ])
   .transform((groups) =>
-    groups.filter(
-      (g): g is z.infer<typeof fundingGroupSchema> =>
-        g.fundingModel !== 'not-applicable',
-    ),
+    groups.filter((g): g is FundingGroup => g.mechanism !== null),
   );
 export const fundingCycleSchema = z.object({
   mandateAction: mandateActionField.optional(),
-  group: fundingGroupSchema.omit({ cycles: true, defaultCycle: true }),
+  group: z.union([
+    fundingGroupSchema.omit({ cycles: true, defaultCycle: true }),
+    historicalGroupSchema.omit({ cycles: true, defaultCycle: true }),
+  ]),
   cycle: z.object({
     slug: text,
     label: text,
@@ -161,7 +177,8 @@ export const fundingCycleSchema = z.object({
     sources: z.array(source),
   }),
 });
-export type FundingGroup = z.infer<typeof fundingGroupSchema>;
+export type FundingGroup =
+  z.infer<typeof fundingGroupSchema> | z.infer<typeof historicalGroupSchema>;
 export type FundingCycle = z.infer<typeof fundingCycleSchema>['cycle'];
 export type ProposalFrameSeed = {
   query: string;

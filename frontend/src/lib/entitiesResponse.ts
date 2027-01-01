@@ -90,6 +90,8 @@ export const entitiesResponse = z.object({
   itemsPerPage: z.literal([entityDirectoryPageSize, entityTablePageSize]),
   totalPages: count,
   readAt: date.nullable(),
+  // Older API builds do not send it.
+  catalystReadAt: instant.nullish(),
   updatedAt: instant.nullable(),
   epoch: count.nullable(),
   chainEpoch: count.nullable(),

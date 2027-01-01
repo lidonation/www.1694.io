@@ -331,7 +331,9 @@ describe('an entity whose proposals are linked one by one', () => {
     const region = await screen.findByRole('region', {
       name: 'Project Catalyst proposals by zkFold',
     });
-    expect(region).toHaveTextContent('Live from Catalyst Explorer');
+    expect(region).toHaveTextContent(
+      'From Catalyst Explorer, read on 17 December 2026',
+    );
     expect(region).not.toHaveTextContent(/group/i);
     expect(region.querySelector('a[href*="/groups/"]')).toBeNull();
   });

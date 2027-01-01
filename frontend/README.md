@@ -81,6 +81,7 @@ pnpm --dir frontend lint
 pnpm --dir frontend typecheck
 pnpm --dir frontend test:notification-bundle
 pnpm --dir frontend test:agent-tools-bundle
+pnpm --dir frontend test:entity-network-bundle
 pnpm --dir frontend test --maxWorkers=2
 ```
 

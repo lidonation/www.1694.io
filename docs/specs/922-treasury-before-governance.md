@@ -1,6 +1,6 @@
 # Treasury payments before governance (#922)
 
-Before DReps could vote, ada left the treasury through Move Instantaneous Rewards (MIR) certificates. This spec settles how 1694.io names, counts, stores and shows those payments. Tickets #923 to #937 (without #933) and the gateway ticket [infrastructure #135](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/work_items/135) build it. Nothing here is built yet.
+Before DReps could vote, ada left the treasury through Move Instantaneous Rewards (MIR) certificates. This spec settles how 1694.io names, counts, stores and shows those payments. Tickets #923 to #937 (without #933) and the gateway ticket [infrastructure #135](https://gitlab.2lovelaces.io/2lovelaces/infrastructure/-/work_items/135) build it. The [label table](#the-label-table), the [stored group](#how-the-group-is-stored) and our [API routes](#our-api-route) are built. The proposals page and the page of the group show [the group](#how-the-group-is-shown). The treasury page, the Catalyst panel and the page of a stake address read the routes. The routes answer 503 until the gateway has [its own](#the-gateway-route).
 
 **Waiting for approval by Lido Nation:** the points in [Decisions to confirm](#decisions-to-confirm).
 
@@ -111,7 +111,7 @@ The epoch is the one in which the transaction was made. This is also how the gat
 | Treasury | 241, 278, 320, 341, 374, 409, 441, 471, 495 | 242, 247, 278, 298, 300, 322, 341, 374 | 17 |
 | Reserves | 298 | 208, 271, 285, and 297 (test) | 5 |
 
-The gateway's batch in infrastructure #135 is one epoch and one pot. It returns each payment of a million ada or more, so #925 makes the entries from it: 14 treasury batches become 17 entries. To split transactions and recipients correctly, the gateway must also give the transactions, amount and number of recipients of the small payments apart from the large ones. **#135 needs this added.**
+The gateway's batch in infrastructure #135 is one epoch and one pot. It returns each payment of a million ada or more, so #925 makes the entries from it: 14 treasury batches become 17 entries. To split transactions and recipients correctly, the gateway must also give the transactions, amount and number of recipients of the small payments apart from the large ones. **#135 needs this added**, as in [the gateway route](#the-gateway-route).
 
 The gateway also lists large payments in the reserve batches. #925 drops their addresses, except for epoch 298, because a large reward can belong to a private person.
 
@@ -146,7 +146,7 @@ A note does not say who controls a wallet. [#923](../implementation/923-early-tr
 
 ## Page
 
-`/analytics/treasury-before-governance`, for July 2020 to September 2024.
+`/analytics/treasury-before-governance`, for July 2020 to September 2024. #927 builds this.
 
 1. Title, and one sentence that says these were not governance actions.
 2. **How these payments were approved**: MIR certificates, five of seven genesis keys, who held the keys, that there was no governance vote, and what replaced the certificates.
@@ -155,11 +155,15 @@ A note does not say who controls a wallet. [#923](../implementation/923-early-tr
 
 "No governance vote" is the wording everywhere. "Without a vote" would be wrong for Project Catalyst, whose voters chose the projects that the money paid for.
 
-The page uses the shared [`Table`](../../frontend/src/components/ui/Table.tsx), whose rows become blocks on a phone. A purpose links to the withdrawal's page once #937 is live. The page is linked from the chart, the site map and `llms.txt`.
+The page uses the shared [`Table`](../../frontend/src/components/ui/Table.tsx), whose rows become blocks on a phone. On Mainnet each entry links to the withdrawal's page: a confirmed purpose is the link, and otherwise the line that says what was paid. The page is linked from the chart, the site map and `llms.txt`. Only its English version is indexed, as for the other pages in `sitemap.xml`.
+
+- One transaction is a link. More open in a dialog, 25 at a time, because an entry has up to 322. A transaction that is in two entries names the other one and links to its page (R7).
+- A source link shows the site it leads to. Its accessible name adds what the source supports.
+- Until a reviewer has checked the label of October 2021, the API sends no report link, and the entry reads like any other without a label.
 
 ## Chart
 
-The present "Out" chart draws only `paid`. The API already returns `legacyTreasuryRewards` for each epoch, so #926 needs no new data and the field keeps its name.
+#926 builds this. The API already returned `legacyTreasuryRewards` for each epoch, so it needs no new data and the field keeps its name. The second series, its legend entry and its table column are there only when the period has such a payment. The link to the page comes with #927.
 
 | Series | Look | Source |
 | --- | --- | --- |
@@ -180,16 +184,45 @@ An example of the sentence, for epochs 440 to 630: "₳ 414,873,507.00 was paid 
 
 The group's total is that of the four yearly cycles: 17 withdrawals and 302,274,674.814947 ada. A cycle starts and ends on the days of its first and last payment, which #934 collects.
 
-What #935 has to change in the data model:
+What #935 changed in the data model:
 
 - `mechanism.kind` gets the value `genesis-keys`. `none-published` would be wrong, because the process is known.
-- `kind` is `Group`, `kindLabel` is "Historical record", `fundingModel` is `not-applicable`, and `logo`, `participation` and `relatedOrganisation` are `null`. The schema allows this today.
+- `kind` is `Group`, `kindLabel` is "Historical record", `fundingModel` is `not-applicable`, and `logo`, `participation` and `relatedOrganisation` are `null`. The schema refused cycles and a mechanism for such a group before, and `officialUrl` had to be an address.
 - A withdrawal is an `award` with a `mirWithdrawal` block, as Amaru's agreements are an `award` with an `agreement` block.
-- `requested`, `awarded` and `paid` have a new availability, `not applicable`. The amounts are only in the block, as lovelace in text. A sum over awards then cannot pick them up by mistake (R21). [`requestedFigure`](../../backend/src/actions-proposals/proposal-funding.ts) turns the requested amount of most awards into "not published", so it must leave these records out, as it does for agreements.
+- `requested`, `awarded` and `paid` have a new availability, `not applicable`. The amounts are only in the block, as lovelace in text. A sum over awards then cannot pick them up by mistake (R21). [`requestedFigure`](../../backend/src/actions-proposals/proposal-funding.ts) turns the requested amount of most awards into "not published", so it leaves these records out, as it does for agreements.
 - The import refuses a record without its transactions, certified amount or paid amount. Any other fact can be missing.
 - The group is not in `GROUP_SOURCES`.
 
 Filters are purpose (Project Catalyst, other confirmed purpose, not confirmed) and pot. The list sorts by date and by amount. The figures of a cycle are the amount withdrawn and the number of withdrawals. The figure is "Paid from the reserves" in the reserves cycle.
+
+### How the group is stored
+
+- The migration `MirWithdrawals1798711200000` writes one `funding_groups` row and five `funding_cycles` rows. It builds them from [the details of #934](../implementation/934-mir-withdrawal-details.md) and [a file with the facts about the group and its cycles](../../backend/src/funding-groups/data/mir-withdrawals-group-2026-12-31.json). `down` removes them.
+- Only a group whose mechanism is `genesis-keys` can be `not-applicable` and still have cycles and filters. The schema and the trigger `funding_directory_no_process` both check this. It is also the only group that can have no `officialUrl`.
+- Its cycles have the round `record`, which means payments and no vote. Only they can hold a `mirWithdrawal` block.
+- A list shows `transactionCount`, and the time of the first and the last transaction as `firstTransactionAt` and `lastTransactionAt`. The transactions themselves are only in the record of one withdrawal, because an entry can have hundreds.
+- No label is copied. The title, the purpose filter and `paymentLabel` come from the label table when the API is read, and only once somebody has checked the label. Until then the title is neutral, such as "Transfer, epoch 374", and the purpose is "Not confirmed".
+- `GET /funding-groups/mir-withdrawals/cycles/<cycle>/summary` has the kind `historical-record`, with the pot, the amount paid and the number of withdrawals. A cycle has one pot, and the test counts in neither figure.
+- The CSV of a cycle has the pot, the epoch, the amount paid in lovelace and whether it is the test, each in its own column. `requested`, `awarded` and `paid` stay "not applicable" there too.
+- The page of a withdrawal shows its steps and sources, and leaves out the vendor, vote, lump sum and Catalyst parts. #937 adds its facts.
+
+This compares the stored amounts with the live API, for every epoch. Run it from `backend/`. It needs no key and no database, and fails when an epoch differs:
+
+```sh
+node --require ts-node/register scripts/check-mir-withdrawals.ts
+```
+
+### How the group is shown
+
+- The proposals page lists each withdrawal on [its own card](../../frontend/src/components/budget/MirWithdrawalCard.tsx), with the purpose, amount paid, date, recipients and pot. It has no requested amount, poll, voting date or "remaining".
+- The date is the first transaction, and also the last when that was another day. Sorting uses the last one, so "Date paid" opens on the newest withdrawal. "Amount paid" is the only other sort. A sort that another group left in the address falls back to the date.
+- The filter "On chain" is not offered, and the API drops it. No withdrawal has a governance action.
+- Search finds a withdrawal by its title and by the ID of any of its transactions. A transaction that paid two withdrawals finds both. The CSV has what the search finds.
+- When a purpose on the page is not confirmed, the list ends with "No source that we checked says what these payments were for" and the button of the feedback form. Each card has the badge.
+- The page of the group has its five cycles, their figures and who approved the payments. It asks for no treasury contracts.
+- The group card and the page of the group link to `/analytics/treasury-before-governance` (#927).
+- Agents read the figures as `withdrawnAda`, or as `paidFromReservesAda` in the reserves cycle, so the two pots never share a name.
+- The sitemap lists the cycles and the withdrawals.
 
 ## Page of a withdrawal
 
@@ -199,11 +232,13 @@ It uses the existing address of an off-chain proposal, `/cardano-governance-prop
 2. Paid, certified, pot, date or first and last date, epoch and the epoch from which it could be spent.
 3. Recipients. A round adds the smallest, middle and largest payment. A transfer has its wallet.
 4. The balance of the pot before and after, and the share of it that was paid.
-5. What it was for: the purpose, its source, the day it was read, who checked it, and the note copied exactly. A confirmed Catalyst transfer also links to its fund and the proposals it paid for, once #928 is live.
+5. What it was for: the purpose, its source, the day it was read, who checked it, and the note copied exactly. A confirmed Catalyst transfer also links to its funds and to the entities funded in them, as on [the page](#transfers-and-catalyst-funds).
 6. Who approved it: every key that signed, one line each. A holder is named only with a public source. Otherwise the line reads "Holder not confirmed".
 7. Transactions, 25 at a time, with the date, the number of certificates, an explorer link and the part of the amount that belongs to this withdrawal. These parts add up to the amount paid. When a transaction holds another withdrawal too, a line says so and links to it.
 
-A fact that #934 could not find reads "Not on record". It is never zero and never left out without a word.
+[`MirWithdrawalDetails`](../../frontend/src/components/budget/MirWithdrawalDetails.tsx) builds this page (#937). "What it was for" and "Who approved it" stand side by side on a wide screen. The title and description of the page name the amount, the pot, the epoch and the approval, and its preview image is the withdrawal card in [OG images](../og-images.md). As for every record without a discussion of its own, there are no comments.
+
+The facts of each withdrawal are in [the record of #934](../implementation/934-mir-withdrawal-details.md). A fact that #934 could not find reads "Not on record". It is never zero and never left out without a word.
 
 ## Stored and live data
 
@@ -214,9 +249,78 @@ A fact that #934 could not find reads "Not on record". It is never zero and neve
 
 The record is a dated research file that a person reviews, like the Amaru agreements. It is not a sync: the history is closed and no job updates it. The lists sort, search and export from records, so they need the amounts there. It says "Read from the chain on" with its date.
 
-If the record and the gateway differ, the gateway is right. #935 adds the check that compares every epoch with `legacyTreasuryRewards`, and #932 compares all totals before launch. The label table has no amounts at all.
+If the record and the gateway differ, the gateway is right. [The check of #935](#how-the-group-is-stored) compares every epoch with `legacyTreasuryRewards`, and #932 compares all totals before launch. The label table has no amounts at all.
 
-[Chain data is read, not synced](remove-chain-sync.md) allows stored chain data for the treasury contracts only, and says that nothing else may use that exception. So the record needs decision 3 first, and #935 then adds this second exception to that document and to `CLAUDE.md`.
+[Chain data is read, not synced](remove-chain-sync.md) allows stored chain data for the treasury contracts only, and says that nothing else may use that exception. The record is the second exception. #935 adds it to that document and to `CLAUDE.md`, and must not be merged before decision 3 is approved.
+
+### The label table
+
+`treasury_payment_labels` (#924) has one row for each entry in each file that names it.
+
+| Column | What it holds |
+| --- | --- |
+| `network`, `entry_id` | The payment. `pot`, `epoch` and `kind` are worked out from the ID, so they cannot disagree with it |
+| `purpose`, `catalyst_funds`, `entity_id` | What it was for. A row without a purpose names no fund and no entity |
+| `sources`, `read_on` | Each source link with what it supports, and the day it was read |
+| `reviewer`, `reviewed_on`, `confirmed` | Who checked it and when. `confirmed` is true only with a reviewer, and the table refuses a reviewer without a source, and a source without an https link and what it supports |
+| `file`, `loaded_at` | The dated file that the row came from |
+
+- **Correct or confirm a label** with a new dated file in `backend/src/treasury-matches/data/` and a migration that calls `loadPaymentLabels`. The file lists only the entries that change. A file that was already loaded cannot change: loading it again adds nothing, and loading it with other content fails. A test holds the hash of the first file, because an edit to it would never reach a database that has already loaded it.
+- **History:** rows are never changed or removed. The newest row of an entry is its label, so a later file can also take a review back.
+- **Reading:** `readPaymentLabels` takes the entry IDs that the gateway returned. It returns confirmed labels only. It logs a label for any other payment and leaves it out.
+- **October 2021** has sources and no purpose. Its report link is returned once a reviewer has checked it, like any other label.
+- An open question stays in the file and is not stored.
+
+### The gateway route
+
+infrastructure #135 did not name its route or fields, so #925 reads this shape. #135 has to return it, or #925 has to change.
+
+`GET /api/v2/governance/treasury/mir-batches`, in the standard envelope with `history: "verified"`. `data` has every batch in one answer, without pages, and is an empty list on a network without such payments. Amounts are lovelace in text.
+
+| Field | What it holds |
+| --- | --- |
+| `epoch`, `pot` | The batch. `pot` is `treasury` or `reserves` |
+| `certified`, `paid`, `recipients` | The whole batch. We do not read `certified` yet |
+| `large_payments` | Each payment of one million ada or more: `stake_address`, `amount` and `transactions` |
+| `small_payments` | All other payments together: `recipients`, `amount` and `transactions`, or `null` when there are none. No addresses |
+
+A transaction is `{ "tx_hash", "at" }`, with the time in UTC. It is in both parts when it holds both kinds of payment. `large_payments` and `small_payments` must add up to `paid` and `recipients`. If they do not, or a batch comes twice, we refuse the whole answer. On Mainnet we also refuse an answer that has no batch from one of the pots, because an empty pot would show as zero.
+
+### Our API route
+
+`GET /analytics/treasury-before-governance` (#925) takes no parameters. It returns `source`, `treasury` and `reserves`. Each pot has its `paid`, its number of `payments` and its `entries`, newest first. No field has the sum of the pots.
+
+- An entry has `id`, `epoch`, `kind`, `test`, `firstPaidAt`, `lastPaidAt`, `paid`, `recipients`, `wallets` and `transactions`. The first and last date are those of its transactions.
+- `wallets` is filled only for the nine transfers and October 2021. Other addresses are dropped before the answer is cached.
+- `purposeConfirmed`, `purpose`, `catalystFunds`, `entity`, `sources` and `sourcesReadOn` come from a confirmed label. Without one they are `false`, `null` or empty. October 2021 has `sources` and no purpose once its label is checked. The name of the reviewer is not sent.
+- The test of epoch 297 has `test: true` and is not in `paid` or `payments`.
+- An answer of the gateway is kept for one hour, because this history is closed. Labels are read on every request. A failure of the gateway gives 503 and is not kept, by us or by a browser.
+
+### The payments of one address
+
+`GET /voters/:stakeKey/payments-before-governance` (#929) returns `source` and `payments`, newest first, for one stake address of the network. It takes bech32, or the hex that a wallet reports. Anything else is a 400.
+
+- It reads `GET /api/v2/governance/stake/{stake_address}/mir-payments` (infrastructure #135), which has one item for each epoch and pot with `epoch`, `pot`, `certified`, `paid` and `transactions`. We do not read `certified`.
+- A payment has the `id` of its entry, `pot`, `epoch`, `test`, `firstPaidAt`, `lastPaidAt` and `paid`, and the same label fields as an entry. The ID follows the rules of [What one entry is](#what-one-entry-is): a treasury payment of one million ada or more belongs to the transfer of its epoch, and a smaller one to the round.
+- There is no total, and no way to list or search addresses. An address without payments has an empty list.
+- The answer of the gateway is kept for five minutes, as for every other read of one address. It does not name the address. A failure gives 503 and is not kept.
+
+The overview of a stake address shows the list under its delegation history, as "Payments before governance". While it loads, and when the list is empty, nothing shows. When the gateway cannot answer, the section has an error with "Try again", because we do not know whether the address was paid. The Impact tab does not read these payments.
+
+### Transfers and Catalyst funds
+
+`GET /analytics/treasury-before-governance/catalyst-transfers` (#928) returns `transfers` and `funds`. It is small, so that a page with one Catalyst award does not load every entry.
+
+- A transfer is a treasury entry of the kind transfer whose confirmed label names at least one fund. It has `id`, `firstPaidAt`, `paid`, `transactions` and `funds`. `paid` is the whole transfer.
+- Rounds and reserve entries are left out, although a label can name a fund for them. They paid voters, not the projects of that fund.
+- A fund has its number and its `entities`: those with a funded proposal in the [saved Catalyst proposals](914-saved-catalyst-awards.md), by name.
+- A failure of the gateway gives 503, as above.
+
+Where it shows:
+
+- **Catalyst panel** (profile, governance action and voting center): "Where the money came from" lists each fund that funded one of the proposals, with the whole amount, the date and the transaction. A transfer for two funds is on both lines, each naming the other. A note says that the amount is not what the entity received and is in no total. Without a confirmed transfer, or when the request fails, the list is not there and the rest of the panel is the same.
+- **Our page**: a confirmed transfer links to each of its funds on `projectcatalyst.io`, and a button for each fund lists the entities funded in it. If the entities cannot be read, only the fund links show.
+- **Page of a withdrawal** (#937): the same links and buttons, under "What it was for".
 
 ## Boards
 
@@ -268,7 +372,7 @@ The boards have a plain header. The real page uses the site's shared header and 
 
 ## Changes to later tickets
 
-- **infrastructure #135**: return the transactions, amount and recipients of the small payments apart from the large ones.
+- **infrastructure #135**: return the transactions, amount and recipients of the small payments apart from the large ones, in the shape of [the gateway route](#the-gateway-route).
 - **#924**: the key of a label is the entry ID, not an epoch, pot and transaction. A label is confirmed only when `checkedBy` and `checkedAt` are filled in; `sourced` in the file of #923 is not enough. `openQuestion` is not loaded.
 - **#925**: make entries from batches, drop the wallets of reserve payments outside epoch 298, and never send unconfirmed text.
 - **#934**: "every transaction belongs to one withdrawal only" becomes "every payment". In epoch 278 a transaction belongs to two. Tie each payment to its certificates.

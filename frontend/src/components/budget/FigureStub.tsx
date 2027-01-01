@@ -39,6 +39,11 @@ const stubText = {
     name: 'notAwardedName',
     explanation: 'notAwardedExplanation',
   },
+  'not-applicable': {
+    badge: 'notApplicable',
+    name: 'notApplicableName',
+    explanation: 'notApplicableExplanation',
+  },
 } as const;
 
 export function FigureStub(props: FigureStubProps) {
@@ -88,7 +93,11 @@ export function FigureStub(props: FigureStubProps) {
       <Badge
         kind="neutral"
         outlined
-        mark={props.state === 'not-awarded' ? 'dash' : 'ring'}
+        mark={
+          props.state === 'not-awarded' || props.state === 'not-applicable'
+            ? 'dash'
+            : 'ring'
+        }
       >
         {t(text.badge)}
       </Badge>

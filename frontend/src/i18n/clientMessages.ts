@@ -72,6 +72,8 @@ export const proposalDetailNamespaces = [
   'agreements',
   'memberRequests',
   'mandateAction',
+  'mirWithdrawal',
+  'earlyTreasury',
   'proposalCards',
   'proposalDecision',
   'proposalDetail',

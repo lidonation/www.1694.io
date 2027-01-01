@@ -35,6 +35,7 @@ import {
   MERGE_ENTRY_SQL,
   MERGE_GROUPS_SQL,
   MERGE_MOVES_SQL,
+  MERGE_NETWORK_SQL,
   MERGE_PROPOSALS_SQL,
   MERGE_RECOUNT_SQL,
   MERGE_SUPERSEDE_CHANGES_SQL,
@@ -230,7 +231,8 @@ export class EntityMergeService {
         [goes.id, stays.id, record.id],
       );
       const ids = [goes.id, stays.id];
-      for (const sql of MERGE_TIES_SQL) await m.query(sql, ids);
+      for (const sql of [...MERGE_TIES_SQL, ...MERGE_NETWORK_SQL])
+        await m.query(sql, ids);
       const endedClaims = await m.query<{ id: string }[]>(
         MERGE_END_DUPLICATE_MANAGERS_SQL,
         [...ids, `Merged: this account already manages ${stays.name}`],

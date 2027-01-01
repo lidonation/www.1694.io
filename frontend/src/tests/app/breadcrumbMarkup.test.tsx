@@ -24,6 +24,7 @@ import proposalList from '../../../cypress/fixtures/cycle-proposal-list.json';
 import proposal from '../../../cypress/fixtures/proposal-detail.json';
 import publicSeo from '../../../cypress/fixtures/publicSeo.json';
 import AboutDrepsPage from '@/app/[locale]/dreps/page';
+import EarlyTreasuryRoute from '@/app/[locale]/analytics/treasury-before-governance/page';
 import AgentsRoute from '@/app/[locale]/learn/ai-agents/page';
 import ApiRoute from '@/app/[locale]/learn/api/page';
 import ActionPage from '@/app/[locale]/cardano-governance-actions/[id]/detail';
@@ -460,6 +461,12 @@ const pages: Record<
     path: '/dreps',
     depth: 3,
     page: () => AboutDrepsPage({ params: at('de') }),
+  },
+  'treasury payments before governance': {
+    locale: 'en',
+    path: '/analytics/treasury-before-governance',
+    depth: 3,
+    page: () => EarlyTreasuryRoute({ params: at('en') }),
   },
   'AI agents': {
     locale: 'en',

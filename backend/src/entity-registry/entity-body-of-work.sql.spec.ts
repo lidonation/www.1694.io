@@ -25,7 +25,7 @@ import { EntityWorkRecords1798452000000 } from '../migrations/1798452000000-Enti
 import { EntityWorkNotFound1798583000000 } from '../migrations/1798583000000-EntityWorkNotFound';
 import { GithubRepositories1798509600000 } from '../migrations/1798509600000-GithubRepositories';
 import { AppLeaderboard1798570800000 } from '../migrations/1798570800000-AppLeaderboard';
-import { upstreamProposalSchema } from './catalyst-proposals.contract';
+import { upstreamProposalSchema } from '../catalyst/shared/upstream';
 import type { CatalystProposalsService } from './catalyst-proposals.service';
 import { EntityAwardsService } from './entity-awards.service';
 import type { EntityBodyOfWork } from './entity-body-of-work.contract';
@@ -95,7 +95,13 @@ describe.skipIf(!url)("an entity's body of work (PostgreSQL)", () => {
       Promise.resolve([{ address: 'stake1u', amountLovelace: '5000000' }]),
     epochBounds: () => Promise.resolve(new Map()),
   };
-  const catalyst = { readRows: vi.fn() };
+  const catalyst = { known: vi.fn() };
+  const saveCatalyst = (readAt: string) =>
+    catalyst.known.mockImplementation((slugs: string[]) =>
+      Promise.resolve(
+        new Map(slugs.map((slug) => [slug, { rows: [catalystRow], readAt }])),
+      ),
+    );
   const service = () => {
     const config = new ConfigService({ CARDANO_NETWORK: 'mainnet' });
     return new EntityBodyOfWorkService(
@@ -220,7 +226,7 @@ describe.skipIf(!url)("an entity's body of work (PostgreSQL)", () => {
   });
   beforeEach(async () => {
     vi.useFakeTimers({ now: NOW, toFake: ['Date'] });
-    catalyst.readRows.mockResolvedValue({ rows: [catalystRow], readAt: TODAY });
+    saveCatalyst(TODAY);
     await db.query(`
       TRUNCATE entity_work_items,github_repositories,app_leaderboard_snapshots CASCADE;
       DELETE FROM entity_governance_actions WHERE entity_id='ent_txpipe';
@@ -516,7 +522,7 @@ describe.skipIf(!url)("an entity's body of work (PostgreSQL)", () => {
         `INSERT INTO app_leaderboard_snapshots VALUES($1,'2026-12-20','cardano.org',$2)`,
         [days, readAt],
       );
-    catalyst.readRows.mockResolvedValue({ rows: [catalystRow], readAt: old });
+    saveCatalyst(old);
     const { sources, apps } = await read();
     expect(sources.github).toMatchObject({ readAt: old, outOfDate: true });
     expect(sources.leaderboard).toEqual({

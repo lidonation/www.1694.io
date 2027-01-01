@@ -112,6 +112,15 @@ export type CycleSummary = CycleSummaryBase &
         };
       }
     | {
+        /** What one pot paid before governance. The reserves are never added to the treasury. */
+        kind: 'historical-record';
+        cards: {
+          pot: 'treasury' | 'reserves';
+          paid: CycleFigure<Lovelace>;
+          withdrawals: CycleFigure<number>;
+        };
+      }
+    | {
         kind: 'lump-sum';
         cards: {
           lumpSum: {

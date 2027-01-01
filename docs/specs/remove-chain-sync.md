@@ -26,10 +26,17 @@ funding-cycle proposal lists and future Ekklesia support
 (<https://github.com/lerna-labs/ekklesia-docs>). This spec adds no new
 off-chain sync.
 
-**One exception: treasury contracts.** Added 2026-12-27 by #864. The tables in
+**First exception: treasury contracts.** Added 2026-12-27 by #864. The tables in
 [On-chain treasury tracking](864-treasury-tracking.md#storing-chain-data) keep the
 transactions of the funded treasury contracts, because their figures need the
 whole history and a check against it. Nothing else may use this exception.
+
+**Second exception: MIR withdrawals.** Added 2026-12-31 by #935. The group
+`mir-withdrawals` keeps the amounts, dates and transactions of the payments made with
+MIR certificates, as [its spec](922-treasury-before-governance.md#stored-and-live-data)
+says. That history ended in September 2024, so the record is a reviewed file and no job
+updates it. If it and the gateway differ, the gateway is right. Nothing else may use
+this exception either.
 
 ## Requirements
 

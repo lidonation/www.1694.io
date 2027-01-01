@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { missingFigure } from './missingFigure';
 import { trackedProjectFields, trackingFields } from './treasuryTracking';
 import { governanceTally } from '@/services/governanceTally.schema';
 
@@ -13,10 +14,6 @@ export const proposalSource = z.object({
   url: z.string(),
   readAt: readDate,
 });
-const missing = z.object({
-  availability: z.enum(['not published', 'not imported', 'not awarded']),
-  reason: z.string(),
-});
 export const proposalFigure = z.union([
   z.object({
     availability: z.enum(['measured', 'reported']),
@@ -25,7 +22,7 @@ export const proposalFigure = z.union([
     source: proposalSource.optional(),
     note: z.string().optional(),
   }),
-  missing,
+  missingFigure,
 ]);
 const point = z.object({
   epoch: z.number().int().nonnegative().nullish(),
@@ -73,7 +70,7 @@ const actionField = z.unknown().transform((value) => {
   if (parsed.success)
     return { availability: 'imported' as const, action: parsed.data };
   // `unavailable`: the gateway could not read the action just now; keep its id.
-  const unavailable = missing
+  const unavailable = missingFigure
     .extend({
       availability: z.enum(['not published', 'not imported', 'unavailable']),
       id: z.string(),
@@ -152,7 +149,7 @@ export const proposalOnchainSchema = z.object({
     .catch(undefined),
   returned: z
     .union([
-      missing,
+      missingFigure,
       proposalFigure.and(z.object({ scanned: z.string() })),
       z.object({
         availability: z.literal('not attributable'),
@@ -186,11 +183,17 @@ export const onchainSections = [
   'awardedDistributed',
   'returnedTreasury',
 ] as const;
-/** An agreement lists its own payments, so its page adds only the steps and the return. */
-export const proposalOnchainSections = (record: {
+/**
+ * An agreement lists its own payments, so its page adds only the steps and the return. A MIR
+ * withdrawal had no action, vote or vendor, so only its steps apply.
+ */
+export function proposalOnchainSections(record: {
   agreement?: unknown;
-}): readonly (typeof onchainSections)[number][] =>
-  record.agreement ? ['fundingSteps', 'returnedTreasury'] : onchainSections;
+}): readonly (typeof onchainSections)[number][] {
+  return record.agreement
+    ? ['fundingSteps', 'returnedTreasury']
+    : onchainSections;
+}
 export const isOnchainProposal = (
   record: { action?: boolean; kind: string } | null | undefined,
 ) =>

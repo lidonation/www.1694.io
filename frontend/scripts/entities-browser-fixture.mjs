@@ -1,3 +1,4 @@
+import { createEntityNetwork } from './entity-network-fixture.mjs';
 import { entityProfileData } from './entity-profile-data.mjs';
 
 const kinds = [
@@ -80,6 +81,10 @@ export function createEntitiesBrowserFixture() {
         return json(200, { slug: entityProfile.slug, redirected: true });
       if (url.pathname === '/entities/broken')
         return json(503, { error: 'fixture unavailable' });
+      if (url.pathname === '/entities/network')
+        return failed
+          ? json(503, { error: 'fixture unavailable' })
+          : json(200, createEntityNetwork());
       if (/^\/entities\/[^/]+$/.test(url.pathname))
         return json(404, { message: 'Not found' });
     }

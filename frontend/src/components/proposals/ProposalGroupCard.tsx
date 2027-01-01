@@ -10,7 +10,9 @@ import { Button } from '@/components/ui/Button';
 import { ExternalLink } from '@/components/ui/ExternalLink';
 import { Badge } from '@/components/ui/Badge';
 import { SelectButton } from '@/components/ui/SelectButton';
+import { EarlyTreasuryLink } from '@/components/budget/EarlyTreasuryLink';
 import { cycleOptions } from '@/lib/cycleOptions';
+import { isPaymentRecord } from '@/lib/proposalScope';
 import {
   Popover,
   PopoverTrigger,
@@ -54,6 +56,7 @@ export function ProposalGroupCard({
     .map((source) => source.readAt)
     .sort()
     .at(-1);
+  const paymentRecord = isPaymentRecord(group.mechanism.kind);
   const state =
     cycle?.state ?? group.cycles.find((c) => c.slug === cycleSlug)?.state;
   return (
@@ -64,6 +67,7 @@ export function ProposalGroupCard({
     >
       <GroupCardIdentity
         logo={group.logo}
+        ownerless={paymentRecord}
         name={group.name}
         kindLabel={
           copy(group.slug, 'kindLabel', group.kindLabel) ?? group.kindLabel
@@ -75,6 +79,7 @@ export function ProposalGroupCard({
           <p className="type-body text-text-secondary">
             {copy(group.slug, 'description', group.description)}
           </p>
+          {paymentRecord && <EarlyTreasuryLink />}
           {related && relatedLink && (
             <p>
               <ExternalLink
@@ -132,7 +137,9 @@ export function ProposalGroupCard({
           <p className="type-body">
             {snapshotPending && state === 'closed'
               ? t('snapshotPending')
-              : t(`meaning.${cycle.state}`, { cycle: cycle.label })}
+              : t(paymentRecord ? 'recordMeaning' : `meaning.${cycle.state}`, {
+                  cycle: cycle.label,
+                })}
           </p>
           <p className="type-body-small text-text-secondary">
             {t('dates', { start: cycle.startDate, end: cycle.endDate })} ·{' '}

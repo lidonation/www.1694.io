@@ -1,6 +1,8 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import { useProposalTranslations } from '@/hooks/useProposalTranslations';
+import { useProposalFilters } from '@/hooks/useProposalFilters';
+import { isPaymentRecord } from '@/lib/proposalScope';
 import { useDebouncedCallback } from 'use-debounce';
 import {
   Popover,
@@ -16,7 +18,6 @@ import { FilterChip } from '@/components/ui/FilterChip';
 import { FilterSheet } from './FilterSheet';
 import {
   filterValues,
-  proposalFilters,
   proposalSorts,
   type FundingToolbarGroup,
   type ProposalFilter,
@@ -62,12 +63,7 @@ function FilterFields({ filters, query, write }: Choices) {
 
 export function ProposalFilterRail({ group, query, write }: Props) {
   const t = useProposalTranslations();
-  const filters = proposalFilters(
-    group,
-    t('onchain'),
-    t('linked'),
-    t('unlinked'),
-  );
+  const filters = useProposalFilters(group);
   return (
     <aside
       aria-label={t('filters')}
@@ -87,12 +83,15 @@ export function ProposalToolbar({
   externalSearch,
 }: Props) {
   const t = useProposalTranslations();
-  const filters = proposalFilters(
-    group,
-    t('onchain'),
-    t('linked'),
-    t('unlinked'),
-  );
+  const filters = useProposalFilters(group);
+  const paymentRecord = isPaymentRecord(group?.mechanism.kind);
+  const sorts = proposalSorts(group);
+  const sortLabel = (sort: string) => {
+    if (paymentRecord && sort === 'updatedAt') return t('sorts.paidOn');
+    if (paymentRecord && sort === 'budget') return t('sorts.paidAmount');
+    return t(`sorts.${sort}` as 'sorts.updatedAt');
+  };
+  const searchLabel = t(paymentRecord ? 'searchWithdrawals' : 'search');
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(query);
   const [draft, setDraft] = useState(externalSearch.query);
@@ -126,7 +125,7 @@ export function ProposalToolbar({
     >
       <form
         role="search"
-        aria-label={t('search')}
+        aria-label={searchLabel}
         className="shell:flex-1 shell:basis-0 min-w-0 basis-full"
         onSubmit={(event) => {
           event.preventDefault();
@@ -137,8 +136,12 @@ export function ProposalToolbar({
         }}
       >
         <SearchField
-          label={t('search')}
-          placeholder={t('searchPlaceholder')}
+          label={searchLabel}
+          placeholder={t(
+            paymentRecord
+              ? 'searchWithdrawalsPlaceholder'
+              : 'searchPlaceholder',
+          )}
           name="search"
           maxLength={1000}
           value={draft}
@@ -193,16 +196,13 @@ export function ProposalToolbar({
       <SelectButton
         label={t('sort')}
         showLabel
-        options={proposalSorts(group).flatMap((sort) =>
+        options={sorts.flatMap((sort) =>
           ['desc', 'asc'].map((order) => ({
             value: `${sort}-${order}`,
-            label:
-              t(`sorts.${sort}` as 'sorts.updatedAt') +
-              ' · ' +
-              t(order as 'asc' | 'desc'),
+            label: sortLabel(sort) + ' · ' + t(order as 'asc' | 'desc'),
           })),
         )}
-        value={`${query.sort ?? 'updatedAt'}-${query.order ?? 'desc'}`}
+        value={`${sorts.includes(query.sort) ? query.sort : 'updatedAt'}-${query.order ?? 'desc'}`}
         onValueChange={(value) => {
           const [sort, order] = value.split('-');
           write({ sort, order });

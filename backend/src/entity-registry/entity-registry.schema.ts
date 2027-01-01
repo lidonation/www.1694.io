@@ -2,12 +2,12 @@ import { z } from 'zod';
 
 const text = z.string().trim().min(1).max(20000);
 export const entitySlugSchema = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
-const entityId = z.string().regex(/^ent_[a-z0-9]+(?:[_-][a-z0-9]+)*$/);
+export const entityId = z.string().regex(/^ent_[a-z0-9]+(?:[_-][a-z0-9]+)*$/);
 const date = z.iso.date();
 export const entityNetworkSchema = z.enum(['mainnet', 'preview', 'preprod']);
 const network = entityNetworkSchema;
 const slug = entitySlugSchema;
-const httpUrl = z
+export const httpUrl = z
   .string()
   .url()
   .refine((v) => /^https?:\/\//.test(v), 'HTTP(S) URL required');
@@ -63,6 +63,32 @@ const sourced = {
   evidence: text,
 };
 const tie = { network, ...sourced };
+/** A record about who works with whom names a source that a reader can open. */
+export const linkedSource = {
+  ...sourced,
+  evidence: text.regex(/https?:\/\/\S/, 'Evidence needs a web address'),
+};
+export const period = {
+  startedOn: date.optional(),
+  endedOn: date.optional(),
+};
+export const inOrder = (p: { startedOn?: string; endedOn?: string }) =>
+  !(p.startedOn && p.endedOn && p.endedOn < p.startedOn);
+export const OUT_OF_ORDER = 'It ends before it starts';
+export const refuseDuplicates =
+  (ctx: z.RefinementCtx) => (values: string[], name: string) => {
+    if (new Set(values).size !== values.length)
+      ctx.addIssue({ code: 'custom', message: `Duplicate ${name}` });
+  };
+/** The entity is the `kind` of the entity in `of`. */
+const relationship = z
+  .strictObject({
+    kind: z.enum(['investor', 'subcontractor', 'parent', 'member']),
+    of: entityId,
+    ...period,
+    ...linkedSource,
+  })
+  .refine(inOrder, OUT_OF_ORDER);
 /** Administering a withdrawal is not receiving it; only a recipient tie carries money. */
 export const entityTieRoleSchema = z.enum(['recipient', 'administrator']);
 const ACTION_REF = /^[a-f0-9]{64}#(?:0|[1-9][0-9]*)$/;
@@ -293,6 +319,8 @@ export const PUBLIC_RECORD_LOGO_ENTITIES = [
   'ent_cyber_castellum',
   'ent_open_the_lead',
 ];
+/** Addresses under `/entities` that are not an entity's. */
+const RESERVED_SLUGS = ['network'];
 export const entityCatalogueSchema = z
   .strictObject({
     version: text,
@@ -319,15 +347,13 @@ export const entityCatalogueSchema = z
           work: z.array(work).optional(),
           /** We looked and found no work of this type. Absent means that nobody has looked. */
           nothingFound: z.array(nothingFound).optional(),
+          relationships: z.array(relationship).optional(),
         }),
       )
       .min(1),
   })
   .superRefine((c, ctx) => {
-    const unique = (values: string[], name: string) => {
-      if (new Set(values).size !== values.length)
-        ctx.addIssue({ code: 'custom', message: `Duplicate ${name}` });
-    };
+    const unique = refuseDuplicates(ctx);
     unique(
       c.entities.map((e) => e.id),
       'entity id',
@@ -336,7 +362,25 @@ export const entityCatalogueSchema = z
       c.entities.map((e) => e.slug),
       'slug',
     );
+    unique(
+      c.entities.flatMap((e) =>
+        (e.relationships ?? []).map((r) =>
+          JSON.stringify([r.kind, ...[e.id, r.of].sort()]),
+        ),
+      ),
+      'relationship',
+    );
     for (const e of c.entities) {
+      if (RESERVED_SLUGS.includes(e.slug))
+        ctx.addIssue({
+          code: 'custom',
+          message: `${e.slug} is an address of the site, not of an entity`,
+        });
+      if (e.relationships?.some((r) => r.of === e.id))
+        ctx.addIssue({
+          code: 'custom',
+          message: `${e.slug} is related to itself`,
+        });
       unique(
         e.details.map((d) => d.field),
         `${e.slug} detail`,

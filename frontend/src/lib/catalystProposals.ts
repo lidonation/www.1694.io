@@ -96,7 +96,7 @@ export const catalystProposalsSchema = z.preprocess(
         .default([]),
     }),
     proposals: z.array(proposal),
-    readAt: z.string(),
+    readAt: z.iso.datetime({ offset: true }),
   }),
 );
 export type CatalystProposals = z.infer<typeof catalystProposalsSchema>;
@@ -105,6 +105,23 @@ export type CatalystProposalsResult =
   | { status: 'found'; value: CatalystProposals }
   | { status: 'none' }
   | { status: 'failed' };
+
+/** The name Project Catalyst uses, in every language. */
+export const catalystFundName = (fund: number) => `Fund ${fund}`;
+
+/** The numbers of the funds that funded these proposals, newest first. */
+export const fundedCatalystFunds = (
+  proposals: readonly Pick<CatalystProposal, 'fund' | 'fundingStatus'>[],
+): number[] =>
+  [
+    ...new Set(
+      proposals
+        .filter(({ fundingStatus }) => fundingStatus === 'funded')
+        .map(({ fund }) => Number(/^Fund (\d+)$/.exec(fund)?.[1] ?? 0)),
+    ),
+  ]
+    .filter((fund) => fund > 0)
+    .sort((a, b) => b - a);
 
 export const catalystFilters = [
   'all',
@@ -143,7 +160,6 @@ export function catalystFilterCount(
   }[filter];
 }
 
-/** Catalyst Explorer is read live through the API; a slow upstream gets a longer bound than other reads. */
 export async function getCatalystProposals(
   slug: string,
 ): Promise<CatalystProposalsResult> {

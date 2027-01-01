@@ -8039,7 +8039,7 @@
                 "type": "null"
               }
             ],
-            "description": "What was paid out so far. Null when it is not published, and for a treasury withdrawal: its payments are not in this API yet."
+            "description": "What was paid out so far. Null when it is not published, and for a treasury withdrawal: its payments are not in this API yet. Also null for a MIR withdrawal, made before governance: its amounts are not in this API yet."
           },
           "governanceActionId": {
             "description": "CIP-129 ID of the governance action that carries it on chain.",
@@ -8182,7 +8182,7 @@
                 "type": "null"
               }
             ],
-            "description": "What was paid out so far. Null when it is not published, and for a treasury withdrawal: its payments are not in this API yet."
+            "description": "What was paid out so far. Null when it is not published, and for a treasury withdrawal: its payments are not in this API yet. Also null for a MIR withdrawal, made before governance: its amounts are not in this API yet."
           },
           "governanceActionId": {
             "description": "CIP-129 ID of the governance action that carries it on chain.",
@@ -9382,7 +9382,7 @@
           },
           "round": {
             "type": "string",
-            "description": "`vote`: the group or the DReps vote on proposals. `grant`: a committee decides. More can be added."
+            "description": "`vote`: the group or the DReps vote on proposals. `grant`: a committee decides. `record`: closed history, without a vote. More can be added."
           },
           "state": {
             "type": "string",
@@ -9518,7 +9518,7 @@
           },
           "round": {
             "type": "string",
-            "description": "`vote`: the group or the DReps vote on proposals. `grant`: a committee decides. More can be added."
+            "description": "`vote`: the group or the DReps vote on proposals. `grant`: a committee decides. `record`: closed history, without a vote. More can be added."
           },
           "state": {
             "type": "string",
@@ -9574,13 +9574,14 @@
               "lump-sum",
               "not-applicable"
             ],
-            "description": "`per-proposal`: the treasury pays for each proposal. `lump-sum`: the treasury pays the group, which funds others. `not-applicable`: it runs no funding process."
+            "description": "`per-proposal`: the treasury pays for each proposal. `lump-sum`: the treasury pays the group, which funds others. `not-applicable`: it runs no funding process, or is a historical record."
           },
           "description": {
             "type": "string"
           },
           "website": {
-            "type": "string"
+            "type": "string",
+            "description": "Empty for a historical record, which is no organisation."
           },
           "entity": {
             "description": "Slug of the entity that runs it. Null when none is linked.",
@@ -9684,13 +9685,14 @@
               "lump-sum",
               "not-applicable"
             ],
-            "description": "`per-proposal`: the treasury pays for each proposal. `lump-sum`: the treasury pays the group, which funds others. `not-applicable`: it runs no funding process."
+            "description": "`per-proposal`: the treasury pays for each proposal. `lump-sum`: the treasury pays the group, which funds others. `not-applicable`: it runs no funding process, or is a historical record."
           },
           "description": {
             "type": "string"
           },
           "website": {
-            "type": "string"
+            "type": "string",
+            "description": "Empty for a historical record, which is no organisation."
           },
           "entity": {
             "description": "Slug of the entity that runs it. Null when none is linked.",

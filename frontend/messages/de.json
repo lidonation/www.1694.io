@@ -2034,7 +2034,16 @@
     "handleRules": "Ein ADA Handle besteht nach einem $-Zeichen aus 1 bis 15 Kleinbuchstaben, Ziffern, Bindestrichen, Unterstrichen oder Punkten.",
     "handleLookupFailed": "Handle konnte nicht nachgeschlagen werden",
     "handleLookupFailedBody": "Der ADA-Handle-Dienst hat nicht geantwortet, daher wissen wir nicht, welche Adresse diesen Handle hält. Versuchen Sie es gleich noch einmal.",
-    "searchDReps": "DReps suchen"
+    "searchDReps": "DReps suchen",
+    "earlyPayments": {
+      "title": "Zahlungen vor der Governance",
+      "body": "Diese Zahlungen gingen als Belohnungen an diese Adresse, bevor DReps über die Treasury abstimmen konnten. Es waren keine von DReps genehmigten Auszahlungen aus der Treasury, und sie zählen nicht zu den Wirkungszahlen dieser Adresse.",
+      "pot": "Bezahlt aus",
+      "treasury": "Cardano-Treasury",
+      "reserves": "Reserven",
+      "failed": "Zahlungen konnten nicht geprüft werden",
+      "failedBody": "Das Cardano-Gateway hat nicht geantwortet. Deshalb wissen wir nicht, ob diese Adresse vor der Governance Zahlungen erhalten hat."
+    }
   },
   "profileStates": {
     "loadingChain": "Blockchain-Identität und Kennzahlen werden geladen",
@@ -3789,6 +3798,9 @@
     "notAwarded": "Keine Bewilligung auf der Chain",
     "notAwardedName": "{metric}: keine Bewilligung auf der Chain",
     "notAwardedExplanation": "Keine Auszahlung aus der Treasury finanziert diesen Vorschlag.",
+    "notApplicable": "Nicht zutreffend",
+    "notApplicableName": "{metric}: nicht zutreffend",
+    "notApplicableExplanation": "Diese Angabe trifft auf diesen Eintrag nicht zu.",
     "linkWallet": "Wallet der Organisation verknüpfen",
     "claimToPublish": "Sind Sie {name}? Beanspruchen Sie dieses Profil, um die Zahl zu veröffentlichen",
     "linkForTransparency": "Für Transparenz ein Wallet verknüpfen",
@@ -3859,7 +3871,13 @@
     "action": "Treasury-Aktion",
     "awardedSentence": "{awarded} bewilligt.",
     "unavailableTitle": "Übersicht nicht verfügbar",
-    "unavailableBody": "Die Quelle der Übersicht konnte nicht geladen werden. Die Vorschlagsdaten bleiben verfügbar."
+    "unavailableBody": "Die Quelle der Übersicht konnte nicht geladen werden. Die Vorschlagsdaten bleiben verfügbar.",
+    "withdrawnAmount": "Ausgezahlter Betrag",
+    "paidFromReserves": "Aus den Reserven bezahlt",
+    "notInTreasury": "Die Reserven sind ein eigener Topf. Dieser Betrag ist in keiner Treasury-Summe enthalten.",
+    "withdrawals": "Auszahlungen",
+    "testNotCounted": "Eine Testzahlung ist aufgeführt, aber nicht mitgezählt.",
+    "earlyTreasury": "Treasury-Zahlungen vor der Governance"
   },
   "pulse": {
     "treasuryDonation": "Spende an die Schatzkammer",
@@ -4010,7 +4028,9 @@
     "unavailableBody": "Der Gruppeneintrag konnte nicht geladen werden. Bitte neu laden und erneut versuchen.",
     "closeSources": "Quellen schließen",
     "incompatibleSort": "Die Sortierung nur nach Umfrage wurde entfernt, da diese Gruppe keine DRep-Umfrage verwendet.",
-    "snapshotPending": "Der Snapshot der Stimmkraft wurde noch nicht erfasst. Die endgültigen Anteile stehen noch aus."
+    "snapshotPending": "Der Snapshot der Stimmkraft wurde noch nicht erfasst. Die endgültigen Anteile stehen noch aus.",
+    "sortRemoved": "Die Sortierung wurde entfernt, da diese Gruppe nur nach Datum oder Betrag sortiert werden kann.",
+    "recordMeaning": "{cycle} ist abgeschlossen und die Aufzeichnung ist endgültig."
   },
   "proposalToolbar": {
     "upstreamLastRead": "Stündlich von Intersect aktualisiert. Zuletzt gelesen: <date></date>.",
@@ -4036,7 +4056,9 @@
       "budget": "Haushalt",
       "conversationRate": "Gesprächsquote",
       "pollYesShare": "Ja-Anteil der Umfrage",
-      "pollResponses": "Umfrageantworten"
+      "pollResponses": "Umfrageantworten",
+      "paidOn": "Zahlungsdatum",
+      "paidAmount": "Gezahlter Betrag"
     },
     "proposals": "Vorschläge",
     "count": "{count, plural, one {# Vorschlag} other {# Vorschläge}}",
@@ -4075,7 +4097,12 @@
     "freshnessUnavailableBody": "Die Aktualität des Zyklus konnte nicht geprüft werden.",
     "groupsUnavailable": "Gruppensteuerung nicht verfügbar",
     "groupsUnavailableBody": "Der Gruppeneintrag konnte nicht geladen werden. Bitte neu laden und erneut versuchen.",
-    "countsRegion": "Zyklusanzahlen und Download"
+    "countsRegion": "Zyklusanzahlen und Download",
+    "searchWithdrawals": "Auszahlungen suchen",
+    "searchWithdrawalsPlaceholder": "Nach Zweck oder Transaktions-ID suchen",
+    "withdrawalCount": "{count, plural, one {# Auszahlung} other {# Auszahlungen}}",
+    "noWithdrawalsMatch": "Keine passenden Auszahlungen",
+    "noWithdrawalsMatchBody": "Keine Auszahlung entspricht der Suche und den angewendeten Filtern."
   },
   "proposalCards": {
     "withdrawn": "Zurückgezogen",
@@ -4127,7 +4154,33 @@
     "proposalRecord": "Vorschlagseintrag",
     "actionIdentity": "{shortId} · {drepShare}",
     "recipientAddress": "Empfänger: {address}",
-    "noProgrammeAwards": "{group} hat keine Bewilligungen veröffentlicht."
+    "noProgrammeAwards": "{group} hat keine Bewilligungen veröffentlicht.",
+    "withdrawal": {
+      "approved": "Durch Genesis-Schlüssel genehmigt, keine Governance-Abstimmung",
+      "commissioned": "Im Auftrag von Input Output",
+      "confirmed": "Zweck bestätigt",
+      "unconfirmed": "Zweck nicht bestätigt",
+      "date": "Datum",
+      "fromReserves": "Aus den Reserven bezahlt. In keiner Treasury-Summe enthalten.",
+      "names": {
+        "transfer": "Überweisung, Epoche {epoch}",
+        "round": "Kleine Zahlungen, Epoche {epoch}",
+        "presale": "Zahlungen an sechs Wallets, Epoche {epoch}"
+      },
+      "noSource": "Keine der von uns geprüften Quellen sagt, wofür diese Zahlungen waren. Kennen Sie eine? Sagen Sie es uns.",
+      "notCounted": "Sie wird nicht mitgezählt.",
+      "note": "Notiz in der Transaktion",
+      "notOnRecord": "Nicht verzeichnet",
+      "pot": "Topf",
+      "treasury": "Cardano-Treasury",
+      "reserves": "Reserven",
+      "recipients": "Empfänger",
+      "report": "Untersuchungsbericht",
+      "sourceRead": "Quelle gelesen am <date></date>",
+      "test": "Testzahlung",
+      "view": "Auszahlung ansehen",
+      "viewName": "Auszahlung ansehen: {title}"
+    }
   },
   "cycleFigures": {
     "chartsTitle": "Diagramme zum Zyklus",
@@ -4647,6 +4700,19 @@
       "decisionTitle": "Entscheidung der Operating Group",
       "decisionHow": "Eine siebenköpfige Operating Group prüft die Empfehlungen; Intersect und die Verwahrstelle setzen sie um.",
       "decisionPassed": "Eine Förderung ist angenommen, wenn mindestens 51 % der Operating Group mit Ja stimmen. Über die Freigabe von Phase 3 stimmt die Gruppe gesondert ab."
+    },
+    "mir-withdrawals": {
+      "kindLabel": "Historische Aufzeichnung",
+      "description": "Zahlungen mit Zertifikaten vom Typ Move Instantaneous Rewards (MIR), bevor DReps abstimmen konnten. Genesis-Schlüssel genehmigten sie, ohne Governance-Abstimmung. Zahlungen aus der Treasury und aus den Reserven werden getrennt aufgeführt.",
+      "decisionTitle": "Durch Genesis-Schlüssel genehmigt, keine Governance-Abstimmung",
+      "decisionHow": "Vor der Governance verließ ada die Treasury oder die Reserven mit einem Zertifikat in einer Transaktion. Die Inhaber der Genesis-Schlüssel signierten es.",
+      "decisionPassed": "Mindestens fünf der sieben Genesis-Schlüssel mussten signieren.",
+      "filter-purpose": "Zweck",
+      "filter-purpose-other": "Anderer bestätigter Zweck",
+      "filter-purpose-not-confirmed": "Zweck nicht bestätigt",
+      "filter-pot": "Topf",
+      "filter-pot-treasury": "Cardano-Treasury",
+      "filter-pot-reserves": "Reserven"
     }
   },
   "analytics": {
@@ -4735,9 +4801,9 @@
       "fromReserves": "Aus den Reserven",
       "fromFees": "Aus Gebühren",
       "donationSeries": "Spenden",
-      "paid": "Bezahlte Auszahlungen",
+      "paid": "Bezahlte Governance-Auszahlungen",
       "unpaid": "Nicht bezahlt",
-      "legacyTreasuryRewards": "Treasury-Belohnungen vor Conway",
+      "legacyTreasuryRewards": "Vor der Governance bezahlt",
       "potTransfers": "Übertragungen per Zertifikat",
       "enactedEpoch": "In der Epoche umgesetzt",
       "runningTotal": "Laufende Summe",
@@ -4763,7 +4829,13 @@
       "showRows": "Alle {count} Spenden anzeigen",
       "noDonations": "Keine Spenden in diesen Epochen.",
       "balanceSentence": "Die Treasury hielt am Ende von Epoche {epoch} {amount}; die Veränderung seit Epoche {from} betrug {change}.",
-      "flowSentence": "In den erfassten Epochen gingen {income} in die Treasury ein und {paid} wurden ausgezahlt. Einnahmen aus Gebühren und Reserven sind abgeleitet; Spenden werden aus dem Ledger gelesen.",
+      "flowSentence": "In den erfassten Epochen gingen {income} in die Treasury ein. Einnahmen aus Gebühren und Reserven sind abgeleitet; Spenden werden aus dem Ledger gelesen. <out></out>",
+      "flowOutBoth": "{paid} wurden als Governance-Auszahlungen bezahlt. {early} wurden vor der Governance aus der Treasury bezahlt.",
+      "flowOutPaid": "{paid} wurden als Governance-Auszahlungen bezahlt.",
+      "flowOutEarly": "{early} wurden vor der Governance aus der Treasury bezahlt.",
+      "flowOutNone": "Es wurde nichts ausgezahlt.",
+      "flowOutUnavailable": "Der ausgezahlte Betrag ist nicht verfügbar.",
+      "changUpgrade": "Chang-Upgrade, {date}",
       "withdrawalsSentence": "Im Zeitraum wurden {count} Auszahlungen über {amount} in Kraft gesetzt. Die laufende Summe seit Beginn der Governance beträgt {running}.",
       "requestedSentence": "Von den beantragten {requested} wurden {enacted} in Kraft gesetzt und {expired} liefen ohne Inkraftsetzung ab.",
       "limitSentence": "{withdrawn} des Limits von {limit} wurden abgehoben; {passed} der {epochs} Epochen des Limits sind vergangen.",
@@ -4797,7 +4869,7 @@
       "d3": "Reserven",
       "d3b": "Noch nicht in Umlauf gebrachtes ada. Die monetäre Expansion überträgt jede Epoche ada aus den Reserven in den Belohnungstopf.",
       "d4": "Aus den Reserven, aus Gebühren",
-      "d4b": "Einnahmen aus Gebühren und Reserven werden aus der Veränderung der Treasury zuzüglich bezahlter Auszahlungen abzüglich Spenden abgeleitet. Zertifikatsübertragungen vor Conway werden getrennt erfasst. Abflüsse zählen nur bezahlte Auszahlungen.",
+      "d4b": "Einnahmen aus Gebühren und Reserven werden aus der Veränderung der Treasury zuzüglich bezahlter Auszahlungen abzüglich Spenden abgeleitet. Zertifikatsübertragungen vor Conway werden getrennt erfasst. Abflüsse zeigen bezahlte Governance-Auszahlungen und, getrennt davon, Zahlungen aus der Treasury vor der Governance.",
       "d5": "Nettoänderungsgrenze",
       "d5b": "Ein per Info-Aktion vereinbartes Limit für Auszahlungen während seiner Epochen. Es ist kein Protokollparameter.",
       "d6": "Spende",
@@ -4816,7 +4888,8 @@
       "contractsCoverageMissing": "Der Anteil des in Kraft gesetzten Geldes, der an diese Verträge ging, ist nicht verfügbar.",
       "contractsNoTotal": "Es gibt keine Summen, solange die Zahlen dieser Verträge nicht verfügbar sind:",
       "d7": "Treasury-Vertrag",
-      "d7b": "Ein Vertrag, der in Kraft gesetzte Auszahlungen erhält und weitergibt. „An Anbieter bezahlt“ ist Geld, das ein Meilenstein freigegeben hat; „Direkt versendet“ ist ohne Meilenstein abgeflossen. „Andere Eingänge“ stammen meist aus einem Tausch und zählen deshalb nicht als erhalten. Übertragungen zwischen diesen Verträgen sind nicht enthalten."
+      "d7b": "Ein Vertrag, der in Kraft gesetzte Auszahlungen erhält und weitergibt. „An Anbieter bezahlt“ ist Geld, das ein Meilenstein freigegeben hat; „Direkt versendet“ ist ohne Meilenstein abgeflossen. „Andere Eingänge“ stammen meist aus einem Tausch und zählen deshalb nicht als erhalten. Übertragungen zwischen diesen Verträgen sind nicht enthalten.",
+      "beforeGovernance": "Zahlungen vor der Governance ansehen"
     },
     "dreps": {
       "population": {
@@ -5154,6 +5227,70 @@
       "readingNone": "Nichts erfasst"
     }
   },
+  "earlyTreasury": {
+    "title": "Treasury-Zahlungen vor der Governance",
+    "lead": "Was die Cardano-Treasury zwischen Januar 2021 und Juli 2024 verlassen hat, bevor DReps darüber abstimmen konnten. Keine dieser Zahlungen war eine Governance-Aktion.",
+    "approval": {
+      "title": "Wie diese Zahlungen genehmigt wurden",
+      "signed": "Sie wurden mit Zertifikaten vom Typ Move Instantaneous Rewards (MIR) ausgeführt. Fünf der sieben Genesis-Schlüssel mussten jedes Zertifikat signieren. Input Output, die Cardano Foundation und EMURGO hielten die Schlüssel. Es gab keine Governance-Abstimmung.",
+      "ended": "Das Chang-Upgrade beendete diese Zertifikate am 1. September 2024. Seitdem ist eine Auszahlung aus der Treasury eine Governance-Aktion, über die DReps und der Verfassungsausschuss abstimmen."
+    },
+    "treasury": "Aus der Treasury bezahlt",
+    "reserves": "Aus den Reserven bezahlt",
+    "reservesBody": "Die Reserven sind ein eigener Topf: ada, das noch nicht ausgegeben wurde. Dieses Geld war nie in der Treasury und ist deshalb nicht Teil der Summe oben.",
+    "notListed": "Wir führen die Personen, die kleine Zahlungen erhalten haben, nicht auf. Über das Cardano-Gateway aus der Chain gelesen.",
+    "loading": "Zahlungen werden geladen…",
+    "empty": "In diesem Netzwerk gibt es keine Zahlungen aus der Zeit vor der Governance.",
+    "error": {
+      "title": "Die Zahlungen konnten nicht geladen werden",
+      "body": "Das Cardano-Gateway hat nicht geantwortet, deshalb werden keine Beträge angezeigt. Die Zahlungen selbst haben sich nicht geändert.",
+      "retry": "Erneut versuchen"
+    },
+    "figures": {
+      "total": "Insgesamt bezahlt",
+      "entries": "{count, plural, one {# Eintrag} other {# Einträge}}",
+      "transfers": "{count, plural, one {# große Überweisung} other {# große Überweisungen}}",
+      "wallets": "{count, plural, one {An # Wallet} other {An # Wallets}}",
+      "small": "Kleine Zahlungen",
+      "rounds": "{payments, plural, one {# Zahlung} other {# Zahlungen}} in {count, plural, one {# Runde} other {# Runden}}",
+      "reservesTotal": "Insgesamt aus den Reserven bezahlt",
+      "test": "Eine Testzahlung in Epoche {epoch} ist nicht mitgezählt"
+    },
+    "columns": {
+      "date": "Datum (UTC)",
+      "purpose": "Wofür",
+      "paid": "Bezahlt",
+      "recipients": "Empfänger",
+      "transactions": "Transaktionen",
+      "source": "Quelle"
+    },
+    "unconfirmed": "Zweck nicht bestätigt",
+    "test": "Testzahlung",
+    "seeReport": "Siehe den Untersuchungsbericht",
+    "report": "Untersuchungsbericht",
+    "commissioned": "Im Auftrag von Input Output",
+    "noSource": "Noch keine Quelle gefunden",
+    "what": {
+      "transfer": "{count, plural, one {Eine Überweisung an ein Wallet} other {Überweisungen an # Wallets}}",
+      "small": "{count, plural, one {Kleine Zahlung an ein Wallet} other {Kleine Zahlungen an # Wallets}}",
+      "payments": "{count, plural, one {Zahlung an ein Wallet} other {Zahlungen an # Wallets}}"
+    },
+    "names": {
+      "transfer": "Überweisung, Epoche {epoch}",
+      "small": "Kleine Zahlungen, Epoche {epoch}",
+      "reserves": "Zahlungen aus den Reserven, Epoche {epoch}"
+    },
+    "transaction": "Transaktion {hash}",
+    "transactionCount": "{count, plural, one {# Transaktion} other {# Transaktionen}}",
+    "transactionsOf": "Transaktionen: {entry}",
+    "alsoIn": "Auch in: <link>{entry}</link>",
+    "catalyst": {
+      "fund": "Fund {fund} auf der Website von Project Catalyst",
+      "entities": "{count, plural, one {# geförderte Organisation} other {# geförderte Organisationen}}",
+      "entitiesOf": "In Project Catalyst Fund {fund} geförderte Organisationen",
+      "entitiesNote": "Nur Organisationen, die auf dieser Website eine Seite haben. Der Fund hat auch andere bezahlt, und der Betrag der Überweisung ist nicht auf sie aufgeteilt."
+    }
+  },
   "entityParts": {
     "status": {
       "unclaimed": "Nicht beansprucht",
@@ -5279,7 +5416,8 @@
     "view": {
       "label": "Ansicht",
       "cards": "Karten",
-      "table": "Tabelle"
+      "table": "Tabelle",
+      "network": "Netzwerk"
     },
     "table": {
       "columns": {
@@ -5333,7 +5471,74 @@
       "fewerFiguresOf": "Weniger Zahlen zu {name}",
       "unreadTitle": "{sources}: nicht lesbar",
       "unreadBody": "Die Bewilligungen aus {count, plural, one {dieser Quelle} other {diesen Quellen}} fehlen. Die anderen Finanzierungsquellen sind vollständig.",
+      "catalystRead": "Die Förderungen von Project Catalyst stammen aus unserer gespeicherten Kopie, gelesen am {date}.",
       "sortedIn": "Bewilligte und ausgezahlte Beträge sind nach {currency} sortiert."
+    },
+    "network": {
+      "loading": "Netzwerk wird geladen…",
+      "summary": "{entities, plural, one {# Organisation} other {# Organisationen}} · {funders, plural, one {# Finanzierungsquelle} other {# Finanzierungsquellen}} · {people, plural, one {# Person} other {# Personen}}",
+      "show": "Anzeigen als",
+      "picture": "Bild",
+      "list": "Liste",
+      "sizeBy": "Größe nach",
+      "ada": "Ada",
+      "listLead": "Alle Knoten und Verbindungen des Bildes, nach Finanzierungsquelle gruppiert.",
+      "pictureName": "Netzwerkbild: {entities, plural, one {# Organisation} other {# Organisationen}}, {funders, plural, one {# Finanzierungsquelle} other {# Finanzierungsquellen}} und {people, plural, one {# Person} other {# Personen}}, verbunden durch {links, plural, one {# Verbindung} other {# Verbindungen}}. Die Liste enthält dieselben Angaben. Mit den Pfeiltasten lässt sich das Bild verschieben, mit Plus und Minus zoomen, und 0 führt zum Anfang zurück.",
+      "pictureErrorTitle": "Das Bild konnte nicht gezeichnet werden",
+      "pictureErrorBody": "Die Liste enthält dieselben Angaben. Ein erneuter Versuch ist auch möglich.",
+      "zoomIn": "Vergrößern",
+      "zoomOut": "Verkleinern",
+      "toStart": "Zurück zum Anfang",
+      "moveHint": "Zum Verschieben das Bild ziehen. Zum Zoomen die Schaltflächen nutzen oder mit gedrückter Strg- oder ⌘-Taste scrollen. Auf einem Touchscreen zwei Finger verwenden.",
+      "legend": {
+        "title": "Was die Formen und Linien bedeuten",
+        "funder": "Finanzierungsquelle",
+        "entity": "Organisation, Größe nach {currency, select, ADA {Ada} other {{currency}}}",
+        "ring": "{currency, select, ADA {Kein Ada-Betrag verzeichnet} other {Kein {currency}-Betrag verzeichnet}}",
+        "person": "Person mit öffentlicher Rolle",
+        "received": "Erhielt Förderungen",
+        "administered": "Verwaltet Förderungen für andere",
+        "related": "Verbundene Organisationen",
+        "role": "Öffentliche Rolle",
+        "note": "Gleiche Größe in zwei Währungen bedeutet nicht gleichen Wert."
+      },
+      "unlinkedTitle": "{count, plural, one {Für # Organisation} other {Für # Organisationen}} ist keine Förderung oder Verbindung verzeichnet",
+      "unlinkedBody": "Sie haben Mittel beantragt oder werden in einem Eintrag genannt, aber nichts belegt, dass sie gefördert wurden.",
+      "showAll": "Alle {count, number} anzeigen",
+      "showFewer": "Weniger anzeigen",
+      "unreadBody": "{count, plural, one {Ihre Förderungen fehlen} other {Die Förderungen dieser Quellen fehlen}}{entities, plural, =0 {} one {, und # Organisation ohne andere Verbindung ist nicht gezeichnet} other {, und # Organisationen ohne andere Verbindung sind nicht gezeichnet}}. Alles aus den anderen Finanzierungsquellen ist vollständig.",
+      "incompleteTitle": "{sources}: nicht vollständig lesbar",
+      "incompleteBody": "Einige Förderungen können fehlen. Die betroffenen Organisationen haben möglicherweise mehr Mittel erhalten, als hier steht.",
+      "groups": {
+        "funded": "{count, number} gefördert",
+        "administer": "{count, plural, one {# verwaltet Förderungen} other {# verwalten Förderungen}}",
+        "none": "Hier ist keine Förderung verzeichnet",
+        "unread": "Gerade nicht lesbar",
+        "related": "Verbundene Organisationen",
+        "relatedCount": "{count, plural, one {# Verbindung} other {# Verbindungen}}",
+        "people": "Personen",
+        "peopleCount": "{people, plural, one {# Person} other {# Personen}}, {roles, plural, one {# öffentliche Rolle} other {# öffentliche Rollen}}",
+        "unlinked": "Keine Förderung oder Verbindung verzeichnet",
+        "unreadEntities": "Nicht gezeichnet, weil eine Finanzierungsquelle nicht lesbar war",
+        "entityCount": "{count, plural, one {# Organisation} other {# Organisationen}}"
+      },
+      "received": "{count, plural, one {Erhielt # Förderung} other {Erhielt # Förderungen}}",
+      "administers": "{count, plural, one {Verwaltet # Förderung für andere} other {Verwaltet # Förderungen für andere}}",
+      "paidToOthers": "An andere ausgezahlt",
+      "splitNotPublished": "Aufteilung nicht veröffentlicht",
+      "relations": {
+        "investor": "<from></from> hat in <to></to> investiert",
+        "subcontractor": "<from></from> ist Unterauftragnehmer von <to></to>",
+        "parent": "<from></from> ist die Muttergesellschaft von <to></to>",
+        "member": "<from></from> ist Mitglied von <to></to>"
+      },
+      "roles": {
+        "founder": "Gründungsmitglied von <to></to>",
+        "executive_lead": "Geschäftsleitung von <to></to>",
+        "board_member": "Vorstandsmitglied von <to></to>",
+        "proposal_lead": "Leitet einen Antrag für <to></to>"
+      },
+      "source": "Quelle: {host}"
     }
   },
   "entityProfile": {
@@ -5882,6 +6087,10 @@
       "lump-sum": {
         "title": "Pauschalbetrag vorab",
         "body": "Eine Auszahlung aus der Treasury finanziert die Gruppe vorab. Danach entscheidet ihr eigener Prozess über Vergaben. Eine Freigabe an die Gruppe zeigt nicht, was bei den Empfängern angekommen ist."
+      },
+      "not-applicable": {
+        "title": "Zahlungen vor der Governance",
+        "body": "Für dieses Geld konnte sich hier niemand bewerben, und niemand hat darüber abgestimmt. Dies ist eine abgeschlossene Aufzeichnung vergangener Zahlungen."
       }
     },
     "cycle": "Finanzierungszyklus",
@@ -5918,7 +6127,9 @@
       "open": "{cycle} ist offen. Der Eintrag kann sich ändern, wenn Quellen aktualisiert werden.",
       "closed": "{cycle} ist geschlossen und der Eintrag ist endgültig.",
       "ongoing": "{cycle} läuft. Der Eintrag kann sich ändern, wenn Quellen aktualisiert werden."
-    }
+    },
+    "withdrawalRecords": "Auszahlungen ansehen",
+    "approved": "Wie die Zahlungen genehmigt wurden"
   },
   "entityDispute": {
     "title": "Einen Einwand melden",
@@ -8116,7 +8327,7 @@
     "requested": "beantragt",
     "paidOf": "ausgezahlt von {amount}",
     "open": "Auf Catalyst Explorer öffnen",
-    "source": "{count, plural, =0 {Live von Catalyst Explorer} one {Live von Catalyst Explorer · Gruppe} other {Live von Catalyst Explorer · Gruppen}}",
+    "source": "{count, plural, =0 {Von Catalyst Explorer, gelesen am {date}} one {Von Catalyst Explorer, gelesen am {date} · Gruppe} other {Von Catalyst Explorer, gelesen am {date} · Gruppen}}",
     "viewGroup": "Gruppe ansehen",
     "showAll": "Alle {count} anzeigen",
     "showFewer": "Weniger anzeigen",
@@ -8130,7 +8341,14 @@
     "loading": "Project-Catalyst-Anträge werden geladen",
     "failed": "Catalyst Explorer antwortet gerade nicht.",
     "retry": "Erneut versuchen",
-    "emptyFilter": "Für diesen Filter gibt es nichts."
+    "emptyFilter": "Für diesen Filter gibt es nichts.",
+    "transfers": {
+      "title": "Woher das Geld kam",
+      "note": "Jeder Betrag ist die gesamte Überweisung aus der Cardano-Treasury, nicht das, was {name} erhalten hat. Er ist hier in keiner Summe enthalten.",
+      "also": "Dieselbe Überweisung deckte {funds} ab. Der Betrag ist nicht aufgeteilt.",
+      "transaction": "Transaktion {hash}",
+      "more": "Treasury-Zahlungen vor der Governance"
+    }
   },
   "grants": {
     "tag": "Ausschuss-Förderung",
@@ -8192,6 +8410,53 @@
     "milestones": "Vereinbarte Meilensteine",
     "milestone": "Meilenstein",
     "due": "Fällig"
+  },
+  "mirWithdrawal": {
+    "intro": {
+      "transfer": "Eine Überweisung aus der Treasury an eine Wallet, ausgeführt mit einem MIR-Zertifikat.",
+      "round": "Zahlungen aus {pot, select, reserves {den Reserven} other {der Treasury}} an mehrere Wallets, ausgeführt mit MIR-Zertifikaten.",
+      "presale": "Eine Transaktion aus den Reserven an sechs Wallets, ausgeführt mit einem MIR-Zertifikat."
+    },
+    "summary": "Was bezahlt wurde",
+    "certified": "Zertifiziert",
+    "paidFrom": "Bezahlt aus",
+    "date": "Datum (UTC)",
+    "epoch": "Epoche",
+    "spendable": "{epoch}, ausgebbar ab {spendable}",
+    "wallets": "{count, plural, one {# Wallet} other {# Wallets}}",
+    "wallet": "{count, plural, one {Wallet-Adresse} other {Wallet-Adressen}}",
+    "smallest": "Kleinste",
+    "middle": "Mittlere",
+    "largest": "Größte",
+    "before": "{pot, select, reserves {Reserven} other {Treasury}} vorher",
+    "after": "{pot, select, reserves {Reserven} other {Treasury}} nachher",
+    "share": "Anteil am Guthaben",
+    "balanceNote": "Die Guthaben gelten für den Beginn der Epoche und den Beginn der nächsten. Auch andere Einnahmen und Zahlungen haben sie verändert, daher ist die Differenz nicht der bezahlte Betrag.",
+    "deregistered": "{count, plural, one {# Zahlung} other {# Zahlungen}}, insgesamt <amount></amount>, {count, plural, one {wurde} other {wurden}} zertifiziert, aber nicht ausgeführt, weil die Wallet nicht mehr registriert war.",
+    "replaced": "{count, plural, one {# Zahlung} other {# Zahlungen}}, insgesamt <amount></amount>, {count, plural, one {wurde} other {wurden}} zertifiziert, aber nicht ausgeführt, weil ein späteres Zertifikat dieselbe Wallet nannte. Nur das spätere wurde bezahlt, daher haben einige Transaktionen unten nichts bezahlt.",
+    "notListed": "Wir führen die Personen, die bezahlt wurden, nicht auf.",
+    "purpose": "Wofür es war",
+    "checked": "Geprüft von {name} am <date></date>",
+    "notes": "Notiz, genau kopiert",
+    "noteCount": "In {count, plural, one {# Transaktion} other {# Transaktionen}}",
+    "noNotes": "Die Transaktionen haben keine Notiz.",
+    "approval": "Wer es genehmigt hat",
+    "approved": "Genesis-Schlüssel. Es gab keine Governance-Abstimmung. Mindestens fünf der sieben mussten unterschreiben.",
+    "signedCount": "{count} der 7 Genesis-Schlüssel haben unterschrieben",
+    "key": "Schlüssel {number}",
+    "signed": "Unterschrieben",
+    "holderUnknown": "Inhaber nicht bestätigt",
+    "holderNote": "Ein Inhaber wird nur mit einer öffentlichen Quelle genannt.",
+    "transactions": "Transaktionen",
+    "transaction": "Transaktion",
+    "certificates": "Zertifikate",
+    "part": "In dieser Auszahlung bezahlt",
+    "alsoIn": "Diese Transaktion bezahlte auch <link>{entry}</link>. Das ist eine eigene Auszahlung und nicht in diesem Betrag enthalten.",
+    "sum": "Diese Beträge ergeben zusammen den bezahlten Betrag.",
+    "meta": {
+      "title": "{purpose}, Epoche {epoch}",
+      "description": "{amount} aus {pot, select, reserves {den Reserven} other {der Treasury}} in Epoche {epoch} bezahlt ({date}). Durch Genesis-Schlüssel genehmigt, ohne Governance-Abstimmung."
+    }
   },
   "memberRequests": {
     "title": "Der Förderantrag",
@@ -8312,7 +8577,8 @@
       "source": "Quellcode",
       "support": "Hilfe",
       "translate": "Beim Übersetzen helfen",
-      "roadmap": "Was wir bauen"
+      "roadmap": "Was wir bauen",
+      "earlyTreasury": "Zahlungen vor der Governance"
     },
     "descriptions": {
       "directory": "DReps suchen und vergleichen",
@@ -8345,7 +8611,8 @@
       "lido": "Wer 1694.io entwickelt",
       "source": "Öffentliches Repository",
       "support": "Hilfe erhalten",
-      "translate": "Übersetzungen prüfen"
+      "translate": "Übersetzungen prüfen",
+      "earlyTreasury": "Was die Treasury verließ, bevor DReps abstimmen konnten"
     }
   },
   "transactionPage": {
