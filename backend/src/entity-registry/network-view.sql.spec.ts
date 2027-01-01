@@ -329,7 +329,14 @@ describe.skipIf(!url)('the network of every entity', () => {
         ],
         shared: { awards: 1, inTotals: true },
       });
-    expect(funder(view, 'project-catalyst').awards).toBe(1);
+    expect(funder(view, 'project-catalyst')).toMatchObject({
+      awards: 1,
+      totals: [
+        { meaning: 'received', currency: 'ADA', value: '40' },
+        { meaning: 'awarded', currency: 'ADA', value: '100' },
+      ],
+      undated: 1,
+    });
   });
 
   it('draws an organisation that is a funding source once, with what it received apart from what it runs', async () => {

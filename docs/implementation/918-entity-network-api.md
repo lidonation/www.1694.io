@@ -40,7 +40,7 @@ Nothing is converted, and two currencies are never added.
 
 The two can differ, because they say different things. An agreement counts on the card with its full value, and on the link with what was paid so far. Wolf PXL has 108,000 USDM on its card, of which 72,000 was paid.
 
-`shared` counts the awards that other entities received too. They are in no total. Project Catalyst is the exception, marked `inTotals`: it does not publish how a team split its amount, so the proposal counts in full for each company, as on their pages. The funder's own `awards` counts every award once.
+`shared` counts the awards that other entities received too. They are in no total. Project Catalyst is the exception, marked `inTotals`: it does not publish how a team split its amount, so the proposal counts in full for each company, as on their pages. The funder's own `awards` counts every award once. So do its `totals`, `notPublished` and `undated` (#920): one sum for each currency and meaning, and how many awards have no published amount or date. They cover the awards of the entities in the directory, and are absent when the source could not be read.
 
 ## When a source cannot be read
 

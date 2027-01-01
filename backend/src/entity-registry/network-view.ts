@@ -1,6 +1,10 @@
 import type { AwardReads } from './entity-awards.service';
 import { GROUP_SOURCES, sourceSummary, type SourceRead } from './entity-awards';
-import { AWARD_SOURCES, type AwardSource } from './entity-awards.contract';
+import {
+  AWARD_SOURCES,
+  type AwardSource,
+  type EntityAward,
+} from './entity-awards.contract';
 import type { AwardedTotals } from './entity-funds.contract';
 import type {
   AdministeredLink,
@@ -131,6 +135,21 @@ function receivedLink(
   };
 }
 
+/** Every award once and in full, whoever shared it. */
+function funderFigures(source: AwardSource, awards: EntityAward[]) {
+  const { totals, notPublished } = sourceSummary({
+    source,
+    readAt: '',
+    awards: awards.map((award) => ({ ...award, shared: null })),
+  });
+  return {
+    awards: awards.length,
+    totals,
+    notPublished,
+    undated: period(awards.map(({ date }) => date)).undated,
+  };
+}
+
 const administeredLink = (days: string[], to: NodeId): AdministeredLink => ({
   kind: 'administered',
   source: 'cardano-treasury',
@@ -175,13 +194,13 @@ export function networkView(
   });
 
   const sources = AWARD_SOURCES.map((source) => sourceState(source, awards));
-  const awardIds = new Map(
-    AWARD_SOURCES.map((source) => [source, new Set<string>()]),
+  const given = new Map(
+    AWARD_SOURCES.map((source) => [source, new Map<string, EntityAward>()]),
   );
   for (const { id } of entities)
     for (const { source, awards: list } of awards.get(id).reads)
       if (idOf.get(id) !== funderId(source))
-        for (const award of list) awardIds.get(source).add(award.id);
+        for (const award of list) given.get(source).set(award.id, award);
   const missing = (id: string) => {
     const { unavailable } = awards.get(id);
     return unavailable.length ? { unavailable } : {};
@@ -193,7 +212,9 @@ export function networkView(
       kind: 'funder',
       source,
       entity: entity ? { slug: entity.slug, name: entity.name } : null,
-      awards: availability === 'unavailable' ? null : awardIds.get(source).size,
+      ...(availability === 'unavailable'
+        ? { awards: null }
+        : funderFigures(source, [...given.get(source).values()])),
       ...(entity ? missing(entity.id) : {}),
     };
   });
