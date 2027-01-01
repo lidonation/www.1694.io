@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comparing funded projects: boards · 1694.io</title>
+<style>
+.frame,body{--surface-page:#f6f7fb;--surface-raised:#fff;--surface-sunken:#edf0f7;--border-subtle:#dde2ec;--border-control:#6b7690;--text-primary:#0b1430;--text-secondary:#4f5a70;--action-primary:#0033ad;--action-on-primary:#fff;--warning:#7a4f00;--warning-bg:#fff3d1;--info:#146c82;--info-bg:#e2f2f6}
+[data-theme=dark]{--surface-page:#0b1020;--surface-raised:#141b31;--surface-sunken:#070b17;--border-subtle:#232c45;--border-control:#7c89a6;--text-primary:#eef1f8;--text-secondary:#a3aec4;--action-primary:#8fb0ff;--action-on-primary:#0b1020;--warning:#ffc14c;--warning-bg:#2e2200;--info:#a0d3e0;--info-bg:#082c35}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface-sunken);color:var(--text-primary);font:16px/24px "Source Sans 3",system-ui,sans-serif}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding:16px 24px}
+.tools label{display:grid;font-size:14px}
+.tools p{margin:0;flex:1 1 320px;font-size:14px;line-height:20px;color:var(--text-secondary)}
+select,input,button{font:inherit;color:inherit}
+select,.field{background:var(--surface-raised);border:1px solid var(--border-control);border-radius:8px;min-height:44px;padding:8px 12px}
+.frame{container-type:inline-size;margin:0 auto 48px;background:var(--surface-page);color:var(--text-primary);overflow:hidden}
+.bar{display:flex;gap:24px;align-items:center;padding:12px 40px;background:var(--surface-raised);border-bottom:1px solid var(--border-subtle)}
+.bar strong{font:600 22px/28px "Source Serif 4",Georgia,serif;margin-right:auto}
+.page{max-width:1280px;margin:0 auto;padding:24px 40px 48px;display:grid;gap:24px}
+.page>*{min-width:0}
+h1{font:600 36px/44px "Source Serif 4",Georgia,serif;margin:0}
+h2{font:600 22px/28px "Source Serif 4",Georgia,serif;margin:0}
+h3,h4{font-size:16px;line-height:24px;margin:0}
+p{margin:0}ul,ol,dl,dd{margin:0;padding:0;list-style:none}
+a{color:var(--action-primary);text-underline-offset:3px}
+.muted{color:var(--text-secondary)}.small{font-size:14px;line-height:20px}.strong{font-weight:600}
+.num{font-variant-numeric:tabular-nums}
+.lead{max-width:760px}.stack{display:grid;gap:8px}.row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}.between{justify-content:space-between}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 20px;border-radius:999px;border:1px solid var(--border-control);background:var(--surface-raised);font-weight:600;cursor:pointer}
+.btn.primary{background:var(--action-primary);border-color:var(--action-primary);color:var(--action-on-primary)}
+.btn:disabled{color:var(--text-secondary);border-style:dashed;background:none;cursor:default}
+.link{border:0;background:none;padding:0;min-height:24px;color:var(--action-primary);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:14px}
+:focus-visible{outline:3px solid var(--action-primary);outline-offset:2px}
+.card{background:var(--surface-raised);border:1px solid var(--border-subtle);border-radius:12px;padding:24px;display:grid;gap:12px}
+.alert{border-radius:8px;padding:12px 16px;background:var(--info-bg);color:var(--info)}
+.alert.warn{background:var(--warning-bg);color:var(--warning)}
+.badge{display:inline-flex;gap:6px;align-items:center;white-space:nowrap;border-radius:4px;padding:0 8px;font-size:14px;line-height:24px;font-weight:600;background:var(--border-subtle)}
+.badge.out{background:none;border:1px solid var(--border-control)}
+.badge.asked{background:none;border:1px dashed var(--border-control)}
+.mark{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:2}
+.scroll{overflow-x:auto;border:1px solid var(--border-subtle);border-radius:12px;background:var(--surface-raised)}
+table{border-collapse:separate;border-spacing:0;width:100%}
+th,td{text-align:left;vertical-align:top;padding:12px 16px;border-top:1px solid var(--border-subtle);font-weight:400}
+.cmp{table-layout:fixed}.cmp col:first-child{width:220px}
+.cmp thead th,.cmp thead td{border-top:0}.cmp thead th,.cmp td{border-left:1px solid var(--border-subtle)}
+.cmp th[scope=row]{font-weight:600;color:var(--text-secondary)}
+.cmp .group th{background:var(--surface-sunken);font-weight:600;padding-block:8px}
+.cmp .asking{border-left:1px dashed var(--border-control);border-right:1px dashed var(--border-control)}
+.head{display:grid;gap:4px;align-content:start}.head a{font-weight:600;overflow-wrap:anywhere}
+.list th{background:var(--surface-sunken);font-size:14px;line-height:20px;font-weight:600;border-top:0;padding:8px 12px;vertical-align:bottom}
+.list td{font-size:14px;line-height:20px;padding:6px 12px;height:48px;vertical-align:middle}
+.list .end{text-align:right}.list td:first-child{min-width:300px;max-width:340px}
+.pick{display:flex;gap:12px;align-items:center}.pick input{width:20px;height:20px;flex:none;accent-color:var(--action-primary)}
+.filters{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:12px}
+.filters>*{display:grid;font-size:14px;min-width:0}.filters .field{font-size:16px;width:100%}
+.tray{position:sticky;bottom:0;border-top:1px solid var(--border-control);background:var(--surface-raised);padding:12px 40px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:flex;gap:8px;align-items:center;border:1px solid var(--border-control);border-radius:999px;padding:4px 12px;font-size:14px;min-width:0}
+.chip span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:240px}
+.skeleton{display:block;height:16px;border-radius:4px;background:var(--border-subtle)}
+.lane{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px;align-items:center;border-top:1px solid var(--border-subtle);padding:8px 0}
+.lane>svg{display:block;width:100%;overflow:visible}
+.scale{display:flex;justify-content:space-between;padding-left:236px}
+.lane line{stroke:var(--border-control)}.lane .today{stroke:var(--action-primary);stroke-dasharray:3 3}
+.lane text{fill:var(--text-primary);font-size:12px}
+.key{display:flex;flex-wrap:wrap;gap:8px 20px;font-size:14px}.key span{display:inline-flex;gap:6px;align-items:center}
+.meaning{display:grid;gap:4px;font-size:14px;line-height:20px}
+.slots{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}.slot{border:1px dashed var(--border-control);border-radius:12px;padding:24px;display:grid;gap:12px;justify-items:start}
+.phone{display:none}
+.fact dl{display:grid}.fact dl>div{display:grid;grid-template-columns:112px minmax(0,1fr);gap:12px;padding:8px 0;border-top:1px solid var(--border-subtle)}
+.fact dt{font-size:14px;line-height:20px;color:var(--text-secondary)}
+@container (max-width:767px){
+.frame>*{--on-phone:inline}.desk{display:none!important}.phone{display:grid;gap:16px}
+.bar{padding:12px 16px}.bar .nav{display:none}.page{padding:16px 16px 32px;gap:16px}.tray{padding:12px 16px}
+h1{font-size:28px;line-height:34px}.card{padding:16px}
+.filters{grid-template-columns:1fr 1fr}.filters>:first-child{grid-column:1/-1}
+.lane{grid-template-columns:minmax(0,1fr);gap:4px}.scale{padding-left:0}.slots{grid-template-columns:1fr}
+.names{position:sticky;top:0;background:var(--surface-page);padding:8px 0;border-bottom:1px solid var(--border-subtle)}
+}
+</style>
+</head>
+<body>
+<form class="tools">
+<label>Board<select id="board"></select></label>
+<label>Width<select id="width"><option>1440</option><option>375</option></select></label>
+<label>Theme<select id="theme"><option>light</option><option>dark</option></select></label>
+<p>Design boards for <code>939-compare-projects.md</code>. Project titles, amounts, states, dates and the open Mithril request were read from the public API on 1 January 2027. Kinds of work and vendors are not reviewed. The delivery records stand on invented requests, and the outages are invented.</p>
+</form>
+<div class="frame" id="frame"></div>
+<script type="application/json" id="boards">[
+{"id":"comparison","name":"Comparison","screen":"comparison","state":"full"},
+{"id":"comparison-two-currencies","name":"Comparison: three currencies","screen":"comparison","state":"currencies"},
+{"id":"comparison-open-request","name":"Comparison with an open request","screen":"comparison","state":"request"},
+{"id":"comparison-empty","name":"Comparison: nothing chosen","screen":"comparison","state":"empty"},
+{"id":"comparison-loading","name":"Comparison: loading","screen":"comparison","state":"loading"},
+{"id":"comparison-source-unavailable","name":"Comparison: one contract unavailable","screen":"comparison","state":"unavailable"},
+{"id":"comparison-unknown","name":"Comparison: one unknown, one left out","screen":"comparison","state":"unknown"},
+{"id":"comparison-failed","name":"Comparison: could not load","screen":"comparison","state":"error"},
+{"id":"explorer","name":"Explorer","screen":"explorer","state":"full"},
+{"id":"explorer-limit","name":"Explorer: a fifth tick","screen":"explorer","state":"limit"},
+{"id":"explorer-loading","name":"Explorer: loading","screen":"explorer","state":"loading"},
+{"id":"explorer-no-match","name":"Explorer: no match","screen":"explorer","state":"empty"},
+{"id":"explorer-source-unavailable","name":"Explorer: one contract unavailable","screen":"explorer","state":"unavailable"},
+{"id":"explorer-failed","name":"Explorer: could not load","screen":"explorer","state":"error"},
+{"id":"record","name":"Delivery record","screen":"record","state":"full"},
+{"id":"record-two-currencies","name":"Delivery record: two currencies","screen":"record","state":"currencies"},
+{"id":"record-none","name":"Delivery record: no earlier award","screen":"record","state":"none"},
+{"id":"record-not-known","name":"Delivery record: vendor not known","screen":"record","state":"unknown"},
+{"id":"record-loading","name":"Delivery record: loading","screen":"record","state":"loading"},
+{"id":"record-source-unavailable","name":"Delivery record: one contract unavailable","screen":"record","state":"unavailable"}
+]</script>
+<script type="application/json" id="data">{"readAt":"1 January 2027, 15:12 UTC","total":67,"newest":["51486a2f:CTW-26-0025","51486a2f:CTW-26-0024","51486a2f:CTW-26-0017","51486a2f:CTW-26-0014","51486a2f:CTW-26-0016","51486a2f:CTW-26-0013","51486a2f:CTW-26-0018","51486a2f:CTW-26-0009","51486a2f:CTW-26-0012","51486a2f:CTW-26-0008","51486a2f:CTW-26-0011","51486a2f:CTW-26-0010"],"byName":["51486a2f:CTW-26-0020","9e65e4ed:EG-0001-25","9e65e4ed:EG-0001-25-02","51486a2f:CTW-26-0025","9e65e4ed:EMI-0009-25","9e65e4ed:EC-0019-25","51486a2f:CTW-26-0007","9e65e4ed:EMI-0002-25","9e65e4ed:EMI-0003-25","9e65e4ed:EMI-0001a-25","9e65e4ed:EC-0017-25","51486a2f:CTW-26-0009"],"txpipe":["51486a2f:CTW-26-0010","51486a2f:CTW-26-0011","51486a2f:CTW-26-0008","51486a2f:CTW-26-0012","51486a2f:CTW-26-0009","9e65e4ed:EC-0006-25,EC-0007-25,EC-0010-25"],"mlabs":["51486a2f:CTW-26-0016","9e65e4ed:EC-0022-25,EC-0015-25,ER-0005-25"],"projects":{"51486a2f:CTW-26-0025":{"id":"CTW-26-0025","title":"AlphaGrowth - Cardano PRIME - Treasury Funding, Custody and Program Execution","vendor":null,"kind":"Grant programmes","totals":{"ADA":{"paid":"118800000","scheduled":"240000"}},"milestones":[[1,"paid","2026-09-24","2026-09-24",{"ADA":"12000000"}],[2,"paid","2026-09-30","2026-11-17",{"ADA":"106800000"}],[3,"scheduled","2027-08-29","2026-09-23",{"ADA":"240000"}]],"actions":[{"title":"Withdraw 120,000,000 ada for AlphaGrowth’s Cardano PRIME","enacted":"2026-08-17","yes":80.10021,"need":67,"cc":[6,0,0],"amount":"120000000","others":0}],"approved":"2026-08-17"},"51486a2f:CTW-26-0024":{"id":"CTW-26-0024","title":"Se7en Labs - Daedalus Wallet Maintenance and Improvements 2026-2027","vendor":null,"kind":"Wallets and apps","totals":{"USDM":{"paid":"63188.312","paused":"15685.7994","scheduled":"237379.7682"},"ADA":{"scheduled":"1.18956"}},"milestones":[[1,"paid","2026-10-06","2026-10-12",{"USDM":"63188.312"}],[2,"paused","2026-11-30","2026-11-19",{"USDM":"5228.5998"}],[3,"scheduled","2027-03-29","2026-09-28",{"USDM":"5228.5998"}],[4,"paused","2026-12-30","2026-12-09",{"USDM":"5228.5998"}],[5,"scheduled","2027-02-28","2026-09-28",{"USDM":"5228.5998"}],[6,"paused","2026-10-30","2026-10-24",{"USDM":"5228.5998"}],[7,"scheduled","2027-04-29","2026-09-28",{"USDM":"5228.5998"}],[8,"scheduled","2026-10-30","2026-10-28",{"USDM":"18474.4974"}],[9,"scheduled","2026-11-30","2026-09-28",{"USDM":"18474.4974"}],[10,"scheduled","2026-12-30","2026-09-28",{"USDM":"18474.4974"}],[11,"scheduled","2027-01-30","2026-09-28",{"USDM":"18474.4974"}],[12,"scheduled","2027-02-28","2026-09-28",{"USDM":"18474.4974"}],[13,"scheduled","2027-03-29","2026-09-28",{"USDM":"18474.4974"}],[14,"scheduled","2027-04-29","2026-09-28",{"USDM":"18474.4974"}],[15,"scheduled","2027-05-29","2026-09-28",{"USDM":"18474.4974"}],[16,"scheduled","2027-06-29","2026-09-28",{"USDM":"18474.4974"}],[17,"scheduled","2027-07-29","2026-09-28",{"USDM":"18474.4974"}],[18,"scheduled","2027-08-29","2026-09-28",{"USDM":"18474.4974"}],[19,"scheduled","2027-09-29","2026-09-28",{"USDM":"18474.4974","ADA":"1.18956"}]],"actions":[{"title":"Se7en Labs: Daedalus Wallet Maintenance and Improvements 2026-2027","enacted":"2026-08-02","yes":77.064315,"need":67,"cc":[6,0,0],"amount":"1785333","others":0}],"approved":"2026-08-02"},"51486a2f:CTW-26-0017":{"id":"CTW-26-0017","title":"Hardware Wallet Maintenance 2026","vendor":null,"kind":"Wallets and apps","totals":{"ADA":{"paid":"212129.5","scheduled":"1060647.5"}},"milestones":[[1,"paid","2026-10-30","2026-11-23",{"ADA":"212129.5"}],[2,"scheduled","2027-01-15","2026-09-17",{"ADA":"212129.5"}],[3,"scheduled","2027-02-28","2026-09-17",{"ADA":"212129.5"}],[4,"scheduled","2027-04-29","2026-09-17",{"ADA":"212129.5"}],[5,"scheduled","2027-06-29","2026-09-17",{"ADA":"212129.5"}],[6,"scheduled","2027-08-29","2026-09-17",{"ADA":"212129.5"}]],"actions":[{"title":"Withdraw 1,310,960 ada for Hardware Wallet Maintenance 2026","enacted":"2026-07-28","yes":74.335391,"need":67,"cc":[6,1,0],"amount":"1310960","others":0}],"approved":"2026-07-28"},"51486a2f:CTW-26-0014":{"id":"CTW-26-0014","title":"Intersect: Governance coordination and technical stewardship for the Cardano  ecosystem","vendor":"Intersect","kind":"Governance and administration","totals":{"USDM":{"paid":"1802384","scheduled":"2703571"},"ADA":{"scheduled":"1.18956"}},"milestones":[[1,"paid","2026-09-29","2026-10-26",{"USDM":"425760"}],[2,"scheduled","2027-01-30","2026-09-28",{"USDM":"212880"}],[3,"scheduled","2027-04-29","2026-09-28",{"USDM":"212880"}],[4,"scheduled","2027-07-29","2026-09-28",{"USDM":"212880"}],[5,"paid","2026-09-29","2026-10-26",{"USDM":"1334048"}],[6,"scheduled","2027-01-30","2026-09-28",{"USDM":"667024"}],[7,"scheduled","2027-04-29","2026-09-28",{"USDM":"667024"}],[8,"scheduled","2027-07-29","2026-09-28",{"USDM":"667024"}],[9,"paid","2026-09-29","2026-10-26",{"USDM":"42576"}],[10,"scheduled","2027-01-30","2026-09-28",{"USDM":"21288"}],[11,"scheduled","2027-04-29","2026-09-28",{"USDM":"21288"}],[12,"scheduled","2027-07-29","2026-09-28",{"USDM":"21283","ADA":"1.18956"}]],"actions":[{"title":"Withdraw 25,400,000 ada for Intersect: Governance coordination and technical ...","enacted":"2026-07-28","yes":75.692884,"need":67,"cc":[6,1,0],"amount":"25400000","others":0}],"approved":"2026-07-28"},"51486a2f:CTW-26-0016":{"id":"CTW-26-0016","title":"MLabs Core Tool Maintenance & Enhancement: Plutarch and Ply","vendor":"MLabs","kind":"Developer tools","totals":{"USDCx":{"paid":"49593.0924","scheduled":"148779.2772"},"ADA":{"scheduled":"1.22404"}},"milestones":[[1,"paid","2026-11-30","2026-12-08",{"USDCx":"49593.0924"}],[2,"scheduled","2027-02-27","2026-10-06",{"USDCx":"49593.0924"}],[3,"scheduled","2027-05-29","2026-10-06",{"USDCx":"49593.0924"}],[4,"scheduled","2027-07-29","2026-10-06",{"USDCx":"49593.0924","ADA":"1.22404"}]],"actions":[{"title":"Withdraw 1,162,746 ada for MLabs Core Tool Maintenance & Enhancement: Plutarc...","enacted":"2026-07-28","yes":72.204558,"need":67,"cc":[6,1,0],"amount":"1162746","others":0}],"approved":"2026-07-28"},"51486a2f:CTW-26-0013":{"id":"CTW-26-0013","title":"Mithril Protocol","vendor":null,"kind":"Core protocol","totals":{"ADA":{"paid":"2093754","scheduled":"1602356"}},"milestones":[[1,"paid","2026-10-31","2026-11-02",{"ADA":"329359"}],[2,"paid","2026-10-31","2026-11-02",{"ADA":"329359"}],[3,"paid","2026-10-31","2026-11-19",{"ADA":"732676"}],[4,"paid","2026-10-31","2026-11-19",{"ADA":"241279"}],[5,"paid","2026-10-31","2026-11-19",{"ADA":"241279"}],[6,"paid","2026-10-31","2026-11-27",{"ADA":"219802"}],[7,"scheduled","2027-01-30","2026-09-11",{"ADA":"417440"}],[8,"scheduled","2027-01-30","2026-09-11",{"ADA":"241279"}],[9,"scheduled","2027-01-30","2026-09-11",{"ADA":"241279"}],[10,"scheduled","2027-01-30","2026-09-11",{"ADA":"241278"}],[11,"scheduled","2027-01-30","2026-09-11",{"ADA":"241278"}],[12,"scheduled","2027-01-30","2026-09-11",{"ADA":"219802"}]],"actions":[{"title":"Withdraw 3,810,423 ada for Mithril Protocol","enacted":"2026-07-28","yes":79.314244,"need":67,"cc":[6,1,0],"amount":"3810423","others":0}],"approved":"2026-07-28"},"51486a2f:CTW-26-0018":{"id":"CTW-26-0018","title":"Technical Coordination, Protocol Governance and Technical Review","vendor":"Intersect","kind":"Governance and administration","totals":{"ADA":{"paid":"464000","scheduled":"634500","paused":"94500"}},"milestones":[[1,"paid","2026-10-30","2026-12-01",{"ADA":"128000"}],[2,"scheduled","2027-02-28","2026-10-09",{"ADA":"76800"}],[3,"scheduled","2027-05-29","2026-10-09",{"ADA":"50000"}],[4,"scheduled","2027-10-29","2026-10-09",{"ADA":"1200"}],[5,"paid","2026-09-29","2026-12-01",{"ADA":"336000"}],[6,"scheduled","2027-03-29","2026-10-09",{"ADA":"336000"}],[7,"scheduled","2027-06-29","2026-10-09",{"ADA":"152000"}],[8,"scheduled","2027-10-29","2026-10-09",{"ADA":"8000"}],[9,"paused","2026-10-30","2026-10-22",{"ADA":"31500"}],[10,"paused","2026-12-30","2026-12-09",{"ADA":"63000"}],[11,"scheduled","2027-04-27","2026-10-09",{"ADA":"9500"}],[12,"scheduled","2027-07-29","2026-10-09",{"ADA":"1000"}]],"actions":[{"title":"Withdraw 1,193,000 ada for Intersect Technical Steering Committee Support","enacted":"2026-07-28","yes":72.82637,"need":67,"cc":[6,1,0],"amount":"1193000","others":0}],"approved":"2026-07-28"},"51486a2f:CTW-26-0009":{"id":"CTW-26-0009","title":"Dolos by TxPipe: Maintaining Cardano's Lightweight Data Node, Year 2","vendor":"TxPipe","kind":"Developer tools","totals":{"ADA":{"paid":"131250","scheduled":"393750"}},"milestones":[[1,"paid","2026-11-30","2026-11-30",{"ADA":"131250"}],[2,"scheduled","2027-02-28","2026-08-27",{"ADA":"131250"}],[3,"scheduled","2027-05-29","2026-08-27",{"ADA":"131250"}],[4,"scheduled","2027-08-29","2026-08-27",{"ADA":"131250"}]],"actions":[{"title":"Withdraw 540,750 ada for by TxPipe Dolos: Maintaining Cardano's Lightweight D...","enacted":"2026-07-23","yes":68.368147,"need":67,"cc":[6,0,0],"amount":"540750","others":0}],"approved":"2026-07-23"},"51486a2f:CTW-26-0012":{"id":"CTW-26-0012","title":"Oura by TxPipe: Maintaining Cardano's Event Pipeline","vendor":"TxPipe","kind":"Developer tools","totals":{"ADA":{"paid":"131250","scheduled":"393750"}},"milestones":[[1,"paid","2026-11-30","2026-11-30",{"ADA":"131250"}],[2,"scheduled","2027-02-28","2026-08-27",{"ADA":"131250"}],[3,"scheduled","2027-05-29","2026-08-27",{"ADA":"131250"}],[4,"scheduled","2027-08-29","2026-08-27",{"ADA":"131250"}]],"actions":[{"title":"Withdraw 540,750 ada for Oura by TxPipe: Maintaining Cardano’s Event Pipeline","enacted":"2026-07-23","yes":69.190928,"need":67,"cc":[6,0,0],"amount":"540750","others":0}],"approved":"2026-07-23"},"51486a2f:CTW-26-0008":{"id":"CTW-26-0008","title":"Pallas by TxPipe: Maintaining Cardano's Core Rust Libraries, Year 2","vendor":"TxPipe","kind":"Developer tools","totals":{"ADA":{"paid":"131250","scheduled":"393750"}},"milestones":[[1,"paid","2026-11-30","2026-11-30",{"ADA":"131250"}],[2,"scheduled","2027-02-28","2026-08-27",{"ADA":"131250"}],[3,"scheduled","2027-05-29","2026-08-27",{"ADA":"131250"}],[4,"scheduled","2027-08-29","2026-08-27",{"ADA":"131250"}]],"actions":[{"title":"Withdraw 540,750 ada for Pallas by TxPipe: Maintaining Cardano's Core Rust Li...","enacted":"2026-07-23","yes":71.171906,"need":67,"cc":[6,0,0],"amount":"540750","others":0}],"approved":"2026-07-23"},"51486a2f:CTW-26-0011":{"id":"CTW-26-0011","title":"Tx3 by TxPipe: Open API Layer for Cardano's dApp Protocols","vendor":"TxPipe","kind":"Developer tools","totals":{"ADA":{"paid":"408750","paused":"408750","scheduled":"817500"}},"milestones":[[1,"paid","2026-10-31","2026-11-02",{"ADA":"408750"}],[2,"paused","2026-12-31","2026-12-07",{"ADA":"408750"}],[3,"scheduled","2027-02-28","2026-08-27",{"ADA":"408750"}],[4,"scheduled","2027-08-30","2026-08-27",{"ADA":"408750"}]],"actions":[{"title":"Withdraw 1,684,050 ada for Tx3 by TxPipe: Open API Layer for Cardano's dApp P...","enacted":"2026-07-23","yes":69.009311,"need":67,"cc":[6,0,0],"amount":"1684050","others":0}],"approved":"2026-07-23"},"51486a2f:CTW-26-0010":{"id":"CTW-26-0010","title":"UTxO RPC by TxPipe: Maintaining Cardano's Integration Standard, Year 2","vendor":"TxPipe","kind":"Developer tools","totals":{"ADA":{"paid":"131250","scheduled":"393750"}},"milestones":[[1,"paid","2026-11-30","2026-11-30",{"ADA":"131250"}],[2,"scheduled","2027-02-28","2026-08-27",{"ADA":"131250"}],[3,"scheduled","2027-05-29","2026-08-27",{"ADA":"131250"}],[4,"scheduled","2027-08-29","2026-08-27",{"ADA":"131250"}]],"actions":[{"title":"Withdraw 540,750 ada for UTxO RPC by TxPipe: Maintaining Cardano’s Integratio...","enacted":"2026-07-23","yes":72.287682,"need":67,"cc":[6,0,0],"amount":"540750","others":0}],"approved":"2026-07-23"},"51486a2f:CTW-26-0020":{"id":"CTW-26-0020","title":"5am.earth Foundation: Decentralized Agricultural Trust Layer on Cardano","vendor":null,"kind":null,"totals":{"ADA":{"paid":"4850000","scheduled":"4850000"}},"milestones":[[1,"paid","2026-08-24","2026-08-25",{"ADA":"4850000"}],[2,"scheduled","2027-03-29","2026-08-24",{"ADA":"1940000"}],[3,"scheduled","2027-09-29","2026-08-24",{"ADA":"2425000"}],[4,"scheduled","2028-03-29","2026-08-24",{"ADA":"485000"}]],"actions":[{"title":"5am.earth Trust Layer Targeting Vision 2030 KPIs","enacted":"2026-06-28","yes":70.630279,"need":67,"cc":[7,0,0],"amount":"10000000","others":0}],"approved":"2026-06-28"},"9e65e4ed:EG-0001-25":{"id":"EG-0001-25","title":"AdaStat.net Cardano blockchain explorer (1 of 2)","vendor":"AdaStat","kind":"Developer tools","totals":{"ADA":{"paid":"143451","scheduled":"8833"}},"milestones":[[1,"paid","2025-08-11","2025-08-28",{"ADA":"2120"}],[2,"paid","2025-09-29","2025-10-01",{"ADA":"8833"}],[3,"paid","2025-10-30","2025-10-30",{"ADA":"8833"}],[4,"paid","2025-11-30","2025-11-30",{"ADA":"8833"}],[5,"paid","2025-12-30","2026-01-01",{"ADA":"8833"}],[6,"paid","2026-01-30","2026-02-03",{"ADA":"8833"}],[7,"paid","2026-02-28","2026-03-05",{"ADA":"8833"}],[8,"paid","2026-03-29","2026-04-03",{"ADA":"8833"}],[9,"paid","2026-04-29","2026-05-01",{"ADA":"8833"}],[10,"paid","2026-05-29","2026-06-03",{"ADA":"8834"}],[11,"paid","2026-06-29","2026-07-02",{"ADA":"8833"}],[12,"paid","2026-07-29","2026-07-30",{"ADA":"8833"}],[13,"paid","2026-08-29","2026-09-01",{"ADA":"8834"}],[14,"paid","2026-09-29","2026-10-06",{"ADA":"8833"}],[15,"paid","2026-10-30","2026-11-02",{"ADA":"8833"}],[16,"paid","2026-11-30","2026-12-02",{"ADA":"8834"}],[17,"paid","2026-12-30","2026-12-30",{"ADA":"8833"}],[18,"scheduled","2027-01-30","2025-08-28",{"ADA":"8833"}]],"actions":[{"title":"Withdraw ₳212,000 for AdaStat.net Cardano blockchain explorer","enacted":"2025-08-12","yes":72.023198,"need":67,"cc":[6,0,0],"amount":"212000","others":1}],"approved":"2025-08-12"},"9e65e4ed:EG-0001-25-02":{"id":"EG-0001-25-02","title":"AdaStat.net Cardano blockchain explorer (2 of 2)","vendor":"AdaStat","kind":"Developer tools","totals":{"ADA":{"scheduled":"59716"}},"milestones":[[1,"scheduled","2027-02-28","2026-03-19",{"ADA":"8834"}],[2,"scheduled","2027-03-30","2026-03-19",{"ADA":"8833"}],[3,"scheduled","2027-04-29","2026-03-19",{"ADA":"8833"}],[4,"scheduled","2027-05-29","2026-03-19",{"ADA":"8834"}],[5,"scheduled","2027-06-29","2026-03-19",{"ADA":"8834"}],[6,"scheduled","2027-07-29","2026-03-19",{"ADA":"8834"}],[7,"scheduled","2027-08-29","2026-03-19",{"ADA":"6714"}]],"actions":[{"title":"Withdraw ₳212,000 for AdaStat.net Cardano blockchain explorer","enacted":"2025-08-12","yes":72.023198,"need":67,"cc":[6,0,0],"amount":"212000","others":1}],"approved":"2025-08-12"},"9e65e4ed:EMI-0009-25":{"id":"EMI-0009-25","title":"Anzens - Expanding Stablecoin / Cardano Native Asset Support / Fiat Ramps","vendor":null,"kind":"Markets and liquidity","totals":{"ADA":{"paid":"3200000","paused":"800000"}},"milestones":[[1,"paid","2025-08-11","2025-09-13",{"ADA":"50000"}],[2,"paid","2025-11-30","2025-12-01",{"ADA":"900000"}],[3,"paid","2026-02-28","2026-03-03",{"ADA":"450000"}],[4,"paid","2026-04-29","2026-07-08",{"ADA":"900000"}],[5,"paid","2026-07-29","2026-07-30",{"ADA":"900000"}],[6,"paused","2026-11-30","2026-11-19",{"ADA":"800000"}]],"actions":[{"title":"Withdraw ₳4,000,000 for Expanding Stablecoin / Cardano Native Asset Support...","enacted":"2025-08-12","yes":67.205701,"need":67,"cc":[6,0,0],"amount":"4000000","others":0}],"approved":"2025-08-12"},"9e65e4ed:EC-0019-25":{"id":"EC-0019-25","title":"BloxBean Java Tools Maintenance and Enhancement","vendor":"BloxBean","kind":"Developer tools","totals":{"ADA":{"paid":"79680","scheduled":"19920"}},"milestones":[[1,"paid","2025-08-11","2025-09-11",{"ADA":"19920"}],[2,"paid","2025-12-30","2026-01-06",{"ADA":"19920"}],[3,"paid","2026-03-29","2026-05-05",{"ADA":"19920"}],[4,"paid","2026-06-29","2026-08-23",{"ADA":"19920"}],[5,"scheduled","2026-08-29","2026-11-18",{"ADA":"19920"}]],"actions":[{"title":"Withdraw ₳99,600 for BloxBean Java Tools Maintenance and Enhancement","enacted":"2025-08-12","yes":70.013985,"need":67,"cc":[6,0,0],"amount":"99600","others":0}],"approved":"2025-08-12"},"51486a2f:CTW-26-0007":{"id":"CTW-26-0007","title":"Cardano at TOKEN2049 Singapore 2026: Baseline ‘Platinum' Sponsorship Proposal","vendor":"Cardano Foundation","kind":"Community and events","totals":{"ADA":{"paid":"2886773","paused":"320762"}},"milestones":[[1,"paid","2026-07-29","2026-09-14",{"ADA":"2886773"}],[2,"paused","2026-12-30","2026-12-09",{"ADA":"320762"}]],"actions":[{"title":"Cardano at TOKEN2049 Singapore 2026: Baseline ‘Platinum' Sponsorship Proposal","enacted":"2026-06-03","yes":70.247775,"need":67,"cc":[6,0,0],"amount":"3303750","others":0}],"approved":"2026-06-03"},"9e65e4ed:EMI-0002-25":{"id":"EMI-0002-25","title":"Cardano Foundation - Cardano Summit 2025 and regional tech events","vendor":null,"kind":null,"totals":{"ADA":{"paid":"6000000"}},"milestones":[[1,"paid","2025-08-11","2025-09-02",{"ADA":"4720000"}],[2,"paid","2025-10-30","2025-11-03",{"ADA":"1280000"}]],"actions":[{"title":"Withdraw ₳6,000,000 for Cardano Summit 2025 and regional tech events","enacted":"2025-08-12","yes":74.766888,"need":67,"cc":[6,0,0],"amount":"6000000","others":0}],"approved":"2025-08-12"},"9e65e4ed:EMI-0003-25":{"id":"EMI-0003-25","title":"Cardano Foundation - Unveiling the First Unified Global Events Marketing Strategy for Cardano","vendor":null,"kind":null,"totals":{"ADA":{"paid":"6000000.00"}},"milestones":[[1,"paid","2025-08-16","2025-09-02",{"ADA":"5099175.67"}],[2,"paid","2026-01-30","2026-02-02",{"ADA":"900824.33"}]],"actions":[{"title":"Withdraw ₳6,000,000 for Unveiling the First Unified Global Events Marketing S...","enacted":"2025-08-17","yes":69.669586,"need":67,"cc":[7,0,0],"amount":"6000000","others":0}],"approved":"2025-08-17"},"9e65e4ed:EMI-0001a-25":{"id":"EMI-0001a-25","title":"Catalyst FC - Catalyst 2025 Proposal","vendor":"Input Output","kind":null,"totals":{"ADA":{"paid":"43300000","cancelled":"21000000"}},"milestones":[[1,"paid","2025-08-06","2025-11-25",{"ADA":"41100000"}],[2,"paid","2025-09-29","2025-11-25",{"ADA":"1100000"}],[3,"paid","2025-09-29","2025-11-25",{"ADA":"1100000"}],[4,"cancelled","2025-12-30","2026-07-02",{"ADA":"21000000"}]],"actions":[{"title":"Withdraw ₳69,459,000 for Catalyst 2025 Proposal by Input Output: Advancing De...","enacted":"2025-08-07","yes":70.860708,"need":67,"cc":[5,0,0],"amount":"69459000","others":1}],"approved":"2025-08-07"},"9e65e4ed:EC-0017-25":{"id":"EC-0017-25","title":"Cooperativa de Trabajo Eryx - ZK Bridge","vendor":null,"kind":null,"totals":{"ADA":{"paid":"700000"}},"milestones":[[1,"paid","2025-08-11","2025-09-04",{"ADA":"7000"}],[2,"paid","2025-10-30","2025-10-30",{"ADA":"200000"}],[3,"paid","2025-12-30","2025-12-30",{"ADA":"125000"}],[4,"paid","2026-02-28","2026-03-02",{"ADA":"125000"}],[5,"paid","2026-05-29","2026-06-03",{"ADA":"200000"}],[6,"paid","2026-07-29","2026-07-30",{"ADA":"43000"}]],"actions":[{"title":"Withdraw ₳700,000 for ZK Bridge administered by Intersect","enacted":"2025-08-12","yes":74.843102,"need":67,"cc":[6,0,0],"amount":"700000","others":0}],"approved":"2025-08-12"},"51486a2f:CTW-26-0003":{"id":"CTW-26-0003","title":"IO: Consensus – Leios (Ship It)","vendor":"Input Output","kind":"Core protocol","totals":{"USDCx":{"paid":"2246010.97","scheduled":"1911498.69","paused":"477874.68"},"ADA":{"paid":"3.52989","scheduled":"5.88315","paused":"1.17663"}},"milestones":[[1,"paid","2026-07-02","2026-08-17",{"USDCx":"1051324.28","ADA":"1.17663"}],[2,"paid","2026-11-30","2026-12-15",{"USDCx":"716812.01","ADA":"1.17663"}],[3,"scheduled","2027-01-30","2026-08-16",{"USDCx":"477874.68","ADA":"1.17663"}],[4,"paid","2026-11-30","2026-12-08",{"USDCx":"477874.68","ADA":"1.17663"}],[5,"paused","2026-12-15","2026-12-02",{"USDCx":"477874.68","ADA":"1.17663"}],[6,"scheduled","2027-01-30","2026-08-16",{"USDCx":"597343.34","ADA":"1.17663"}],[7,"scheduled","2027-01-30","2026-08-16",{"USDCx":"358406","ADA":"1.17663"}],[8,"scheduled","2027-05-29","2026-08-16",{"USDCx":"238937.34","ADA":"1.17663"}],[9,"scheduled","2027-05-29","2026-08-16",{"USDCx":"238937.33","ADA":"1.17663"}]],"actions":[{"title":"IO: Consensus Initiative","enacted":"2026-05-29","yes":88.020506,"need":67,"cc":[7,0,0],"amount":"27714342","others":0}],"approved":"2026-05-29"},"9e65e4ed:EC-0001-25":{"id":"EC-0001-25","title":"Midgard - Optimistic Rollups","vendor":"Anastasia Labs","kind":"Core protocol","totals":{"ADA":{"paid":"1823371","paused":"338725"}},"milestones":[[1,"paid","2025-07-31","2026-01-09",{"ADA":"21621"}],[2,"paid","2025-10-30","2026-05-26",{"ADA":"360350"}],[3,"paid","2025-12-30","2026-05-26",{"ADA":"360350"}],[4,"paid","2026-02-28","2026-05-26",{"ADA":"360350"}],[5,"paid","2026-04-29","2026-05-26",{"ADA":"360350"}],[6,"paid","2026-06-29","2026-11-19",{"ADA":"360350"}],[7,"paused","2026-08-29","2026-02-13",{"ADA":"338725"}]],"actions":[{"title":"Withdraw ₳2,162,096 for Midgard - Optimistic Rollups administered by Intersect","enacted":"2025-08-07","yes":73.675479,"need":67,"cc":[5,0,0],"amount":"2162096","others":0}],"approved":"2025-08-07"},"9e65e4ed:EC-0013(1,2,7)-25":{"id":"EC-0013(1,2,7)-25","title":"OSC - Maintainer Retainer, Tooling Sustainability, Security Incident Management Programs","vendor":"Intersect","kind":"Developer tools","totals":{"ADA":{"paid":"2725000","paused":"375000","cancelled":"865000","scheduled":"10000"}},"milestones":[[1,"paid","2025-08-10","2026-02-04",{"ADA":"500000"}],[2,"paid","2026-02-28","2026-05-21",{"ADA":"300000"}],[3,"paid","2026-04-29","2026-12-17",{"ADA":"300000"}],[4,"paused","2026-06-29","2026-06-25",{"ADA":"100000"}],[5,"cancelled","2026-08-29","2026-12-07",{"ADA":"100000"}],[6,"paused","2026-10-30","2026-10-22",{"ADA":"75000"}],[7,"paused","2026-10-30","2026-10-22",{"ADA":"200000"}],[8,"cancelled","2026-12-30","2026-12-07",{"ADA":"165000"}],[9,"cancelled","2027-01-30","2026-12-07",{"ADA":"50000"}],[10,"scheduled","2027-01-30","2026-01-22",{"ADA":"10000"}],[11,"paid","2025-08-10","2026-02-04",{"ADA":"100000"}],[12,"paid","2026-01-15","2026-02-04",{"ADA":"200000"}],[13,"paid","2026-02-28","2026-06-01",{"ADA":"200000"}],[14,"paid","2026-03-15","2026-12-17",{"ADA":"500000"}],[15,"cancelled","2026-05-14","2026-12-07",{"ADA":"500000"}],[16,"paid","2026-07-14","2026-08-14",{"ADA":"460000"}],[17,"cancelled","2026-09-14","2026-12-07",{"ADA":"20000"}],[18,"cancelled","2026-11-15","2026-12-07",{"ADA":"20000"}],[19,"paid","2025-08-10","2026-02-04",{"ADA":"20000"}],[20,"paid","2025-11-15","2026-02-04",{"ADA":"20000"}],[21,"paid","2026-02-28","2026-05-21",{"ADA":"100000"}],[22,"paid","2026-07-29","2026-08-14",{"ADA":"25000"}],[23,"cancelled","2027-01-30","2026-12-07",{"ADA":"10000"}]],"actions":[{"title":"Withdraw ₳5,885,000 for OSC Budget Proposal - Paid Open Source Model...","enacted":"2025-08-12","yes":70.706205,"need":67,"cc":[6,0,0],"amount":"5885000","others":2}],"approved":"2025-08-12"},"9e65e4ed:EC-0006-25,EC-0007-25,EC-0010-25":{"id":"EC-0006-25,EC-0007-25,EC-0010-25","title":"TxPipe - Pallas, UTxO RPC, Dolos","vendor":"TxPipe","kind":null,"totals":{"ADA":{"paid":"662742.00"}},"milestones":[[1,"paid","2025-08-11","2025-09-08",{"ADA":"2209.14"}],[2,"paid","2025-11-30","2025-12-01",{"ADA":"55228.5"}],[3,"paid","2026-02-28","2026-03-02",{"ADA":"55228.5"}],[4,"paid","2026-05-29","2026-06-01",{"ADA":"55228.5"}],[5,"paid","2026-08-29","2026-09-21",{"ADA":"53019.36"}],[6,"paid","2025-08-11","2025-09-08",{"ADA":"2209.14"}],[7,"paid","2025-11-30","2025-12-01",{"ADA":"55227"}],[8,"paid","2026-02-28","2026-03-02",{"ADA":"55227"}],[9,"paid","2026-05-29","2026-06-01",{"ADA":"55230"}],[10,"paid","2026-08-29","2026-09-21",{"ADA":"53020.86"}],[11,"paid","2025-08-11","2025-09-08",{"ADA":"2209.14"}],[12,"paid","2025-11-30","2025-12-01",{"ADA":"55228.5"}],[13,"paid","2026-02-28","2026-03-02",{"ADA":"55228.5"}],[14,"paid","2026-05-29","2026-06-01",{"ADA":"55228.5"}],[15,"paid","2026-08-29","2026-09-21",{"ADA":"53019.36"}]],"actions":[{"title":"Withdraw ₳220,914 for Pallas: Sustaining Critical Rust Tooling for Cardano","enacted":"2025-08-12","yes":79.858835,"need":67,"cc":[6,0,0],"amount":"220914","others":0},{"title":"Withdraw ₳220,914 for UTxO RPC: Sustaining Cardano Blockchain Integration","enacted":"2025-08-12","yes":79.802022,"need":67,"cc":[6,0,0],"amount":"220914","others":0},{"title":"Withdraw ₳220,914 for Dolos: Sustaining a Lightweight Cardano Data Node","enacted":"2025-08-12","yes":75.426463,"need":67,"cc":[6,0,0],"amount":"220914","others":0}],"approved":"2025-08-12"},"9e65e4ed:EC-0022-25,EC-0015-25,ER-0005-25":{"id":"EC-0022-25,EC-0015-25,ER-0005-25","title":"MLabs- Core Tool Maintenance: Cardano.nix & Plutarch, Research towards Tooling for Elliptical Curves","vendor":"MLabs","kind":null,"totals":{"ADA":{"paid":"393042"}},"milestones":[[1,"paid","2025-08-11","2025-09-03",{"ADA":"452"}],[2,"paid","2025-09-29","2025-10-21",{"ADA":"11305"}],[3,"paid","2025-12-30","2026-03-03",{"ADA":"11304"}],[4,"paid","2026-03-15","2026-07-08",{"ADA":"11304"}],[5,"paid","2026-06-14","2026-08-12",{"ADA":"10852"}],[6,"paid","2025-08-11","2025-09-03",{"ADA":"2435"}],[7,"paid","2025-09-29","2025-10-29",{"ADA":"60870"}],[8,"paid","2025-12-30","2026-02-13",{"ADA":"60870"}],[9,"paid","2026-02-28","2026-07-08",{"ADA":"60869"}],[10,"paid","2026-05-29","2026-08-12",{"ADA":"58434"}],[11,"paid","2025-08-11","2025-09-03",{"ADA":"1043"}],[12,"paid","2025-10-30","2025-10-30",{"ADA":"20670"}],[13,"paid","2025-12-30","2026-03-03",{"ADA":"20670"}],[14,"paid","2026-02-28","2026-07-08",{"ADA":"20670"}],[15,"paid","2026-04-29","2026-07-28",{"ADA":"20669"}],[16,"paid","2026-06-29","2026-08-12",{"ADA":"20625"}]],"actions":[{"title":"Withdraw ₳45,217 for MLabs Core Tool Maintenance & Enhancement: Cardano.nix","enacted":"2025-08-12","yes":73.979611,"need":67,"cc":[6,0,0],"amount":"45217","others":0},{"title":"Withdraw ₳243,478 for MLabs Core Tool Maintenance & Enhancement: Plutarch","enacted":"2025-08-12","yes":73.29423,"need":67,"cc":[6,0,0],"amount":"243478","others":0},{"title":"Withdraw ₳104,347 for MLabs Research towards Tooling for Elliptical Curves...","enacted":"2025-08-12","yes":71.148817,"need":67,"cc":[6,0,0],"amount":"104347","others":0}],"approved":"2025-08-12"}}}</script>
+<script>
+const read = (id) => JSON.parse(document.getElementById(id).textContent);
+const boards = read('boards'), data = read('data');
+const today = Date.parse('2027-01-01');
+const order = ['paid', 'ready', 'scheduled', 'paused', 'cancelled', 'replaced'];
+const word = { paid: 'Paid', ready: 'Ready to claim', scheduled: 'Scheduled', paused: 'Paused', cancelled: 'Cancelled', replaced: 'Replaced' };
+const dated = { paid: 'Paid on', ready: 'Can be claimed since', scheduled: 'Can be claimed from', paused: 'Paused on', cancelled: 'Cancelled on', replaced: 'Replaced on' };
+const meaning = {
+  paid: 'The contract released this money. It does not say whether the work was delivered.',
+  paused: 'This payment is on hold and can be resumed.',
+  cancelled: 'This payment was removed from the project and was not paid.',
+};
+const shape = {
+  paid: '<path d="M1.5 6.5 4.5 9.5 10.5 2.5"/>',
+  ready: '<circle cx="6" cy="6" r="4" fill="currentColor"/>',
+  scheduled: '<circle cx="6" cy="6" r="4.5"/>',
+  paused: '<rect x="2" y="2" width="8" height="8" fill="currentColor"/>',
+  cancelled: '<path d="M1 6h10"/>',
+  replaced: '<path d="M1 6h10" stroke-dasharray="3 2"/>',
+};
+const mark = (state) => `<svg class="mark" viewBox="0 0 12 12" aria-hidden="true">${shape[state]}</svg>`;
+const badge = (state, text = word[state]) => `<span class="badge${state === 'replaced' ? ' out' : ''}">${mark(state)}${text}</span>`;
+const html = (text) => String(text).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+const day = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const plural = (n, one, many = one + 's') => `${n} ${n === 1 ? one : many}`;
+const money = (currency, amount) => {
+  const text = Number(amount).toLocaleString('en-GB', { maximumFractionDigits: 6 });
+  return `<span class="num">${currency === 'ADA' ? '₳' + text : `${text} ${currency}`}</span>`;
+};
+const lines = (items) => `<span class="stack" style="gap:2px">${items.map((i) => `<span>${i}</span>`).join('')}</span>`;
+const missing = (reason) => `<span class="stack" style="gap:4px"><span><span class="badge out">${mark('scheduled')}Not available</span></span>${reason ? `<span class="small">${reason}</span>` : ''}</span>`;
+const unbalanced = 'The last check found that this contract does not balance, so its figures are not shown. Last good reading: 31 December 2026, 22:12 UTC.';
+const project = (key) => ({ ...data.projects[key], key, contract: key.startsWith('5') ? 'Intersect Treasury Contracts 2' : 'Intersect Treasury Contracts 1' });
+const short = (p) => html(p.short ?? (p.title.length > 32 ? `${p.title.slice(0, 32).replace(/\W*\s\S*$/, '')}…` : p.title));
+const stateOf = ([, state, claim]) => (state === 'scheduled' && Date.parse(claim) <= today ? 'ready' : state);
+const sumOf = (totals, states) => Object.entries(totals).map(([currency, by]) => [currency, states.reduce((sum, s) => sum + Math.round(Number(by[s] ?? 0) * 1e6), 0) / 1e6]);
+const all = ['paid', 'scheduled', 'paused', 'cancelled'];
+// Ada beside a stablecoin is only what the payment's output needs, so a zero of it says nothing.
+const amounts = (p, states) => lines(sumOf(p.totals, states).filter(([c, v]) => v || c !== 'ADA' || Object.keys(p.totals).length === 1).map(([c, v]) => money(c, v)));
+const countBy = (p) => order.map((s) => [s, p.milestones.filter((m) => stateOf(m) === s).length]).filter(([, n]) => n);
+const counts = (p) => `<span class="row" style="gap:6px">${countBy(p).map(([s, n]) => badge(s, `${word[s]}: ${n}`)).join('')}</span>`;
+const progress = (p) => {
+  const open = p.milestones.filter(([, s]) => s !== 'cancelled' && s !== 'replaced');
+  return `${open.filter(([, s]) => s === 'paid').length} of ${plural(open.length, 'milestone')} paid`;
+};
+const claims = (p, keep) => p.milestones.filter(keep).map((m) => m[2]).sort();
+const next = (p) => {
+  const [first] = claims(p, ([, s]) => s === 'scheduled');
+  if (!first) return 'None left';
+  return Date.parse(first) <= today ? `Ready to claim since ${day(first)}` : day(first);
+};
+const history = (p, state) => {
+  const by = {};
+  for (const m of p.milestones) if (m[1] === state) (by[m[3]] ??= []).push(m);
+  return Object.keys(by).sort().map((d) => {
+    const sums = {};
+    for (const m of by[d]) for (const [c, v] of Object.entries(m[4])) sums[c] = (sums[c] ?? 0) + Number(v);
+    return `${day(d)}: ${word[state].toLowerCase()}, ${Object.entries(sums).map(([c, v]) => money(c, v)).join(' and ')}`;
+  });
+};
+const voteOf = (a) => lines([`DReps: ${a.yes.toFixed(1)}% yes, ${a.need}% needed`, `Committee: ${a.cc[0]} yes, ${a.cc[1]} no, ${a.cc[2]} abstain`]);
+const facts = [
+  ['Money'],
+  ['Set aside for the project', (p) => amounts(p, all), true],
+  ['Paid so far', (p) => amounts(p, ['paid']), true],
+  ['Still scheduled', (p) => amounts(p, ['scheduled']), true],
+  ['Paused', (p) => amounts(p, ['paused']), true],
+  ['Cancelled', (p) => amounts(p, ['cancelled']), true],
+  ['Milestones'],
+  ['Milestones paid', progress, true],
+  ['By state', counts, true],
+  ['Dates'],
+  ['First claim date', (p) => day(claims(p, () => true)[0]), true],
+  ['Next claim date', next, true],
+  ['Last claim date', (p) => day(claims(p, ([, s]) => s !== 'cancelled' && s !== 'replaced').at(-1)), true],
+  ['History'],
+  ['Pauses and resumptions', (p) => lines(history(p, 'paused').length ? history(p, 'paused') : ['None on record']), true],
+  ['Changes and cancellations', (p) => {
+    const rows = history(p, 'cancelled');
+    return lines(rows.length ? rows : ['None on record']);
+  }, true],
+  ['Approval'],
+  ['Governance action', (p) => p.request
+    ? `<a href="#">View the action</a>`
+    : lines(p.actions.flatMap((a) => [`<a href="#">${html(a.title)}</a>`, `Enacted on ${day(a.enacted)}`, `Approved ${money('ADA', a.amount)}`, ...(a.others ? [`This action also pays for ${plural(a.others, 'other project')}.`] : [])]))],
+  ['Vote result', (p) => p.request
+    ? lines(['DReps: 11.3% yes so far, 67% needed', 'Committee: 1 yes, 0 no, 0 abstain so far', 'Voting until 29 January 2027. Not final.'])
+    : lines(p.actions.map(voteOf))],
+];
+const cell = (p, [, value, figure]) => {
+  if (p.unknown) return '<span class="muted">–</span><span class="small muted"> Not in our record</span>';
+  if (p.request && figure) return '<span class="muted">Not funded yet</span>';
+  if (p.out && figure) return missing();
+  return value(p);
+};
+const asked = ['Asked for', (p) => (p.request ? money('ADA', 1917224) : '<span class="muted">Funded</span>')];
+const head = (p) => p.unknown
+  ? `<div class="head"><span class="strong">This project is not in our record</span><span class="small">${html(p.id)}</span><span><button class="link" type="button" aria-label="Remove ${html(p.id)}">Remove</button></span></div>`
+  : `<div class="head">${p.request ? '<span><span class="badge asked">Open request</span></span>' : ''}<a href="#">${html(p.title)}</a>
+<span class="small">Vendor: ${p.vendor ? `<a href="#">${html(p.vendor)}</a>` : 'Not known yet'}</span>
+<span class="small muted">${p.request ? 'Governance action' : p.contract}</span><span class="small muted">Kind of work: ${p.kind ?? 'Not reviewed yet'}</span>
+${p.out ? `<span class="small">${unbalanced}</span>` : ''}
+<span><button class="link" type="button" aria-label="Remove ${html(p.title)}">Remove</button></span></div>`;
+function timeline(items) {
+  const laneWidth = location.hash.includes('/375') ? 311 : 922;
+  const lanes = items.filter((p) => !p.request && !p.unknown && !p.out);
+  if (!lanes.length) return '';
+  const dates = lanes.flatMap((p) => p.milestones.map((m) => Date.parse(m[2])));
+  const from = Math.min(...dates, today), to = Math.max(...dates, today);
+  const at = (d) => 2 + (96 * (d - from)) / (to - from);
+  const lane = (p) => {
+    const by = {};
+    for (const m of p.milestones) (by[m[2] + stateOf(m)] ??= []).push(m);
+    const marks = Object.values(by).sort((a, b) => a[0][2].localeCompare(b[0][2]));
+    const ends = [];
+    const placed = marks.map((m) => {
+      const x = at(Date.parse(m[0][2])), left = (x / 100) * laneWidth, width = m.length > 1 ? 14 + 8 * String(m.length).length : 14;
+      let level = ends.findIndex((end) => end <= left);
+      if (level < 0) level = ends.length;
+      ends[level] = left + width + 2;
+      return { m, x, level, width };
+    });
+    const height = Math.max(44, 16 + ends.length * 16);
+    return `<div class="lane"><span class="small strong">${short(p)}</span><svg aria-hidden="true" style="height:${height}px"><line x1="0" x2="100%" y1="14" y2="14"/><line class="today" x1="${at(today)}%" x2="${at(today)}%" y1="0" y2="${height}"/>${placed.map(({ m, x, level, width }) => `<svg x="${x}%" y="${8 + level * 16}" overflow="visible"><g transform="translate(-6 0)"><rect x="-1" y="-1" width="${width}" height="14" fill="var(--surface-raised)"/><svg class="mark" width="12" height="12" viewBox="0 0 12 12">${shape[stateOf(m[0])]}</svg>${m.length > 1 ? `<text x="14" y="10">${m.length}</text>` : ''}</g></svg>`).join('')}</svg></div>`;
+  };
+  const used = order.filter((s) => lanes.some((p) => p.milestones.some((m) => stateOf(m) === s)));
+  return `<section class="card"><h2>Milestones on one time line</h2><p class="small muted">Each mark stands at the date the milestone can be claimed from. A number counts milestones of one project with the same date and state.</p>
+<div class="key">${used.map((s) => `<span>${mark(s)}${word[s]}</span>`).join('')}<span>Dashed line: today</span></div>
+<div><div class="scale small muted"><span>${day(from)}</span><span>${day(to)}</span></div>${lanes.map(lane).join('')}</div>
+${items.some((p) => p.request) ? '<p class="small">The open request is not on the time line, because it has no milestones yet.</p>' : ''}
+${items.some((p) => p.out) ? '<p class="small">A project whose figures are not available is not on the time line.</p>' : ''}
+<details><summary>Dates as a list</summary>${lanes.map((p) => `<h3>${short(p)}</h3><ol class="small">${p.milestones.map((m) => {
+    const s = stateOf(m), waiting = s === 'scheduled' || s === 'ready';
+    return `<li>Milestone ${m[0]}: ${waiting ? '' : `claim date ${day(m[2])}. `}${dated[s]} ${day(waiting ? m[2] : m[3])}</li>`;
+  }).join('')}</ol>`).join('')}</details></section>`;
+}
+const meanings = () => `<section class="card"><h2>What the words mean</h2><dl class="meaning">${Object.entries(meaning).map(([s, text]) => `<div class="row"><dt>${badge(s)}</dt><dd>${text}</dd></div>`).join('')}</dl></section>`;
+const asOf = (note = '') => `<p class="small muted">As of ${data.readAt}, read from the Cardano treasury contracts. Money sent to ordinary wallets is not tracked.${note}</p>`;
+const alert = (text, kind = '') => `<div class="alert ${kind}" role="status">${text}</div>`;
+const problem = (text) => `<section class="card"><h2>${text}</h2><p>Nothing was lost. The address keeps your choice.</p><div><button class="btn primary" type="button">Try again</button></div></section>`;
+const skeleton = (width) => `<span class="skeleton" style="width:${width}%"></span>`;
+function comparison(items) {
+  const rows = items.some((p) => p.request) ? [facts[0], asked, ...facts.slice(1)] : facts;
+  const groups = rows.filter((r) => r.length === 1).map(([g]) => g);
+  const width = items.map(() => '<col>').join('');
+  const edge = (p) => (p.request ? ' class="asking"' : '');
+  return `<div class="desk scroll"><table class="cmp"><caption hidden>Projects side by side</caption><colgroup><col>${width}</colgroup>
+<thead><tr><td style="border-left:0"><span class="small muted">${items.length} of 4 chosen</span></td>${items.map((p) => `<th scope="col"${edge(p)}>${head(p)}</th>`).join('')}</tr></thead>
+<tbody>${rows.map((r) => r.length === 1
+    ? `<tr class="group"><th colspan="${items.length + 1}" scope="rowgroup">${r[0]}</th></tr>`
+    : `<tr><th scope="row">${r[0]}</th>${items.map((p) => `<td${edge(p)}>${cell(p, r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+<div class="phone"><div class="card">${items.map((p) => head(p)).join('<hr style="width:100%;border:0;border-top:1px solid var(--border-subtle)">')}</div>
+<div class="names small"><span class="strong">${items.map(short).join(' · ')}</span><br>Jump to: ${groups.map((g) => `<a href="#">${g}</a>`).join(' · ')}</div>
+${rows.map((r) => r.length === 1 ? `<h2>${r[0]}</h2>` : `<section class="card fact"><h3>${r[0]}</h3><dl>${items.map((p) => `<div><dt aria-label="${html(p.title ?? p.id)}">${short(p)}</dt><dd>${cell(p, r)}</dd></div>`).join('')}</dl></section>`).join('')}</div>
+${timeline(items)}${meanings()}`;
+}
+const keyOf = { tx3: '51486a2f:CTW-26-0011', osc: '9e65e4ed:EC-0013(1,2,7)-25', midgard: '9e65e4ed:EC-0001-25', leios: '51486a2f:CTW-26-0003', daedalus: '51486a2f:CTW-26-0024' };
+const named = (...names) => names.map((n) => project(keyOf[n]));
+const request = { request: true, id: 'mithril', short: 'Open request', title: 'REVISED PROPOSAL: Withdraw ₳1,917,224 for Mithril maintenance for Q1 2027.', milestones: [], actions: [], totals: {} };
+const title = (add = true, full = false) => `<nav class="small"><a href="#">Home</a> / <a href="#">Funded projects</a> / Compare</nav><div class="row between"><h1>Compare funded projects</h1>${add ? `<button class="btn" type="button"${full ? ' disabled aria-describedby="full"' : ''}>Add a project</button>` : ''}</div>${full ? '<p class="small" id="full">You have chosen four. Remove one to add another.</p>' : ''}
+<p class="lead">See what was set aside, paid and changed, row by row. The chain shows money, not the quality of the work.</p>`;
+const screens = {
+  comparison: {
+    full: () => title() + asOf() + comparison(named('tx3', 'osc', 'midgard')),
+    currencies: () => title() + asOf(' Each currency has its own line, and nothing is converted.') + comparison(named('leios', 'daedalus', 'tx3')),
+    request: () => title() + asOf() + comparison([request, ...named('tx3')]),
+    unavailable: () => title() + asOf() + alert('The figures of one contract are not available. The other project is not affected.', 'warn') + comparison([{ ...named('osc')[0], out: true }, ...named('tx3')]),
+    unknown: () => title(true, true) + asOf() + alert('You can compare up to four. The rest were left out.') + comparison([...named('tx3', 'midgard'), { unknown: true, short: 'CTW-26-9999', id: '51486a2f:CTW-26-9999' }, ...named('leios')]),
+    empty: () => title(false) + `<div class="slots">${['First project', 'Second project'].map((n) => `<section class="slot"><h2>${n}</h2><label class="small stack" style="width:100%">Search by title, project ID or vendor<input class="field" type="search" style="width:100%"></label></section>`).join('')}</div><p>You can compare two to four. <a href="#">See all funded projects</a> to choose from the table.</p>`,
+    loading: () => title() + `<p role="status">Loading the projects…</p><div class="card">${[40, 90, 70, 85, 60, 75, 50, 80].map(skeleton).join('')}</div>`,
+    error: () => title() + problem('The comparison could not be loaded'),
+  },
+  explorer: {
+    full: () => explorer(data.newest, { ticks: [0, 1] }),
+    limit: () => explorer(data.newest, { ticks: [0, 1, 2, 3], limit: true }),
+    unavailable: () => explorer(data.byName, { ticks: [], sort: 'name', out: true }),
+    empty: () => explorerTop('Tunnel') + `<section class="card"><h2>No project matches</h2><p>No tracked project matches “Tunnel” with these filters. Money sent to ordinary wallets is not tracked, so those projects are not here.</p><div><button class="btn" type="button">Reset search and filters</button></div></section>`,
+    loading: () => explorerTop() + `<p role="status">Loading the projects…</p><div class="card">${Array(9).fill(95).map(skeleton).join('')}</div>`,
+    error: () => explorerTop() + problem('The projects could not be loaded'),
+  },
+  record: {
+    full: () => record(recordBody(data.txpipe.map(project))),
+    currencies: () => record(recordBody(data.mlabs.map(project))),
+    none: () => record('<p class="strong">No earlier award on record</p><p class="small muted">We looked for earlier projects and grants of Sample Vendor on 1 January 2027.</p>'),
+    unknown: () => record('<p>We do not know which organisation is behind this request, so we cannot show its earlier awards.</p><p class="small muted">That says nothing about the team. <a href="#">Tell us who it is</a></p>'),
+    loading: () => record(`<p role="status">Loading earlier awards…</p>${[60, 85, 70].map(skeleton).join('')}`),
+    unavailable: () => record(recordBody(data.txpipe.map(project).map((p) => (p.key.startsWith('9') ? { ...p, out: true } : p)))),
+  },
+};
+const explorerTop = (q = '') => `<nav class="small"><a href="#">Home</a> / Funded projects</nav><h1>Funded projects</h1><p class="lead">Every project paid from a treasury contract that we track. Tick two to four to compare them.</p>
+<div class="filters"><label>Search<input class="field" type="search" value="${q}" placeholder="Title, ID or vendor"></label>${['Kind of work', 'Vendor', 'Contract', 'Milestone state'].map((f) => `<label>${f}<select class="field"><option>All</option></select></label>`).join('')}</div>`;
+function explorer(keys, { ticks, sort = 'approved', out, limit }) {
+  const rows = keys.map(project).map((p) => ({ ...p, out: out && p.key.startsWith('9') }));
+  const n = (p, s) => p.milestones.filter((m) => m[1] === s).length;
+  const fig = (p, value) => (p.out ? 'Not available' : value());
+  const sorted = (key, label) => (key === sort ? `${label} ${sort === 'name' ? '↑' : '↓'}` : label);
+  const tick = (p, i) => `<input type="checkbox" aria-label="Compare ${html(p.title)}"${ticks.includes(i) ? ' checked' : ''}>`;
+  const columns = [['name', 'Project'], ['', 'Vendor'], ['', 'Kind of work'], ['a', 'Set aside', 1], ['b', 'Paid so far', 1], ['c', 'Next claim date'], ['d', 'Paused now', 1], ['e', 'Cancelled', 1], ['approved', 'Approved']];
+  return explorerTop() + asOf() + (out ? alert('The figures of “Intersect Treasury Contracts 1” are not available. ' + unbalanced, 'warn') : '') + `<div class="row between"><p class="strong">${data.total} projects</p><p class="small muted">Board: the first <span class="desk">${rows.length}</span><span class="phone" style="display:var(--on-phone,none)">6</span> rows</p></div>
+<div class="desk scroll"><table class="list"><thead><tr>${columns.map(([k, label, end]) => `<th scope="col"${end ? ' class="end"' : ''}${k === sort ? ` aria-sort="${sort === 'name' ? 'ascending' : 'descending'}"` : ''}>${sorted(k, label)}</th>`).join('')}</tr></thead>
+<tbody>${rows.map((p, i) => `<tr><td><span class="pick">${tick(p, i)}<span><a href="#">${html(p.title)}</a><br><span class="muted">${html(p.id)}</span></span></span></td><td>${html(p.vendor ?? 'Not known yet')}</td><td>${p.kind ?? 'Not reviewed yet'}</td><td class="end">${fig(p, () => amounts(p, all))}</td><td class="end">${fig(p, () => amounts(p, ['paid']))}</td><td>${fig(p, () => next(p))}</td><td class="end num">${fig(p, () => n(p, 'paused'))}</td><td class="end num">${fig(p, () => n(p, 'cancelled'))}</td><td style="white-space:nowrap">${day(p.approved)}</td></tr>`).join('')}</tbody></table></div>
+<div class="phone">${rows.slice(0, 6).map((p, i) => `<section class="card"><div class="pick" style="align-items:start">${tick(p, i)}<div class="head"><a href="#">${html(p.title)}</a><span class="small">Vendor: ${html(p.vendor ?? 'Not known yet')}</span></div></div><dl class="stack"><div><dt class="small muted">Set aside</dt><dd>${fig(p, () => amounts(p, all))}</dd></div><div><dt class="small muted">Paid so far</dt><dd>${fig(p, () => amounts(p, ['paid']))}</dd></div></dl><details><summary>More figures</summary><dl class="stack">${[['Project ID', html(p.id)], ['Kind of work', p.kind ?? 'Not reviewed yet'], ['Next claim date', fig(p, () => next(p))], ['Paused now', fig(p, () => n(p, 'paused'))], ['Cancelled', fig(p, () => n(p, 'cancelled'))], ['Approved', day(p.approved)]].map(([name, value]) => `<div><dt class="small muted">${name}</dt><dd>${value}</dd></div>`).join('')}</dl></details></section>`).join('')}</div>
+${ticks.length ? `<div class="tray row between" role="region" aria-label="Chosen projects"><div class="stack"><div class="chips">${ticks.map((i) => `<span class="chip"><span>${html(rows[i].title)}</span><button class="link" type="button" aria-label="Remove ${html(rows[i].title)}">Remove</button></span>`).join('')}</div>${limit ? '<p role="status" class="strong small">You can compare up to four. Remove one first.</p>' : ''}</div><button class="btn primary" type="button">Compare ${ticks.length} projects</button></div>` : ''}`;
+}
+const record = (body) => `<nav class="small"><a href="#">Governance actions</a> / Sample request</nav><div class="row"><span class="badge asked">Open request</span><span class="small">Sample, not a real request</span></div><h1>Withdraw ₳1,000,000 for a sample project</h1><section class="card" style="max-width:760px"><h2>Earlier treasury funding</h2>${body}</section>`;
+function recordBody(projects) {
+  const out = projects.filter((p) => p.out), totals = {};
+  for (const p of projects) for (const [c, by] of Object.entries(p.totals)) for (const [s, v] of Object.entries(by)) { totals[c] ??= {}; totals[c][s] = Number(totals[c][s] ?? 0) + Number(v); }
+  const sum = { totals: Object.fromEntries(Object.entries(totals).sort(([a], [b]) => (a === 'ADA') - (b === 'ADA'))), milestones: projects.flatMap((p) => p.milestones) };
+  const figure = (value) => (out.length ? missing() : value);
+  return `<p>${html(projects[0].vendor)} has ${plural(projects.length, 'earlier project')} in the treasury contracts.</p>
+<dl class="stack"><div><dt class="small muted">Set aside</dt><dd class="strong">${figure(amounts(sum, all))}</dd></div><div><dt class="small muted">Paid so far</dt><dd class="strong">${figure(amounts(sum, ['paid']))}</dd></div><div><dt class="small muted">Milestones</dt><dd>${figure(counts(sum))}</dd></div></dl>
+${out.length ? `<p class="small">There is no total while the figures of one contract are not available. ${unbalanced}</p>` : ''}
+<ul>${projects.map((p) => `<li style="border-top:1px solid var(--border-subtle);padding:10px 0"><a href="#">${html(p.title)}</a><br><span class="small">${p.out ? 'Not available' : progress(p) + history(p, 'paused').map((h) => `. ${h}`).join('')}</span></li>`).join('')}</ul>
+<div><h3>Grants</h3><p class="small">No grant on record. Grants are listed apart, because a committee accepts their milestones.</p></div>
+<p class="small muted">Paid means that the contract released the money. It does not say whether the work was delivered. As of ${data.readAt}.</p>
+<div><button class="btn" type="button">Compare with this request</button></div>`;
+}
+const pick = Object.fromEntries(['board', 'width', 'theme'].map((id) => [id, document.getElementById(id)]));
+pick.board.innerHTML = boards.map((b) => `<option value="${b.id}">${b.name}</option>`).join('');
+function draw() {
+  const [id, width, theme] = location.hash.slice(1).split('/');
+  const board = boards.find((b) => b.id === id) ?? boards[0];
+  pick.board.value = board.id;
+  pick.width.value = width === '375' ? '375' : '1440';
+  pick.theme.value = theme === 'dark' ? 'dark' : 'light';
+  const frame = document.getElementById('frame');
+  frame.style.width = `${pick.width.value}px`;
+  document.body.dataset.theme = frame.dataset.theme = pick.theme.value;
+  frame.innerHTML = `<div class="bar"><strong>1694.io</strong><span class="nav small">DReps</span><span class="nav small">Proposals</span><span class="nav small">Funded projects</span><span class="nav small">Learn</span><span class="small">Menu</span></div><main class="page">${screens[board.screen][board.state]()}</main>`;
+  const tray = frame.querySelector('.tray');
+  if (tray) frame.append(tray);
+}
+const go = () => { location.hash = Object.values(pick).map((s) => s.value).join('/'); };
+Object.values(pick).forEach((s) => s.addEventListener('change', go));
+document.addEventListener('click', (event) => { if (event.target.closest('#frame a')) event.preventDefault(); });
+addEventListener('hashchange', draw);
+draw();
+</script>
+</body>
+</html>
