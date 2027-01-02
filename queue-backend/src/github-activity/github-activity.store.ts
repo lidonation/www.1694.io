@@ -1,7 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
-import type { Repository, RepositoryActivity } from './github.source';
+import { ACTION_WORK_LINKS_SQL } from '../governance-core/treasury/action-work';
+import type {
+  Repository,
+  RepositoryActivity,
+  RepositoryWork,
+} from './github.source';
 import type { Weeks } from './weeks';
 
 /** An organisation or repository in the registry, as one entity holds it. */
@@ -11,6 +16,16 @@ export type WorkItem = {
   ref: string;
   /** Names of repositories that do not count, without the organisation. */
   leftOut: string[];
+};
+
+/** A repository linked by name to a governance action, and the last reading of its work. */
+export type LinkedRepository = {
+  id: string;
+  name: string;
+  /** `<tx hash>#<index>` */
+  actionRef: string;
+  readAt: Date | null;
+  firstDay: string | null;
 };
 
 /** Every write names the time its run started, so an older run never undoes a newer one. */
@@ -129,5 +144,52 @@ export class GithubActivityStore {
         activity.weeklyVersions,
       ],
     );
+  }
+
+  linkedRepositories(network: string): Promise<LinkedRepository[]> {
+    return this.db.query(
+      `SELECT DISTINCT r.id,r.name,l.action_ref AS "actionRef",k.read_at AS "readAt",k.first_day::text AS "firstDay"
+       FROM (${ACTION_WORK_LINKS_SQL}) l JOIN entity_work_repositories w USING(entity_id,kind,ref)
+         JOIN github_repositories r ON r.id=w.repository_id
+         LEFT JOIN github_repository_work k ON k.repository_id=r.id
+       WHERE r.missing_since IS NULL ORDER BY r.id,l.action_ref`,
+      [network],
+    );
+  }
+
+  /** Removes the work of repositories that no action is linked to any more. */
+  async removeUnlinkedWork(network: string) {
+    await this.db.query(
+      `DELETE FROM github_repository_work k WHERE NOT EXISTS(
+         SELECT 1 FROM (${ACTION_WORK_LINKS_SQL}) l JOIN entity_work_repositories w USING(entity_id,kind,ref)
+         WHERE w.repository_id=k.repository_id)`,
+      [network],
+    );
+  }
+
+  async saveWork(
+    id: string,
+    { dailyCommits, items }: RepositoryWork,
+    firstDay: string,
+    startedAt: Date,
+  ) {
+    await this.db.transaction(async (db) => {
+      const saved = await db.query<unknown[]>(
+        `INSERT INTO github_repository_work AS k(repository_id,read_at,first_day,daily_commits) VALUES($1,$2,$3,$4)
+         ON CONFLICT(repository_id) DO UPDATE SET read_at=EXCLUDED.read_at,first_day=EXCLUDED.first_day,daily_commits=EXCLUDED.daily_commits
+         WHERE k.read_at<EXCLUDED.read_at RETURNING 1`,
+        [id, startedAt, firstDay, dailyCommits],
+      );
+      if (!saved.length) return;
+      await db.query('DELETE FROM github_work_items WHERE repository_id=$1', [
+        id,
+      ]);
+      await db.query(
+        `INSERT INTO github_work_items(repository_id,url,kind,number,title,state,updated_at,finished_at)
+         SELECT $1,x.url,x.kind,x.number,x.title,x.state,x."updatedAt",x."finishedAt"
+         FROM jsonb_to_recordset($2::jsonb) x(url text,kind text,number integer,title text,state text,"updatedAt" timestamptz,"finishedAt" timestamptz)`,
+        [id, JSON.stringify(items)],
+      );
+    });
   }
 }

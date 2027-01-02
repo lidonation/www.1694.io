@@ -10,8 +10,7 @@ import { BudgetSnapshotWorker } from './budget-snapshots/budget-snapshot.worker'
 import { Module } from '@nestjs/common';
 import { SitemapWorker } from './sitemap/sitemap.worker';
 import { ProjectActivityWorker } from './project-activity/project-activity.worker';
-import { GithubActivityStore } from './github-activity/github-activity.store';
-import { GithubActivityWorker } from './github-activity/github-activity.worker';
+import { GithubActivityModule } from './github-activity/github-activity.module';
 import { CatalystStore } from './catalyst/catalyst.store';
 import { CatalystWorker } from './catalyst/catalyst.worker';
 import { LeaderboardStore } from './leaderboard/leaderboard.store';
@@ -68,6 +67,7 @@ import {
     OgImagesModule,
     NoticesModule,
     UpkeepModule,
+    GithubActivityModule,
     TreasuryTrackingModule,
     TreasurySundaeModule,
     SurveyPublisherModule,
@@ -107,8 +107,6 @@ import {
     BudgetSnapshotWorker,
     SitemapWorker,
     ProjectActivityWorker,
-    GithubActivityStore,
-    GithubActivityWorker,
     LeaderboardStore,
     LeaderboardWorker,
     CatalystStore,
