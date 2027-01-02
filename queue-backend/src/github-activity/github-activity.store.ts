@@ -115,7 +115,8 @@ export class GithubActivityStore {
   ) {
     await this.db.query(
       `UPDATE github_repositories SET read_at=$2,description=$3,language=$4,default_branch=$5,
-         last_commit_at=$6,first_week=$7,weekly_commits=$8,weekly_versions=$9
+         last_commit_at=$6,first_week=$7,weekly_commits=$8,weekly_versions=$9,
+         contributors=$10,forks=$11
        WHERE id=$1 AND (read_at IS NULL OR read_at<$2)`,
       [
         id,
@@ -127,6 +128,8 @@ export class GithubActivityStore {
         weeks.first.toISOString().slice(0, 10),
         activity.weeklyCommits,
         activity.weeklyVersions,
+        activity.contributors,
+        activity.forks,
       ],
     );
   }

@@ -2,6 +2,7 @@ export enum Queues {
   SITEMAP = 'sitemap',
   PROJECT_ACTIVITY = 'project-activity',
   GITHUB_ACTIVITY = 'github-activity',
+  REPOSITORY_USAGE = 'repository-usage',
   APP_LEADERBOARD = 'app-leaderboard',
   CATALYST_PROPOSALS = 'catalyst-proposals',
   BUDGET_SNAPSHOTS = 'budget-snapshots',

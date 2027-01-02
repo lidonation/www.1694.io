@@ -167,6 +167,79 @@ test('each kind of row says plainly what it is', async () => {
   expect(table()).not.toHaveTextContent(/inactive/i);
 });
 
+const reach = (name: RegExp) =>
+  row(name).querySelector<HTMLElement>('[data-work-reach]');
+
+test('a repository shows its contributors, its forks and who uses it', async () => {
+  const { container } = await view();
+  const indexer = reach(/kijani\/indexer/)!;
+  expect(indexer).toHaveTextContent('4 contributors');
+  expect(indexer).toHaveTextContent('12 forks');
+  const button = within(indexer).getByRole('button', {
+    name: 'Used by at least 23 other projects: kijani/indexer',
+  });
+  expect(button).toHaveAttribute('aria-expanded', 'false');
+  expect(within(indexer).queryByRole('list')).toBeNull();
+  fireEvent.click(button);
+  expect(button).toHaveAttribute('aria-expanded', 'true');
+  const links = within(indexer).getAllByRole('link');
+  expect(links).toHaveLength(20);
+  expect(links[1]).toHaveAttribute(
+    'href',
+    'https://github.com/ada-tools/dashboard',
+  );
+  expect(indexer).toHaveTextContent('The 20 with the most stars');
+  expect(indexer).toHaveTextContent(
+    'Figures by ecosyste.ms of 4 December 2026',
+  );
+  await expectNoAxeViolations(container);
+}, 20_000);
+
+test('a shared repository counts everyone, and a short list is the whole list', async () => {
+  await view();
+  const shared = reach(/pragma-org\/amaru/)!;
+  expect(shared).toHaveTextContent('31 contributors');
+  expect(shared).toHaveTextContent('1 fork');
+  fireEvent.click(
+    within(shared).getByRole('button', { name: /^Used by 1 other project/ }),
+  );
+  expect(within(shared).getAllByRole('link')).toHaveLength(1);
+  expect(shared).not.toHaveTextContent('most stars');
+});
+
+test('zero, no package and not read yet are three different answers', async () => {
+  await view();
+  const zero = reach(/school-node/)!;
+  expect(zero).toHaveTextContent('0 contributors');
+  expect(zero).toHaveTextContent('0 forks');
+  expect(zero).toHaveTextContent('Used by no other project we know of');
+  const noPackage = reach(/kijani\/website/)!;
+  // It has commits, so nobody is not the answer.
+  expect(noPackage).toHaveTextContent('No contributor with a GitHub account');
+  expect(noPackage).toHaveTextContent('No package found');
+  expect(noPackage).not.toHaveTextContent('Used by');
+  // Gone from GitHub: it will not be read again, so nothing is promised.
+  expect(reach(/old-explorer/)).toBeNull();
+  expect(reach(/new-idea/)).toBeNull();
+  for (const node of [zero, noPackage])
+    expect(within(node).queryByRole('button')).toBeNull();
+});
+
+test('an API from before these figures reads as not read yet', async () => {
+  const [first] = work.repositories;
+  const { contributors, forks, ...activity } = first.activity!;
+  const { usedBy, ...repository } = { ...first, activity };
+  const { usedBy: source, ...sources } = work.sources;
+  expect([contributors, forks, usedBy, source]).not.toContain(undefined);
+  await view({ ...work, repositories: [repository], sources });
+  const old = reach(/kijani\/indexer/)!;
+  expect(old).toHaveTextContent('Contributors and forks: not read yet');
+  expect(old).toHaveTextContent('Used by: not read yet');
+  expect(
+    section('sources').querySelector('[data-work-source="used-by"]'),
+  ).toBeNull();
+});
+
 test('the filters count the rows they show, also after choosing a source', async () => {
   await view();
   const options = () =>
@@ -239,6 +312,18 @@ test('one missing source is named and the rest still shows', async () => {
   expect(line('github')).toHaveTextContent(
     '1 repository has not been read yet',
   );
+  expect(line('used-by')).toHaveTextContent('Read on 27 December 2026');
+  expect(line('used-by')).toHaveTextContent(
+    'The oldest figures are of 4 December 2026',
+  );
+  expect(line('used-by')).toHaveTextContent(
+    '1 repository has not been read yet',
+  );
+  expect(
+    within(line('used-by') as HTMLElement).getByRole('link', {
+      name: /ecosyste\.ms/,
+    }),
+  ).toHaveAttribute('href', 'https://ecosyste.ms');
   expect(line('leaderboard-30')).toHaveTextContent(
     'Figures by cardano.org of 20 December 2026',
   );

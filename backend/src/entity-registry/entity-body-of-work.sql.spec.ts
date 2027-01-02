@@ -24,6 +24,7 @@ import { BudgetUpstreamStorage1797001009000 } from '../migrations/1797001009000-
 import { EntityWorkRecords1798452000000 } from '../migrations/1798452000000-EntityWorkRecords';
 import { EntityWorkNotFound1798583000000 } from '../migrations/1798583000000-EntityWorkNotFound';
 import { GithubRepositories1798509600000 } from '../migrations/1798509600000-GithubRepositories';
+import { RepositoryReach1798800000000 } from '../migrations/1798800000000-RepositoryReach';
 import { AppLeaderboard1798570800000 } from '../migrations/1798570800000-AppLeaderboard';
 import { upstreamProposalSchema } from '../catalyst/shared/upstream';
 import type { CatalystProposalsService } from './catalyst-proposals.service';
@@ -167,6 +168,28 @@ describe.skipIf(!url)("an entity's body of work (PostgreSQL)", () => {
       );
   };
 
+  /** What the hourly job saves for a repository: who uses it, by name and stars. */
+  const usedBy = async (
+    repository: string,
+    users: Record<string, number>,
+    { packages = 1, complete = true, readAt = TODAY } = {},
+  ) => {
+    await db.query(`INSERT INTO repository_usage VALUES($1,$2,$2,$3,$4,$5)`, [
+      repository,
+      readAt,
+      packages,
+      packages ? '2026-12-01T00:00:00Z' : null,
+      complete,
+    ]);
+    for (const [name, stars] of Object.entries(users))
+      await db.query('INSERT INTO repository_dependents VALUES($1,$2,$3,$4)', [
+        repository,
+        name.startsWith('https:') ? name : `https://github.com/${name}`,
+        name.replace('https://gitlab.com/', ''),
+        stars,
+      ]);
+  };
+
   const organisation: [string, string] = ['github_organisation', 'txpipe'];
   const pallas: [string, string] = ['github_repository', 'txpipe/pallas'];
   const app: [string, string] = ['leaderboard_app', 'swap'];
@@ -192,6 +215,7 @@ describe.skipIf(!url)("an entity's body of work (PostgreSQL)", () => {
       new EntityWorkNotFound1798583000000(),
       new GithubRepositories1798509600000(),
       new AppLeaderboard1798570800000(),
+      new RepositoryReach1798800000000(),
     ])
       await db.transaction((tx) => migration.up(tx.queryRunner));
     await createTreasuryTables(db);
@@ -512,6 +536,125 @@ describe.skipIf(!url)("an entity's body of work (PostgreSQL)", () => {
     });
   });
 
+  it('returns contributors and forks, and null when the last reading had neither', async () => {
+    await item(...organisation);
+    await saved('txpipe/old', [organisation]);
+    await saved('txpipe/new', [organisation]);
+    await db.query(
+      `UPDATE github_repositories SET contributors=0,forks=108 WHERE id='txpipe/new'`,
+    );
+    expect((await read()).repositories).toMatchObject([
+      { name: 'txpipe/new', activity: { contributors: 0, forks: 108 } },
+      { name: 'txpipe/old', activity: { contributors: null, forks: null } },
+    ]);
+  });
+
+  it("returns who uses a repository without the entity's own, most stars first", async () => {
+    await item(...organisation);
+    await item('github_organisation', 'txpipe-labs');
+    await item('github_repository', 'pragma-org/amaru', true);
+    await saved('txpipe/Pallas', [organisation]);
+    await saved('pragma-org/amaru', [
+      ['github_repository', 'pragma-org/amaru'],
+    ]);
+    await usedBy('txpipe/Pallas', {
+      'TxPipe/oura': 300,
+      'txpipe-labs/tool': 50,
+      'Pragma-org/Amaru': 40,
+      'small/app': 1,
+      'big/app': 200,
+      // The same owner name elsewhere is somebody else.
+      'https://gitlab.com/txpipe/other': 2,
+    });
+    await usedBy('pragma-org/amaru', { 'pragma-org/docs': 1, 'txpipe/x': 1 });
+    const { repositories, sources } = await read();
+    const [amaru, pallas] = repositories;
+    expect(pallas.usedBy).toEqual({
+      readAt: TODAY,
+      figuresFrom: '2026-12-01T00:00:00.000Z',
+      packages: 1,
+      projects: 3,
+      complete: true,
+      top: [
+        { name: 'big/app', url: 'https://github.com/big/app' },
+        { name: 'txpipe/other', url: 'https://gitlab.com/txpipe/other' },
+        { name: 'small/app', url: 'https://github.com/small/app' },
+      ],
+    });
+    // Nobody but the entity and the repository's own team uses it: a real zero.
+    expect(amaru.usedBy).toMatchObject({ projects: 0, top: [] });
+    expect(sources.usedBy).toEqual({
+      availability: 'read',
+      readAt: TODAY,
+      outOfDate: false,
+      figuresFrom: '2026-12-01T00:00:00.000Z',
+      repositoriesNotRead: 0,
+    });
+  });
+
+  it('lists the 20 users with the most stars and counts them all', async () => {
+    await item(...organisation);
+    await saved('txpipe/pallas', [organisation]);
+    await usedBy(
+      'txpipe/pallas',
+      Object.fromEntries(
+        Array.from({ length: 25 }, (_, i) => [`user${i}/app`, i]),
+      ),
+      { complete: false },
+    );
+    const [{ usedBy: use }] = (await read()).repositories;
+    expect(use).toMatchObject({ projects: 25, complete: false });
+    expect(use.top).toHaveLength(20);
+    expect(use.top[0].name).toBe('user24/app');
+  });
+
+  it('tells no package, not read yet and out of date apart', async () => {
+    await item(...organisation);
+    for (const name of ['txpipe/a-site', 'txpipe/b-failed', 'txpipe/c-unread'])
+      await saved(name, [organisation]);
+    await saved('txpipe/d-gone', [organisation], { missingSince: TODAY });
+    expect((await read()).sources.usedBy).toEqual({
+      availability: 'not read',
+      repositoriesNotRead: 3,
+    });
+    await usedBy(
+      'txpipe/a-site',
+      {},
+      { packages: 0, readAt: '2026-12-10T00:00:00.000Z' },
+    );
+    await db.query(
+      `INSERT INTO repository_usage(repository_id,tried_at) VALUES('txpipe/b-failed',$1)`,
+      [TODAY],
+    );
+    const { repositories, sources } = await read();
+    expect(repositories.map((one) => one.usedBy)).toMatchObject([
+      { packages: 0, projects: 0, figuresFrom: null },
+      null,
+      null,
+      null,
+    ]);
+    expect(sources.usedBy).toMatchObject({
+      availability: 'read',
+      outOfDate: true,
+      figuresFrom: null,
+      repositoriesNotRead: 2,
+    });
+  });
+
+  it('dates who uses the code when every repository is gone', async () => {
+    await item(...organisation);
+    await saved('txpipe/gone', [organisation], { missingSince: TODAY });
+    const readAt = '2026-11-01T00:00:00.000Z';
+    await usedBy('txpipe/gone', { 'big/app': 1 }, { readAt });
+    expect((await read()).sources.usedBy).toEqual({
+      availability: 'read',
+      readAt,
+      outOfDate: false,
+      figuresFrom: '2026-12-01T00:00:00.000Z',
+      repositoriesNotRead: 0,
+    });
+  });
+
   it('names a source that cannot be read, and still returns the rest', async () => {
     await item(...pallas);
     await item(...app);
@@ -600,7 +743,7 @@ describe.skipIf(!url)("an entity's body of work (PostgreSQL)", () => {
       awardsWithoutWork: [],
       apps: [],
       commits: null,
-      sources: { funding: [], github: null, leaderboard: null },
+      sources: { funding: [], github: null, usedBy: null, leaderboard: null },
     });
   });
 

@@ -5863,6 +5863,20 @@
       "showAll": "{count, number} 件すべて表示",
       "nothing": "ここに表示するリポジトリも助成もありません。"
     },
+    "reach": {
+      "lead": "貢献者は、この12か月にコミットした GitHub アカウントの数です。ボットと、GitHub アカウントに結び付かないコミットは数えません。フォークは他の人が作成したコピーです。「利用しているプロジェクト」は、このプロジェクトのパッケージを指定している他の公開リポジトリの数です。エンティティ自身のリポジトリは除きます。一部のパッケージが含まれていない場合があります。",
+      "contributors": "{count, plural, other {貢献者 #人}}",
+      "noAccount": "GitHub アカウントを持つ貢献者なし",
+      "forks": "{count, plural, other {フォーク #件}}",
+      "notRead": "貢献者とフォーク: まだ読み取っていません",
+      "usedBy": "{count, plural, other {他の #件のプロジェクトが利用}}",
+      "usedByAtLeast": "{count, plural, other {少なくとも他の #件のプロジェクトが利用}}",
+      "usedByNotRead": "利用しているプロジェクト: まだ読み取っていません",
+      "notUsed": "利用している他のプロジェクトは確認できていません",
+      "noPackage": "パッケージが見つかりません",
+      "mostStars": "{count, plural, other {GitHub のスターが多い #件}}",
+      "figures": "ecosyste.ms による{date}の数値"
+    },
     "from": {
       "title": "情報の出どころ",
       "read": "{date}に読み取り",
@@ -5871,6 +5885,9 @@
       "outOfDate": "すでに更新されているはずの時期を過ぎており、数値が古い可能性があります。",
       "github": "フォークを除く公開リポジトリ: コミットとバージョン",
       "repositoriesNotRead": "{count, plural, other {#件のリポジトリはまだ読み取っていません}}",
+      "usedBy": "利用しているプロジェクト",
+      "usedByAbout": "パッケージを利用している公開リポジトリ。データ: <source>ecosyste.ms</source>、<licence>CC BY-SA 4.0</licence>",
+      "oldestFigures": "最も古い数値は{date}のものです",
       "leaderboard": "アプリのランキング、{days, number} 日間",
       "leaderboardAbout": "各アプリのトランザクションと順位",
       "generated": "{source} による{date}の数値"

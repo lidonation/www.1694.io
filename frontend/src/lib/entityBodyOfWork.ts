@@ -104,8 +104,21 @@ const repository = z.object({
       weeklyCommits: weekly,
       weeklyVersions: weekly,
       commits: count,
+      // Absent from an API older than #955, and null until the next reading.
+      contributors: count.nullish(),
+      forks: count.nullish(),
     })
     .nullable(),
+  /** Who uses its packages. Absent from an API older than #955, null when not read yet. */
+  usedBy: z
+    .object({
+      figuresFrom: day.nullable(),
+      packages: count,
+      projects: count,
+      complete: z.boolean(),
+      top: z.array(z.object({ name: z.string().min(1), url: web })),
+    })
+    .nullish(),
   awards: z.array(linkedAward),
   requests,
 });
@@ -166,6 +179,16 @@ export const entityBodyOfWorkSchema = z.object({
         z.object({ ...notRead, repositoriesNotRead: count }),
       ])
       .nullable(),
+    usedBy: z
+      .discriminatedUnion('availability', [
+        z.object({
+          ...read,
+          figuresFrom: day.nullable(),
+          repositoriesNotRead: count,
+        }),
+        z.object({ ...notRead, repositoriesNotRead: count }),
+      ])
+      .nullish(),
     leaderboard: z
       .object({ last30Days: leaderboard, last365Days: leaderboard })
       .nullable(),

@@ -15,6 +15,7 @@ import type {
   LeaderboardSource,
   LinkedAward,
   LinkedRequest,
+  RepositoryUse,
   WorkRepository,
 } from './entity-body-of-work.contract';
 import {
@@ -41,6 +42,14 @@ type RepositoryRow = {
   firstWeek: string | null;
   weeklyCommits: number[] | null;
   weeklyVersions: number[] | null;
+  contributors: number | null;
+  forks: number | null;
+  usageReadAt: Date | null;
+  figuresFrom: Date | null;
+  packages: number | null;
+  complete: boolean | null;
+  projects: number | null;
+  top: RepositoryUse['top'] | null;
 };
 type LinkRow = AwardName & {
   kind: 'github_organisation' | 'github_repository' | 'leaderboard_app';
@@ -58,6 +67,8 @@ type Linked = Pick<WorkRepository, 'awards' | 'requests'>;
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** The daily jobs, after two runs that did not happen or failed. */
 const JOB_MAX_AGE_MS = 3 * DAY_MS;
+/** Each repository is read once a week. */
+const USAGE_MAX_AGE_MS = 14 * DAY_MS;
 /** Rounds are saved copies that people renew, as on the profile. Treasury awards are read live. */
 const ROUND_MAX_AGE_MS = 30 * DAY_MS;
 const FUNDING_MAX_AGE_MS: Record<AwardSource, number> = {
@@ -70,6 +81,9 @@ const FUNDING_MAX_AGE_MS: Record<AwardSource, number> = {
 };
 const isOutOfDate = (readAt: string | Date, maxAge: number) =>
   Date.now() - new Date(readAt).getTime() > maxAge;
+
+const earliest = (dates: readonly Date[]) =>
+  new Date(Math.min(...dates.map((date) => date.getTime())));
 
 const noAwards: Awards = { awards: [], sources: [], named: () => null };
 const sum = (numbers: readonly number[]) =>
@@ -129,6 +143,7 @@ export class EntityBodyOfWorkService {
             : source,
         ),
         github: hasCode ? githubSource(rows) : null,
+        usedBy: hasCode ? usageSource(rows) : null,
         leaderboard: workApps.length
           ? {
               last30Days: leaderboardSource(apps.last30Days),
@@ -214,6 +229,18 @@ function repository(
           weeklyCommits: row.weeklyCommits,
           weeklyVersions: row.weeklyVersions,
           commits: sum(row.weeklyCommits),
+          contributors: row.contributors,
+          forks: row.forks,
+        }
+      : null,
+    usedBy: row.usageReadAt
+      ? {
+          readAt: row.usageReadAt.toISOString(),
+          figuresFrom: row.figuresFrom?.toISOString() ?? null,
+          packages: row.packages,
+          projects: row.projects,
+          complete: row.complete,
+          top: row.top,
         }
       : null,
     ...linkedTo('code', row.refs),
@@ -259,11 +286,34 @@ function githubSource(
   );
   const repositoriesNotRead = rows.length - dates.length;
   if (!dates.length) return { availability: 'not read', repositoriesNotRead };
-  const oldest = new Date(Math.min(...dates.map((date) => date.getTime())));
+  const oldest = earliest(dates);
   return {
     availability: 'read',
     readAt: oldest.toISOString(),
     outOfDate: isOutOfDate(oldest, JOB_MAX_AGE_MS),
+    repositoriesNotRead,
+  };
+}
+
+/**
+ * A repository that is gone is not read again, so its last reading does not age the source.
+ * It gives the date only when nothing else is left, because its figures still show.
+ */
+function usageSource(
+  rows: readonly RepositoryRow[],
+): EntityBodyOfWork['sources']['usedBy'] {
+  const there = rows.filter(({ missingSince }) => !missingSince);
+  const dated = there.length ? there : rows;
+  const dates = dated.flatMap(({ usageReadAt }) => usageReadAt ?? []);
+  const repositoriesNotRead = there.filter((row) => !row.usageReadAt).length;
+  if (!dates.length) return { availability: 'not read', repositoriesNotRead };
+  const oldest = earliest(dates);
+  const figures = dated.flatMap(({ figuresFrom }) => figuresFrom ?? []);
+  return {
+    availability: 'read',
+    readAt: oldest.toISOString(),
+    outOfDate: there.length > 0 && isOutOfDate(oldest, USAGE_MAX_AGE_MS),
+    figuresFrom: figures.length ? earliest(figures).toISOString() : null,
     repositoriesNotRead,
   };
 }

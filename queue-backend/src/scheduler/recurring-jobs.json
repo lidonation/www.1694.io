@@ -68,6 +68,14 @@
     }
   },
   {
+    "queue": "repository-usage",
+    "id": "repository-usage-recurring",
+    "name": "repository-usage-job",
+    "pattern": "50 * * * *",
+    "data": {},
+    "opts": { "attempts": 1, "removeOnComplete": 24, "removeOnFail": 24 }
+  },
+  {
     "queue": "app-leaderboard",
     "id": "app-leaderboard-recurring",
     "name": "app-leaderboard-job",

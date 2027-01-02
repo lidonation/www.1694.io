@@ -21,6 +21,7 @@ import { EntityActionTies1796424700000 } from '../../../backend/src/migrations/1
 import { EntityMerges1796425500000 } from '../../../backend/src/migrations/1796425500000-EntityMerges';
 import { EntityWorkRecords1798452000000 } from '../../../backend/src/migrations/1798452000000-EntityWorkRecords';
 import { GithubRepositories1798509600000 } from '../../../backend/src/migrations/1798509600000-GithubRepositories';
+import { RepositoryReach1798800000000 } from '../../../backend/src/migrations/1798800000000-RepositoryReach';
 import { GithubActivityStore, type WorkItem } from './github-activity.store';
 import { GithubActivityWorker } from './github-activity.worker';
 import { GitHubSource, isVersion } from './github.source';
@@ -39,6 +40,9 @@ type Fixture = {
   gone?: boolean;
   /** Newest first, as GitHub returns them. */
   commits: string[];
+  /** The GitHub account behind each of those commits; null when there is none. */
+  authors?: (string | number | null)[];
+  forks?: number;
   tags: Tag[];
   /** Names it had before; GitHub sends them on. */
   formerly?: string[];
@@ -75,6 +79,12 @@ const rowOf = ({ id, name, fork = false }: Fixture) => ({
   isFork: fork,
   isPrivate: false,
 });
+const accountOf = (account: string | number | null) =>
+  account === null
+    ? null
+    : typeof account === 'number'
+      ? { id: `U_${account}`, databaseId: account }
+      : { id: account, databaseId: 1 };
 const notFound = (path: string) => ({
   type: 'NOT_FOUND',
   path: [path],
@@ -111,12 +121,18 @@ const fetchMock = vi.fn((_address: string, options: RequestInit) => {
       return Promise.resolve(
         Response.json({ data: { node: null }, errors: [notFound('node')] }),
       );
-    const since = found.commits.filter((at) => at >= variables.since);
+    const since = found.commits
+      .map((committedDate, i) => ({
+        committedDate,
+        author: { user: accountOf(found.authors?.[i] ?? null) },
+      }))
+      .filter(({ committedDate }) => committedDate >= variables.since);
     return Promise.resolve(
       Response.json({
         data: {
           node: {
             description: found.description ?? null,
+            forkCount: found.forks ?? 0,
             primaryLanguage: found.commits.length ? { name: 'Rust' } : null,
             defaultBranchRef: found.commits.length
               ? {
@@ -125,10 +141,7 @@ const fetchMock = vi.fn((_address: string, options: RequestInit) => {
                     committedDate: found.commits[0],
                     ...(variables.readCommits
                       ? {
-                          history: pageOf(
-                            since.map((committedDate) => ({ committedDate })),
-                            variables.commits,
-                          ),
+                          history: pageOf(since, variables.commits),
                         }
                       : {}),
                   },
@@ -294,7 +307,29 @@ describe('reading a repository', () => {
     expect(inWeeks(activity.weeklyCommits)).toEqual({});
   });
 
-  it('asks for the default branch only, and never for who wrote a commit', async () => {
+  it('counts each account once, across pages, without bots or commits that have no account', async () => {
+    const renovateBot = 25180681;
+    github = [
+      repo('R_1', 'txpipe/dolos', {
+        forks: 108,
+        commits: [
+          ...Array<string>(6).fill('2026-12-28T10:00:00Z'),
+          // Before the first week, though GitHub sent it: it was not in date order.
+          '2026-01-04T23:59:59Z',
+        ],
+        authors: [101, 102, 'BOT_dependabot', null, renovateBot, 101, 103],
+      }),
+    ];
+    intercept = (query, variables) => {
+      variables.since = '2026-01-01T00:00:00Z';
+      return undefined;
+    };
+    expect(await read()).toMatchObject({ contributors: 2, forks: 108 });
+    // Two commits a page: no request more than the commits take.
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
+
+  it('asks for the default branch only, and never for the name or email of who wrote a commit', async () => {
     github = [repo('R_1', 'txpipe/dolos')];
     await read();
     const [address, options] = fetchMock.mock.calls[0];
@@ -302,7 +337,8 @@ describe('reading a repository', () => {
     expect(options.headers).toMatchObject({ authorization: `Bearer ${token}` });
     const query = options.body as string;
     expect(query).toContain('defaultBranchRef');
-    expect(query).not.toMatch(/author|committer|email|user/i);
+    expect(query).toContain('author { user { id databaseId } }');
+    expect(query).not.toMatch(/login|email|committer|author\s*{[^}]*name/i);
   });
 });
 
@@ -431,7 +467,8 @@ describe.skipIf(!url)('the daily GitHub reading (#888, Postgres)', () => {
       EntityWorkRecords1798452000000,
     ])
       await new migration().up(r);
-    const own = new GithubRepositories1798509600000();
+    await new GithubRepositories1798509600000().up(r);
+    const own = new RepositoryReach1798800000000();
     await own.up(r);
     await own.down(r);
     await own.up(r);
@@ -490,6 +527,20 @@ describe.skipIf(!url)('the daily GitHub reading (#888, Postgres)', () => {
     expect(
       JSON.stringify(await db.query('SELECT * FROM github_repositories')),
     ).not.toContain('SECRET');
+  });
+
+  it('saves how many people contributed, and nothing that tells who', async () => {
+    github = [
+      repo('R_1', 'txpipe/dolos', { authors: [7654321], forks: 3 }),
+      repo('R_2', 'txpipe/oura'),
+    ];
+    await hold('ent_a', 'github_organisation', 'txpipe');
+    await run();
+    expect(await saved('R_1')).toMatchObject({ contributors: 1, forks: 3 });
+    expect(await saved('R_2')).toMatchObject({ contributors: 0, forks: 0 });
+    expect(JSON.stringify(await saved('R_1'))).not.toContain('7654321');
+    // One request for each repository, as before.
+    expect(activityReads()).toEqual(['R_1', 'R_2']);
   });
 
   it('drops a repository that is left out later, also under a new name', async () => {

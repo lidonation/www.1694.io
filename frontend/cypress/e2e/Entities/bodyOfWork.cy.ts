@@ -48,6 +48,28 @@ describe('body of work tab (#891)', () => {
     cy.focused().should('have.attr', 'data-row', '5');
   });
 
+  for (const width of [390, 1440])
+    it(`${width} px: the projects that use a repository open and close by keyboard`, () => {
+      cy.viewport(width, 900);
+      cy.visit(page);
+      cy.contains('[data-work-reach] button', 'Used by at least 23').as('use');
+      cy.get('@use').focus();
+      cy.press(Cypress.Keyboard.Keys.SPACE);
+      cy.get('@use').should('have.attr', 'aria-expanded', 'true');
+      cy.contains('a', 'mesh-works/pool-explorer').should('be.visible');
+      cy.document().then((doc) =>
+        expect(doc.documentElement.scrollWidth).to.be.at.most(width),
+      );
+      cy.injectAxe();
+      motionSettled();
+      cy.checkA11y('main', wcagAaScan);
+      cy.screenshot(`work-reach-${width}`, { capture: 'viewport' });
+      cy.press(Cypress.Keyboard.Keys.SPACE);
+      cy.get('@use').should('have.attr', 'aria-expanded', 'false');
+      cy.contains('a', 'mesh-works/pool-explorer').should('not.exist');
+      cy.get('@use').should('have.focus');
+    });
+
   it('filters by a source, and reads out a week from the keyboard', () => {
     cy.viewport(1440, 900);
     cy.visit(page);
