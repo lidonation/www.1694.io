@@ -1,10 +1,19 @@
 import { screen, within } from '@testing-library/react';
 import { afterEach, expect, test, vi } from 'vitest';
 import { ActionAbstract } from '@/components/governance/GovernanceActionIdentity';
+import { GovernanceActionTabs } from '@/components/governance/GovernanceActionTabs';
 import { governanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
 import fixture from '../../../cypress/fixtures/governance-action-route.json';
 import { renderUi } from './ui/helpers';
 import { stubContentHeight } from '../utils/contentHeight';
+const address = vi.hoisted(() => ({ pathname: '/en' }));
+vi.mock('next/navigation', async (original) => ({
+  ...(await original<object>()),
+  usePathname: () => address.pathname,
+}));
+vi.mock('@/components/actionWork/WorkDone', () => ({
+  WorkDone: () => <p>The work</p>,
+}));
 const cid = 'bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi';
 vi.mock('@/navigation', async (original) => ({
   ...(await original<object>()),
@@ -125,4 +134,21 @@ test('a text that could not be loaded is not capped', () => {
   expect(
     screen.queryByRole('button', { name: 'Read the full text' }),
   ).toBeNull();
+});
+
+test('an open action has no tabs, and a funded one keeps its full text in the page behind Work done', () => {
+  stubContentHeight(5000);
+  const r = record();
+  r.anchor.motivation = `${'A published paragraph.\n\n'.repeat(50)}The last words.`;
+  const open = renderUi(<GovernanceActionTabs record={r} />);
+  expect(screen.queryByRole('tab')).toBeNull();
+  expect(screen.getByText('The last words.')).toBeVisible();
+  open.unmount();
+
+  const funded = { ...r, status: 'enacted', type: 'treasury-withdrawal' };
+  address.pathname = `/en/cardano-governance-actions/${r.id}/work`;
+  renderUi(<GovernanceActionTabs record={funded as typeof r} />);
+  expect(screen.getByText('The work')).toBeVisible();
+  expect(screen.getByText('The last words.')).toBeInTheDocument();
+  expect(screen.getByText('The last words.')).not.toBeVisible();
 });
