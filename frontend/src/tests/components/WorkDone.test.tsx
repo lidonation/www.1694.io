@@ -253,6 +253,23 @@ test('a suggested, shared or old reading says so, and a team’s own page is onl
   );
 });
 
+test('a repository that GitHub no longer shows has no link to its issues', async () => {
+  const work = actionWorkFixture();
+  work.repositories.push({
+    ...work.repositories[0],
+    name: 'input-output-hk/gone',
+    url: 'https://github.com/input-output-hk/gone',
+    missingSince: '2026-12-01T00:00:00.000Z',
+  });
+  show('ada', work);
+  const open = await region('Still open');
+  expect(
+    within(open)
+      .getAllByRole('link', { name: /^All open issues in/ })
+      .map((link) => link.getAttribute('href')),
+  ).toEqual(['https://github.com/input-output-hk/ouroboros-leios/issues']);
+});
+
 test('without linked code the milestones stay', async () => {
   show('ada', noCode());
   expect(
@@ -282,6 +299,56 @@ test('with neither, one sentence is all there is', async () => {
       'No milestones are published and no code is linked, so there is no work to show yet.',
     ),
   );
+});
+
+test.each([
+  ['not-read', 'These figures have not been read from the chain yet.'],
+  ['unbalanced', /does not balance, so its figures are not shown/],
+  ['off', 'Treasury tracking is not running on this site.'],
+  ['unmatched', 'This action has not been matched to a project.'],
+] as const)(
+  'milestones that are not known (%s) are never called unpublished, also without code',
+  async (state, reason) => {
+    show(state, noCode());
+    expect(
+      await screen.findByText('No code is linked to this action yet.'),
+    ).toBeVisible();
+    expect(screen.getByText(reason)).toBeVisible();
+    expect(document.body).not.toHaveTextContent(/No milestones are published/);
+  },
+);
+
+test.each([
+  [
+    'a list that cannot be read',
+    'Not available',
+    (treasury: ReturnType<typeof trackedTreasury>) => ({
+      ...treasury,
+      distribution: {
+        ...treasury.distribution,
+        contracts: treasury.distribution.contracts.map((contract) => ({
+          ...contract,
+          milestones: [{ ...contract.milestones[0], txHash: 'x' }],
+        })),
+      },
+    }),
+  ],
+  [
+    'a network without treasury tracking',
+    'Treasury tracking is not running on this site.',
+    (treasury: ReturnType<typeof trackedTreasury>) => ({
+      ...treasury,
+      distribution: null,
+      tracking: null,
+    }),
+  ],
+])('%s is not reported as no milestones', async (_name, reason, edit) => {
+  show('ada', noCode(), { edit });
+  expect(
+    await screen.findByText('No code is linked to this action yet.'),
+  ).toBeVisible();
+  expect(screen.getByText(reason)).toBeVisible();
+  expect(document.body).not.toHaveTextContent(/No milestones are published/);
 });
 
 test('code that was not read yet shows no zero', async () => {

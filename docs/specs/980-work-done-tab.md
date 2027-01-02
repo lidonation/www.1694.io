@@ -22,7 +22,8 @@ An enacted treasury withdrawal has two tabs on its page: **What it asks for** an
   | --- | --- |
   | No linked code | The milestones, and that no code is linked yet |
   | No tracked milestones | The code, and the reason that `TrackingUnavailable` gives |
-  | Neither | One sentence. The tab stays |
+  | Neither, and it is known that no milestones are published | One sentence. The tab stays |
+  | Milestones that could not be read, or that are not tracked here | That they are not available, never that none are published |
   | Not read yet, or out of date | That it is, never a zero |
   | A suggested link | That nobody has checked it yet |
   | A repository shared with other entities | That its work is not all theirs |

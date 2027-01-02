@@ -4,6 +4,7 @@ import { useMemo, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
 import {
+  NotAvailable,
   TrackingReading,
   TrackingUnavailable,
 } from '@/components/budget/TreasuryTracking';
@@ -16,6 +17,7 @@ import {
   matchedProjects,
   milestoneRows,
   trackingProblem,
+  type TrackingProblem,
 } from '@/lib/treasuryTracking';
 import type { ActionCards } from '@/services/requests/governanceActionCards.contract';
 import { getGovernanceActionWork } from '@/services/requests/governanceActions';
@@ -38,6 +40,27 @@ function workProjects(treasury: Treasury): WorkProject[] {
     const { title, sharedWith, evidence } = contract;
     return { key, projectId, title, sharedWith, evidence, rows };
   });
+}
+
+type MilestonesGap = TrackingProblem | 'unread' | null;
+/** The states in which it is known that no milestones are published. */
+const unpublished: readonly MilestonesGap[] = [null, 'wallet', 'contract'];
+
+/** Why no milestone is listed; null when none is published for the project. */
+function milestonesGap(treasury: Treasury): MilestonesGap {
+  const distribution = treasury?.distribution;
+  // Treasury contracts are read on Mainnet only.
+  if (!distribution) return 'off';
+  const problem = trackingProblem(distribution);
+  if (problem) return problem;
+  const projects = matchedProjects(
+    treasury.tracking?.matches ?? [],
+    distribution.contracts,
+  );
+  // A list that cannot be read is left out of the answer.
+  return projects.some(({ contract }) => !contract?.milestones)
+    ? 'unread'
+    : null;
 }
 
 /** Opens what changed last. A replaced milestone is never the news. */
@@ -78,25 +101,22 @@ function Milestones({
   onOpen: (key: string | null) => void;
 }) {
   const t = useTranslations('governanceActionWork');
-  const distribution = treasury?.distribution;
-  const problem = distribution ? trackingProblem(distribution) : null;
+  const reading = treasury?.distribution?.reading;
+  const gap = milestonesGap(treasury);
+  const problem = gap === 'unread' ? null : gap;
   return (
     <ActionCard title={t('milestones')}>
       {projects.length > 0 && (
         <WorkMilestones projects={projects} open={open} onOpen={onOpen} />
       )}
       {!projects.length && problem && (
-        <TrackingUnavailable
-          problem={problem}
-          reading={distribution?.reading}
-        />
+        <TrackingUnavailable problem={problem} reading={reading} />
       )}
-      {!projects.length && !problem && (
+      {!projects.length && gap === 'unread' && <NotAvailable />}
+      {!projects.length && !gap && (
         <p className="type-body-small">{t('noMilestones')}</p>
       )}
-      {!problem && distribution?.reading && (
-        <TrackingReading reading={distribution.reading} />
-      )}
+      {!problem && reading && <TrackingReading reading={reading} />}
     </ActionCard>
   );
 }
@@ -125,6 +145,7 @@ export function WorkDone({ id, treasury }: { id: string; treasury: Treasury }) {
   if (
     data &&
     !projects.length &&
+    unpublished.includes(milestonesGap(treasury)) &&
     !data.repositories.length &&
     !data.progressPages.length
   )

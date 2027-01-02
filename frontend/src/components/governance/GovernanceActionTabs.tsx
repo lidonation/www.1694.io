@@ -3,6 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { cx, focusRing } from '@/components/ui/classes';
 import { Tabs } from '@/components/ui/Tabs';
 import {
   ACTION_TABS_ID,
@@ -29,7 +30,11 @@ function FundedActionTabs({
     if (arrivedAtWork.current) scrollToActionTabs();
   }, []);
   return (
-    <div id={ACTION_TABS_ID} className="min-w-0 scroll-mt-24">
+    <div
+      id={ACTION_TABS_ID}
+      tabIndex={-1}
+      className={cx('min-w-0 scroll-mt-24', focusRing)}
+    >
       <Tabs
         label={t('tabs')}
         value={work ? 'work' : 'asks'}

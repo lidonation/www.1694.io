@@ -10,7 +10,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/Badge';
 import { Link } from '@/components/ui/Link';
 import { ExternalLink } from '@/components/ui/ExternalLink';
-import { scrollToActionTabs, showActionTab } from '@/lib/actionWorkTab';
+import { goToActionTabs, showActionTab } from '@/lib/actionWorkTab';
 import { entityPath } from '@/lib/entityRoutes';
 import { recordHandoff } from '@/lib/external/recordHandoff';
 import { FigureBySource } from '@/components/budget/FigureBySource';
@@ -258,7 +258,7 @@ function WorkDoneLink({ path }: { path: string }) {
             return;
           event.preventDefault();
           showActionTab(true);
-          scrollToActionTabs();
+          goToActionTabs();
         }}
       >
         {t('see')}

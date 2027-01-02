@@ -6,7 +6,7 @@ import { GovernanceActionTabs } from '@/components/governance/GovernanceActionTa
 import { ActionTreasury } from '@/components/governance/GovernanceActionFunding';
 import { actionWorkFixture } from '@/dev/fixtures/actionWork';
 import { trackedTreasury } from '@/dev/fixtures/treasuryTracking';
-import { hasWorkDone, workDonePath } from '@/lib/actionWorkTab';
+import { ACTION_TABS_ID, hasWorkDone, workDonePath } from '@/lib/actionWorkTab';
 import { governanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
 import { getGovernanceActionWork } from '@/services/requests/governanceActions';
 import fixture from '../../../cypress/fixtures/governance-action-route.json';
@@ -113,6 +113,9 @@ test('the treasury card links to the tab and lists no milestone itself', async (
   fireEvent.click(link);
   expect(tab('Work done')).toHaveAttribute('aria-selected', 'true');
   expect(scroll).toHaveBeenCalled();
+  // The next Tab key goes on from the tabs, not from the card above them.
+  expect(document.activeElement).toHaveAttribute('id', ACTION_TABS_ID);
+  expect(document.activeElement).toContainElement(tab('Work done'));
   await waitFor(() => expect(read).toHaveBeenCalledTimes(1));
 });
 

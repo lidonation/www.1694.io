@@ -26,3 +26,9 @@ export function showActionTab(work: boolean) {
 
 export const scrollToActionTabs = () =>
   document.getElementById(ACTION_TABS_ID)?.scrollIntoView();
+
+/** For a link elsewhere on the page: the keyboard goes on from the tabs too. */
+export function goToActionTabs() {
+  scrollToActionTabs();
+  document.getElementById(ACTION_TABS_ID)?.focus({ preventScroll: true });
+}

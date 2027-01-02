@@ -147,15 +147,17 @@ function StillOpen({ data, work }: { data: ActionWork; work: Work }) {
         }))}
       />
       {work.totals.issuesOpen > work.open.length &&
-        read.map(({ name, url }) => (
-          <div key={name}>
-            <Link href={`${url}/issues`} external>
-              <span className="wrap-anywhere">
-                {t('allOpen', { repository: name })}
-              </span>
-            </Link>
-          </div>
-        ))}
+        read
+          .filter(({ missingSince }) => !missingSince)
+          .map(({ name, url }) => (
+            <div key={name}>
+              <Link href={`${url}/issues`} external>
+                <span className="wrap-anywhere">
+                  {t('allOpen', { repository: name })}
+                </span>
+              </Link>
+            </div>
+          ))}
     </ActionCard>
   );
 }
