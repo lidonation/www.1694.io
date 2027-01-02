@@ -19,6 +19,7 @@
 - **R13** Below 900 px a row is a stacked block. On phones, five rows show before "Show all". The page never scrolls sideways.
 - **R14** It works by keyboard and in a screen reader, and activity is also given as text.
 - **R15** All six languages.
+- **R16** A line under the activity strip shows contributors, forks and "Used by", whose button opens the list of projects ([#955](955-repository-reach.md)).
 
 ## Choices
 
@@ -30,6 +31,7 @@
 - **A chosen source** comes first in a row that has awards from several, so it is never hidden behind "more awards". The other awards of that row stay.
 - **An award that is only linked to an app** is in the app's card, not in the table. When a source has no other award, the table says where to look.
 - **An entity that is a funding group** has its awards on the group page, so its rows say that instead of "No funding linked", and the filter by funding is left out.
+- **The figures of #955** are one line under the strip, and not a column: agreed on 1 January 2027. An app's use on Cardano stays at the top of the tab.
 - **Suggest work** opens its own form ([#892](892-suggest-work.md)).
 - **One set of table markup** serves both layouts, so an opened list stays open when the window is resized. `display: block` makes some browsers forget that a table is one, so its parts name their roles.
 
@@ -38,7 +40,7 @@
 | Requirement | Test |
 | --- | --- |
 | R1 | `entityRoutes.test.ts`, `entityPages.test.ts`, `entityRouteResponse.test.ts`, `proxy.test.ts`, `publicResponses.cy.ts` |
-| R2–R12, R14 | `EntityBodyOfWork.test.tsx` |
+| R2–R12, R14, R16 | `EntityBodyOfWork.test.tsx` |
 | R4–R6 (order, weeks, sources) | `src/tests/lib/entityBodyOfWork.test.ts` |
-| R13, R14 | `EntityBodyOfWork.test.tsx`, `cypress/e2e/Entities/bodyOfWork.cy.ts` |
+| R13, R14, R16 | `EntityBodyOfWork.test.tsx`, `cypress/e2e/Entities/bodyOfWork.cy.ts` |
 | R15 | `src/tests/i18n` |

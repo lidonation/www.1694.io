@@ -5863,6 +5863,20 @@
       "showAll": "Onyesha zote {count, number}",
       "nothing": "Hakuna hazina ya msimbo wala ufadhili wa kuorodhesha hapa."
     },
+    "reach": {
+      "lead": "Wachangiaji ni akaunti tofauti za GitHub zilizofanya commit katika miezi hii 12. Roboti, na commit zisizo na akaunti ya GitHub, hazihesabiwi. Nakala (fork) ni zile zilizotengenezwa na wengine. “Inatumiwa na” huhesabu hazina nyingine za msimbo za umma zinazotaja kifurushi cha mradi. Hazina za taasisi yenyewe hazihesabiwi, na baadhi ya vifurushi vinaweza kukosekana.",
+      "contributors": "{count, plural, one {Mchangiaji #} other {Wachangiaji #}}",
+      "noAccount": "Hakuna mchangiaji mwenye akaunti ya GitHub",
+      "forks": "{count, plural, one {Nakala # (fork)} other {Nakala # (fork)}}",
+      "notRead": "Wachangiaji na nakala (fork): bado hazijasomwa",
+      "usedBy": "{count, plural, one {Inatumiwa na mradi mwingine #} other {Inatumiwa na miradi mingine #}}",
+      "usedByAtLeast": "{count, plural, one {Inatumiwa na angalau mradi mwingine #} other {Inatumiwa na angalau miradi mingine #}}",
+      "usedByNotRead": "Inatumiwa na: bado haijasomwa",
+      "notUsed": "Hakuna mradi mwingine tunaoujua unaoitumia",
+      "noPackage": "Hakuna kifurushi kilichopatikana",
+      "mostStars": "{count, plural, one {Mradi wenye nyota nyingi zaidi kwenye GitHub} other {Miradi # yenye nyota nyingi zaidi kwenye GitHub}}",
+      "figures": "Takwimu za ecosyste.ms za {date}"
+    },
     "from": {
       "title": "Taarifa hizi zinatoka wapi",
       "read": "Ilisomwa {date}",
@@ -5871,6 +5885,9 @@
       "outOfDate": "Ilipaswa kusomwa tena kufikia sasa, kwa hiyo takwimu zinaweza kuwa za zamani.",
       "github": "Hazina za msimbo za umma bila nakala (fork): commit na matoleo",
       "repositoriesNotRead": "{count, plural, one {Hazina # ya msimbo bado haijasomwa} other {Hazina # za msimbo bado hazijasomwa}}",
+      "usedBy": "Inatumiwa na",
+      "usedByAbout": "Hazina za msimbo za umma zinazotumia vifurushi. Data ya <source>ecosyste.ms</source>, <licence>CC BY-SA 4.0</licence>",
+      "oldestFigures": "Takwimu za zamani zaidi ni za {date}",
       "leaderboard": "Orodha ya viwango vya programu, siku {days, number}",
       "leaderboardAbout": "Miamala na nafasi ya kila programu",
       "generated": "Takwimu za {source} za {date}"

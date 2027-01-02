@@ -5863,6 +5863,20 @@
       "showAll": "Alle {count, number} anzeigen",
       "nothing": "Hier gibt es weder ein Repository noch eine Förderung."
     },
+    "reach": {
+      "lead": "Mitwirkende sind die verschiedenen GitHub-Konten, die in diesen 12 Monaten Commits gemacht haben. Bots und Commits, die zu keinem GitHub-Konto gehören, zählen nicht mit. Forks sind Kopien, die andere angelegt haben. „Genutzt von“ zählt andere öffentliche Repositorys, die ein Paket des Projekts nennen. Die eigenen der Organisation zählen nicht mit, und einzelne Pakete können fehlen.",
+      "contributors": "{count, plural, one {# Mitwirkender} other {# Mitwirkende}}",
+      "noAccount": "Keine Mitwirkenden mit GitHub-Konto",
+      "forks": "{count, plural, one {# Fork} other {# Forks}}",
+      "notRead": "Mitwirkende und Forks: noch nicht gelesen",
+      "usedBy": "{count, plural, one {Genutzt von # anderen Projekt} other {Genutzt von # anderen Projekten}}",
+      "usedByAtLeast": "{count, plural, one {Genutzt von mindestens # anderen Projekt} other {Genutzt von mindestens # anderen Projekten}}",
+      "usedByNotRead": "Genutzt von: noch nicht gelesen",
+      "notUsed": "Von keinem anderen uns bekannten Projekt genutzt",
+      "noPackage": "Kein Paket gefunden",
+      "mostStars": "{count, plural, one {Das Projekt mit den meisten Sternen auf GitHub} other {Die # mit den meisten Sternen auf GitHub}}",
+      "figures": "Zahlen von ecosyste.ms vom {date}"
+    },
     "from": {
       "title": "Woher diese Angaben kommen",
       "read": "Gelesen am {date}",
@@ -5871,6 +5885,9 @@
       "outOfDate": "Diese Quelle hätte inzwischen neu gelesen werden müssen. Die Zahlen können veraltet sein.",
       "github": "Öffentliche Repositorys ohne Forks: Commits und Versionen",
       "repositoriesNotRead": "{count, plural, one {# Repository wurde noch nicht gelesen} other {# Repositorys wurden noch nicht gelesen}}",
+      "usedBy": "Genutzt von",
+      "usedByAbout": "Öffentliche Repositorys, die die Pakete nutzen. Daten von <source>ecosyste.ms</source>, <licence>CC BY-SA 4.0</licence>",
+      "oldestFigures": "Die ältesten Zahlen sind vom {date}",
       "leaderboard": "App-Rangliste, {days, number} Tage",
       "leaderboardAbout": "Transaktionen und Rang jeder App",
       "generated": "Zahlen von {source} vom {date}"

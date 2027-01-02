@@ -1,6 +1,8 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
+import { Link } from '@/components/ui/Link';
 import type { EntityBodyOfWork } from '@/lib/entityBodyOfWork';
 import { useEntityDate } from '../useEntityDate';
 import { useSourceName } from './useSourceName';
@@ -8,7 +10,7 @@ import { WorkSection } from './WorkSection';
 
 /** Every source with the date it was read, or that it was not. */
 export function WorkSources({
-  sources: { funding, github, leaderboard },
+  sources: { funding, github, usedBy, leaderboard },
 }: {
   sources: EntityBodyOfWork['sources'];
 }) {
@@ -18,7 +20,7 @@ export function WorkSources({
   const rows: {
     key: string;
     name: string;
-    about: string;
+    about: ReactNode;
     readAt?: string;
     missing?: string;
     outOfDate?: boolean;
@@ -45,6 +47,42 @@ export function WorkSources({
               t('from.repositoriesNotRead', {
                 count: github.repositoriesNotRead,
               }),
+            ]
+          : [],
+    });
+  if (usedBy)
+    rows.push({
+      key: 'used-by',
+      name: t('from.usedBy'),
+      // The licence of the data asks for the credit.
+      about: t.rich('from.usedByAbout', {
+        source: (name) => (
+          <Link href="https://ecosyste.ms" external>
+            {name}
+          </Link>
+        ),
+        licence: (name) => (
+          <Link href="https://creativecommons.org/licenses/by-sa/4.0/" external>
+            {name}
+          </Link>
+        ),
+      }),
+      ...(usedBy.availability === 'read'
+        ? usedBy
+        : { missing: t('from.notRead') }),
+      notes:
+        usedBy.availability === 'read'
+          ? [
+              ...(usedBy.figuresFrom
+                ? [t('from.oldestFigures', { date: date(usedBy.figuresFrom) })]
+                : []),
+              ...(usedBy.repositoriesNotRead
+                ? [
+                    t('from.repositoriesNotRead', {
+                      count: usedBy.repositoriesNotRead,
+                    }),
+                  ]
+                : []),
             ]
           : [],
     });

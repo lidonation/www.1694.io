@@ -5863,6 +5863,20 @@
       "showAll": "显示全部 {count, number} 行",
       "nothing": "此处没有可列出的代码库或资助。"
     },
+    "reach": {
+      "lead": "贡献者指这 12 个月内提交过代码的不同 GitHub 账户。机器人以及不属于任何 GitHub 账户的提交不计入。复刻是他人创建的副本。“被使用”统计声明使用该项目软件包的其他公开代码库，不含该实体自己的代码库，并且可能遗漏部分软件包。",
+      "contributors": "{count, plural, other {# 位贡献者}}",
+      "noAccount": "没有拥有 GitHub 账户的贡献者",
+      "forks": "{count, plural, other {# 个复刻}}",
+      "notRead": "贡献者和复刻：尚未读取",
+      "usedBy": "{count, plural, other {被另外 # 个项目使用}}",
+      "usedByAtLeast": "{count, plural, other {至少被另外 # 个项目使用}}",
+      "usedByNotRead": "被使用情况：尚未读取",
+      "notUsed": "未发现其他项目使用",
+      "noPackage": "未找到软件包",
+      "mostStars": "{count, plural, other {GitHub 星标最多的 # 个项目}}",
+      "figures": "ecosyste.ms {date}的数据"
+    },
     "from": {
       "title": "信息来源",
       "read": "读取于{date}",
@@ -5871,6 +5885,9 @@
       "outOfDate": "此来源本应已再次读取，数据可能已过时。",
       "github": "公开代码库（不含复刻）：提交和版本",
       "repositoriesNotRead": "{count, plural, other {# 个代码库尚未读取}}",
+      "usedBy": "被使用",
+      "usedByAbout": "使用这些软件包的公开代码库。数据来自 <source>ecosyste.ms</source>，<licence>CC BY-SA 4.0</licence>",
+      "oldestFigures": "最早的数据来自{date}",
       "leaderboard": "应用排行榜，{days, number} 天",
       "leaderboardAbout": "各应用的交易数和排名",
       "generated": "{source} {date}的数据"

@@ -5863,6 +5863,20 @@
       "showAll": "Hiển thị tất cả {count, number}",
       "nothing": "Không có kho mã hay khoản tài trợ nào để liệt kê."
     },
+    "reach": {
+      "lead": "Người đóng góp là số tài khoản GitHub khác nhau đã commit trong 12 tháng này. Không tính bot và các commit không thuộc tài khoản GitHub nào. Fork là các bản sao do người khác tạo. “Được sử dụng bởi” đếm các kho mã công khai khác có khai báo một gói của dự án. Số này không tính kho mã của chính thực thể và có thể thiếu một số gói.",
+      "contributors": "{count, plural, other {# người đóng góp}}",
+      "noAccount": "Không có người đóng góp nào có tài khoản GitHub",
+      "forks": "{count, plural, other {# bản fork}}",
+      "notRead": "Người đóng góp và bản fork: chưa đọc",
+      "usedBy": "{count, plural, other {Được # dự án khác sử dụng}}",
+      "usedByAtLeast": "{count, plural, other {Được ít nhất # dự án khác sử dụng}}",
+      "usedByNotRead": "Được sử dụng bởi: chưa đọc",
+      "notUsed": "Chưa thấy dự án nào khác sử dụng",
+      "noPackage": "Không tìm thấy gói nào",
+      "mostStars": "{count, plural, other {# dự án có nhiều sao nhất trên GitHub}}",
+      "figures": "Số liệu của ecosyste.ms ngày {date}"
+    },
     "from": {
       "title": "Thông tin này đến từ đâu",
       "read": "Đọc ngày {date}",
@@ -5871,6 +5885,9 @@
       "outOfDate": "Đáng lẽ nguồn này đã được đọc lại, nên số liệu có thể đã cũ.",
       "github": "Kho mã công khai, không tính bản fork: commit và phiên bản",
       "repositoriesNotRead": "{count, plural, other {# kho mã chưa được đọc}}",
+      "usedBy": "Được sử dụng bởi",
+      "usedByAbout": "Các kho mã công khai sử dụng các gói. Dữ liệu của <source>ecosyste.ms</source>, <licence>CC BY-SA 4.0</licence>",
+      "oldestFigures": "Số liệu cũ nhất là của ngày {date}",
       "leaderboard": "Bảng xếp hạng ứng dụng, {days, number} ngày",
       "leaderboardAbout": "Giao dịch và thứ hạng của từng ứng dụng",
       "generated": "Số liệu của {source} ngày {date}"

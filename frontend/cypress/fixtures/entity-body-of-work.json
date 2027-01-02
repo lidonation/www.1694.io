@@ -23,7 +23,98 @@
           0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
           0, 0, 0, 0, 2, 0
         ],
-        "commits": 67
+        "commits": 67,
+        "contributors": 4,
+        "forks": 12
+      },
+      "usedBy": {
+        "readAt": "2026-12-27T10:50:00.000Z",
+        "figuresFrom": "2026-12-04T07:26:56.558Z",
+        "packages": 3,
+        "projects": 23,
+        "complete": false,
+        "top": [
+          {
+            "name": "mesh-works/pool-explorer-with-a-rather-long-repository-name",
+            "url": "https://github.com/mesh-works/pool-explorer-with-a-rather-long-repository-name"
+          },
+          {
+            "name": "ada-tools/dashboard",
+            "url": "https://github.com/ada-tools/dashboard"
+          },
+          {
+            "name": "builder-1/app",
+            "url": "https://github.com/builder-1/app"
+          },
+          {
+            "name": "builder-2/app",
+            "url": "https://github.com/builder-2/app"
+          },
+          {
+            "name": "builder-3/app",
+            "url": "https://github.com/builder-3/app"
+          },
+          {
+            "name": "builder-4/app",
+            "url": "https://github.com/builder-4/app"
+          },
+          {
+            "name": "builder-5/app",
+            "url": "https://github.com/builder-5/app"
+          },
+          {
+            "name": "builder-6/app",
+            "url": "https://github.com/builder-6/app"
+          },
+          {
+            "name": "builder-7/app",
+            "url": "https://github.com/builder-7/app"
+          },
+          {
+            "name": "builder-8/app",
+            "url": "https://github.com/builder-8/app"
+          },
+          {
+            "name": "builder-9/app",
+            "url": "https://github.com/builder-9/app"
+          },
+          {
+            "name": "builder-10/app",
+            "url": "https://github.com/builder-10/app"
+          },
+          {
+            "name": "builder-11/app",
+            "url": "https://github.com/builder-11/app"
+          },
+          {
+            "name": "builder-12/app",
+            "url": "https://github.com/builder-12/app"
+          },
+          {
+            "name": "builder-13/app",
+            "url": "https://github.com/builder-13/app"
+          },
+          {
+            "name": "builder-14/app",
+            "url": "https://github.com/builder-14/app"
+          },
+          {
+            "name": "builder-15/app",
+            "url": "https://github.com/builder-15/app"
+          },
+          {
+            "name": "builder-16/app",
+            "url": "https://github.com/builder-16/app"
+          },
+          {
+            "name": "builder-17/app",
+            "url": "https://github.com/builder-17/app"
+          },
+          {
+            "name": "builder-18/app",
+            "url": "https://github.com/builder-18/app"
+          }
+        ]
       },
       "awards": [
         {
@@ -136,7 +227,22 @@
           0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
           0, 0, 0, 0, 0, 0
         ],
-        "commits": 3406
+        "commits": 3406,
+        "contributors": 31,
+        "forks": 1
+      },
+      "usedBy": {
+        "readAt": "2026-12-27T10:50:00.000Z",
+        "figuresFrom": "2026-12-04T07:26:56.558Z",
+        "packages": 1,
+        "projects": 1,
+        "complete": true,
+        "top": [
+          {
+            "name": "ada-tools/dashboard",
+            "url": "https://github.com/ada-tools/dashboard"
+          }
+        ]
       },
       "awards": [
         {
@@ -193,7 +299,17 @@
           0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
           0, 0, 0, 0, 0, 0
         ],
-        "commits": 0
+        "commits": 0,
+        "contributors": 0,
+        "forks": 0
+      },
+      "usedBy": {
+        "readAt": "2026-12-27T10:50:00.000Z",
+        "figuresFrom": "2026-12-04T07:26:56.558Z",
+        "packages": 1,
+        "projects": 0,
+        "complete": true,
+        "top": []
       },
       "awards": [
         {
@@ -226,7 +342,17 @@
           0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
           0, 0, 0, 0, 0, 0
         ],
-        "commits": 81
+        "commits": 81,
+        "contributors": 0,
+        "forks": 2
+      },
+      "usedBy": {
+        "readAt": "2026-12-27T10:50:00.000Z",
+        "figuresFrom": null,
+        "packages": 0,
+        "projects": 0,
+        "complete": true,
+        "top": []
       },
       "awards": []
     },
@@ -238,6 +364,7 @@
       "shared": false,
       "missingSince": null,
       "activity": null,
+      "usedBy": null,
       "awards": []
     },
     {
@@ -262,8 +389,11 @@
           0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
           0, 0, 0, 0, 0, 0
         ],
-        "commits": 1
+        "commits": 1,
+        "contributors": null,
+        "forks": null
       },
+      "usedBy": null,
       "awards": []
     }
   ],
@@ -523,6 +653,13 @@
         "source": "cardano.org",
         "generatedOn": "2026-12-20"
       }
+    },
+    "usedBy": {
+      "availability": "read",
+      "readAt": "2026-12-27T10:50:00.000Z",
+      "outOfDate": false,
+      "figuresFrom": "2026-12-04T07:26:56.558Z",
+      "repositoriesNotRead": 1
     }
   }
 }
