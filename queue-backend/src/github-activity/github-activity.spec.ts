@@ -652,7 +652,7 @@ describe.skipIf(!url)('the daily GitHub reading (#888, Postgres)', () => {
     await hold('ent_a', 'github_repository', 'someone/forked');
     await hold('ent_b', 'github_repository', 'pragma-org/amaru');
     await hold('ent_b', 'github_repository', 'txpipe/tests');
-    expect(await run()).toEqual({ read: 4, missing: 0 });
+    expect(await run()).toEqual({ read: 4, missing: 0, work: 0 });
     expect(await held()).toEqual([
       'ent_a TxPipe/dolos',
       'ent_a TxPipe/oura',
@@ -746,7 +746,7 @@ describe.skipIf(!url)('the daily GitHub reading (#888, Postgres)', () => {
     await run();
     github[0] = { ...github[0], gone: true };
     logged.warn.mockClear();
-    expect(await run(later(24))).toEqual({ read: 1, missing: 1 });
+    expect(await run(later(24))).toEqual({ read: 1, missing: 1, work: 0 });
     // A name in the catalogue that GitHub does not know.
     expect(logged.warn).toHaveBeenCalledExactlyOnceWith(
       expect.stringContaining('nothing public under never/existed.'),
@@ -797,7 +797,7 @@ describe.skipIf(!url)('the daily GitHub reading (#888, Postgres)', () => {
 
     intercept = () => undefined;
     fetchMock.mockClear();
-    expect(await run(later(25))).toEqual({ read: 1, missing: 0 });
+    expect(await run(later(25))).toEqual({ read: 1, missing: 0, work: 0 });
     expect(activityReads()).toEqual(['R_1']);
   });
 
@@ -875,14 +875,19 @@ describe.skipIf(!url)('the daily GitHub reading (#888, Postgres)', () => {
       github = [1, 2, 3].map((n) => repo(`R_${n}`, `txpipe/r${n}`));
       await hold('ent_a', 'github_organisation', 'txpipe');
       intercept = (_query, { id }) => (id === 'R_2' ? limit() : undefined);
-      expect(await run()).toEqual({ read: 1, missing: 0, stopped: 'limit' });
+      expect(await run()).toEqual({
+        read: 1,
+        missing: 0,
+        work: 0,
+        stopped: 'limit',
+      });
       expect(activityReads()).toEqual(['R_1', 'R_2']);
       expect(logged.warn).toHaveBeenCalledOnce();
       expect(logged.error).not.toHaveBeenCalled();
 
       intercept = () => undefined;
       fetchMock.mockClear();
-      expect(await run(later(24))).toEqual({ read: 3, missing: 0 });
+      expect(await run(later(24))).toEqual({ read: 3, missing: 0, work: 0 });
       expect(activityReads()).toEqual(['R_2', 'R_3', 'R_1']);
     },
   );
@@ -1014,11 +1019,30 @@ describe.skipIf(!url)('the daily GitHub reading (#888, Postgres)', () => {
     it('reads a repository linked by name to one, and no other', async () => {
       await link('io/leios', action('a'));
       await link('io', action('a'), 'github_organisation');
-      expect(await run()).toEqual({ read: 2, missing: 0 });
+      expect(await run()).toEqual({ read: 2, missing: 0, work: 1 });
       expect(workReads()).toEqual(['R_1']);
       expect(await work()).toEqual([
         { read_at: now, first_day: '2026-12-09', days: 21, items: ['Item 1'] },
       ]);
+    });
+
+    it('says how much was read when the limit ends the run here', async () => {
+      await hold('ent_a', 'github_repository', 'io/node');
+      await link('io/leios', action('a'));
+      await link('io/node', action('a'));
+      intercept = (query, { id }) =>
+        query.includes('issues(') && id === 'R_2' ? refused(429) : undefined;
+      expect(await run()).toEqual({
+        read: 0,
+        missing: 0,
+        work: 1,
+        stopped: 'limit',
+      });
+      expect(logged.warn).toHaveBeenCalledExactlyOnceWith(
+        expect.stringContaining(
+          'the activity of 0 repositories and the work of 1',
+        ),
+      );
     });
 
     it.each([

@@ -50,7 +50,7 @@ export class GithubActivityWorker extends WorkerHost implements OnModuleInit {
 
   async process() {
     const startedAt = new Date();
-    const counts = { read: 0, missing: 0 };
+    const counts = { read: 0, missing: 0, work: 0 };
     const failed: string[] = [];
     try {
       const token = this.config.get<string>('GITHUB_PUBLIC_READ_TOKEN')?.trim();
@@ -59,7 +59,7 @@ export class GithubActivityWorker extends WorkerHost implements OnModuleInit {
       await this.findRepositories(github, startedAt, failed);
       counts.missing = await this.findMoved(github, startedAt, failed);
       // First, because the year of activity can use up what GitHub's limit leaves.
-      await this.readWork(github, startedAt, failed);
+      await this.readWork(github, startedAt, failed, counts);
       const weeks = lastWeeks(startedAt);
       const due = await this.store.due(
         new Date(startedAt.valueOf() - FRESH_FOR),
@@ -77,7 +77,7 @@ export class GithubActivityWorker extends WorkerHost implements OnModuleInit {
     } catch (error) {
       if (error instanceof GitHubLimitReached) {
         this.logger.warn(
-          `GitHub's request limit is reached after ${counts.read} repositories. The next run reads the rest` +
+          `GitHub's request limit is reached after the activity of ${counts.read} repositories and the work of ${counts.work}. The next run reads the rest` +
             (failed.length ? `. Failed before that: ${failed.join('; ')}` : ''),
         );
         return { ...counts, stopped: 'limit' };
@@ -196,6 +196,7 @@ export class GithubActivityWorker extends WorkerHost implements OnModuleInit {
     github: GitHubSource,
     startedAt: Date,
     failed: string[],
+    counts: { work: number },
   ) {
     const network = this.config.get<string>('CARDANO_NETWORK');
     if (!network) return;
@@ -212,8 +213,10 @@ export class GithubActivityWorker extends WorkerHost implements OnModuleInit {
         failed,
         async () => {
           const work = await github.work(id, since, startedAt);
-          if (work) await this.store.saveWork(id, work, since, startedAt);
-          else await this.store.markMissing(id, startedAt);
+          if (work) {
+            await this.store.saveWork(id, work, since, startedAt);
+            counts.work++;
+          } else await this.store.markMissing(id, startedAt);
         },
       );
   }
