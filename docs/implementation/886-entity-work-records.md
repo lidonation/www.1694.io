@@ -20,6 +20,8 @@ Migration `1798452000000-EntityWorkRecords` adds:
 - **`entity_work_not_found`** (#893, migration `1798583000000-EntityWorkNotFound`): we looked and found nothing. One row per entity and `work_type`, `code` or `leaderboard_app`, with the date and where we looked. No row and no work means that nobody has looked.
 - **`entity_work_links`**: one work item joined to one award, `suggested` or `confirmed`. The database refuses a confirmed link without `reviewer` and `reviewed_on`, and a suggested link with either.
 
+A link may also carry `progress_name` and `progress_url` (#980, migration `1798848000000-GithubRepositoryWork`): the page where the team reports its own progress on that award. The [Work done tab](../specs/980-work-done-tab.md) links to it and never copies its figures. A migration adds one, after a person has checked that the team runs the page. A merge keeps it.
+
 Items and links carry `basis`, `recorded_on` and `evidence`, as a proposal tie does.
 
 ## Naming an award

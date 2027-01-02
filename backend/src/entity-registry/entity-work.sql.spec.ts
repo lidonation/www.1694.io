@@ -12,7 +12,9 @@ import { EntityMerges1796425500000 } from '../migrations/1796425500000-EntityMer
 import { EntityTieRoles1797001008000 } from '../migrations/1797001008000-EntityTieRoles';
 import { EntityDRepLinks1798200838000 } from '../migrations/1798200838000-EntityDRepLinks';
 import { EntityWorkRecords1798452000000 } from '../migrations/1798452000000-EntityWorkRecords';
+import { GithubRepositories1798509600000 } from '../migrations/1798509600000-GithubRepositories';
 import { EntityWorkNotFound1798583000000 } from '../migrations/1798583000000-EntityWorkNotFound';
+import { GithubRepositoryWork1798848000000 } from '../migrations/1798848000000-GithubRepositoryWork';
 import { catalystProposalIdsFor } from './catalyst-groups';
 import entityWork from './data/entity-work-2026-12-30.json';
 import type { EntityCatalogue, EntityWork } from './entity-registry.schema';
@@ -141,7 +143,9 @@ describe.skipIf(!url)('entity work records (PostgreSQL)', () => {
         EntityTieRoles1797001008000,
         EntityDRepLinks1798200838000,
         EntityWorkRecords1798452000000,
+        GithubRepositories1798509600000,
         EntityWorkNotFound1798583000000,
+        GithubRepositoryWork1798848000000,
       ])
         await new migration().up(r);
     });
@@ -464,6 +468,10 @@ describe.skipIf(!url)('entity work records (PostgreSQL)', () => {
       both('zkfold', confirmed, 'zkfold'),
       both('beta', {}, 'beta-org'),
     );
+    await db.query(
+      `UPDATE entity_work_links SET progress_name='Tracker',progress_url='https://zkfold.test/progress'
+       WHERE entity_id='ent_zkfold' AND ref='both/repo'`,
+    );
     const r = db.createQueryRunner();
     await r.connect();
     await r.startTransaction();
@@ -482,13 +490,15 @@ describe.skipIf(!url)('entity work records (PostgreSQL)', () => {
       );
       expect(
         await r.query(
-          'SELECT entity_id,ref,status FROM entity_work_links ORDER BY ref',
+          'SELECT entity_id,ref,status,progress_name FROM entity_work_links ORDER BY ref',
         ),
-      ).toEqual([
-        { entity_id: 'ent_beta', ref: 'beta-org', status: 'suggested' },
-        { entity_id: 'ent_beta', ref: 'both/repo', status: 'confirmed' },
-        { entity_id: 'ent_beta', ref: 'zkfold', status: 'suggested' },
-      ]);
+      ).toEqual(
+        [
+          { ref: 'beta-org', status: 'suggested', progress_name: null },
+          { ref: 'both/repo', status: 'confirmed', progress_name: 'Tracker' },
+          { ref: 'zkfold', status: 'suggested', progress_name: null },
+        ].map((link) => ({ entity_id: 'ent_beta', ...link })),
+      );
       expect(
         await r.query(
           'SELECT entity_id,ref FROM entity_work_left_out ORDER BY ref',
@@ -690,19 +700,24 @@ describe.skipIf(!url)('entity work records (PostgreSQL)', () => {
     const before = await tables();
     const migration = new EntityWorkRecords1798452000000();
     const notFound = new EntityWorkNotFound1798583000000();
+    const repositories = new GithubRepositories1798509600000();
+    const work = new GithubRepositoryWork1798848000000();
     const r = db.createQueryRunner();
     await r.connect();
     try {
+      await work.down(r);
+      await repositories.down(r);
       await notFound.down(r);
-      expect(await tables()).toEqual(
-        before.filter(({ tablename }) => tablename !== 'entity_work_not_found'),
-      );
       await migration.down(r);
       expect(await tables()).toEqual(
-        before.filter(({ tablename }) => !tablename.startsWith('entity_work')),
+        before.filter(
+          ({ tablename }) => !/^(entity_work|github)/.test(tablename),
+        ),
       );
       await migration.up(r);
       await notFound.up(r);
+      await repositories.up(r);
+      await work.up(r);
     } finally {
       await r.release();
     }

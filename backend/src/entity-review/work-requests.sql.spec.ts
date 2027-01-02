@@ -53,6 +53,7 @@ import { GithubRepositories1798509600000 } from '../migrations/1798509600000-Git
 import { AppLeaderboard1798570800000 } from '../migrations/1798570800000-AppLeaderboard';
 import { EntityWorkNotFound1798583000000 } from '../migrations/1798583000000-EntityWorkNotFound';
 import { EntityWorkRequests1798610400000 } from '../migrations/1798610400000-EntityWorkRequests';
+import { GithubRepositoryWork1798848000000 } from '../migrations/1798848000000-GithubRepositoryWork';
 import type {
   ReviewWorkRequest,
   SubmitTieRequest,
@@ -185,6 +186,7 @@ describe.skipIf(!url)('requests about work (PostgreSQL)', () => {
       new AppLeaderboard1798570800000(),
       new EntityWorkNotFound1798583000000(),
       new EntityWorkRequests1798610400000(),
+      new GithubRepositoryWork1798848000000(),
     ])
       await db.transaction((tx) => migration.up(tx.queryRunner));
     await db.query(`

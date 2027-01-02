@@ -90,6 +90,11 @@ const MERGE_WORK_SQL = [
     FROM entity_work_links g WHERE g.entity_id=$1 AND s.entity_id=$2 AND g.kind=s.kind AND g.ref=s.ref
       AND g.network=s.network AND g.award_source=s.award_source AND g.award_id=s.award_id
       AND g.status='confirmed' AND s.status='suggested'`,
+  // The team's own progress page is kept, whichever entry had it.
+  `UPDATE entity_work_links s SET progress_name=g.progress_name,progress_url=g.progress_url
+    FROM entity_work_links g WHERE g.entity_id=$1 AND s.entity_id=$2 AND g.kind=s.kind AND g.ref=s.ref
+      AND g.network=s.network AND g.award_source=s.award_source AND g.award_id=s.award_id
+      AND g.progress_url IS NOT NULL AND s.progress_url IS NULL`,
   ...moveKeyed('entity_work_links', [
     'kind',
     'ref',
