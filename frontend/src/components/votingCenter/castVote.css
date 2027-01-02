@@ -131,7 +131,8 @@
 }
 .cast-related summary,
 .cast-related a,
-.cast-ask button {
+.cast-link,
+.cast-row-title {
   color: var(--cast-blue);
   font-weight: 600;
   cursor: pointer;
@@ -144,7 +145,7 @@
   display: none;
 }
 .cast-related summary::before,
-.cast-ask button span {
+.cast-row-title::before {
   content: '';
   display: inline-block;
   width: 0;
@@ -155,21 +156,152 @@
   vertical-align: 0.05em;
 }
 .cast-related details[open] summary::before,
-.cast-ask button[aria-expanded='true'] span {
+.cast-row-trigger[aria-expanded='true'] .cast-row-title::before {
   transform: rotate(90deg);
 }
 .cast-total {
   border-block-start: 1px solid var(--cast-line);
   padding-block-start: var(--spacing-space-2);
 }
-.cast-ask {
+.cast-rows {
   margin-block: var(--spacing-space-4);
-  border-block: 1px solid var(--cast-line);
+  border-block-end: 1px solid var(--cast-line);
 }
-.cast-ask button {
+.cast-row {
+  border-block-start: 1px solid var(--cast-line);
+}
+.cast-row-trigger {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--spacing-space-1) var(--spacing-space-4);
   padding-block: var(--spacing-space-3);
   inline-size: 100%;
   text-align: start;
+  cursor: pointer;
+}
+.cast-row-summary,
+.cast-quiet,
+.cast-fact dt,
+.cast-figures dt,
+.cast-figures span {
+  color: var(--cast-muted);
+  font-size: 0.875rem;
+}
+.cast-row-summary span {
+  font-weight: 650;
+}
+.cast-who {
+  display: grid;
+  gap: var(--spacing-space-5) var(--spacing-space-6);
+  padding-block: var(--spacing-space-1) var(--spacing-space-5);
+}
+.cast-side {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--spacing-space-3);
+  min-inline-size: 0;
+}
+.cast-side h3 {
+  font-size: 1.125rem;
+  font-weight: 650;
+}
+.cast-entity {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-space-3);
+}
+.cast-entity > div {
+  min-inline-size: 0;
+}
+.cast-entity-facts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-1) var(--spacing-space-2);
+}
+.cast-facts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-space-2);
+}
+.cast-fact {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--spacing-space-1) var(--spacing-space-3);
+}
+.cast-fact dd {
+  min-inline-size: 0;
+  font-weight: 600;
+}
+.cast-link {
+  display: inline-flex;
+  align-items: center;
+  align-self: start;
+  gap: var(--spacing-space-1);
+  min-block-size: 24px;
+  text-align: start;
+}
+.cast-figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr));
+  gap: var(--spacing-space-3);
+}
+.cast-figures dd {
+  display: flex;
+  flex-direction: column;
+}
+.cast-figures dd strong,
+.cast-figures dd strong span {
+  color: var(--cast-ink);
+  font-size: 1.3125rem;
+  font-variant-numeric: tabular-nums;
+}
+.cast-note-box {
+  display: flex;
+  flex-direction: column;
+  padding: var(--spacing-space-3) var(--spacing-space-4);
+  border-radius: var(--radius-medium);
+  background: var(--cast-soft);
+}
+.cast-unread {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-2) var(--spacing-space-3);
+}
+.cast-awards h4 {
+  margin-block-start: var(--spacing-space-3);
+  font-weight: 650;
+}
+.cast-awards li {
+  padding-block: var(--spacing-space-2);
+  border-block-start: 1px solid var(--cast-line);
+}
+.cast-paid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-space-1) var(--spacing-space-2);
+}
+.cast-bar {
+  flex: 1 1 4rem;
+  block-size: 6px;
+  border-radius: 3px;
+  background: var(--cast-line);
+  overflow: clip;
+}
+.cast-bar i {
+  display: block;
+  block-size: 100%;
+  background: var(--cast-blue);
+}
+/* The pinned vote bar must not cover what the keyboard moves to. */
+.cast-body :is(button, a, summary) {
+  scroll-margin-block-end: 7rem;
 }
 .cast-card :is(button, a, summary):hover {
   text-decoration: underline;
@@ -246,6 +378,11 @@
   outline: 3px solid var(--focus-ring);
   outline-offset: 2px;
   z-index: 1;
+}
+@container cast (inline-size >= 40rem) {
+  .cast-who[data-linked] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 @container cast (inline-size < 36rem) {
   .cast-body {

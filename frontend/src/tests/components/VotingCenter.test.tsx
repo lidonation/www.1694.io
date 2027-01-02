@@ -136,6 +136,16 @@ vi.mock('@/hooks/usePreferences', async (importActual) => {
     },
   };
 });
+// The record of the entity that asks is down: voting must not notice.
+vi.mock('@/services/requests/getEntityAwards', () => ({
+  getEntityAwards: () => Promise.reject(new Error('down')),
+}));
+vi.mock('@/services/requests/getEntityBodyOfWork', () => ({
+  getEntityBodyOfWork: () => Promise.reject(new Error('down')),
+}));
+vi.mock('@/services/requests/getEntityProfile', () => ({
+  getEntityProfile: () => Promise.resolve({ status: 'failed' }),
+}));
 vi.mock('@/services/requests/governanceActions', () => ({
   getGovernanceActions: async () => ({
     kind: 'ok',
@@ -158,7 +168,15 @@ vi.mock('@/services/requests/governanceActions', () => ({
       kind: 'ok',
       data: {
         id,
-        identity: { entity: { slug: 'sample', name: 'Sample entity' } },
+        identity: {
+          entity: {
+            slug: 'sample',
+            name: 'Sample entity',
+            status: 'unclaimed',
+            logo: null,
+            tie: { basis: 'public_record', recordedOn: '2026-12-01' },
+          },
+        },
         anchor: { state: 'match', abstract: `Ask ${id}` },
         treasury: {
           withdrawalsAvailability: 'measured',
@@ -725,6 +743,43 @@ test('a DRep session sees the queue closing soonest first with each status', asy
     ).toBeEnabled(),
   );
   await expectNoAxeViolations(container);
+});
+
+test('"Who is asking" stays as the reader left it, and a failed read leaves the vote usable', async () => {
+  api.session = { role: 'drep', credential: drep };
+  renderPage(<VotingCenter />);
+  const nav = await screen.findByRole('navigation', {
+    name: 'Live actions you can vote on',
+  });
+  const rows = within(nav).getAllByRole('button');
+  const who = () => screen.getByRole('button', { name: /^Who is asking/ });
+  await vi.waitFor(() =>
+    expect(who()).toHaveAccessibleName(/Sample entity · Could not be read/),
+  );
+  expect(who()).toHaveAttribute('aria-expanded', 'false');
+  fireEvent.click(who());
+  expect(
+    await screen.findByText(/could not read the treasury record/),
+  ).toBeVisible();
+
+  fireEvent.click(rows[1]);
+  expect(who()).toHaveAttribute('aria-expanded', 'true');
+  const card = within(screen.getByRole('article'));
+  await vi.waitFor(() =>
+    expect(card.getByRole('radio', { name: 'Yes' })).toBeEnabled(),
+  );
+  fireEvent.click(card.getByRole('radio', { name: 'Yes' }));
+  await vi.waitFor(() =>
+    expect(api.ballot[0]).toMatchObject({
+      action: `${hash(2)}#0`,
+      choice: 'yes',
+    }),
+  );
+  expect(await card.findByRole('button', { name: /rationale/i })).toBeEnabled();
+
+  fireEvent.click(who());
+  fireEvent.click(rows[0]);
+  expect(who()).toHaveAttribute('aria-expanded', 'false');
 });
 
 test('queue tiles show vote readiness from the ballot on the server, not this browser', async () => {

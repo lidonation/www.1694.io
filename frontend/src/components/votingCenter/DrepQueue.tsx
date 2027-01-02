@@ -12,6 +12,7 @@ import { dateValue } from '@/lib/valueFormatters';
 import { CONFIGURED_NETWORK_ID } from '@/constants';
 import type { GovernanceSession } from '@/auth/governanceSession';
 import { actionTypeKeys } from '@/components/governance/actionPresentation';
+import type { CastRows } from './CastRow';
 import { CastVoteCard } from './CastVoteCard';
 import { pendingVotes } from './pendingVotes';
 import { ActionWorkspace } from './ActionWorkspace';
@@ -150,7 +151,7 @@ export function DrepQueue({
   const filter = onCast ? readFilter : castFilter;
   const setFilter = onCast ? setReadFilter : setCastFilter;
   const [selected, select] = useState<string>();
-  const [expanded, setExpanded] = useState(false);
+  const [openRows, setOpenRows] = useState<CastRows>({});
   const [order, setOrder] = useRememberedView(queueOrderSetting);
   const query = useQuery({
     queryKey: votingCenterKey(session.credential, 'queue'),
@@ -262,8 +263,9 @@ export function DrepQueue({
       typeLabel={typeLabel(row)}
       epoch={query.data?.epoch}
       entries={pendingVotes(ballot.entries, rows)}
-      expanded={expanded}
-      onExpand={setExpanded}
+      listed={rows}
+      rows={openRows}
+      onRow={(name, open) => setOpenRows((was) => ({ ...was, [name]: open }))}
     />
   );
 

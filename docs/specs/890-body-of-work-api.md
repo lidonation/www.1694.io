@@ -23,7 +23,8 @@ The types are in [`entity-body-of-work.contract.ts`](../../backend/src/entity-re
 - An award that is linked to a repository both ways is listed once. A confirmed link wins, then the one to the repository itself.
 - A link can name the budget proposal that asked for a withdrawal. It is the same award as the withdrawal.
 - When the source of a linked award cannot be read, the link stays with `award: null`. Otherwise funded work would look unfunded.
-- A link to a request that nobody funded is left out.
+- A link to a treasury action that is not among the awards is in `requests`, apart from `awards`, with the action's ID. It can be open, expired or dropped. The list is empty while the treasury cannot be read. The voting screen uses it ([#956](956-who-is-asking.md)).
+- A link to any other request that nobody funded is left out.
 - `awardsWithoutWork` holds every award that is on none of the repositories and apps returned. That includes one linked to an organisation that has no repository yet.
 
 ## Repositories

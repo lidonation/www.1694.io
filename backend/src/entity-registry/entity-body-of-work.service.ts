@@ -14,6 +14,7 @@ import type {
   FundingSource,
   LeaderboardSource,
   LinkedAward,
+  LinkedRequest,
   WorkRepository,
 } from './entity-body-of-work.contract';
 import {
@@ -50,6 +51,9 @@ type Awards = Omit<
   Awaited<ReturnType<EntityAwardsService['awardsOf']>>,
   'nameOf'
 >;
+
+/** What one piece of work is linked to. */
+type Linked = Pick<WorkRepository, 'awards' | 'requests'>;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** The daily jobs, after two runs that did not happen or failed. */
@@ -93,13 +97,13 @@ export class EntityBodyOfWorkService {
       readEntityApps(this.db, entity.id),
       entity.groups.length ? noAwards : this.entityAwards.awardsOf(entity),
     ]);
-    const awardsOf = linkedAwards(links, funded);
+    const linkedTo = workLinks(links, funded);
     const repositories = rows
-      .map((row) => repository(row, awardsOf))
+      .map((row) => repository(row, linkedTo))
       .sort(byFundedThenCommits);
     const workApps = apps.apps.map((app) => ({
       ...app,
-      awards: awardsOf('leaderboard_app', [app.label]),
+      ...linkedTo('leaderboard_app', [app.label]),
     }));
     const linked = new Set(
       [...repositories, ...workApps].flatMap(({ awards }) =>
@@ -139,9 +143,10 @@ export class EntityBodyOfWorkService {
 /**
  * Finds the awards linked to a piece of work, in the order of the awards. An award that is
  * linked twice, by itself and with its organisation, counts once: a confirmed link wins,
- * then the one to the work itself. A link to something that was never funded is left out.
+ * then the one to the work itself. A link to a treasury action that is no award is a request,
+ * and one to any other request that was never funded is left out.
  */
-function linkedAwards(links: LinkRow[], { awards, sources, named }: Awards) {
+function workLinks(links: LinkRow[], { awards, sources, named }: Awards) {
   const position = new Map(
     awards.map(({ source, id }, i) => [`${source} ${id}`, i]),
   );
@@ -155,19 +160,20 @@ function linkedAwards(links: LinkRow[], { awards, sources, named }: Awards) {
     if (!name) return [];
     const key = `${name.source} ${name.id}`;
     const at = position.get(key) ?? awards.length;
-    if (at === awards.length && !unavailable.has(name.source)) return [];
+    const unfunded = at === awards.length && !unavailable.has(name.source);
+    if (unfunded && name.source !== 'cardano-treasury') return [];
     const award: LinkedAward = {
       link: status,
       organisation: kind === 'github_organisation' ? ref : null,
       source: name.source,
       award: awards[at] ?? null,
     };
-    return [{ kind, ref, key, at, award }];
+    return [{ kind, ref, key, at, award, request: unfunded ? name.id : null }];
   });
   const strength = ({ link, organisation }: LinkedAward) =>
     (link === 'confirmed' ? 2 : 0) + (organisation ? 0 : 1);
 
-  return (kind: 'code' | 'leaderboard_app', refs: string[]): LinkedAward[] => {
+  return (kind: 'code' | 'leaderboard_app', refs: string[]): Linked => {
     const best = new Map<string, (typeof resolved)[number]>();
     for (const link of resolved) {
       if ((link.kind === 'leaderboard_app') !== (kind === 'leaderboard_app'))
@@ -177,15 +183,20 @@ function linkedAwards(links: LinkRow[], { awards, sources, named }: Awards) {
       if (!other || strength(link.award) > strength(other.award))
         best.set(link.key, link);
     }
-    return [...best.values()]
-      .sort((a, b) => a.at - b.at)
-      .map(({ award }) => award);
+    const found = [...best.values()].sort((a, b) => a.at - b.at);
+    return {
+      awards: found.flatMap(({ award, request }) => (request ? [] : [award])),
+      requests: found.flatMap(
+        ({ award: { link, organisation }, request }): LinkedRequest[] =>
+          request ? [{ link, organisation, action: request }] : [],
+      ),
+    };
   };
 }
 
 function repository(
   row: RepositoryRow,
-  awardsOf: ReturnType<typeof linkedAwards>,
+  linkedTo: ReturnType<typeof workLinks>,
 ): WorkRepository {
   return {
     name: row.name,
@@ -205,7 +216,7 @@ function repository(
           commits: sum(row.weeklyCommits),
         }
       : null,
-    awards: awardsOf('code', row.refs),
+    ...linkedTo('code', row.refs),
   };
 }
 

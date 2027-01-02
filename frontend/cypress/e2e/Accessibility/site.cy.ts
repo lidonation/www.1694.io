@@ -1,5 +1,14 @@
 import 'cypress-axe';
+import { canonicalGovernanceActionId } from '../../../src/lib/governanceActionId';
 import { failWithViolations, motionSettled } from '../../support/axe';
+import {
+  scan,
+  stubVotingCenter,
+  visitInTheme,
+} from '../../support/votingCenter';
+import work from '../../fixtures/entity-body-of-work.json';
+import profile from '../../fixtures/entity-profile.json';
+import governanceAction from '../../fixtures/governance-action-route.json';
 
 const timelineId = 'drep1y2200we9c904un36tzaearntzzl63snffuul9qsk0te4utqfkke0w';
 const id = 'drep1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqua9udh';
@@ -197,6 +206,138 @@ function readableText() {
   });
 }
 
+/** Two live actions: one from a linked entity with a treasury record, one without an entity. */
+function stubWhoIsAsking() {
+  const [linked, unlinked] = ['a', 'b'].map((c) => `${c.repeat(64)}#0`);
+  const queued = (action: string, title: string) => ({
+    action,
+    title,
+    type: 'treasury-withdrawal',
+    submittedAt: '2026-12-01T00:00:00Z',
+    expiryEpoch: 613,
+    closesAt: new Date(Date.now() + 10 * 86_400_000).toISOString(),
+    signals: {
+      count: 0,
+      yes: 0,
+      no: 0,
+      abstain: 0,
+      lead: null,
+      tooClose: false,
+    },
+    vote: null,
+    status: { kind: 'open' },
+  });
+  const award = (n: number, date: string, reached?: string) => ({
+    ...work.repositories[0].awards[0].award,
+    id: canonicalGovernanceActionId(`${String(n).repeat(64)}#0`),
+    record: {
+      kind: 'governance-action',
+      id: canonicalGovernanceActionId(`${String(n).repeat(64)}#0`),
+    },
+    round: { label: `${date.slice(0, 4)} Cardano Budget` },
+    title: `Open-source tooling and maintenance, year ${n}`,
+    date,
+    amount: {
+      availability: 'published',
+      meaning: 'withdrawn',
+      currency: 'ADA',
+      value: '1984521',
+    },
+    shared: false,
+    reached: reached && [{ currency: 'ADA', value: reached }],
+  });
+  const awards = [award(1, '2026-03-01', '476286'), award(2, '2025-08-01')];
+  const credential = 'drep1yfixture';
+  stubVotingCenter({ role: 'drep', credential });
+  const actions = [
+    queued(linked, 'Kijani Labs tooling 2027'),
+    queued(unlinked, 'Community hub 2027'),
+  ];
+  cy.intercept('GET', '**/voting-center/queue', {
+    drep: {
+      id: credential,
+      name: 'Kijani Governance',
+      delegators: 412,
+      stakeLovelace: '18400000000000',
+    },
+    epoch: 613,
+    actions,
+  });
+  cy.intercept('GET', '**/voting-center/role-votes/queue', { actions });
+  cy.intercept('GET', '**/voting-center/ballot*', { entries: [] });
+  for (const [ref, entity] of [
+    [
+      linked,
+      {
+        slug: 'kijani-labs',
+        name: 'Kijani Labs',
+        status: 'unclaimed',
+        logo: null,
+        tie: { basis: 'public_record', recordedOn: '2026-12-01' },
+      },
+    ],
+    [unlinked, null],
+  ] as const) {
+    const id = canonicalGovernanceActionId(ref)!;
+    const { record } = governanceAction;
+    cy.intercept('GET', `**/governance-actions/${id}`, {
+      ...record,
+      id,
+      identity: { ...record.identity, entity },
+    });
+  }
+  cy.intercept('GET', '**/entities/kijani-labs', profile);
+  cy.intercept('GET', '**/entities/kijani-labs/awards', {
+    kind: 'awards',
+    awards,
+    sources: [
+      { source: 'cardano-treasury', availability: 'read' },
+      { source: 'project-catalyst', availability: 'unavailable' },
+    ],
+  });
+  cy.intercept('GET', '**/entities/kijani-labs/body-of-work', {
+    ...work,
+    repositories: [
+      {
+        ...work.repositories[0],
+        awards: [
+          {
+            link: 'suggested',
+            organisation: null,
+            source: 'cardano-treasury',
+            award: awards[1],
+          },
+        ],
+        requests: [
+          {
+            link: 'confirmed',
+            organisation: null,
+            action: canonicalGovernanceActionId(linked),
+          },
+        ],
+      },
+    ],
+  });
+}
+
+/** Goes through the open row with Tab. The pinned vote bar must not cover the focus. */
+function focusStaysAboveBar() {
+  cy.get('.cast-row-trigger').first().focus();
+  const next = (left: number) => {
+    cy.press(Cypress.Keyboard.Keys.TAB);
+    cy.get('.cast-card footer').then(($bar) => {
+      const focused = $bar[0].ownerDocument.activeElement!;
+      if (!focused.closest('.cast-rows')) return;
+      expect(
+        focused.getBoundingClientRect().bottom,
+        `bottom of "${focused.textContent}"`,
+      ).to.be.at.most($bar[0].getBoundingClientRect().top);
+      if (left > 1) next(left - 1);
+    });
+  };
+  next(20);
+}
+
 /** Opens every group and every row with the keyboard alone. */
 function openNetworkList() {
   const group = '[data-network-group]';
@@ -366,6 +507,62 @@ for (const theme of ['light', 'dark']) {
               expect(rect.right).to.be.at.most(width);
             });
           }
+        });
+      }
+
+      for (const [width, pinned] of [
+        [1500, true],
+        [375, false],
+      ] as const) {
+        it(`who is asking on the voting screen at ${width}px: whole-page axe and keyboard`, () => {
+          const who = '.cast-row-trigger:contains("Who is asking")';
+          const press = (selector: string) => {
+            cy.get(selector).focus();
+            cy.press(Cypress.Keyboard.Keys.SPACE);
+          };
+          cy.viewport(width, 900);
+          stubWhoIsAsking();
+          visitInTheme('/en/voting-center/vote', theme);
+          cy.get(who, { timeout: 25000 }).should(
+            'have.attr',
+            'aria-expanded',
+            String(pinned),
+          );
+          if (!pinned) {
+            cy.get(who).should(
+              'contain.text',
+              'Kijani Labs · ₳\u00a03,969,042 awarded before',
+            );
+            press(who);
+          }
+          cy.get(who).should('have.attr', 'aria-expanded', 'true');
+          cy.contains('24% of 2026 awards').should('be.visible');
+          cy.contains('kijani/indexer was funded before').should('be.visible');
+          press('button:contains("Show all 2 awards")');
+          cy.contains('a', 'maintenance, year 2').should('be.visible');
+          cy.get('.cast-card footer').should(($bar) => {
+            expect(getComputedStyle($bar[0]).position === 'sticky').to.equal(
+              pinned,
+            );
+          });
+          scan();
+          noOverflow();
+          if (pinned) focusStaysAboveBar();
+
+          cy.contains('button', 'Community hub 2027').click();
+          // On a phone the reader opened the row, so it stays open.
+          if (pinned) {
+            cy.get(who)
+              .should('contain.text', 'No linked entity')
+              .and('have.attr', 'aria-expanded', 'false');
+            press(who);
+          }
+          cy.contains('What the chain shows').should('be.visible');
+          cy.contains('returns its deposit to the same address').should(
+            'be.visible',
+          );
+          scan();
+          noOverflow();
         });
       }
     },
