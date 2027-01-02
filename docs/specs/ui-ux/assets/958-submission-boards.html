@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Submitting an action and crowdfunding its deposit: boards · 1694.io</title>
+<style>
+.frame,body{--surface-page:#f6f7fb;--surface-raised:#fff;--surface-sunken:#edf0f7;--border-subtle:#dde2ec;--border-control:#6b7690;--text-primary:#0b1430;--text-secondary:#4f5a70;--action-primary:#0033ad;--action-on-primary:#fff;--warning:#7a4f00;--warning-bg:#fff3d1;--success:#1a6b38;--success-bg:#e4f5ea;--danger:#b3261e;--danger-bg:#fcebea;--info:#146c82;--info-bg:#e2f2f6}
+[data-theme=dark]{--surface-page:#0b1020;--surface-raised:#141b31;--surface-sunken:#070b17;--border-subtle:#232c45;--border-control:#7c89a6;--text-primary:#eef1f8;--text-secondary:#a3aec4;--action-primary:#8fb0ff;--action-on-primary:#0b1020;--warning:#ffc14c;--warning-bg:#2e2200;--success:#6fdf8e;--success-bg:#10291a;--danger:#ff8a80;--danger-bg:#3a1414;--info:#a0d3e0;--info-bg:#082c35}
+*{box-sizing:border-box}
+body{margin:0;background:var(--surface-sunken);color:var(--text-primary);font:16px/24px "Source Sans 3",system-ui,sans-serif}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:end;padding:16px 24px}
+.tools label{display:grid;font-size:14px}
+.tools p{margin:0;flex:1 1 320px;font-size:14px;line-height:20px;color:var(--text-secondary)}
+select,input,textarea,button{font:inherit;color:inherit}
+select,.field{background:var(--surface-raised);border:1px solid var(--border-control);border-radius:8px;min-height:44px;padding:8px 12px}
+.frame{container-type:inline-size;margin:0 auto 48px;background:var(--surface-page);color:var(--text-primary);overflow:hidden}
+.bar{display:flex;gap:24px;align-items:center;padding:12px 40px;background:var(--surface-raised);border-bottom:1px solid var(--border-subtle)}
+.bar strong{font:600 22px/28px "Source Serif 4",Georgia,serif;margin-right:auto}
+.page{max-width:1280px;margin:0 auto;padding:24px 40px 48px;display:grid;gap:24px}
+.page>*{min-width:0}
+h1{font:600 36px/44px "Source Serif 4",Georgia,serif;margin:0}
+h2{font:600 22px/28px "Source Serif 4",Georgia,serif;margin:0}
+h3,h4{font-size:16px;line-height:24px;margin:0}
+p{margin:0}ul,ol,dl,dd{margin:0;padding:0;list-style:none}
+a{color:var(--action-primary);text-underline-offset:3px}
+.muted{color:var(--text-secondary)}.small{font-size:14px;line-height:20px}.strong{font-weight:600}
+.num{font-variant-numeric:tabular-nums}
+.lead{max-width:760px}.stack{display:grid;gap:8px}.row{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}.between{justify-content:space-between}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 20px;border-radius:999px;border:1px solid var(--border-control);background:var(--surface-raised);font-weight:600;cursor:pointer}
+.btn.primary{background:var(--action-primary);border-color:var(--action-primary);color:var(--action-on-primary)}
+.btn:disabled{color:var(--text-secondary);border-style:dashed;background:none;cursor:default}
+.link{border:0;background:none;padding:0;min-height:24px;color:var(--action-primary);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:14px}
+:focus-visible{outline:3px solid var(--action-primary);outline-offset:2px}
+.card{background:var(--surface-raised);border:1px solid var(--border-subtle);border-radius:12px;padding:24px;display:grid;gap:12px}
+.alert{border-radius:8px;padding:12px 16px;background:var(--info-bg);color:var(--info)}
+.alert.warn{background:var(--warning-bg);color:var(--warning)}
+.badge{display:inline-flex;gap:6px;align-items:center;white-space:nowrap;border-radius:4px;padding:0 8px;font-size:14px;line-height:24px;font-weight:600;background:var(--border-subtle)}
+.head{display:grid;gap:4px;align-content:start}.head a{font-weight:600;overflow-wrap:anywhere}
+.skeleton{display:block;height:16px;border-radius:4px;background:var(--border-subtle)}
+.alert.bad{background:var(--danger-bg);color:var(--danger)}.alert.good{background:var(--success-bg);color:var(--success)}.alert a{color:inherit}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 400px;grid-template-rows:auto 1fr;gap:24px;align-items:start}.two>.side{grid-column:2;grid-row:1/3}.two>*{display:grid;gap:24px;min-width:0}
+.form label{display:grid;gap:4px;font-weight:600}.form .field{width:100%;font-weight:400;resize:vertical}.hint{font-size:14px;line-height:20px;color:var(--text-secondary);font-weight:400}
+.field[aria-invalid=true]{border:2px solid var(--danger)}.error{font-size:14px;line-height:20px;color:var(--danger);font-weight:600}
+.facts>div{display:grid;grid-template-columns:200px minmax(0,1fr);gap:16px;padding:10px 0;border-top:1px solid var(--border-subtle)}.facts>div:first-child{border-top:0}
+.facts dt{color:var(--text-secondary);font-size:14px}.facts dd,.mono{overflow-wrap:anywhere}.mono{font:14px/20px ui-monospace,monospace}
+.steps{display:flex;flex-wrap:wrap;gap:8px 16px}.steps li{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--text-secondary)}.steps li[aria-current]{color:var(--text-primary);font-weight:600}
+.meter{height:12px;border-radius:999px;background:var(--border-subtle);overflow:hidden}.meter i{display:block;height:100%;background:var(--action-primary)}
+.risks{display:grid;gap:8px;list-style:disc;padding-left:20px}.check{display:flex;gap:12px;align-items:start}.check input{width:20px;height:20px;flex:none;margin:2px 0 0;accent-color:var(--action-primary)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:16px}.big{font:600 28px/36px "Source Serif 4",Georgia,serif}
+@container (max-width:767px){
+.bar{padding:12px 16px}.bar .nav{display:none}.two{grid-template-columns:minmax(0,1fr);grid-template-rows:none}.two>.side{grid-column:1;grid-row:auto}.facts>div{grid-template-columns:minmax(0,1fr);gap:0}.steps li{flex:1 1 100%}.page{padding:16px 16px 32px;gap:16px}
+h1{font-size:28px;line-height:34px}.card{padding:16px}
+}
+</style>
+</head>
+<body>
+<form class="tools">
+<label>Board<select id="board"></select></label>
+<label>Width<select id="width"><option>1440</option><option>375</option></select></label>
+<label>Theme<select id="theme"><option>light</option><option>dark</option></select></label>
+<p>Design boards for <code>958-submission-and-crowdfunding.md</code>. Every person, action, address and amount raised is invented. Deposits and the lifetime are those of mainnet on 1 January 2027. The ₳3 balance is an estimate.</p>
+</form>
+<div class="frame" id="frame"></div>
+<script type="application/json" id="boards">[
+{"id": "drafts", "name": "Your drafts"},
+{"id": "draft-info", "name": "Draft: info action"},
+{"id": "draft-withdrawal", "name": "Draft: treasury withdrawal"},
+{"id": "draft-errors", "name": "Draft: refused values"},
+{"id": "draft-not-saved", "name": "Draft: saving failed"},
+{"id": "host", "name": "Document: host it"},
+{"id": "host-own", "name": "Document: your own address"},
+{"id": "host-checking", "name": "Document: checking"},
+{"id": "host-passed", "name": "Document: fingerprint matches"},
+{"id": "host-failed", "name": "Document: fingerprint differs"},
+{"id": "host-outdated", "name": "Document: out of date"},
+{"id": "deposit-choice", "name": "Deposit: pay or raise"},
+{"id": "review", "name": "Review and sign"},
+{"id": "review-blocked", "name": "Review: blocked"},
+{"id": "track-waiting", "name": "Tracking: waiting"},
+{"id": "track-live", "name": "Tracking: voting"},
+{"id": "track-expired", "name": "Tracking: expired"},
+{"id": "track-returned", "name": "Tracking: deposit returned"},
+{"id": "track-no-delegation", "name": "Tracking: no vote delegation"},
+{"id": "track-collected", "name": "Tracking: collected"},
+{"id": "track-unavailable", "name": "Tracking: chain unavailable"},
+{"id": "create", "name": "Create a campaign"},
+{"id": "create-review", "name": "Create a campaign: review"},
+{"id": "campaigns", "name": "Campaign list"},
+{"id": "campaigns-loading", "name": "Campaign list: loading"},
+{"id": "campaigns-empty", "name": "Campaign list: none"},
+{"id": "campaigns-unavailable", "name": "Campaign list: chain unavailable"},
+{"id": "campaign-open", "name": "Campaign: open"},
+{"id": "campaign-funded", "name": "Campaign: funded"},
+{"id": "campaign-submitted", "name": "Campaign: submitted"},
+{"id": "campaign-voted", "name": "Campaign: voted"},
+{"id": "campaign-ready", "name": "Campaign: ready to close"},
+{"id": "campaign-missed", "name": "Campaign: missed"},
+{"id": "campaign-refunding", "name": "Campaign: refunding"},
+{"id": "campaign-closed", "name": "Campaign: closed"},
+{"id": "campaign-failed-checks", "name": "Campaign: failed a check"},
+{"id": "campaign-deposits-changed", "name": "Campaign: the deposits changed"},
+{"id": "campaign-off", "name": "Campaign: crowdfunding off"},
+{"id": "pledge", "name": "Pledge: review"},
+{"id": "pledge-last", "name": "Pledge: the last small one"},
+{"id": "pledge-retry", "name": "Pledge: sign again"},
+{"id": "withdraw", "name": "Withdraw before submission"},
+{"id": "refund-locked", "name": "Refund: locked"},
+{"id": "refund-close", "name": "Refund: close first"},
+{"id": "refund-ready", "name": "Refund: ready"},
+{"id": "refund-done", "name": "Refund: paid"},
+{"id": "mismatch-campaign", "name": "Mismatch: campaign page"},
+{"id": "mismatch-unknown", "name": "Mismatch: not compared yet"},
+{"id": "mismatch-action", "name": "Mismatch: action page"}
+]</script>
+<script type="application/json" id="data">{"readAt": "1 January 2027", "actionDeposit": 100000, "stakeDeposit": 2, "drepDeposit": 500, "balance": 3, "target": 100505, "raised": 61240, "voteUntil": "3 February 2027", "depositBack": "8 February 2027", "deadline": "20 February 2027", "latest": "30 March 2027", "campaignVoteUntil": "13 February 2027", "campaignDepositBack": "18 February 2027"}</script>
+<script type="application/json" id="refusals">[
+"Use a public address that starts with https:// or ipfs://.",
+"This address is too long for the chain. Use 128 characters or fewer.",
+"We could not fetch this document. Check the address and try again.",
+"This document is larger than 64 KB.",
+"The public copy has another fingerprint, so it cannot be submitted."
+]</script>
+<script type="application/json" id="risks">{
+"locked": "Once the action is submitted, you cannot withdraw until it ends and the campaign is closed.",
+"latest": "If it is submitted on the last day, your ada could be locked until {date}. It can take longer if nobody closes the campaign.",
+"registered": "Before submitting, the proposer sets aside {amount} of the pledges for registrations. If backers withdraw after that, the last ones wait for this part until the campaign is closed.",
+"text": "The proposer could submit a different text from the one shown here. The contract cannot prevent that.",
+"tokens": "Your share tokens are your claim to the refund. If you send them away, you give away your refund.",
+"vote": "While it is locked, your ada also votes Yes on this action.",
+"contract": "A contract holds your ada. Lido Nation cannot return it for you if something goes wrong.",
+"gain": "You get back what you pledged and nothing more. Staking rewards go to the Cardano treasury."
+}</script>
+<script>
+const read = (id) => JSON.parse(document.getElementById(id).textContent);
+const boards = read('boards'), d = read('data'), risks = read('risks'), refusals = read('refusals');
+const ada = (n) => `<span class="num">₳${Number(n).toLocaleString('en-GB', { maximumFractionDigits: 6 })}</span>`;
+const btn = (text, kind = '', off = false) => `<button class="btn ${kind}" type="button"${off ? ' disabled' : ''}>${text}</button>`;
+const alert = (text, kind = '') => `<div class="alert ${kind}" role="status">${text}</div>`;
+const card = (title, body) => `<section class="card"><h2>${title}</h2>${body}</section>`;
+const facts = (rows) => `<dl class="facts">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+const actions = (...items) => `<div class="row">${items.join('')}</div>`;
+const skeletons = (...w) => `<div class="card">${w.map((n) => `<span class="skeleton" style="width:${n}%"></span>`).join('')}</div>`;
+const crumbs = (...names) => `<nav class="small" aria-label="Breadcrumb"><a href="#">Governance actions</a> / ${names.join(' / ')}</nav>`;
+const unread = (extra = '') => card('We cannot read the chain just now', `<p>${extra}</p>${actions(btn('Try again', 'primary'))}`);
+const info = 'Ask DReps for an opinion on a yearly governance calendar';
+const withdrawal = 'Withdraw ₳240,000 to maintain the sample library in 2027';
+const url = 'ipfs://bafkreisampledocumentaddress7xq2m4',  hash = '9f2c41d07be85a3361c0f4ab27de9015c84e7716a2b3d5f8094c1e6d7a8b9c0d';
+const other = '41aa70c9e2d85b1f6630b7f94c1d28e5a09374bc6de1f2083a5c7b9d4e6f8012';
+const stake = 'stake1u9sampleaddressofthispersonq4w8z';
+const mono = (text) => `<span class="mono">${text}</span>`;
+
+/* Draft and document */
+const stepNames = ['Write', 'Document', 'Deposit', 'Review'];
+const steps = (now) => `<ol class="steps" aria-label="Steps">${stepNames.map((name, i) => `<li${i === now ? ' aria-current="step"' : ''}><span class="badge">${i + 1}</span>${name}${i < now ? ' (done)' : ''}</li>`).join('')}</ol>`;
+const draftPage = (now, body, title = withdrawal) => `${crumbs('<a href="#">Your drafts</a>', 'Draft')}<h1>${title}</h1>${steps(now)}${body}`;
+const input = (label, value, { hint, error, area, id = label.replace(/\W/g, '') } = {}) => `<label>${label}${hint ? `<span class="hint">${hint}</span>` : ''}${area
+  ? `<textarea class="field" rows="${area}">${value}</textarea>`
+  : `<input class="field" value="${value}"${error ? ` aria-invalid="true" aria-describedby="${id}"` : ''}>`}${error ? `<span class="error" id="${id}">${error}</span>` : ''}</label>`;
+const texts = (title) => input('Title', title, { hint: `${title.length} of 80 characters. Plain text.` })
+  + input('Abstract', 'A short summary of what this action asks for, and why.', { area: 3, hint: 'Up to 2,500 characters.' })
+  + input('Motivation', 'The problem, and whom it concerns.', { area: 4 }) + input('Rationale', 'How this action solves it, and what else was considered.', { area: 4 })
+  + `<fieldset class="card" style="margin:0"><legend class="strong">References (optional)</legend>${input('Label', 'Forum discussion')}${input('Address', 'https://forum.example/123')}<div>${btn('Add a reference')}</div></fieldset>`;
+const receiver = (n, address, amount, errors = {}) => `<fieldset class="card" style="margin:0"><legend class="strong">Receiving address ${n}</legend>${input('Stake address', address, { error: errors.address, id: `a${n}` })}${input('Amount in ada', amount, { error: errors.amount, id: `m${n}` })}<div><button class="link" type="button" aria-label="Remove receiving address ${n}">Remove</button></div></fieldset>`;
+const writing = ({ title = withdrawal, receivers = '', total = 240000, saved = '<p class="small muted" role="status">Saved a moment ago. You can go on from any device.</p>' } = {}) => draftPage(0, `<form class="card form" style="max-width:800px"><p><span class="badge">${receivers ? 'Treasury withdrawal' : 'Info action'}</span></p>${texts(title)}${receivers ? `<h2>Who receives the money</h2>${receivers}<div>${btn('Add an address')}</div><p class="strong">Total: ${ada(total)}</p>` : ''}${saved}${actions(btn('Go on to the document', 'primary'), btn('Delete this draft'))}</form>`, title);
+const two = receiver(1, 'stake1uxsamplelibraryteam0p3k', '200,000') + receiver(2, 'stake1uysamplereviewers8t5d', '40,000');
+const documentPage = (body, sure = false) => draftPage(1, `<div class="stack" style="max-width:800px;gap:24px">${body}${actions(btn('Go on to the deposit', 'primary', !sure))}${sure ? '' : '<p class="small muted">You can go on when the document has passed its check.</p>'}</div>`);
+const fingerprint = (rows) => facts([['Address', mono(url)], ...rows]);
+
+/* Tracking */
+const track = (state, body, title = info) => `${crumbs('Your action')}<div class="row"><span class="badge">${state}</span><span class="badge">Info action</span></div><h1>${title}</h1>${body}`;
+const deposit = (rows, extra = '') => card('Your deposit', facts([['Deposit', ada(d.actionDeposit)], ['Comes back to', mono(stake)], ...rows]) + '<p class="small">It arrives in the reward balance of this address and not as a payment.</p>' + extra);
+
+/* Campaigns */
+const fill = (key, date = d.latest) => risks[key].replace('{date}', date).replace('{amount}', ada(d.stakeDeposit + d.drepDeposit));
+const riskList = () => `<ul class="risks">${Object.keys(risks).map((key) => `<li>${fill(key)}</li>`).join('')}</ul>`;
+const audit = '<p class="strong">This contract has not been audited yet.</p>';
+const risksCard = () => card('The risks', audit + riskList());
+const meter = (raised, goal = d.target) => {
+  const share = Math.min(100, Math.floor((raised / goal) * 100));
+  return `<div class="stack"><p><span class="big">${ada(raised)}</span> of ${ada(goal)}</p><div class="meter" role="progressbar" aria-label="Raised" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${share}"><i style="width:${share}%"></i></div><p class="small">${share}% of the goal</p></div>`;
+};
+const mine = (amount, note, button = '') => card('Your pledge', `<p class="big">${ada(amount)}</p><p>${note}</p>${button ? actions(button) : ''}`);
+const effect = () => card('What this action does', facts([['Type', 'Treasury withdrawal'], ['Pays', `${ada(200000)} to ${mono('stake1uxsamplelibraryteam0p3k')}<br>${ada(40000)} to ${mono('stake1uysamplereviewers8t5d')}`], ['Document', `<a href="#">Read it on IPFS</a><br>${mono(hash)}`]]));
+const promisedText = () => card('The promised document', '<h3>Abstract</h3><p>A short summary of what this action asks for, and why.</p><h3>Motivation</h3><p>The problem, and whom it concerns.</p><h3>Rationale</h3><p>How this action solves it, and what else was considered.</p>');
+const about = () => card('About this campaign', facts([['Proposer', mono('addr1q8sampleproposer5n7r')], ['Deadline', d.deadline], ['The goal covers', `Action deposit ${ada(d.actionDeposit)}<br>Stake registration ${ada(d.stakeDeposit)}<br>DRep registration ${ada(d.drepDeposit)}<br>Smallest balance ${ada(d.balance)}`], ['Stake pool', 'Sample pool [SMPL], run by Sample Operator'], ['Pledges above the goal', 'Not allowed']]));
+const campaign = (state, { raised = d.target, notice = '', main = '', side = '', risky = ['Funded', 'Submitted', 'Voted', 'Ready to close'].includes(state) }) => `${crumbs('<a href="#">Campaigns</a>', 'Campaign')}<div class="row"><span class="badge">${state}</span><span class="badge">Treasury withdrawal</span></div><h1>${withdrawal}</h1>${notice}<div class="two"><div>${main}${effect()}</div><div class="side">${raised === null ? '' : `<section class="card"><h2>Raised</h2>${meter(raised)}<p class="small muted">Read from the chain a moment ago.</p></section>`}${side}${risky ? risksCard() : ''}</div><div>${promisedText()}${about()}</div></div>`;
+const life = (now) => card('Where it stands', `<ol class="stack">${[['Goal reached', '10 January 2027'], ['Campaign registered', '12 January 2027'], ['Action submitted', '12 January 2027'], ['Campaign votes Yes', now === 3 ? 'any time before voting ends' : '12 January 2027'], ['Voting ends', d.campaignVoteUntil], ['Deposit comes back', d.campaignDepositBack], ['Campaign can be closed', `after ${d.deadline}`]].map(([name, when], i) => `<li${i === now ? ' aria-current="step" class="strong"' : ''}>${i < now ? 'Done: ' : i === now ? 'Next: ' : 'Later: '}${name}, ${when}</li>`).join('')}</ol>`);
+const same = card('Document check', `${alert('Same document as promised', 'good')}<p class="small">The fingerprint on chain is the one published when the campaign was created.</p>`);
+const pledgeCard = (max = d.target - d.raised) => card('Pledge', `<form class="form stack">${input('Amount in ada', '2,500', { hint: `From ${ada(2)} to ${ada(max)}` })}</form>${actions(btn('Review your pledge', 'primary'))}<h3>Before you pledge</h3>${audit}${riskList()}`);
+const sheet = (title, body) => `${crumbs('<a href="#">Campaigns</a>', `<a href="#">Campaign</a>`)}<div class="stack" style="max-width:800px;gap:24px"><h1>${title}</h1><p>${withdrawal}</p>${body}</div>`;
+const consent = `<label class="check"><input type="checkbox"><span>I have read the risks</span></label>`;
+const pledging = (amount, notice, raised) => sheet('Review your pledge', `${notice}${card('Your pledge', facts([['You pledge', ada(amount)], ['Network fee', `about ${ada(0.4)}`], ['You receive', `${(amount * 1e6).toLocaleString('en-GB')} share tokens`], ['Raised after this', `${ada(raised)} of ${ada(d.target)}`]]))}${card('Before you sign', audit + riskList() + consent + actions(btn('Sign', 'primary', true), btn('Cancel')))}`);
+const warnDocument = `The submitted document is not the one that was promised. Your refund is not affected, but your ada stays locked until the campaign is closed. That is possible from ${d.deadline}.`;
+const bothDocuments = facts([['Promised', `<a href="#">Promised document</a><br>${mono(hash)}`], ['Submitted', `<a href="#">Submitted document</a><br>${mono(other)}`]]);
+const item = (title, type, raised, left, state = 'Open') => `<article class="card"><div class="row"><span class="badge">${state}</span><span class="badge">${type}</span></div><h2><a href="#">${title}</a></h2>${meter(raised)}<p class="small">${left}</p></article>`;
+const listPage = (body) => `${crumbs('Campaigns')}<h1>Campaigns</h1><p class="lead">People raise the deposit for a governance action together. Backers get their pledge back when the action has ended and the campaign is closed.</p>${body}`;
+const closing = `<p class="small">Closing brings the deposits back into the campaign, so that backers can withdraw. You pay only the network fee. Staking rewards go to the Cardano treasury.</p>`;
+
+const screens = {
+  drafts: () => `${crumbs('Your drafts')}<h1>Submit a governance action</h1><p class="lead">An action needs a deposit of ${ada(d.actionDeposit)} today. It comes back when the action is enacted or expires.</p><div class="grid">${card('Info action', `<p>Ask DReps and the committee for an opinion. It changes nothing on chain.</p>${actions(btn('Start an info action', 'primary'))}`)}${card('Treasury withdrawal', `<p>Ask for ada from the Cardano treasury for one or more addresses.</p>${actions(btn('Start a treasury withdrawal', 'primary'))}`)}</div>${card('Your drafts', `<ul class="stack">${[[withdrawal, 'Treasury withdrawal. Document hosted'], [info, 'Info action. Not hosted yet']].map(([t, s]) => `<li><a href="#">${t}</a><br><span class="small muted">${s}</span></li>`).join('')}</ul>`)}`,
+  'draft-info': () => writing({ title: info }),
+  'draft-withdrawal': () => writing({ receivers: two }),
+  'draft-errors': () => writing({ total: 40000, receivers: receiver(1, 'addr1q8samplepaymentaddress2k', '0', { address: 'This is a payment address. Use a stake address, which starts with stake.', amount: 'Enter an amount above zero.' }) + receiver(2, 'stake_test1uqsample9v6', '40,000', { address: 'This address is for another network.' }) }),
+  'draft-not-saved': () => writing({ title: info, saved: `<div class="alert warn row between" role="status"><span>Not saved yet. Your text is still here.</span>${btn('Try again')}</div>` }),
+  host: () => documentPage(card('Host the document', `<p>The chain stores the address of your document and its fingerprint. A wrong fingerprint cannot be corrected after you submit.</p>${actions(btn('Host it for me on IPFS', 'primary'), btn('I host it myself'))}`)),
+  'host-own': () => documentPage(card('Use your own address', `<form class="form stack">${input('Document address', 'http://192.168.1.20/action.json', { error: refusals[0] })}</form><p>The file there must be the exact document of this draft. <a href="#">Download it</a></p>${actions(btn('Check this address', 'primary'), btn('Host it for me instead'))}<h3>Other reasons an address is refused</h3><ul class="risks">${refusals.slice(1).map((reason) => `<li>${reason}</li>`).join('')}</ul>`)),
+  'host-checking': () => documentPage(card('Checking the document', `<p role="status">We are fetching your document from its public address and comparing it.</p>${fingerprint([])}`)),
+  'host-passed': () => documentPage(card('Your document is ready', `${alert('The public copy has the right fingerprint.', 'good')}${fingerprint([['Fingerprint', mono(hash)]])}<p class="small">If you change the draft, you must host it again.</p>`), true),
+  'host-failed': () => documentPage(card('The document does not match', `${alert(refusals[4], 'bad')}${fingerprint([['Expected', mono(hash)], ['Found', mono(other)]])}${actions(btn('Host it again', 'primary'), btn('Check again'))}`)),
+  'host-outdated': () => documentPage(card('Host the document again', `${alert('You changed the draft after hosting it. The hosted copy has the old text.', 'warn')}${actions(btn('Host the new text', 'primary'))}`)),
+  'deposit-choice': () => draftPage(2, `<p class="lead">The deposit is ${ada(d.actionDeposit)} today. Either way, it comes back.</p><div class="grid">${card('Pay it yourself', `<p>Submit today from your own wallet. Only you can collect the deposit.</p>${actions(btn('Pay the deposit', 'primary'))}`)}${card('Raise it from backers', `<p>Start a campaign for ${ada(d.target)}. When it reaches its goal before the deadline, you submit the action.</p>${actions(btn('Set up a campaign'))}`)}</div>`),
+  review: () => draftPage(3, `<div class="stack" style="max-width:800px;gap:24px">${card('Check everything', facts([['Type', 'Treasury withdrawal'], ['Pays', `${ada(200000)} to ${mono('stake1uxsamplelibraryteam0p3k')}<br>${ada(40000)} to ${mono('stake1uysamplereviewers8t5d')}`], ['Document', mono(url)], ['Fingerprint', mono(hash)], ['Deposit', ada(d.actionDeposit)], ['Comes back to', mono(stake)], ['Network fee', `about ${ada(0.3)}`], ['Votes until', d.voteUntil], ['Deposit is back by', d.depositBack]]))}${alert('You cannot change or withdraw an action after you submit it.', 'warn')}${actions(btn('Sign and submit', 'primary'), btn('Sign with a transaction file'))}</div>`),
+  'review-blocked': () => draftPage(3, `<div class="stack" style="max-width:800px;gap:24px">${card('Two things to solve first', `<ul class="risks"><li><span class="strong">Your stake address is not registered.</span> The chain refuses the action without it. Registering needs a deposit of ${ada(d.stakeDeposit)}. <a href="#">Register it</a></li><li><span class="strong">Your wallet holds ${ada(84120)}.</span> You need ${ada(d.actionDeposit)} and the network fee. Add ada, or <a href="#">raise the deposit from backers</a>.</li></ul>`)}${actions(btn('Sign and submit', 'primary', true), btn('Check again'))}</div>`),
+  'track-waiting': () => track('Waiting', alert('Waiting for the chain to include your action.') + deposit([])),
+  'track-live': () => track('Live', deposit([['State', `Voting until ${d.voteUntil}`], ['Comes back by', d.depositBack]]) + actions(btn('See the action page'))),
+  'track-expired': () => track('Expired', deposit([['State', `Your deposit comes back on ${d.depositBack}`]])),
+  'track-returned': () => track('Expired', deposit([['State', 'Your deposit is in your reward balance']], actions(btn('Collect', 'primary')))),
+  'track-no-delegation': () => track('Expired', deposit([['State', 'Your deposit is in your reward balance']], alert('Before you can collect it, your stake key must choose a DRep or one of the two default options.', 'warn') + actions(btn('Choose a DRep', 'primary'), btn('Collect', '', true)))),
+  'track-collected': () => track('Expired', card('Your deposit', facts([['Deposit', ada(d.actionDeposit)], ['State', 'You collected your deposit on 10 February 2027']]) + actions(btn('See the transaction')))),
+  'track-unavailable': () => track('Not available', unread('We cannot read the chain just now. This says nothing about your deposit.')),
+  create: () => draftPage(2, `<form class="card form" style="max-width:800px"><h2>Set up your campaign</h2>${input('Deadline', d.deadline, { hint: 'From 1 to 60 days ahead. You must submit the action before it.' })}<label class="check" style="display:flex"><input type="checkbox"><span>Allow pledges above the goal. Backers get these back too.</span></label><h3>Your goal</h3>${facts([['Action deposit', ada(d.actionDeposit)], ['Stake registration', ada(d.stakeDeposit)], ['DRep registration', ada(d.drepDeposit)], ['Smallest balance', ada(d.balance)], ['Goal', `<span class="strong">${ada(d.target)}</span>`], ['Stake pool', 'Sample pool [SMPL], run by Sample Operator']])}${actions(btn('Review the campaign', 'primary'))}</form>`),
+  'create-review': () => draftPage(3, `<div class="stack" style="max-width:800px;gap:24px">${card('Check your campaign', facts([['Type', 'Treasury withdrawal'], ['Goal', ada(d.target)], ['Deadline', d.deadline], ['Pledges above the goal', 'Not allowed'], ['Document you promise', `${mono(url)}<br>${mono(hash)}`], ['You put in', `${ada(d.balance)}, which you get back when you remove the empty campaign`], ['Network fee', `about ${ada(0.6)}`]]))}${alert('The action, the goal and the deadline cannot be changed after you create the campaign.', 'warn')}<p>If you submit another document than this one, everyone sees a warning and you cannot start another campaign until we have reviewed it.</p>${actions(btn('Sign and create', 'primary'), btn('Back'))}</div>`),
+  campaigns: () => listPage(`<div class="grid">${item(withdrawal, 'Treasury withdrawal', d.raised, `50 days left, until ${d.deadline}`)}${item(info, 'Info action', 12075, '21 days left, until 22 January 2027')}${item('Ask DReps how often the constitution should be reviewed', 'Info action', d.target, '9 days left to submit, until 10 January 2027', 'Funded')}</div><p class="small muted">Only campaigns that passed our checks are here. Read from the chain on ${d.readAt}.</p>`),
+  'campaigns-loading': () => listPage(`<p role="status">Loading the campaigns…</p>${skeletons(60, 90, 75, 85)}`),
+  'campaigns-empty': () => listPage(card('No campaign is open', `<p>You can start one from a draft.</p>${actions(btn('Your drafts', 'primary'))}`)),
+  'campaigns-unavailable': () => listPage(unread('There may be open campaigns that we cannot show.')),
+  'campaign-open': () => campaign('Open', { raised: d.raised, side: pledgeCard() }),
+  'campaign-funded': () => campaign('Funded', { main: card('Your next step', `<p>You are the proposer. Submit before ${d.deadline}, or the campaign can only be refunded.</p><ol class="stack"><li class="strong" aria-current="step">1. Register the campaign</li><li>2. Submit the action</li><li>3. Cast the campaign's Yes vote</li></ol>${actions(btn('Register the campaign', 'primary'))}<p class="small">You sign each step. You can go on later, and from another device.</p>`), side: mine(2500, 'You can withdraw until the action is submitted.', btn('Withdraw')) }),
+  'campaign-submitted': () => campaign('Submitted', { main: life(3) + same, side: mine(2500, `Locked until the campaign is closed. That is possible from ${d.deadline}.`) }),
+  'campaign-voted': () => campaign('Voted', { main: life(4) + same, side: mine(2500, `Locked until the campaign is closed. That is possible from ${d.deadline}.`) }),
+  'campaign-ready': () => campaign('Ready to close', { main: life(6) + same, side: mine(2500, 'The deposit is back and the deadline has passed. Close the campaign, then withdraw all of it.', btn('Close the campaign', 'primary')) }),
+  'campaign-missed': () => campaign('Missed', { raised: 48310, notice: alert(`This campaign was not submitted by ${d.deadline}. Backers can withdraw their pledges.`), side: mine(2500, 'You can withdraw all of it now.', btn('Withdraw', 'primary')) }),
+  'campaign-refunding': () => campaign('Refunding', { raised: null, main: card('Refunds', facts([['Pledged', ada(d.target)], ['Withdrawn so far', ada(71200)], ['Still to withdraw', ada(d.target - 71200)], ['Staking rewards', `${ada(0.18)} went to the Cardano treasury`]])) + same, side: mine(2500, 'The campaign is closed. You can withdraw all of it.', btn('Withdraw', 'primary')) }),
+  'campaign-closed': () => campaign('Closed', { raised: null, notice: alert('Everyone has withdrawn their pledge. The proposer can now remove the empty campaign.', 'good'), main: card('Refunds', facts([['Pledged', ada(d.target)], ['Withdrawn', ada(d.target)], ['Staking rewards', `${ada(0.18)} went to the Cardano treasury`]])) + same }),
+  'campaign-failed-checks': () => campaign('Not offered', { raised: null, notice: alert('This campaign did not pass our checks, so you cannot pledge to it here. Its goal does not cover all deposits.', 'bad'), side: mine(2500, 'You can still withdraw your pledge.', btn('Withdraw', 'primary')) }),
+  'campaign-deposits-changed': () => campaign('Not offered', { raised: d.raised, notice: alert("The chain's deposits have changed, so this campaign can no longer be submitted. You can withdraw your pledge.", 'warn'), side: mine(2500, 'You can withdraw all of it now.', btn('Withdraw', 'primary')) }),
+  'campaign-off': () => campaign('Open', { raised: d.raised, risky: true, notice: alert('Pledging is switched off at the moment. You can still withdraw.', 'warn'), side: mine(2500, 'You can withdraw until the action is submitted.', btn('Withdraw', 'primary')) }),
+  pledge: () => pledging(2500, '', d.raised + 2500),
+  'pledge-last': () => pledging(1.5, alert(`Only ${ada(1.5)} is missing, so this is the one amount you can pledge. It completes the goal.`), d.target),
+  'pledge-retry': () => pledging(2500, alert('Someone else pledged just before you, so your transaction was not used and you paid nothing. Please check the new total and sign again.', 'warn'), d.raised + 7500),
+  withdraw: () => sheet('Withdraw your pledge', card('How much', `<form class="form stack">${input('Amount in ada', '2,500', { hint: `You can withdraw up to ${ada(2500)} now` })}</form>${facts([['Share tokens returned', (2500e6).toLocaleString('en-GB')], ['Network fee', `about ${ada(0.4)}`]])}<p class="small">You can withdraw until the action is submitted.</p>${actions(btn('Sign and withdraw', 'primary'), btn('Cancel'))}`)),
+  'refund-locked': () => sheet('Your refund', card('Nothing to withdraw yet', facts([['You are owed', ada(2500)], ['First', `The deposit comes back on ${d.campaignDepositBack}`], ['Then', `Anyone can close the campaign after ${d.deadline}`], ['Then', 'You can withdraw all of it']]))),
+  'refund-close': () => sheet('Your refund', card('Close the campaign first', `${facts([['You are owed', ada(2500)], ['Deposit', `Came back on ${d.campaignDepositBack}`], ['Deadline', `Passed on ${d.deadline}`]])}<p>Nobody has closed this campaign yet. You can do it.</p>${closing}${actions(btn('Close the campaign', 'primary'))}`)),
+  'refund-ready': () => sheet('Your refund', card('Your refund is ready', `${facts([['You are owed', ada(2500)], ['Share tokens returned', (2500e6).toLocaleString('en-GB')], ['Network fee', `about ${ada(0.4)}`], ['Staking rewards', `${ada(0.18)} went to the Cardano treasury`]])}${actions(btn('Sign and withdraw', 'primary'))}`)),
+  'refund-done': () => sheet('Your refund', card('You have your pledge back', `${alert(`${ada(2500)} is in your wallet.`, 'good')}${actions(btn('See the transaction'))}`)),
+  'mismatch-campaign': () => campaign('Submitted', { notice: alert(warnDocument, 'bad'), main: card('Different document', bothDocuments + '<p class="small">We do not offer this campaign\'s Yes vote. Someone else can still cast it with their own transaction.</p>'), side: mine(2500, `Locked until the campaign is closed. That is possible from ${d.deadline}.`) }),
+  'mismatch-unknown': () => campaign('Submitted', { main: card('Document check', `${alert('Not compared yet')}<p>We cannot read the submitted document just now. This does not say that it is different.</p>${actions(btn('Try again'))}`), side: mine(2500, `Locked until the campaign is closed. That is possible from ${d.deadline}.`) }),
+  'mismatch-action': () => `${crumbs('Action')}<div class="row"><span class="badge">Live</span><span class="badge">Treasury withdrawal</span></div><h1>${withdrawal}</h1>${alert('This action was paid for by a campaign that promised a different document.', 'bad')}${card('Different document', `${bothDocuments}<p><a href="#">See the campaign</a></p>`)}${card('The submitted document', '<h3>Abstract</h3><p>Another text than the one that backers read.</p>')}`,
+};
+const pick = Object.fromEntries(['board', 'width', 'theme'].map((id) => [id, document.getElementById(id)]));
+pick.board.innerHTML = boards.map((b) => `<option value="${b.id}">${b.name}</option>`).join('');
+function draw() {
+  const [id, width, theme] = location.hash.slice(1).split('/');
+  const board = boards.find((b) => b.id === id) ?? boards[0];
+  pick.board.value = board.id;
+  pick.width.value = width === '375' ? '375' : '1440';
+  pick.theme.value = theme === 'dark' ? 'dark' : 'light';
+  const frame = document.getElementById('frame');
+  frame.style.width = `${pick.width.value}px`;
+  document.body.dataset.theme = frame.dataset.theme = pick.theme.value;
+  frame.innerHTML = `<div class="bar"><strong>1694.io</strong><span class="nav small">DReps</span><span class="nav small">Proposals</span><span class="nav small">Governance actions</span><span class="nav small">Learn</span><span class="small">Menu</span></div><main class="page">${screens[board.id]()}</main>`;
+}
+const go = () => { location.hash = Object.values(pick).map((s) => s.value).join('/'); };
+Object.values(pick).forEach((s) => s.addEventListener('change', go));
+document.addEventListener('click', (event) => { if (event.target.closest('#frame a')) event.preventDefault(); });
+document.addEventListener('submit', (event) => event.preventDefault());
+addEventListener('hashchange', draw);
+draw();
+</script>
+</body>
+</html>
