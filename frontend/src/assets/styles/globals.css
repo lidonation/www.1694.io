@@ -967,7 +967,8 @@ body:has(.tx-tracker) [data-back-to-top] {
   display: flow-root;
 }
 /* Do not let scroll anchoring chase a box that is mid-ease. */
-[data-growing] {
+[data-growing],
+[data-grow]:has([data-growing]) {
   overflow-anchor: none;
 }
 

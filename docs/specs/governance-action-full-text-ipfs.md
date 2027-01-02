@@ -5,6 +5,8 @@ Target: `release/2.0.0`. This amends spec 14's abstract-only reading card.
 
 - R1: The action reading card displays the complete published CIP-108 abstract,
   motivation and rationale, in that order, without truncation or translation.
+  Since [#957](957-capped-text.md) a long text starts capped on screen; all of
+  it stays in the page.
   Missing additional sections remain absent; an older API payload remains valid.
 - R2: The detail API extracts only these narrative strings (including JSON-LD
   `@value` strings) under the existing readable-anchor trust guard. Never expose

@@ -3,9 +3,10 @@ import { Money } from '@/components/formatting/Money';
 import { AddressHandleIdentity } from '@/components/molecules/AddressHandleIdentity';
 import { useTranslations } from 'next-intl';
 import { useRouter } from '@/navigation';
-import { useTransition, type ReactNode } from 'react';
+import { useState, useTransition, type ReactNode } from 'react';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
+import { CappedContent } from '@/components/ui/CappedContent';
 import { Link } from '@/components/ui/Link';
 import { Alert } from '@/components/ui/Alert';
 import { ExplorerLink } from '@/components/ui/ExternalLink';
@@ -129,12 +130,16 @@ export function ActionIdentity({
     </ActionCard>
   );
 }
+
+const CAPPED_HEIGHT = 24;
+
 export function ActionAbstract({
   record,
 }: {
   record: GovernanceActionDetailRecord;
 }) {
   const t = useActionCardTranslations();
+  const [open, setOpen] = useState(false);
 
   const { anchor } = record;
   const link = actionAnchorLink(anchor.url);
@@ -167,30 +172,46 @@ export function ActionAbstract({
               {t('unverified')}
             </p>
           )}
-          <h3 className="type-title-sm">{t('abstract')}</h3>
-          {anchor.abstract ? (
-            <div className="type-body w-full min-w-0" lang="und" translate="no">
-              <UserMarkdown source={anchor.abstract} />
-            </div>
-          ) : (
-            <p className="type-body-small text-text-secondary">
-              {t('noAbstract')}
-            </p>
-          )}
-          {(['motivation', 'rationale'] as const).map((field) =>
-            anchor[field] ? (
-              <div key={field} className="gap-space-3 flex min-w-0 flex-col">
-                <h3 className="type-title-sm">{t(field)}</h3>
+          <CappedContent
+            height={CAPPED_HEIGHT}
+            open={open}
+            onOpenChange={setOpen}
+            moreLabel={t('readFullText')}
+          >
+            <div className="gap-space-5 flex min-w-0 flex-col">
+              <h3 className="type-title-sm">{t('abstract')}</h3>
+              {anchor.abstract ? (
                 <div
                   className="type-body w-full min-w-0"
                   lang="und"
                   translate="no"
                 >
-                  <UserMarkdown source={anchor[field]} />
+                  <UserMarkdown source={anchor.abstract} />
                 </div>
-              </div>
-            ) : null,
-          )}
+              ) : (
+                <p className="type-body-small text-text-secondary">
+                  {t('noAbstract')}
+                </p>
+              )}
+              {(['motivation', 'rationale'] as const).map((field) =>
+                anchor[field] ? (
+                  <div
+                    key={field}
+                    className="gap-space-3 flex min-w-0 flex-col"
+                  >
+                    <h3 className="type-title-sm">{t(field)}</h3>
+                    <div
+                      className="type-body w-full min-w-0"
+                      lang="und"
+                      translate="no"
+                    >
+                      <UserMarkdown source={anchor[field]} />
+                    </div>
+                  </div>
+                ) : null,
+              )}
+            </div>
+          </CappedContent>
           <p className="type-caption text-text-secondary">{t('asPublished')}</p>
           {link && (
             <Link href={link.href} external>

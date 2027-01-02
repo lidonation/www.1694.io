@@ -3523,6 +3523,7 @@
   "governanceActionVoters": {
     "expandRationales": "Panua yote",
     "collapseRationales": "Kunja yote",
+    "showMoreRationales": "Onyesha sababu zaidi",
     "title": "Waliopiga kura",
     "bodyLabel": "Kundi la wapiga kura",
     "body": {
@@ -3717,6 +3718,7 @@
     "asks": "Inachoomba",
     "abstract": "Muhtasari",
     "asPublished": "Yanaonyeshwa kama yalivyochapishwa, katika lugha yalimoandikwa.",
+    "readFullText": "Soma maandishi yote",
     "unverified": "Nanga haijathibitishwa. Hii ni metadata ya nje, si taarifa iliyothibitishwa na 1694.io.",
     "fullText": "Soma kwenye ipfs",
     "motivation": "Msukumo",

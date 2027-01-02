@@ -120,7 +120,16 @@ export async function startArchiveFixture(origin) {
   const actionVotes = JSON.parse(
     await readFile(new URL("../frontend/cypress/fixtures/governance-action-votes.json", import.meta.url), "utf8"),
   );
-  let actionPageState = { status: 200, stale: false, delay: 0 };
+  let actionPageState = { status: 200, stale: false, delay: 0, longText: false };
+  // A published text far longer than the page shows at first (#957).
+  const longText = (name) =>
+    Array.from({ length: 30 }, (_, n) => `${name} paragraph ${n + 1}. ${"A plain published sentence. ".repeat(8)}`).join("\n\n");
+  const longAnchor = {
+    ...actionFixture.record.anchor,
+    abstract: longText("Abstract"),
+    motivation: longText("Motivation"),
+    rationale: `${longText("Rationale")}\n\n[The last link](https://example.com/last)\n\nThe very last words.`,
+  };
   let actionListState = { status: 200, empty: false, stale: false, delay: 0 };
   const profileStatuses = new Map();
   let publicSeo = false;
@@ -159,8 +168,9 @@ export async function startArchiveFixture(origin) {
         }
       }
       try {
-        const next = { status: 200, stale: false, delay: 0, ...JSON.parse(raw) };
+        const next = { status: 200, stale: false, delay: 0, longText: false, ...JSON.parse(raw) };
         if (
+          typeof next.longText !== "boolean" ||
           ![200, 404, 500, 503].includes(next.status) ||
           (next.stale !== null && typeof next.stale !== "boolean") ||
           !Number.isInteger(next.delay) || next.delay < 0 || next.delay > 10000
@@ -338,6 +348,13 @@ export async function startArchiveFixture(origin) {
           });
         }
       }
+      // Enough rationales for two pages of the list (#957).
+      if (voted && body === "dreps" && actionPageState.longText)
+        for (let n = 0; n < 30; n++)
+          expanded[n] = {
+            rationale: { url: "https://example.org/rationale.json", hash: "ab".repeat(32) },
+            ...expanded[n],
+          };
       const q = (path.searchParams.get("q") || "").toLowerCase();
       const vote = path.searchParams.get("vote");
       const sort = path.searchParams.get("sort") || "power";
@@ -385,6 +402,7 @@ export async function startArchiveFixture(origin) {
         response.writeHead(snapshot.status, { "Content-Type": "application/json" });
         response.end(JSON.stringify(snapshot.status === 200 ? {
           ...actionFixture.record,
+          ...(snapshot.longText ? { anchor: longAnchor } : {}),
           stale: snapshot.stale,
           epoch: snapshot.stale === false ? 670 : 668,
         } : {}));

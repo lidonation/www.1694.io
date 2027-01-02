@@ -32,6 +32,11 @@ export async function startActionPageStatesFixture() {
       for await (const chunk of request) raw += chunk;
       try {
         state = { status: 200, stale: false, delay: 0, ...JSON.parse(raw) };
+        // The upstream holds the long text and its votes.
+        await fetch(upstream.origin + path.pathname, {
+          method: 'POST',
+          body: JSON.stringify({ longText: state.longText === true }),
+        });
       } catch {
         // A malformed control body must not crash the shared fixture server.
         response.writeHead(400).end();
