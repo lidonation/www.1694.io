@@ -1,42 +1,23 @@
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { NextIntlClientProvider } from 'next-intl';
 import { useState } from 'react';
-import { afterEach, beforeEach, expect, test, vi } from 'vitest';
+import { renderToString } from 'react-dom/server';
+import { afterEach, expect, test, vi } from 'vitest';
 import { CappedContent } from '@/components/ui/CappedContent';
 import { liquidScrollTo } from '@/lib/liquidScroll';
+import messages from '../../../../messages/en.json';
+import { stubContentHeight } from '../../utils/contentHeight';
 import { expectNoAxeViolations, renderUi } from './helpers';
 
 vi.mock('@/lib/liquidScroll', () => ({ liquidScrollTo: vi.fn() }));
 
 const REM = 16;
 const CAP = 20;
-const resized = new Set<() => void>();
-let contentHeight = 0;
-
-beforeEach(() => {
-  vi.stubGlobal(
-    'ResizeObserver',
-    class {
-      constructor(private callback: () => void) {}
-      observe = () => resized.add(this.callback);
-      unobserve = () => {};
-      disconnect = () => resized.delete(this.callback);
-    },
-  );
-  vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(
-    () => contentHeight,
-  );
-});
 afterEach(() => {
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.clearAllMocks();
-  resized.clear();
 });
-
-const resizeTo = (height: number) => {
-  contentHeight = height;
-  act(() => resized.forEach((notify) => notify()));
-};
 
 function Box() {
   const [open, setOpen] = useState(false);
@@ -53,9 +34,8 @@ function Box() {
   );
 }
 const view = (height: number) => {
-  const result = renderUi(<Box />);
-  resizeTo(height);
-  return result;
+  const resizeTo = stubContentHeight(height);
+  return { resizeTo, ...renderUi(<Box />) };
 };
 const more = () => screen.queryByRole('button', { name: 'Read it all' });
 const less = () => screen.queryByRole('button', { name: 'Show less' });
@@ -94,7 +74,7 @@ test('long content starts collapsed with all of it in the page, and the button o
 });
 
 test('content that grows past the cap later gets the button, and loses it when it fits again', () => {
-  view(100);
+  const { resizeTo } = view(100);
   resizeTo(2000);
   expect(more()).not.toBeNull();
   resizeTo(100);
@@ -139,6 +119,21 @@ test('a browser that scrolls the cut part into view, as find in page does, opens
   expect(more()).not.toBeNull();
   box.scrollTop = 700;
   fireEvent.scroll(box);
+  expect(less()).not.toBeNull();
+  expect(liquidScrollTo).toHaveBeenCalledOnce();
+});
+
+test('a box that the browser scrolled before the page was interactive, as a link to a text does, opens', () => {
+  stubContentHeight(2000);
+  const page = (
+    <NextIntlClientProvider locale="en" messages={messages}>
+      <Box />
+    </NextIntlClientProvider>
+  );
+  const container = document.body.appendChild(document.createElement('div'));
+  container.innerHTML = renderToString(page);
+  capped()!.scrollTop = 700;
+  render(page, { container, hydrate: true });
   expect(less()).not.toBeNull();
   expect(liquidScrollTo).toHaveBeenCalledOnce();
 });

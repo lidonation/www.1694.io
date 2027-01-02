@@ -2,6 +2,7 @@
 
 import {
   useEffect,
+  useEffectEvent,
   useId,
   useLayoutEffect,
   useRef,
@@ -76,11 +77,15 @@ export function CappedContent({
     if (target.getBoundingClientRect().bottom > edge) reveal(target);
   };
   // Only the browser scrolls the cut box: for find in page, a link or a focus.
-  const onScroll = ({ currentTarget: box }: { currentTarget: HTMLElement }) => {
-    if (!capped || !box.scrollTop || !mark.current) return;
+  const revealScrolled = () => {
+    const box = mark.current?.parentElement;
+    if (!capped || !box?.scrollTop || !mark.current) return;
     mark.current.style.top = `${box.scrollTop + box.clientHeight / 2}px`;
     reveal(mark.current);
   };
+  // A link to a text in the page scrolls the box before React listens to it.
+  const onMount = useEffectEvent(revealScrolled);
+  useEffect(() => onMount(), []);
   const close = (button: HTMLElement) => {
     afterToggle.current = () => {
       const box = root.current;
@@ -101,7 +106,7 @@ export function CappedContent({
           id={id}
           data-capped={capped ? '' : undefined}
           onFocus={onFocus}
-          onScroll={onScroll}
+          onScroll={revealScrolled}
           style={capped ? { maxHeight: `${height}rem` } : undefined}
           className={cx(
             'px-space-1 pt-space-1 relative',

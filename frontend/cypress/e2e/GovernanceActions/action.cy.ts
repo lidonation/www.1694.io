@@ -574,11 +574,22 @@ describe('capped rationales and "What it asks for" (#957)', () => {
   });
 
   it('a browser without JavaScript gets the whole text', () => {
-    cy.request(path).then(({ body }) => {
-      const doc = new DOMParser().parseFromString(body, 'text/html');
-      expect(doc.querySelector('[data-capped]')?.textContent).to.contain(
-        'The very last words.',
-      );
+    visit(1440);
+    // A frame that may not run scripts is a browser without JavaScript.
+    cy.document().then((doc) => {
+      const frame = doc.createElement('iframe');
+      frame.setAttribute('sandbox', 'allow-same-origin');
+      frame.dataset.withoutJs = '';
+      frame.width = '1000';
+      frame.src = path;
+      doc.body.append(frame);
+    });
+    cy.get<HTMLIFrameElement>('iframe[data-without-js]').should(($frame) => {
+      const box =
+        $frame[0].contentDocument?.querySelector<HTMLElement>('[data-capped]');
+      expect(box?.textContent).to.contain('The very last words.');
+      expect(box!.clientHeight).to.be.greaterThan(1000);
+      expect(box!.clientHeight).to.equal(box!.scrollHeight);
     });
   });
 });

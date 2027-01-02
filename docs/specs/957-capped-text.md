@@ -9,7 +9,7 @@ On a governance action page the rationales and the published text are capped at 
 - **R3** Closing lands at once. When the top of the box is off screen, `liquidScrollTo()` brings the reader back to it.
 - **R4** "Expand all" and "Read full rationale" also open the list. Changing page keeps it open. The count, "Expand all" and the tabs stay above the cap, and the pages below it.
 - **R5** Only the published text of "What it asks for" is capped. The warnings, "Shown as published" and the file link stay visible. The "could not be loaded" state is not capped.
-- **R6** The button is a ui-sdk button with its expanded state. The full text is always in the page. Keyboard focus in the cut part opens the box, and so does anything else that scrolls to it, such as find in page.
+- **R6** The button is a ui-sdk button with its expanded state. The full text is always in the page. Keyboard focus in the cut part opens the box, and so does anything else that scrolls to it, such as find in page, or a link to a text that the browser follows before the page is interactive.
 - **R7** With reduced motion it opens at once. Print, and a browser without JavaScript, show everything. The fade works in light and dark and does not block clicks.
 - **R8** "Show less" is reused, and the new button text is in all six languages.
 
