@@ -102,7 +102,10 @@ export function TrackingUnavailable({
   );
 }
 
-const badges: Record<MilestoneState, Omit<BadgeProps, 'children'>> = {
+export const milestoneBadges: Record<
+  MilestoneState,
+  Omit<BadgeProps, 'children'>
+> = {
   paid: { kind: 'success', mark: 'tick' },
   ready: { kind: 'info', mark: 'dot' },
   scheduled: { kind: 'neutral', mark: 'ring' },
@@ -110,7 +113,46 @@ const badges: Record<MilestoneState, Omit<BadgeProps, 'children'>> = {
   cancelled: { kind: 'danger', mark: 'dash' },
   replaced: { kind: 'neutral', mark: 'dash', outlined: true },
 };
-const states = Object.keys(badges) as MilestoneState[];
+const states = Object.keys(milestoneBadges) as MilestoneState[];
+
+const isWaiting = (state: MilestoneState) =>
+  state === 'scheduled' || state === 'ready';
+/** When a milestone can be paid from, or when its state last changed. */
+export const milestoneDate = (row: MilestoneRow, state: MilestoneState) =>
+  isWaiting(state) ? row.claimFrom : row.changedAt;
+
+export function MilestoneAmounts({ amounts }: Pick<MilestoneRow, 'amounts'>) {
+  return amounts.map(({ asset, amount }) => (
+    <Money key={asset} currency={asset} value={amount} context="signing" />
+  ));
+}
+
+export function MilestoneTransaction({
+  txHash,
+  state,
+  milestone,
+}: {
+  txHash: string;
+  state: MilestoneState;
+  /** Names the milestone in the link's accessible name. */
+  milestone: string;
+}) {
+  const t = useTrackingTranslations();
+  const { explorer } = usePreferences().preferences;
+  const waiting = isWaiting(state);
+  return (
+    <ExternalLink
+      // The tracked contracts are on Mainnet on every site.
+      handoff={externalHandoff('transaction', txHash, {
+        explorer,
+        network: 'mainnet',
+      })}
+      label={t(waiting ? 'lastChangeOf' : 'transactionOf', { milestone })}
+    >
+      {t(waiting ? 'lastChange' : 'transaction')}
+    </ExternalLink>
+  );
+}
 
 function Milestone({
   row,
@@ -123,13 +165,11 @@ function Milestone({
 }) {
   const t = useTrackingTranslations();
   const locale = useLocale();
-  const { explorer } = usePreferences().preferences;
   const place = t('milestone', { position: row.position });
   const labelled = row.id !== String(row.position);
   const name = labelled ? row.id : place;
   const milestone = labelled && row.repeated ? `${name}, ${place}` : name;
-  const waiting = state === 'scheduled' || state === 'ready';
-  const date = waiting ? row.claimFrom : row.changedAt;
+  const date = milestoneDate(row, state);
   return (
     <li className="border-border-subtle gap-x-space-4 gap-y-space-2 py-space-3 flex min-w-0 flex-wrap items-start justify-between border-t">
       <div className="gap-space-1 flex min-w-0 flex-1 basis-40 flex-col">
@@ -143,7 +183,7 @@ function Milestone({
           {labelled && row.repeated && (
             <span className="type-caption text-text-secondary">{place}</span>
           )}
-          <Badge {...badges[state]}>{t(`state.${state}`)}</Badge>
+          <Badge {...milestoneBadges[state]}>{t(`state.${state}`)}</Badge>
         </div>
         <p className="type-body-small text-text-secondary">
           {t.rich(`date.${state}`, {
@@ -155,25 +195,13 @@ function Milestone({
       </div>
       <div className="gap-x-space-4 gap-y-space-1 flex w-full min-w-0 flex-wrap items-end justify-between sm:w-auto sm:flex-col sm:text-end">
         <div className="gap-space-1 type-body-small flex min-w-0 flex-col">
-          {row.amounts.map(({ asset, amount }) => (
-            <Money
-              key={asset}
-              currency={asset}
-              value={amount}
-              context="signing"
-            />
-          ))}
+          <MilestoneAmounts amounts={row.amounts} />
         </div>
-        <ExternalLink
-          // The tracked contracts are on Mainnet on every site.
-          handoff={externalHandoff('transaction', row.txHash, {
-            explorer,
-            network: 'mainnet',
-          })}
-          label={t(waiting ? 'lastChangeOf' : 'transactionOf', { milestone })}
-        >
-          {t(waiting ? 'lastChange' : 'transaction')}
-        </ExternalLink>
+        <MilestoneTransaction
+          txHash={row.txHash}
+          state={state}
+          milestone={milestone}
+        />
       </div>
       <MilestoneEvidence
         evidence={evidence}
@@ -252,9 +280,25 @@ function ProjectMilestones({
   );
 }
 
-/** What the chain says about one matched project, the same on every card. */
+/** Says when the figures of a project are not one action's alone. */
+export function SharedProject({
+  sharedWith = [],
+}: {
+  sharedWith?: readonly string[];
+}) {
+  const t = useTrackingTranslations();
+  return (
+    sharedWith.length > 0 && (
+      <p className="type-body-small">
+        {t('shared', { count: sharedWith.length })}
+      </p>
+    )
+  );
+}
+
+/** What the chain says about one matched project. */
 export function TrackedProject({
-  project: { id, sharedWith = [], milestones, evidence },
+  project: { id, sharedWith, milestones, evidence },
   defaultOpen,
 }: {
   project: {
@@ -265,14 +309,9 @@ export function TrackedProject({
   };
   defaultOpen: boolean;
 }) {
-  const t = useTrackingTranslations();
   return (
     <>
-      {sharedWith.length > 0 && (
-        <p className="type-body-small">
-          {t('shared', { count: sharedWith.length })}
-        </p>
-      )}
+      <SharedProject sharedWith={sharedWith} />
       {milestones && (
         <ProjectMilestones
           project={id}

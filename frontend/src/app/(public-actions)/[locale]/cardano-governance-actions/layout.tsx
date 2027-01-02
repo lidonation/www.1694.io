@@ -11,6 +11,8 @@ export default routeMessagesLayout([
   'governanceActionList',
   'governanceActionVoters',
   'governanceActionVotes',
+  'governanceActionWork',
+  'roadmapPage',
   'surveyDetail',
   'surveyLinks',
   'treasuryTracking',

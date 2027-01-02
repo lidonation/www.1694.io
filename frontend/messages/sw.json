@@ -3462,7 +3462,9 @@
     "listTitle": "Hatua za utawala",
     "actionTitle": "Hatua ya utawala",
     "votesTitle": "Waliopiga kura",
-    "votesBreadcrumb": "Kura"
+    "votesBreadcrumb": "Kura",
+    "workTitle": "Kazi iliyofanywa",
+    "workDescription": "Matokeo ya {title}: hatua muhimu zilizokubaliwa, kilicholipwa na kazi ya umma kwenye msimbo."
   },
   "governanceActionList": {
     "lead": "Kila hatua ya utawala iliyowasilishwa kwenye Cardano: inachoomba, ilipofikia, jinsi kila kundi la wapiga kura lilivyopiga kura, na mapendekezo ya bajeti inayobeba.",
@@ -3748,6 +3750,67 @@
     "returnAddress": "Anwani ya kurejesha amana",
     "transaction": "Tazama muamala",
     "unmatched": "Haimo kwenye mkataba unaolingana"
+  },
+  "governanceActionWork": {
+    "tabs": "Kuhusu hatua hii",
+    "title": "Kazi iliyofanywa",
+    "see": "Tazama hatua muhimu na kazi iliyofanywa",
+    "nothing": "Hakuna hatua muhimu zilizochapishwa na hakuna msimbo uliounganishwa, kwa hivyo bado hakuna kazi ya kuonyesha.",
+    "milestones": "Hatua muhimu",
+    "noMilestones": "Hakuna hatua muhimu zilizochapishwa kwa hatua hii.",
+    "agreed": "{count, plural, one {Hatua muhimu # ilikubaliwa.} other {Hatua muhimu # zilikubaliwa.}}",
+    "paid": "{count, plural, =0 {Bado hakuna iliyolipwa.} one {# imelipwa.} other {# zimelipwa.}}",
+    "paused": "{count, plural, one {# imesitishwa.} other {# zimesitishwa.}}",
+    "part": {
+      "paid": "Zilizolipwa: {count, plural, one {hatua muhimu #} other {hatua muhimu #}}",
+      "paused": "Zilizositishwa: {count, plural, one {hatua muhimu #} other {hatua muhimu #}}",
+      "unpaid": "Bado hazijalipwa: {count, plural, one {hatua muhimu #} other {hatua muhimu #}}",
+      "cancelled": "Zilizoghairiwa: {count, plural, one {hatua muhimu #} other {hatua muhimu #}}"
+    },
+    "project": "Mradi",
+    "noCriteria": "Hakuna vigezo vilivyochapishwa",
+    "payableFrom": "Inaweza kulipwa kuanzia <date></date>",
+    "payableSince": "Imeweza kulipwa tangu <date></date>",
+    "code": "Kazi kwenye msimbo",
+    "codeLead": "Commits za kila wiki tangu {date}. Msimbo hausemi commit ni ya hatua muhimu ipi, kwa hivyo hakuna inayohesabiwa chini ya hatua yoyote.",
+    "shortened": "Miaka miwili ya mwisho pekee ndiyo inahesabiwa. Hatua hii ilitekelezwa {date}.",
+    "marked": "Wiki ambazo kitu kilitokea kwenye hatua muhimu iliyofunguliwa",
+    "otherWeeks": "Wiki nyingine",
+    "totals": {
+      "commits": "Idadi ya commits",
+      "pullRequestsMerged": "Pull requests zilizounganishwa",
+      "issuesClosed": "Issues zilizofungwa",
+      "issuesOpen": "Issues zilizo wazi bado",
+      "releases": "Matoleo"
+    },
+    "finished": "Zilizokamilika",
+    "kind": "Aina ya kazi",
+    "kinds": {
+      "issues": "Issues za GitHub",
+      "pullRequests": "Pull requests za GitHub",
+      "releases": "Matoleo"
+    },
+    "search": "Tafuta kazi iliyokamilika",
+    "found": "{count, plural, one {Tokeo #} other {Matokeo #}}",
+    "noneFound": "Hakuna kazi iliyokamilika inayolingana.",
+    "open": "Bado wazi",
+    "openLead": "{count, plural, one {Issue # iliyo wazi.} other {Issues # zilizo wazi, zilizobadilika karibuni kwanza.}}",
+    "noneOpen": "Hakuna issues zilizo wazi.",
+    "allOpen": "Issues zote zilizo wazi katika {repository}",
+    "noCode": "Bado hakuna msimbo uliounganishwa na hatua hii.",
+    "notRead": "Msimbo uliounganishwa bado haujasomwa kutoka GitHub.",
+    "loading": "Inapakia kazi kwenye msimbo…",
+    "failedTitle": "Kazi kwenye msimbo haikuweza kupakiwa",
+    "failed": "Takwimu zinazokosekana si sifuri.",
+    "retry": "Jaribu tena",
+    "sources": "Msimbo unatoka wapi",
+    "readOn": "Ilisomwa kutoka GitHub {date}.",
+    "outOfDate": "Imepitwa na wakati",
+    "repositoryNotRead": "Bado haijasomwa kutoka GitHub, kwa hivyo haimo kwenye takwimu.",
+    "missing": "GitHub haijaionyesha tangu {date}. Kilichosomwa kabla bado kinahesabiwa.",
+    "suggested": "1694.io ilipendekeza kiungo hiki. Bado hakuna aliyekikagua.",
+    "shared": "Mashirika mengine pia yanaifanyia kazi, kwa hivyo kazi hii si yao peke yao.",
+    "progress": "Timu inaripoti maendeleo yake yenyewe kwenye <link>{name}</link>."
   },
   "governanceActionStates": {
     "loading": "Inapakia hatua ya utawala…",

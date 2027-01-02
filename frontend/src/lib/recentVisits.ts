@@ -86,7 +86,7 @@ const detailRoutes: { kind: VisitKind; pattern: RegExp }[] = [
   },
   {
     kind: 'action',
-    pattern: /^\/cardano-governance-actions\/([^/]+)(?:\/votes)?\/?$/,
+    pattern: /^\/cardano-governance-actions\/([^/]+)(?:\/(?:votes|work))?\/?$/,
   },
   { kind: 'proposal', pattern: /^\/cardano-governance-proposals\/([^/]+)\/?$/ },
   {

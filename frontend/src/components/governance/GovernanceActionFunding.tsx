@@ -6,10 +6,11 @@ import type { EntityAttribution } from '@/lib/entityAttribution';
 import Image from 'next/image';
 import { mobileDestinations } from '@/components/layout/mobile-menu.types';
 import { useId, type ReactNode } from 'react';
-import { useLocale } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { Badge } from '@/components/ui/Badge';
 import { Link } from '@/components/ui/Link';
 import { ExternalLink } from '@/components/ui/ExternalLink';
+import { scrollToActionTabs, showActionTab } from '@/lib/actionWorkTab';
 import { entityPath } from '@/lib/entityRoutes';
 import { recordHandoff } from '@/lib/external/recordHandoff';
 import { FigureBySource } from '@/components/budget/FigureBySource';
@@ -21,12 +22,12 @@ import { FigureStub } from '@/components/budget/FigureStub';
 import { BudgetBar } from '@/components/budget/BudgetBar';
 import {
   NotAvailable,
-  TrackedProject,
+  SharedProject,
   TrackingReading,
   TrackingUnavailable,
   WholeContracts,
 } from '@/components/budget/TreasuryTracking';
-import { milestonesStartOpen, trackingProblem } from '@/lib/treasuryTracking';
+import { matchedProjects, trackingProblem } from '@/lib/treasuryTracking';
 import { useSummaryTranslations } from '@/components/budget/useSummaryTranslations';
 import { longDateValue } from '@/lib/valueFormatters';
 import type { BudgetFigureValue } from '@/components/budget/figures.types';
@@ -181,7 +182,7 @@ const trackingKeys = {
   unmatched: 'trackedUnmatched',
 } as const;
 type Treasury = NonNullable<ActionCards['treasury']>;
-/** Which vendor projects this withdrawal paid and their milestones, or why none is listed. */
+/** Which vendor projects this withdrawal paid, or why none is listed. */
 function TrackedProjects({
   tracking,
   contracts,
@@ -201,7 +202,6 @@ function TrackedProjects({
       ),
     ).values(),
   ];
-  const startOpen = milestonesStartOpen(contracts);
   const listed = tracking.state === 'project';
   if (explained && !listed && !vendors.length) return null;
   return (
@@ -213,17 +213,9 @@ function TrackedProjects({
       )}
       {listed && (
         <ul aria-labelledby={id} className="gap-space-4 flex min-w-0 flex-col">
-          {tracking.matches.map(({ instanceId, projectId }) => {
-            const contract = contracts.find(
-              (c) =>
-                c.id === projectId &&
-                (!c.instance || c.instance === instanceId),
-            );
-            return (
-              <li
-                key={`${instanceId}/${projectId}`}
-                className="gap-space-2 flex min-w-0 flex-col"
-              >
+          {matchedProjects(tracking.matches, contracts).map(
+            ({ key, projectId, contract }) => (
+              <li key={key} className="gap-space-2 flex min-w-0 flex-col">
                 <span className="type-mono wrap-anywhere" translate="no">
                   {projectId}
                 </span>
@@ -232,12 +224,10 @@ function TrackedProjects({
                     {contract.title}
                   </span>
                 )}
-                {contract && (
-                  <TrackedProject project={contract} defaultOpen={startOpen} />
-                )}
+                <SharedProject sharedWith={contract?.sharedWith} />
               </li>
-            );
-          })}
+            ),
+          )}
         </ul>
       )}
       {vendors.map(({ slug, name }) => (
@@ -253,6 +243,26 @@ function TrackedProjects({
           })}
         </p>
       ))}
+    </div>
+  );
+}
+/** Opens the tab in place; in a new tab or window it is an ordinary link. */
+function WorkDoneLink({ path }: { path: string }) {
+  const t = useTranslations('governanceActionWork');
+  return (
+    <div>
+      <Link
+        href={path}
+        onClick={(event) => {
+          if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)
+            return;
+          event.preventDefault();
+          showActionTab(true);
+          scrollToActionTabs();
+        }}
+      >
+        {t('see')}
+      </Link>
     </div>
   );
 }
@@ -306,10 +316,13 @@ export function ActionTreasury({
   treasury,
   status,
   groupName,
+  workPath,
 }: {
   treasury: ActionCards['treasury'];
   status: 'voting' | 'ratified' | 'enacted' | 'expired' | 'dropped';
   groupName: string;
+  /** The address of its milestones, for an action that has them on a tab. */
+  workPath?: string;
 }) {
   const t = useActionCardTranslations();
   const summary = useSummaryTranslations();
@@ -462,6 +475,7 @@ export function ActionTreasury({
         />
       )}
       {enacted && <WholeContracts contracts={wholeContracts} />}
+      {workPath && <WorkDoneLink path={workPath} />}
       <h3 className="type-title-sm">{t(paidToKey)}</h3>
       {treasury.withdrawalsAvailability === 'not published' ? (
         <FigureStub metric={t('paidTo')} state="not-published" />

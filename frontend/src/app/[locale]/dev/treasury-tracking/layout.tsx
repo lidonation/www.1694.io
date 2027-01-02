@@ -10,4 +10,6 @@ export default routeMessagesLayout([
   'entityProfile',
   'budgetFigures',
   'governanceActionCards',
+  'governanceActionWork',
+  'roadmapPage',
 ]);

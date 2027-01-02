@@ -3462,7 +3462,9 @@
     "listTitle": "Hành động quản trị",
     "actionTitle": "Hành động quản trị",
     "votesTitle": "Những người đã bỏ phiếu",
-    "votesBreadcrumb": "Phiếu bầu"
+    "votesBreadcrumb": "Phiếu bầu",
+    "workTitle": "Công việc đã làm",
+    "workDescription": "Kết quả của {title}: các cột mốc đã thỏa thuận, những khoản đã trả và công việc công khai trong mã nguồn."
   },
   "governanceActionList": {
     "lead": "Mọi hành động quản trị đã gửi trên Cardano: nội dung yêu cầu, tình trạng hiện tại, từng cơ quan bỏ phiếu đã bỏ phiếu ra sao và các đề xuất ngân sách đi kèm.",
@@ -3748,6 +3750,67 @@
     "returnAddress": "Địa chỉ hoàn tiền đặt cọc",
     "transaction": "Xem giao dịch",
     "unmatched": "Không thuộc hợp đồng nào"
+  },
+  "governanceActionWork": {
+    "tabs": "Về hành động này",
+    "title": "Công việc đã làm",
+    "see": "Xem các cột mốc và công việc đã làm",
+    "nothing": "Chưa có cột mốc nào được công bố và chưa có mã nguồn nào được liên kết, nên chưa có công việc nào để hiển thị.",
+    "milestones": "Cột mốc",
+    "noMilestones": "Không có cột mốc nào được công bố cho hành động này.",
+    "agreed": "{count, plural, other {# cột mốc đã được thỏa thuận.}}",
+    "paid": "{count, plural, =0 {Chưa có cột mốc nào được trả.} other {# đã được trả.}}",
+    "paused": "{count, plural, other {# đang tạm dừng.}}",
+    "part": {
+      "paid": "Đã trả: {count, plural, other {# cột mốc}}",
+      "paused": "Tạm dừng: {count, plural, other {# cột mốc}}",
+      "unpaid": "Chưa trả: {count, plural, other {# cột mốc}}",
+      "cancelled": "Đã hủy: {count, plural, other {# cột mốc}}"
+    },
+    "project": "Dự án",
+    "noCriteria": "Không có tiêu chí nào được công bố",
+    "payableFrom": "Có thể được trả từ <date></date>",
+    "payableSince": "Đã có thể được trả từ <date></date>",
+    "code": "Công việc trong mã nguồn",
+    "codeLead": "Số commit mỗi tuần kể từ {date}. Mã nguồn không cho biết một commit thuộc cột mốc nào, nên không commit nào được tính cho cột mốc.",
+    "shortened": "Chỉ tính hai năm gần nhất. Hành động được ban hành ngày {date}.",
+    "marked": "Những tuần có sự kiện của cột mốc đang mở",
+    "otherWeeks": "Các tuần khác",
+    "totals": {
+      "commits": "Commit",
+      "pullRequestsMerged": "Pull request đã hợp nhất",
+      "issuesClosed": "Issue đã đóng",
+      "issuesOpen": "Issue còn mở",
+      "releases": "Bản phát hành"
+    },
+    "finished": "Đã hoàn thành",
+    "kind": "Loại công việc",
+    "kinds": {
+      "issues": "Issue",
+      "pullRequests": "Pull request",
+      "releases": "Bản phát hành"
+    },
+    "search": "Tìm công việc đã hoàn thành",
+    "found": "{count, plural, other {# kết quả}}",
+    "noneFound": "Không có công việc đã hoàn thành nào phù hợp.",
+    "open": "Còn mở",
+    "openLead": "{count, plural, other {# issue còn mở, thay đổi gần nhất trước.}}",
+    "noneOpen": "Không có issue nào đang mở.",
+    "allOpen": "Tất cả issue còn mở trong {repository}",
+    "noCode": "Chưa có mã nguồn nào được liên kết với hành động này.",
+    "notRead": "Mã nguồn được liên kết chưa được đọc từ GitHub.",
+    "loading": "Đang tải công việc trong mã nguồn…",
+    "failedTitle": "Không thể tải công việc trong mã nguồn",
+    "failed": "Số liệu còn thiếu không có nghĩa là bằng không.",
+    "retry": "Thử lại",
+    "sources": "Nguồn của mã",
+    "readOn": "Đọc từ GitHub ngày {date}.",
+    "outOfDate": "Đã cũ",
+    "repositoryNotRead": "Chưa được đọc từ GitHub nên không có trong số liệu.",
+    "missing": "GitHub không còn hiển thị kho này từ {date}. Những gì đã đọc trước đó vẫn được tính.",
+    "suggested": "1694.io đã đề xuất liên kết này. Chưa có ai kiểm tra.",
+    "shared": "Các tổ chức khác cũng làm việc ở đây, nên không phải toàn bộ công việc là của họ.",
+    "progress": "Nhóm tự báo cáo tiến độ của mình trên <link>{name}</link>."
   },
   "governanceActionStates": {
     "loading": "Đang tải hành động quản trị…",

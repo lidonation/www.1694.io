@@ -1,5 +1,6 @@
 import { urls } from '@/constants/urls';
 import { governanceActionDetailRecord } from './governanceActionDetail.contract';
+import { actionWork } from './governanceActionWork.contract';
 import { z } from 'zod';
 import {
   ACTION_VOTES_PAGE_SIZE,
@@ -127,4 +128,19 @@ export async function getGovernanceActionDetail(
   return result.kind === 'ok' && result.data.id !== canonical
     ? ({ kind: 'unavailable' } as const)
     : result;
+}
+
+/** The public code work behind an enacted treasury withdrawal. */
+export async function getGovernanceActionWork(
+  id: string,
+  signal?: AbortSignal,
+) {
+  const canonical = canonicalGovernanceActionId(id);
+  if (!canonical) return { kind: 'not-found' } as const;
+  return read(
+    `/governance-actions/${canonical}/work`,
+    actionWork,
+    undefined,
+    signal,
+  );
 }

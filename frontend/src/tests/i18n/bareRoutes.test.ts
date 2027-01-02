@@ -142,6 +142,7 @@ describe('bare page route contract', () => {
     ['/transactions/ab', ''],
     ['/review', ''],
     ['/cardano-governance-actions/gov_action1x/votes', ''],
+    ['/cardano-governance-actions/gov_action1x/work', ''],
     ['/dreps/list', '?s=ada'],
     ['/dreps/list', '?utm_source=x&s=ada'],
     // The proxy does not look a bare organisation up, so it may not exist.

@@ -15,6 +15,7 @@ export const bareRoutePatterns = [
   '/cardano-governance-actions',
   '/cardano-governance-actions/[id]',
   '/cardano-governance-actions/[id]/votes',
+  '/cardano-governance-actions/[id]/work',
   '/cardano-governance-surveys/[tx_hash]/[index]',
   '/governance-action-status',
   '/entity-route-status',

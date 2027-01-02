@@ -41,7 +41,7 @@ const patterns = [
     },
   },
 ];
-const pattern = (index: number) => patterns[index % patterns.length];
+export const barPattern = (index: number) => patterns[index % patterns.length];
 
 /** Exact display value: lovelace as full ada, or a locale-grouped count. */
 export const formatBudgetValue = (
@@ -76,9 +76,9 @@ export function BudgetBar({
             <span
               key={part.key}
               data-bar-part={part.key}
-              className={`h-full border ${pattern(part.styleIndex ?? index).className}`}
+              className={`h-full border ${barPattern(part.styleIndex ?? index).className}`}
               style={{
-                ...pattern(part.styleIndex ?? index).style,
+                ...barPattern(part.styleIndex ?? index).style,
                 width: `${Number((BigInt(part.value) * BigInt(10000)) / total) / 100}%`,
               }}
             />
@@ -90,8 +90,8 @@ export function BudgetBar({
           <li key={part.key} className="gap-space-2 flex items-start">
             <span
               aria-hidden="true"
-              className={`mt-space-1 h-3 w-3 shrink-0 border ${pattern(part.styleIndex ?? index).className}`}
-              style={pattern(part.styleIndex ?? index).style}
+              className={`mt-space-1 h-3 w-3 shrink-0 border ${barPattern(part.styleIndex ?? index).className}`}
+              style={barPattern(part.styleIndex ?? index).style}
             />
             <span>
               {part.label}:{' '}
