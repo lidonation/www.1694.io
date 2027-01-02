@@ -102,8 +102,21 @@ export async function startArchiveFixture(origin) {
       "utf8",
     ),
   );
+  // A funded action with milestones, which has the Work done tab (#980).
+  const fundedAction = JSON.parse(
+    await readFile(
+      new URL(
+        "../frontend/cypress/fixtures/governance-action-work.json",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
   const cardRecords = new Map(
-    actionCards.cases.map(({ record }) => [record.id, record]),
+    [...actionCards.cases, fundedAction].map(({ record }) => [
+      record.id,
+      record,
+    ]),
   );
   const actionFixture = JSON.parse(
     await readFile(

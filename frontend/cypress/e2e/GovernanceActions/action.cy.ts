@@ -2,6 +2,7 @@ import { nativeEnter } from '../../support/nativeKeyboard';
 import { stubSignedOutProposalReads } from '../../support/proposalStubs';
 import 'cypress-axe';
 import './pageStates.cases';
+import './workDone.cases';
 import fixture from '../../fixtures/governance-action-route.json';
 const list = '/en/cardano-governance-actions';
 const path = `${list}/${fixture.record.id}`;

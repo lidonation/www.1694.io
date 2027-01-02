@@ -5,9 +5,9 @@ An enacted treasury withdrawal has two tabs on its page: **What it asks for** an
 ## Requirements
 
 - **R1 Tabs.** Only an enacted treasury withdrawal has the tabs. Every other action keeps the single card. "What it asks for" opens first, and its text is always in the page.
-- **R2 Address.** Work done is at `/cardano-governance-actions/<id>/work`, with its own title, description and share image. Changing tab changes the address without loading the page again. An action without tabs sends `/work` to its own page.
+- **R2 Address.** Work done is at `/cardano-governance-actions/<id>/work`, with its own title, description and share image. Search engines list only the action's own page. Changing tab changes the address without loading the page again. An action without tabs sends `/work` to its own page.
 - **R3 Read on opening.** The code work is requested when the tab opens, and not before.
-- **R4 Milestone bar.** A bar shows what is paid, paused and not yet paid. Each currency has its own bar, with exact amounts. A milestone that was replaced is not counted.
+- **R4 Milestone bar.** A bar shows what is paid, paused and not yet paid. Each currency has its own bar, with exact amounts. A milestone that also pays some ada beside a token is in the token's bar, and the ada is written under it. A milestone that was replaced is not counted.
 - **R5 Milestones.** Below it, a list opens one milestone at a time: what was agreed, handed in and decided, and the transaction. A milestone is named by its number and the start of its first criterion. Its date is "Can be paid from", never a due date. The state comes from `milestoneState()`, as on the rest of the page.
 - **R6 One list.** The treasury card keeps its totals. Its list of milestones is replaced with a link to the tab.
 - **R7 Commits.** A chart shows the commits of each week since enactment, marks the weeks in which the open milestone had an event, and has the totals beside it.
@@ -61,9 +61,9 @@ Migration `1798848000000-GithubRepositoryWork`:
 | Requirement | Test |
 | --- | --- |
 | R1, R3 | `frontend/src/tests/components/GovernanceActionFullText.test.tsx`, `GovernanceActionTabs.test.tsx` |
-| R2 | `frontend/src/tests/app/governanceActionRoutes.test.tsx`, `queue-backend/src/og-images/types/governance-action-work.spec.ts` |
+| R2 | `frontend/src/tests/app/governanceActionRoutes.test.tsx`, `queue-backend/src/og-images/types/governance-action-work.spec.ts`, `watch/governance-action.watch.spec.ts` |
 | R4, R5, R7–R9, R13, R14 | `frontend/src/tests/components/WorkDone.test.tsx`, `frontend/src/tests/lib/milestoneTotals.test.ts` |
 | R6 | `frontend/src/tests/components/budget/TreasuryTracking.test.tsx` |
 | R10, R12 | `queue-backend/src/github-activity/github-activity.spec.ts` |
 | R11, R12, R13, R14 | `backend/src/governance-actions/action-work.sql.spec.ts` |
-| R15 | `frontend/src/tests/i18n`, `frontend/cypress/e2e/GovernanceActions/action.cy.ts` at 390 and 1440 px |
+| R15 | `frontend/src/tests/i18n`, `frontend/cypress/e2e/GovernanceActions/workDone.cases.ts` at 390 and 1440 px |

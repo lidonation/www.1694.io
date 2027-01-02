@@ -2,6 +2,7 @@ import { governanceActionRef } from '../../src/lib/governanceActionId';
 import route from '../fixtures/governance-action-route.json';
 import cards from '../fixtures/governance-action-cards.json';
 import list from '../fixtures/governance-action-list.json';
+import funded from '../fixtures/governance-action-work.json';
 
 // Public action details may be reached from list, entity and votes journeys.
 // Only these archive records have a deterministic no-survey answer.
@@ -10,6 +11,7 @@ export function stubPublicActionSentiment(backend: string) {
     route.record,
     ...cards.cases.map((c) => c.record),
     list.data[1], // Who voted empty-state action.
+    funded.record,
   ]) {
     const action = governanceActionRef(id);
     if (!action) throw new Error(`Invalid archive action fixture: ${id}`);
