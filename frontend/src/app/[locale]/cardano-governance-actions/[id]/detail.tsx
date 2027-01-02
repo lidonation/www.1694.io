@@ -3,7 +3,7 @@ import { Suspense } from 'react';
 import { DeferredWhoVotedCard } from '@/components/governance/WhoVotedCard';
 import { CONFIGURED_NETWORK } from '@/constants/urls';
 import { getTranslations } from 'next-intl/server';
-import { permanentRedirect } from 'next/navigation';
+import { permanentRedirect, redirect } from 'next/navigation';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import type { Locale } from '@/constants/locales';
 import { GovernanceActionPageRead } from '@/components/governance/GovernanceActionPageRead';
@@ -17,6 +17,7 @@ import {
   publicOrigin,
 } from '@/lib/publicMetadata';
 import { WebpageJsonLd } from '@/components/seo/WebpageJsonLd';
+import { hasWorkDone } from '@/lib/actionWorkTab';
 import { actionTrail } from '@/lib/pageTrails';
 import { shownActionTitle } from '@/lib/governanceActionTitle';
 import type { ActionRead } from '@/services/requests/governanceActions.contract';
@@ -48,7 +49,8 @@ async function badgeLabels(locale: Locale, action: ActionDetailRead) {
   };
 }
 
-export async function generateMetadata({ params }: Props) {
+/** `work` is the address of the Work done tab, which has its own share image. */
+async function pageMetadata({ params }: Props, work: boolean) {
   const { locale, id } = await params;
   const t = await getTranslations({
     locale,
@@ -59,10 +61,11 @@ export async function generateMetadata({ params }: Props) {
     namespace: 'governanceActionStates',
   });
   const canonical = canonicalGovernanceActionId(id);
+  const image = work ? 'governance-action-work' : 'governance-action';
   // Read beside the record, so the page waits for the slower of the two only.
   const [action, hash] = await Promise.all([
     readActionDetail(id),
-    canonical ? getOgImageHash('governance-action', canonical, locale) : null,
+    canonical ? getOgImageHash(image, canonical, locale) : null,
   ]);
   let title = states(action.kind === 'not-found' ? 'notFound' : 'unavailable');
   if (action.kind === 'ok') {
@@ -75,10 +78,22 @@ export async function generateMetadata({ params }: Props) {
       title = reference('titleUnavailable');
     }
   }
-  const metadata = actionFrameMetadata(locale, title, actionPathSegment(id));
-  if (isIndexed(locale, action.kind))
+  const actionTitle = title;
+  if (work && action.kind === 'ok')
+    title = `${t('workTitle')} · ${actionTitle}`;
+  const metadata = actionFrameMetadata(
+    locale,
+    title,
+    `${actionPathSegment(id)}${work ? '/work' : ''}`,
+  );
+  // The tab repeats the action's page, so only that page is listed.
+  if (!work && isIndexed(locale, action.kind))
     metadata.robots = { index: true, follow: true };
-  if (action.kind === 'ok' && action.data.anchor.state === 'match') {
+  if (work && action.kind === 'ok')
+    metadata.description = metaDescription(
+      t('workDescription', { title: actionTitle }),
+    );
+  else if (action.kind === 'ok' && action.data.anchor.state === 'match') {
     const description = metaDescription(action.data.anchor.abstract);
     if (description) metadata.description = description;
   }
@@ -92,19 +107,27 @@ export async function generateMetadata({ params }: Props) {
         description: metadata.description ?? undefined,
         url: String(metadata.alternates?.canonical),
         type: 'article',
-        image: { type: 'governance-action', id: canonical, hash, alt: title },
+        image: { type: image, id: canonical, hash, alt: title },
       }),
     );
 
   return metadata;
 }
-export default async function Page({ params }: Props) {
+export const generateMetadata = (props: Props) => pageMetadata(props, false);
+export const generateWorkMetadata = (props: Props) => pageMetadata(props, true);
+
+async function actionPage({ params }: Props, work: boolean) {
   const { locale, id } = await params;
   const canonical = canonicalGovernanceActionId(id);
   if (!canonical) return <GovernanceActionError status={404} id={id} />;
   if (canonical !== id)
-    permanentRedirect(`/${locale}${governanceActionPath}/${canonical}`);
+    permanentRedirect(
+      `/${locale}${governanceActionPath}/${canonical}${work ? '/work' : ''}`,
+    );
   const result = await readActionDetail(canonical);
+  // Not permanent: an open withdrawal gets the tab once it is enacted.
+  if (work && result.kind === 'ok' && !hasWorkDone(result.data))
+    redirect(`/${locale}${governanceActionPath}/${canonical}`);
   const [labels, badges] = await Promise.all([
     actionFrameLabels(locale),
     badgeLabels(locale, result),
@@ -116,13 +139,13 @@ export default async function Page({ params }: Props) {
       <WebpageJsonLd
         data={governanceActionPageGraph({
           locale,
-          indexable: isIndexed(locale, result.kind),
+          indexable: !work && isIndexed(locale, result.kind),
           result,
           labels: badges,
           trail: actionTrail({ kind: 'action', labels, actionTitle }),
         })}
       />
-      {result.kind === 'ok' && (
+      {!work && result.kind === 'ok' && (
         <OfflineCopy
           final={
             result.data.stale !== true &&
@@ -136,7 +159,7 @@ export default async function Page({ params }: Props) {
           stale={result.data.stale === true}
         />
       )}
-      {result.kind === 'not-found' && <OfflineGone />}
+      {!work && result.kind === 'not-found' && <OfflineGone />}
       <GovernanceActionPageRead
         key={canonical}
         id={id}
@@ -157,4 +180,11 @@ export default async function Page({ params }: Props) {
       />
     </>
   );
+}
+
+export default function Page(props: Props) {
+  return actionPage(props, false);
+}
+export function WorkPage(props: Props) {
+  return actionPage(props, true);
 }

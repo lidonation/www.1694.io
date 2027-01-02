@@ -12,6 +12,7 @@
  */
 export const OG_TYPE_NAMES = [
   'governance-action',
+  'governance-action-work',
   'budget-proposal',
   'drep',
   'survey',
@@ -29,6 +30,12 @@ export type OgTypeName = (typeof OG_TYPE_NAMES)[number];
  * The change watcher and the type's hourly sweep both use it.
  */
 export const GOVERNANCE_ACTION_OG_THROTTLE_MS = 15 * 60_000;
+
+/**
+ * The Work done tab of a funded action (#980): drawn when the action is
+ * enacted, held five minutes, and then with the daily sweep.
+ */
+export const GOVERNANCE_ACTION_WORK_OG_THROTTLE_MS = 5 * 60_000;
 
 /**
  * Budget proposals (#796): a ballot or status change on the linked action

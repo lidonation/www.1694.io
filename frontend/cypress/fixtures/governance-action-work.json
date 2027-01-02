@@ -1,0 +1,576 @@
+{
+  "record": {
+    "id": "gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3qyxkn2yk",
+    "title": "IO: Consensus Initiative",
+    "type": "treasury-withdrawal",
+    "votes": {
+      "votingBodies": ["drep", "spo", "committee"],
+      "securityRelevant": false,
+      "bootstrapPhase": false,
+      "tallyState": "open",
+      "evaluationEpoch": 670,
+      "tallies": [
+        {
+          "body": "drep",
+          "yes": 198,
+          "no": 8,
+          "abstain": 1,
+          "yesStakeLovelace": "198000000",
+          "noStakeLovelace": "8000000",
+          "abstainStakeLovelace": "1000000",
+          "yesPercentage": 60,
+          "noPercentage": 40,
+          "threshold": null,
+          "membersSeated": null,
+          "seatedYes": null,
+          "seatedNo": null,
+          "seatedAbstain": null,
+          "availability": []
+        },
+        {
+          "body": "spo",
+          "yes": 198,
+          "no": 8,
+          "abstain": 1,
+          "yesStakeLovelace": "198000000",
+          "noStakeLovelace": "8000000",
+          "abstainStakeLovelace": "1000000",
+          "yesPercentage": 60,
+          "noPercentage": 40,
+          "threshold": null,
+          "membersSeated": null,
+          "seatedYes": null,
+          "seatedNo": null,
+          "seatedAbstain": null,
+          "availability": []
+        },
+        {
+          "body": "committee",
+          "yes": 198,
+          "no": 8,
+          "abstain": 1,
+          "yesStakeLovelace": "198000000",
+          "noStakeLovelace": "8000000",
+          "abstainStakeLovelace": "1000000",
+          "yesPercentage": 60,
+          "noPercentage": 40,
+          "threshold": null,
+          "membersSeated": 7,
+          "seatedYes": 6,
+          "seatedNo": 1,
+          "seatedAbstain": 0,
+          "availability": []
+        }
+      ],
+      "cast": [
+        {
+          "body": "drep",
+          "yes": 198,
+          "no": 8,
+          "abstain": 1,
+          "didNotVote": null
+        },
+        {
+          "body": "spo",
+          "yes": 198,
+          "no": 8,
+          "abstain": 1,
+          "didNotVote": null
+        },
+        {
+          "body": "committee",
+          "yes": 6,
+          "no": 0,
+          "abstain": 0,
+          "didNotVote": 1
+        }
+      ]
+    },
+    "status": "enacted",
+    "isMandate": false,
+    "submissionEpoch": 628,
+    "submissionDate": "2026-04-27T00:00:00.000Z",
+    "updatedAt": "2026-12-03T08:00:00.000Z",
+    "epoch": 670,
+    "chainEpoch": 670,
+    "stale": false,
+    "anchor": {
+      "abstract": "A public summary of this governance action.",
+      "url": "https://example.com/anchor.json",
+      "hash": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc",
+      "state": "match"
+    },
+    "lifecycle": {
+      "submission": {
+        "epoch": 628,
+        "date": "2026-04-27T00:00:00.000Z"
+      },
+      "votingCloses": null,
+      "ratification": {
+        "epoch": 633,
+        "date": "2026-05-24T21:44:51.000Z"
+      },
+      "enactment": {
+        "epoch": 634,
+        "date": "2026-05-29T21:44:51.000Z"
+      },
+      "expiry": null,
+      "drop": null,
+      "votingDeadline": null,
+      "expectedEnactment": null
+    },
+    "treasury": {
+      "withdrawals": [
+        {
+          "address": "stake1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+          "amountLovelace": "357000000000",
+          "isScript": true
+        }
+      ],
+      "withdrawalsAvailability": "measured",
+      "awarded": {
+        "availability": "measured",
+        "amountLovelace": "357000000000"
+      },
+      "distributed": {
+        "availability": "not published",
+        "reason": "No figure."
+      },
+      "returned": {
+        "availability": "not attributable",
+        "reason": "Shared contract.",
+        "scope": "cycle",
+        "figure": {
+          "availability": "measured",
+          "value": 23178772,
+          "unit": "ADA",
+          "source": {
+            "name": "Cardano treasury contracts",
+            "url": "https://example.com/chain",
+            "readAt": "2026-12-27"
+          },
+          "mark": "verified",
+          "note": "Read from the chain.",
+          "scanned": "Every transaction of the matched treasury contracts."
+        }
+      },
+      "distribution": {
+        "completed": 1,
+        "total": 4,
+        "reason": "",
+        "mode": "milestones",
+        "availability": "measured",
+        "matched": true,
+        "contracts": [
+          {
+            "id": "ER-0004a-25",
+            "instance": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+            "title": "Product Committee - Local Gatherings, Business Calls, Workshops",
+            "currency": "USDM",
+            "source": {
+              "name": "Cardano treasury contracts",
+              "url": "https://example.com/chain",
+              "readAt": "2026-12-27"
+            },
+            "projectUrl": "https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/ER-0004a-25",
+            "link": "matched",
+            "note": "Read from the chain.",
+            "sharedWith": [],
+            "milestones": [
+              {
+                "asset": "ADA",
+                "amount": "1.18956",
+                "id": "MS-1",
+                "position": 1,
+                "state": "paid",
+                "claimFrom": "2026-08-01T00:00:00.000Z",
+                "changedAt": "2026-08-20T10:00:00.000Z",
+                "txHash": "1111111111111111111111111111111111111111111111111111111111111111"
+              },
+              {
+                "asset": "USDM",
+                "amount": "18474.4974",
+                "id": "MS-1",
+                "position": 1,
+                "state": "paid",
+                "claimFrom": "2026-08-01T00:00:00.000Z",
+                "changedAt": "2026-08-20T10:00:00.000Z",
+                "txHash": "1111111111111111111111111111111111111111111111111111111111111111"
+              },
+              {
+                "asset": "ADA",
+                "amount": "1.18956",
+                "id": "MS-2",
+                "position": 2,
+                "state": "scheduled",
+                "claimFrom": "2026-08-02T00:00:00.000Z",
+                "changedAt": "2026-08-20T10:00:00.000Z",
+                "txHash": "2222222222222222222222222222222222222222222222222222222222222222"
+              },
+              {
+                "asset": "USDM",
+                "amount": "18474.4974",
+                "id": "MS-2",
+                "position": 2,
+                "state": "scheduled",
+                "claimFrom": "2026-08-02T00:00:00.000Z",
+                "changedAt": "2026-08-20T10:00:00.000Z",
+                "txHash": "2222222222222222222222222222222222222222222222222222222222222222"
+              },
+              {
+                "asset": "ADA",
+                "amount": "1.18956",
+                "id": "MS-3",
+                "position": 3,
+                "state": "scheduled",
+                "claimFrom": "2029-08-03T00:00:00.000Z",
+                "changedAt": "2026-08-20T10:00:00.000Z",
+                "txHash": "3333333333333333333333333333333333333333333333333333333333333333"
+              },
+              {
+                "asset": "USDM",
+                "amount": "18474.4974",
+                "id": "MS-3",
+                "position": 3,
+                "state": "scheduled",
+                "claimFrom": "2029-08-03T00:00:00.000Z",
+                "changedAt": "2026-08-20T10:00:00.000Z",
+                "txHash": "3333333333333333333333333333333333333333333333333333333333333333"
+              },
+              {
+                "asset": "ADA",
+                "amount": "1.18956",
+                "id": "MS-4",
+                "position": 4,
+                "state": "paused",
+                "claimFrom": "2026-08-04T00:00:00.000Z",
+                "changedAt": "2026-08-20T10:00:00.000Z",
+                "txHash": "4444444444444444444444444444444444444444444444444444444444444444"
+              },
+              {
+                "asset": "USDM",
+                "amount": "18474.4974",
+                "id": "MS-4",
+                "position": 4,
+                "state": "paused",
+                "claimFrom": "2026-08-04T00:00:00.000Z",
+                "changedAt": "2026-08-20T10:00:00.000Z",
+                "txHash": "4444444444444444444444444444444444444444444444444444444444444444"
+              }
+            ],
+            "evidence": {
+              "readAt": "2026-12-26T03:00:00.000Z",
+              "milestones": [
+                {
+                  "description": "MS16.2 - Alpha version of the backend",
+                  "acceptanceCriteria": "Release in the open source repository.\nLive version on a testnet, <b>with a rough UI</b>.",
+                  "evidenceRequired": true,
+                  "pauseReason": "No MAFs submitted",
+                  "pauseResolution": null,
+                  "resumeReason": "Evidence reviewed and uploaded.",
+                  "submissions": [
+                    {
+                      "date": "2026-09-02T10:42:26.000Z",
+                      "description": "Signed acceptance form",
+                      "files": [
+                        {
+                          "label": "IOE_MS16.2_MAF_signed",
+                          "url": "ipfs://bafybeie4hnbuvkrjjfwy6k72325l3t2ph4t2ptkjhoh2zqegb5y634akie"
+                        },
+                        {
+                          "label": "Report",
+                          "url": "https://drive.google.com/file/d/1/view"
+                        },
+                        {
+                          "label": "Script",
+                          "url": "javascript:alert(1)"
+                        },
+                        {
+                          "label": null,
+                          "url": "http://example.com/plain"
+                        }
+                      ]
+                    }
+                  ],
+                  "approvals": [
+                    {
+                      "decision": "Approved",
+                      "reason": "Evidence reviewed and approved.",
+                      "signerKeyHash": "69463ff5fe094dd65ef41de954edf61ce3cd6d3e9861060dbbc434fd",
+                      "date": "2026-09-02T14:55:52Z"
+                    }
+                  ],
+                  "position": 1
+                },
+                {
+                  "description": null,
+                  "acceptanceCriteria": null,
+                  "evidenceRequired": false,
+                  "pauseReason": null,
+                  "pauseResolution": null,
+                  "resumeReason": null,
+                  "submissions": [],
+                  "approvals": [],
+                  "position": 2
+                },
+                {
+                  "description": null,
+                  "acceptanceCriteria": null,
+                  "evidenceRequired": true,
+                  "pauseReason": null,
+                  "pauseResolution": null,
+                  "resumeReason": null,
+                  "submissions": [],
+                  "approvals": [],
+                  "position": 3
+                },
+                {
+                  "description": null,
+                  "acceptanceCriteria": null,
+                  "evidenceRequired": true,
+                  "pauseReason": "No MAF Submitted",
+                  "pauseResolution": "MAF to be submitted",
+                  "resumeReason": "About an older pause",
+                  "submissions": [],
+                  "approvals": [],
+                  "position": 4
+                }
+              ]
+            }
+          }
+        ],
+        "noMatchedContract": {
+          "availability": "not published",
+          "reason": "Paid in a stablecoin."
+        },
+        "basis": "project",
+        "reading": {
+          "state": "current",
+          "readAt": "2026-12-27T09:15:00.000Z",
+          "block": 14366359
+        },
+        "wholeContracts": []
+      },
+      "tracking": {
+        "state": "project",
+        "matches": [
+          {
+            "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+            "projectId": "ER-0004a-25",
+            "vendor": null
+          }
+        ]
+      },
+      "netChangeLimit": null
+    },
+    "origin": {
+      "kind": "none",
+      "proposals": [],
+      "mandates": []
+    },
+    "identity": {
+      "txHash": "73e171a4c0730b4b59ecae271ab89f12a9d56360b02920e1f95107dbdc1d6762",
+      "certIndex": 2,
+      "depositLovelace": "100000000000",
+      "depositState": "released",
+      "depositReturnAddress": "stake1xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "entity": null
+    }
+  },
+  "work": {
+    "id": "gov_action1w0shrfxqwv95kk0v4cn34wylz25a2cmqkq5jpc0e2yrahhqava3qyxkn2yk",
+    "enactedAt": "2026-05-29T21:44:51.000Z",
+    "since": "2026-05-29",
+    "shortened": false,
+    "repositories": [
+      {
+        "name": "input-output-hk/ouroboros-leios",
+        "url": "https://github.com/input-output-hk/ouroboros-leios",
+        "link": "suggested",
+        "shared": false,
+        "missingSince": null,
+        "read": {
+          "at": "2026-12-27T03:00:00.000Z",
+          "outOfDate": false
+        }
+      }
+    ],
+    "progressPages": [
+      {
+        "name": "Leios development tracker",
+        "url": "https://engineering.iog.io/leios"
+      }
+    ],
+    "work": {
+      "firstWeek": "2026-05-25",
+      "weeklyCommits": [
+        89, 24, 94, 7, 43, 43, 20, 19, 19, 60, 37, 55, 48, 36, 42, 23, 49, 6,
+        10, 6, 16, 18, 21, 12, 19, 14, 69, 19, 18, 30, 0
+      ],
+      "totals": {
+        "commits": 966,
+        "pullRequestsMerged": 2,
+        "issuesClosed": 12,
+        "issuesOpen": 63,
+        "releases": 1
+      },
+      "finished": {
+        "issues": [
+          {
+            "repository": "input-output-hk/ouroboros-leios",
+            "number": 1129,
+            "title": "Protocol parameter graduation plan",
+            "url": "https://github.com/input-output-hk/ouroboros-leios/issues/1129",
+            "on": "2026-12-23T10:00:00.000Z"
+          },
+          {
+            "repository": "input-output-hk/ouroboros-leios",
+            "number": 1128,
+            "title": "Report on technical feasibility",
+            "url": "https://github.com/input-output-hk/ouroboros-leios/issues/1128",
+            "on": "2026-12-22T10:00:00.000Z"
+          },
+          {
+            "repository": "input-output-hk/ouroboros-leios",
+            "number": 1127,
+            "title": "Hard-fork upgrade testing into Leios",
+            "url": "https://github.com/input-output-hk/ouroboros-leios/issues/1127",
+            "on": "2026-12-21T10:00:00.000Z"
+          },
+          {
+            "repository": "input-output-hk/ouroboros-leios",
+            "number": 1126,
+            "title": "Cardano-node release candidate (e.g. 11.3)",
+            "url": "https://github.com/input-output-hk/ouroboros-leios/issues/1126",
+            "on": "2026-12-20T10:00:00.000Z"
+          },
+          {
+            "repository": "input-output-hk/ouroboros-leios",
+            "number": 1125,
+            "title": "Define Client APIs (N2C, UTxO-RPC)",
+            "url": "https://github.com/input-output-hk/ouroboros-leios/issues/1125",
+            "on": "2026-12-19T10:00:00.000Z"
+          },
+          {
+            "repository": "input-output-hk/ouroboros-leios",
+            "number": 1124,
+            "title": "Complete CLI tools to bootstrap keys",
+            "url": "https://github.com/input-output-hk/ouroboros-leios/issues/1124",
+            "on": "2026-12-18T10:00:00.000Z"
+          },
+          {
+            "repository": "input-output-hk/ouroboros-leios",
+            "number": 1123,
+            "title": "Measure diffusion distributions",
+            "url": "https://github.com/input-output-hk/ouroboros-leios/issues/1123",
+            "on": "2026-12-17T10:00:00.000Z"
+          },
+          {
+            "repository": "input-output-hk/ouroboros-leios",
+            "number": 1122,
+            "title": "Show end-to-end benefits of Leios using a dApp",
+            "url": "https://github.com/input-output-hk/ouroboros-leios/issues/1122",
+            "on": "2026-12-16T10:00:00.000Z"
+          },
+          {
+            "repository": "input-output-hk/ouroboros-leios",
+            "number": 1121,
+            "title": "Production-grade voting",
+            "url": "https://github.com/input-output-hk/ouroboros-leios/issues/1121",
+            "on": "2026-12-15T10:00:00.000Z"
+          },
+          {
+            "repository": "input-output-hk/ouroboros-leios",
+            "number": 1120,
+            "title": "Revise CIP after prototyping",
+            "url": "https://github.com/input-output-hk/ouroboros-leios/issues/1120",
+            "on": "2026-12-14T10:00:00.000Z"
+          },
+          {
+            "repository": "input-output-hk/ouroboros-leios",
+            "number": 1119,
+            "title": "Production-grade forging of EBs",
+            "url": "https://github.com/input-output-hk/ouroboros-leios/issues/1119",
+            "on": "2026-12-13T10:00:00.000Z"
+          },
+          {
+            "repository": "input-output-hk/ouroboros-leios",
+            "number": 1118,
+            "title": "BLS Key rotation",
+            "url": "https://github.com/input-output-hk/ouroboros-leios/issues/1118",
+            "on": "2026-12-12T10:00:00.000Z"
+          }
+        ],
+        "pullRequests": [
+          {
+            "repository": "input-output-hk/ouroboros-leios",
+            "number": 1192,
+            "title": "A provable security analysis of Linear Leios.",
+            "url": "https://github.com/input-output-hk/ouroboros-leios/pull/1192",
+            "on": "2026-12-14T10:00:00.000Z"
+          },
+          {
+            "repository": "input-output-hk/ouroboros-leios",
+            "number": 1184,
+            "title": "Shd/t9 t21 t30 general info update",
+            "url": "https://github.com/input-output-hk/ouroboros-leios/pull/1184",
+            "on": "2026-11-30T10:00:00.000Z"
+          }
+        ],
+        "releases": [
+          {
+            "repository": "input-output-hk/ouroboros-leios",
+            "number": null,
+            "title": "rc-2026w50",
+            "url": "https://github.com/input-output-hk/ouroboros-leios/releases/tag/rc-2026w50",
+            "on": "2026-12-11T10:00:00.000Z"
+          }
+        ]
+      },
+      "open": [
+        {
+          "repository": "input-output-hk/ouroboros-leios",
+          "number": 1201,
+          "title": "Open question 1201",
+          "url": "https://github.com/input-output-hk/ouroboros-leios/issues/1201",
+          "updatedAt": "2026-12-26T10:00:00.000Z"
+        },
+        {
+          "repository": "input-output-hk/ouroboros-leios",
+          "number": 1200,
+          "title": "Open question 1200",
+          "url": "https://github.com/input-output-hk/ouroboros-leios/issues/1200",
+          "updatedAt": "2026-12-25T10:00:00.000Z"
+        },
+        {
+          "repository": "input-output-hk/ouroboros-leios",
+          "number": 1199,
+          "title": "Open question 1199",
+          "url": "https://github.com/input-output-hk/ouroboros-leios/issues/1199",
+          "updatedAt": "2026-12-24T10:00:00.000Z"
+        },
+        {
+          "repository": "input-output-hk/ouroboros-leios",
+          "number": 1198,
+          "title": "Open question 1198",
+          "url": "https://github.com/input-output-hk/ouroboros-leios/issues/1198",
+          "updatedAt": "2026-12-23T10:00:00.000Z"
+        },
+        {
+          "repository": "input-output-hk/ouroboros-leios",
+          "number": 1197,
+          "title": "Open question 1197",
+          "url": "https://github.com/input-output-hk/ouroboros-leios/issues/1197",
+          "updatedAt": "2026-12-22T10:00:00.000Z"
+        },
+        {
+          "repository": "input-output-hk/ouroboros-leios",
+          "number": 1190,
+          "title": "Open question 1190",
+          "url": "https://github.com/input-output-hk/ouroboros-leios/issues/1190",
+          "updatedAt": "2026-12-21T10:00:00.000Z"
+        }
+      ]
+    }
+  }
+}

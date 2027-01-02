@@ -6,4 +6,5 @@ export default routeMessagesLayout([
   'cycleSummary',
   'fundingFigures',
   'governanceActionCards',
+  'governanceActionWork',
 ]);

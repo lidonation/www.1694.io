@@ -44,6 +44,7 @@ export type OgImageType =
   | 'drep'
   | 'voter'
   | 'governance-action'
+  | 'governance-action-work'
   | 'budget-proposal'
   | 'funded-entity'
   | 'survey'

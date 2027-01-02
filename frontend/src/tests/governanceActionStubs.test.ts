@@ -2,6 +2,7 @@ import { afterEach, expect, test, vi } from 'vitest';
 import route from '../../cypress/fixtures/governance-action-route.json';
 import cards from '../../cypress/fixtures/governance-action-cards.json';
 import list from '../../cypress/fixtures/governance-action-list.json';
+import funded from '../../cypress/fixtures/governance-action-work.json';
 import { stubPublicActionSentiment } from '../../cypress/support/governanceActionStubs';
 import { governanceActionRef } from '@/lib/governanceActionId';
 
@@ -18,10 +19,14 @@ test('public action detail defaults require GET and the exact archive action ide
     route.record,
     ...cards.cases.map((c) => c.record),
     list.data[1],
+    funded.record,
   ];
-  const expectedActions = ['ab', '0a', '0b', '0c', '0d', '0e', '0f', '02'].map(
-    (hash) => `${hash.repeat(32)}#0`,
-  );
+  const expectedActions = [
+    ...['ab', '0a', '0b', '0c', '0d', '0e', '0f', '02'].map(
+      (hash) => `${hash.repeat(32)}#0`,
+    ),
+    '73e171a4c0730b4b59ecae271ab89f12a9d56360b02920e1f95107dbdc1d6762#2',
+  ];
   expect(intercept).toHaveBeenCalledTimes(records.length * 3);
   for (const [index, record] of records.entries()) {
     const action = governanceActionRef(record.id);

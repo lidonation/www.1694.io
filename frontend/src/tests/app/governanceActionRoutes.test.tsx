@@ -20,6 +20,7 @@ import { actionTypeHref } from '@/lib/governanceActionTypes';
 import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import * as list from '@/app/[locale]/cardano-governance-actions/page';
 import * as action from '@/app/(public-actions)/[locale]/cardano-governance-actions/[id]/page';
+import * as work from '@/app/(public-actions)/[locale]/cardano-governance-actions/[id]/work/page';
 import * as votes from '@/app/(public-actions)/[locale]/cardano-governance-actions/[id]/votes/page';
 import * as status from '@/app/(public-actions)/[locale]/governance-action-status/page';
 import {
@@ -41,6 +42,7 @@ vi.mock('@/services/requests/governanceActions', () => ({
   getGovernanceActionDetail: vi.fn(),
   getGovernanceActions: vi.fn(async () => ({ kind: 'unavailable' })),
   getGovernanceActionVotes: vi.fn(async () => ({ kind: 'unavailable' })),
+  getGovernanceActionWork: vi.fn(async () => ({ kind: 'unavailable' })),
 }));
 vi.mock('next-intl/server', () => ({
   getTranslations: async (
@@ -66,6 +68,9 @@ vi.mock('next/navigation', async (original) => ({
   useRouter: () => ({ prefetch: vi.fn() }),
   notFound: () => {
     throw new Error('NOT_FOUND');
+  },
+  redirect: (url: string) => {
+    throw new Error(`TEMPORARY ${url}`);
   },
   permanentRedirect: (url: string) => {
     throw new Error(`REDIRECT ${url}`);
@@ -621,4 +626,78 @@ test('the action page links its rendered OG image by the latest stored hash, els
   const missing = await action.generateMetadata({ params });
   expect(missing).not.toHaveProperty('openGraph');
   expect(missing.robots).toEqual({ index: false, follow: true });
+});
+
+const funded = () =>
+  governanceActionDetailRecord.parse({
+    ...fixture.record,
+    id,
+    title: 'IO: Consensus Initiative',
+    status: 'enacted',
+    type: 'treasury-withdrawal',
+  });
+test.each(locales.variants)(
+  '%s: Work done has its own title, description, address and share image, and is not listed',
+  async (locale) => {
+    const hash = 'e'.repeat(32);
+    vi.mocked(getGovernanceActionDetail).mockResolvedValue({
+      kind: 'ok',
+      data: funded(),
+    });
+    vi.mocked(getOgImageHash).mockResolvedValue(hash);
+    const messages = (await getLocaleMessages(locale)) as typeof en;
+    const metadata = await work.generateMetadata({
+      params: Promise.resolve({ locale, id }),
+    });
+    const title = `${messages.governanceActionRoutes.workTitle} · IO: Consensus Initiative`;
+    const url = `https://www.1694.io/${locale}/cardano-governance-actions/${id}/work`;
+    expect(getOgImageHash).toHaveBeenCalledWith(
+      'governance-action-work',
+      id,
+      locale,
+    );
+    expect(metadata.title).toBe(title);
+    expect(metadata.description).toContain('IO: Consensus Initiative');
+    expect(metadata.description).not.toBe(fixture.record.anchor.abstract);
+    expect(metadata.alternates?.canonical).toBe(url);
+    expect(metadata.robots).toEqual({ index: false, follow: true });
+    expect(metadata.openGraph).toMatchObject({
+      title,
+      description: metadata.description,
+      url,
+      images: [
+        {
+          url: `/og/governance-action-work/${id}/${hash}${locale === 'en' ? '' : `.${locale}`}.png`,
+          alt: title,
+        },
+      ],
+    });
+  },
+);
+test('Work done sends an alias to its own address, and an action without the tab to its page', async () => {
+  const alias = Promise.resolve({
+    locale: 'en' as const,
+    id: `${'ab'.repeat(32)}#0`,
+  });
+  await expect(work.default({ params: alias })).rejects.toThrow(
+    `REDIRECT /en/cardano-governance-actions/${id}/work`,
+  );
+  const params = Promise.resolve({ locale: 'en' as const, id });
+  for (const over of [
+    { status: 'ratified' as const },
+    { type: 'info' as const },
+  ]) {
+    vi.mocked(getGovernanceActionDetail).mockResolvedValueOnce({
+      kind: 'ok',
+      data: { ...funded(), ...over },
+    });
+    await expect(work.default({ params })).rejects.toThrow(
+      `TEMPORARY /en/cardano-governance-actions/${id}`,
+    );
+  }
+  vi.mocked(getGovernanceActionDetail).mockResolvedValue({
+    kind: 'ok',
+    data: funded(),
+  });
+  await expect(work.default({ params })).resolves.toBeTruthy();
 });

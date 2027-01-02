@@ -1,6 +1,6 @@
 # A year of GitHub activity for entities' code (#888)
 
-A daily queue job reads the public repositories of the organisations and repositories in [`entity_work_items`](../implementation/886-entity-work-records.md). The Body of work tab reads what it saved, so a page never waits for GitHub. Nothing is shown yet.
+A daily queue job reads the public repositories of the organisations and repositories in [`entity_work_items`](../implementation/886-entity-work-records.md). The Body of work tab reads what it saved, so a page never waits for GitHub. The [Work done tab](980-work-done-tab.md) also shows the issues, pull requests and releases that the same job reads for funded code.
 
 ## Requirements
 
@@ -45,7 +45,8 @@ A daily queue job reads the public repositories of the organisations and reposit
 
 1. List the repositories of each organisation and look up single ones by name. Save which entity holds what.
 2. Look up by ID what was not found that way: it was renamed, moved or deleted.
-3. Read the activity of each repository, starting with the one read longest ago. One that was read in the last 20 hours is skipped, so a retry or a deployment reads only what is new or failed.
+3. Read the issues, pull requests and releases of repositories linked by name to an enacted treasury withdrawal, for the [Work done tab](980-work-done-tab.md). The Cardano gateway says which are enacted. When it cannot answer, this step keeps its last copy and the next one still runs.
+4. Read the activity of each repository, starting with the one read longest ago. One that was read in the last 20 hours is skipped, so a retry or a deployment reads only what is new or failed.
 
 A repository or organisation that cannot be read or saved does not stop the others. All of them are named in one error in the log at the end, and the job fails so that the queue tries again and alerts. One that is gone is not a failure. When the run ends at GitHub's limit, the warning about the limit names them instead.
 

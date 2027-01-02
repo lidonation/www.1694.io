@@ -1,15 +1,10 @@
 import { act, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, expect, test, vi } from 'vitest';
 import { ProposalOnchain } from '@/components/budget/ProposalOnchain';
-import { ActionTreasury } from '@/components/governance/GovernanceActionFunding';
 import { locales } from '@/constants/locales';
 import { onchainEnvelope } from '@/dev/fixtures/proposalOnchain';
-import {
-  trackedDistributions,
-  trackedTreasury,
-} from '@/dev/fixtures/treasuryTracking';
+import { trackedDistributions } from '@/dev/fixtures/treasuryTracking';
 import { detailFromEnvelope } from '@/lib/proposalDetail';
-import { actionCards } from '@/services/requests/governanceActionCards.contract';
 import { expectNoAxeViolations, renderUi } from '../ui/helpers';
 
 beforeEach(() => {
@@ -21,14 +16,8 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-const cards = ['action', 'proposal'] as const;
 /** The four milestones paid, ready, scheduled and paused, with what Sundae says of them. */
-function show(
-  card: (typeof cards)[number] = 'action',
-  evidence?: unknown,
-  locale = 'en',
-  catalog?: object,
-) {
+function show(evidence?: unknown, locale = 'en', catalog?: object) {
   const [contract] = trackedDistributions.stablecoin.contracts;
   const distribution = {
     ...trackedDistributions.stablecoin,
@@ -36,21 +25,6 @@ function show(
       { ...contract, ...(evidence === undefined ? {} : { evidence }) },
     ],
   };
-  if (card === 'action') {
-    const treasury = trackedTreasury('stablecoin');
-    return renderUi(
-      <ActionTreasury
-        treasury={actionCards.shape.treasury.parse({
-          ...treasury,
-          distribution: { ...treasury.distribution, ...distribution },
-        })}
-        status="enacted"
-        groupName="Intersect"
-      />,
-      locale,
-      catalog,
-    );
-  }
   const envelope = onchainEnvelope();
   const { record } = detailFromEnvelope({
     ...envelope,
@@ -74,42 +48,39 @@ const facts = (row: HTMLElement) =>
     ]),
   );
 
-test.each(cards)(
-  'the %s page keeps every milestone closed, and says why one was paid when it is opened',
-  async (card) => {
-    const { container } = show(card);
-    const triggers = screen.getAllByRole('button', { name: /MS-\d$/ });
-    expect(triggers.map((b) => b.getAttribute('aria-expanded'))).toEqual(
-      Array(4).fill('false'),
-    );
-    expect(container).not.toHaveTextContent('Acceptance criteria');
+test('the page keeps every milestone closed, and says why one was paid when it is opened', async () => {
+  const { container } = show();
+  const triggers = screen.getAllByRole('button', { name: /MS-\d$/ });
+  expect(triggers.map((b) => b.getAttribute('aria-expanded'))).toEqual(
+    Array(4).fill('false'),
+  );
+  expect(container).not.toHaveTextContent('Acceptance criteria');
 
-    const row = open('Evidence and approvals MS-1');
-    expect(within(row).getByText(/^From Sundae, read on/)).toHaveTextContent(
-      'From Sundae, read on December 26, 2026',
-    );
-    expect(facts(row)).toEqual({
-      'Reason for an earlier pause': 'No MAFs submitted',
-      'Why it resumed': 'Evidence reviewed and uploaded.',
-      Description: 'MS16.2 - Alpha version of the backend',
-      'Acceptance criteria':
-        'Release in the open source repository.\nLive version on a testnet, <b>with a rough UI</b>.',
-      Evidence: expect.stringMatching(
-        /^Submitted on September 2, 2026Signed acceptance form/,
-      ),
-      Approvals: expect.stringMatching(
-        /^Approved on September 2, 2026Evidence reviewed and approved\.Signer’s key hash69463ff5…bbc434fd/,
-      ),
-    });
-    await expectNoAxeViolations(container);
+  const row = open('Evidence and approvals MS-1');
+  expect(within(row).getByText(/^From Sundae, read on/)).toHaveTextContent(
+    'From Sundae, read on December 26, 2026',
+  );
+  expect(facts(row)).toEqual({
+    'Reason for an earlier pause': 'No MAFs submitted',
+    'Why it resumed': 'Evidence reviewed and uploaded.',
+    Description: 'MS16.2 - Alpha version of the backend',
+    'Acceptance criteria':
+      'Release in the open source repository.\nLive version on a testnet, <b>with a rough UI</b>.',
+    Evidence: expect.stringMatching(
+      /^Submitted on September 2, 2026Signed acceptance form/,
+    ),
+    Approvals: expect.stringMatching(
+      /^Approved on September 2, 2026Evidence reviewed and approved\.Signer’s key hash69463ff5…bbc434fd/,
+    ),
+  });
+  await expectNoAxeViolations(container);
 
-    fireEvent.keyDown(
-      screen.getByRole('button', { name: 'Evidence and approvals MS-1' }),
-      { key: ' ' },
-    );
-    expect(container).not.toHaveTextContent('Acceptance criteria');
-  },
-);
+  fireEvent.keyDown(
+    screen.getByRole('button', { name: 'Evidence and approvals MS-1' }),
+    { key: ' ' },
+  );
+  expect(container).not.toHaveTextContent('Acceptance criteria');
+});
 
 test('text from Sundae is never markup, and only https and IPFS addresses are links', () => {
   show();
@@ -177,7 +148,7 @@ test('a paused milestone gives its reason first, and nothing about an older paus
 });
 
 test('a milestone that Sundae does not list says so, with the date', () => {
-  show('action', { readAt: '2026-12-26T03:00:00.000Z', milestones: [] });
+  show({ readAt: '2026-12-26T03:00:00.000Z', milestones: [] });
   const row = open('Evidence and approvals MS-1');
   expect(row).toHaveTextContent('read on December 26, 2026');
   expect(row).toHaveTextContent(
@@ -189,7 +160,7 @@ test.each([
   ['was never read', null],
   ['has another form', { readAt: 'yesterday', milestones: [{}] }],
 ])('when Sundae %s, the figures stay', (_, evidence) => {
-  show('proposal', evidence);
+  show(evidence);
   const row = open('Evidence and approvals MS-1');
   expect(row).toHaveTextContent('The evidence could not be read from Sundae.');
   expect(row).not.toHaveTextContent('From Sundae, read on');
@@ -201,7 +172,7 @@ test.each(locales.variants)('%s has every word of it', async (locale) => {
   const { default: catalog } = await import(
     `../../../../messages/${locale}.json`
   );
-  const { container } = show('action', undefined, locale, catalog);
+  const { container } = show(undefined, locale, catalog);
   for (const trigger of container.querySelectorAll('ol li > div > button'))
     fireEvent.keyDown(trigger, { key: 'Enter' });
   expect(container.querySelectorAll('ol dl')).toHaveLength(4);

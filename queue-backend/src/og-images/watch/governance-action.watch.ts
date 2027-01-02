@@ -3,6 +3,7 @@ import {
   BUDGET_PROPOSAL_OG_THROTTLE_MS,
   FUNDED_ENTITY_OG_THROTTLE_MS,
   GOVERNANCE_ACTION_OG_THROTTLE_MS,
+  GOVERNANCE_ACTION_WORK_OG_THROTTLE_MS,
 } from '../queue';
 import {
   governanceActionSource,
@@ -74,18 +75,34 @@ export const actionPrint = ({
 /**
  * Governance actions (#794): every live action, plus watched ones that left
  * the live list. A change also redraws the budget proposals tied to the action
- * (#796) and, once enacted, the entities its withdrawal pays (#798).
+ * (#796) and, once enacted, its Work done tab (#980) and the entities its
+ * withdrawal pays (#798).
  */
 export function governanceActionWatch(
   recipients: (actionRef: string) => Promise<string[]>,
   reader: WatchedActionReader = backendWatchedActionReader(),
 ): OgWatch {
-  const related = async ({ status, identity, origin }: WatchedAction) => [
+  const related = async ({
+    id: action,
+    type,
+    status,
+    identity,
+    origin,
+  }: WatchedAction) => [
     ...origin.proposals.map(({ id }) => ({
       type: 'budget-proposal' as const,
       id,
       throttleMs: BUDGET_PROPOSAL_OG_THROTTLE_MS,
     })),
+    ...(status === 'enacted' && type === 'treasury-withdrawal'
+      ? [
+          {
+            type: 'governance-action-work' as const,
+            id: action,
+            throttleMs: GOVERNANCE_ACTION_WORK_OG_THROTTLE_MS,
+          },
+        ]
+      : []),
     ...(status === 'enacted'
       ? await recipients(`${identity.txHash}#${identity.certIndex}`)
       : []

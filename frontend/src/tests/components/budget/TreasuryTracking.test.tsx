@@ -48,6 +48,18 @@ function show(
   })!;
   return renderUi(<ProposalOnchain record={record!} />, locale, catalog);
 }
+/** A proposal whose distribution names these contracts. */
+function showProposal(contracts: object[]) {
+  const envelope = onchainEnvelope();
+  const { record } = detailFromEnvelope({
+    ...envelope,
+    record: {
+      ...envelope.record,
+      distribution: { ...trackedDistributions.ada, contracts },
+    },
+  })!;
+  return renderUi(<ProposalOnchain record={record!} />);
+}
 /** What the page shows, without the tooltip copies kept for screen readers. */
 const shownText = (container: HTMLElement) => {
   const copy = container.cloneNode(true) as HTMLElement;
@@ -59,65 +71,70 @@ const milestones = (container: HTMLElement) =>
     .at(-1)!
     .querySelectorAll<HTMLElement>(':scope > li');
 
-test.each(cards)(
-  'the %s card lists all 18 milestones of ER-0004a-25 with amount, state, date and transaction',
-  async (card) => {
-    const { container } = show(card, 'ada');
-    const rows = milestones(container);
-    expect(rows).toHaveLength(18);
-    expect(rows[0]).toHaveTextContent(
-      /^m-0Paid.*Paid on December 8, 2025.*50,000\.00/,
-    );
-    expect(rows[1]).toHaveTextContent(/Cancelled on July 7, 2026/);
-    expect(rows[8]).toHaveTextContent(/^m-8Milestone 9Replaced/);
-    expect(rows[14]).toHaveTextContent(/^m-8Milestone 15Cancelled/);
-    const links = within(rows[15].parentElement!).getAllByRole('link');
-    expect(links.map((link) => link.getAttribute('href'))).toEqual(
-      er0004a.map(
-        ({ txHash }) => `https://cardanoscan.io/transaction/${txHash}`,
-      ),
-    );
-    const names = links.map((link) => link.getAttribute('aria-label'));
-    expect(new Set(names).size).toBe(18);
-    expect(names[8]).toMatch(/^View transaction: m-8, Milestone 9/);
-    expect(
-      screen.getByText('Paid: 5 · Cancelled: 9 · Replaced: 4'),
-    ).toBeVisible();
-    expect(shownText(container)).toContain(
-      'As of December 27, 2026, 09:15 UTC · block 14,366,359',
-    );
-    expect(
-      screen.getByText(
-        card === 'action'
-          ? 'Matched by 1694.io to these vendor projects'
-          : 'The link from the action to the contract was matched, not stated by either source.',
-      ),
-    ).toBeVisible();
-    expect(screen.queryByText('These figures may be out of date')).toBeNull();
-    await expectNoAxeViolations(container);
-  },
-);
+test('the proposal lists all 18 milestones of ER-0004a-25 with amount, state, date and transaction', async () => {
+  const { container } = show('proposal', 'ada');
+  const rows = milestones(container);
+  expect(rows).toHaveLength(18);
+  expect(rows[0]).toHaveTextContent(
+    /^m-0Paid.*Paid on December 8, 2025.*50,000\.00/,
+  );
+  expect(rows[1]).toHaveTextContent(/Cancelled on July 7, 2026/);
+  expect(rows[8]).toHaveTextContent(/^m-8Milestone 9Replaced/);
+  expect(rows[14]).toHaveTextContent(/^m-8Milestone 15Cancelled/);
+  const links = within(rows[15].parentElement!).getAllByRole('link');
+  expect(links.map((link) => link.getAttribute('href'))).toEqual(
+    er0004a.map(({ txHash }) => `https://cardanoscan.io/transaction/${txHash}`),
+  );
+  const names = links.map((link) => link.getAttribute('aria-label'));
+  expect(new Set(names).size).toBe(18);
+  expect(names[8]).toMatch(/^View transaction: m-8, Milestone 9/);
+  expect(
+    screen.getByText('Paid: 5 · Cancelled: 9 · Replaced: 4'),
+  ).toBeVisible();
+  expect(shownText(container)).toContain(
+    'As of December 27, 2026, 09:15 UTC · block 14,366,359',
+  );
+  expect(
+    screen.getByText(
+      'The link from the action to the contract was matched, not stated by either source.',
+    ),
+  ).toBeVisible();
+  expect(screen.queryByText('These figures may be out of date')).toBeNull();
+  await expectNoAxeViolations(container);
+});
 
-test.each(cards)(
-  'the %s card shows stablecoin milestones once each, with both amounts and what can be claimed',
-  (card) => {
-    const { container } = show(card, 'stablecoin');
-    const rows = milestones(container);
-    expect(rows).toHaveLength(4);
-    expect(rows[0]).toHaveTextContent(/18,474\.4974 USDM.*1\.18956/);
-    expect(rows[1]).toHaveTextContent(
-      /Ready to claim.*Can be claimed since August 2, 2026/,
-    );
-    expect(rows[2]).toHaveTextContent(
-      /Scheduled.*Can be claimed from August 3, 2029/,
-    );
-    expect(rows[3]).toHaveTextContent(/Paused.*Paused on August 20, 2026/);
-    expect(within(rows[1]).getByRole('link')).toHaveAccessibleName(
-      /^View last change: MS-2/,
-    );
-    expect(container.querySelector('[data-bar-part]')).toBeNull();
-  },
-);
+test('the action card keeps its totals and leaves the milestones to the Work done tab', async () => {
+  const { container } = show('action', 'ada');
+  expect(
+    screen.getByText('Matched by 1694.io to these vendor projects'),
+  ).toBeVisible();
+  expect(screen.getByText('ER-0004a-25')).toBeVisible();
+  expect(container.querySelector('[data-bar-part="paid"]')).not.toBeNull();
+  expect(shownText(container)).toContain(
+    'As of December 27, 2026, 09:15 UTC · block 14,366,359',
+  );
+  expect(container.querySelector('ol')).toBeNull();
+  expect(screen.queryByText(/^Milestone \d|^\d+ milestones$/)).toBeNull();
+  await expectNoAxeViolations(container);
+});
+
+test('the proposal shows stablecoin milestones once each, with both amounts and what can be claimed', () => {
+  const { container } = show('proposal', 'stablecoin');
+  const rows = milestones(container);
+  expect(rows).toHaveLength(4);
+  expect(rows[0]).toHaveTextContent(/18,474\.4974 USDM.*1\.18956/);
+  expect(rows[1]).toHaveTextContent(
+    /Ready to claim.*Can be claimed since August 2, 2026/,
+  );
+  expect(rows[2]).toHaveTextContent(
+    /Scheduled.*Can be claimed from August 3, 2029/,
+  );
+  expect(rows[3]).toHaveTextContent(/Paused.*Paused on August 20, 2026/);
+  expect(within(rows[1]).getByRole('link')).toHaveAccessibleName(
+    /^View last change: MS-2/,
+  );
+  expect(container.querySelector('[data-bar-part]')).toBeNull();
+});
 
 test.each(cards)(
   'the %s card gives a contract-only action the figures of the whole contract and no milestones',
@@ -160,7 +177,7 @@ test.each(cards)(
   'the %s card keeps stale figures and warns about them',
   (card) => {
     const { container } = show(card, 'stale');
-    expect(milestones(container)).toHaveLength(18);
+    if (card === 'proposal') expect(milestones(container)).toHaveLength(18);
     expect(screen.getByText('These figures may be out of date')).toBeVisible();
     expect(shownText(container)).toContain(
       'As of December 27, 2026, 09:15 UTC',
@@ -262,18 +279,7 @@ test('a contract whose return could not be read says why, not that it is a whole
 test('two contracts can name a project alike, and each keeps its own list', () => {
   const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
   const [contract] = trackedDistributions.ada.contracts;
-  const envelope = onchainEnvelope();
-  const { record } = detailFromEnvelope({
-    ...envelope,
-    record: {
-      ...envelope.record,
-      distribution: {
-        ...trackedDistributions.ada,
-        contracts: [contract, { ...contract, instance: 'f'.repeat(56) }],
-      },
-    },
-  })!;
-  renderUi(<ProposalOnchain record={record!} />);
+  showProposal([contract, { ...contract, instance: 'f'.repeat(56) }]);
   expect(
     screen.getAllByRole('button', { name: /^18 milestones/ }),
   ).toHaveLength(2);
@@ -304,27 +310,8 @@ test('progress that could not be counted is not the organisation’s to publish'
 });
 
 test('a page with over 25 milestones starts with its lists closed, and one opens by keyboard', () => {
-  const treasury = trackedTreasury('ada');
-  const [contract] = treasury.distribution.contracts;
-  const copies = ['A-1', 'A-2'].map((id) => ({ ...contract, id }));
-  renderUi(
-    <ActionTreasury
-      treasury={actionCards.shape.treasury.parse({
-        ...treasury,
-        distribution: { ...treasury.distribution, contracts: copies },
-        tracking: {
-          state: 'project',
-          matches: copies.map(({ id, instance }) => ({
-            instanceId: instance,
-            projectId: id,
-            vendor: null,
-          })),
-        },
-      })}
-      status="enacted"
-      groupName="Intersect"
-    />,
-  );
+  const [contract] = trackedDistributions.ada.contracts;
+  showProposal(['A-1', 'A-2'].map((id) => ({ ...contract, id })));
   const first = screen.getByRole('button', { name: '18 milestones A-1' });
   const second = screen.getByRole('button', { name: '18 milestones A-2' });
   expect(first).toHaveAttribute('aria-expanded', 'false');
@@ -378,45 +365,19 @@ test('contracts are read one by one: one unavailable, one still waiting for its 
 });
 
 test('a milestone without a label is named by its position', () => {
-  const treasury = trackedTreasury('ada');
-  const [contract] = treasury.distribution.contracts;
-  const { container } = renderUi(
-    <ActionTreasury
-      treasury={actionCards.shape.treasury.parse({
-        ...treasury,
-        distribution: {
-          ...treasury.distribution,
-          contracts: [
-            { ...contract, milestones: [{ ...er0004a[2], id: '3' }] },
-          ],
-        },
-      })}
-      status="enacted"
-      groupName="Intersect"
-    />,
-  );
+  const [contract] = trackedDistributions.ada.contracts;
+  const { container } = showProposal([
+    { ...contract, milestones: [{ ...er0004a[2], id: '3' }] },
+  ]);
   expect(milestones(container)[0]).toHaveTextContent(/^Milestone 3Cancelled/);
 });
 
 test('one unreadable milestone hides the list, not the figures beside it', () => {
-  const treasury = trackedTreasury('ada');
-  const [contract] = treasury.distribution.contracts;
-  const { container } = renderUi(
-    <ActionTreasury
-      treasury={actionCards.shape.treasury.parse({
-        ...treasury,
-        distribution: {
-          ...treasury.distribution,
-          contracts: [
-            { ...contract, milestones: [{ ...er0004a[0], txHash: 'x' }] },
-          ],
-        },
-      })}
-      status="enacted"
-      groupName="Intersect"
-    />,
-  );
-  expect(container.querySelector('ol')).toBeNull();
+  const [contract] = trackedDistributions.ada.contracts;
+  const { container } = showProposal([
+    { ...contract, milestones: [{ ...er0004a[0], txHash: 'x' }] },
+  ]);
+  expect(screen.queryByRole('button', { name: /milestone/ })).toBeNull();
   expect(container.querySelector('[data-bar-part="paid"]')).not.toBeNull();
 });
 

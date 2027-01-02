@@ -1,5 +1,6 @@
 # Project Roadmap
 
+- **The Work done tab ([spec](specs/980-work-done-tab.md), #980, in review)**: an enacted treasury withdrawal has a tab with its milestones and with the public work in the code linked to it since enactment. It has its own address and share image. The daily GitHub job now also reads issues, pull requests and releases for that code. Native review of the translations is still open. Not deployed.
 - **Capped text on governance action pages ([spec](specs/957-capped-text.md), #957, in review)**: the rationales and "What it asks for" start at a set height with a faded edge, and a button eases them open. Not deployed.
 - **Who is asking, on the voting screen ([spec](specs/956-who-is-asking.md), #956)**: the voting card shows the entity behind an action and its earlier treasury awards, with what was paid of them. Implemented for review on `dev`, not deployed. "Funded before" stays empty until reviewers link open actions to work.
 - **Comparing funded projects ([spec](specs/939-compare-projects.md), #939 to #954)**: two to four treasury projects side by side, a table of every tracked project, and the earlier treasury funding of the team behind an open request. There is no score, and paid never means delivered. The spec and its boards are ready for review, with three decisions to confirm. Nothing is built yet.

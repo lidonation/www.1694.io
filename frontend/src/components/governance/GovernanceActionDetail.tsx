@@ -13,6 +13,7 @@ import { ActionSurveys } from '@/components/surveys/ActionSurveys';
 import { useExternalLinkName } from '@/components/ui/ExternalLink';
 import { handleCopyText } from '@/lib/utils';
 import { longDateValue } from '@/lib/valueFormatters';
+import { hasWorkDone, workDonePath } from '@/lib/actionWorkTab';
 import type { GovernanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
 import { shownActionTitle } from '@/lib/governanceActionTitle';
 import { actionTypeHref } from '@/lib/governanceActionTypes';
@@ -31,7 +32,8 @@ import {
   ActionOrigin,
 } from './GovernanceActionFunding';
 import { CatalystProposalsPanel } from '@/components/catalyst/CatalystProposalsPanel';
-import { ActionIdentity, ActionAbstract } from './GovernanceActionIdentity';
+import { ActionIdentity } from './GovernanceActionIdentity';
+import { GovernanceActionTabs } from './GovernanceActionTabs';
 import { GovernanceActionSteps } from './GovernanceActionSteps';
 import { ActionPageFreshness } from './ActionPageFreshness';
 import { ActionSource } from './ActionSource';
@@ -198,6 +200,9 @@ export function GovernanceActionDetail({
             <ActionTreasury
               treasury={record.treasury}
               status={record.status}
+              workPath={
+                hasWorkDone(record) ? workDonePath(record.id) : undefined
+              }
               groupName={
                 record.origin.proposals[0]?.group.name ??
                 record.origin.mandates[0]?.group.name ??
@@ -215,7 +220,7 @@ export function GovernanceActionDetail({
               name={record.identity.entity.name}
             />
           )}
-          <ActionAbstract record={record} />
+          <GovernanceActionTabs record={record} />
         </div>
         <div
           className="lg:sticky-rail gap-space-6 flex min-w-0 flex-col"

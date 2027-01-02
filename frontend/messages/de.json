@@ -3462,7 +3462,9 @@
     "listTitle": "Governance-Aktionen",
     "actionTitle": "Governance-Aktion",
     "votesTitle": "Wer hat abgestimmt",
-    "votesBreadcrumb": "Abstimmungen"
+    "votesBreadcrumb": "Abstimmungen",
+    "workTitle": "Geleistete Arbeit",
+    "workDescription": "Was aus {title} geworden ist: die vereinbarten Meilensteine, die bisherigen Zahlungen und die öffentliche Arbeit am Code."
   },
   "governanceActionList": {
     "lead": "Jede auf Cardano eingereichte Governance-Aktion: was sie verlangt, wo sie steht, wie jedes Abstimmungsgremium gestimmt hat und welche Budgetvorschläge sie trägt.",
@@ -3748,6 +3750,67 @@
     "returnAddress": "Rückzahlungsadresse der Kaution",
     "transaction": "Transaktion ansehen",
     "unmatched": "Keinem Vertrag zugeordnet"
+  },
+  "governanceActionWork": {
+    "tabs": "Zu dieser Aktion",
+    "title": "Geleistete Arbeit",
+    "see": "Meilensteine und geleistete Arbeit ansehen",
+    "nothing": "Es sind keine Meilensteine veröffentlicht und es ist kein Code verknüpft, daher gibt es noch keine Arbeit zu zeigen.",
+    "milestones": "Meilensteine",
+    "noMilestones": "Für diese Aktion sind keine Meilensteine veröffentlicht.",
+    "agreed": "{count, plural, one {# Meilenstein wurde vereinbart.} other {# Meilensteine wurden vereinbart.}}",
+    "paid": "{count, plural, =0 {Noch keiner ist bezahlt.} one {# ist bezahlt.} other {# sind bezahlt.}}",
+    "paused": "{count, plural, one {# ist pausiert.} other {# sind pausiert.}}",
+    "part": {
+      "paid": "Bezahlt: {count, plural, one {# Meilenstein} other {# Meilensteine}}",
+      "paused": "Pausiert: {count, plural, one {# Meilenstein} other {# Meilensteine}}",
+      "unpaid": "Noch nicht bezahlt: {count, plural, one {# Meilenstein} other {# Meilensteine}}",
+      "cancelled": "Storniert: {count, plural, one {# Meilenstein} other {# Meilensteine}}"
+    },
+    "project": "Projekt",
+    "noCriteria": "Keine Kriterien veröffentlicht",
+    "payableFrom": "Kann ab dem <date></date> bezahlt werden",
+    "payableSince": "Kann seit dem <date></date> bezahlt werden",
+    "code": "Arbeit am Code",
+    "codeLead": "Commits pro Woche seit dem {date}. Aus dem Code geht nicht hervor, zu welchem Meilenstein ein Commit gehört, daher wird keiner einem Meilenstein zugerechnet.",
+    "shortened": "Es zählen nur die letzten zwei Jahre. Die Aktion wurde am {date} in Kraft gesetzt.",
+    "marked": "Wochen, in denen sich beim geöffneten Meilenstein etwas getan hat",
+    "otherWeeks": "Andere Wochen",
+    "totals": {
+      "commits": "Anzahl Commits",
+      "pullRequestsMerged": "Gemergte Pull Requests",
+      "issuesClosed": "Geschlossene Issues",
+      "issuesOpen": "Noch offene Issues",
+      "releases": "Versionen"
+    },
+    "finished": "Fertiggestellt",
+    "kind": "Art der Arbeit",
+    "kinds": {
+      "issues": "GitHub-Issues",
+      "pullRequests": "Pull Requests",
+      "releases": "Versionen"
+    },
+    "search": "Fertiggestellte Arbeit durchsuchen",
+    "found": "{count, plural, one {# Ergebnis} other {# Ergebnisse}}",
+    "noneFound": "Keine passende fertiggestellte Arbeit.",
+    "open": "Noch offen",
+    "openLead": "{count, plural, one {# offenes Issue.} other {# offene Issues, zuletzt geänderte zuerst.}}",
+    "noneOpen": "Es sind keine Issues offen.",
+    "allOpen": "Alle offenen Issues in {repository}",
+    "noCode": "Mit dieser Aktion ist noch kein Code verknüpft.",
+    "notRead": "Der verknüpfte Code wurde noch nicht von GitHub gelesen.",
+    "loading": "Arbeit am Code wird geladen…",
+    "failedTitle": "Die Arbeit am Code konnte nicht geladen werden",
+    "failed": "Fehlende Zahlen sind nicht null.",
+    "retry": "Erneut versuchen",
+    "sources": "Woher der Code stammt",
+    "readOn": "Von GitHub gelesen am {date}.",
+    "outOfDate": "Veraltet",
+    "repositoryNotRead": "Noch nicht von GitHub gelesen, daher nicht in den Zahlen enthalten.",
+    "missing": "GitHub zeigt es seit dem {date} nicht mehr. Was vorher gelesen wurde, zählt weiterhin.",
+    "suggested": "1694.io hat diese Verknüpfung vorgeschlagen. Noch niemand hat sie geprüft.",
+    "shared": "Auch andere Organisationen arbeiten daran, daher stammt diese Arbeit nicht allein von ihnen.",
+    "progress": "Das Team berichtet über seinen Fortschritt auf <link>{name}</link>."
   },
   "governanceActionStates": {
     "loading": "Governance-Aktion wird geladen…",

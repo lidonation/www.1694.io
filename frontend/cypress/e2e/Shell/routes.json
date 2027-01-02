@@ -8,6 +8,7 @@
   "analytics/voting-bodies/page.tsx",
   "cardano-governance-actions/[id]/page.tsx",
   "cardano-governance-actions/[id]/votes/page.tsx",
+  "cardano-governance-actions/[id]/work/page.tsx",
   "cardano-governance-actions/page.tsx",
   "cardano-governance-proposals/[id]/page.tsx",
   "cardano-governance-proposals/page.tsx",

@@ -182,6 +182,25 @@ export function milestoneRows(
     .sort((a, b) => a.position - b.position);
 }
 
+/** Each project that a withdrawal paid, with what its contract says about it. */
+export const matchedProjects = <
+  Contract extends { id: string; instance?: string },
+>(
+  matches: readonly {
+    instanceId?: string | null;
+    projectId?: string | null;
+  }[],
+  contracts: readonly Contract[],
+) =>
+  matches.map(({ instanceId, projectId }) => ({
+    key: `${instanceId}/${projectId}`,
+    projectId,
+    contract: contracts.find(
+      ({ id, instance }) =>
+        id === projectId && (!instance || instance === instanceId),
+    ),
+  }));
+
 /** Above this many milestones on one page, each project's list starts closed. */
 const OPEN_MILESTONES = 25;
 export const milestonesStartOpen = (

@@ -12,7 +12,7 @@ test('permanent alias redirects keep locale, votes suffix and exact query state 
   const fetchMock = vi.fn();
   vi.stubGlobal('fetch', fetchMock);
   for (const prefix of ['', '/en', '/ja'])
-    for (const suffix of ['', '/votes']) {
+    for (const suffix of ['', '/votes', '/work']) {
       const response = await proxy(
         new NextRequest(
           `http://app.test${prefix}/cardano-governance-actions/${hash}%230${suffix}?q=A%26B&page=2&body=pools`,

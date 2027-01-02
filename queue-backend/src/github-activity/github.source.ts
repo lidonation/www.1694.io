@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { outboundFetch } from '../common/http/shared/http-client';
-import { type Weeks, weekOf } from './weeks';
+import { DAY, type Weeks, weekOf } from './weeks';
 
 const API = 'https://api.github.com/graphql';
 /** GitHub's largest page. */
@@ -87,6 +87,59 @@ const activityPage = z.object({
     })
     .nullable(),
 });
+const connection = <T extends z.ZodType>(node: T) =>
+  z.object({ pageInfo, nodes: z.array(node) });
+const numbered = z.object({
+  number: z.number().int().positive(),
+  title: z.string(),
+  url: z.url().startsWith('https://github.com/'),
+  updatedAt: time,
+});
+const workPage = z.object({
+  node: z
+    .object({
+      defaultBranchRef: z
+        .object({
+          target: z.object({
+            commits: connection(z.object({ committedDate: time })),
+          }),
+        })
+        .nullish(),
+      open: connection(numbered).optional(),
+      closed: connection(numbered.extend({ closedAt: time })).optional(),
+      merged: connection(numbered.extend({ mergedAt: time })).optional(),
+      releases: connection(
+        z.object({
+          name: z.string().nullable(),
+          tagName: z.string(),
+          url: numbered.shape.url,
+          isDraft: z.boolean(),
+          publishedAt: time.nullable(),
+          updatedAt: time,
+        }),
+      ).optional(),
+    })
+    .nullable(),
+});
+const PAGE_INFO = 'pageInfo { hasNextPage endCursor }';
+const NUMBERED = 'number title url updatedAt';
+const NEWEST = 'orderBy: { field: UPDATED_AT, direction: DESC }';
+/** What is read of a repository's work, each from its own page on. */
+const WORK_CONNECTIONS = {
+  commits: (page: string, since: string) =>
+    `defaultBranchRef { target { ... on Commit { commits: history(${page}, since: ${since}) { ${PAGE_INFO} nodes { committedDate } } } } }`,
+  open: (page: string) =>
+    `open: issues(${page}, states: OPEN, ${NEWEST}) { ${PAGE_INFO} nodes { ${NUMBERED} } }`,
+  // GitHub's `since` is about the last change, and closing an issue changes it.
+  closed: (page: string, since: string) =>
+    `closed: issues(${page}, states: CLOSED, filterBy: { since: ${since} }, ${NEWEST}) { ${PAGE_INFO} nodes { ${NUMBERED} closedAt } }`,
+  merged: (page: string) =>
+    `merged: pullRequests(${page}, states: MERGED, ${NEWEST}) { ${PAGE_INFO} nodes { ${NUMBERED} mergedAt } }`,
+  releases: (page: string) =>
+    `releases: releases(${page}, orderBy: { field: CREATED_AT, direction: DESC }) { ${PAGE_INFO} nodes { name tagName url isDraft publishedAt updatedAt } }`,
+};
+type WorkConnection = keyof typeof WORK_CONNECTIONS;
+
 const answer = z.object({
   data: z.record(z.string(), z.unknown()).nullish(),
   errors: z
@@ -117,6 +170,23 @@ export type RepositoryActivity = {
   forks: number;
   weeklyCommits: number[];
   weeklyVersions: number[];
+};
+
+export type WorkItem = {
+  kind: 'issue' | 'pull_request' | 'release';
+  /** Null for a release. */
+  number: number | null;
+  title: string;
+  url: string;
+  state: 'open' | 'closed' | 'merged' | 'published';
+  updatedAt: string;
+  /** When it was closed, merged or published. */
+  finishedAt: string | null;
+};
+export type RepositoryWork = {
+  /** One number for each day (UTC), from the first day asked for to the day of the reading. */
+  dailyCommits: number[];
+  items: WorkItem[];
 };
 
 /** A tag such as `v2`, `1.4.0` or `core@1.9.0`, and not `nightly` or `latest`. */
@@ -295,6 +365,97 @@ export class GitHubSource {
         };
     }
     throw new Error('it has too many commits or tags');
+  }
+
+  /**
+   * The commits since a day (UTC), every open issue, and what was closed, merged or published
+   * since that day. Null when the repository is gone.
+   */
+  async work(
+    id: string,
+    firstDay: string,
+    now: Date,
+  ): Promise<RepositoryWork | null> {
+    const start = Date.parse(firstDay);
+    const dayOf = (at: string | Date) =>
+      Math.floor((new Date(at).valueOf() - start) / DAY);
+    const dailyCommits = Array<number>(dayOf(now) + 1).fill(0);
+    // By address: an issue that is closed while this runs is found open and closed.
+    const items = new Map<string, WorkItem>();
+    const add = (item: WorkItem) => {
+      if (!item.finishedAt || dayOf(item.finishedAt) >= 0)
+        items.set(item.url, item);
+    };
+    const since = JSON.stringify(new Date(start).toISOString());
+    let cursors = new Map<WorkConnection, string | null>(
+      Object.keys(WORK_CONNECTIONS).map((name: WorkConnection) => [name, null]),
+    );
+    for (let page = 0; page < MAX_PAGES; page++) {
+      const { node } = await this.askAll(
+        workPage,
+        `query($id: ID!) { node(id: $id) { ... on Repository { ${[...cursors]
+          .map(([name, after]) =>
+            WORK_CONNECTIONS[name](
+              `first: ${PAGE}, after: ${JSON.stringify(after)}`,
+              since,
+            ),
+          )
+          .join(' ')} } } }`,
+        { id },
+      );
+      if (!node) return null;
+      const commits = node.defaultBranchRef?.target.commits;
+      for (const { committedDate } of commits?.nodes ?? []) {
+        const day = dayOf(committedDate);
+        if (day >= 0 && day < dailyCommits.length) dailyCommits[day]++;
+      }
+      const { open, closed, merged, releases } = node;
+      for (const row of open?.nodes ?? [])
+        add({ ...row, kind: 'issue', state: 'open', finishedAt: null });
+      for (const { closedAt, ...row } of closed?.nodes ?? [])
+        add({ ...row, kind: 'issue', state: 'closed', finishedAt: closedAt });
+      for (const { mergedAt, ...row } of merged?.nodes ?? [])
+        add({
+          ...row,
+          kind: 'pull_request',
+          state: 'merged',
+          finishedAt: mergedAt,
+        });
+      for (const {
+        name,
+        tagName,
+        isDraft,
+        publishedAt,
+        ...row
+      } of releases?.nodes ?? [])
+        if (!isDraft && publishedAt)
+          add({
+            ...row,
+            kind: 'release',
+            number: null,
+            title: name?.trim() || tagName,
+            state: 'published',
+            finishedAt: publishedAt,
+          });
+
+      // Newest change first, so a page that ends before the first day is the last one needed.
+      const oldest = merged?.nodes.at(-1)?.updatedAt;
+      const pages = {
+        commits,
+        open,
+        closed,
+        merged: oldest && dayOf(oldest) < 0 ? undefined : merged,
+        releases,
+      };
+      cursors = new Map(
+        [...cursors.keys()].flatMap((name) => {
+          const next = pages[name]?.pageInfo;
+          return next?.hasNextPage ? [[name, next.endCursor] as const] : [];
+        }),
+      );
+      if (!cursors.size) return { dailyCommits, items: [...items.values()] };
+    }
+    throw new Error('it has too much work');
   }
 
   private async lookUp(

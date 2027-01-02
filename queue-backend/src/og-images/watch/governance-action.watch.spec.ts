@@ -135,6 +135,7 @@ describe('governance action watch', () => {
     expect(h.taken()).toEqual([
       `governance-action/${ID}`,
       'budget-proposal/proposal-1',
+      `governance-action-work/${ID}`,
       'funded-entity/guild',
     ]);
     expect(h.delays.get('budget-proposal')).toBe(

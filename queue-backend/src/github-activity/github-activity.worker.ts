@@ -2,10 +2,15 @@ import { InjectQueue, Processor, WorkerHost } from '@nestjs/bullmq';
 import { Logger, OnModuleInit } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { type Queue, UnrecoverableError } from 'bullmq';
+import { GatewayActions } from '../governance-core/governance/gateway-actions';
+import { workSince } from '../governance-core/treasury/action-work';
 import { WORKER_METRICS } from '../queue.constants';
 import { Queues } from '../queue.types';
 import { queueBootRun } from '../queues/boot-run';
-import { GithubActivityStore } from './github-activity.store';
+import {
+  GithubActivityStore,
+  type LinkedRepository,
+} from './github-activity.store';
 import {
   GitHubLimitReached,
   GitHubSource,
@@ -17,7 +22,10 @@ import { lastWeeks } from './weeks';
 /** Below a day, so each daily run reads everything, and a retry or a deployment only the rest. */
 const FRESH_FOR = 20 * 3_600_000;
 
-/** A year of commits and versions for the code in the registry: docs/specs/888-github-activity.md. */
+/**
+ * A year of commits and versions for the code in the registry (docs/specs/888-github-activity.md),
+ * and the work in the code behind enacted withdrawals (docs/specs/980-work-done-tab.md).
+ */
 @Processor(Queues.GITHUB_ACTIVITY, { metrics: WORKER_METRICS })
 export class GithubActivityWorker extends WorkerHost implements OnModuleInit {
   private readonly logger = new Logger(GithubActivityWorker.name);
@@ -25,6 +33,7 @@ export class GithubActivityWorker extends WorkerHost implements OnModuleInit {
   constructor(
     private readonly config: ConfigService,
     private readonly store: GithubActivityStore,
+    private readonly gateway: GatewayActions,
     @InjectQueue(Queues.GITHUB_ACTIVITY) private readonly queue: Queue,
   ) {
     super();
@@ -41,7 +50,7 @@ export class GithubActivityWorker extends WorkerHost implements OnModuleInit {
 
   async process() {
     const startedAt = new Date();
-    const counts = { read: 0, missing: 0 };
+    const counts = { read: 0, missing: 0, work: 0 };
     const failed: string[] = [];
     try {
       const token = this.config.get<string>('GITHUB_PUBLIC_READ_TOKEN')?.trim();
@@ -49,6 +58,8 @@ export class GithubActivityWorker extends WorkerHost implements OnModuleInit {
       const github = new GitHubSource(token);
       await this.findRepositories(github, startedAt, failed);
       counts.missing = await this.findMoved(github, startedAt, failed);
+      // First, because the year of activity can use up what GitHub's limit leaves.
+      await this.readWork(github, startedAt, failed, counts);
       const weeks = lastWeeks(startedAt);
       const due = await this.store.due(
         new Date(startedAt.valueOf() - FRESH_FOR),
@@ -66,7 +77,7 @@ export class GithubActivityWorker extends WorkerHost implements OnModuleInit {
     } catch (error) {
       if (error instanceof GitHubLimitReached) {
         this.logger.warn(
-          `GitHub's request limit is reached after ${counts.read} repositories. The next run reads the rest` +
+          `GitHub's request limit is reached after the activity of ${counts.read} repositories and the work of ${counts.work}. The next run reads the rest` +
             (failed.length ? `. Failed before that: ${failed.join('; ')}` : ''),
         );
         return { ...counts, stopped: 'limit' };
@@ -178,6 +189,74 @@ export class GithubActivityWorker extends WorkerHost implements OnModuleInit {
       } else failed.push(`${id}: no usable answer`);
     }
     return missing;
+  }
+
+  /** Reads issues, pull requests and releases, only for code linked by name to an enacted withdrawal. */
+  private async readWork(
+    github: GitHubSource,
+    startedAt: Date,
+    failed: string[],
+    counts: { work: number },
+  ) {
+    const network = this.config.get<string>('CARDANO_NETWORK');
+    if (!network) return;
+    const due = await this.attempt('finding funded code', failed, async () => {
+      await this.store.removeUnlinkedWork(network);
+      return this.dueWork(
+        await this.store.linkedRepositories(network),
+        startedAt,
+      );
+    });
+    for (const { id, name, since } of due ?? [])
+      await this.attempt(
+        `issues and pull requests of ${name}`,
+        failed,
+        async () => {
+          const work = await github.work(id, since, startedAt);
+          if (work) {
+            await this.store.saveWork(id, work, since, startedAt);
+            counts.work++;
+          } else await this.store.markMissing(id, startedAt);
+        },
+      );
+  }
+
+  /** The linked repositories to read, the oldest reading first, each from its earliest enactment on. */
+  private async dueWork(linked: LinkedRepository[], now: Date) {
+    if (!linked.length) return [];
+    const actions = await this.gateway.byIds(
+      linked.map(({ actionRef }) => actionRef),
+    );
+    const enactedIn = new Map(
+      [...actions].flatMap(([ref, { governance_type, enacted_epoch }]) =>
+        governance_type === 'treasury_withdrawals' && enacted_epoch !== null
+          ? [[ref, enacted_epoch] as const]
+          : [],
+      ),
+    );
+    const bounds = await this.gateway.epochBounds([
+      ...new Set(enactedIn.values()),
+    ]);
+    const found = new Map<string, LinkedRepository & { since: string }>();
+    for (const repository of linked) {
+      const epoch = enactedIn.get(repository.actionRef);
+      if (epoch === undefined) continue;
+      const start = bounds.get(epoch)?.start;
+      if (!start) throw new Error(`the chain gave no date for epoch ${epoch}`);
+      const since = workSince(new Date(start), now);
+      const earlier = found.get(repository.id);
+      if (!earlier || since < earlier.since)
+        found.set(repository.id, { ...repository, since });
+    }
+    const readAt = (repository: LinkedRepository) =>
+      repository.readAt?.valueOf() ?? 0;
+    return [...found.values()]
+      .filter(
+        (repository) =>
+          readAt(repository) < now.valueOf() - FRESH_FOR ||
+          repository.firstDay > repository.since,
+      )
+      .sort((a, b) => readAt(a) - readAt(b));
   }
 
   /** One reading or save that fails must not stop the others, unless nothing more can be read at all. */

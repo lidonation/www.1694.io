@@ -4038,7 +4038,9 @@
     "listTitle": "Governance actions",
     "actionTitle": "Governance action",
     "votesTitle": "Who voted",
-    "votesBreadcrumb": "Votes"
+    "votesBreadcrumb": "Votes",
+    "workTitle": "Work done",
+    "workDescription": "What came of {title}: the milestones that were agreed, what has been paid, and the public work in the code."
   },
   "governanceActionList": {
     "lead": "Every governance action submitted on Cardano: what it asks for, where it stands, how each voting body voted, and the budget proposals it carries.",
@@ -4447,6 +4449,67 @@
     "returnAddress": "Deposit return address",
     "transaction": "View transaction",
     "unmatched": "Not in a matched contract"
+  },
+  "governanceActionWork": {
+    "tabs": "About this action",
+    "title": "Work done",
+    "see": "See the milestones and the work done",
+    "nothing": "No milestones are published and no code is linked, so there is no work to show yet.",
+    "milestones": "Milestones",
+    "noMilestones": "No milestones are published for this action.",
+    "agreed": "{count, plural, one {# milestone was agreed.} other {# milestones were agreed.}}",
+    "paid": "{count, plural, =0 {None is paid yet.} one {# is paid.} other {# are paid.}}",
+    "paused": "{count, plural, one {# is paused.} other {# are paused.}}",
+    "part": {
+      "paid": "Paid: {count, plural, one {# milestone} other {# milestones}}",
+      "paused": "Paused: {count, plural, one {# milestone} other {# milestones}}",
+      "unpaid": "Not yet paid: {count, plural, one {# milestone} other {# milestones}}",
+      "cancelled": "Cancelled: {count, plural, one {# milestone} other {# milestones}}"
+    },
+    "project": "Project",
+    "noCriteria": "No criteria are published",
+    "payableFrom": "Can be paid from <date></date>",
+    "payableSince": "Can be paid since <date></date>",
+    "code": "Work in the code",
+    "codeLead": "Commits each week since {date}. The code does not say which milestone a commit belongs to, so none is counted under one.",
+    "shortened": "Only the last two years are counted. The action was enacted on {date}.",
+    "marked": "Weeks in which something happened to the open milestone",
+    "otherWeeks": "Other weeks",
+    "totals": {
+      "commits": "Commits",
+      "pullRequestsMerged": "Pull requests merged",
+      "issuesClosed": "Issues closed",
+      "issuesOpen": "Issues still open",
+      "releases": "Releases"
+    },
+    "finished": "Finished",
+    "kind": "Kind of work",
+    "kinds": {
+      "issues": "Issues",
+      "pullRequests": "Pull requests",
+      "releases": "Releases"
+    },
+    "search": "Search finished work",
+    "found": "{count, plural, one {# result} other {# results}}",
+    "noneFound": "No finished work matches.",
+    "open": "Still open",
+    "openLead": "{count, plural, one {# open issue.} other {# open issues, latest change first.}}",
+    "noneOpen": "No issues are open.",
+    "allOpen": "All open issues in {repository}",
+    "noCode": "No code is linked to this action yet.",
+    "notRead": "The linked code has not been read from GitHub yet.",
+    "loading": "Loading the work in the code…",
+    "failedTitle": "The work in the code could not be loaded",
+    "failed": "Missing figures are not zero.",
+    "retry": "Try again",
+    "sources": "Where the code comes from",
+    "readOn": "Read from GitHub on {date}.",
+    "outOfDate": "Out of date",
+    "repositoryNotRead": "Not read from GitHub yet, so it is not in the figures.",
+    "missing": "GitHub has not shown it since {date}. What was read before is still counted.",
+    "suggested": "1694.io suggested this link. Nobody has checked it yet.",
+    "shared": "Other organisations work on it too, so this work is not all theirs.",
+    "progress": "The team reports its own progress on <link>{name}</link>."
   },
   "governanceActionStates": {
     "loading": "Loading the governance action…",

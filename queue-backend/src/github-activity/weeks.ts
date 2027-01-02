@@ -1,4 +1,4 @@
-const DAY = 86_400_000;
+export const DAY = 86_400_000;
 const WEEK = 7 * DAY;
 
 export type Weeks = { first: Date; count: number };

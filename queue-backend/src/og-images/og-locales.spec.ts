@@ -12,6 +12,7 @@ import {
 import { renderDRep } from './types/drep';
 import { fundedEntityOg, renderFundedEntity } from './types/funded-entity';
 import { renderGovernanceAction } from './types/governance-action';
+import { renderGovernanceActionWork } from './types/governance-action-work';
 import { renderNote } from './types/note';
 import { renderSection, sectionOg } from './types/section';
 import { renderSurvey } from './types/survey';
@@ -107,6 +108,15 @@ function cards(locale: OgLocale) {
         locale,
       ),
     ]),
+    renderGovernanceActionWork(
+      {
+        title: null,
+        epoch: 634,
+        milestones: { paid: 3, paused: 1, total: 9 },
+        code: { commits: 968, pullRequests: 412, issues: 1297 },
+      },
+      locale,
+    ),
     ...(['treasury', 'reserves'] as const).flatMap((pot) =>
       (['transfer', 'round', 'presale'] as const).map((name) =>
         renderMirWithdrawal(

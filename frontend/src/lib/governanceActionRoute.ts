@@ -68,11 +68,15 @@ export async function governanceActionRouteResponse(
     return failure(url, locale, 404, head, input);
   }
   const id = canonicalGovernanceActionId(input);
-  if (!id || parts.length > 3 || (parts.length === 3 && parts[2] !== 'votes'))
+  if (
+    !id ||
+    parts.length > 3 ||
+    (parts.length === 3 && !['votes', 'work'].includes(parts[2]))
+  )
     return failure(url, locale, 404, head, input);
   if (parts[1] !== id) {
     const destination = new URL(url);
-    destination.pathname = `${isLocale(url.pathname.split('/')[1]) ? `/${locale}` : ''}${governanceActionPath}/${id}${parts[2] ? '/votes' : ''}`;
+    destination.pathname = `${isLocale(url.pathname.split('/')[1]) ? `/${locale}` : ''}${governanceActionPath}/${id}${parts[2] ? `/${parts[2]}` : ''}`;
     return new Response(null, {
       status: 308,
       headers: {

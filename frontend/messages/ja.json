@@ -3462,7 +3462,9 @@
     "listTitle": "ガバナンスアクション",
     "actionTitle": "ガバナンスアクション",
     "votesTitle": "投票者",
-    "votesBreadcrumb": "投票"
+    "votesBreadcrumb": "投票",
+    "workTitle": "実施された作業",
+    "workDescription": "{title}のその後：合意されたマイルストーン、これまでの支払い、コードでの公開された作業。"
   },
   "governanceActionList": {
     "lead": "Cardano に提出されたすべてのガバナンスアクションです。何を求め、どの段階にあり、各投票主体がどう投票し、どの予算提案を伴うかを示します。",
@@ -3748,6 +3750,67 @@
     "returnAddress": "デポジットの返還先アドレス",
     "transaction": "トランザクションを見る",
     "unmatched": "対応する契約なし"
+  },
+  "governanceActionWork": {
+    "tabs": "このアクションについて",
+    "title": "実施された作業",
+    "see": "マイルストーンと実施された作業を見る",
+    "nothing": "公開されたマイルストーンも、リンクされたコードもないため、表示できる作業はまだありません。",
+    "milestones": "マイルストーン",
+    "noMilestones": "このアクションのマイルストーンは公開されていません。",
+    "agreed": "{count, plural, other {#件のマイルストーンが合意されました。}}",
+    "paid": "{count, plural, =0 {支払い済みはまだありません。} other {#件が支払い済みです。}}",
+    "paused": "{count, plural, other {#件が一時停止中です。}}",
+    "part": {
+      "paid": "支払い済み：{count, plural, other {#件のマイルストーン}}",
+      "paused": "一時停止：{count, plural, other {#件のマイルストーン}}",
+      "unpaid": "未払い：{count, plural, other {#件のマイルストーン}}",
+      "cancelled": "キャンセル：{count, plural, other {#件のマイルストーン}}"
+    },
+    "project": "プロジェクト",
+    "noCriteria": "基準は公開されていません",
+    "payableFrom": "<date></date> から支払い可能",
+    "payableSince": "<date></date> から支払い可能になっています",
+    "code": "コードでの作業",
+    "codeLead": "{date}以降の週ごとのコミット数です。コミットがどのマイルストーンのものかはコードからは分からないため、どのマイルストーンにも数えていません。",
+    "shortened": "直近2年分のみを数えています。アクションは{date}に施行されました。",
+    "marked": "開いているマイルストーンに動きがあった週",
+    "otherWeeks": "その他の週",
+    "totals": {
+      "commits": "コミット",
+      "pullRequestsMerged": "マージされたプルリクエスト",
+      "issuesClosed": "クローズされたイシュー",
+      "issuesOpen": "未解決のイシュー",
+      "releases": "リリース"
+    },
+    "finished": "完了",
+    "kind": "作業の種類",
+    "kinds": {
+      "issues": "イシュー",
+      "pullRequests": "プルリクエスト",
+      "releases": "リリース"
+    },
+    "search": "完了した作業を検索",
+    "found": "{count, plural, other {#件の結果}}",
+    "noneFound": "一致する完了した作業はありません。",
+    "open": "未完了",
+    "openLead": "{count, plural, other {未解決のイシューは#件です（更新が新しい順）。}}",
+    "noneOpen": "未解決のイシューはありません。",
+    "allOpen": "{repository}の未解決のイシューをすべて見る",
+    "noCode": "このアクションにリンクされたコードはまだありません。",
+    "notRead": "リンクされたコードは、まだGitHubから読み込まれていません。",
+    "loading": "コードでの作業を読み込み中…",
+    "failedTitle": "コードでの作業を読み込めませんでした",
+    "failed": "表示されていない数値はゼロという意味ではありません。",
+    "retry": "再試行",
+    "sources": "コードの出典",
+    "readOn": "{date}にGitHubから読み込みました。",
+    "outOfDate": "最新ではありません",
+    "repositoryNotRead": "まだGitHubから読み込まれていないため、数値に含まれていません。",
+    "missing": "{date}以降、GitHubに表示されていません。それ以前に読み込んだ分は引き続き数えています。",
+    "suggested": "このリンクは1694.ioが提案したものです。まだ誰も確認していません。",
+    "shared": "ほかの組織も作業しているため、すべてがこの組織の作業ではありません。",
+    "progress": "チームは<link>{name}</link>で自ら進捗を報告しています。"
   },
   "governanceActionStates": {
     "loading": "ガバナンスアクションを読み込み中…",

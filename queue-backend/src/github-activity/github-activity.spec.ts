@@ -13,6 +13,7 @@ import {
   it,
   vi,
 } from 'vitest';
+import type { GatewayActions } from '../governance-core/governance/gateway-actions';
 import { FundingGroups1796175000000 } from '../../../backend/src/migrations/1796175000000-FundingGroups';
 import { EntityRegistry1796400000000 } from '../../../backend/src/migrations/1796400000000-EntityRegistry';
 import { EntityReviewAudit1796421000000 } from '../../../backend/src/migrations/1796421000000-EntityReviewAudit';
@@ -22,6 +23,7 @@ import { EntityMerges1796425500000 } from '../../../backend/src/migrations/17964
 import { EntityWorkRecords1798452000000 } from '../../../backend/src/migrations/1798452000000-EntityWorkRecords';
 import { GithubRepositories1798509600000 } from '../../../backend/src/migrations/1798509600000-GithubRepositories';
 import { RepositoryReach1798800000000 } from '../../../backend/src/migrations/1798800000000-RepositoryReach';
+import { GithubRepositoryWork1798848000000 } from '../../../backend/src/migrations/1798848000000-GithubRepositoryWork';
 import { GithubActivityStore, type WorkItem } from './github-activity.store';
 import { GithubActivityWorker } from './github-activity.worker';
 import { GitHubSource, isVersion } from './github.source';
@@ -33,6 +35,14 @@ const now = new Date('2026-12-29T04:20:00Z');
 const later = (hours: number) => new Date(now.valueOf() + hours * 3_600_000);
 
 type Tag = { name: string; tagged?: string; committed?: string };
+type Work = {
+  number?: number;
+  state: 'open' | 'closed' | 'merged' | 'published' | 'draft';
+  title?: string;
+  /** When it was closed, merged or published. */
+  at?: string;
+  updated?: string;
+};
 type Fixture = {
   id: string;
   name: string;
@@ -44,6 +54,7 @@ type Fixture = {
   authors?: (string | number | null)[];
   forks?: number;
   tags: Tag[];
+  work: Work[];
   /** Names it had before; GitHub sends them on. */
   formerly?: string[];
   description?: string;
@@ -53,6 +64,7 @@ const repo = (id: string, name: string, more: Partial<Fixture> = {}) => ({
   name,
   commits: ['2026-12-28T10:00:00Z'],
   tags: [],
+  work: [],
   ...more,
 });
 
@@ -90,6 +102,60 @@ const notFound = (path: string) => ({
   path: [path],
   message: 'Could not resolve it.',
 });
+/** The connections of a repository that the query asks for, from the cursor it gives. */
+const workPage = (found: Fixture, query: string) => {
+  const rows: Record<string, unknown[]> = {
+    commits: found.commits
+      .filter((at) => at >= /since: "(.*?)"/.exec(query)?.[1])
+      .map((committedDate) => ({ committedDate })),
+    ...Object.fromEntries(
+      (['open', 'closed', 'merged', 'releases'] as const).map((name) => [
+        name,
+        found.work
+          .filter(({ state }) =>
+            name === 'releases'
+              ? state === 'published' || state === 'draft'
+              : state === name,
+          )
+          .map(({ number, state, title = `Item ${number}`, at, updated }) =>
+            name === 'releases'
+              ? {
+                  name: title,
+                  tagName: 'v1',
+                  url: `https://github.com/${found.name}/releases/tag/${title || 'v1'}`,
+                  isDraft: state === 'draft',
+                  publishedAt: at ?? null,
+                  updatedAt: updated ?? at ?? '2026-12-01T00:00:00Z',
+                }
+              : {
+                  number,
+                  title,
+                  url: `https://github.com/${found.name}/${name === 'merged' ? 'pull' : 'issues'}/${number}`,
+                  updatedAt: updated ?? at,
+                  ...(name === 'closed' ? { closedAt: at } : {}),
+                  ...(name === 'merged' ? { mergedAt: at } : {}),
+                },
+          )
+          .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
+      ]),
+    ),
+  };
+  const page = (name: string) => {
+    const asked = new RegExp(
+      `${name}: \\w+\\(first: 100, after: (?:null|"(\\d+)")`,
+    ).exec(query);
+    return asked ? { [name]: pageOf(rows[name], asked[1] ?? null) } : {};
+  };
+  return {
+    ...(query.includes('commits: history(') && found.commits.length
+      ? { defaultBranchRef: { target: page('commits') } }
+      : { defaultBranchRef: null }),
+    ...page('open'),
+    ...page('closed'),
+    ...page('merged'),
+    ...page('releases'),
+  };
+};
 const refused = (status: number, headers = {}, message = 'No') =>
   Response.json({ message }, { status, headers });
 
@@ -115,11 +181,15 @@ const fetchMock = vi.fn((_address: string, options: RequestInit) => {
       }),
     );
   }
-  if (query.includes('history(')) {
+  if (/history\(|issues\(|pullRequests\(|releases\(/.test(query)) {
     const found = there.find(({ id }) => id === variables.id);
     if (!found)
       return Promise.resolve(
         Response.json({ data: { node: null }, errors: [notFound('node')] }),
+      );
+    if (!variables.since)
+      return Promise.resolve(
+        Response.json({ data: { node: workPage(found, query) } }),
       );
     const since = found.commits
       .map((committedDate, i) => ({
@@ -193,7 +263,7 @@ const activityReads = () =>
           variables: { id: string };
         },
     )
-    .filter(({ query }) => query.includes('history('))
+    .filter(({ query }) => query.includes('primaryLanguage'))
     .map(({ variables }) => variables.id);
 
 const logged = { error: vi.fn(), warn: vi.fn() };
@@ -216,10 +286,19 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+/** The chain, by `hash#index`: what an action is, and the epoch it was enacted in. */
+const gateway = {
+  byIds: vi.fn<GatewayActions['byIds']>(),
+  epochBounds: vi.fn<GatewayActions['epochBounds']>(),
+};
 const worker = (store: object, value: string | null = token) =>
   new GithubActivityWorker(
-    new ConfigService({ GITHUB_PUBLIC_READ_TOKEN: value }),
+    new ConfigService({
+      GITHUB_PUBLIC_READ_TOKEN: value,
+      CARDANO_NETWORK: 'mainnet',
+    }),
     store as GithubActivityStore,
+    gateway as unknown as GatewayActions,
     {} as never,
   );
 
@@ -342,6 +421,111 @@ describe('reading a repository', () => {
   });
 });
 
+describe('reading the work in a repository', () => {
+  const since = '2026-12-09';
+  const read = () => new GitHubSource(token).work('R_1', since, now);
+
+  it('counts commits by day, from the first day to today', async () => {
+    github = [
+      repo('R_1', 'io/leios', {
+        commits: [
+          '2026-12-29T04:00:00Z',
+          '2026-12-10T23:59:59Z',
+          // Not in date order, as after a merge.
+          '2026-12-28T23:00:00-02:00',
+          '2026-12-09T00:00:00Z',
+          '2026-12-08T23:59:59Z',
+        ],
+      }),
+    ];
+    const { dailyCommits } = await read();
+    expect(dailyCommits).toHaveLength(21);
+    expect(dailyCommits.slice(0, 3)).toEqual([1, 1, 0]);
+    expect(dailyCommits.slice(-2)).toEqual([0, 2]);
+  });
+
+  it('reads every open issue, and what was finished since the first day', async () => {
+    github = [
+      repo('R_1', 'io/leios', {
+        work: [
+          { number: 1, state: 'open', updated: '2019-01-01T00:00:00Z' },
+          { number: 2, state: 'open', updated: '2026-12-20T00:00:00Z' },
+          { number: 3, state: 'open', updated: '2026-12-21T00:00:00Z' },
+          { number: 4, state: 'closed', at: '2026-12-09T00:00:00Z' },
+          // Closed before, and commented on since.
+          {
+            number: 5,
+            state: 'closed',
+            at: '2026-12-08T23:59:59Z',
+            updated: '2026-12-22T00:00:00Z',
+          },
+          { number: 6, state: 'merged', at: '2026-12-10T00:00:00Z' },
+          { state: 'published', title: 'v2', at: '2026-12-11T00:00:00Z' },
+          { state: 'published', title: '', at: '2026-12-12T00:00:00Z' },
+          { state: 'published', title: 'v0', at: '2025-12-11T00:00:00Z' },
+          { state: 'draft', title: 'v3' },
+        ],
+      }),
+    ];
+    const { items } = await read();
+    expect(
+      items
+        .map(({ kind, number, title, state }) =>
+          [kind, number ?? title, state].join(' '),
+        )
+        .sort(),
+    ).toEqual([
+      'issue 1 open',
+      'issue 2 open',
+      'issue 3 open',
+      'issue 4 closed',
+      'pull_request 6 merged',
+      // A release without a name goes by its tag.
+      'release v1 published',
+      'release v2 published',
+    ]);
+    expect(items.find(({ number }) => number === 4)).toEqual({
+      kind: 'issue',
+      number: 4,
+      title: 'Item 4',
+      url: 'https://github.com/io/leios/issues/4',
+      state: 'closed',
+      updatedAt: '2026-12-09T00:00:00Z',
+      finishedAt: '2026-12-09T00:00:00Z',
+    });
+  });
+
+  it('stops at pull requests that have not changed since the first day', async () => {
+    github = [
+      repo('R_1', 'io/leios', {
+        work: [1, 2, 3, 4, 5, 6].map((number) => ({
+          number,
+          state: 'merged',
+          at: `2026-1${number > 4 ? 2 : 1}-1${number}T00:00:00Z`,
+        })),
+      }),
+    ];
+    expect((await read()).items).toHaveLength(2);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('reads an empty repository as one without work, and a deleted one as gone', async () => {
+    github = [repo('R_1', 'io/new', { commits: [] })];
+    const { dailyCommits, items } = await read();
+    expect([dailyCommits.some(Boolean), items]).toEqual([false, []]);
+    github = [];
+    expect(await read()).toBeNull();
+  });
+
+  it('never asks for who wrote, closed or merged something', async () => {
+    github = [repo('R_1', 'io/leios')];
+    await read();
+    expect(fetchMock.mock.calls[0][1].body).not.toMatch(
+      /author|committer|email|user|login|actor|(closed|merged)By/i,
+    );
+  });
+});
+
 it('logs what else ends a run', async () => {
   const workItems = () => Promise.reject(new Error('No database'));
   await expect(worker({ workItems }).process()).rejects.toThrow('No database');
@@ -383,6 +567,7 @@ describe('a run that cannot use its token', () => {
 it('queues one shared run at boot', async () => {
   const add = vi.fn();
   await new GithubActivityWorker(
+    {} as never,
     {} as never,
     {} as never,
     { add } as never,
@@ -472,6 +657,7 @@ describe.skipIf(!url)('the daily GitHub reading (#888, Postgres)', () => {
     await own.up(r);
     await own.down(r);
     await own.up(r);
+    await new GithubRepositoryWork1798848000000().up(r);
     await r.query(
       `WITH new AS (INSERT INTO entities(id,slug,kind)
          VALUES('ent_a','a','company'),('ent_b','b','company') RETURNING id,slug)
@@ -503,7 +689,7 @@ describe.skipIf(!url)('the daily GitHub reading (#888, Postgres)', () => {
     await hold('ent_a', 'github_repository', 'someone/forked');
     await hold('ent_b', 'github_repository', 'pragma-org/amaru');
     await hold('ent_b', 'github_repository', 'txpipe/tests');
-    expect(await run()).toEqual({ read: 4, missing: 0 });
+    expect(await run()).toEqual({ read: 4, missing: 0, work: 0 });
     expect(await held()).toEqual([
       'ent_a TxPipe/dolos',
       'ent_a TxPipe/oura',
@@ -611,7 +797,7 @@ describe.skipIf(!url)('the daily GitHub reading (#888, Postgres)', () => {
     await run();
     github[0] = { ...github[0], gone: true };
     logged.warn.mockClear();
-    expect(await run(later(24))).toEqual({ read: 1, missing: 1 });
+    expect(await run(later(24))).toEqual({ read: 1, missing: 1, work: 0 });
     // A name in the catalogue that GitHub does not know.
     expect(logged.warn).toHaveBeenCalledExactlyOnceWith(
       expect.stringContaining('nothing public under never/existed.'),
@@ -662,7 +848,7 @@ describe.skipIf(!url)('the daily GitHub reading (#888, Postgres)', () => {
 
     intercept = () => undefined;
     fetchMock.mockClear();
-    expect(await run(later(25))).toEqual({ read: 1, missing: 0 });
+    expect(await run(later(25))).toEqual({ read: 1, missing: 0, work: 0 });
     expect(activityReads()).toEqual(['R_1']);
   });
 
@@ -740,14 +926,19 @@ describe.skipIf(!url)('the daily GitHub reading (#888, Postgres)', () => {
       github = [1, 2, 3].map((n) => repo(`R_${n}`, `txpipe/r${n}`));
       await hold('ent_a', 'github_organisation', 'txpipe');
       intercept = (_query, { id }) => (id === 'R_2' ? limit() : undefined);
-      expect(await run()).toEqual({ read: 1, missing: 0, stopped: 'limit' });
+      expect(await run()).toEqual({
+        read: 1,
+        missing: 0,
+        work: 0,
+        stopped: 'limit',
+      });
       expect(activityReads()).toEqual(['R_1', 'R_2']);
       expect(logged.warn).toHaveBeenCalledOnce();
       expect(logged.error).not.toHaveBeenCalled();
 
       intercept = () => undefined;
       fetchMock.mockClear();
-      expect(await run(later(24))).toEqual({ read: 3, missing: 0 });
+      expect(await run(later(24))).toEqual({ read: 3, missing: 0, work: 0 });
       expect(activityReads()).toEqual(['R_2', 'R_3', 'R_1']);
     },
   );
@@ -805,5 +996,182 @@ describe.skipIf(!url)('the daily GitHub reading (#888, Postgres)', () => {
       `UPDATE entity_work_items SET entity_id='ent_b' WHERE entity_id='ent_a'`,
     );
     expect(await held()).toEqual(['ent_b txpipe/dolos']);
+  });
+
+  describe('the work behind an enacted withdrawal (#980)', () => {
+    const action = (letter: string) => `${letter.repeat(64)}#0`;
+    const link = (ref: string, awardId: string, kind = 'github_repository') =>
+      db.query(
+        `INSERT INTO entity_work_links(entity_id,kind,ref,network,award_source,award_id,status,basis,recorded_on,evidence)
+         VALUES('ent_a',$1,$2,'mainnet','cardano_treasury',$3,'suggested','public_record','2026-12-29','Its document')`,
+        [kind, ref, awardId],
+      );
+    const work = (id = 'R_1') =>
+      db.query<{ read_at: Date; first_day: string; items: string[] | null }[]>(
+        `SELECT read_at,first_day::text,cardinality(daily_commits) AS days,
+           (SELECT array_agg(title ORDER BY title) FROM github_work_items i WHERE i.repository_id=w.repository_id) AS items
+         FROM github_repository_work w WHERE repository_id=$1`,
+        [id],
+      );
+    /** Repositories whose issues were asked for. */
+    const workReads = () =>
+      fetchMock.mock.calls
+        .map(([, { body }]) => body as string)
+        .filter((body) => body.includes('issues('))
+        .map(
+          (body) =>
+            (JSON.parse(body) as { variables: { id: string } }).variables.id,
+        );
+
+    beforeEach(async () => {
+      github = [
+        repo('R_1', 'io/leios', {
+          work: [{ number: 1, state: 'open', updated: '2026-12-20T00:00:00Z' }],
+        }),
+        repo('R_2', 'io/node'),
+      ];
+      await hold('ent_a', 'github_organisation', 'io');
+      await hold('ent_a', 'github_repository', 'io/leios');
+      const known = {
+        [action('a')]: {
+          governance_type: 'treasury_withdrawals',
+          enacted_epoch: 600,
+        },
+        [action('b')]: {
+          governance_type: 'treasury_withdrawals',
+          enacted_epoch: 500,
+        },
+        [action('c')]: {
+          governance_type: 'treasury_withdrawals',
+          enacted_epoch: null,
+        },
+        [action('d')]: {
+          governance_type: 'hard_fork_initiation',
+          enacted_epoch: 600,
+        },
+      };
+      gateway.byIds.mockImplementation((refs) =>
+        Promise.resolve(
+          new Map(
+            refs.flatMap((ref) =>
+              known[ref] ? [[ref, known[ref] as never] as const] : [],
+            ),
+          ),
+        ),
+      );
+      gateway.epochBounds.mockResolvedValue(
+        new Map([
+          [600, { start: '2026-12-09T21:44:51Z', end: '' }],
+          [500, { start: '2024-03-01T21:44:51Z', end: '' }],
+        ]),
+      );
+    });
+
+    it('reads a repository linked by name to one, and no other', async () => {
+      await link('io/leios', action('a'));
+      await link('io', action('a'), 'github_organisation');
+      expect(await run()).toEqual({ read: 2, missing: 0, work: 1 });
+      expect(workReads()).toEqual(['R_1']);
+      expect(await work()).toEqual([
+        { read_at: now, first_day: '2026-12-09', days: 21, items: ['Item 1'] },
+      ]);
+    });
+
+    it('says how much was read when the limit ends the run here', async () => {
+      await hold('ent_a', 'github_repository', 'io/node');
+      await link('io/leios', action('a'));
+      await link('io/node', action('a'));
+      intercept = (query, { id }) =>
+        query.includes('issues(') && id === 'R_2' ? refused(429) : undefined;
+      expect(await run()).toEqual({
+        read: 0,
+        missing: 0,
+        work: 1,
+        stopped: 'limit',
+      });
+      expect(logged.warn).toHaveBeenCalledExactlyOnceWith(
+        expect.stringContaining(
+          'the activity of 0 repositories and the work of 1',
+        ),
+      );
+    });
+
+    it.each([
+      ['is still open', 'c'],
+      ['is not a withdrawal', 'd'],
+      ['the chain does not know', 'e'],
+    ])('reads nothing for an action that %s', async (_name, letter) => {
+      await link('io/leios', action(letter));
+      await run();
+      expect(workReads()).toEqual([]);
+    });
+
+    it('goes back to the earliest action, and two years at most', async () => {
+      await link('io/leios', action('a'));
+      await run();
+      await link('io/leios', action('b'));
+      // Read an hour ago, but not far enough back for the second action.
+      await run(later(1));
+      expect(await work()).toMatchObject([
+        { read_at: later(1), first_day: '2024-12-29' },
+      ]);
+      fetchMock.mockClear();
+      await run(later(2));
+      expect(workReads()).toEqual([]);
+    });
+
+    it('replaces what it read before, and keeps it when a reading fails', async () => {
+      await link('io/leios', action('a'));
+      await run();
+      intercept = (query) =>
+        query.includes('issues(') ? refused(502) : undefined;
+      await expect(run(later(24))).rejects.toThrow(
+        'issues and pull requests of io/leios: GitHub answered 502',
+      );
+      expect(await work()).toMatchObject([{ read_at: now, items: ['Item 1'] }]);
+      // The year of activity does not depend on it.
+      expect(await saved('R_1')).toMatchObject({ read_at: later(24) });
+
+      intercept = () => undefined;
+      github[0].work = [
+        { number: 2, state: 'merged', at: '2026-12-30T01:00:00Z' },
+      ];
+      await run(later(48));
+      expect(await work()).toMatchObject([
+        { read_at: later(48), items: ['Item 2'] },
+      ]);
+    });
+
+    it('keeps the last copy when the chain cannot be read, and reads the activity', async () => {
+      await link('io/leios', action('a'));
+      await run();
+      gateway.byIds.mockRejectedValueOnce(new Error('No gateway'));
+      await expect(run(later(24))).rejects.toThrow('No gateway');
+      gateway.epochBounds.mockResolvedValueOnce(new Map());
+      await expect(run(later(48))).rejects.toThrow('no date for epoch 600');
+      expect(await work()).toMatchObject([{ read_at: now }]);
+      expect(await saved('R_1')).toMatchObject({ read_at: later(48) });
+    });
+
+    it('never lets an older run replace a newer one', async () => {
+      await link('io/leios', action('a'));
+      await run(later(24));
+      const newer = await work();
+      await store.saveWork(
+        'R_1',
+        { dailyCommits: [9], items: [] },
+        '2026-12-09',
+        now,
+      );
+      expect(await work()).toEqual(newer);
+    });
+
+    it('forgets the work when the link is removed', async () => {
+      await link('io/leios', action('a'));
+      await run();
+      await db.query('DELETE FROM entity_work_links');
+      await run(later(1));
+      expect(await work()).toEqual([]);
+    });
   });
 });

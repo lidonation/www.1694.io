@@ -57,6 +57,8 @@ export const groups: Record<string, Record<string, Listing>> = {
     github_repositories: { title: 'name', description: 'A year of commits and versions, the contributors and the forks of each repository, read from GitHub every day. An edit is undone by the next reading.' },
     repository_usage: { title: 'repository_id', description: "How many packages each repository publishes, and when we last read from ecosyste.ms who uses them." },
     repository_dependents: { title: 'name', description: 'Public repositories that use those packages. An edit is undone by the next reading.' },
+    github_repository_work: { title: 'repository_id', description: 'Commits of each day for the repositories linked to an enacted treasury withdrawal, read from GitHub every day. An edit is undone by the next reading.' },
+    github_work_items: { title: 'title', description: 'Issues, merged pull requests and releases of those repositories. An edit is undone by the next reading.' },
     app_leaderboard_snapshots: { title: 'generated_on', description: 'Each dated set of 30-day and 365-day figures read from the cardano.org leaderboard.' },
     app_leaderboard_figures: { title: 'name', description: 'Transactions and rank of each app in those figures. An edit to the latest set is undone by the next reading.' },
     catalyst_proposals: { title: 'title', description: 'Every Project Catalyst proposal linked to an entity, read from Catalyst Explorer every day. An edit is undone by the next reading.' },

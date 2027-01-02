@@ -3462,7 +3462,9 @@
     "listTitle": "治理行动",
     "actionTitle": "治理行动",
     "votesTitle": "投票者",
-    "votesBreadcrumb": "投票"
+    "votesBreadcrumb": "投票",
+    "workTitle": "已完成的工作",
+    "workDescription": "{title} 的成果：约定的里程碑、已支付的款项，以及代码中的公开工作。"
   },
   "governanceActionList": {
     "lead": "在 Cardano 上提交的每一项治理行动：它要求什么、进展到哪一步、各投票主体如何投票，以及它承载的预算提案。",
@@ -3748,6 +3750,67 @@
     "returnAddress": "押金退还地址",
     "transaction": "查看交易",
     "unmatched": "无对应合约"
+  },
+  "governanceActionWork": {
+    "tabs": "关于此行动",
+    "title": "已完成的工作",
+    "see": "查看里程碑和已完成的工作",
+    "nothing": "没有公布里程碑，也没有关联代码，因此暂时没有可显示的工作。",
+    "milestones": "里程碑",
+    "noMilestones": "此行动没有公布里程碑。",
+    "agreed": "{count, plural, other {共约定 # 个里程碑。}}",
+    "paid": "{count, plural, =0 {尚未支付任何一个。} other {已支付 # 个。}}",
+    "paused": "{count, plural, other {已暂停 # 个。}}",
+    "part": {
+      "paid": "已支付：{count, plural, other {# 个里程碑}}",
+      "paused": "已暂停：{count, plural, other {# 个里程碑}}",
+      "unpaid": "尚未支付：{count, plural, other {# 个里程碑}}",
+      "cancelled": "已取消：{count, plural, other {# 个里程碑}}"
+    },
+    "project": "项目",
+    "noCriteria": "未公布标准",
+    "payableFrom": "自 <date></date> 起可支付",
+    "payableSince": "自 <date></date> 起已可支付",
+    "code": "代码中的工作",
+    "codeLead": "自{date}以来每周的提交数。代码没有说明某次提交属于哪个里程碑，因此没有将任何提交计入某个里程碑。",
+    "shortened": "只统计最近两年。该行动于{date}生效。",
+    "marked": "所打开的里程碑有进展的周",
+    "otherWeeks": "其他周",
+    "totals": {
+      "commits": "提交",
+      "pullRequestsMerged": "已合并的拉取请求",
+      "issuesClosed": "已关闭的议题",
+      "issuesOpen": "仍未关闭的议题",
+      "releases": "发布版本"
+    },
+    "finished": "已完成",
+    "kind": "工作类型",
+    "kinds": {
+      "issues": "议题",
+      "pullRequests": "拉取请求",
+      "releases": "发布版本"
+    },
+    "search": "搜索已完成的工作",
+    "found": "{count, plural, other {# 条结果}}",
+    "noneFound": "没有匹配的已完成工作。",
+    "open": "仍在进行",
+    "openLead": "{count, plural, other {# 个未关闭的议题，最近更新的在前。}}",
+    "noneOpen": "没有未关闭的议题。",
+    "allOpen": "{repository} 中所有未关闭的议题",
+    "noCode": "此行动尚未关联任何代码。",
+    "notRead": "尚未从 GitHub 读取关联的代码。",
+    "loading": "正在加载代码中的工作…",
+    "failedTitle": "无法加载代码中的工作",
+    "failed": "缺少的数据并不代表零。",
+    "retry": "重试",
+    "sources": "代码来源",
+    "readOn": "于{date}从 GitHub 读取。",
+    "outOfDate": "已过时",
+    "repositoryNotRead": "尚未从 GitHub 读取，因此未计入数据。",
+    "missing": "自{date}起 GitHub 不再显示它。此前读取的内容仍计算在内。",
+    "suggested": "此关联由 1694.io 建议，尚未有人核实。",
+    "shared": "其他组织也在其中工作，因此这些工作并非全部由他们完成。",
+    "progress": "团队在 <link>{name}</link> 上自行报告进展。"
   },
   "governanceActionStates": {
     "loading": "正在加载治理行动…",

@@ -185,6 +185,41 @@ function MilestoneFacts({
   );
 }
 
+/** What Sundae publishes about one milestone: agreed, handed in and decided. */
+export function MilestoneRecord({
+  evidence,
+  position,
+  state,
+}: {
+  /** Null or undefined when Sundae could not be read. */
+  evidence: ProjectEvidence | null | undefined;
+  position: number;
+  state: MilestoneState;
+}) {
+  const t = useTrackingTranslations();
+  const locale = useLocale();
+  if (!evidence) return <p>{t('evidence.unavailable')}</p>;
+  const text = evidence.milestones.find((m) => m.position === position);
+  return (
+    <>
+      <p className="type-caption text-text-secondary">
+        {t.rich('evidence.source', {
+          date: () => (
+            <time dateTime={evidence.readAt}>
+              {longDateValue(evidence.readAt, locale)}
+            </time>
+          ),
+        })}
+      </p>
+      {text ? (
+        <MilestoneFacts text={text} paused={state === 'paused'} />
+      ) : (
+        <p>{t('evidence.nothing')}</p>
+      )}
+    </>
+  );
+}
+
 /** What Sundae publishes about one milestone, closed until a reader asks for it. */
 export function MilestoneEvidence({
   evidence,
@@ -192,16 +227,13 @@ export function MilestoneEvidence({
   name,
   state,
 }: {
-  /** Null or undefined when Sundae could not be read. */
   evidence: ProjectEvidence | null | undefined;
   position: number;
   name: string;
   state: MilestoneState;
 }) {
   const t = useTrackingTranslations();
-  const locale = useLocale();
   const [open, setOpen] = useState(false);
-  const text = evidence?.milestones.find((m) => m.position === position);
   const paused = state === 'paused';
   return (
     <Collapsible
@@ -226,26 +258,11 @@ export function MilestoneEvidence({
       </CollapsibleTrigger>
       <CollapsiblePanel>
         <div className="type-body-small bg-surface-sunken rounded-medium p-space-4 gap-space-3 flex min-w-0 flex-col">
-          {evidence ? (
-            <>
-              <p className="type-caption text-text-secondary">
-                {t.rich('evidence.source', {
-                  date: () => (
-                    <time dateTime={evidence.readAt}>
-                      {longDateValue(evidence.readAt, locale)}
-                    </time>
-                  ),
-                })}
-              </p>
-              {text ? (
-                <MilestoneFacts text={text} paused={paused} />
-              ) : (
-                <p>{t('evidence.nothing')}</p>
-              )}
-            </>
-          ) : (
-            <p>{t('evidence.unavailable')}</p>
-          )}
+          <MilestoneRecord
+            evidence={evidence}
+            position={position}
+            state={state}
+          />
         </div>
       </CollapsiblePanel>
     </Collapsible>
