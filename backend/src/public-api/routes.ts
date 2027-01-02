@@ -28,6 +28,10 @@ import {
   getTreasuryBeforeGovernance,
   listTreasuryTotals,
 } from './treasury.routes';
+import {
+  compareTreasuryProjects,
+  listTreasuryProjects,
+} from './treasury-projects.routes';
 
 /** Every route of `/v1`, in the order the reference shows them. */
 export const PUBLIC_ROUTES: readonly RouteDefinition[] = [
@@ -52,6 +56,8 @@ export const PUBLIC_ROUTES: readonly RouteDefinition[] = [
   getBudgetProposal,
   listTreasuryTotals,
   getTreasuryBeforeGovernance,
+  listTreasuryProjects,
+  compareTreasuryProjects,
   listSurveys,
   getSurvey,
   describeApi,

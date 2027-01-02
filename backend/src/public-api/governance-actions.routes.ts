@@ -43,7 +43,7 @@ const summary = {
     ),
 };
 
-const votes = z
+export const bodyVotes = z
   .object({
     body: z
       .enum(['drep', 'spo', 'committee'])
@@ -124,7 +124,7 @@ const record = z
         .describe(
           'True for an early action, decided before DRep votes counted.',
         ),
-      bodies: z.array(votes),
+      bodies: z.array(bodyVotes),
     }),
     document: z
       .object({

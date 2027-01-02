@@ -1,8 +1,10 @@
 import { Controller } from '@nestjs/common';
 import {
   actionFacts,
+  bodyVotes,
   epochPoint,
   findAction,
+  isWholeTally,
 } from 'src/governance-actions/action-facts';
 import type { GovernanceActionRecord } from 'src/governance-actions/governance-action-record.types';
 import { GovernanceActionsService } from 'src/governance-actions/governance-actions.service';
@@ -20,12 +22,6 @@ import {
 } from './governance-actions.routes';
 import { Input, PublicRoute } from './public-route';
 import { gatewayFreshness, unavailable } from './strict-gateway';
-
-/** Set on a tally when the committee or the epoch's rules could not be read. */
-const UNREAD = [
-  'committee_membership_unavailable',
-  'protocol_version_unavailable',
-];
 
 const VOTE_LISTS = {
   drep: 'dreps',
@@ -85,13 +81,7 @@ export class PublicGovernanceActionsController {
       includeUnavailable: true,
     });
     const tally = tallies.get(action.id);
-    if (
-      !tally ||
-      tally.tallies.some(({ availability }) =>
-        availability.some((reason) => UNREAD.includes(reason)),
-      )
-    )
-      throw unavailable('Votes');
+    if (!tally || !isWholeTally(tally)) throw unavailable('Votes');
     const { lifecycle, votes, anchor, ...facts } = actionFacts(found, tally);
     // Voting closed, but the chain can still ratify it. The site says expired.
     const undecided =
@@ -117,7 +107,7 @@ export class PublicGovernanceActionsController {
             tally.tallyState === 'unavailable' ? 'unknown' : tally.tallyState,
           epoch: votes.evaluationEpoch,
           bootstrapPhase: votes.bootstrapPhase,
-          bodies: bodiesOf(votes),
+          bodies: bodyVotes(tally),
         },
         document: { ...anchor, state: documentState(anchor) },
       },
@@ -182,32 +172,6 @@ function withdrawalOf({
   if (type === 'treasury-withdrawal' && withdrawalTotalLovelace === null)
     throw unavailable('Withdrawal total');
   return withdrawalTotalLovelace;
-}
-
-/**
- * Ballots of each body next to its result. `cast` leaves out committee members
- * who no longer had a seat, as the site does; `tallies` count them.
- */
-function bodiesOf({
-  cast,
-  tallies,
-}: Pick<GovernanceActionRecord['votes'], 'cast' | 'tallies'>) {
-  return cast.map((votes) => {
-    const result = tallies.find(({ body }) => body === votes.body);
-    return {
-      body: votes.body,
-      yes: votes.yes,
-      no: votes.no,
-      abstain: votes.abstain,
-      didNotVote: votes.didNotVote,
-      yesLovelace: votes.yesStakeLovelace,
-      noLovelace: votes.noStakeLovelace,
-      abstainLovelace: votes.abstainStakeLovelace,
-      didNotVoteLovelace: votes.didNotVoteStakeLovelace,
-      yesPercent: result?.yesPercentage ?? null,
-      thresholdPercent: result?.threshold ?? null,
-    };
-  });
 }
 
 function documentState({ url, state }: GovernanceActionRecord['anchor']) {

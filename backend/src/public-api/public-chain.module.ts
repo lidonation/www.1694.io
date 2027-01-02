@@ -3,6 +3,7 @@ import { BlockfrostModule } from 'src/blockfrost/blockfrost.module';
 import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { MetadataFetcher } from 'src/drep/metadata-fetcher';
 import { CHAIN_CACHE, GatewayActions } from 'src/governance/gateway-actions';
+import { GatewayVotes } from 'src/governance/gateway-votes';
 import { GovernanceService } from 'src/governance/governance.service';
 import {
   MemoryChainCache,
@@ -17,6 +18,7 @@ const CHAIN_CACHE_MAX_BYTES = 16 * 1024 * 1024;
   imports: [BlockfrostModule],
   providers: [
     MetadataFetcher,
+    GatewayVotes,
     { provide: GatewayActions, useClass: StrictGatewayActions },
     {
       provide: GovernanceService,
@@ -32,6 +34,7 @@ const CHAIN_CACHE_MAX_BYTES = 16 * 1024 * 1024;
     BlockfrostModule,
     CHAIN_CACHE,
     GatewayActions,
+    GatewayVotes,
     GovernanceService,
     MetadataFetcher,
   ],

@@ -45,6 +45,7 @@ import { HistoryModule } from './cip-history/history.module';
 import { AnalyticsModule } from './analytics/analytics.module';
 import { EntitiesModule } from './entity-registry/entities.module';
 import { FundingGroupsModule } from './funding-groups/funding-groups.module';
+import { TrackedProjectsModule } from './treasury-contracts/tracked-projects.module';
 import { RuntimeConfigModule } from './runtime-config/runtime-config.module';
 import { HandleModule } from './handles/handle.module';
 
@@ -72,6 +73,7 @@ import { HandleModule } from './handles/handle.module';
     SitemapModule,
     ProjectActivityModule,
     FundingGroupsModule,
+    TrackedProjectsModule,
     EntityProfileModule,
     EntityReviewModule,
     EntityClaimsModule,

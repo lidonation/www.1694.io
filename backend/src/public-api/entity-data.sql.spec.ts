@@ -18,12 +18,14 @@ import {
   vi,
 } from 'vitest';
 import { actionReads, chainAction } from '../../test/gateway-actions.fake';
+import { loadTreasuryLedger } from '../../test/treasury-ledger';
 import { hiddenWallet, mirBatches } from '../../test/mir-batches.fake';
 import { BlockfrostService } from '../blockfrost/blockfrost.service';
 import { HttpClientModule } from '../common/http/shared/http-client.module';
 import { GatewayGovernanceUnavailable } from '../blockfrost/gateway-governance';
 import { canonicalActionId } from '../governance/action-id';
 import { GatewayActions } from '../governance/gateway-actions';
+import { GatewayVotes } from '../governance/gateway-votes';
 import { GovernanceService } from '../governance/governance.service';
 import enactedWithdrawals from '../treasury-matches/data/enacted-withdrawals-2026-12-27.fixture.json';
 import {
@@ -45,6 +47,10 @@ import {
   getTreasuryBeforeGovernance,
   listTreasuryTotals,
 } from './treasury.routes';
+import {
+  compareTreasuryProjects,
+  listTreasuryProjects,
+} from './treasury-projects.routes';
 
 vi.hoisted(() => {
   process.env.CARDANO_API_URL ??= 'https://gateway.test';
@@ -142,6 +148,24 @@ const tally = (phase: string, figures: unknown[] = FIGURES) => ({
     },
   ],
 });
+
+const committeeTally = {
+  committeeDidNotVote: 1,
+  tallies: [
+    {
+      body: 'committee',
+      yes: 6,
+      no: 0,
+      abstain: 0,
+      seatedYes: 6,
+      seatedNo: 1,
+      seatedAbstain: 0,
+      yesPercentage: 85.7,
+      threshold: 66.7,
+      availability: [] as string[],
+    },
+  ],
+};
 
 /** The real registry and funding rounds, read by the role of the public pods. */
 describe.skipIf(!url)('entities, funding, treasury and surveys on /v1', () => {
@@ -243,6 +267,14 @@ describe.skipIf(!url)('entities, funding, treasury and surveys on /v1', () => {
               end: new Date((epoch + 1) * 432_000_000).toISOString(),
             },
           ]),
+        ),
+      ),
+  };
+  const votes = {
+    tallies: (refs: string[]) =>
+      Promise.resolve(
+        new Map(
+          refs.map((ref) => [ref, broken.has('votes') ? null : committeeTally]),
         ),
       ),
   };
@@ -363,6 +395,7 @@ describe.skipIf(!url)('entities, funding, treasury and surveys on /v1', () => {
          UNION SELECT action_id FROM funding_cycle_actions`,
       )
     ).flatMap(({ ref }) => (paid.has(ref) ? [] : [ref]));
+    await loadTreasuryLedger(owner);
     expect(await grantReadAccess(owner, role)).toBe(true);
     reader = await new DataSource({
       type: 'postgres',
@@ -387,6 +420,8 @@ describe.skipIf(!url)('entities, funding, treasury and surveys on /v1', () => {
       .useValue(chain)
       .overrideProvider(GatewayActions)
       .useValue(actions)
+      .overrideProvider(GatewayVotes)
+      .useValue(votes)
       .overrideProvider(GovernanceService)
       .useValue({ getChainEpoch: () => Promise.resolve(EPOCH) })
       .compile();
@@ -743,6 +778,90 @@ describe.skipIf(!url)('entities, funding, treasury and surveys on /v1', () => {
       expect(page.totalItems).toBe(700 - 209 + 1);
       // The whole page in one call: these pods make four at a time.
       expect(treasuryReads).toEqual([[699, 700]]);
+    });
+
+    it('lists the funded projects with their vendor, and leaves tests out', async () => {
+      const { data, page, reason, freshness } = await read(
+        listTreasuryProjects,
+        '/v1/treasury/projects?pageSize=50',
+      );
+      expect(page).toMatchObject({ totalItems: 68, totalPages: 2 });
+      expect(reason).toBeNull();
+      expect(freshness).toEqual({
+        updatedAt: data[0].reading.readAt,
+        epoch: null,
+        stale: null,
+      });
+      expect(data.filter(({ vendor }) => vendor).length).toBeGreaterThan(40);
+      expect(data[0].approved).toMatchObject({ epoch: 580 });
+      const [{ vendor }] = data.filter((project) => project.vendor);
+      const own = await read(
+        listTreasuryProjects,
+        `/v1/treasury/projects?vendor=${vendor.slug}`,
+      );
+      expect(own.data.every((p) => p.vendor.slug === vendor.slug)).toBe(true);
+      for (const query of ['q=%00', 'sort=best', 'contract=x', 'pageSize=51'])
+        expect([
+          query,
+          (await get(`/v1/treasury/projects?${query}`)).status,
+        ]).toEqual([query, 400]);
+    });
+
+    it('compares projects in the order asked, and names the unknown one', async () => {
+      const keys = [
+        '51486a2f:CTW-26-0003',
+        '9e65e4ed:NONE',
+        '9e65e4ed:EC-0001-25',
+      ];
+      const query = keys
+        .map((key) => `project=${encodeURIComponent(key)}`)
+        .join('&');
+      const path = `/v1/treasury/projects/compare?${query}`;
+      const { data } = await read(compareTreasuryProjects, path);
+      expect(data.projects.map(({ key }) => key)).toEqual([keys[0], keys[2]]);
+      expect(data.unknown).toEqual([keys[1]]);
+      expect(data.projects[0].milestones).toHaveLength(9);
+      expect(data.projects[0].approvals).toMatchObject([
+        {
+          url: expect.stringContaining(
+            '/cardano-governance-actions/gov_action1',
+          ),
+          enacted: { epoch: 580 },
+          approvedLovelace: expect.stringMatching(/^\d+$/),
+          votes: [{ body: 'committee', yes: 6, didNotVote: 1 }],
+        },
+      ]);
+      for (const source of ['actions', 'votes']) {
+        broken.clear();
+        broken.add(source);
+        expect([source, (await get(path)).status]).toEqual([source, 503]);
+      }
+      broken.clear();
+      const refused = await get(`${path}&project=a&project=b`);
+      expect(refused.status).toBe(400);
+      expect(refused.body).toMatchObject({
+        issues: [{ path: 'project', message: expect.stringContaining('four') }],
+      });
+      expect((await get('/v1/treasury/projects/compare')).status).toBe(400);
+    });
+
+    it('cannot read who reviewed a match or a kind of work, or why', async () => {
+      for (const statement of [
+        'SELECT reviewer FROM treasury_action_matches',
+        'SELECT note FROM treasury_kinds_of_work',
+        'SELECT counterparty FROM treasury_contract_movement',
+        'SELECT balance_problem FROM treasury_contract',
+      ])
+        await expect(reader.query(statement)).rejects.toThrow(
+          /permission denied/,
+        );
+      const columns = await owner.query<{ name: string }[]>(
+        `SELECT column_name AS name FROM information_schema.columns
+         WHERE table_name IN ('treasury_reviewed_matches','treasury_confirmed_kinds')`,
+      );
+      expect(
+        columns.filter(({ name }) => /review|evidence|note/.test(name)),
+      ).toEqual([]);
     });
 
     it('stays within the epochs on record', async () => {
