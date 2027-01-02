@@ -117,6 +117,7 @@ export const groups: Record<string, Record<string, Listing>> = {
     treasury_action_matches: { title: 'action_ref', description: 'Which vendor projects, contract or wallet each enacted withdrawal paid, and the vendor. A row without a reviewer is a suggestion and is not published. A vendor without its own reviewer is not published either.' },
     treasury_action_match_changes: { title: 'action_ref', description: 'What each reviewed change to a treasury match replaced, who made it and why. Rows are never edited.' },
     treasury_payment_labels: { title: 'entry_id', description: 'What each treasury payment before governance was for. The newest row of an entry is its label, and the earlier ones are its history. A row without a reviewer is not published.' },
+    treasury_kinds_of_work: { title: 'ref', description: 'What most of the money of each treasury project and open request pays for. The newest row with a reviewer is the public kind, and the earlier ones are its history. A row without a reviewer is a suggestion and is not published. Reviewers change a kind on the site, at /review/kinds.' },
   },
   'Voting center': {
     voting_center_ballot: {

@@ -10,6 +10,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { GovernanceService } from 'src/governance/governance.service';
 import { actionFacts, findAction } from './action-facts';
+import { readKindOfWork } from '../kinds-of-work/kinds-of-work.reader';
 import { readActionTracking } from '../treasury-matches/action-tracking.reader';
 import { actionTreasury, readActionFunding } from './governance-action-funding';
 import { readSundaeEvidence } from '../treasury-contracts/milestone-evidence';
@@ -39,30 +40,45 @@ export class GovernanceActionRecordService {
     const { ref, action } = found;
 
     const network = this.config.get<string>('CARDANO_NETWORK');
-    const [tallies, funding, entity, turnout, force, tracking, live] =
-      await Promise.all([
-        this.votes.tallies([action.id], {
-          includeCommitteeNonVoters: true,
-          includeUnavailable: true,
-        }),
-        readActionFunding(this.db, ref),
-        readActionEntity(this.db, network, ref),
-        this.runtime.isEnabled('action-turnout-source')
-          ? this.votes.turnout(action).catch(() => null)
-          : null,
-        action.status === 'enacted' ? this.forces.read(ref) : null,
-        action.status === 'enacted' && action.type === 'treasury-withdrawal'
-          ? readActionTracking(this.db, network, ref)
-          : null,
-        network === 'mainnet' &&
-        action.status === 'enacted' &&
-        action.type === 'treasury-withdrawal'
-          ? Promise.all([
-              readTreasuryRecord(this.db, [ref]),
-              readSundaeEvidence(this.db, ref),
-            ])
-          : null,
-      ]);
+    const [
+      tallies,
+      funding,
+      entity,
+      turnout,
+      force,
+      tracking,
+      live,
+      kindOfWork,
+    ] = await Promise.all([
+      this.votes.tallies([action.id], {
+        includeCommitteeNonVoters: true,
+        includeUnavailable: true,
+      }),
+      readActionFunding(this.db, ref),
+      readActionEntity(this.db, network, ref),
+      this.runtime.isEnabled('action-turnout-source')
+        ? this.votes.turnout(action).catch(() => null)
+        : null,
+      action.status === 'enacted' ? this.forces.read(ref) : null,
+      action.status === 'enacted' && action.type === 'treasury-withdrawal'
+        ? readActionTracking(this.db, network, ref)
+        : null,
+      network === 'mainnet' &&
+      action.status === 'enacted' &&
+      action.type === 'treasury-withdrawal'
+        ? Promise.all([
+            readTreasuryRecord(this.db, [ref]),
+            readSundaeEvidence(this.db, ref),
+          ])
+        : null,
+      network === 'mainnet' && action.type === 'treasury-withdrawal'
+        ? readKindOfWork(this.db, network, {
+            subject: 'action',
+            instanceId: null,
+            ref,
+          })
+        : null,
+    ]);
     const [contracts, sundae] = live ?? [null, null];
     return {
       ...actionFacts(found, tallies.get(action.id)),
@@ -74,7 +90,14 @@ export class GovernanceActionRecordService {
         : {}),
       force,
       ...(turnout ? { turnout } : {}),
-      treasury: actionTreasury(action, contracts, network, tracking, sundae),
+      treasury: actionTreasury(
+        action,
+        contracts,
+        network,
+        tracking,
+        sundae,
+        kindOfWork,
+      ),
       origin: funding.origin,
       identity: {
         txHash: action.tx_hash,

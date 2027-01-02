@@ -8,7 +8,7 @@ DReps, and later everyone, can put two to four treasury projects side by side, f
 
 ## Starting point
 
-Read from the public API on 1 January 2027. It returns the 67 projects that a reviewer matched to an action. The 68th tracked project has no match, so the API does not return it.
+Read from the public API on 1 January 2027. It returns the 67 projects that a reviewer matched to an action. The 68th is Blink Labs' Dingo. Its contract is matched as a whole and the project has no ID, so the API does not return it.
 
 | Fact | Number |
 | --- | --- |
@@ -127,7 +127,7 @@ The project page shows Paid in green, Paused in amber and Cancelled in red today
 
 - Each item has its own `project=`, because IDs contain commas, spaces and brackets, such as `EC-0006-25,EC-0007-25,EC-0010-25`. Every value is percent-encoded.
 - The contract is part of the value, because two contracts can use the same project ID.
-- The chain does not force a project to have an ID, or a different one from others in its contract. Such a project is listed without a tick box, with "This project has no ID of its own, so it cannot be compared." We know of none today.
+- The chain does not force a project to have an ID, or a different one from others in its contract. Such a project is listed without a tick box, with "This project has no ID of its own, so it cannot be compared." There is one today: Blink Labs' Dingo.
 - The columns follow the order in the address, across `project` and `request`. Read that order from the query string itself: the `searchParams` of a Next.js page group values by name and lose it. A repeated item is dropped without a notice.
 - With more than four items, the first four show with the notice "You can compare up to four. The rest were left out." The API refuses more than four with a 400 that says so.
 - An address that mixes entities with projects or a request shows no comparison. It says "Projects and organisations cannot be compared with each other" and links to both lists.
@@ -273,7 +273,7 @@ Extend [`TrackRecordCard`](../../frontend/src/components/budget/TrackRecordCard.
 | `other` | Other | Anything that does not fit | |
 
 - Choose by what most of the money pays for, not by who does the work. When two fit equally, take the one that is first in this table. Never force a fit: use Other.
-- The examples are ours and not reviewed. #941 reviews all of them.
+- The kinds are stored, reviewed and changed as [spec 941](941-kinds-of-work.md) says.
 - A tool may suggest a kind. A suggestion is never public.
 - A new request is reviewed within 3 working days after it appears. Until then it reads "Not reviewed yet" and has no list of similar projects (#948).
 - Each confirmed kind has its reviewer and date. Changing one keeps the earlier value.
@@ -360,7 +360,7 @@ T29 is `test_compare_boards.py`.
 
 ## Decisions to confirm
 
-1. **Who reviews the kind of work of a new request.** Lido Nation must name a person before the DRep launch (#949). The limit of 3 working days is our proposal.
+1. **Who reviews the kind of work of a new request.** Lido Nation must name a person before the DRep launch (#949). Until then it is anyone on the reviewers' list, within 3 working days ([spec 941](941-kinds-of-work.md)).
 2. **Neutral state badges on the existing pages too** (R7). Without it, one project would be amber on its own page and neutral in a comparison.
 3. **"Milestones paid" in place of "milestones completed"** on the proposal, action and entity pages.
 

@@ -1,4 +1,9 @@
 import type { DataSource } from 'typeorm';
+import type { KindOfWork } from '../kinds-of-work/kinds-of-work';
+import {
+  kindOfWorkSql,
+  projectRefSql,
+} from '../kinds-of-work/kinds-of-work.reader';
 
 /** The tracked contracts are on Mainnet, and every site reads them there (#864, "Preview"). */
 export const NETWORK = 'mainnet';
@@ -59,6 +64,8 @@ export interface TreasuryProject {
   instanceId: string;
   projectId: string;
   title: string | null;
+  /** Null until a person has confirmed it (#941). */
+  kindOfWork: KindOfWork | null;
   /** Whether the last good reading of Sundae's site lists it (#874). */
   onSundae: boolean;
   flows: Partial<Record<FlowKind, AssetTotals>>;
@@ -149,6 +156,7 @@ export async function readTreasuryRecord(
            ORDER BY c.instance_id) FROM contracts c),'[]'),
        'projects',COALESCE((SELECT jsonb_agg(jsonb_build_object(
            'instanceId',p.instance_id,'projectId',p.project_id,'title',p.title,
+           'kindOfWork',${kindOfWorkSql({ network: '$1', subject: "'project'", instanceId: 'p.instance_id', ref: projectRefSql('p') })},
            'onSundae',EXISTS(SELECT 1 FROM treasury_sundae_project u
              WHERE u.network=$1 AND u.instance_id=p.instance_id AND u.project_id=p.project_id),
            'flows',${flows('network=$1 AND instance_id=p.instance_id AND funding_output=p.funding_output')},

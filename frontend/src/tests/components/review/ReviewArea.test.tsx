@@ -108,6 +108,7 @@ describe('who may see the review area (spec 18 section 3)', () => {
     ['plutus'],
     ['ties'],
     ['treasury'],
+    ['kinds'],
     ['entities'],
   ] as const)(
     'an account off the list gets the site not-found page at /review/%s',

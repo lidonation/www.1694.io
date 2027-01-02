@@ -272,6 +272,40 @@ describe.skipIf(!url)(
         returned: { availability: 'measured', value: 0, mark: 'verified' },
       });
     });
+    it('has the kind of work a person confirmed, never a suggestion (#941)', async () => {
+      const row = details[0];
+      const kind = async () => (await records.findOne(row.id)).kindOfWork;
+      const review = (reviewer: string | null) =>
+        db.query(
+          `INSERT INTO treasury_kinds_of_work(network,subject,ref,kind,note,reviewer,reviewed_on)
+           VALUES('mainnet','proposal',$1,'research','Read.',$2,CASE WHEN $2::text IS NOT NULL THEN '2027-01-02'::date END)`,
+          [row.id, reviewer],
+        );
+      await review(null);
+      expect(await kind()).toBeNull();
+      await review('A Reader');
+      expect(await kind()).toBe('research');
+    });
+    it('keeps the kind confirmed before the proposal was linked to its action (#941)', async () => {
+      const row = details[1];
+      const moduleId = '69a1b2c3d4e5f60718293a4b';
+      await db.query(
+        `INSERT INTO treasury_kinds_of_work(network,subject,ref,kind,note,reviewer,reviewed_on)
+         VALUES('mainnet','proposal',$1,'markets','Read.','A Reader','2027-01-02')`,
+        [moduleId],
+      );
+      const read = async () => (await records.findOne(row.id)).kindOfWork;
+      expect(await read()).toBeNull();
+      const upstream = { moduleId, ekklesiaId: null, withdrawn: false };
+      await db.query(
+        `UPDATE funding_cycles SET record=jsonb_set(record,'{proposalList,rows}',
+           (SELECT jsonb_agg(CASE WHEN r->>'id'=$1 THEN r||jsonb_build_object('upstream',$2::jsonb) ELSE r END ORDER BY n)
+            FROM jsonb_array_elements(record->'proposalList'->'rows') WITH ORDINALITY AS x(r,n)))
+         WHERE record->'proposalList'->'rows' @> jsonb_build_array(jsonb_build_object('id',$1::text))`,
+        [row.id, JSON.stringify(upstream)],
+      );
+      expect(await read()).toBe('markets');
+    });
     it('a legacy alias selects the same record; quotes and unknown IDs cannot select another row', async () => {
       const row = details[0];
       await db.query(

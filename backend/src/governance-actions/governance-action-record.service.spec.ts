@@ -334,3 +334,38 @@ test.each([
     });
   },
 );
+
+test.each([
+  ['treasury-withdrawal', 'mainnet', 'core-protocol'],
+  ['treasury-withdrawal', 'preview', null],
+  ['info', 'mainnet', undefined],
+] as const)(
+  'gives the confirmed kind of work of an open %s on %s (#941)',
+  async (type, network, kindOfWork) => {
+    vi.mocked(readActionRecord).mockResolvedValue({
+      id: 'gov_action1open',
+      tx_hash: 'b'.repeat(64),
+      cert_index: 0,
+      type,
+      status: 'voting',
+      facts_version: 1,
+      withdrawal_total_lovelace: null,
+      withdrawals: [],
+      boundaries: [],
+    } as never);
+    const query = vi.fn(async (sql: string) =>
+      sql.includes('treasury_kinds_of_work') ? [{ kind: 'core-protocol' }] : [],
+    );
+    const service = new GovernanceActionRecordService(
+      runtimeFixture(new ConfigService({ CARDANO_NETWORK: network })),
+      { query } as unknown as DataSource,
+      { getChainEpoch: async () => 100 } as unknown as GovernanceService,
+      new ConfigService({ CARDANO_NETWORK: network }),
+      {} as GatewayActions,
+      votes,
+      forces,
+    );
+    const { treasury } = await service.read(`${'b'.repeat(64)}#0`);
+    expect(treasury?.kindOfWork).toBe(kindOfWork);
+  },
+);

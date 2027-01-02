@@ -36,6 +36,7 @@ import { PlutusItemPage, PlutusList } from './PlutusQueue';
 import { ReviewEntityMerge } from './ReviewEntityMerge';
 import { ReviewEntitiesList, ReviewEntityPage } from './ReviewEntities';
 import { TiesList, TieItemPage } from './TiesQueue';
+import { KindItemPage, KindsList } from './KindsQueue';
 import { MatchesList, MatchItemPage } from './MatchesQueue';
 import { useReviewCounts, useReviewSession } from './useReview';
 
@@ -114,6 +115,7 @@ function QueuePage({
   else if (section === 'plutus') content = <PlutusList />;
   else if (section === 'ties') content = <TiesList />;
   else if (section === 'treasury') content = <MatchesList />;
+  else if (section === 'kinds') content = <KindsList />;
   else if (section === 'entities') content = <ReviewEntitiesList />;
   else content = <Unbuilt section={section} />;
   return (
@@ -223,6 +225,7 @@ function ReviewItem({ section, id }: { section: ReviewSection; id: string }) {
   if (section === 'plutus') return <PlutusItemPage id={id} />;
   if (section === 'ties') return <TieItemPage key={id} id={id} />;
   if (section === 'treasury') return <MatchItemPage key={id} id={id} />;
+  if (section === 'kinds') return <KindItemPage key={id} id={id} />;
   // The look-up of one entity (#618), also reached from a dispute's "Change it".
   if (section === 'entities') return <ReviewEntityPage key={id} slug={id} />;
   return (

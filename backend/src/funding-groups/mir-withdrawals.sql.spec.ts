@@ -17,6 +17,7 @@ import { EntityRegistry1796400000000 } from '../migrations/1796400000000-EntityR
 import { EntityTieRoles1797001008000 } from '../migrations/1797001008000-EntityTieRoles';
 import { FundingDirectoryIdentity1796389800000 } from '../migrations/1796389800000-FundingDirectoryIdentity';
 import { FundingGroups1796175000000 } from '../migrations/1796175000000-FundingGroups';
+import { KindsOfWork1798855200000 } from '../migrations/1798855200000-KindsOfWork';
 import { MirWithdrawals1798711200000 } from '../migrations/1798711200000-MirWithdrawals';
 import { TreasuryPaymentLabels1798707600000 } from '../migrations/1798707600000-TreasuryPaymentLabels';
 import { SiteLinks } from '../public-api/entity-readers';
@@ -56,6 +57,7 @@ describe.skipIf(!url)('MIR withdrawals migration (#935)', () => {
       BudgetUpstreamVoterSync1797001010000,
       BudgetUpstreamFreeze1797001012000,
       TreasuryPaymentLabels1798707600000,
+      KindsOfWork1798855200000,
     ],
   });
   const migration = new MirWithdrawals1798711200000();

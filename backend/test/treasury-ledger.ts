@@ -8,6 +8,7 @@ import { TreasuryMovements1798410000000 } from '../src/migrations/1798410000000-
 import { TreasuryBalanceCheck1798420000000 } from '../src/migrations/1798420000000-TreasuryBalanceCheck';
 import { TreasurySundae1798448400000 } from '../src/migrations/1798448400000-TreasurySundae';
 import { TreasuryPauseAmounts1798581600000 } from '../src/migrations/1798581600000-TreasuryPauseAmounts';
+import { KindsOfWork1798855200000 } from '../src/migrations/1798855200000-KindsOfWork';
 import matches from '../src/treasury-matches/data/action-matches-2026-12-27.json';
 import type { SundaeMilestone } from '../src/treasury-contracts/milestone-evidence';
 import type { TreasuryRecord } from '../src/treasury-contracts/treasury-record.reader';
@@ -26,7 +27,7 @@ export const emptyTreasuryRecord = (): TreasuryRecord => ({
 });
 
 /**
- * The tables the API reads, empty but for the reviewed matches of the first import.
+ * The tables the API reads, empty but for the reviewed matches and kinds of work of the first imports.
  * Needs the entity registry; vendors that a later migration adds to it are stand-ins.
  */
 export async function createTreasuryTables(db: DataSource): Promise<void> {
@@ -48,6 +49,7 @@ export async function createTreasuryTables(db: DataSource): Promise<void> {
       new TreasuryBalanceCheck1798420000000(),
       new TreasurySundae1798448400000(),
       new TreasuryPauseAmounts1798581600000(),
+      new KindsOfWork1798855200000(),
     ])
       await migration.up(queryRunner);
   });

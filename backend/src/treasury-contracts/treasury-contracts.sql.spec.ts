@@ -182,6 +182,23 @@ describe.skipIf(!url)('live treasury figures (#870, Postgres)', () => {
     expect({ ...listed, links: [] }).toEqual({ ...never, links: [] });
   });
 
+  it('gives the kind of work a person confirmed, never a suggestion (#941)', async () => {
+    const ref = actionOf('EC-0001-25');
+    const kind = async () =>
+      (await action(ref)).distribution.contracts.map((c) => c.kindOfWork);
+    expect(await kind()).toEqual(['core-protocol']);
+    const add = (value: string, reviewer: string | null) =>
+      db.query(
+        `INSERT INTO treasury_kinds_of_work(network,subject,instance_id,ref,kind,note,reviewer,reviewed_on)
+         VALUES('mainnet','project',$1,'EC-0001-25',$2,'Read.',$3,CASE WHEN $3::text IS NOT NULL THEN '2027-01-02'::date END)`,
+        [intersect2025, value, reviewer],
+      );
+    await add('research', null);
+    expect(await kind()).toEqual(['core-protocol']);
+    await add('research', 'Second Reader');
+    expect(await kind()).toEqual(['research']);
+  });
+
   it('gives the text of Sundae to the milestone it is about, and says when there is none', async () => {
     const ref = actionOf('ER-0004a-25');
     const read = async () => {

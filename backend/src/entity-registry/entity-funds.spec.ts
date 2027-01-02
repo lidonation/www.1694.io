@@ -695,6 +695,7 @@ describe('parts from the existing per-proposal and per-action figures', () => {
   });
 
   const treasury = (over: Partial<ActionTreasury>): ActionTreasury => ({
+    kindOfWork: null,
     withdrawals: [],
     withdrawalsAvailability: 'measured',
     awarded: { availability: 'measured', amountLovelace: '0' },
