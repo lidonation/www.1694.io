@@ -3523,6 +3523,7 @@
   "governanceActionVoters": {
     "expandRationales": "全部展开",
     "collapseRationales": "全部收起",
+    "showMoreRationales": "显示更多理由",
     "title": "投票者",
     "bodyLabel": "投票主体",
     "body": {
@@ -3717,6 +3718,7 @@
     "asks": "它要求什么",
     "abstract": "摘要",
     "asPublished": "按发布原文显示，使用其撰写时的语言。",
+    "readFullText": "阅读全文",
     "unverified": "锚点尚未验证。这是外部元数据，并非 1694.io 的已验证声明。",
     "fullText": "在 ipfs 上阅读",
     "motivation": "动机",

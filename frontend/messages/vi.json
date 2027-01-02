@@ -3523,6 +3523,7 @@
   "governanceActionVoters": {
     "expandRationales": "Mở rộng tất cả",
     "collapseRationales": "Thu gọn tất cả",
+    "showMoreRationales": "Hiển thị thêm lý do",
     "title": "Những người đã bỏ phiếu",
     "bodyLabel": "Cơ quan bỏ phiếu",
     "body": {
@@ -3717,6 +3718,7 @@
     "asks": "Nội dung yêu cầu",
     "abstract": "Tóm tắt",
     "asPublished": "Hiển thị như đã công bố, bằng ngôn ngữ gốc.",
+    "readFullText": "Đọc toàn bộ văn bản",
     "unverified": "Neo chưa được xác minh. Đây là siêu dữ liệu bên ngoài, không phải tuyên bố đã được 1694.io xác minh.",
     "fullText": "Đọc trên ipfs",
     "motivation": "Động lực",

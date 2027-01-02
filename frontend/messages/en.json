@@ -4099,6 +4099,7 @@
   "governanceActionVoters": {
     "expandRationales": "Expand all",
     "collapseRationales": "Collapse all",
+    "showMoreRationales": "Show more rationales",
     "title": "Who voted",
     "bodyLabel": "Voting body",
     "body": {
@@ -4416,6 +4417,7 @@
     "asks": "What it asks for",
     "abstract": "Abstract",
     "asPublished": "Shown as published, in the language it was written in.",
+    "readFullText": "Read the full text",
     "unverified": "The anchor has not been verified. This is external metadata, not a verified statement by 1694.io.",
     "fullText": "Read on ipfs",
     "motivation": "Motivation",

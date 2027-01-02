@@ -203,12 +203,14 @@ export function VoteRationale({
   fileUrl,
   initialMetadata,
   initiallyExpanded = false,
+  onExpand,
 }: {
   anchor: VoteAnchor | null;
   /** Where the rationale file opens in a browser, when it can. */
   fileUrl: string | null;
   initialMetadata?: unknown;
   initiallyExpanded?: boolean;
+  onExpand?: () => void;
 }) {
   const t = useTranslations('governanceReference');
   const rationale = useRationale(anchor, initialMetadata);
@@ -264,7 +266,10 @@ export function VoteRationale({
           <Button
             variant="text"
             aria-expanded={expanded}
-            onClick={() => setExpanded((open) => !open)}
+            onClick={() => {
+              setExpanded(!expanded);
+              if (!expanded) onExpand?.();
+            }}
           >
             {t(expanded ? 'showLess' : 'readFullRationale')}
           </Button>

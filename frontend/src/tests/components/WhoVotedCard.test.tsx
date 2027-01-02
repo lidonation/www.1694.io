@@ -14,6 +14,7 @@ import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import { shortenDRepId } from '@/lib/drepListIdentity';
 import type { GovernanceActionVoters, WhoVotedRead } from '@/lib/actionVoters';
 import type { GovernanceActionVote } from '@/services/requests/governanceActions.contract';
+import { stubContentHeight } from '../utils/contentHeight';
 import { expectNoAxeViolations, renderUi } from './ui/helpers';
 
 vi.mock('@/hooks/useGetVoteRationale', () => ({
@@ -31,6 +32,8 @@ vi.mock('next/navigation', async (original) => ({
   usePathname: () => '/en/cardano-governance-actions',
 }));
 afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
   vi.clearAllMocks();
   settings.set(whoVotedViewSetting, whoVotedViewSetting.fallback);
 });
@@ -584,4 +587,40 @@ test('the card opens on the tab chosen last time, unless there are no rationales
   second.unmount();
   view(withRationales(0));
   await waitFor(() => expect(selected()).toHaveTextContent('Votes'));
+});
+
+test.each(['Expand all', 'Read full rationale'])(
+  '"%s" opens the capped list, and changing page keeps it open',
+  (name) => {
+    stubContentHeight(5000);
+    view(withRationales(30));
+    chooseTab('Rationales (30)');
+    const capped = () => document.querySelector('[data-capped]');
+    const more = () =>
+      screen.queryByRole('button', { name: 'Show more rationales' });
+    expect(more()).toHaveAttribute('aria-expanded', 'false');
+    expect(capped()).toContainElement(screen.getByText('#1'));
+    for (const outside of [
+      screen.getByText(/^30 DRep rationales/),
+      screen.getByRole('button', { name: 'Expand all' }),
+      screen.getByRole('navigation', { name: 'Rationale pages' }),
+    ])
+      expect(capped()).not.toContainElement(outside);
+
+    fireEvent.click(screen.getAllByRole('button', { name })[0]);
+    expect(capped()).toBeNull();
+    expect(more()).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: /Next/ }));
+    expect(screen.getByText('#25')).toBeInTheDocument();
+    expect(capped()).toBeNull();
+  },
+);
+
+test('changing page while the list is capped leaves it capped', () => {
+  stubContentHeight(5000);
+  view(withRationales(30));
+  chooseTab('Rationales (30)');
+  fireEvent.click(screen.getByRole('button', { name: /Next/ }));
+  expect(screen.getByText('#25')).toBeInTheDocument();
+  expect(document.querySelector('[data-capped]')).not.toBeNull();
 });

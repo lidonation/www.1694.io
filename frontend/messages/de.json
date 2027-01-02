@@ -3523,6 +3523,7 @@
   "governanceActionVoters": {
     "expandRationales": "Alle aufklappen",
     "collapseRationales": "Alle zuklappen",
+    "showMoreRationales": "Mehr Begründungen anzeigen",
     "title": "Wer hat abgestimmt",
     "bodyLabel": "Abstimmungsgremium",
     "body": {
@@ -3717,6 +3718,7 @@
     "asks": "Was sie verlangt",
     "abstract": "Zusammenfassung",
     "asPublished": "Wie veröffentlicht gezeigt, in der Sprache des Originals.",
+    "readFullText": "Ganzen Text lesen",
     "unverified": "Der Anker wurde nicht verifiziert. Dies sind externe Metadaten, keine verifizierte Aussage von 1694.io.",
     "fullText": "Auf ipfs lesen",
     "motivation": "Beweggründe",
