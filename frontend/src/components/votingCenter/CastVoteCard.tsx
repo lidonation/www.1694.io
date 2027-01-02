@@ -1,4 +1,5 @@
 'use client';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { useFormatter, useNow, useTranslations } from 'next-intl';
 import { CastIcon } from './CastIcon';
 import { Button } from '@ui-sdk/react/button';
@@ -9,6 +10,8 @@ import type { BallotEntry } from '@/services/requests/votingCenterBallot';
 import { ProposalContext } from './ProposalContext';
 import { BallotChoiceControls } from './BallotChoiceControls';
 import { RationaleDialog } from './RationaleDialog';
+import type { CastRows } from './CastRow';
+import type { ListedAction } from './WhoIsAsking';
 import { CONFIGURED_NETWORK_ID } from '@/constants';
 import './castVote.css';
 
@@ -27,8 +30,9 @@ export function CastVoteCard({
   typeLabel,
   epoch,
   entries,
-  expanded,
-  onExpand,
+  listed,
+  rows,
+  onRow,
 }: {
   row: QueueAction & { hasEntry: boolean; hasRationale: boolean };
   role?: import('@/services/requests/votingCenterBallot').BallotRole;
@@ -38,8 +42,9 @@ export function CastVoteCard({
   typeLabel: string | null;
   epoch?: number;
   entries: readonly BallotEntry[];
-  expanded: boolean;
-  onExpand: (value: boolean) => void;
+  listed: readonly ListedAction[];
+  rows: CastRows;
+  onRow: (row: keyof CastRows, open: boolean) => void;
 }) {
   const t = useTranslations('votingCenter');
   const format = useFormatter();
@@ -48,6 +53,13 @@ export function CastVoteCard({
   const days = Math.ceil((close - now.getTime()) / 86400000);
   const href = `/voting-center/actions/${canonicalGovernanceActionId(row.action) ?? ''}`;
   const { signals } = row;
+  const bar = useRef<HTMLElement>(null);
+  const [pinned, setPinned] = useState(false);
+  // The stylesheet decides where the bar is pinned, by the width of the card.
+  useLayoutEffect(
+    () => setPinned(getComputedStyle(bar.current!).position === 'sticky'),
+    [],
+  );
   return (
     <article className="cast-card min-w-0 wrap-anywhere">
       <div className="cast-body">
@@ -84,8 +96,10 @@ export function CastVoteCard({
           action={row.action}
           epoch={epoch}
           entries={entries}
-          expanded={expanded}
-          onExpand={onExpand}
+          listed={listed}
+          pinned={pinned}
+          rows={rows}
+          onRow={onRow}
         />
         {showSignals && (
           <div className="cast-signals">
@@ -118,7 +132,7 @@ export function CastVoteCard({
           </div>
         )}
       </div>
-      <footer className="cast-pair">
+      <footer ref={bar} className="cast-pair">
         <BallotChoiceControls
           segmented
           role={role}

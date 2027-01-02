@@ -38,6 +38,7 @@ const NOW = new Date('2026-12-30T12:00:00Z');
 const TODAY = '2026-12-30T04:20:00.000Z';
 const WEEK = '2026-01-05';
 const WITHDRAWAL = `${'a'.repeat(64)}#0`;
+const OPEN_REQUEST = `${'b'.repeat(64)}#1`;
 const catalystRow = upstreamProposalSchema.parse(
   catalystRows.txpipe.find((row) => row.funding_status === 'funded'),
 );
@@ -368,6 +369,37 @@ describe.skipIf(!url)("an entity's body of work (PostgreSQL)", () => {
     expect(awardsWithoutWork.map(({ id }) => id)).toContain('dao-1');
   });
 
+  it('keeps a link to a treasury action that is not an award apart from the awards', async () => {
+    await item(...organisation);
+    await item(...pallas);
+    await item(...app);
+    await saved('txpipe/pallas', [organisation, pallas]);
+    const open: [string, string] = ['cardano_treasury', OPEN_REQUEST];
+    await link(pallas, treasury);
+    await link(organisation, open);
+    await link(pallas, open);
+    await link(pallas, ['cardano-builder-dao', 'dao-refused']);
+    await link(app, open, 'Secret Reviewer');
+    const { repositories, apps, awardsWithoutWork } = await read();
+    expect(repositories).toMatchObject([
+      {
+        awards: [{ award: { id: WITHDRAWAL } }],
+        requests: [
+          { link: 'suggested', organisation: null, action: OPEN_REQUEST },
+        ],
+      },
+    ]);
+    expect(apps).toMatchObject([
+      {
+        awards: [],
+        requests: [
+          { link: 'confirmed', organisation: null, action: OPEN_REQUEST },
+        ],
+      },
+    ]);
+    expect(awardsWithoutWork.map(({ id }) => id)).not.toContain(OPEN_REQUEST);
+  });
+
   it("returns a shared repository without counting its commits as the entity's", async () => {
     await item(...organisation);
     await saved('txpipe/own', [organisation], {
@@ -494,6 +526,8 @@ describe.skipIf(!url)("an entity's body of work (PostgreSQL)", () => {
       // Known to be funded, so it must not look like work without an award.
       { link: 'confirmed', source: 'cardano-treasury', award: null },
     ]);
+    // Nor like a request, while nobody can say what was enacted.
+    expect(repositories[0].requests).toEqual([]);
     expect(awardsWithoutWork).toHaveLength(2);
     expect(sources).toMatchObject({
       funding: [

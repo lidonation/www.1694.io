@@ -308,10 +308,13 @@ export function entityProfileFromBody(body: unknown): EntityProfileResult {
     : { status: 'failed' };
 }
 
-export function entityStatus(profile: EntityProfile): EntityStatus {
-  const status = profile.identity.status.value;
-  return status === 'claimed_wallet_linked' ? 'wallet-linked' : status;
-}
+/** The API's name for a status, as the status badge takes it. */
+export const entityBadgeStatus = (
+  status: EntityProfile['identity']['status']['value'],
+): EntityStatus =>
+  status === 'claimed_wallet_linked' ? 'wallet-linked' : status;
+export const entityStatus = (profile: EntityProfile) =>
+  entityBadgeStatus(profile.identity.status.value);
 
 /** Proposals and figures of its own; a group-entity has neither (#498). */
 export function hasOwnFigures(
