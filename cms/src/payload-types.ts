@@ -110,6 +110,8 @@ export interface Config {
     'app-entity-work-links': AppEntityWorkLink;
     'app-entity-work-repositories': AppEntityWorkRepository;
     'app-github-repositories': AppGithubRepository;
+    'app-github-repository-work': AppGithubRepositoryWork;
+    'app-github-work-items': AppGithubWorkItem;
     'app-app-leaderboard-snapshots': AppAppLeaderboardSnapshot;
     'app-app-leaderboard-figures': AppAppLeaderboardFigure;
     'app-catalyst-proposals': AppCatalystProposal;
@@ -269,6 +271,8 @@ export interface Config {
     'app-entity-work-links': AppEntityWorkLinksSelect<false> | AppEntityWorkLinksSelect<true>;
     'app-entity-work-repositories': AppEntityWorkRepositoriesSelect<false> | AppEntityWorkRepositoriesSelect<true>;
     'app-github-repositories': AppGithubRepositoriesSelect<false> | AppGithubRepositoriesSelect<true>;
+    'app-github-repository-work': AppGithubRepositoryWorkSelect<false> | AppGithubRepositoryWorkSelect<true>;
+    'app-github-work-items': AppGithubWorkItemsSelect<false> | AppGithubWorkItemsSelect<true>;
     'app-app-leaderboard-snapshots': AppAppLeaderboardSnapshotsSelect<false> | AppAppLeaderboardSnapshotsSelect<true>;
     'app-app-leaderboard-figures': AppAppLeaderboardFiguresSelect<false> | AppAppLeaderboardFiguresSelect<true>;
     'app-catalyst-proposals': AppCatalystProposalsSelect<false> | AppCatalystProposalsSelect<true>;
@@ -1067,6 +1071,8 @@ export interface AppEntityWorkLink {
   basis?: string | null;
   recorded_on?: string | null;
   evidence?: string | null;
+  progress_name?: string | null;
+  progress_url?: string | null;
 }
 /**
  * The GitHub repositories that count as an entity's work, worked out every day from the organisations and repositories above.
@@ -1118,6 +1124,44 @@ export interface AppGithubRepository {
     | number
     | boolean
     | null;
+}
+/**
+ * Commits of each day for the repositories linked to an enacted treasury withdrawal, read from GitHub every day. An edit is undone by the next reading.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-github-repository-work".
+ */
+export interface AppGithubRepositoryWork {
+  id: string;
+  repository_id?: string | null;
+  read_at?: string | null;
+  first_day?: string | null;
+  daily_commits?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+}
+/**
+ * Issues, merged pull requests and releases of those repositories. An edit is undone by the next reading.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-github-work-items".
+ */
+export interface AppGithubWorkItem {
+  id: string;
+  repository_id?: string | null;
+  url?: string | null;
+  kind?: string | null;
+  number?: number | null;
+  title?: string | null;
+  state?: string | null;
+  updated_at?: string | null;
+  finished_at?: string | null;
 }
 /**
  * Each dated set of 30-day and 365-day figures read from the cardano.org leaderboard.
@@ -3552,6 +3596,8 @@ export interface AppEntityWorkLinksSelect<T extends boolean = true> {
   basis?: T;
   recorded_on?: T;
   evidence?: T;
+  progress_name?: T;
+  progress_url?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3583,6 +3629,32 @@ export interface AppGithubRepositoriesSelect<T extends boolean = true> {
   first_week?: T;
   weekly_commits?: T;
   weekly_versions?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-github-repository-work_select".
+ */
+export interface AppGithubRepositoryWorkSelect<T extends boolean = true> {
+  id?: T;
+  repository_id?: T;
+  read_at?: T;
+  first_day?: T;
+  daily_commits?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-github-work-items_select".
+ */
+export interface AppGithubWorkItemsSelect<T extends boolean = true> {
+  id?: T;
+  repository_id?: T;
+  url?: T;
+  kind?: T;
+  number?: T;
+  title?: T;
+  state?: T;
+  updated_at?: T;
+  finished_at?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
