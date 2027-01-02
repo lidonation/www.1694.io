@@ -58,11 +58,14 @@ export function shouldAnimate(
   return next.height - previous.height >= MIN_DELTA;
 }
 
+const regionAround = (el: Element) =>
+  el.parentElement?.closest<HTMLElement>(GROW_SELECTOR);
+
 /** Watch every `[data-grow]` region under `root`, now and as routes add more. */
 export function startLiquidGrowth(root: HTMLElement = document.body) {
   const states = new WeakMap<HTMLElement, GrowState>();
 
-  const sync = (el: HTMLElement) => {
+  const sync = (el: HTMLElement, beforeLayout = false) => {
     if (!el.isConnected) return;
     const height = naturalHeight(el);
     const width = el.clientWidth;
@@ -81,9 +84,19 @@ export function startLiquidGrowth(root: HTMLElement = document.body) {
     ) {
       return;
     }
-    if (!shouldAnimate(state, next) || prefersReducedMotion() || !el.animate) {
+    if (
+      !shouldAnimate(state, next) ||
+      prefersReducedMotion() ||
+      !el.animate ||
+      // A region inside is easing: follow it, or two eases would stack.
+      el.querySelector('[data-growing]') ||
+      // Holding an inner region now would resize the observed page around it,
+      // which the browser reports as a loop. `scan` eases it before layout.
+      (!beforeLayout && !state.animation && regionAround(el))
+    ) {
       state.animation?.cancel();
       Object.assign(state, next, { animation: null });
+      delete el.dataset.growing;
       return;
     }
     // Start from wherever the box is now, mid-flight or settled.
@@ -104,6 +117,9 @@ export function startLiquidGrowth(root: HTMLElement = document.body) {
     animation.onfinish = animation.oncancel = () => {
       if (state.animation !== animation) return;
       state.animation = null;
+      // The regions around take the final height while they still follow.
+      for (let outer = regionAround(el); outer; outer = regionAround(outer))
+        sync(outer);
       delete el.dataset.growing;
     };
   };
@@ -112,11 +128,10 @@ export function startLiquidGrowth(root: HTMLElement = document.body) {
   const resize = new ResizeObserver((entries) => {
     const regions = new Set<HTMLElement>();
     for (const entry of entries) {
-      const region =
-        entry.target.parentElement?.closest<HTMLElement>(GROW_SELECTOR);
+      const region = regionAround(entry.target);
       if (region) regions.add(region);
     }
-    regions.forEach(sync);
+    regions.forEach((region) => sync(region));
   });
 
   const observeChildren = (el: HTMLElement) => {
@@ -128,9 +143,11 @@ export function startLiquidGrowth(root: HTMLElement = document.body) {
   };
 
   const scan = () => {
+    // Inner regions first, so the ones around them know to follow.
     for (const el of Array.from(
       root.querySelectorAll<HTMLElement>(GROW_SELECTOR),
-    )) {
+    ).reverse()) {
+      if (regionAround(el)) sync(el, true);
       // Only the children are observed: they carry every height and width
       // change, and `sync` resizes the box itself, which would make the
       // browser report "ResizeObserver loop" errors if the box were observed.

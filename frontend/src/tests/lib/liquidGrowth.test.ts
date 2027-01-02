@@ -115,3 +115,76 @@ test('growth after a child is removed starts from the shrunk height', async () =
   stop();
   vi.unstubAllGlobals();
 });
+
+test('a page follows a region that grows inside it and never eases against it', async () => {
+  let notify = (_: { target: Element }[]) => {};
+  vi.stubGlobal(
+    'ResizeObserver',
+    class {
+      constructor(callback: typeof notify) {
+        notify = callback;
+      }
+      observe = () => {};
+      unobserve = () => {};
+      disconnect = () => {};
+    },
+  );
+  document.body.innerHTML =
+    '<div data-grow><section><div data-grow><p></p></div></section></div>';
+  const [page, region] = Array.from(
+    document.querySelectorAll<HTMLElement>('[data-grow]'),
+  );
+  const [section, text] = [
+    document.querySelector('section')!,
+    document.querySelector('p')!,
+  ];
+  const bottoms = { section: 500, text: 100 };
+  section.getBoundingClientRect = () =>
+    ({ bottom: bottoms.section }) as DOMRect;
+  text.getBoundingClientRect = () => ({ bottom: bottoms.text }) as DOMRect;
+  const running = { cancel: vi.fn() } as unknown as Animation;
+  for (const el of [page, region]) {
+    el.getBoundingClientRect = () => ({ top: 0, height: 100 }) as DOMRect;
+    el.animate = vi.fn(() => running);
+  }
+  const both = [{ target: section }, { target: text }];
+  const stop = startLiquidGrowth();
+  notify(both);
+
+  // The region is held before layout, so the observer never sees it resize the
+  // page from inside its own callback.
+  bottoms.text = 900;
+  text.append('More');
+  await new Promise((done) => requestAnimationFrame(done));
+  expect(region.animate).toHaveBeenCalledOnce();
+  notify(both);
+  expect(region.animate).toHaveBeenCalledOnce();
+  bottoms.section = 700;
+  notify([{ target: section }]);
+  // The last frame of the region's animation can land with its end.
+  bottoms.section = 1300;
+  running.onfinish?.({} as AnimationPlaybackEvent);
+  notify([{ target: section }]);
+  expect(page.animate).not.toHaveBeenCalled();
+  expect(region.dataset.growing).toBeUndefined();
+
+  // Growth without a change to the page's elements, such as an image that
+  // loads, lands in the region and eases on the page.
+  Object.assign(bottoms, { section: 1800, text: 1400 });
+  notify(both);
+  expect(region.animate).toHaveBeenCalledOnce();
+  expect(page.animate).toHaveBeenCalledWith(
+    [
+      { height: '1300px', overflow: 'clip' },
+      { height: '1800px', overflow: 'clip' },
+    ],
+    expect.anything(),
+  );
+  // A shrink in mid-flight ends the animation and its mark.
+  expect(page.dataset.growing).toBe('');
+  bottoms.section = 400;
+  notify([{ target: section }]);
+  expect(page.dataset.growing).toBeUndefined();
+  stop();
+  vi.unstubAllGlobals();
+});
