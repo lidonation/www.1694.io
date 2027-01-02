@@ -27,3 +27,10 @@ export const inputBase = cx(
   'data-disabled:cursor-not-allowed data-disabled:bg-surface-sunken data-disabled:text-text-secondary',
   focusRing,
 );
+
+// The list under a field that searches (combobox, autocomplete), as wide as the field.
+export const fieldPopup =
+  'bg-surface-raised border-border-control text-text-primary rounded-medium p-space-2 max-h-72 [width:var(--anchor-width)] max-w-[calc(100vw-2rem)] min-w-0 overflow-auto overscroll-contain border shadow-lg';
+// One option of it, with a second line for what tells it apart.
+export const fieldOption =
+  'type-body-small rounded-small data-highlighted:bg-state-hover px-space-3 py-space-2 flex min-h-11 cursor-pointer flex-col justify-center wrap-anywhere';

@@ -2164,7 +2164,7 @@ export interface AppTreasurySundaeDifference {
   alerted_gap?: string | null;
 }
 /**
- * Which vendor projects, contract or wallet each enacted withdrawal paid. A row without a reviewer is a suggestion and is not published.
+ * Which vendor projects, contract or wallet each enacted withdrawal paid, and the vendor. A row without a reviewer is a suggestion and is not published. A vendor without its own reviewer is not published either.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "app-treasury-action-matches".
@@ -2181,6 +2181,9 @@ export interface AppTreasuryActionMatch {
   evidence?: string | null;
   reviewer?: string | null;
   reviewed_on?: string | null;
+  vendor_evidence?: string | null;
+  vendor_reviewer?: string | null;
+  vendor_reviewed_on?: string | null;
 }
 /**
  * What each reviewed change to a treasury match replaced, who made it and why. Rows are never edited.
@@ -4464,6 +4467,9 @@ export interface AppTreasuryActionMatchesSelect<T extends boolean = true> {
   evidence?: T;
   reviewer?: T;
   reviewed_on?: T;
+  vendor_evidence?: T;
+  vendor_reviewer?: T;
+  vendor_reviewed_on?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isEntitySlug } from '@/lib/entityRoutes';
 import {
   isReviewId,
   readReview,
@@ -15,6 +16,12 @@ const match = z.object({
   instanceId: instanceId.nullable(),
   projectId: z.string().nullable(),
   vendorName: z.string().nullable(),
+  // The history holds decisions older than the vendor's own review (#940).
+  vendorSlug: z.string().refine(isEntitySlug).nullable().default(null),
+  vendorEvidence: z.string().nullable().default(null),
+  /** Null while the vendor is only suggested, or nobody has looked. */
+  vendorReviewer: z.string().nullable().default(null),
+  vendorReviewedOn: z.string().nullable().default(null),
   evidence: z.string(),
   reviewer: z.string().nullable(),
   reviewedOn: z.string().nullable(),
@@ -77,6 +84,13 @@ export type TreasuryDecision = Decided &
     | { tracking: 'wallet' | 'none' }
   );
 
+export type VendorDecision = Decided & {
+  instanceId: string;
+  projectId: string | null;
+  /** The entity's slug, or null when none was found. */
+  vendor: string | null;
+};
+
 export async function listTreasuryMatches(page: number, signal?: AbortSignal) {
   const result = await readReview(
     `treasury-matches?page=${page}&pageSize=${reviewPageSize}`,
@@ -91,16 +105,27 @@ export async function readTreasuryMatch(id: string, signal?: AbortSignal) {
   if (item.id !== id) throw new Error('Review response does not match');
   return item;
 }
-export async function decideTreasuryMatch(
+async function decide(
   id: string,
-  decision: TreasuryDecision,
+  route: 'decision' | 'vendor',
+  decision: TreasuryDecision | VendorDecision,
   signal?: AbortSignal,
 ) {
   if (!isReviewId('treasury', id)) throw new ReviewError(404);
   const response = await reviewRequest(
-    `treasury-matches/${id}/decision`,
+    `treasury-matches/${id}/${route}`,
     signal,
     decision,
   );
   return state.parse(await response.json());
 }
+export const decideTreasuryMatch = (
+  id: string,
+  decision: TreasuryDecision,
+  signal?: AbortSignal,
+) => decide(id, 'decision', decision, signal);
+export const decideTreasuryVendor = (
+  id: string,
+  decision: VendorDecision,
+  signal?: AbortSignal,
+) => decide(id, 'vendor', decision, signal);

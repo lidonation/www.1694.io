@@ -14,7 +14,12 @@ import {
   FieldError,
   FieldLabel,
 } from '@ui-sdk/react/field';
-import { cx, inputBase } from '@/components/ui/classes';
+import {
+  cx,
+  fieldOption,
+  fieldPopup,
+  inputBase,
+} from '@/components/ui/classes';
 
 export type Suggestion = { value: string; detail?: string };
 
@@ -64,7 +69,7 @@ export function SuggestField({
           aria-invalid={error ? true : undefined}
           className={cx(inputBase, 'rounded-medium px-space-3')}
         />
-        <AutocompleteContent className="bg-surface-raised border-border-control text-text-primary rounded-medium p-space-2 max-h-72 [width:var(--anchor-width)] max-w-[calc(100vw-2rem)] min-w-0 overflow-auto overscroll-contain border shadow-lg">
+        <AutocompleteContent className={fieldPopup}>
           <AutocompleteEmpty className="type-body-small text-text-secondary px-space-3 py-space-2 hidden data-empty:block">
             No earlier match uses this. Check it for typing mistakes.
           </AutocompleteEmpty>
@@ -75,7 +80,7 @@ export function SuggestField({
                 value={option.value}
                 label={option.value}
                 keywords={option.detail ? [option.detail] : undefined}
-                className="type-body-small rounded-small data-highlighted:bg-state-hover px-space-3 py-space-2 flex min-h-11 cursor-pointer flex-col justify-center wrap-anywhere"
+                className={fieldOption}
               >
                 <span translate="no">{option.value}</span>
                 {option.detail ? (

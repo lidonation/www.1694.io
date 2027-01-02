@@ -17,8 +17,10 @@ import {
 import { routeId, ZodValidationPipe } from '../common/validation';
 import {
   decideMatchSchema,
+  decideVendorSchema,
   matchReviewPageSchema,
   type DecideMatch,
+  type DecideVendor,
   type MatchReviewPageQuery,
 } from './match-review.contract';
 import { MatchReviewService } from './match-review.service';
@@ -57,5 +59,17 @@ export class MatchReviewController {
     @Req() req: EntityReviewRequest,
   ) {
     return this.matches.decide(req.entityReviewer, actionId, input);
+  }
+
+  @Post(':actionId/vendor')
+  @HttpCode(200)
+  @Header('Cache-Control', 'no-store')
+  decideVendor(
+    @Param('actionId', new ZodValidationPipe(routeId)) actionId: string,
+    @Body(new ZodValidationPipe(decideVendorSchema, { required: ['evidence'] }))
+    input: DecideVendor,
+    @Req() req: EntityReviewRequest,
+  ) {
+    return this.matches.decideVendor(req.entityReviewer, actionId, input);
   }
 }

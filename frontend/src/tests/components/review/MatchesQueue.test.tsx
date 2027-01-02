@@ -18,7 +18,7 @@ import type {
   TreasuryMatchItem,
 } from '@/services/requests/treasuryMatches';
 import { expectNoAxeViolations, renderUi } from '../ui/helpers';
-import { counts } from '../../fixtures/review';
+import { counts, kijani, openLedger } from '../../fixtures/review';
 
 vi.mock('@/context/authContext', () => ({
   useAuth: () => ({
@@ -43,6 +43,10 @@ const match = (over: Partial<TreasuryMatch> = {}): TreasuryMatch => ({
   instanceId: first,
   projectId: 'CTW-26-0001',
   vendorName: null,
+  vendorSlug: null,
+  vendorEvidence: null,
+  vendorReviewer: null,
+  vendorReviewedOn: null,
   evidence: 'The titles match.',
   reviewer: null,
   reviewedOn: null,
@@ -87,6 +91,12 @@ const matched: TreasuryMatchItem = {
   suggestions: [],
 };
 
+const registry = [kijani, openLedger].map((entity) => ({
+  entity,
+  linksInForce: 0,
+  waiting: { claims: 0, changes: 0, ties: 0 },
+}));
+
 let item: TreasuryMatchItem;
 let refuse: Response | null;
 let unreadable: boolean;
@@ -99,6 +109,11 @@ function stub() {
       if (refuse) return refuse.clone();
       item = { ...item, ...answer };
       return Response.json(item);
+    }
+    if (pathname.endsWith('/entity-review/entities')) {
+      const q = new URL(url, 'http://localhost').searchParams.get('q') ?? '';
+      const data = registry.filter(({ entity }) => entity.name.includes(q));
+      return Response.json({ data, totalPages: 1 });
     }
     if (pathname.endsWith('/queues'))
       return Response.json({ ...counts, treasury: 2, total: 10 });
@@ -443,4 +458,184 @@ test('the history says what each change replaced, who made it and why', async ()
     'By stake1reviewer',
   ])
     expect(history).toHaveTextContent(text);
+});
+
+const suggested: TreasuryMatchItem = {
+  ...matched,
+  matches: [
+    {
+      ...matched.matches[0],
+      vendorName: 'Kijani Labs',
+      vendorSlug: 'kijani-labs',
+      vendorEvidence: 'The withdrawal names it.',
+    },
+  ],
+};
+const reviewVendor = () =>
+  fireEvent.click(
+    screen.getByRole('button', { name: 'Review the vendor of CTW-26-0001' }),
+  );
+const vendorForm = () =>
+  within(screen.getByRole('region', { name: 'Vendor of CTW-26-0001' }));
+const saveVendor = () =>
+  fireEvent.click(vendorForm().getByRole('button', { name: 'Save vendor' }));
+const vendorPosts = () =>
+  fetch.mock.calls
+    .filter(([url, init]) => init?.method === 'POST' && url.endsWith('/vendor'))
+    .map(([, init]) => JSON.parse(String(init?.body)));
+
+test('a suggested vendor is marked as not public, and saving it accepts it', async () => {
+  const { container } = await open(suggested);
+  const current = screen.getByRole('region', { name: 'Current match' });
+  expect(current).toHaveTextContent(
+    'Suggested vendor, not public: Kijani Labs',
+  );
+  reviewVendor();
+  await waitFor(() =>
+    expect(
+      screen.getByRole('heading', { name: 'Vendor of CTW-26-0001' }),
+    ).toHaveFocus(),
+  );
+  expect(
+    vendorForm().getByRole('combobox', { name: 'Organisation' }),
+  ).toHaveValue('Kijani Labs');
+  expect(
+    vendorForm().getByText(/reads “Vendor: Kijani Labs”/),
+  ).toHaveTextContent('every withdrawal that paid this project');
+  await expectNoAxeViolations(container);
+  const after = {
+    ...suggested.matches[0],
+    vendorReviewer: 'stake1reviewer',
+    vendorReviewedOn: '2027-01-02',
+  };
+  answer = {
+    matches: [after],
+    revision: 'f'.repeat(64),
+    history: [
+      {
+        id: '1',
+        changedAt: '2027-01-02T03:00:00Z',
+        reviewer: 'stake1reviewer',
+        evidence: 'The withdrawal names it.',
+        before: suggested.matches,
+        after: [after],
+      },
+    ],
+  };
+  saveVendor();
+  await screen.findByText('Vendor saved');
+  expect(vendorPosts()).toEqual([
+    {
+      instanceId: first,
+      projectId: 'CTW-26-0001',
+      vendor: 'kijani-labs',
+      evidence: 'The withdrawal names it.',
+      revision: matched.revision,
+    },
+  ]);
+  expect(current).toHaveTextContent('Vendor by stake1reviewer, 2 January 2027');
+  expect(screen.getByRole('region', { name: 'History' })).toHaveTextContent(
+    'vendor of CTW-26-0001 from Kijani Labs (suggested) to Kijani Labs',
+  );
+  write('The payout names it.');
+  save();
+  await waitFor(() => expect(posts()).toHaveLength(2));
+  expect(posts()[1].revision).toBe('f'.repeat(64));
+});
+
+test('another organisation is found in the registry and saved in place of the suggested one', async () => {
+  await open(suggested);
+  reviewVendor();
+  const field = vendorForm().getByRole('combobox', { name: 'Organisation' });
+  fireEvent.focus(field);
+  fireEvent.input(field, { target: { value: 'Open' } });
+  await waitFor(() =>
+    expect(fetch.mock.calls.some(([url]) => url.includes('q=Open'))).toBe(true),
+  );
+  fireEvent.click(
+    await screen.findByRole('option', { name: /Open Ledger Tools/ }),
+  );
+  expect(field).toHaveValue('Open Ledger Tools');
+  fireEvent.input(
+    vendorForm().getByRole('textbox', { name: /How you know the vendor/ }),
+    { target: { value: ' The signed form names it. ' } },
+  );
+  saveVendor();
+  await screen.findByText('Vendor saved');
+  expect(vendorPosts()).toMatchObject([
+    { vendor: 'open-ledger-tools', evidence: 'The signed form names it.' },
+  ]);
+});
+
+test('a search that found nothing does not empty the list the next time it opens', async () => {
+  await open(suggested);
+  reviewVendor();
+  const field = vendorForm().getByRole('combobox', { name: 'Organisation' });
+  fireEvent.focus(field);
+  fireEvent.input(field, { target: { value: 'Nobody' } });
+  await screen.findByText('No entity has this name.');
+  fireEvent.keyDown(field, { key: 'Escape' });
+  await waitFor(() => expect(field).toHaveValue('Kijani Labs'));
+  fireEvent.keyDown(field, { key: 'ArrowDown' });
+  await screen.findByRole('option', { name: /Open Ledger Tools/ });
+});
+
+test('a vendor needs an answer, an organisation and evidence; "none found" needs only where we looked', async () => {
+  await open({ ...matched, matches: matched.matches.slice(0, 1) });
+  expect(
+    screen.getByRole('region', { name: 'Current match' }),
+  ).toHaveTextContent('Vendor: nobody has looked yet');
+  reviewVendor();
+  saveVendor();
+  await screen.findByText('Choose an answer');
+  fireEvent.click(
+    vendorForm().getByRole('radio', { name: /organisation in the registry/ }),
+  );
+  saveVendor();
+  await screen.findByText('Something is missing');
+  expect(
+    vendorForm().getByRole('combobox', { name: 'Organisation' }),
+  ).toHaveAccessibleDescription('Choose an organisation from the list.');
+  expect(vendorPosts()).toEqual([]);
+  fireEvent.click(
+    vendorForm().getByRole('radio', { name: /No vendor was found/ }),
+  );
+  fireEvent.input(vendorForm().getByRole('textbox'), {
+    target: { value: 'Read the contract and the form.' },
+  });
+  saveVendor();
+  await screen.findByText('Vendor saved');
+  expect(vendorPosts()).toMatchObject([{ vendor: null }]);
+});
+
+test('a vendor saved against a match that someone else changed is refused, and the words stay', async () => {
+  await open(suggested);
+  reviewVendor();
+  refuse = Response.json({ message: 'changed' }, { status: 409 });
+  saveVendor();
+  await screen.findByText('Someone else changed this match');
+  expect(vendorForm().getByRole('textbox')).toHaveValue(
+    'The withdrawal names it.',
+  );
+  item = { ...suggested, revision: 'f'.repeat(64) };
+  refuse = null;
+  fireEvent.click(
+    vendorForm().getByRole('button', { name: 'Open the current match' }),
+  );
+  await waitFor(() =>
+    expect(screen.queryByText('Someone else changed this match')).toBeNull(),
+  );
+  reviewVendor();
+  saveVendor();
+  await screen.findByText('Vendor saved');
+  expect(vendorPosts().at(-1).revision).toBe('f'.repeat(64));
+});
+
+test('the list says which matched withdrawals still need a vendor', async () => {
+  item = matched;
+  mount();
+  const table = await screen.findByRole('table');
+  expect(within(table).getAllByRole('row')[1]).toHaveTextContent(
+    'Matched: CTW-26-0001 · CTW-26-0002. Vendor not reviewed',
+  );
 });

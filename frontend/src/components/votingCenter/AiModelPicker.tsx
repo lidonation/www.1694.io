@@ -14,7 +14,7 @@ import {
   ComboboxTrigger,
 } from '@ui-sdk/react/combobox';
 import { Icon } from '@/components/ui/Icon';
-import { cx, focusRing, inputBase } from '@/components/ui/classes';
+import { cx, fieldPopup, focusRing, inputBase } from '@/components/ui/classes';
 import type { AiModelCatalog } from '@/services/requests/aiAssist';
 
 const DEFAULT = 'site-default';
@@ -90,7 +90,7 @@ export function AiModelPicker({
           </ComboboxTrigger>
         </div>
       </div>
-      <ComboboxContent className="bg-surface-raised border-border-control text-text-primary rounded-medium p-space-2 max-h-72 [width:var(--anchor-width)] max-w-[calc(100vw-2rem)] min-w-0 overflow-auto overscroll-contain border shadow-lg">
+      <ComboboxContent className={fieldPopup}>
         <ComboboxEmpty className="type-body-small text-text-secondary px-space-3 py-space-4 hidden data-empty:block">
           {t('modelEmpty')}
         </ComboboxEmpty>

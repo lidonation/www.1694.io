@@ -1,0 +1,140 @@
+{
+  "version": "project-vendors-2027-01-02",
+  "entities": [
+    {
+      "id": "ent_teragone",
+      "slug": "teragone",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Teragone",
+          "source": "public_record",
+          "recordedOn": "2027-01-02",
+          "evidence": "Named in the withdrawal for Mithril, https://www.1694.io/en/cardano-governance-actions/b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf%235, and in https://www.iog.io/news/mithril-moves-to-teragone-the-next-phase-of-specialist-development, read 2027-01-02."
+        },
+        {
+          "field": "description",
+          "value": "Teragone develops and maintains Mithril, a protocol that lets Cardano nodes and wallets start from a signed snapshot of the chain.",
+          "source": "public_record",
+          "recordedOn": "2027-01-02",
+          "evidence": "Written from https://www.iog.io/news/mithril-moves-to-teragone-the-next-phase-of-specialist-development and the withdrawal for Mithril, read 2027-01-02."
+        },
+        {
+          "field": "website",
+          "value": "https://www.teragone-solutions.com",
+          "source": "public_record",
+          "recordedOn": "2027-01-02",
+          "evidence": "Linked from https://www.iog.io/news/mithril-moves-to-teragone-the-next-phase-of-specialist-development, read 2027-01-02. The site says that it is being rebuilt."
+        }
+      ],
+      "actions": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2027-01-02",
+          "actionRef": "b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf#5",
+          "role": "recipient",
+          "evidence": "The withdrawal names Teragone as the team that develops Mithril: https://www.1694.io/en/cardano-governance-actions/b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf%235, read 2027-01-02."
+        }
+      ],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "nothingFound": [
+        {
+          "type": "leaderboard_app",
+          "recordedOn": "2027-01-02",
+          "lookedIn": "The app leaderboard of https://cardano.org, in the reading of 20 December 2026"
+        }
+      ]
+    },
+    {
+      "id": "ent_supplyoneers",
+      "slug": "supplyoneers",
+      "kind": "company",
+      "details": [
+        {
+          "field": "name",
+          "value": "Supplyoneers",
+          "source": "public_record",
+          "recordedOn": "2027-01-02",
+          "evidence": "Supplyoneers FZ-LLC is the vendor in the withdrawal https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2329 and in the title of its contract, read 2027-01-02."
+        },
+        {
+          "field": "description",
+          "value": "Supplyoneers FZ-LLC organises Cardano pavilions at exhibitions, paid for by a treasury withdrawal.",
+          "source": "public_record",
+          "recordedOn": "2027-01-02",
+          "evidence": "Written from the withdrawal https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2329, read 2027-01-02."
+        }
+      ],
+      "actions": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2027-01-02",
+          "actionRef": "8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e#29",
+          "role": "recipient",
+          "evidence": "The withdrawal and the title of its contract name Supplyoneers FZ-LLC: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2329, read 2027-01-02."
+        }
+      ],
+      "proposals": [],
+      "groups": [],
+      "dreps": [],
+      "nothingFound": [
+        {
+          "type": "code",
+          "recordedOn": "2027-01-02",
+          "lookedIn": "The withdrawal for the exhibition pavilions and a search for the name on https://github.com"
+        },
+        {
+          "type": "leaderboard_app",
+          "recordedOn": "2027-01-02",
+          "lookedIn": "The app leaderboard of https://cardano.org, in the reading of 20 December 2026"
+        }
+      ]
+    },
+    {
+      "id": "ent_5am_earth_foundation",
+      "slug": "5am-earth-foundation",
+      "kind": "organisation",
+      "details": [
+        {
+          "field": "name",
+          "value": "5am.earth Foundation",
+          "source": "public_record",
+          "recordedOn": "2027-01-02",
+          "evidence": "Named in the footer of https://5am.earth and in the withdrawal https://www.1694.io/en/cardano-governance-actions/aaa6d9ccb72639c77db46b73bec2eaff9e5fcdfa04909cf1a0f7855a4d31485a%230, read 2027-01-02."
+        },
+        {
+          "field": "description",
+          "value": "The 5am.earth Foundation builds a trust layer on Cardano for agricultural supply chains.",
+          "source": "public_record",
+          "recordedOn": "2027-01-02",
+          "evidence": "Written from the withdrawal https://www.1694.io/en/cardano-governance-actions/aaa6d9ccb72639c77db46b73bec2eaff9e5fcdfa04909cf1a0f7855a4d31485a%230, read 2027-01-02."
+        },
+        {
+          "field": "website",
+          "value": "https://5am.earth",
+          "source": "public_record",
+          "recordedOn": "2027-01-02",
+          "evidence": "Its footer names the 5am.earth Foundation, read 2027-01-02."
+        }
+      ],
+      "actions": [
+        {
+          "network": "mainnet",
+          "basis": "public_record",
+          "recordedOn": "2027-01-02",
+          "actionRef": "aaa6d9ccb72639c77db46b73bec2eaff9e5fcdfa04909cf1a0f7855a4d31485a#0",
+          "role": "recipient",
+          "evidence": "The withdrawal requests the money for the 5am.earth Foundation: https://www.1694.io/en/cardano-governance-actions/aaa6d9ccb72639c77db46b73bec2eaff9e5fcdfa04909cf1a0f7855a4d31485a%230, read 2027-01-02."
+        }
+      ],
+      "proposals": [],
+      "groups": [],
+      "dreps": []
+    }
+  ]
+}

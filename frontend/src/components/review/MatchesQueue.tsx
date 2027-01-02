@@ -14,6 +14,8 @@ import {
   matchLine,
   matchWrites,
   shortContract,
+  vendorChanges,
+  vendorOpen,
   withdrawalTitle,
   type MatchChoice,
 } from '@/lib/matchCopy';
@@ -51,6 +53,7 @@ import {
   type Notice,
 } from './ReviewParts';
 import { SuggestField } from './SuggestField';
+import { VendorFacts, VendorReview } from './VendorReview';
 import { reviewKey, useReviewRefresh, useReviewSession } from './useReview';
 
 export function MatchesList() {
@@ -58,7 +61,7 @@ export function MatchesList() {
     <QueueList
       queue="treasury"
       load={listTreasuryMatches}
-      caption="Enacted withdrawals, those with no match first, oldest first"
+      caption="Enacted withdrawals: no match first, then no reviewed vendor, oldest first"
       getRowKey={(item) => item.ref}
       href={(item) => reviewPath('treasury', item.id)}
       title={(item) => <span translate="no">{withdrawalTitle(item)}</span>}
@@ -89,6 +92,7 @@ export function MatchesList() {
             item.matches.length ? (
               <>
                 Matched: <span translate="no">{matchLine(item.matches)}</span>
+                {vendorOpen(item.matches) ? '. Vendor not reviewed' : null}
               </>
             ) : (
               'Waiting'
@@ -206,7 +210,8 @@ function MatchPage({
     contract: rowsOf(item.matches, 'contract'),
   }));
   // The item can be read again under an open form, so a save names the match this form began from.
-  const [revision] = useState(item.revision);
+  const [revision, setRevision] = useState(item.revision);
+  const [vendorPending, setVendorPending] = useState(false);
   const [evidence, setEvidence] = useState('');
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [pending, setPending] = useState(false);
@@ -243,7 +248,7 @@ function MatchPage({
   const state = matched
     ? ({ kind: 'success', label: 'Matched' } as const)
     : ({ kind: 'info', label: 'Waiting' } as const);
-  const locked = pending || stale;
+  const locked = pending || stale || vendorPending;
   const noun = choice === 'contract' ? 'contract' : 'project';
   const rows = lists[noun];
   const setRows = (edit: (old: Row[]) => Row[]) =>
@@ -323,7 +328,9 @@ function MatchPage({
     setPending(true);
     setNotice(null);
     try {
-      onSaved(await decideTreasuryMatch(item.id, decisionOf(choice)));
+      const state = await decideTreasuryMatch(item.id, decisionOf(choice));
+      setRevision(state.revision);
+      onSaved(state);
     } catch (error) {
       busy.current = false;
       setPending(false);
@@ -358,6 +365,17 @@ function MatchPage({
         choice === 'none'
           ? 'The action page says the withdrawal is not matched yet, and it waits in the queue again.'
           : 'The action page shows it now. What it replaced is kept in the history.',
+    });
+    void refresh();
+  }
+  /** The same reviewer wrote both, so the match form goes on from the new revision. */
+  function vendorSaved(state: TreasuryMatchState) {
+    setRevision(state.revision);
+    onSaved(state);
+    setPageNotice({
+      kind: 'success',
+      title: 'Vendor saved',
+      body: 'What it replaced is kept in the history.',
     });
     void refresh();
   }
@@ -487,7 +505,7 @@ function MatchPage({
       save={{
         label: 'Save decision',
         pending,
-        disabled: stale,
+        disabled: stale || vendorPending,
         onSave: () => void save(),
         cancelHref: reviewPath('treasury'),
       }}
@@ -621,7 +639,24 @@ function MatchPage({
             </ReadingSection>
             <ReadingSection title="Current match">
               {matched ? (
-                <Matches rows={item.matches} known={item.known} />
+                <Matches
+                  rows={item.matches}
+                  known={item.known}
+                  action={(row) =>
+                    row.instanceId ? (
+                      <VendorReview
+                        actionId={item.id}
+                        row={row}
+                        revision={revision}
+                        locked={locked}
+                        onPending={setVendorPending}
+                        onSaved={vendorSaved}
+                        onReopen={onReopen}
+                        onDenied={() => setDenied(true)}
+                      />
+                    ) : null
+                  }
+                />
               ) : (
                 <p className="type-body">
                   Nobody has matched this withdrawal yet.
@@ -664,10 +699,8 @@ function MatchPage({
                   {item.history.map((entry) => (
                     <li key={entry.id} className="gap-space-1 flex flex-col">
                       <p className="type-body">
-                        {`${shortDateTime(entry.changedAt)}: from `}
-                        <span translate="no">{matchLine(entry.before)}</span>
-                        {' to '}
-                        <span translate="no">{matchLine(entry.after)}</span>
+                        {`${shortDateTime(entry.changedAt)}: `}
+                        <HistoryLine {...entry} />
                       </p>
                       <p
                         className="type-body-small whitespace-pre-wrap"
@@ -687,6 +720,24 @@ function MatchPage({
         }
         panel={panel}
       />
+    </>
+  );
+}
+
+function HistoryLine({
+  before,
+  after,
+}: Pick<TreasuryMatchItem['history'][number], 'before' | 'after'>) {
+  const vendors = vendorChanges(before, after);
+  const [from, to] = [matchLine(before), matchLine(after)];
+  if (vendors.length && from === to) return <>{vendors.join('; ')}</>;
+  return (
+    <>
+      {'from '}
+      <span translate="no">{from}</span>
+      {' to '}
+      <span translate="no">{to}</span>
+      {vendors.length ? `; ${vendors.join('; ')}` : null}
     </>
   );
 }
@@ -732,11 +783,6 @@ function Matches({
               {row.projectId}
             </p>
           ) : null}
-          {row.vendorName ? (
-            <p className="type-body-small">
-              Vendor: <span translate="no">{row.vendorName}</span>
-            </p>
-          ) : null}
           {row.instanceId ? (
             <ContractLine
               id={row.instanceId}
@@ -755,6 +801,7 @@ function Matches({
               {longDate(row.reviewedOn)}
             </p>
           ) : null}
+          <VendorFacts row={row} />
           {action?.(row)}
         </li>
       ))}

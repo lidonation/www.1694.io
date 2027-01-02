@@ -45,6 +45,7 @@ import { EntityActionTies1796424700000 } from '../migrations/1796424700000-Entit
 import { EntityMerges1796425500000 } from '../migrations/1796425500000-EntityMerges';
 import { TreasuryActionMatches1798380000000 } from '../migrations/1798380000000-TreasuryActionMatches';
 import { TreasuryMatchHistory1798400000000 } from '../migrations/1798400000000-TreasuryMatchHistory';
+import { TreasuryVendorReview1798856400000 } from '../migrations/1798856400000-TreasuryVendorReview';
 import { readActionTracking } from './action-tracking.reader';
 import type {
   MatchReviewDetail,
@@ -160,6 +161,7 @@ describe.skipIf(!url)('the treasury match queue (#878, Postgres)', () => {
           values ? Promise.resolve() : m.query(sql),
       } as never);
       await new TreasuryMatchHistory1798400000000().up(m as never);
+      await new TreasuryVendorReview1798856400000().up(m as never);
     });
     const actions = [
       withdrawal(newer, 610),
@@ -474,6 +476,163 @@ describe.skipIf(!url)('the treasury match queue (#878, Postgres)', () => {
   it('has no page for an action that is not an enacted withdrawal', async () => {
     for (const path of [item(open), item(`${'e'.repeat(64)}#0`), '/nonsense'])
       await http('get', path).expect(404);
+  });
+
+  describe('the vendor of a project (#940)', () => {
+    const name = async (
+      ref: string,
+      input: Record<string, unknown>,
+      stakeKey = reviewer,
+    ) =>
+      http('post', `${item(ref)}/vendor`, stakeKey).send({
+        ...project('EC-0001-25'),
+        vendor: 'amaru',
+        evidence: 'The signed form names it.',
+        revision: (await read(ref)).revision,
+        ...input,
+      });
+    const publicVendors = async (ref: string) =>
+      (await readActionTracking(db, 'mainnet', ref)).matches.map(
+        (m) => m.vendor?.slug ?? null,
+      );
+    const today = new Date().toISOString().slice(0, 10);
+
+    it('publishes a suggested vendor only once a reviewer accepts it', async () => {
+      expect((await read(matchedRef)).matches).toMatchObject([
+        {
+          vendorName: 'Intersect',
+          vendorSlug: 'intersect',
+          vendorReviewer: null,
+        },
+      ]);
+      expect(await publicVendors(matchedRef)).toEqual([null]);
+      const { status, body } = await name(matchedRef, { vendor: 'intersect' });
+      expect(status, JSON.stringify(body)).toBe(200);
+      expect(body).toMatchObject({
+        matches: [
+          {
+            projectId: 'EC-0001-25',
+            evidence: 'Checked by hand.',
+            reviewer: '1694.io research',
+            vendorSlug: 'intersect',
+            vendorEvidence: 'The signed form names it.',
+            vendorReviewer: reviewer,
+            vendorReviewedOn: today,
+          },
+        ],
+      });
+      expect((await read(matchedRef)).history[0]).toMatchObject({
+        reviewer,
+        evidence: 'The signed form names it.',
+        before: [{ vendorEntityId: 'ent_intersect', vendorReviewer: null }],
+        after: [{ vendorEntityId: 'ent_intersect', vendorReviewer: reviewer }],
+      });
+      expect(await publicVendors(matchedRef)).toEqual(['intersect']);
+    });
+
+    it('names another entity, then records that none was found', async () => {
+      expect((await name(matchedRef, {})).status).toBe(200);
+      expect(await publicVendors(matchedRef)).toEqual(['amaru']);
+      const { body } = await name(matchedRef, {
+        vendor: null,
+        evidence: 'Looked in the form and on Sundae.',
+      });
+      expect(body).toMatchObject({
+        matches: [
+          {
+            vendorName: null,
+            vendorSlug: null,
+            vendorEvidence: 'Looked in the form and on Sundae.',
+            vendorReviewer: reviewer,
+          },
+        ],
+      });
+      expect(await publicVendors(matchedRef)).toEqual([null]);
+    });
+
+    it('gives a project one vendor under every withdrawal that paid it', async () => {
+      await decide(older, {
+        tracking: 'project',
+        projects: [project('EC-0001-25'), project('EC-0002-25')],
+      });
+      await name(older, {});
+      expect(await publicVendors(older)).toEqual(['amaru', null]);
+      expect(await publicVendors(matchedRef)).toEqual(['amaru']);
+      const [change] = (await read(matchedRef)).history;
+      expect(change).toMatchObject({
+        before: [{ vendorEntityId: 'ent_intersect' }],
+        after: [{ vendorEntityId: 'ent_amaru' }],
+      });
+      await decide(newer, {
+        tracking: 'project',
+        projects: [project('EC-0001-25')],
+      });
+      expect(await publicVendors(newer)).toEqual(['amaru']);
+    });
+
+    it('keeps the review of the vendor when the match changes', async () => {
+      await name(matchedRef, {});
+      await decide(
+        matchedRef,
+        { tracking: 'project', projects: [project('EC-0001-25')] },
+        second,
+      );
+      expect((await read(matchedRef)).matches).toMatchObject([
+        { reviewer: second, vendorReviewer: reviewer },
+      ]);
+      expect(await publicVendors(matchedRef)).toEqual(['amaru']);
+    });
+
+    it('names the vendor of a contract without a project for one withdrawal only', async () => {
+      for (const ref of [older, newer])
+        await decide(ref, { tracking: 'contract', instanceIds: [instance] });
+      await name(older, { projectId: null });
+      expect(await publicVendors(older)).toEqual(['amaru']);
+      expect(await publicVendors(newer)).toEqual([null]);
+    });
+
+    it('lists a match whose vendor nobody reviewed before the finished ones', async () => {
+      await decide(newer, {
+        tracking: 'project',
+        projects: [project('CTW-26-0001')],
+      });
+      await name(matchedRef, {});
+      expect((await list()).data.map((d) => d.ref)).toEqual([
+        older,
+        newer,
+        matchedRef,
+      ]);
+    });
+
+    it('refuses an old revision, and a project or an entity it does not know', async () => {
+      const { revision } = await read(matchedRef);
+      await name(matchedRef, {});
+      const { history } = await read(matchedRef);
+      expect((await name(matchedRef, { revision })).status).toBe(409);
+      for (const [input, message] of [
+        [project('EC-0009-25'), /not matched to this project/],
+        [{ vendor: 'nobody' }, /No entity/],
+      ] as const) {
+        const response = await name(matchedRef, input);
+        expect(response.status).toBe(422);
+        expect((response.body as { message: string }).message).toMatch(message);
+      }
+      expect((await name(matchedRef, { evidence: ' ' })).status).toBe(422);
+      expect((await read(matchedRef)).history).toEqual(history);
+      expect(await publicVendors(matchedRef)).toEqual(['amaru']);
+    });
+
+    it('lets one of two reviewers through, and hides the route from others', async () => {
+      const { revision } = await read(matchedRef);
+      const answers = await Promise.all([
+        name(matchedRef, { revision }),
+        name(matchedRef, { vendor: null, revision }, second),
+      ]);
+      expect(answers.map((a) => a.status).sort()).toEqual([200, 409]);
+      await http('post', `${item(matchedRef)}/vendor`, visitor)
+        .send({})
+        .expect(404);
+    });
   });
 
   it('offers the contracts and projects of earlier matches', async () => {

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { pageNumber, pageSize } from '../common/validation';
+import { entitySlugSchema } from '../entity-registry/entity-registry.schema';
 
 const text = (max: number) =>
   z
@@ -49,6 +50,17 @@ export const decideMatchSchema = z.discriminatedUnion('tracking', [
 ]);
 export type DecideMatch = z.infer<typeof decideMatchSchema>;
 
+/** Who received the money of one matched project or contract (#940). */
+export const decideVendorSchema = z.strictObject({
+  instanceId,
+  /** Null for a contract without a project. */
+  projectId: text(200).nullable(),
+  /** The entity's slug. Null when we looked and found none. */
+  vendor: entitySlugSchema.nullable(),
+  ...decision,
+});
+export type DecideVendor = z.infer<typeof decideVendorSchema>;
+
 export interface MatchRow {
   tracking: 'project' | 'contract' | 'wallet';
   /** Null for an ordinary wallet. */
@@ -56,6 +68,11 @@ export interface MatchRow {
   /** Null unless `tracking` is `project`. */
   projectId: string | null;
   vendorName: string | null;
+  vendorSlug: string | null;
+  vendorEvidence: string | null;
+  /** Null while the vendor is only suggested, or nobody has looked. */
+  vendorReviewer: string | null;
+  vendorReviewedOn: string | null;
   evidence: string;
   /** Both null for a suggestion. */
   reviewer: string | null;

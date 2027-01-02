@@ -126,7 +126,11 @@ An import stops, and changes nothing, when work held by two entities is not mark
 - Awards for marketing, liquidity, salaries, events and audits are not linked.
 - Project Catalyst is still to do. Catalyst Explorer did not answer on 31 December 2026, so we could not check which proposals were funded.
 
+The 56 links to treasury withdrawals in these two files were confirmed on 2 January 2027 by [`entity-work-awards-2027-01-02.json`](../../backend/src/entity-registry/data/entity-work-awards-2027-01-02.json) (#940). The links to other awards are still suggestions, except two of Intersect's.
+
 ### Treasury withdrawals and Amaru awards without a link
+
+For tracked treasury projects, [the record of #940](940-project-vendors.md#projects-without-linked-work) is newer and complete.
 
 A person still has to agree with this list. "None expected" means that the award pays for something other than public code.
 
