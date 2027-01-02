@@ -4,6 +4,7 @@ import {
   governanceActionsQuerySchema,
   type GovernanceActionsQuery,
 } from './governance-actions.schemas';
+import { ActionWorkService } from './action-work.service';
 import { GovernanceActionRecordService } from './governance-action-record.service';
 import { GovernanceActionsService } from './governance-actions.service';
 
@@ -12,6 +13,7 @@ export class GovernanceActionsController {
   constructor(
     private readonly actions: GovernanceActionsService,
     private readonly records: GovernanceActionRecordService,
+    private readonly work: ActionWorkService,
   ) {}
 
   @Get()
@@ -25,5 +27,10 @@ export class GovernanceActionsController {
   @Get(':id')
   read(@Param('id') id: string) {
     return this.records.read(id);
+  }
+
+  @Get(':id/work')
+  readWork(@Param('id') id: string) {
+    return this.work.read(id);
   }
 }
