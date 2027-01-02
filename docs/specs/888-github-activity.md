@@ -54,7 +54,7 @@ On 29 December 2026, 216 repositories took 484 requests and 4.5 minutes. The lim
 
 ## The token
 
-`GITHUB_PUBLIC_READ_TOKEN` is a protected CI/CD variable for Preview and production: a fine-grained token that can only read public repositories. [`ci/add-github-read-token.sh`](../../ci/add-github-read-token.sh) adds it to the queue's Secret at each deploy. **It expires on 29 December 2027.**
+`GITHUB_PUBLIC_READ_TOKEN` is a protected CI/CD variable for Preview and production: a fine-grained token that can only read public repositories. [`ci/add-github-read-token.sh`](../../ci/add-github-read-token.sh) adds it to the queue's Secret at each deploy. **It expires on 2 January 2028.** @profd2004 renews it.
 
 To replace it, change the variable, deploy, and restart the queue-backend pods, which read the Secret only when they start. Then retry the failed job on the queue dashboard.
 
