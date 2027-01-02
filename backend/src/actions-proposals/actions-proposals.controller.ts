@@ -39,6 +39,7 @@ import { ActionsProposalsService } from './actions-proposals.service';
 import { ZodValidationPipe } from 'src/common/validation';
 import {
   actionsProposalIdParam,
+  freshnessQuerySchema,
   listActionsProposalsQuerySchema,
 } from './actions-proposals.schemas';
 import type { ListActionsProposalsQuery } from './actions-proposals.schemas';
@@ -58,7 +59,7 @@ export class ActionsProposalsController {
 
   @Get('freshness')
   getFreshness(
-    @Query(new ZodValidationPipe(listActionsProposalsQuerySchema))
+    @Query(new ZodValidationPipe(freshnessQuerySchema))
     query: ListActionsProposalsQuery,
   ) {
     return this.actionsProposalsService.getDatasetFreshness(query);

@@ -4585,6 +4585,7 @@
   },
   "cycleSummary": {
     "region": "Cycle summary",
+    "totals": "Totals for {cycles}",
     "loading": "Loading cycle summary…",
     "failed": "The figure could not be loaded.",
     "submissions": "Proposals submitted",
@@ -4658,6 +4659,7 @@
     "introduction": "Funding proposals that Cardano’s groups run off chain: what was proposed, how each group decided, and what reached the chain.",
     "group": "Group",
     "cycle": "Cycle",
+    "selectedCycles": "{count} selected",
     "noCycle": "No source-dated cycle is published for this group yet.",
     "state": {
       "not-started": "Not started",

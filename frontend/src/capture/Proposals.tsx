@@ -140,7 +140,8 @@ export function ProposalCapture({
         <ProposalGroupCard
           group={groups[0]}
           groups={groups}
-          cycle={catalogue.cycles[0] as unknown as FundingCycle}
+          cycles={[catalogue.cycles[0] as unknown as FundingCycle]}
+          selected={[catalogue.cycles[0].slug]}
           onChange={() => {}}
         />
         <ProposalToolbar

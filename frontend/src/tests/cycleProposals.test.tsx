@@ -351,6 +351,10 @@ test.each([
     get.mockImplementation(async (url) => {
       if (menuFails && url === '/funding-groups')
         throw new Error('unavailable');
+      if (String(url).startsWith('/funding-groups/'))
+        return {
+          data: { group: catalogue.groups[0], cycle: catalogue.cycles[0] },
+        };
       return {
         data:
           url === '/funding-groups'

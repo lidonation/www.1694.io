@@ -21,14 +21,12 @@ import {
   LoadingPlaceholder,
   Skeleton,
 } from '@/components/ui/LoadingPlaceholder';
-import { DateValue } from '@/components/formatting/Values';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { useFrameTranslations } from '@/components/proposals/useFrameTranslations';
-import {
-  CycleSummaryCards,
-  CycleSummaryRegion,
-} from '@/components/budget/CycleSummary';
+import { CycleSummaryCards } from '@/components/budget/CycleSummary';
+import { SelectedCyclesSummary } from '@/components/budget/SelectedCyclesSummary';
+import { CycleFreshness } from '@/components/proposals/CycleFreshness';
 import { MandateActionCard } from '@/components/budget/MandateActionCard';
 import { ProposalGroupCard } from '@/components/proposals/ProposalGroupCard';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
@@ -36,6 +34,7 @@ import { proposalListTrail } from '@/lib/pageTrails';
 import {
   changeProposalScope,
   correctedProposalAddress,
+  cycleSlugs,
   dropsSort,
   isPaymentRecord,
   resolveProposalScope,
@@ -43,6 +42,7 @@ import {
 } from '@/lib/proposalScope';
 import {
   proposalFundingGroupsSchema,
+  type FundingGroup,
   type ProposalFrameSeed,
 } from '@/lib/fundingGroups';
 import { fundingCycleQuery } from '@/hooks/useFundingCycle';
@@ -54,7 +54,9 @@ import { ConnectedProposalCard } from '@/components/budget/ConnectedProposalCard
 import { Alert } from '@/components/ui/Alert';
 import axiosInstance from '@/services/axiosInstance';
 import type { CycleSummary } from '@/services/cycleSummary.types';
+import type { MandateActionField } from '@/lib/mandateAction';
 import type {
+  CycleProposal,
   CycleProposalList,
   ProposalCardContext,
 } from '@/services/requests/getActionsProposals';
@@ -81,6 +83,45 @@ function correctionNotice(
       : '',
   ].filter(Boolean);
   return notices.join(' ');
+}
+
+function summaryKind(
+  group: FundingGroup,
+  cycle: FundingGroup['cycles'][number],
+): CycleSummary['kind'] {
+  if (isPaymentRecord(group.mechanism.kind)) return 'historical-record';
+  if (group.fundingModel === 'lump-sum') return 'lump-sum';
+  return ['open', 'not-started'].includes(cycle.state)
+    ? 'open-per-proposal'
+    : 'closed-per-proposal';
+}
+
+function mandateId(mandate: NonNullable<MandateActionField>) {
+  if (mandate.availability === 'imported') return mandate.action.id;
+  return mandate.availability === 'unreadable' ? undefined : mandate.id;
+}
+
+/** The mandate action of each cycle; one that several cycles share is listed once. */
+function mandatesOf(
+  cycles: {
+    slug: string;
+    label: string;
+    state: string;
+    mandate?: MandateActionField;
+  }[],
+) {
+  const mandates = new Map<
+    string,
+    { mandate: MandateActionField; labels: string[] }
+  >();
+  for (const { slug, label, state, mandate } of cycles) {
+    if (state === 'open' || !mandate) continue;
+    const id = mandateId(mandate) ?? slug;
+    const known = mandates.get(id);
+    if (known) known.labels.push(label);
+    else mandates.set(id, { mandate, labels: [label] });
+  }
+  return [...mandates];
 }
 
 function ProposalsPage({
@@ -132,39 +173,39 @@ function ProposalsPage({
   // List reads may be pending during a discovery edit. Keep cycle-only data
   // mounted on the URL scope, not on the temporarily absent list result.
   const scopeGroup = result ? result.group : query.group;
-  const scopeCycle = result ? result.cycle : query.cycle;
-  const { group: summaryGroup, cycle: summaryCycle } = resolveProposalScope(
+  const scopeCycles = cycleSlugs(result ? result.cycle : query.cycle);
+  const { group: summaryGroup, cycles: summaryCycles } = resolveProposalScope(
     menu.data,
     query,
   );
   // The server seed is read for the list API's scope; only reuse it under the
   // same key, so another cycle's metadata is never cached as this one's.
-  const seededDetail =
-    seeded?.result?.group === summaryGroup?.slug &&
-    seeded?.result?.cycle === summaryCycle?.slug
-      ? seeded?.detail
-      : undefined;
-  const cycleDetail = useQuery({
-    ...fundingCycleQuery(summaryGroup?.slug, summaryCycle?.slug),
-    initialData: seededDetail,
+  const details = useQueries({
+    queries: summaryCycles.map(({ slug }) => ({
+      ...fundingCycleQuery(summaryGroup?.slug, slug),
+      initialData:
+        seeded?.result?.group === summaryGroup?.slug &&
+        seeded?.result?.cycle === slug
+          ? seeded?.detail
+          : undefined,
+    })),
   });
-  const freshness = useQuery({
-    queryKey: ['cycle-freshness', scopeGroup, scopeCycle],
-    staleTime: 60_000,
-    refetchOnWindowFocus: false,
-    enabled: Boolean(scopeGroup && scopeCycle),
-    queryFn: async () =>
-      (
-        await axiosInstance.get<{
-          final: boolean;
-          stale: boolean;
-          readAt: string | null;
-          basis: string;
-        }>('/actions-proposals/freshness', {
-          params: { group: scopeGroup, cycle: scopeCycle },
-        })
-      ).data,
+  const selected = summaryCycles.map((cycle, index) => {
+    const { data, isError } = details[index];
+    const state = data?.cycle.state ?? cycle.state;
+    return {
+      ...cycle,
+      detail: data?.cycle,
+      mandate: data?.mandateAction,
+      isError,
+      state,
+      snapshotPending:
+        state === 'closed' &&
+        supportsPoll(summaryGroup) &&
+        data?.cycle.snapshot === null,
+    };
   });
+  const several = selected.length > 1;
   useEffect(() => {
     if (!result || isPlaceholderData || address !== effective) return;
     const correctedParams = new URLSearchParams(
@@ -211,29 +252,22 @@ function ProposalsPage({
           error={menu.isError}
         />
       );
-    if (!summaryGroup || !summaryCycle) return null;
-    let fallbackKind: CycleSummary['kind'] = 'closed-per-proposal';
-    if (isPaymentRecord(summaryGroup.mechanism.kind))
-      fallbackKind = 'historical-record';
-    else if (summaryGroup.fundingModel === 'lump-sum')
-      fallbackKind = 'lump-sum';
-    else if (['open', 'not-started'].includes(summaryCycle.state))
-      fallbackKind = 'open-per-proposal';
+    if (!summaryGroup || !summaryCycles.length) return null;
     return (
-      <CycleSummaryRegion
+      <SelectedCyclesSummary
         group={summaryGroup.slug}
-        cycle={summaryCycle.slug}
         groupName={summaryGroup.name}
-        cycleLabel={summaryCycle.label}
-        fallbackKind={fallbackKind}
+        cycles={summaryCycles.map((cycle) => ({
+          ...cycle,
+          fallbackKind: summaryKind(summaryGroup, cycle),
+        }))}
       />
     );
   };
-  const selectedState = cycleDetail.data?.cycle.state ?? summaryCycle?.state;
   const cardContext: ProposalCardContext = result?.cardContext ?? {
     groupName: result?.groupName ?? '',
     cycleLabel: result?.cycleLabel ?? null,
-    cycleState: selectedState ?? null,
+    cycleState: several ? null : (selected[0]?.state ?? null),
     mechanism: 'none-published',
     hasAwardReports: false,
     programmeRecord: null,
@@ -241,11 +275,19 @@ function ProposalsPage({
   // Say a group published nothing only when that is known, not while the menu is missing.
   const programme =
     cardContext.mechanism === 'operating-group' &&
-    (result?.recordState === 'no-cycle' || summaryCycle?.hasRecords === false);
-  const snapshotPending =
-    selectedState === 'closed' &&
-    supportsPoll(summaryGroup) &&
-    cycleDetail.data?.cycle.snapshot === null;
+    (result?.recordState === 'no-cycle' ||
+      (selected.length > 0 && selected.every((cycle) => !cycle.hasRecords)));
+  const contextOf = (proposal: CycleProposal): ProposalCardContext => {
+    const own = result?.cycles?.find(({ slug }) => slug === proposal.cycle);
+    return own
+      ? {
+          ...cardContext,
+          cycleLabel: own.label,
+          cycleState: own.state,
+          hasAwardReports: own.hasAwardReports,
+        }
+      : cardContext;
+  };
   const paging = isFetching && isPlaceholderData;
   const cards = useRef<HTMLDivElement>(null);
   const discovery = JSON.stringify(
@@ -293,6 +335,7 @@ function ProposalsPage({
   const countLabel = (list: CycleProposalList) => {
     if (paymentRecord) return 'withdrawalCount';
     return list.cycleTotals.offchainOnly === undefined &&
+      !several &&
       countsOnchainRecords(list)
       ? 'onchainCount'
       : 'count';
@@ -325,10 +368,8 @@ function ProposalsPage({
       ),
     );
   const noRecords =
-    selectedState === 'open' && summaryCycle?.hasRecords === false;
-  const sources = cycleDetail.data?.cycle.sources ?? group?.sources;
-  const sourceNames =
-    sources?.map((source) => source.label).join('; ') || tt('unknownSource');
+    selected.length > 0 &&
+    selected.every((cycle) => cycle.state === 'open' && !cycle.hasRecords);
   const page = result?.current_page ?? 1;
   const unavailable =
     Boolean(error) || Boolean(seeded && !seeded.result && !result);
@@ -348,10 +389,14 @@ function ProposalsPage({
         <ProposalGroupCard
           group={group}
           groups={menu.data}
-          cycle={cycleDetail.data?.cycle}
-          cycleSlug={scopeCycle}
-          cycleError={cycleDetail.isError}
-          snapshotPending={snapshotPending}
+          cycles={selected.flatMap(({ detail }) => detail ?? [])}
+          selected={scopeCycles}
+          cycleError={selected.some(
+            ({ detail, isError }) => isError && !detail,
+          )}
+          pendingSnapshots={selected
+            .filter((cycle) => cycle.snapshotPending)
+            .map(({ slug }) => slug)}
           onChange={change}
         />
       )}
@@ -362,62 +407,56 @@ function ProposalsPage({
           </LoadingPlaceholder>
         </div>
       )}
-      {selectedState !== 'open' && (
-        <MandateActionCard mandate={cycleDetail.data?.mandateAction} compact />
-      )}
+      {mandatesOf(selected).map(([id, { mandate, labels }]) => (
+        <div
+          key={id}
+          data-slot="mandate-action"
+          className="gap-space-2 flex flex-col"
+        >
+          {several && <p className="type-label">{labels.join(', ')}</p>}
+          <MandateActionCard mandate={mandate} compact />
+        </div>
+      ))}
       <div data-slot="cycle-summary" className="empty:hidden">
         {renderSummary()}
       </div>
-      <div data-slot="cycle-figures" className="empty:hidden">
-        <CycleFiguresRegion
-          group={summaryGroup?.slug}
-          cycle={summaryCycle?.slug}
-          groupName={summaryGroup?.name ?? ''}
-          steps={cycleDetail.data?.cycle.steps}
-          groupReports={summaryGroup?.reportedFigures}
-          seed={figuresSeed}
-        />
+      <div
+        data-slot="cycle-figures"
+        className="gap-space-5 flex flex-col empty:hidden"
+      >
+        {selected.map(({ slug, label, detail }, index) => (
+          <CycleFiguresRegion
+            key={slug}
+            group={summaryGroup?.slug}
+            cycle={slug}
+            groupName={summaryGroup?.name ?? ''}
+            steps={detail?.steps}
+            groupReports={summaryGroup?.reportedFigures}
+            seed={figuresSeed}
+            cycleLabel={several ? label : undefined}
+            compareRounds={index === selected.length - 1}
+          />
+        ))}
       </div>
-      {selectedState === 'closed' &&
-        !cycleDetail.data?.cycle &&
-        freshness.data?.basis !== 'upstream-sync' && (
-          <p className="type-body-small">{tt('finalRecord')}</p>
-        )}
-      {freshness.data?.basis === 'upstream-sync' && freshness.data.readAt && (
-        <p className="type-body-small text-text-secondary">
-          {tt.rich(
-            freshness.data.final ? 'upstreamFinalRead' : 'upstreamLastRead',
-            {
-              date: () => <DateValue value={freshness.data?.readAt ?? ''} />,
-            },
-          )}
-        </p>
-      )}
-      {(selectedState === 'open' ||
-        freshness.data?.basis === 'upstream-sync') &&
-        freshness.data?.stale &&
-        !freshness.data.final && (
-          <Alert kind="warning" title={tt('staleTitle')}>
-            {freshness.data.basis === 'upstream-sync'
-              ? tt(
-                  freshness.data.readAt ? 'upstreamStale' : 'upstreamNotSynced',
-                )
-              : tt.rich('staleBody', {
-                  date: () =>
-                    freshness.data.readAt ? (
-                      <DateValue value={freshness.data.readAt} />
-                    ) : (
-                      tt('unknownDate')
-                    ),
-                  source: sourceNames,
-                })}
-          </Alert>
-        )}
-      {freshness.isError && (
-        <Alert kind="warning" title={tt('freshnessUnavailable')}>
-          {tt('freshnessUnavailableBody')}
-        </Alert>
-      )}
+      {scopeGroup &&
+        scopeCycles.map((slug) => {
+          const cycle = selected.find((entry) => entry.slug === slug);
+          const sources = cycle?.detail?.sources ?? group?.sources;
+          return (
+            <CycleFreshness
+              key={slug}
+              group={scopeGroup}
+              cycle={slug}
+              state={cycle?.state}
+              detailed={Boolean(cycle?.detail)}
+              sourceNames={
+                sources?.map((source) => source.label).join('; ') ||
+                tt('unknownSource')
+              }
+              label={several ? cycle?.label : undefined}
+            />
+          );
+        })}
       {menu.isError && (
         <Alert kind="warning" title={tt('groupsUnavailable')}>
           {tt('groupsUnavailableBody')}
@@ -554,11 +593,21 @@ function ProposalsPage({
                   <ProposalCardList
                     proposals={result.data}
                     context={cardContext}
+                    cycleLabel={
+                      several
+                        ? (proposal) =>
+                            contextOf(proposal).cycleLabel ?? proposal.cycle
+                        : undefined
+                    }
                     renderCard={(proposal) => (
                       <ConnectedProposalCard
                         proposal={proposal}
-                        context={cardContext}
-                        snapshotPending={snapshotPending}
+                        context={contextOf(proposal)}
+                        snapshotPending={selected.some(
+                          (cycle) =>
+                            cycle.slug === proposal.cycle &&
+                            cycle.snapshotPending,
+                        )}
                       />
                     )}
                   />

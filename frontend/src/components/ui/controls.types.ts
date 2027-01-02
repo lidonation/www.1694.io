@@ -98,6 +98,22 @@ export type SelectButtonProps = {
   'data-preview'?: PreviewState;
 };
 
+export type MultiSelectButtonProps = Omit<
+  SelectButtonProps,
+  | 'value'
+  | 'defaultValue'
+  | 'onValueChange'
+  | 'labelAboveOnMobile'
+  | 'showLabel'
+  | 'name'
+> & {
+  value: string[];
+  // In the order of the options. Never empty: the last choice cannot be removed.
+  onValueChange: (value: string[]) => void;
+  // What the button shows for more than one choice, as in "2 selected".
+  summary: (count: number) => string;
+};
+
 export type CheckboxProps = {
   label: string;
   checked?: boolean;

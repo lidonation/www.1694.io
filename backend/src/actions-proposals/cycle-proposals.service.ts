@@ -20,6 +20,7 @@ import { listedWithdrawal, withdrawalDates } from './mir-withdrawal.contract';
 import {
   proposalListSchema,
   type ProposalFigure,
+  type ProposalListRow,
 } from './proposal-list.contract';
 
 import {
@@ -37,6 +38,22 @@ const sharedKeys = new Set([
   'onchain',
 ]);
 type Query = Record<string, unknown>;
+type CycleRecord = Awaited<ReturnType<FundingGroupsService['findCycle']>>;
+type Scope = {
+  group: CycleRecord['group'];
+  cycle: CycleRecord['cycle'] | null;
+  corrections: { group?: string; cycle?: string };
+};
+
+const filterValues = (query: Query, key: string) => {
+  const value = query[key];
+  return typeof value === 'string' ? value.split(',').filter(Boolean) : [];
+};
+const sortOf = (query: Query) =>
+  typeof query.sort === 'string' ? query.sort : 'updatedAt';
+const sumOf = (values: number[]) => values.reduce((sum, n) => sum + n, 0);
+const shared = <T>(values: T[]) =>
+  values.every((value) => value === values[0]) ? values[0] : null;
 
 @Injectable()
 export class CycleProposalsService {
@@ -50,7 +67,8 @@ export class CycleProposalsService {
     @Optional() private readonly config?: ConfigService,
   ) {}
 
-  private async resolve(query: Query) {
+  /** The cycles of one group, in the order they were asked for, or its default cycle. */
+  private async resolve(query: Query, requested: string[]): Promise<Scope[]> {
     const menu = await this.groups.findAll();
     const requestedGroup =
       typeof query.group === 'string' ? query.group : 'intersect';
@@ -67,26 +85,87 @@ export class CycleProposalsService {
         group: group.slug,
         message: 'This directory entry has no funding process.',
       });
-    const corrections: { group?: string; cycle?: string } = {};
+    const corrections: Scope['corrections'] = {};
     if (group.slug !== requestedGroup) corrections.group = requestedGroup;
-    const requestedCycle =
-      typeof query.cycle === 'string' ? query.cycle : undefined;
-    const selected =
-      !corrections.group &&
-      requestedCycle &&
-      group.cycles.some((c) => c.slug === requestedCycle)
-        ? requestedCycle
-        : group.defaultCycle;
-    if (requestedCycle && requestedCycle !== selected)
-      corrections.cycle = requestedCycle;
-    if (!selected) return { group, cycle: null, corrections };
-    const record = await this.groups.findCycle(group.slug, selected);
-    return { ...record, corrections };
+    const known = corrections.group
+      ? []
+      : requested.filter((slug) => group.cycles.some((c) => c.slug === slug));
+    const fallback = group.defaultCycle ? [group.defaultCycle] : [];
+    const selected = known.length ? known : fallback;
+    const unknown = requested.filter((slug) => !selected.includes(slug));
+    if (unknown.length) corrections.cycle = unknown.join(', ');
+    if (!selected.length) return [{ group, cycle: null, corrections }];
+    const records = await Promise.all(
+      selected.map((slug) => this.groups.findCycle(group.slug, slug)),
+    );
+    return records.map((record) => ({ ...record, corrections }));
   }
 
-  /** Every row that matches, in order. A group or cycle nobody knows is named in `scope.corrections`. */
+  private async resolveOne(query: Query) {
+    const requested =
+      typeof query.cycle === 'string' && query.cycle ? [query.cycle] : [];
+    const [scope] = await this.resolve(query, requested);
+    return scope;
+  }
+
+  /** Every row of one cycle that matches, in order. A group or cycle nobody knows is named in `scope.corrections`. */
   async select(query: Query) {
-    const scope = await this.resolve(query);
+    return this.read(await this.resolveOne(query), query);
+  }
+
+  /** As `select`, for every cycle that the comma-separated `cycle` names. */
+  private async selectAll(query: Query) {
+    const requested = [...new Set(filterValues(query, 'cycle'))];
+    const scopes = await this.resolve(query, requested);
+    const lists = await Promise.all(
+      scopes.map((scope) => this.read(scope, query)),
+    );
+    const droppedFilters = lists[0].droppedFilters.filter((key) =>
+      lists.every((list) => list.droppedFilters.includes(key)),
+    );
+    // A cycle without an active filter has no row that matches it.
+    const rows = lists.flatMap((list) =>
+      list.droppedFilters.some(
+        (key) =>
+          !droppedFilters.includes(key) && filterValues(query, key).length,
+      )
+        ? []
+        : list.rows,
+    );
+    const totals = lists.map((list) => list.cycleTotals);
+    const offchainOnly = totals.flatMap((t) =>
+      t.offchainOnly === undefined ? [] : [t.offchainOnly],
+    );
+    const submitted = totals.map((t) => t.submittedNotImported);
+    const unmeasured = submitted.find((figure) => !('value' in figure));
+    const readAt = lists.map((list) => list.readAt);
+    return {
+      group: scopes[0].group,
+      corrections: scopes[0].corrections,
+      cycles: scopes.flatMap(({ cycle }) => (cycle ? [cycle] : [])),
+      readAt: readAt.includes(null) ? null : readAt.sort()[0],
+      rows: lists.length > 1 ? this.sorted(rows, query) : rows,
+      cycleTotals: {
+        onchain: sumOf(totals.map((t) => t.onchain)),
+        // A total of only the synced cycles would pass for a total of them all.
+        ...(offchainOnly.length === lists.length && {
+          offchainOnly: sumOf(offchainOnly),
+        }),
+        submittedNotImported:
+          submitted.length === 1
+            ? submitted[0]
+            : (unmeasured ?? {
+                availability: 'measured' as const,
+                value: sumOf(
+                  submitted.map((t) => ('value' in t ? t.value : 0)),
+                ),
+              }),
+      },
+      droppedFilters,
+    };
+  }
+
+  private async read(scope: Scope, query: Query) {
     const allowed = new Set(scope.group.filters.map((f) => f.key));
     const payload = scope.cycle?.proposalList;
     const parsed = payload ? proposalListSchema.safeParse(payload) : null;
@@ -119,9 +198,8 @@ export class CycleProposalsService {
           ? onchain === undefined
           : !sharedKeys.has(key) && !allowed.has(key)),
     );
-    const sort = typeof query.sort === 'string' ? query.sort : 'updatedAt';
     if (
-      ['pollYesShare', 'pollResponses'].includes(sort) &&
+      ['pollYesShare', 'pollResponses'].includes(sortOf(query)) &&
       scope.group.mechanism.kind !== 'drep-poll'
     )
       throw new BadRequestException(
@@ -218,18 +296,26 @@ export class CycleProposalsService {
       if (onchain === 'linked' && !row.action) return false;
       if (onchain === 'not-linked' && row.action) return false;
       return [...allowed].every((key) => {
-        const values =
-          typeof query[key] === 'string'
-            ? query[key].split(',').filter(Boolean)
-            : [];
+        const values = filterValues(query, key);
         return (
           !values.length ||
           values.some((value) => row.filters[key]?.includes(value))
         );
       });
     });
+    return {
+      scope,
+      readAt: source ? syncedAt : (list?.readAt ?? null),
+      rows: this.sorted(filtered, query),
+      cycleTotals,
+      droppedFilters,
+    };
+  }
+
+  private sorted<T extends ProposalListRow>(rows: T[], query: Query): T[] {
     const direction = query.order === 'asc' ? 1 : -1;
-    const sortValue = (row: (typeof rows)[number]): string | number | null => {
+    const sort = sortOf(query);
+    const sortValue = (row: T): string | number | null => {
       if (row.mirWithdrawal && sort !== 'alphabetical')
         return sort === 'budget'
           ? Number(row.mirWithdrawal.paid)
@@ -246,7 +332,7 @@ export class CycleProposalsService {
         return row.upstreamPoll?.responses ?? row.poll?.responses ?? null;
       return row.updatedAt;
     };
-    filtered.sort((a, b) => {
+    return rows.toSorted((a, b) => {
       const x = sortValue(a),
         y = sortValue(b);
       if (x === null || y === null) {
@@ -259,48 +345,58 @@ export class CycleProposalsService {
           : String(x).localeCompare(String(y), 'en');
       return compare * direction || a.id.localeCompare(b.id);
     });
-    return {
-      scope,
-      readAt: source ? syncedAt : (list?.readAt ?? null),
-      rows: filtered,
-      cycleTotals,
-      droppedFilters,
-    };
   }
 
   async findAll(query: Query) {
-    const { scope, readAt, rows, cycleTotals, droppedFilters } =
-      await this.select(query);
-    const page = typeof query.page === 'number' ? query.page : 1;
-    return {
-      group: scope.group.slug,
-      cycle: scope.cycle?.slug ?? null,
-      corrections: scope.corrections,
+    const {
+      group,
+      corrections,
+      cycles,
+      readAt,
+      rows,
+      cycleTotals,
       droppedFilters,
-      groupName: scope.group.name,
-      cardContext: {
-        groupName: scope.group.name,
-        cycleLabel: scope.cycle?.label ?? null,
-        cycleState: scope.cycle?.state ?? null,
-        mechanism: scope.group.mechanism.kind,
-        hasAwardReports: Boolean(
-          scope.cycle?.proposalList?.rows.some(
-            (row) =>
-              row.kind === 'award' &&
-              row.reportedFigures?.awarded &&
-              'value' in row.reportedFigures.awarded,
-          ),
+    } = await this.selectAll(query);
+    const page = typeof query.page === 'number' ? query.page : 1;
+    const listed = cycles.map(({ slug, label, state, proposalList }) => ({
+      slug,
+      label,
+      state,
+      hasAwardReports: Boolean(
+        proposalList?.rows.some(
+          (row) =>
+            row.kind === 'award' &&
+            row.reportedFigures?.awarded &&
+            'value' in row.reportedFigures.awarded,
         ),
+      ),
+    }));
+    const cycleLabel = listed.map(({ label }) => label).join(', ') || null;
+    return {
+      group: group.slug,
+      cycle: listed.map(({ slug }) => slug).join(',') || null,
+      cycles: listed,
+      corrections,
+      droppedFilters,
+      groupName: group.name,
+      cardContext: {
+        groupName: group.name,
+        cycleLabel,
+        cycleState: shared(listed.map(({ state }) => state)) ?? null,
+        mechanism: group.mechanism.kind,
+        hasAwardReports: listed.some((cycle) => cycle.hasAwardReports),
         programmeRecord:
-          scope.group.mechanism.kind === 'operating-group'
-            ? (scope.group.mechanism.recordedAt[0] ?? null)
+          group.mechanism.kind === 'operating-group'
+            ? (group.mechanism.recordedAt[0] ?? null)
             : null,
       },
-      mandateAction: this.mandates
-        ? await this.mandates.read(scope.cycle)
-        : null,
-      cycleLabel: scope.cycle?.label ?? null,
-      recordState: scope.cycle ? 'imported' : 'no-cycle',
+      // Each cycle has its own, so a list of several has none.
+      mandateAction:
+        this.mandates && cycles.length < 2
+          ? await this.mandates.read(cycles[0] ?? null)
+          : null,
+      cycleLabel,
+      recordState: cycles.length ? 'imported' : 'no-cycle',
       readAt,
       data: await this.withEntities(
         await this.withTrackRecords(
@@ -312,8 +408,7 @@ export class CycleProposalsService {
                 : row,
             ),
         ),
-        scope.group.slug,
-        scope.cycle?.slug,
+        group.slug,
       ),
       total: rows.length,
       current_page: page,
@@ -324,21 +419,31 @@ export class CycleProposalsService {
   }
 
   /** Adds the entity behind each row, so its vendor can show a logo and link to its page. */
-  private async withEntities<T extends { id: string }>(
+  private async withEntities<T extends { id: string; cycle: string }>(
     rows: T[],
     group: string,
-    cycle: string | undefined,
   ) {
-    if (!this.db || !cycle) return rows;
-    const entities = await readProposalEntities(
-      this.db,
-      this.config?.get<string>('CARDANO_NETWORK'),
-      [group, proposalEntitySource(group, cycle)],
-      rows.map((row) => row.id),
+    const { db } = this;
+    if (!db) return rows;
+    const entities = new Map(
+      await Promise.all(
+        [...new Set(rows.map((row) => row.cycle))].map(
+          async (cycle) =>
+            [
+              cycle,
+              await readProposalEntities(
+                db,
+                this.config?.get<string>('CARDANO_NETWORK'),
+                [group, proposalEntitySource(group, cycle)],
+                rows.filter((row) => row.cycle === cycle).map((row) => row.id),
+              ),
+            ] as const,
+        ),
+      ),
     );
     return rows.map((row) => ({
       ...row,
-      entity: entities.get(row.id) ?? null,
+      entity: entities.get(row.cycle)?.get(row.id) ?? null,
     }));
   }
 
@@ -365,7 +470,7 @@ export class CycleProposalsService {
   }
 
   async getFreshness(query: Query) {
-    const { group, cycle } = await this.resolve(query);
+    const { group, cycle } = await this.resolveOne(query);
     const source =
       cycle && group.mechanism.kind === 'drep-poll'
         ? await this.upstream?.source(group.slug, cycle.slug)
@@ -388,7 +493,11 @@ export class CycleProposalsService {
   }
 
   async download(query: Query) {
-    const { scope, rows } = await this.select(query);
+    const { group, cycles, rows } = await this.selectAll(query);
+    const scope =
+      cycles.length > 1
+        ? `${cycles.length}-cycles`
+        : (cycles[0]?.slug ?? 'no-cycle');
     const cell = (value: string | number | null | undefined) => {
       let text = String(value ?? '');
       if (/^[\s\p{Cc}]*[=+@-]/u.test(text)) text = `'${text}`;
@@ -458,8 +567,8 @@ export class CycleProposalsService {
       'withdrawal_paid_lovelace',
     ];
     const lines = rows.map((row) => [
-      scope.group.slug,
-      scope.cycle?.slug,
+      row.group,
+      row.cycle,
       row.id,
       row.kind,
       row.title,
@@ -492,7 +601,7 @@ export class CycleProposalsService {
       row.mirWithdrawal?.paid,
     ]);
     return {
-      filename: `proposals-${scope.group.slug}-${scope.cycle?.slug ?? 'no-cycle'}.csv`,
+      filename: `proposals-${group.slug}-${scope}.csv`,
       csv:
         [header, ...lines]
           .map((line) => line.map(cell).join(','))

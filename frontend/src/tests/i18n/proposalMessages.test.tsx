@@ -154,7 +154,8 @@ test.each(['en', 'de', 'ja', 'sw', 'zh', 'vi'])(
         <ProposalGroupCard
           group={group}
           groups={groups}
-          cycle={cycle}
+          cycles={[cycle]}
+          selected={[cycle.slug]}
           onChange={() => {}}
         />
       </NextIntlClientProvider>,

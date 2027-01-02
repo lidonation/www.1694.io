@@ -7,7 +7,11 @@ import {
 import englishCatalog from '../../messages/en.json';
 const { proposalDetail: english, proposalFrame } = englishCatalog;
 import type { CycleProposalList } from './cycleProposalList';
-import { correctedProposalAddress, proposalQuery } from './proposalScope';
+import {
+  correctedProposalAddress,
+  cycleSlugs,
+  proposalQuery,
+} from './proposalScope';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { transactionPeriod, withdrawalName } from './mirWithdrawal';
@@ -61,7 +65,7 @@ export function proposalListVariant(params: Query, result?: CycleProposalList) {
   return {
     query: canonical.toString(),
     indexable:
-      (result ? Boolean(result.cycle) : true) &&
+      (result ? cycleSlugs(result.cycle).length === 1 : true) &&
       Object.entries(params).every(([key, raw]) => {
         const value = Array.isArray(raw) ? raw.at(-1) : raw;
         return (

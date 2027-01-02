@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { act, fireEvent, screen } from '@testing-library/react';
+import { act, fireEvent, screen, within } from '@testing-library/react';
 import { expect, test, vi } from 'vitest';
 import { createAgent } from '@ui-sdk/react/agent';
 import { ProposalGroupCard } from '@/components/proposals/ProposalGroupCard';
@@ -34,8 +34,8 @@ test.each(groups)(
       <ProposalGroupCard
         group={group}
         groups={groups}
-        cycle={group.slug === groups[0].slug ? cycle : undefined}
-        cycleSlug={group.defaultCycle}
+        cycles={group.slug === groups[0].slug ? [cycle] : []}
+        selected={group.defaultCycle ? [group.defaultCycle] : []}
         onChange={vi.fn()}
       />,
     );
@@ -63,6 +63,48 @@ test.each(groups)(
     await expectNoAxeViolations(container);
   },
 );
+test('lists the sources of every cycle once, with the latest read', () => {
+  const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+  const [source] = cycle.sources;
+  const withSources = (slug: string, sources: typeof cycle.sources) => ({
+    ...cycle,
+    slug,
+    sources,
+  });
+  const register = (name: string) => ({
+    ...source,
+    key: 'register',
+    label: `Register ${name}`,
+    url: `https://example.org/${name}`,
+    readAt: '2026-01-01',
+  });
+  renderUi(
+    <ProposalGroupCard
+      group={groups[0]}
+      groups={groups}
+      cycles={[
+        withSources('one', [
+          { ...source, readAt: '2026-12-28' },
+          register('one'),
+        ]),
+        withSources('two', [
+          { ...source, readAt: '2026-11-19' },
+          register('two'),
+        ]),
+      ]}
+      selected={['one', 'two']}
+      onChange={vi.fn()}
+    />,
+  );
+  expect(screen.getByText(/December\s28/)).toBeVisible();
+  act(() => fireEvent.click(screen.getByRole('button', { name: 'Sources' })));
+  expect(
+    within(screen.getByRole('dialog')).getAllByRole('listitem'),
+  ).toHaveLength(3);
+  expect(log.mock.calls.flat().join(' ')).not.toContain('same key');
+  log.mockRestore();
+});
+
 // The page owns the selection: like it, the harness applies a group change so
 // the controlled select settles instead of reverting under the agent.
 function ControlledCard({
@@ -76,12 +118,12 @@ function ControlledCard({
     <ProposalGroupCard
       group={group}
       groups={groups}
-      cycle={group.slug === catalogue.cycles[0].groupSlug ? cycle : undefined}
-      cycleSlug={
+      cycles={group.slug === catalogue.cycles[0].groupSlug ? [cycle] : []}
+      selected={[
         group.slug === catalogue.cycles[0].groupSlug
           ? cycle.slug
-          : group.defaultCycle
-      }
+          : group.defaultCycle!,
+      ]}
       onChange={(key, value) => {
         onChange(key, value);
         if (key === 'group') setSlug(value);

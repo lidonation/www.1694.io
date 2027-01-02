@@ -111,6 +111,59 @@ describe('#370 cycle list API integration', () => {
       proposal.title,
     );
   });
+  for (const width of [375, 1280]) {
+    it(`selects several cycles without closing the menu or overflowing at ${width}px`, () => {
+      const first = groups[0].cycles[0];
+      const second = {
+        ...first,
+        slug: 'second-cycle',
+        label: 'Second cycle',
+        position: first.position + 1,
+      };
+      cy.intercept('GET', '**/funding-groups', [
+        { ...groups[0], cycles: [first, second] },
+      ]);
+      cy.intercept({ method: 'GET', pathname: '/actions-proposals' }, (req) => {
+        const cycle = new URL(req.url).searchParams.get('cycle') ?? first.slug;
+        req.reply({
+          ...fixture,
+          cycle,
+          cycles: [first, second]
+            .filter(({ slug }) => cycle.split(',').includes(slug))
+            .map(({ slug, label, state }) => ({
+              slug,
+              label,
+              state,
+              hasAwardReports: false,
+            })),
+        });
+      }).as('cycles');
+      cy.viewport(width, 900);
+      cy.visit('/en/cardano-governance-proposals');
+      cy.wait('@cycles');
+      cy.contains('[role="combobox"]', 'Cycle').click();
+      cy.contains('[role="option"]', 'Second cycle').click();
+      cy.location('search').should((search) =>
+        expect(new URLSearchParams(search).get('cycle')).to.equal(
+          `second-cycle,${first.slug}`,
+        ),
+      );
+      cy.get('[role="listbox"]').should('be.visible');
+      cy.screenshot(`cycle-list-several-open-${width}`);
+      cy.get('body').type('{esc}');
+      cy.contains('[role="combobox"]', 'Cycle: 2 selected').should(
+        'be.visible',
+      );
+      cy.get('[data-slot=proposal-cards] li')
+        .first()
+        .should('contain.text', first.label);
+      cy.get('body').then(($body) =>
+        expect($body[0].scrollWidth).to.be.at.most(width),
+      );
+      cy.get('[data-slot=cycle-summary] [aria-busy=true]').should('not.exist');
+      cy.screenshot(`cycle-list-several-${width}`);
+    });
+  }
   it('search changes the URL, resets page, and downloads through one filtered CSV request', () => {
     cy.intercept('GET', '**/actions-proposals/download*', {
       headers: { 'content-type': 'text/csv' },

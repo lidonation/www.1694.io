@@ -3886,6 +3886,7 @@
   },
   "cycleSummary": {
     "region": "サイクルの概要",
+    "totals": "{cycles}の合計",
     "loading": "サイクルの概要を読み込み中…",
     "failed": "数値を読み込めませんでした。",
     "submissions": "提出された提案",
@@ -4082,6 +4083,7 @@
     "introduction": "Cardanoのグループがオフチェーンで運営する資金提供の提案：何が提案され、各グループがどのように決定し、何がチェーンに到達したか。",
     "group": "グループ",
     "cycle": "サイクル",
+    "selectedCycles": "{count}件を選択中",
     "noCycle": "このグループには、ソースの日付付きサイクルがまだ公開されていません。",
     "state": {
       "not-started": "未開始",
