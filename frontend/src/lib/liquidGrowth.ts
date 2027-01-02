@@ -5,7 +5,7 @@
  * `--motion-grow-*` tokens in globals.css so every region moves the same way.
  */
 
-import { growTiming, prefersReducedMotion } from './motion';
+import { growTiming, pixels, prefersReducedMotion } from './motion';
 
 export const GROW_SELECTOR = '[data-grow]';
 
@@ -29,17 +29,17 @@ type GrowState = {
 export function naturalHeight(el: HTMLElement): number {
   const box = el.getBoundingClientRect();
   const style = getComputedStyle(el);
-  let bottom = box.top + (Number.parseFloat(style.paddingTop) || 0);
+  let bottom = box.top + pixels(style.paddingTop);
   for (const child of Array.from(el.children)) {
     const rect = child.getBoundingClientRect();
-    const margin = Number.parseFloat(getComputedStyle(child).marginBottom) || 0;
+    const margin = pixels(getComputedStyle(child).marginBottom);
     bottom = Math.max(bottom, rect.bottom + margin);
   }
   return (
     bottom -
     box.top +
-    (Number.parseFloat(style.paddingBottom) || 0) +
-    (Number.parseFloat(style.borderBottomWidth) || 0)
+    pixels(style.paddingBottom) +
+    pixels(style.borderBottomWidth)
   );
 }
 

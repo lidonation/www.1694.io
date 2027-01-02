@@ -11,6 +11,7 @@ import {
 } from 'react';
 import { useTranslations } from 'next-intl';
 import { liquidScrollTo } from '@/lib/liquidScroll';
+import { pixels } from '@/lib/motion';
 import { Button } from './Button';
 import { cx } from './classes';
 
@@ -18,7 +19,6 @@ import { cx } from './classes';
 const SLACK = 6;
 
 const rootStyle = () => getComputedStyle(document.documentElement);
-const pixels = (value: string) => Number.parseFloat(value) || 0;
 
 /**
  * Content cut at a set height, with a faded edge and a button that opens the
