@@ -3523,6 +3523,7 @@
   "governanceActionVoters": {
     "expandRationales": "すべて展開",
     "collapseRationales": "すべて折りたたむ",
+    "showMoreRationales": "根拠をさらに表示",
     "title": "投票者",
     "bodyLabel": "投票主体",
     "body": {
@@ -3717,6 +3718,7 @@
     "asks": "何を求めているか",
     "abstract": "概要",
     "asPublished": "公開されたまま、書かれた言語で表示しています。",
+    "readFullText": "全文を読む",
     "unverified": "アンカーは検証されていません。これは外部メタデータであり、1694.io が検証した内容ではありません。",
     "fullText": "ipfsで読む",
     "motivation": "動機",

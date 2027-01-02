@@ -1,10 +1,19 @@
 import { screen, within } from '@testing-library/react';
-import { expect, test } from 'vitest';
+import { afterEach, expect, test, vi } from 'vitest';
 import { ActionAbstract } from '@/components/governance/GovernanceActionIdentity';
 import { governanceActionDetailRecord } from '@/services/requests/governanceActionDetail.contract';
 import fixture from '../../../cypress/fixtures/governance-action-route.json';
 import { renderUi } from './ui/helpers';
+import { stubContentHeight } from '../utils/contentHeight';
 const cid = 'bafybeigdyrzt5sfp7udm7hu76uh7y26nf3efuylqabf3oclgtqy55fbzdi';
+vi.mock('@/navigation', async (original) => ({
+  ...(await original<object>()),
+  useRouter: () => ({ refresh: () => {} }),
+}));
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllGlobals();
+});
 const record = () =>
   governanceActionDetailRecord.parse(structuredClone(fixture.record));
 test('all published sections render completely and safely, with the IPFS reading link', () => {
@@ -73,4 +82,47 @@ test('old API records remain valid without inventing unpublished sections', () =
   renderUi(<ActionAbstract record={r} />);
   expect(screen.queryByRole('heading', { name: 'Motivation' })).toBeNull();
   expect(screen.queryByRole('heading', { name: 'Rationale' })).toBeNull();
+});
+
+test.each([
+  ['mismatch', 'danger'],
+  [null, null],
+] as const)(
+  'a long text is capped with all of it in the page; its warnings and file link stay outside (%s)',
+  (state, alert) => {
+    stubContentHeight(5000);
+    const r = record();
+    Object.assign(r.anchor, {
+      state,
+      motivation: `${'A published paragraph.\n\n'.repeat(50)}The last words.`,
+    });
+    renderUi(<ActionAbstract record={r} />);
+    const box = document.querySelector<HTMLElement>('[data-capped]')!;
+    expect(
+      screen.getByRole('button', { name: 'Read the full text' }),
+    ).toHaveAttribute('aria-expanded', 'false');
+    expect(box).toContainElement(screen.getByText('The last words.'));
+    expect(box).toContainElement(
+      screen.getByRole('heading', { name: 'Abstract' }),
+    );
+    for (const outside of [
+      alert
+        ? screen.getByText('The anchor file does not match its hash')
+        : screen.getByText(/^The anchor has not been verified/),
+      screen.getByText(/^Shown as published/),
+      screen.getByRole('link', { name: /Open the anchor file/ }),
+    ])
+      expect(box).not.toContainElement(outside);
+  },
+);
+
+test('a text that could not be loaded is not capped', () => {
+  stubContentHeight(5000);
+  const r = record();
+  r.anchor.state = 'unreachable';
+  renderUi(<ActionAbstract record={r} />);
+  expect(document.querySelector('[data-capped]')).toBeNull();
+  expect(
+    screen.queryByRole('button', { name: 'Read the full text' }),
+  ).toBeNull();
 });

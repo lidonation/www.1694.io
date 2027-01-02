@@ -37,6 +37,16 @@ test('archive supports isolated action detail status, stale, delay and reset con
     const fresh = await (await read(path)).json();
     assert.equal(fresh.stale, false);
     assert.equal(fresh.epoch, 670);
+    assert.equal((await configure({ longText: 'yes' })).status, 400);
+    const votes = `/proposals/${fixture.record.id}/votes?body=dreps&pageSize=300`;
+    const rationales = async () =>
+      (await (await read(votes)).json()).items.filter((row) => row.rationale).length;
+    const short = await rationales();
+    assert.equal((await configure({ longText: true })).status, 204);
+    assert.match((await (await read(path)).json()).anchor.rationale, /The very last words\.$/);
+    assert.equal(await rationales(), 30);
+    assert.equal((await configure({})).status, 204);
+    assert.equal(await rationales(), short);
     const malformed = await fetch(archive.origin + '/__action-page-fixture', { method: 'POST', body: '{' });
     assert.equal(malformed.status, 400);
     assert.equal((await read(path)).status, 200);

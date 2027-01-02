@@ -6,6 +6,9 @@ export function prefersReducedMotion() {
   );
 }
 
+/** A computed length as a number; `auto` and an empty value count as 0. */
+export const pixels = (value: string) => Number.parseFloat(value) || 0;
+
 /** The site's `--motion-grow-*` tokens (globals.css) as animation timing. */
 export function growTiming(style: CSSStyleDeclaration) {
   const raw = style.getPropertyValue('--motion-grow-duration').trim();

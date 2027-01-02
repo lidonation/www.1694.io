@@ -4,7 +4,7 @@
  * such link, so a new table of contents needs nothing of its own.
  */
 
-import { growTiming, prefersReducedMotion } from './motion';
+import { growTiming, pixels, prefersReducedMotion } from './motion';
 
 /** The longest journeys take this many times the token duration. */
 const MAX_STRETCH = 2;
@@ -15,8 +15,6 @@ type Block = 'start' | 'center';
 
 const canGlide = () =>
   !prefersReducedMotion() && typeof KeyframeEffect === 'function';
-
-const pixels = (value: string) => Number.parseFloat(value) || 0;
 
 /** Read on every frame: content that loads on the way can move the target. */
 function destination(target: Element, block: Block) {

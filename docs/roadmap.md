@@ -1,5 +1,6 @@
 # Project Roadmap
 
+- **Capped text on governance action pages ([spec](specs/957-capped-text.md), #957, in review)**: the rationales and "What it asks for" start at a set height with a faded edge, and a button eases them open. Not deployed.
 - **Who is asking, on the voting screen ([spec](specs/956-who-is-asking.md), #956)**: the voting card shows the entity behind an action and its earlier treasury awards, with what was paid of them. Implemented for review on `dev`, not deployed. "Funded before" stays empty until reviewers link open actions to work.
 - **Comparing funded projects ([spec](specs/939-compare-projects.md), #939 to #954)**: two to four treasury projects side by side, a table of every tracked project, and the earlier treasury funding of the team behind an open request. There is no score, and paid never means delivered. The spec and its boards are ready for review, with three decisions to confirm. Nothing is built yet.
 - **A saved copy of Project Catalyst awards ([spec](specs/914-saved-catalyst-awards.md), #914, in review)**: a daily queue job saves the Catalyst proposals of every entity, and the API reads that copy, so an outage of Catalyst Explorer no longer hides them. The profile and the directory table show the date they were read. The first run needs Catalyst Explorer to answer. Not deployed.
