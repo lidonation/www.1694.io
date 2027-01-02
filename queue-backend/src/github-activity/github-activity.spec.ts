@@ -94,7 +94,7 @@ const notFound = (path: string) => ({
 });
 /** The connections of a repository that the query asks for, from the cursor it gives. */
 const workPage = (found: Fixture, query: string) => {
-  const rows = {
+  const rows: Record<string, unknown[]> = {
     commits: found.commits
       .filter((at) => at >= /since: "(.*?)"/.exec(query)?.[1])
       .map((committedDate) => ({ committedDate })),

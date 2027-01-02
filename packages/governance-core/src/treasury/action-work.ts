@@ -7,7 +7,9 @@ const WORK_YEARS = 2;
 export function workSince(enactedAt: Date, now: Date): string {
   const earliest = new Date(now);
   earliest.setUTCFullYear(earliest.getUTCFullYear() - WORK_YEARS);
-  return (enactedAt > earliest ? enactedAt : earliest).toISOString().slice(0, 10);
+  return (enactedAt > earliest ? enactedAt : earliest)
+    .toISOString()
+    .slice(0, 10);
 }
 
 /**
