@@ -30,6 +30,7 @@ import {
 import { withPaymentLabels } from '../treasury-matches/withdrawal-labels.reader';
 import { requestedFigure } from './proposal-funding';
 import { readSundaeEvidence } from '../treasury-contracts/milestone-evidence';
+import { readKindOfWork } from '../kinds-of-work/kinds-of-work.reader';
 import { readTreasuryRecord } from '../treasury-contracts/treasury-record.reader';
 
 const missing = (reason: string) => ({
@@ -141,32 +142,45 @@ export class ProposalRecordService {
       row.upstream?.moduleId,
       row.upstream?.ekklesiaId,
     ].filter((value): value is string => Boolean(value));
-    const [action, mandateAction, entity, trackRecord, live, sundae] =
-      await Promise.all([
-        row.action
-          ? readIndexedAction(
-              this.actions,
-              row.action.id,
-              'The linked action was not found on chain.',
-            )
-          : Promise.resolve<null>(null),
-        this.mandates.read(cycle),
-        readProposalEntity(
-          this.db,
-          this.config.get<string>('CARDANO_NETWORK'),
-          [group.slug, proposalEntitySource(group.slug, cycle.slug)],
-          row.id,
-        ),
-        this.tracks
-          ? this.tracks.read(trackIds)
-          : Promise.resolve<TrackRecord | null>(null),
-        ref
-          ? readTreasuryRecord(this.db, [ref]).then((record) =>
-              rowDistribution(row, record),
-            )
-          : Promise.resolve<null>(null),
-        ref ? readSundaeEvidence(this.db, ref) : Promise.resolve<null>(null),
-      ]);
+    const [
+      action,
+      mandateAction,
+      entity,
+      trackRecord,
+      live,
+      sundae,
+      kindOfWork,
+    ] = await Promise.all([
+      row.action
+        ? readIndexedAction(
+            this.actions,
+            row.action.id,
+            'The linked action was not found on chain.',
+          )
+        : Promise.resolve<null>(null),
+      this.mandates.read(cycle),
+      readProposalEntity(
+        this.db,
+        this.config.get<string>('CARDANO_NETWORK'),
+        [group.slug, proposalEntitySource(group.slug, cycle.slug)],
+        row.id,
+      ),
+      this.tracks
+        ? this.tracks.read(trackIds)
+        : Promise.resolve<TrackRecord | null>(null),
+      ref
+        ? readTreasuryRecord(this.db, [ref]).then((record) =>
+            rowDistribution(row, record),
+          )
+        : Promise.resolve<null>(null),
+      ref ? readSundaeEvidence(this.db, ref) : Promise.resolve<null>(null),
+      readKindOfWork(
+        this.db,
+        this.config.get<string>('CARDANO_NETWORK'),
+        { subject: 'proposal', instanceId: null, ref: row.id },
+        trackIds,
+      ),
+    ]);
     // Without an action there is no contract to read: a lump-sum award or a grant.
     const distribution = live
       ? publicDistribution(live, sundae)
@@ -217,6 +231,7 @@ export class ProposalRecordService {
       id: row.id,
       entity,
       kind: row.kind,
+      kindOfWork,
       grant: row.grant ?? null,
       memberRequest: row.memberRequest ?? null,
       agreement: row.agreement ?? null,

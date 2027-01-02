@@ -4,6 +4,7 @@ import { InjectDataSource } from '@nestjs/typeorm';
 import { DataSource } from 'typeorm';
 import { CLAIM_QUEUE_SQL } from '../entity-claims/entity-claims.service';
 import { DETAIL_QUEUE_SQL } from '../entity-details/entity-details.service';
+import { KindReviewService } from '../kinds-of-work/kind-review.service';
 import { MatchReviewService } from '../treasury-matches/match-review.service';
 import type { Reviewer, ReviewQueueCounts } from './entity-review.contract';
 
@@ -13,11 +14,12 @@ export class ReviewQueuesService {
   constructor(
     @InjectDataSource() private readonly db: DataSource,
     private readonly treasuryMatches: MatchReviewService,
+    private readonly kindsOfWork: KindReviewService,
   ) {}
 
   async counts(reviewer: Reviewer): Promise<ReviewQueueCounts> {
-    const [[counts], treasury] = await Promise.all([
-      this.db.query<Omit<ReviewQueueCounts, 'total' | 'treasury'>[]>(
+    const [[counts], treasury, kinds] = await Promise.all([
+      this.db.query<Omit<ReviewQueueCounts, 'total' | 'treasury' | 'kinds'>[]>(
         `SELECT
         (SELECT count(*)::int FROM entity_claims WHERE ${CLAIM_QUEUE_SQL}) AS claims,
         (SELECT count(*)::int FROM entity_disputes WHERE network=$1 AND state='open') AS disputes,
@@ -27,17 +29,20 @@ export class ReviewQueuesService {
         [reviewer.network],
       ),
       this.treasuryMatches.waiting(reviewer),
+      this.kindsOfWork.waiting(reviewer),
     ]);
     return {
       ...counts,
       treasury,
+      kinds,
       total:
         counts.claims +
         counts.disputes +
         counts.changes +
         counts.plutus +
         counts.ties +
-        (treasury ?? 0),
+        (treasury ?? 0) +
+        (kinds ?? 0),
     };
   }
 }

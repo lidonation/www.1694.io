@@ -170,6 +170,7 @@ export interface Config {
     'app-treasury-action-matches': AppTreasuryActionMatch;
     'app-treasury-action-match-changes': AppTreasuryActionMatchChange;
     'app-treasury-payment-labels': AppTreasuryPaymentLabel;
+    'app-treasury-kinds-of-work': AppTreasuryKindsOfWork;
     'app-voting-center-ballot': AppVotingCenterBallot;
     'app-voting-center-drep-reply': AppVotingCenterDrepReply;
     'app-voting-center-note-quota': AppVotingCenterNoteQuota;
@@ -333,6 +334,7 @@ export interface Config {
     'app-treasury-action-matches': AppTreasuryActionMatchesSelect<false> | AppTreasuryActionMatchesSelect<true>;
     'app-treasury-action-match-changes': AppTreasuryActionMatchChangesSelect<false> | AppTreasuryActionMatchChangesSelect<true>;
     'app-treasury-payment-labels': AppTreasuryPaymentLabelsSelect<false> | AppTreasuryPaymentLabelsSelect<true>;
+    'app-treasury-kinds-of-work': AppTreasuryKindsOfWorkSelect<false> | AppTreasuryKindsOfWorkSelect<true>;
     'app-voting-center-ballot': AppVotingCenterBallotSelect<false> | AppVotingCenterBallotSelect<true>;
     'app-voting-center-drep-reply': AppVotingCenterDrepReplySelect<false> | AppVotingCenterDrepReplySelect<true>;
     'app-voting-center-note-quota': AppVotingCenterNoteQuotaSelect<false> | AppVotingCenterNoteQuotaSelect<true>;
@@ -2258,6 +2260,26 @@ export interface AppTreasuryPaymentLabel {
   reviewed_on?: string | null;
   confirmed?: boolean | null;
   loaded_at?: string | null;
+}
+/**
+ * What most of the money of each treasury project and open request pays for. The newest row with a reviewer is the public kind, and the earlier ones are its history. A row without a reviewer is a suggestion and is not published. Reviewers change a kind on the site, at /review/kinds.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-treasury-kinds-of-work".
+ */
+export interface AppTreasuryKindsOfWork {
+  id: string;
+  recordId?: string | null;
+  network?: string | null;
+  subject?: string | null;
+  instance_id?: string | null;
+  ref?: string | null;
+  kind?: string | null;
+  note?: string | null;
+  file?: string | null;
+  reviewer?: string | null;
+  reviewed_on?: string | null;
+  added_at?: string | null;
 }
 /**
  * Ballots in progress. Choices and rationales are withheld until they are on chain.
@@ -4508,6 +4530,24 @@ export interface AppTreasuryPaymentLabelsSelect<T extends boolean = true> {
   reviewed_on?: T;
   confirmed?: T;
   loaded_at?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-treasury-kinds-of-work_select".
+ */
+export interface AppTreasuryKindsOfWorkSelect<T extends boolean = true> {
+  id?: T;
+  recordId?: T;
+  network?: T;
+  subject?: T;
+  instance_id?: T;
+  ref?: T;
+  kind?: T;
+  note?: T;
+  file?: T;
+  reviewer?: T;
+  reviewed_on?: T;
+  added_at?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

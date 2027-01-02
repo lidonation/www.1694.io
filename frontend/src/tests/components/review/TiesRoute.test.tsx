@@ -40,3 +40,18 @@ test('a treasury match opens by its governance action ID only', async () => {
   for (const other of [`${'a'.repeat(64)}#0`, id.toUpperCase(), 'nonsense'])
     await expect(at(other)).rejects.toThrow('not-found');
 });
+
+test('a kind of work opens by an ID with escaped commas, spaces and brackets', async () => {
+  const at = (id: string) =>
+    Page({
+      params: Promise.resolve({ parts: ['kinds', id] }),
+      searchParams: Promise.resolve({}),
+    });
+  const id = `project:${'1'.repeat(56)}:EC-0011-25 EC-0013(1,2)-25`;
+  expect((await at(encodeURIComponent(id))).props).toMatchObject({
+    section: 'kinds',
+    id,
+  });
+  for (const other of ['project:short:EC-0001-25', 'nonsense', '%E0%A4%A'])
+    await expect(at(other)).rejects.toThrow('not-found');
+});

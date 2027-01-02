@@ -8,9 +8,19 @@ import { isReviewId } from '@/services/requests/reviewer';
 
 type Params = { params: Promise<{ parts?: string[] }> };
 
+/** A project ID can hold characters that an address escapes, and Next.js hands them over as written. */
+function decoded(part: string | undefined) {
+  try {
+    return part && decodeURIComponent(part);
+  } catch {
+    return '';
+  }
+}
+
 /** An address this area has a page for; anything else is the site's not-found page. */
 function parse(parts: string[]) {
-  const [section, id] = parts as [string | undefined, string?];
+  const [section, item] = parts as [string | undefined, string?];
+  const id = section === 'kinds' ? decoded(item) : item;
   if (!section) return parts.length ? null : { section: undefined };
   if (!isReviewSection(section) || parts.length > 3) return null;
   if (id === undefined) return { section };
@@ -24,7 +34,8 @@ function parse(parts: string[]) {
     section === 'disputes' ||
     section === 'plutus' ||
     section === 'ties' ||
-    section === 'treasury'
+    section === 'treasury' ||
+    section === 'kinds'
       ? isReviewId(section, id)
       : (section === 'changes' || section === 'entities') && isEntitySlug(id);
   return valid ? { section, id } : null;

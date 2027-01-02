@@ -21,6 +21,11 @@ import { EntityReviewService } from './entity-review.service';
 import { EntityReviewWriter } from './entity-review.writer';
 import { ReviewQueuesController } from './review-queues.controller';
 import { ReviewQueuesService } from './review-queues.service';
+import { SyncedProposalsReader } from '../actions-proposals/synced-proposals.reader';
+import { FundingGroupsService } from '../funding-groups/funding-groups.service';
+import { KindReviewController } from '../kinds-of-work/kind-review.controller';
+import { KindReviewService } from '../kinds-of-work/kind-review.service';
+import { OpenProposalsReader } from '../kinds-of-work/open-proposals.reader';
 import { MatchReviewController } from '../treasury-matches/match-review.controller';
 import { MatchReviewService } from '../treasury-matches/match-review.service';
 
@@ -35,6 +40,7 @@ import { MatchReviewService } from '../treasury-matches/match-review.service';
     EntityMergeController,
     ReviewQueuesController,
     MatchReviewController,
+    KindReviewController,
   ],
   providers: [
     ActionTiesService,
@@ -48,6 +54,10 @@ import { MatchReviewService } from '../treasury-matches/match-review.service';
     EntityReviewWriter,
     ReviewQueuesService,
     MatchReviewService,
+    KindReviewService,
+    OpenProposalsReader,
+    FundingGroupsService,
+    SyncedProposalsReader,
   ],
   exports: [EntityReviewerGuard, EntityReviewerPolicy, EntityReviewWriter],
 })

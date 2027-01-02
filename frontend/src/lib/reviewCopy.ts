@@ -45,6 +45,7 @@ export const sectionLabels: Record<ReviewSection, string> = {
   plutus: 'Plutus scripts',
   ties: 'Ties',
   treasury: 'Treasury matches',
+  kinds: 'Kinds of work',
   entities: 'Entities',
 };
 /** The sentence under each queue's name: what to check (spec 18 section 4). */
@@ -60,6 +61,8 @@ export const sectionIntros: Record<ReviewSection, string> = {
   ties: 'A manager asks here to tie a governance action to their entity, to add work to its Body of work, or to remove a wrong link to an award. A person checks it before anything is published.',
   treasury:
     'Each enacted withdrawal is matched to the projects it paid, and the action page shows only what a person confirmed. Matching by title alone is often wrong, so check the contract or a payment first. Withdrawals with no match come first, oldest first.',
+  kinds:
+    'Each treasury project and each open request has one main kind of work: what most of the money pays for. Nobody else sees a kind before a person confirms it here. Review a new request within 3 working days. Those without a kind come first, oldest first.',
   entities:
     'Look up an entity to see its wallet links in force, its managers and the actions tied to it.',
 };
@@ -73,12 +76,16 @@ export const unbuiltSections: Partial<
   },
 };
 export const emptyQueues: Record<
-  'claims' | 'disputes' | 'changes' | 'plutus' | 'ties' | 'treasury',
+  'claims' | 'disputes' | 'changes' | 'plutus' | 'ties' | 'treasury' | 'kinds',
   { title: string; body: string }
 > = {
   treasury: {
     title: 'No enacted withdrawal',
     body: 'A treasury withdrawal appears here once it is enacted. Only Mainnet withdrawals are matched.',
+  },
+  kinds: {
+    title: 'No project or open request',
+    body: 'A treasury project appears here once its contract is read, and a request once it is submitted. Only Mainnet has them.',
   },
   ties: {
     title: 'No tie is waiting',
@@ -106,6 +113,7 @@ export const loadFailedBody =
   'Nothing was changed. Try again; if it keeps failing, the service may be down.';
 const listNames = {
   treasury: 'treasury matches',
+  kinds: 'kinds of work',
   ties: 'Ties',
   claims: 'claims',
   disputes: 'disputes',

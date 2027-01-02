@@ -11,6 +11,7 @@ export const reviewQueues = [
   'plutus',
   'ties',
   'treasury',
+  'kinds',
 ] as const;
 export type ReviewQueue = (typeof reviewQueues)[number];
 /** Every first segment under /review: the queues, then the look-up. */
@@ -24,6 +25,7 @@ export const reviewItemSections = [
   'plutus',
   'ties',
   'treasury',
+  'kinds',
   'entities',
 ] as const satisfies readonly ReviewSection[];
 

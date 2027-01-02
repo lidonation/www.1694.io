@@ -1,5 +1,6 @@
 import type { ActionTurnout } from 'src/governance/action-turnout';
 import type { EntityAttribution } from '../entity-registry/entity-attribution.contract';
+import type { KindOfWork } from 'src/kinds-of-work/kinds-of-work';
 import type { ActionTracking } from 'src/treasury-matches/action-tracking.reader';
 import type { ProposalDetailInput } from 'src/actions-proposals/proposal-detail.contract';
 import type {
@@ -88,6 +89,8 @@ export interface ActionWithdrawal {
 }
 
 export interface ActionTreasury {
+  /** What the request asks money for; null until a person has confirmed it (#941). A funded project has its own. */
+  kindOfWork: KindOfWork | null;
   withdrawals: ActionWithdrawal[];
   withdrawalsAvailability: 'measured' | 'not published';
   awarded: { availability: 'measured'; amountLovelace: string } | Unpublished;

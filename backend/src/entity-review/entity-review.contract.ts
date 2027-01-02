@@ -56,5 +56,7 @@ export type ReviewQueueCounts = {
   ties: number;
   /** Enacted withdrawals nobody has matched (#878). Null, and not in the total, when the gateway cannot say. */
   treasury: number | null;
+  /** Projects and open requests whose kind of work nobody has confirmed (#941). Null, and not in the total, when they could not be read. */
+  kinds: number | null;
   total: number;
 };

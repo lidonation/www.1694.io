@@ -172,6 +172,7 @@ function contractSnapshot(
     instance: project.instanceId,
     onSundae: project.onSundae,
     title: project.title,
+    kindOfWork: project.kindOfWork,
     currency: paysIn(project)
       .map((asset) => assetOf(asset).ticker)
       .join(', '),

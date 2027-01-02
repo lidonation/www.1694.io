@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { KINDS_OF_WORK } from '../kinds-of-work/kinds-of-work';
 
 const text = z.string().min(1);
 export const detailSourceSchema = z.object({
@@ -39,6 +40,8 @@ export const contractSnapshotSchema = z
       .optional(),
     /** Whether the last good reading of Sundae's site lists it, so a link to it works. */
     onSundae: z.boolean().optional(),
+    /** What most of its money pays for; null until a person has confirmed it (#941). */
+    kindOfWork: z.enum(KINDS_OF_WORK).nullable().optional(),
     currency: text,
     source: detailSourceSchema,
     link: z.enum(['matched', 'stated']),

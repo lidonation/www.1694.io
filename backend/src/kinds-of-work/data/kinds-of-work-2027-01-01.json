@@ -1,0 +1,695 @@
+{
+  "network": "mainnet",
+  "entries": [
+    {
+      "subject": "project",
+      "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+      "ref": "CTW-26-0001",
+      "title": "IO: Cardano Developer Experience",
+      "kind": "developer-tools",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+      "ref": "CTW-26-0002",
+      "title": "IO & Ensurable Systems: Cardano Upgrades",
+      "kind": "core-protocol",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+      "ref": "CTW-26-0003",
+      "title": "IO: Consensus – Leios (Ship It)",
+      "kind": "core-protocol",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+      "ref": "CTW-26-0004",
+      "title": "IO: Cardano Maintenance & Support",
+      "kind": "core-protocol",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+      "ref": "CTW-26-0005",
+      "title": "IO: Cardano High Assurance Technical Collaboration (1of2)",
+      "kind": "developer-tools",
+      "note": "Tools to check smart contracts formally. Close to core protocol.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+      "ref": "CTW-26-0005-2of2",
+      "title": "IO: Cardano High Assurance Technical Collaboration (2of2)",
+      "kind": "developer-tools",
+      "note": "Tools to check smart contracts formally. Close to core protocol.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+      "ref": "CTW-26-0006",
+      "title": "IO & Partners: Enhancing Plutus - Performance, Correctness, and Usability",
+      "kind": "core-protocol",
+      "note": "Plutus is a language and also part of the protocol. Both fit, so the first in the list was taken.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+      "ref": "CTW-26-0007",
+      "title": "Cardano at TOKEN2049 Singapore 2026: Baseline ‘Platinum' Sponsorship Proposal",
+      "kind": "community-events",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+      "ref": "CTW-26-0008",
+      "title": "Pallas by TxPipe: Maintaining Cardano's Core Rust Libraries, Year 2",
+      "kind": "developer-tools",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+      "ref": "CTW-26-0009",
+      "title": "Dolos by TxPipe: Maintaining Cardano's Lightweight Data Node, Year 2",
+      "kind": "developer-tools",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+      "ref": "CTW-26-0010",
+      "title": "UTxO RPC by TxPipe: Maintaining Cardano's Integration Standard, Year 2",
+      "kind": "developer-tools",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+      "ref": "CTW-26-0011",
+      "title": "Tx3 by TxPipe: Open API Layer for Cardano's dApp Protocols",
+      "kind": "developer-tools",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+      "ref": "CTW-26-0012",
+      "title": "Oura by TxPipe: Maintaining Cardano's Event Pipeline",
+      "kind": "developer-tools",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+      "ref": "CTW-26-0013",
+      "title": "Mithril Protocol",
+      "kind": "core-protocol",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+      "ref": "CTW-26-0014",
+      "title": "Intersect: Governance coordination and technical stewardship for the Cardano  ecosystem",
+      "kind": "governance",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+      "ref": "CTW-26-0016",
+      "title": "MLabs Core Tool Maintenance & Enhancement: Plutarch and Ply",
+      "kind": "developer-tools",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+      "ref": "CTW-26-0017",
+      "title": "Hardware Wallet Maintenance 2026",
+      "kind": "wallets-apps",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+      "ref": "CTW-26-0018",
+      "title": "Technical Coordination, Protocol Governance and Technical Review",
+      "kind": "governance",
+      "note": "Runs a technical committee. Close to core protocol.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+      "ref": "CTW-26-0019",
+      "title": "IOR: Cardano Vision 2026: Human Centred, Scalable, Post Quantum Secure",
+      "kind": "research",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+      "ref": "CTW-26-0020",
+      "title": "5am.earth Foundation: Decentralized Agricultural Trust Layer on Cardano",
+      "kind": "wallets-apps",
+      "note": "An application for farmers on Cardano, not a wallet. Close to other.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+      "ref": "CTW-26-0022",
+      "title": "Tweag Core Cardano Infrastructure: Treasury Withdrawal 2026–2027",
+      "kind": "core-protocol",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+      "ref": "CTW-26-0023",
+      "title": "IO: Hydra",
+      "kind": "core-protocol",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+      "ref": "CTW-26-0024",
+      "title": "Se7en Labs - Daedalus Wallet Maintenance and Improvements 2026-2027",
+      "kind": "wallets-apps",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+      "ref": "CTW-26-0025",
+      "title": "AlphaGrowth - Cardano PRIME - Treasury Funding, Custody and Program Execution",
+      "kind": "grant-programmes",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "EC-0001-25",
+      "title": "Midgard - Optimistic Rollups",
+      "kind": "core-protocol",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "EC-0006-25,EC-0007-25,EC-0010-25",
+      "title": "TxPipe - Pallas, UTxO RPC, Dolos",
+      "kind": "developer-tools",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "EC-0008-25",
+      "title": "Midgard Labs - Lucid Evolution Maintenance",
+      "kind": "developer-tools",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "EC-0009-25",
+      "title": "zkFold ZK Rollup",
+      "kind": "core-protocol",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "EC-0011-25 EC-0005-25",
+      "title": "VacuumLabs - Hardware Wallets Maintenance & Ledger App Rewrite",
+      "kind": "wallets-apps",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "EC-0012-25",
+      "title": "GO MAESTRO INC - Complete Web3 developer stack",
+      "kind": "developer-tools",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "EC-0013(1,2,7)-25",
+      "title": "OSC - Maintainer Retainer, Tooling Sustainability, Security Incident Management Programs",
+      "kind": "developer-tools",
+      "note": "Pays the maintainers of tools that builders use. Close to grant programmes.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "EC-0013(3,9)-25",
+      "title": "OSC - Project Support Services, Accelerator Program",
+      "kind": "grant-programmes",
+      "note": "Project support and an accelerator. Close to developer tools.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "EC-0013(6,10,4)-25",
+      "title": "Open Source Committee - Developer Advocates Program, Committee Travel Budget, Bug Bounty",
+      "kind": "community-events",
+      "note": "Developer advocates, committee travel and a bug bounty. Close to grant programmes.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "EC-0014-25",
+      "title": "Harmonic Laboratories: Gerolamo - Cardano Node in typescript",
+      "kind": "core-protocol",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "EC-0017-25",
+      "title": "Cooperativa de Trabajo Eryx - ZK Bridge",
+      "kind": "core-protocol",
+      "note": "It connects Cardano to other blockchains. Close to developer tools.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "EC-0018-25",
+      "title": "Tastenkunst GmbH - Eternl Maintenance",
+      "kind": "wallets-apps",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "EC-0019-25",
+      "title": "BloxBean Java Tools Maintenance and Enhancement",
+      "kind": "developer-tools",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "EC-0020-25",
+      "title": "Lantr - Scalus: DApps Development Platform",
+      "kind": "developer-tools",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "EC-0021-25",
+      "title": "Vellum Labs: Developer-Focused Blockchain Explorer for Cardano",
+      "kind": "developer-tools",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "EC-0022-25,EC-0015-25,ER-0005-25",
+      "title": "MLabs- Core Tool Maintenance: Cardano.nix & Plutarch, Research towards Tooling for Elliptical Curves",
+      "kind": "developer-tools",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "EC-0023-25",
+      "title": "NFTCDN - A free Native Asset CDN for Cardano Developers",
+      "kind": "developer-tools",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "EG-0001-25",
+      "title": "AdaStat.net Cardano blockchain explorer (1 of 2)",
+      "kind": "developer-tools",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "EG-0001-25-02",
+      "title": "AdaStat.net Cardano blockchain explorer (2 of 2)",
+      "kind": "developer-tools",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "EG-0002-25",
+      "title": "Intersect MBO - A member-based organization for the Cardano ecosystem",
+      "kind": "governance",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "EMI-0001a-25",
+      "title": "Catalyst FC - Catalyst 2025 Proposal",
+      "kind": "grant-programmes",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "EMI-0002-25",
+      "title": "Cardano Foundation - Cardano Summit 2025 and regional tech events",
+      "kind": "community-events",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "EMI-0003-25",
+      "title": "Cardano Foundation - Unveiling the First Unified Global Events Marketing Strategy for Cardano",
+      "kind": "community-events",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "EMI-0004-25",
+      "title": "Rainfire DAO - Cardano Builder DAO",
+      "kind": "grant-programmes",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "EMI-0006a-25&EMI-0006b-25",
+      "title": "Flowdesk - Market Making as a service & Ecosystem Exchange Listing",
+      "kind": "markets",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "EMI-0007-25",
+      "title": "Supplyoneers FZ-LLC - Cardano Ecosystem Pavilions at Exhibitions",
+      "kind": "community-events",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "EMI-0009-25",
+      "title": "Anzens - Expanding Stablecoin / Cardano Native Asset Support / Fiat Ramps",
+      "kind": "markets",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "EMI-0010-25",
+      "title": "Snek Foundation - ₳5M Loan for Cardano's Global Listing Expansion",
+      "kind": "markets",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "ER-0002-25",
+      "title": "OpShin - Python Smart Contracts for Cardano",
+      "kind": "developer-tools",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "ER-0003-25",
+      "title": "PyCardano - FAIR IO, LLC",
+      "kind": "developer-tools",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "ER-0004a-25",
+      "title": "Product Committee - Local Gatherings, Business Calls, Workshops",
+      "kind": "community-events",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "ER-0004b-25",
+      "title": "Product Research (1of2)",
+      "kind": "research",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "ER-0004b-25(2of2)",
+      "title": "Product Committee: Research (2of2)",
+      "kind": "research",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "UTXO-EC-0002-25-01",
+      "title": "Input Output Engineering Core Development Proposal (1of6)",
+      "kind": "core-protocol",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "UTXO-EC-0002-25-02",
+      "title": "Input Output Engineering Core Development Proposal (2of6)",
+      "kind": "core-protocol",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "UTXO-EC-0002-25-03",
+      "title": "Input Output Engineering Core Development Proposal (3of6)",
+      "kind": "core-protocol",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "UTXO-EC-0002-25-04",
+      "title": "Input Output Engineering Core Development Proposal (4of6)",
+      "kind": "core-protocol",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "UTXO-EC-0002-25-05",
+      "title": "Input Output Engineering Core Development Proposal (5of6)",
+      "kind": "core-protocol",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "UTXO-EC-0002-25-06",
+      "title": "Input Output Engineering Core Development Proposal (6of6)",
+      "kind": "core-protocol",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "UTXO-EC-0003-25",
+      "title": "IOG - Blockfrost Platform Community Budget Proposal",
+      "kind": "developer-tools",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "UTXO-EG-0003-25",
+      "title": "IOG - Beyond Minimum Viable Governance",
+      "kind": "governance",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "UTXO-EMI-0001-25",
+      "title": "IOG - Advancing Decentralised Community Innovation Funding & Infrastructure",
+      "kind": "grant-programmes",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+      "ref": "UTXO-ER-0001-25",
+      "title": "IOR - Cardano Vision Work Program 2025",
+      "kind": "research",
+      "note": "Chosen from its title and description.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    },
+    {
+      "subject": "project",
+      "instanceId": "d161c89f1123fac8043df44aeec0ca36b2a76e84df47592fe92980ac",
+      "ref": "4452e5cd073ddf2591808ed09cca21248a1a51af34b7cddfad23bae9bdc6d56e#0",
+      "title": "Blink Labs milestone funding (Dingo). It has no project ID.",
+      "kind": "core-protocol",
+      "note": "Dingo is a Cardano node. Suggested from the notes on its transactions.",
+      "reviewer": null,
+      "reviewedOn": null
+    },
+    {
+      "subject": "action",
+      "instanceId": null,
+      "ref": "3792d77e877afd9f84851f4465844a3951a55bb55029cbc9b41507b991986ced#0",
+      "title": "REVISED PROPOSAL: Withdraw ₳1,917,224 for Mithril maintenance for Q1 2027.",
+      "kind": "core-protocol",
+      "note": "Maintenance of Mithril, like the earlier Mithril project.",
+      "reviewer": "Darlington",
+      "reviewedOn": "2027-01-01"
+    }
+  ]
+}

@@ -34,6 +34,8 @@ Out of scope: the claimant's and manager's own screens already drawn in spec 17 
 
 **Amended by [spec 878](../878-treasury-match-review.md):** another queue, **Treasury matches**, at `/review/treasury`, behind the same allow-list and English only.
 
+**Amended by [spec 941](../941-kinds-of-work.md):** another queue, **Kinds of work**, at `/review/kinds`, behind the same allow-list and English only.
+
 The queues are **not** in the header, its menus or the footer (checked: section 14, R5). There is no link from the public profile to the reviewer's page.
 
 | Address | Page | Browser title |

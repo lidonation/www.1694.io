@@ -24,6 +24,7 @@ export const countedQueues = [
   'plutus',
   'ties',
   'treasury',
+  'kinds',
 ] as const;
 export type CountedQueue = (typeof countedQueues)[number];
 export const isCountedQueue = (queue: string): queue is CountedQueue =>
@@ -65,6 +66,7 @@ const counts = z.object({
   ties: z.number().int().nonnegative().default(0),
   /** Null when the API could not count it, or is too old to. */
   treasury: z.number().int().nonnegative().nullable().default(null),
+  kinds: z.number().int().nonnegative().nullable().default(null),
   total: z.number().int().nonnegative(),
 });
 export type ReviewCounts = z.infer<typeof counts>;
@@ -186,7 +188,7 @@ export type ChangeDecision =
   | { id: string; decision: 'refuse'; reason: string };
 
 export function isReviewId(
-  queue: 'claims' | 'disputes' | 'plutus' | 'ties' | 'treasury',
+  queue: 'claims' | 'disputes' | 'plutus' | 'ties' | 'treasury' | 'kinds',
   id: string,
 ) {
   const schema = {
@@ -197,6 +199,10 @@ export function isReviewId(
     treasury: z
       .string()
       .refine((value) => canonicalGovernanceActionId(value) === value),
+    kinds: z
+      .string()
+      .max(600)
+      .regex(/^(?:project:[a-f0-9]{56}|action|proposal):./),
   };
   return schema[queue].safeParse(id).success;
 }

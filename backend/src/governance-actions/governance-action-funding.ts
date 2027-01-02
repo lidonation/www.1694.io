@@ -1,5 +1,6 @@
 import { ServiceUnavailableException } from '@nestjs/common';
 import type { DataSource } from 'typeorm';
+import type { KindOfWork } from '../kinds-of-work/kinds-of-work';
 import type { ActionTracking } from '../treasury-matches/action-tracking.reader';
 import {
   proposalListSchema,
@@ -214,9 +215,11 @@ export function actionTreasury(
   network?: string,
   tracking: ActionTracking | null = null,
   sundae: SundaeReading | null = null,
+  kindOfWork: KindOfWork | null = null,
 ): ActionTreasury | null {
   if (action.type !== 'treasury-withdrawal') return null;
   const paidTo = {
+    kindOfWork,
     withdrawals: action.withdrawals,
     withdrawalsAvailability:
       action.facts_version > 0

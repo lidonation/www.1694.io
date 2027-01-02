@@ -5,6 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { budgetDrepKey } from '../actions-proposals/budget-identity';
 import { FundingGroups1796175000000 } from '../migrations/1796175000000-FundingGroups';
 import { BudgetUpstreamStorage1797001009000 } from '../migrations/1797001009000-BudgetUpstreamStorage';
+import { KindsOfWork1798855200000 } from '../migrations/1798855200000-KindsOfWork';
 import { EntityRegistry1796400000000 } from '../migrations/1796400000000-EntityRegistry';
 
 import { ConfigService } from '@nestjs/config';
@@ -41,6 +42,7 @@ describe.skipIf(!url)('budget upstream PostgreSQL storage', () => {
     try {
       await new FundingGroups1796175000000().up(r);
       await new EntityRegistry1796400000000().up(r);
+      await new KindsOfWork1798855200000().up(r);
       await migration.up(r);
       await r.commitTransaction();
     } catch (error) {
