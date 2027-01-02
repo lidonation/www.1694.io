@@ -3886,6 +3886,7 @@
   },
   "cycleSummary": {
     "region": "Tóm tắt chu kỳ",
+    "totals": "Tổng của {cycles}",
     "loading": "Đang tải tóm tắt chu kỳ…",
     "failed": "Không thể tải số liệu.",
     "submissions": "Đề xuất đã gửi",
@@ -4082,6 +4083,7 @@
     "introduction": "Các đề xuất tài trợ mà các nhóm của Cardano thực hiện ngoài chuỗi: điều đã được đề xuất, cách từng nhóm quyết định và điều đã lên chuỗi.",
     "group": "Nhóm",
     "cycle": "Chu kỳ",
+    "selectedCycles": "Đã chọn {count}",
     "noCycle": "Chưa có chu kỳ nào có ngày theo nguồn được công bố cho nhóm này.",
     "state": {
       "not-started": "Chưa bắt đầu",

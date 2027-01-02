@@ -68,7 +68,17 @@ export type CardPoll = {
 };
 export const cycleProposalListSchema = z.object({
   group: z.string(),
+  /** Several cycles are comma-separated, as in the address. */
   cycle: z.string().nullable(),
+  cycles: z
+    .array(
+      cardContext.pick({ hasAwardReports: true }).extend({
+        slug: z.string(),
+        label: z.string(),
+        state: cardContext.shape.cycleState.unwrap(),
+      }),
+    )
+    .optional(),
   groupName: z.string(),
   cycleLabel: z.string().nullable(),
   cardContext: cardContext.optional(),

@@ -15,7 +15,11 @@ import {
 } from '@ui-sdk/react/select';
 import { useTranslations } from 'next-intl';
 import { cx, outlinedControl } from './classes';
-import type { SelectButtonProps, SelectOption } from './controls.types';
+import type {
+  MultiSelectButtonProps,
+  SelectButtonProps,
+  SelectOption,
+} from './controls.types';
 import { Icon } from './Icon';
 
 export type { SelectButtonProps, SelectOption } from './controls.types';
@@ -47,11 +51,62 @@ function Item({ option }: { option: SelectOption }) {
   );
 }
 
-function LabelledValue({ label }: { label: string }) {
+const triggerClass =
+  'type-label rounded-pill gap-space-2 py-space-2 ps-space-4 pe-space-3 inline-flex min-h-10 max-w-full shrink-0 cursor-pointer items-center text-start data-disabled:cursor-not-allowed';
+
+function Options({ options }: { options: SelectOption[] }) {
+  return (
+    <SelectContent
+      align="start"
+      sideOffset={4}
+      className="rounded-medium border-border-control bg-surface-raised text-text-primary p-space-2 max-h-80 min-w-55 overflow-y-auto border"
+    >
+      {groupsOf(options).map(([group, items], index) =>
+        group ? (
+          <Fragment key={group}>
+            {index > 0 && (
+              <SelectSeparator className="bg-border-subtle my-space-2 h-px" />
+            )}
+            <SelectGroup>
+              <SelectGroupLabel className="type-caption-strong text-text-secondary px-space-4 py-space-2">
+                {group}
+              </SelectGroupLabel>
+              {items.map((option) => (
+                <Item key={option.value} option={option} />
+              ))}
+            </SelectGroup>
+          </Fragment>
+        ) : (
+          items.map((option) => <Item key={option.value} option={option} />)
+        ),
+      )}
+    </SelectContent>
+  );
+}
+
+function LabelledValue({
+  label,
+  summary,
+}: {
+  label: string;
+  summary?: (count: number) => string;
+}) {
   const t = useTranslations('ui');
   return (
     <span>
-      {t.rich('labelledValue', { label, value: () => <SelectValue /> })}
+      {t.rich('labelledValue', {
+        label,
+        value: () => (
+          <SelectValue>
+            {summary
+              ? (state) =>
+                  state.labels.length > 1
+                    ? summary(state.labels.length)
+                    : state.label
+              : undefined}
+          </SelectValue>
+        ),
+      })}
     </span>
   );
 }
@@ -91,7 +146,7 @@ export function SelectButton({
       <SelectTrigger
         data-preview={preview}
         className={cx(
-          'type-label rounded-pill gap-space-2 py-space-2 ps-space-4 pe-space-3 inline-flex min-h-10 max-w-full shrink-0 cursor-pointer items-center text-start data-disabled:cursor-not-allowed',
+          triggerClass,
           labelAboveOnMobile && 'w-full',
           outlinedControl,
         )}
@@ -112,31 +167,46 @@ export function SelectButton({
           <Icon name="chevron-down" size={16} />
         </span>
       </SelectTrigger>
-      <SelectContent
-        align="start"
-        sideOffset={4}
-        className="rounded-medium border-border-control bg-surface-raised text-text-primary p-space-2 max-h-80 min-w-55 overflow-y-auto border"
+      <Options options={options} />
+    </Select>
+  );
+}
+
+/** As `SelectButton`, for one or more choices. The list stays open while they are toggled. */
+export function MultiSelectButton({
+  label,
+  options,
+  value,
+  onValueChange,
+  summary,
+  disabled,
+  'data-preview': preview,
+}: MultiSelectButtonProps) {
+  return (
+    <Select
+      multiple
+      items={options}
+      value={value}
+      onValueChange={(next, details) => {
+        const chosen = options
+          .map((option) => option.value)
+          .filter((option) => next.includes(option));
+        if (chosen.length) onValueChange(chosen);
+        else details.cancel();
+      }}
+      disabled={disabled}
+    >
+      <SelectLabel className="sr-only">{label}</SelectLabel>
+      <SelectTrigger
+        data-preview={preview}
+        className={cx(triggerClass, outlinedControl)}
       >
-        {groupsOf(options).map(([group, items], index) =>
-          group ? (
-            <Fragment key={group}>
-              {index > 0 && (
-                <SelectSeparator className="bg-border-subtle my-space-2 h-px" />
-              )}
-              <SelectGroup>
-                <SelectGroupLabel className="type-caption-strong text-text-secondary px-space-4 py-space-2">
-                  {group}
-                </SelectGroupLabel>
-                {items.map((option) => (
-                  <Item key={option.value} option={option} />
-                ))}
-              </SelectGroup>
-            </Fragment>
-          ) : (
-            items.map((option) => <Item key={option.value} option={option} />)
-          ),
-        )}
-      </SelectContent>
+        <LabelledValue label={label} summary={summary} />
+        <span className="ms-auto shrink-0">
+          <Icon name="chevron-down" size={16} />
+        </span>
+      </SelectTrigger>
+      <Options options={options} />
     </Select>
   );
 }

@@ -93,7 +93,8 @@ async function proposalParts(client: QueryClient, id: string): Promise<Parts> {
     throw new SaveError('failed');
   const { record, document, archive } = detail.value;
   const queries: ItemQuery[] = [];
-  if (record?.cycle.state === 'open') queries.push(cycleFreshnessQuery(record));
+  if (record?.cycle.state === 'open')
+    queries.push(cycleFreshnessQuery(record.group.slug, record.cycle.slug));
   const proposer =
     document?.attributes.creator?.data?.attributes.govtool_username;
   if (proposer) queries.push(catalystParticipationQuery(proposer));

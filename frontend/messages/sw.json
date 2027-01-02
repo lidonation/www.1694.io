@@ -3886,6 +3886,7 @@
   },
   "cycleSummary": {
     "region": "Muhtasari wa mzunguko",
+    "totals": "Jumla za {cycles}",
     "loading": "Inapakia muhtasari wa mzunguko…",
     "failed": "Takwimu haikuweza kupakiwa.",
     "submissions": "Mapendekezo yaliyowasilishwa",
@@ -4082,6 +4083,7 @@
     "introduction": "Mapendekezo ya ufadhili yanayoendeshwa na vikundi vya Cardano nje ya mnyororo: kilichopendekezwa, jinsi kila kikundi kilivyoamua, na kilichofika kwenye mnyororo.",
     "group": "Kikundi",
     "cycle": "Mzunguko",
+    "selectedCycles": "{count} imechaguliwa",
     "noCycle": "Hakuna mzunguko wenye tarehe za chanzo uliochapishwa kwa kikundi hiki bado.",
     "state": {
       "not-started": "Haujaanza",

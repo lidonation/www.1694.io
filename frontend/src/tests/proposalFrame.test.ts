@@ -101,8 +101,8 @@ test('summary scope mirrors the list API: unknown groups fall back to the defaul
     { slug: 'amaru', defaultCycle: null, cycles: [] },
   ];
   const scope = (query: { group?: string; cycle?: string }) => {
-    const { group, cycle } = resolveProposalScope(groups, query);
-    return [group?.slug, cycle?.slug];
+    const { group, cycles } = resolveProposalScope(groups, query);
+    return [group?.slug, ...cycles.map((cycle) => cycle.slug)];
   };
   expect(scope({})).toEqual(['intersect', '2025']);
   expect(scope({ group: 'intersect', cycle: '2024' })).toEqual([
@@ -117,9 +117,14 @@ test('summary scope mirrors the list API: unknown groups fall back to the defaul
     'intersect',
     '2025',
   ]);
-  expect(scope({ group: 'amaru' })).toEqual(['amaru', undefined]);
+  expect(scope({ cycle: '2024,missing,2025,2024' })).toEqual([
+    'intersect',
+    '2024',
+    '2025',
+  ]);
+  expect(scope({ group: 'amaru' })).toEqual(['amaru']);
   expect(resolveProposalScope(undefined, {})).toEqual({
     group: undefined,
-    cycle: undefined,
+    cycles: [],
   });
 });

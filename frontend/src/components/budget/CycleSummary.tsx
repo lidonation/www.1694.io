@@ -39,6 +39,8 @@ export type SummaryMetric =
 
 type Context = {
   groupName: string;
+  /** A visible heading, when the page shows more than one cycle. */
+  title?: string;
   figureEntities?: Readonly<Partial<Record<SummaryMetric, StubEntity>>>;
   fallbackKind?: CycleSummary['kind'];
   cycleLabel?: string;
@@ -186,9 +188,15 @@ function SummaryBar({ parts, amount }: { parts: Part[]; amount?: boolean }) {
 export function CycleSummaryRegion({
   group,
   cycle,
+  retryOnMount,
   ...context
-}: Context & { group?: string; cycle?: string }) {
-  const query = useCycleSummary(group, cycle);
+}: Context & {
+  group?: string;
+  cycle?: string;
+  /** False when the parent reads the same summary and shows this once it settled. */
+  retryOnMount?: boolean;
+}) {
+  const query = useCycleSummary(group, cycle, retryOnMount);
   const t = useSummaryTranslations();
   const needsSteps =
     query.data?.kind === 'open-per-proposal' && !context.steps?.length;
@@ -232,6 +240,7 @@ export function CycleSummaryCards({
   steps = [],
   stepsFailed = false,
   embedded = false,
+  title,
 }: Context & {
   data?: CycleSummary;
   loading?: boolean;
@@ -749,8 +758,11 @@ export function CycleSummaryCards({
       aria-busy={loading}
       className="min-w-0"
     >
-      <Title id={`${id}-title`} className="sr-only">
-        {t('region')}
+      <Title
+        id={`${id}-title`}
+        className={title ? 'type-title-md mb-space-3' : 'sr-only'}
+      >
+        {title ?? t('region')}
       </Title>
       {loading && (
         <p role="status" className="sr-only">

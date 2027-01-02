@@ -3886,6 +3886,7 @@
   },
   "cycleSummary": {
     "region": "周期摘要",
+    "totals": "{cycles} 的合计",
     "loading": "正在加载周期摘要…",
     "failed": "无法加载该数字。",
     "submissions": "已提交提案",
@@ -4082,6 +4083,7 @@
     "introduction": "Cardano 各团体在链下开展的资金提案：提出了什么、各团体如何决定，以及哪些已上链。",
     "group": "团体",
     "cycle": "周期",
+    "selectedCycles": "已选 {count} 个",
     "noCycle": "该团体尚未公布有来源日期的周期。",
     "state": {
       "not-started": "未开始",

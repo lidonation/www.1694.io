@@ -8,6 +8,15 @@ import {
 } from '@/lib/proposalToolbar';
 
 describe('proposal toolbar URL contract', () => {
+  test('a merged list still reports what its on-chain counted cycle left out', () => {
+    const counts = (cycle: string | null, group = 'intersect') =>
+      countsOnchainRecords({ group, cycle });
+    expect(counts('2025-cardano-budget')).toBe(true);
+    expect(counts('cardano-budget-2026,2025-cardano-budget')).toBe(true);
+    expect(counts('cardano-budget-2026')).toBe(false);
+    expect(counts('2025-cardano-budget', 'amaru')).toBe(false);
+    expect(counts(null)).toBe(false);
+  });
   test('preserves scope and resets page for a search/filter/sort edit', () => {
     for (const change of [
       { search: 'new name' },

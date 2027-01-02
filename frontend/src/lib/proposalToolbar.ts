@@ -1,6 +1,11 @@
 import type { CycleProposalList } from './cycleProposalList';
 import type { FundingGroup } from './fundingGroups';
-import { isPaymentRecord, recordSorts, supportsPoll } from './proposalScope';
+import {
+  cycleSlugs,
+  isPaymentRecord,
+  recordSorts,
+  supportsPoll,
+} from './proposalScope';
 
 export type ProposalFilter = FundingGroup['filters'][number];
 export type FundingToolbarGroup = Pick<FundingGroup, 'filters' | 'mechanism'> &
@@ -66,11 +71,12 @@ const onchainCountedCycle = {
   cycle: '2025-cardano-budget',
 };
 
+/** True when that cycle is in the list, alone or with others. */
 export function countsOnchainRecords(
   result: Pick<CycleProposalList, 'group' | 'cycle'>,
 ) {
   return (
     result.group === onchainCountedCycle.group &&
-    result.cycle === onchainCountedCycle.cycle
+    cycleSlugs(result.cycle).includes(onchainCountedCycle.cycle)
   );
 }

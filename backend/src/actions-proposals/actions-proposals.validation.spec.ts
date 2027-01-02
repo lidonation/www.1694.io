@@ -67,6 +67,21 @@ describe('ActionsProposalsController request validation', () => {
     });
   });
 
+  it('takes several cycles for the list and the file, and one for freshness', async () => {
+    const query = { cycle: 'round-1,round-2' };
+    await http().get('/actions-proposals').query(query).expect(200);
+    await http().get('/actions-proposals/download').query(query).expect(200);
+    expect(service.findAll).toHaveBeenCalledWith(
+      expect.objectContaining(query),
+    );
+    expect(service.download).toHaveBeenCalledWith(
+      expect.objectContaining(query),
+    );
+    await http().get('/actions-proposals/freshness').query(query).expect(400);
+    for (const cycle of ['round-1,', ',round-1', 'round-1,../x'])
+      await http().get('/actions-proposals').query({ cycle }).expect(400);
+  });
+
   it('GET /actions-proposals applies the defaults', async () => {
     await http().get('/actions-proposals').expect(200);
     expect(service.findAll).toHaveBeenCalledWith(

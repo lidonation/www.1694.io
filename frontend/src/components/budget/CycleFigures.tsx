@@ -47,6 +47,8 @@ type Chart = {
 export type GroupReport = NonNullable<FundingGroup['reportedFigures']>[number];
 type Context = {
   groupName: string;
+  /** Names the cycle in the heading, when the page shows more than one. */
+  cycleLabel?: string;
   steps?: readonly { key: string; label: string }[];
   groupReports?: readonly GroupReport[];
 };
@@ -373,8 +375,15 @@ export function CycleFiguresCards({
   groupName,
   steps = [],
   groupReports,
+  cycleLabel,
   selectedOnly = false,
-}: Context & { data: CycleFiguresSeed; selectedOnly?: boolean }) {
+  compareRounds: withRounds = true,
+}: Context & {
+  data: CycleFiguresSeed;
+  selectedOnly?: boolean;
+  /** The comparison covers the whole group, so a page with several cycles has it once. */
+  compareRounds?: boolean;
+}) {
   const t = useCycleFiguresTranslations();
   const [expanded, setExpanded] = useState(false);
   const series = data.summary.series;
@@ -510,18 +519,15 @@ export function CycleFiguresCards({
       })),
     });
   const compareRounds =
-    !selectedOnly && data.summary.group === BUILDER_DAO_GROUP;
+    withRounds && !selectedOnly && data.summary.group === BUILDER_DAO_GROUP;
   if (!charts.length && !compareRounds) return null;
   const Heading = selectedOnly ? 'h3' : 'h2';
+  const title = [t(selectedOnly ? 'chartsTitle' : 'title'), cycleLabel]
+    .filter(Boolean)
+    .join(' · ');
   return (
-    <section
-      aria-label={t(selectedOnly ? 'chartsTitle' : 'title')}
-      className="space-y-space-4"
-      data-cycle-figures
-    >
-      <Heading className="type-title-md">
-        {t(selectedOnly ? 'chartsTitle' : 'title')}
-      </Heading>
+    <section aria-label={title} className="space-y-space-4" data-cycle-figures>
+      <Heading className="type-title-md">{title}</Heading>
       <Collapsible open={expanded} onOpenChange={setExpanded}>
         <CollapsibleTrigger
           className={cx(outlinedControl, 'rounded-pill px-space-4 min-h-11')}
@@ -557,7 +563,12 @@ export function CycleFiguresRegion({
   cycle,
   seed,
   ...context
-}: Context & { group?: string; cycle?: string; seed?: CycleFiguresSeed }) {
+}: Context & {
+  group?: string;
+  cycle?: string;
+  seed?: CycleFiguresSeed;
+  compareRounds?: boolean;
+}) {
   const t = useCycleFiguresTranslations();
   const client = useQueryClient();
   const query = useQuery({
@@ -579,6 +590,9 @@ export function CycleFiguresRegion({
   if (query.isError)
     return (
       <div>
+        {context.cycleLabel && (
+          <p className="type-label">{context.cycleLabel}</p>
+        )}
         <p>{t('failed')}</p>
         <Button variant="secondary" onClick={() => query.refetch()}>
           {t('retry')}

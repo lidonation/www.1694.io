@@ -99,6 +99,20 @@ test('a resolved last-page clamp is also reflected in the server canonical', asy
   ).toBe('4');
 });
 
+test('a list of several cycles is not indexed', async () => {
+  const { default: fixture } =
+    await import('../../../cypress/fixtures/cycle-proposal-list.json');
+  const robots = (cycle: string) =>
+    proposalListMetadata('en', { group: 'intersect', cycle }, {
+      ...fixture,
+      cycle,
+    } as never).robots;
+  expect(robots('2025-cardano-budget')).toMatchObject({ index: true });
+  expect(robots('2025-cardano-budget,cardano-budget-2026')).toMatchObject({
+    index: false,
+  });
+});
+
 test('ad-click and campaign tags alone keep a page indexable', () => {
   for (const key of ['gclid', 'fbclid', 'utm_campaign'])
     expect(

@@ -1,4 +1,5 @@
 import { cache } from 'react';
+import { cycleSlugs } from '@/lib/proposalScope';
 import { z } from 'zod';
 import { getPublicJson } from './getPublicJson';
 import {
@@ -25,12 +26,14 @@ export const getProposalFrame = cache(
         params,
       ),
     ]);
-    const detail = result?.cycle
-      ? await getPublicJson<z.infer<typeof fundingCycleSchema>>(
-          `funding-groups/${encodeURIComponent(result.group)}/cycles/${encodeURIComponent(result.cycle)}`,
-          fundingCycleSchema,
-        )
-      : undefined;
+    // The browser reads the details of several cycles itself.
+    const detail =
+      result?.cycle && cycleSlugs(result.cycle).length === 1
+        ? await getPublicJson<z.infer<typeof fundingCycleSchema>>(
+            `funding-groups/${encodeURIComponent(result.group)}/cycles/${encodeURIComponent(result.cycle)}`,
+            fundingCycleSchema,
+          )
+        : undefined;
     return { query, groups, result, detail };
   },
 );

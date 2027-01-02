@@ -11,7 +11,7 @@ import { proposalListTrail } from '@/lib/pageTrails';
 import ProposalsPage from './content';
 import { getCycleFiguresSeed } from '@/services/requests/getCycleFiguresSeed';
 import { getProposalFrame } from '@/services/requests/getProposalFrame';
-import { proposalQuery } from '@/lib/proposalScope';
+import { cycleSlugs, proposalQuery } from '@/lib/proposalScope';
 
 export async function generateMetadata({
   params,
@@ -44,9 +44,10 @@ export default async function Page({
 }) {
   const query = proposalQuery(await searchParams);
   const seed = await getProposalFrame(query);
-  const figures = seed.result?.cycle
-    ? await getCycleFiguresSeed(seed.result.group, seed.result.cycle)
-    : undefined;
+  const figures =
+    seed.result?.cycle && cycleSlugs(seed.result.cycle).length === 1
+      ? await getCycleFiguresSeed(seed.result.group, seed.result.cycle)
+      : undefined;
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'proposalFrame' });
   return (

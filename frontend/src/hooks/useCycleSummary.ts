@@ -45,12 +45,17 @@ export const cycleSummaryQuery = (
   },
 });
 
-export function useCycleSummary(group?: string, cycle?: string) {
+export function useCycleSummary(
+  group?: string,
+  cycle?: string,
+  retryOnMount = true,
+) {
   const client = useQueryClient();
   return useQuery({
     ...cycleSummaryQuery(client, group!, cycle!),
     enabled: Boolean(group && cycle),
     retry: false,
+    retryOnMount,
     staleTime: 60_000,
     refetchOnWindowFocus: false,
   });

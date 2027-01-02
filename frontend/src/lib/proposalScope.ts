@@ -15,6 +15,11 @@ const shared = new Set([
 export function isPaymentRecord(kind: string | undefined) {
   return kind === 'genesis-keys';
 }
+/** The cycles of an address, which holds them comma-separated. */
+export function cycleSlugs(value: string | null | undefined) {
+  return [...new Set((value ?? '').split(',').filter(Boolean))];
+}
+
 /** What such a record can be sorted by. The date comes first, as for every group. */
 export const recordSorts = ['updatedAt', 'budget'];
 
@@ -88,10 +93,10 @@ export function correctedProposalAddress(
 export const DEFAULT_FUNDING_GROUP = 'intersect';
 
 /**
- * Resolves the group/cycle the list API will serve for `query`, from the menu
+ * Resolves the group and cycles the list API will serve for `query`, from the menu
  * alone, so group/cycle-only reads do not wait on (or refetch with) filtered
  * list reads. Mirrors CycleProposalsService.resolve: an unknown group falls
- * back to the default group and its default cycle, ignoring the requested cycle.
+ * back to the default group and its default cycle, ignoring the requested cycles.
  */
 export function resolveProposalScope<
   G extends Pick<FundingGroup, 'slug' | 'defaultCycle'> & {
@@ -102,8 +107,13 @@ export function resolveProposalScope<
   const exact = groups?.find((g) => g.slug === requested);
   const group = exact ?? groups?.find((g) => g.slug === DEFAULT_FUNDING_GROUP);
   const cycles: readonly G['cycles'][number][] = group?.cycles ?? [];
-  const cycle =
-    (exact && cycles.find((c) => c.slug === query.cycle)) ||
-    cycles.find((c) => c.slug === group?.defaultCycle);
-  return { group, cycle };
+  const find = (slugs: string[]) =>
+    slugs.flatMap((slug) => cycles.find((c) => c.slug === slug) ?? []);
+  const requestedCycles = exact ? find(cycleSlugs(query.cycle)) : [];
+  return {
+    group,
+    cycles: requestedCycles.length
+      ? requestedCycles
+      : find(cycleSlugs(group?.defaultCycle)),
+  };
 }

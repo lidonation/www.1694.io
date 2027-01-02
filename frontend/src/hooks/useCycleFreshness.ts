@@ -3,23 +3,30 @@ import { useQuery } from '@tanstack/react-query';
 import axiosInstance from '@/services/axiosInstance';
 import type { ProposalDetail } from '@/lib/proposalDetail';
 
-type Record = ProposalDetail['record'];
+type Freshness = {
+  final: boolean;
+  stale: boolean;
+  readAt: string | null;
+  basis: string;
+};
 
-export const cycleFreshnessQuery = (record: Record | undefined) => ({
-  queryKey: ['cycle-freshness', record?.group.slug, record?.cycle.slug],
+/** One definition of the freshness read, shared by the list, the detail page and saved items. */
+export const cycleFreshnessQuery = (group?: string, cycle?: string) => ({
+  queryKey: ['cycle-freshness', group, cycle],
   queryFn: async () =>
     (
-      await axiosInstance.get<{ stale: boolean }>(
-        '/actions-proposals/freshness',
-        { params: { group: record!.group.slug, cycle: record!.cycle.slug } },
-      )
+      await axiosInstance.get<Freshness>('/actions-proposals/freshness', {
+        params: { group, cycle },
+      })
     ).data,
 });
 
 /** Whether the figures of an open cycle are behind their source. */
-export const useCycleFreshness = (record: Record | undefined) =>
+export const useCycleFreshness = (
+  record: ProposalDetail['record'] | undefined,
+) =>
   useQuery({
-    ...cycleFreshnessQuery(record),
+    ...cycleFreshnessQuery(record?.group.slug, record?.cycle.slug),
     enabled: record?.cycle.state === 'open',
     retry: false,
     refetchOnWindowFocus: false,

@@ -9,7 +9,7 @@ import { recordHandoff } from '@/lib/external/recordHandoff';
 import { Button } from '@/components/ui/Button';
 import { ExternalLink } from '@/components/ui/ExternalLink';
 import { Badge } from '@/components/ui/Badge';
-import { SelectButton } from '@/components/ui/SelectButton';
+import { MultiSelectButton, SelectButton } from '@/components/ui/SelectButton';
 import { EarlyTreasuryLink } from '@/components/budget/EarlyTreasuryLink';
 import { cycleOptions } from '@/lib/cycleOptions';
 import { isPaymentRecord } from '@/lib/proposalScope';
@@ -24,21 +24,34 @@ import { focusRing } from '@/components/ui/classes';
 import { Alert } from '@/components/ui/Alert';
 import { GroupCardIdentity } from './GroupCardIdentity';
 
+/** The sources of several cycles, each listed once with its latest read. */
+function citedSources(cycles: FundingCycle[]) {
+  const cited = new Map<string, FundingCycle['sources'][number]>();
+  for (const source of cycles.flatMap((cycle) => cycle.sources)) {
+    const id = `${source.key} ${source.url}`;
+    const earlier = cited.get(id);
+    if (!earlier || earlier.readAt < source.readAt) cited.set(id, source);
+  }
+  return [...cited.values()];
+}
+
 export function ProposalGroupCard({
   group,
   groups,
-  cycle,
-  cycleSlug,
+  cycles,
+  selected,
   cycleError,
-  snapshotPending,
+  pendingSnapshots = [],
   onChange,
 }: {
   group: FundingGroup;
   groups: FundingGroup[];
-  cycle?: FundingCycle;
-  cycleSlug?: string | null;
+  /** The details of the selected cycles that could be read. */
+  cycles: FundingCycle[];
+  selected: string[];
   cycleError?: boolean;
-  snapshotPending?: boolean;
+  /** The cycles that closed without a voting-power snapshot. */
+  pendingSnapshots?: string[];
   onChange: (key: string, value: string) => void;
 }) {
   const t = useFrameTranslations();
@@ -51,14 +64,28 @@ export function ProposalGroupCard({
   };
   const related = group.relatedOrganisation;
   const relatedLink = related && recordHandoff(related.url, related.name);
-  const sources = cycle?.sources ?? group.sources;
+  const sources = cycles.length ? citedSources(cycles) : group.sources;
   const readAt = sources
     .map((source) => source.readAt)
     .sort()
     .at(-1);
   const paymentRecord = isPaymentRecord(group.mechanism.kind);
-  const state =
-    cycle?.state ?? group.cycles.find((c) => c.slug === cycleSlug)?.state;
+  const states = new Set(
+    selected.map(
+      (slug) =>
+        cycles.find((c) => c.slug === slug)?.state ??
+        group.cycles.find((c) => c.slug === slug)?.state,
+    ),
+  );
+  const state = states.size === 1 ? [...states][0] : undefined;
+  const dates = (cycle: FundingCycle) =>
+    `${t('dates', { start: cycle.startDate, end: cycle.endDate })} · ${cycle.dateMeaning}`;
+  const meaning = (cycle: FundingCycle) =>
+    cycle.state === 'closed' && pendingSnapshots.includes(cycle.slug)
+      ? t('snapshotPending')
+      : t(paymentRecord ? 'recordMeaning' : `meaning.${cycle.state}`, {
+          cycle: cycle.label,
+        });
   return (
     <section
       aria-labelledby="proposal-group-name"
@@ -114,16 +141,16 @@ export function ProposalGroupCard({
           onValueChange={(v) => onChange('group', v)}
         />
         {group.cycles.length > 0 && (
-          <SelectButton
+          <MultiSelectButton
             label={t('cycle')}
-            showLabel
+            summary={(count) => t('selectedCycles', { count })}
             options={cycleOptions(group.cycles, {
               state: (state) => t(`state.${state}`),
               vote: grants('budgetVotes'),
               grant: grants('grantRounds'),
             })}
-            value={cycleSlug ?? ''}
-            onValueChange={(v) => onChange('cycle', v)}
+            value={selected}
+            onValueChange={(v) => onChange('cycle', v.join(','))}
           />
         )}
         {state && (
@@ -132,27 +159,36 @@ export function ProposalGroupCard({
           </Badge>
         )}
       </div>
-      {cycle && (
-        <div className="gap-space-2 flex flex-col">
-          <p className="type-body">
-            {snapshotPending && state === 'closed'
-              ? t('snapshotPending')
-              : t(paymentRecord ? 'recordMeaning' : `meaning.${cycle.state}`, {
-                  cycle: cycle.label,
-                })}
-          </p>
-          <p className="type-body-small text-text-secondary">
-            {t('dates', { start: cycle.startDate, end: cycle.endDate })} ·{' '}
-            {cycle.dateMeaning}
-          </p>
-        </div>
+      {selected.length === 1 &&
+        cycles.map((cycle) => (
+          <div key={cycle.slug} className="gap-space-2 flex flex-col">
+            <p className="type-body">{meaning(cycle)}</p>
+            <p className="type-body-small text-text-secondary">
+              {dates(cycle)}
+            </p>
+          </div>
+        ))}
+      {selected.length > 1 && cycles.length > 0 && (
+        <ul className="type-body-small text-text-secondary gap-space-2 flex flex-col">
+          {cycles.map((cycle) => (
+            <li key={cycle.slug}>
+              <span className="type-label text-text-primary">
+                {cycle.label}
+              </span>
+              {`: ${dates(cycle)}`}
+              {pendingSnapshots.includes(cycle.slug) && (
+                <p>{t('snapshotPending')}</p>
+              )}
+            </li>
+          ))}
+        </ul>
       )}
-      {!cycle && cycleError && (
+      {cycleError && (
         <Alert kind="warning" title={t('cycleUnavailable')}>
           {t('cycleUnavailableBody')}
         </Alert>
       )}
-      {!cycle && !cycleError && !cycleSlug && (
+      {!cycleError && !selected.length && (
         <p className="type-body-small text-text-secondary">{t('noCycle')}</p>
       )}
       <div className="type-body-small gap-space-2 flex flex-wrap items-center">
@@ -173,7 +209,10 @@ export function ProposalGroupCard({
               {sources.map((source) => {
                 const handoff = recordHandoff(source.url, source.label);
                 return handoff ? (
-                  <li key={source.key} className="wrap-anywhere">
+                  <li
+                    key={`${source.key} ${source.url}`}
+                    className="wrap-anywhere"
+                  >
                     <ExternalLink handoff={handoff} label={source.label} />
                     <p className="type-caption text-text-secondary">
                       {t('readAt', {
