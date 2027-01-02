@@ -98,8 +98,13 @@ test('an award names all its work, but a link to an organisation names none', ()
   );
   const workOf = workByAward(work);
   expect(workOf(catalyst)).toEqual([
-    { name: 'kijani/indexer', app: false },
-    { name: 'Kijani Swap', app: true },
+    {
+      id: 'kijani/indexer',
+      name: 'kijani/indexer',
+      app: false,
+      link: 'suggested',
+    },
+    { id: 'kijani-swap', name: 'Kijani Swap', app: true, link: 'suggested' },
   ]);
   expect(workOf(treasury)).toHaveLength(1);
   expect(workOf(alpha)).toEqual([]);

@@ -4,17 +4,17 @@ import { linksCatalyst } from '@/lib/catalystProposals';
 import { useQueries, useQuery } from '@tanstack/react-query';
 import { useTranslations, useFormatter } from 'next-intl';
 import { Link } from '@/navigation';
-import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import { governanceActionPath } from '@/lib/governanceActionRoute';
 import { entityPath } from '@/lib/entityRoutes';
 import { CatalystProposalsPanel } from '@/components/catalyst/CatalystProposalsPanel';
 import UserMarkdown from '@/components/atoms/UserMarkdown';
 import { CastIcon } from './CastIcon';
-import { getGovernanceActionDetail } from '@/services/requests/governanceActions';
 import { getTreasuryAnalytics } from '@/services/requests/getTreasuryAnalytics';
 import type { BallotEntry } from '@/services/requests/votingCenterBallot';
 import type { ActionCards } from '@/services/requests/governanceActionCards.contract';
-import { Button } from '@ui-sdk/react/button';
+import { actionDetail } from './actionDetail';
+import { CastRow, type CastRows } from './CastRow';
+import { WhoIsAsking, type ListedAction } from './WhoIsAsking';
 
 function requested(t: ActionCards['treasury']) {
   if (t?.withdrawalsAvailability !== 'measured' || !t.withdrawals.length)
@@ -24,53 +24,29 @@ function requested(t: ActionCards['treasury']) {
     BigInt(0),
   );
 }
-// Keep background comparisons from occupying every connection on large ballots.
-const waiting: Array<() => void> = [];
-let available = 4;
-async function compare(action: string, signal: AbortSignal) {
-  if (available > 0) available--;
-  else await new Promise<void>((resolve) => waiting.push(resolve));
-  try {
-    signal.throwIfAborted();
-    return await getGovernanceActionDetail(action, signal);
-  } finally {
-    const next = waiting.shift();
-    if (next) next();
-    else available++;
-  }
-}
-function detail(action: string, background = false) {
-  return {
-    queryKey: [
-      'governance-action-detail',
-      canonicalGovernanceActionId(action) ?? action,
-    ],
-    queryFn: ({ signal }: { signal: AbortSignal }) =>
-      background
-        ? compare(action, signal)
-        : getGovernanceActionDetail(action, signal),
-    refetchOnWindowFocus: false,
-    retry: false,
-    staleTime: 60000,
-  };
-}
 export function ProposalContext({
   action,
   epoch,
   entries,
-  expanded,
-  onExpand,
+  listed,
+  pinned,
+  rows,
+  onRow,
 }: {
   action: string;
   epoch?: number;
   entries: readonly BallotEntry[];
-  expanded: boolean;
-  onExpand: (v: boolean) => void;
+  /** Every live action on the voter's list. */
+  listed: readonly ListedAction[];
+  /** Whether the vote bar stays in view, however long the card is. */
+  pinned: boolean;
+  rows: CastRows;
+  onRow: (row: keyof CastRows, open: boolean) => void;
 }) {
   const t = useTranslations('votingCenter');
   const format = useFormatter();
   const card = useTranslations('votingCenter.castCard');
-  const query = useQuery(detail(action));
+  const query = useQuery(actionDetail(action));
   const record = query.data?.kind === 'ok' ? query.data.data : null;
   const entity = record?.identity.entity;
   const amount = requested(record?.treasury ?? null);
@@ -78,7 +54,7 @@ export function ProposalContext({
     ? entries.filter((e) => e.inBallot && e.action !== action)
     : [];
   const matches = useQueries({
-    queries: others.map((e) => detail(e.action, true)),
+    queries: others.map((e) => actionDetail(e.action, true)),
   });
   const related = matches.flatMap(({ data }, i) =>
     data?.kind === 'ok' && data.data.identity.entity?.slug === entity?.slug
@@ -238,12 +214,12 @@ export function ProposalContext({
           )}
         </div>
       )}
-      <div className="cast-ask">
-        <Button aria-expanded={expanded} onClick={() => onExpand(!expanded)}>
-          <span aria-hidden="true" />
-          {t('asks')}
-        </Button>
-        {expanded && (
+      <div className="cast-rows">
+        <CastRow
+          title={t('asks')}
+          open={rows.asks ?? false}
+          onOpen={(open) => onRow('asks', open)}
+        >
           <div className="gap-space-3 p-space-2 flex min-w-0 flex-col wrap-anywhere">
             {query.isPending
               ? t('loading')
@@ -260,7 +236,15 @@ export function ProposalContext({
                   ))
                 : t('unverifiedAsk')}
           </div>
-        )}
+        </CastRow>
+        <WhoIsAsking
+          action={action}
+          query={query}
+          listed={listed}
+          pinned={pinned}
+          open={rows.who}
+          onOpen={(open) => onRow('who', open)}
+        />
       </div>
     </>
   );

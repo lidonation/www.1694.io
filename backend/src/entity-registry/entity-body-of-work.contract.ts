@@ -16,6 +16,12 @@ export type LinkedAward = {
   award: EntityAward | null;
 };
 
+/** A treasury action linked to a repository or an app that is not among the entity's awards. */
+export type LinkedRequest = Pick<LinkedAward, 'link' | 'organisation'> & {
+  /** `txHash#index`. It can be open, expired or dropped. */
+  action: string;
+};
+
 /** What GitHub showed at the last reading, on the default branch only. */
 export type RepositoryActivity = {
   readAt: string;
@@ -44,9 +50,11 @@ export type WorkRepository = {
   /** Null when we have no reading, which is not "no commits". */
   activity: RepositoryActivity | null;
   awards: LinkedAward[];
+  /** Empty while the treasury cannot be read: a funded action would look unfunded. */
+  requests: LinkedRequest[];
 };
 
-export type WorkApp = EntityApp & { awards: LinkedAward[] };
+export type WorkApp = EntityApp & Pick<WorkRepository, 'awards' | 'requests'>;
 
 /** `not read`: we have nothing from it yet. */
 export type WorkSource =

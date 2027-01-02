@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { canonicalGovernanceActionId } from '@/lib/governanceActionId';
 import { instant } from '@/lib/valueFormatters';
 
 // The contract of GET /entities/:slug/body-of-work (#890), mirrored from
@@ -68,13 +69,24 @@ const award = z.object({
 });
 export type WorkAward = z.infer<typeof award>;
 
+const link = z.enum(['suggested', 'confirmed']);
 const linkedAward = z.object({
-  link: z.enum(['suggested', 'confirmed']),
+  link,
   organisation: z.string().nullable(),
   source,
   award: award.nullable(),
 });
 export type LinkedAward = z.infer<typeof linkedAward>;
+/** Treasury actions it is linked to that are no awards. Absent from an API older than #956. */
+const requests = z
+  .array(
+    z.object({
+      link,
+      organisation: z.string().nullable(),
+      action: z.string().min(1),
+    }),
+  )
+  .optional();
 
 export const weeksInYear = 52;
 const weekly = z.array(count).length(weeksInYear);
@@ -95,6 +107,7 @@ const repository = z.object({
     })
     .nullable(),
   awards: z.array(linkedAward),
+  requests,
 });
 export type WorkRepository = z.infer<typeof repository>;
 
@@ -110,6 +123,7 @@ const app = z.object({
   last365Days: figures,
   trend: z.array(z.object({ on: day, transactions: count.nullable() })),
   awards: z.array(linkedAward),
+  requests,
 });
 export type WorkApp = z.infer<typeof app>;
 
@@ -207,23 +221,46 @@ export function workRows(work: EntityBodyOfWork): WorkRow[] {
   ];
 }
 
-const awardKey = ({ source, id }: WorkAward) => `${source} ${id}`;
-export type AwardWork = { name: string; app: boolean };
-/** All the work each award is linked to by name. A link to a whole organisation names no single work. */
+type AwardName = Pick<WorkAward, 'source' | 'id'>;
+const awardKey = ({ source, id }: AwardName) =>
+  `${source} ${source === 'cardano-treasury' ? (canonicalGovernanceActionId(id) ?? id) : id}`;
+export const sameAward = (a: AwardName, b: AwardName) =>
+  awardKey(a) === awardKey(b);
+export type AwardWork = {
+  /** The repository's name or the app's label. Two apps can share a name. */
+  id: string;
+  name: string;
+  app: boolean;
+  link: LinkedAward['link'];
+};
+/**
+ * All the work each award, or treasury action that is no award, is linked to by name. A link to
+ * a whole organisation names no single work.
+ */
 export function workByAward(work: EntityBodyOfWork) {
   const found = new Map<string, AwardWork[]>();
-  const add = (awards: readonly LinkedAward[], item: AwardWork) => {
-    for (const { award, organisation } of awards) {
+  const add = (
+    { awards, requests = [] }: Pick<WorkRepository, 'awards' | 'requests'>,
+    item: Omit<AwardWork, 'link'>,
+  ) => {
+    const named = [
+      ...awards,
+      ...requests.map(({ action, ...request }) => ({
+        ...request,
+        award: { source: 'cardano-treasury' as const, id: action },
+      })),
+    ];
+    for (const { award, organisation, link } of named) {
       if (!award || organisation) continue;
       const key = awardKey(award);
-      found.set(key, [...(found.get(key) ?? []), item]);
+      found.set(key, [...(found.get(key) ?? []), { ...item, link }]);
     }
   };
-  for (const { name, awards } of work.repositories)
-    add(awards, { name, app: false });
-  for (const { label, name, awards } of work.apps)
-    add(awards, { name: name ?? label, app: true });
-  return (award: WorkAward) => found.get(awardKey(award)) ?? [];
+  for (const repository of work.repositories)
+    add(repository, { id: repository.name, name: repository.name, app: false });
+  for (const app of work.apps)
+    add(app, { id: app.label, name: app.name ?? app.label, app: true });
+  return (award: AwardName) => found.get(awardKey(award)) ?? [];
 }
 
 export const fromSource = (rows: readonly WorkRow[], source?: AwardSource) =>
