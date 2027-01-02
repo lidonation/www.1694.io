@@ -1,3 +1,4 @@
+import { nativeEnter } from '../../support/nativeKeyboard';
 import { stubSignedOutProposalReads } from '../../support/proposalStubs';
 import 'cypress-axe';
 import './pageStates.cases';
@@ -338,6 +339,246 @@ describe('governance action preference activation (#424)', () => {
       cy.request({ url: links[0].getAttribute('href')!, followRedirect: false })
         .its('status')
         .should('equal', 200);
+    });
+  });
+});
+
+describe('capped rationales and "What it asks for" (#957)', () => {
+  const configure = (body: object) =>
+    cy.request(
+      'POST',
+      `${Cypress.expose('backendUrl')}/__action-page-fixture`,
+      body,
+    );
+  const emulate = (params: object) =>
+    cy.then(() =>
+      Cypress.automation('remote:debugger:protocol', {
+        command: 'Emulation.setEmulatedMedia',
+        params,
+      }),
+    );
+  const visit = (width: number, theme = 'light') => {
+    cy.viewport(width, 900);
+    cy.visit(path, {
+      onBeforeLoad(win) {
+        win.localStorage.setItem(
+          '1694.preferences',
+          JSON.stringify({ v: 1, theme }),
+        );
+      },
+    });
+    cy.get('[data-governance-action-detail]', { timeout: 15000 }).should(
+      'have.attr',
+      'data-action-interactive',
+      'true',
+    );
+    cy.contains('button', readText).should('exist');
+  };
+  const readText = 'Read the full text';
+  const moreRationales = 'Show more rationales';
+  const text = () => cy.contains('section', 'What it asks for');
+  const openRationales = () => {
+    cy.contains('[role=tab]', /^Rationales \(30\)/).click();
+    cy.contains('button', moreRationales).should('be.visible');
+    cy.get('ol:contains("#1") button:contains("Read full rationale")').should(
+      'have.length',
+      24,
+    );
+    cy.get('[data-growing]').should('not.exist');
+  };
+  const top = (el: Element) => el.getBoundingClientRect().top;
+  const pageTop = (el: Element) =>
+    top(el) + el.ownerDocument.defaultView!.scrollY;
+
+  /** Every frame from the press until the box has settled. */
+  type Frame = {
+    top: number;
+    height: number;
+    content: number;
+    page: number;
+    pageEases: number;
+  };
+  const record = (button: HTMLElement) =>
+    new Cypress.Promise<Frame[]>((resolve) => {
+      const win = button.ownerDocument.defaultView!;
+      const box = button.ownerDocument.getElementById(
+        button.getAttribute('aria-controls')!,
+      )!;
+      const region = box.parentElement!;
+      const page = button.ownerDocument.querySelector('main > [data-grow]')!;
+      const frames: Frame[] = [];
+      const started = win.performance.now();
+      const step = () => {
+        frames.push({
+          top: top(box),
+          height: region.getBoundingClientRect().height,
+          content: box.getBoundingClientRect().height,
+          page:
+            page.getBoundingClientRect().bottom -
+            page.firstElementChild!.getBoundingClientRect().bottom,
+          pageEases: page.getAnimations().length,
+        });
+        if (win.performance.now() - started < 1200) next();
+        else resolve(frames);
+      };
+      // After the frame is painted: the height is held during the frame.
+      const next = () =>
+        win.requestAnimationFrame(() => win.setTimeout(step, 0));
+      button.click();
+      next();
+    });
+
+  beforeEach(() => {
+    cy.intercept('**/auth/session', { statusCode: 401, body: {} });
+    cy.intercept('**/auth/governance/session', { statusCode: 401, body: {} });
+    cy.intercept('**/epochs/latest/parameters', { epoch: 670 });
+    cy.intercept('**/misc/epochs/first', { no: 0, start_time: 1506203091 });
+    cy.intercept('**/dreps/vote-rationale*', {
+      body: { comment: 'A public vote rationale. '.repeat(60) },
+    });
+    configure({ longText: true });
+  });
+  afterEach(() => {
+    emulate({ media: '', features: [] });
+    configure({});
+  });
+
+  for (const width of [390, 1440]) {
+    it(`${width}px: both start capped, and the list opens in one smooth movement`, () => {
+      visit(width);
+      openRationales();
+      cy.get('[data-capped]').should(($boxes) =>
+        expect([...$boxes].map((box) => box.clientHeight)).to.deep.equal([
+          512, 384,
+        ]),
+      );
+      text().then(($section) => {
+        const collapsed = pageTop($section[0]);
+        cy.contains('button', moreRationales)
+          .then(($button) => record($button[0]))
+          .then((frames) => {
+            const last = frames.at(-1)!;
+            expect(last.height, 'ends open').to.be.greaterThan(1500);
+            expect(last.height).to.be.closeTo(last.content, 1);
+            const between = frames.filter(
+              ({ height }) => height < last.height - 50,
+            );
+            expect(between.length, 'eased frames').to.be.greaterThan(3);
+            for (const [index, frame] of frames.entries()) {
+              expect(frame.top, 'the box stays put').to.be.closeTo(
+                frames[0].top,
+                1,
+              );
+              expect(frame.pageEases, 'the page does not ease').to.equal(0);
+              expect(
+                frame.page,
+                'the page ends with its content',
+              ).to.be.closeTo(frames[0].page, 1);
+              if (index)
+                expect(frame.height).to.be.at.least(
+                  frames[index - 1].height - 0.5,
+                );
+            }
+          });
+        cy.then(() =>
+          expect(
+            pageTop($section[0]) - collapsed,
+            'the sections below were moved up',
+          ).to.be.greaterThan(1000),
+        );
+      });
+      cy.document().then((doc) =>
+        expect(doc.documentElement.scrollWidth).to.be.at.most(width),
+      );
+    });
+
+    it(`${width}px: closing keeps the reader at the box`, () => {
+      visit(width);
+      text().within(() => {
+        cy.contains('button', readText).click();
+        cy.contains('button', 'Show less').scrollIntoView().click();
+        cy.contains('button', readText)
+          .should('be.focused')
+          .and('have.attr', 'aria-expanded', 'false');
+        cy.get('[data-capped]').should(($box) => {
+          expect(top($box[0])).to.be.within(-5, 450);
+        });
+      });
+    });
+  }
+
+  for (const theme of ['light', 'dark'])
+    it(`${theme}: the capped boxes are accessible, and the fade lets clicks through`, () => {
+      visit(1440, theme);
+      openRationales();
+      cy.get('[data-capped-fade]')
+        .should('have.length', 2)
+        .and('have.css', 'pointer-events', 'none');
+      cy.injectAxe();
+      cy.checkA11y('[data-action-main]');
+      cy.contains('[role=tab]', /^Rationales/).scrollIntoView();
+      cy.screenshot(`957-rationales-${theme}`, { capture: 'viewport' });
+      text().scrollIntoView();
+      cy.screenshot(`957-text-${theme}`, { capture: 'viewport' });
+    });
+
+  it('the keyboard opens the box, from the button or by focus in the cut part', () => {
+    visit(1440);
+    cy.contains('button', readText).focus();
+    nativeEnter();
+    text().contains('button', 'Show less').should('be.focused').click();
+    text().find('[data-capped]').should('exist');
+    text().contains('a', 'The last link').focus();
+    text().find('[data-capped]').should('not.exist');
+    text()
+      .contains('a', 'The last link')
+      .should('be.focused')
+      .and(($link) => expect(top($link[0])).to.be.within(0, 880));
+  });
+
+  it('a browser that scrolls to the cut text, as find in page does, opens the box there', () => {
+    visit(1440);
+    cy.contains('p', 'The very last words.').then(($p) =>
+      $p[0].scrollIntoView({ block: 'center' }),
+    );
+    text().find('[data-capped]').should('not.exist');
+    cy.get('[data-growing]').should('not.exist');
+    cy.contains('p', 'The very last words.').should(($p) =>
+      expect(top($p[0])).to.be.within(0, 880),
+    );
+  });
+
+  it('with reduced motion it opens at once', () => {
+    emulate({
+      features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+    });
+    visit(390);
+    openRationales();
+    cy.contains('button', moreRationales)
+      .then(($button) => record($button[0]))
+      .then((frames) =>
+        expect(frames[1].height).to.be.closeTo(frames.at(-1)!.height, 1),
+      );
+  });
+
+  it('print shows everything, without the fade or the button', () => {
+    visit(1440);
+    emulate({ media: 'print' });
+    text().within(() => {
+      cy.get('[data-capped-fade]').should('not.be.visible');
+      cy.contains('button', readText).should('not.be.visible');
+      cy.get('[data-capped]').should(($box) =>
+        expect($box[0].clientHeight).to.equal($box[0].scrollHeight),
+      );
+    });
+  });
+
+  it('a browser without JavaScript gets the whole text', () => {
+    cy.request(path).then(({ body }) => {
+      const doc = new DOMParser().parseFromString(body, 'text/html');
+      expect(doc.querySelector('[data-capped]')?.textContent).to.contain(
+        'The very last words.',
+      );
     });
   });
 });
