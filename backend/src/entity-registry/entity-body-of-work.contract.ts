@@ -35,6 +35,28 @@ export type RepositoryActivity = {
   weeklyVersions: number[];
   /** The sum of `weeklyCommits`, by everyone who contributed. */
   commits: number;
+  /**
+   * Different GitHub accounts that committed in the 52 weeks, without bots. Commits that
+   * belong to no account are not in it. Null when the last reading did not count them yet.
+   */
+  contributors: number | null;
+  /** Copies others made on GitHub. Null when the last reading did not have it yet. */
+  forks: number | null;
+};
+
+/** Which projects use the packages that a repository publishes (#955), from ecosyste.ms. */
+export type RepositoryUse = {
+  readAt: string;
+  /** The oldest date of the source's own figures; null without a package. */
+  figuresFrom: string | null;
+  /** 0: we found no package of the project. That is not "nobody uses it". */
+  packages: number;
+  /** Public repositories that name one of them, without the entity's own. */
+  projects: number;
+  /** False when there are more projects than these. */
+  complete: boolean;
+  /** At most 20 of them, those with the most stars first. */
+  top: Array<{ name: string; url: string }>;
 };
 
 export type WorkRepository = {
@@ -49,6 +71,8 @@ export type WorkRepository = {
   missingSince: string | null;
   /** Null when we have no reading, which is not "no commits". */
   activity: RepositoryActivity | null;
+  /** Null when we have not read it yet. */
+  usedBy: RepositoryUse | null;
   awards: LinkedAward[];
   /** Empty while the treasury cannot be read: a funded action would look unfunded. */
   requests: LinkedRequest[];
@@ -102,6 +126,15 @@ export type EntityBodyOfWork = {
     funding: FundingSource[];
     /** `readAt` is the oldest reading. Null when the entity has no code on record. */
     github: (WorkSource & { repositoriesNotRead: number }) | null;
+    /** The same for who uses the repositories. `figuresFrom` is the oldest date of its figures. */
+    usedBy:
+      | ((
+          | (Extract<WorkSource, { availability: 'read' }> & {
+              figuresFrom: string | null;
+            })
+          | Extract<WorkSource, { availability: 'not read' }>
+        ) & { repositoriesNotRead: number })
+      | null;
     /** Null when the entity has no app on record. */
     leaderboard: {
       last30Days: LeaderboardSource;

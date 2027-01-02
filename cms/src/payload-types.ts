@@ -110,6 +110,8 @@ export interface Config {
     'app-entity-work-links': AppEntityWorkLink;
     'app-entity-work-repositories': AppEntityWorkRepository;
     'app-github-repositories': AppGithubRepository;
+    'app-repository-usage': AppRepositoryUsage;
+    'app-repository-dependents': AppRepositoryDependent;
     'app-github-repository-work': AppGithubRepositoryWork;
     'app-github-work-items': AppGithubWorkItem;
     'app-app-leaderboard-snapshots': AppAppLeaderboardSnapshot;
@@ -271,6 +273,8 @@ export interface Config {
     'app-entity-work-links': AppEntityWorkLinksSelect<false> | AppEntityWorkLinksSelect<true>;
     'app-entity-work-repositories': AppEntityWorkRepositoriesSelect<false> | AppEntityWorkRepositoriesSelect<true>;
     'app-github-repositories': AppGithubRepositoriesSelect<false> | AppGithubRepositoriesSelect<true>;
+    'app-repository-usage': AppRepositoryUsageSelect<false> | AppRepositoryUsageSelect<true>;
+    'app-repository-dependents': AppRepositoryDependentsSelect<false> | AppRepositoryDependentsSelect<true>;
     'app-github-repository-work': AppGithubRepositoryWorkSelect<false> | AppGithubRepositoryWorkSelect<true>;
     'app-github-work-items': AppGithubWorkItemsSelect<false> | AppGithubWorkItemsSelect<true>;
     'app-app-leaderboard-snapshots': AppAppLeaderboardSnapshotsSelect<false> | AppAppLeaderboardSnapshotsSelect<true>;
@@ -1088,7 +1092,7 @@ export interface AppEntityWorkRepository {
   repository_id?: string | null;
 }
 /**
- * A year of commits and versions for each repository, read from GitHub every day. An edit is undone by the next reading.
+ * A year of commits and versions, the contributors and the forks of each repository, read from GitHub every day. An edit is undone by the next reading.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "app-github-repositories".
@@ -1124,6 +1128,36 @@ export interface AppGithubRepository {
     | number
     | boolean
     | null;
+  contributors?: number | null;
+  forks?: number | null;
+}
+/**
+ * How many packages each repository publishes, and when we last read from ecosyste.ms who uses them.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-repository-usage".
+ */
+export interface AppRepositoryUsage {
+  id: string;
+  repository_id?: string | null;
+  tried_at?: string | null;
+  read_at?: string | null;
+  packages?: number | null;
+  figures_from?: string | null;
+  complete?: boolean | null;
+}
+/**
+ * Public repositories that use those packages. An edit is undone by the next reading.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-repository-dependents".
+ */
+export interface AppRepositoryDependent {
+  id: string;
+  repository_id?: string | null;
+  url?: string | null;
+  name?: string | null;
+  stars?: number | null;
 }
 /**
  * Commits of each day for the repositories linked to an enacted treasury withdrawal, read from GitHub every day. An edit is undone by the next reading.
@@ -3629,6 +3663,32 @@ export interface AppGithubRepositoriesSelect<T extends boolean = true> {
   first_week?: T;
   weekly_commits?: T;
   weekly_versions?: T;
+  contributors?: T;
+  forks?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-repository-usage_select".
+ */
+export interface AppRepositoryUsageSelect<T extends boolean = true> {
+  id?: T;
+  repository_id?: T;
+  tried_at?: T;
+  read_at?: T;
+  packages?: T;
+  figures_from?: T;
+  complete?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "app-repository-dependents_select".
+ */
+export interface AppRepositoryDependentsSelect<T extends boolean = true> {
+  id?: T;
+  repository_id?: T;
+  url?: T;
+  name?: T;
+  stars?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

@@ -31,6 +31,7 @@ import {
   type WorkRow,
 } from '@/lib/entityBodyOfWork';
 import { useEntityDate } from '../useEntityDate';
+import { RepositoryReach } from './RepositoryReach';
 import { useSourceName } from './useSourceName';
 import { WeekStrip } from './WeekStrip';
 import { WorkAwards } from './WorkAwards';
@@ -137,6 +138,7 @@ function Activity({
             : t('table.chosenWeekNotRead')}
         </span>
       )}
+      <RepositoryReach repository={repository} />
     </div>
   );
 }
@@ -313,6 +315,7 @@ export function WorkTable({
     <WorkSection name="work" title={t('table.title')}>
       <div className="type-body-small text-text-secondary gap-space-2 flex max-w-3xl flex-col">
         <p>{t('table.lead')}</p>
+        {work.repositories.length > 0 && <p>{t('reach.lead')}</p>}
         {work.commits && (
           <p>
             {t('table.total', {

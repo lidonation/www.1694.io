@@ -13,6 +13,8 @@ import { ProjectActivityWorker } from './project-activity/project-activity.worke
 import { GithubActivityModule } from './github-activity/github-activity.module';
 import { CatalystStore } from './catalyst/catalyst.store';
 import { CatalystWorker } from './catalyst/catalyst.worker';
+import { RepositoryUsageStore } from './repository-usage/repository-usage.store';
+import { RepositoryUsageWorker } from './repository-usage/repository-usage.worker';
 import { LeaderboardStore } from './leaderboard/leaderboard.store';
 import { LeaderboardWorker } from './leaderboard/leaderboard.worker';
 import { HttpClientModule } from './common/http/shared/http-client.module';
@@ -107,6 +109,8 @@ import {
     BudgetSnapshotWorker,
     SitemapWorker,
     ProjectActivityWorker,
+    RepositoryUsageStore,
+    RepositoryUsageWorker,
     LeaderboardStore,
     LeaderboardWorker,
     CatalystStore,

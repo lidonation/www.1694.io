@@ -10,6 +10,8 @@ const BATCH = 50;
 /** 50,000 commits or tags in a year, or 20,000 repositories of one owner. */
 const MAX_PAGES = 500;
 const RATE_LIMIT = /rate limit/i;
+/** Bots that commit from an ordinary account, by GitHub's number for it: renovate-bot. */
+const BOT_ACCOUNTS = new Set([25180681]);
 
 /** Nothing more can be read in this run. The next one goes on from here. */
 export class GitHubLimitReached extends Error {}
@@ -39,7 +41,18 @@ const ownerPage = z.object({
 });
 const commitPage = z.object({
   pageInfo,
-  nodes: z.array(z.object({ committedDate: time })),
+  nodes: z.array(
+    z.object({
+      committedDate: time,
+      author: z
+        .object({
+          user: z
+            .object({ id: z.string(), databaseId: z.number().nullable() })
+            .nullable(),
+        })
+        .nullable(),
+    }),
+  ),
 });
 const tagPage = z.object({
   pageInfo,
@@ -59,6 +72,7 @@ const activityPage = z.object({
   node: z
     .object({
       description: z.string().nullable(),
+      forkCount: z.int().nonnegative(),
       primaryLanguage: z.object({ name: z.string() }).nullable(),
       defaultBranchRef: z
         .object({
@@ -85,7 +99,11 @@ const workPage = z.object({
   node: z
     .object({
       defaultBranchRef: z
-        .object({ target: z.object({ commits: commitPage }) })
+        .object({
+          target: z.object({
+            commits: connection(z.object({ committedDate: time })),
+          }),
+        })
         .nullish(),
       open: connection(numbered).optional(),
       closed: connection(numbered.extend({ closedAt: time })).optional(),
@@ -147,6 +165,9 @@ export type RepositoryActivity = {
   language: string | null;
   defaultBranch: string | null;
   lastCommitAt: string | null;
+  /** Different GitHub accounts that committed in these weeks, without bots. */
+  contributors: number;
+  forks: number;
   weeklyCommits: number[];
   weeklyVersions: number[];
 };
@@ -179,7 +200,10 @@ const toRepository = (row: z.infer<typeof repositoryRow>): Repository => ({
   fork: row.isFork,
 });
 
-/** Public repositories on GitHub. The names and emails of commit authors are never asked for. */
+/**
+ * Public repositories on GitHub. The names and emails of commit authors are never asked for,
+ * and the IDs of their accounts never leave this class.
+ */
 export class GitHubSource {
   constructor(private readonly token: string) {
     // fetch() repeats a header it cannot send in its error, token included.
@@ -241,11 +265,16 @@ export class GitHubSource {
   async activity(id: string, weeks: Weeks): Promise<RepositoryActivity | null> {
     const weeklyCommits = Array<number>(weeks.count).fill(0);
     const weeklyVersions = Array<number>(weeks.count).fill(0);
+    const people = new Set<string>();
     const count = (into: number[], at: string | null | undefined) => {
       const week = at ? weekOf(at, weeks) : undefined;
       if (week !== undefined) into[week]++;
+      return week !== undefined;
     };
-    let read: Omit<RepositoryActivity, 'weeklyCommits' | 'weeklyVersions'>;
+    let read: Omit<
+      RepositoryActivity,
+      'contributors' | 'weeklyCommits' | 'weeklyVersions'
+    >;
     let commits: string | null | undefined = null;
     let tags: string | null | undefined = null;
     for (let page = 0; page < MAX_PAGES; page++) {
@@ -255,6 +284,7 @@ export class GitHubSource {
           node(id: $id) {
             ... on Repository {
               description
+              forkCount
               primaryLanguage { name }
               defaultBranchRef {
                 name
@@ -263,7 +293,7 @@ export class GitHubSource {
                     committedDate
                     history(first: ${PAGE}, after: $commits, since: $since) @include(if: $readCommits) {
                       pageInfo { hasNextPage endCursor }
-                      nodes { committedDate }
+                      nodes { committedDate author { user { id databaseId } } }
                     }
                   }
                 }
@@ -291,14 +321,23 @@ export class GitHubSource {
       const branch = node.defaultBranchRef;
       read ??= {
         description: node.description,
+        forks: node.forkCount,
         language: node.primaryLanguage?.name ?? null,
         defaultBranch: branch?.name ?? null,
         lastCommitAt: branch?.target.committedDate ?? null,
       };
 
       const history = branch?.target.history;
-      for (const { committedDate } of history?.nodes ?? [])
-        count(weeklyCommits, committedDate);
+      for (const { committedDate, author } of history?.nodes ?? []) {
+        const account = author?.user;
+        if (
+          count(weeklyCommits, committedDate) &&
+          account &&
+          !account.id.startsWith('BOT_') &&
+          !BOT_ACCOUNTS.has(account.databaseId)
+        )
+          people.add(account.id);
+      }
       commits = history?.pageInfo.hasNextPage
         ? history.pageInfo.endCursor
         : undefined;
@@ -318,7 +357,12 @@ export class GitHubSource {
           : undefined;
 
       if (commits === undefined && tags === undefined)
-        return { ...read, weeklyCommits, weeklyVersions };
+        return {
+          ...read,
+          contributors: people.size,
+          weeklyCommits,
+          weeklyVersions,
+        };
     }
     throw new Error('it has too many commits or tags');
   }

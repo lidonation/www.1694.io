@@ -10,7 +10,7 @@ A daily queue job reads the public repositories of the organisations and reposit
 - **R4** Forks and repositories marked as left out are not read.
 - **R5** A renamed repository keeps its history and links to its new address.
 - **R6** Each repository is saved on its own. One that is missing, private or empty does not stop the others or change their data. A failed read keeps the last copy, and an older run never replaces a newer one.
-- **R7** Names and email addresses of commit authors are neither requested nor saved.
+- **R7** Names and email addresses of commit authors are neither requested nor saved. Since [#955](955-repository-reach.md) the job asks for the ID of their GitHub account, only to count different people. The IDs are not saved.
 - **R8** Preview and production pass `GITHUB_PUBLIC_READ_TOKEN` to the queue, and to nothing else. When it is missing or refused, the job says so and stops. The token is never in a log or in saved data.
 - **R9** At GitHub's request limit the job stops cleanly, and the next run goes on.
 
@@ -27,6 +27,7 @@ A daily queue job reads the public repositories of the organisations and reposit
   | `default_branch` | The only branch whose commits count. Null for an empty repository |
   | `last_commit_at` | The last commit on that branch, also when it is older than a year |
   | `first_week` | The Monday on which the first of the 52 weeks starts |
+  | `contributors`, `forks` | People who committed in the 52 weeks, and GitHub's count of copies ([#955](955-repository-reach.md#contributors-and-forks)). Null when the last reading was before that change |
   | `weekly_commits`, `weekly_versions` | 52 numbers each, from `first_week` on. A version was tagged in a week when its number is above 0 |
 
 - **`entity_work_repositories`**: which repositories each work item brings. A repository can have several rows, for several entities or because an entity lists both it and its organisation, so count it once. Whether it is shared is in `entity_work_items` ([shared work](../implementation/886-entity-work-records.md#shared-work)).

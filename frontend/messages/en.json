@@ -5926,6 +5926,20 @@
       "showAll": "Show all {count, number}",
       "nothing": "No repository and no award to list here."
     },
+    "reach": {
+      "lead": "Contributors are the different GitHub accounts that committed in these 12 months. Bots, and commits that belong to no GitHub account, are not counted. Forks are copies that others made. “Used by” counts other public repositories that name a package of the project. It leaves out the entity’s own, and can miss some packages.",
+      "contributors": "{count, plural, one {# contributor} other {# contributors}}",
+      "noAccount": "No contributor with a GitHub account",
+      "forks": "{count, plural, one {# fork} other {# forks}}",
+      "notRead": "Contributors and forks: not read yet",
+      "usedBy": "{count, plural, one {Used by # other project} other {Used by # other projects}}",
+      "usedByAtLeast": "{count, plural, one {Used by at least # other project} other {Used by at least # other projects}}",
+      "usedByNotRead": "Used by: not read yet",
+      "notUsed": "Used by no other project we know of",
+      "noPackage": "No package found",
+      "mostStars": "{count, plural, one {The one with the most stars on GitHub} other {The # with the most stars on GitHub}}",
+      "figures": "Figures by ecosyste.ms of {date}"
+    },
     "from": {
       "title": "Where this comes from",
       "read": "Read on {date}",
@@ -5934,6 +5948,9 @@
       "outOfDate": "It should have been read again by now, so the figures can be behind.",
       "github": "Public repositories without forks: commits and versions",
       "repositoriesNotRead": "{count, plural, one {# repository has not been read yet} other {# repositories have not been read yet}}",
+      "usedBy": "Used by",
+      "usedByAbout": "Public repositories that use the packages. Data by <source>ecosyste.ms</source>, <licence>CC BY-SA 4.0</licence>",
+      "oldestFigures": "The oldest figures are of {date}",
       "leaderboard": "App leaderboard, {days, number} days",
       "leaderboardAbout": "Transactions and rank of each app",
       "generated": "Figures by {source} of {date}"

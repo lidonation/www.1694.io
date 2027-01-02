@@ -91,6 +91,12 @@ export const QUEUE_LIST: readonly QueueInfo[] = [
     jobs: { 'github-activity-job': 'Read GitHub repositories' },
   },
   {
+    name: Queues.REPOSITORY_USAGE,
+    title: 'Repository usage',
+    description: "Reads which projects use the packages of entities' code",
+    jobs: { 'repository-usage-job': 'Read who uses the packages' },
+  },
+  {
     name: Queues.APP_LEADERBOARD,
     title: 'App leaderboard',
     description: 'Reads app transactions and ranks from cardano.org',
