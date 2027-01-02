@@ -161,6 +161,39 @@ function actionLifecycle(
   };
 }
 
+/** Set on a tally when the committee or the epoch's rules could not be read. */
+const UNREAD = [
+  'committee_membership_unavailable',
+  'protocol_version_unavailable',
+];
+export const isWholeTally = ({ tallies }: Pick<TallyEnvelope, 'tallies'>) =>
+  !tallies.some(({ availability }) =>
+    availability.some((reason) => UNREAD.includes(reason)),
+  );
+
+/**
+ * Ballots of each body next to its result. The ballots leave out committee members
+ * who no longer had a seat, as the site does; the result counts them.
+ */
+export const bodyVotes = (tally: TallyEnvelope) =>
+  tally.tallies.map((result) => {
+    const votes = castVotes(result, tally);
+    return {
+      body: votes.body,
+      yes: votes.yes,
+      no: votes.no,
+      abstain: votes.abstain,
+      didNotVote: votes.didNotVote,
+      yesLovelace: votes.yesStakeLovelace,
+      noLovelace: votes.noStakeLovelace,
+      abstainLovelace: votes.abstainStakeLovelace,
+      didNotVoteLovelace: votes.didNotVoteStakeLovelace,
+      yesPercent: result.yesPercentage,
+      thresholdPercent: result.threshold,
+    };
+  });
+export type BodyVotes = ReturnType<typeof bodyVotes>[number];
+
 /** Ballot counts and snapshot stake, separate from the ledger's approval ratio. */
 function castVotes(
   row: BodyTally,

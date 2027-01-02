@@ -11,6 +11,11 @@ import {
   vi,
 } from 'vitest';
 import {
+  chainAction,
+  fakeGateway,
+  fakeVotes,
+} from '../../test/gateway-actions.fake';
+import {
   createTreasuryTables,
   loadSundaeReading,
   loadTreasuryLedger,
@@ -42,6 +47,17 @@ import {
 } from './action-distribution';
 import { TreasuryFiguresService } from './treasury-figures.service';
 import { readSundaeEvidence, type SundaeMilestone } from './milestone-evidence';
+import {
+  CONTRACT_MATCHED,
+  NOT_MATCHED,
+  NOT_READ,
+  ProjectApprovals,
+} from './project-approvals.service';
+import {
+  compareProjectsSchema,
+  listProjectsSchema,
+} from './tracked-projects.contract';
+import { TrackedProjectsService } from './tracked-projects.service';
 import { readTreasuryRecord } from './treasury-record.reader';
 
 const url = process.env.FUNDING_TEST_DATABASE_URL;
@@ -860,5 +876,302 @@ describe.skipIf(!url)('live treasury figures (#870, Postgres)', () => {
     const used = new Set(matches.map((m) => m.instanceId));
     for (const id of Object.values(CYCLE_CONTRACTS).flat())
       expect(used).toContain(id);
+  });
+
+  describe('comparing and listing projects (#942)', () => {
+    const key2025 = (id: string) => `${intersect2025.slice(0, 8)}:${id}`;
+    const key2026 = (id: string) => `${intersect2026.slice(0, 8)}:${id}`;
+    const withdrawn = enactedActions.map(({ actionId }, i) =>
+      chainAction(actionId, {
+        governance_type: 'treasury_withdrawals',
+        enacted_epoch: 560 + (i % 9),
+      }),
+    );
+    /** Actions that the gateway leaves out of its answer. */
+    const unread = new Set<string>();
+    const chain = fakeGateway(withdrawn);
+    const gateway = {
+      ...chain,
+      byIds: async (refs: readonly string[]) =>
+        chain.byIds(refs.filter((ref) => !unread.has(ref))),
+      withdrawals: (a: { tx_hash: string; cert_index: number }) =>
+        Promise.resolve([
+          { amountLovelace: awardOf(`${a.tx_hash}#${a.cert_index}`) },
+        ]),
+    };
+    const service = () =>
+      new TrackedProjectsService(
+        db,
+        new ProjectApprovals(
+          new ConfigService({ CARDANO_NETWORK: 'mainnet' }),
+          gateway as never,
+          fakeVotes(),
+        ),
+      );
+    const compare = (...keys: string[]) =>
+      service().compare(compareProjectsSchema.parse({ project: keys }).project);
+    const one = async (key: string) => (await compare(key)).projects[0];
+    const list = (query: Record<string, string> = {}) =>
+      service().list(listProjectsSchema.parse({ pageSize: '100', ...query }));
+    const move = (project: string, position: number, state: string) =>
+      db.query(
+        `UPDATE treasury_milestone s SET state=$3 FROM treasury_project p
+         WHERE p.funding_output=s.funding_output AND p.project_id=$1 AND s.position=$2`,
+        [project, position, state],
+      );
+
+    it('gives a paused, a cancelled and a replaced milestone each its own state', async () => {
+      const before = (await one(key2025('EC-0001-25'))).figures.milestones;
+      expect(before).toMatchObject({ paid: 6, cancelled: 0, replaced: 0 });
+      await move('EC-0001-25', 1, 'paused');
+      await move('EC-0001-25', 2, 'cancelled');
+      await move('EC-0001-25', 3, 'replaced');
+      const { milestones, figures } = await one(key2025('EC-0001-25'));
+      expect(milestones.slice(0, 3).map((m) => [m.position, m.state])).toEqual([
+        [1, 'paused'],
+        [2, 'cancelled'],
+        [3, 'replaced'],
+      ]);
+      expect(figures.milestones).toMatchObject({
+        paid: 3,
+        paused: before.paused + 1,
+        cancelled: 1,
+        replaced: 1,
+      });
+      const kept = milestones.slice(3).map((m) => m.claimFrom);
+      await db.query(
+        `UPDATE treasury_milestone s SET claim_from='2030-01-01' FROM treasury_project p
+         WHERE p.funding_output=s.funding_output AND p.project_id='EC-0001-25' AND s.position IN (2,3)`,
+      );
+      const moved = (await one(key2025('EC-0001-25'))).figures;
+      expect(moved.dates.last).toBe(figures.dates.last);
+      expect(figures.dates.last).toBe(
+        [milestones[0].claimFrom, ...kept].sort().at(-1),
+      );
+    });
+
+    it('counts a milestone that pays in two currencies once, with no sum', async () => {
+      const project = await one(key2026('CTW-26-0003'));
+      const { milestones, figures } = project;
+      expect(milestones).toHaveLength(9);
+      for (const { amounts } of milestones)
+        expect(amounts.map(({ unit }) => unit)).toEqual(['USDCx', 'ADA']);
+      expect(figures.paysIn).toEqual(['USDCx']);
+      expect(figures.totals.map(({ unit }) => unit)).toEqual(['USDCx', 'ADA']);
+      const { ready, ...states } = figures.milestones;
+      expect(ready).toBeLessThanOrEqual(states.scheduled);
+      expect(Object.values(states).reduce((a, b) => a + b)).toBe(9);
+      const rows = await db.query<{ asset: string; n: number; left: string }[]>(
+        `SELECT s.asset,count(*)::int AS n,
+           trim_scale(sum(s.amount) FILTER (WHERE s.state='scheduled')/1000000)::text AS left
+         FROM treasury_milestone s JOIN treasury_project p USING(funding_output)
+         WHERE p.project_id='CTW-26-0003' GROUP BY s.asset ORDER BY s.asset='lovelace'`,
+      );
+      expect(rows.map(({ n }) => n)).toEqual([9, 9]);
+      expect(figures.totals.map(({ scheduled }) => scheduled)).toEqual(
+        rows.map(({ left }) => left),
+      );
+      expect(JSON.stringify(project)).not.toMatch(/"(total|sum)"/);
+    });
+
+    it('agrees with the page of the action, and shows nothing cancelled as zero', async () => {
+      const { figures, approvals } = await one(key2025('EC-0001-25'));
+      const ref = actionOf('EC-0001-25');
+      const { distribution } = await action(ref);
+      const ada = figures.totals[0];
+      expect(ada.cancelled).toBe('0');
+      expect(Number(ada.paid)).toBe(distribution.contracts[0].parts.paid);
+      expect(Number(ada.scheduled)).toBe(
+        distribution.contracts[0].parts.scheduled,
+      );
+      expect(approvals).toMatchObject([
+        { approvedLovelace: awardOf(ref), otherProjects: 0, reason: null },
+      ]);
+    });
+
+    it('keeps what was set aside apart from what the action approved', async () => {
+      const { figures, approvals } = await one(key2025('EC-0013(1,2,7)-25'));
+      expect(figures.totals).toMatchObject([
+        { unit: 'ADA', setAside: '3975000' },
+      ]);
+      expect(approvals).toMatchObject([
+        { approvedLovelace: '5885000000000', otherProjects: 2 },
+      ]);
+    });
+
+    it('dates a change that lowers the total, with the amount and no cancelled milestone', async () => {
+      const { figures, history } = await one(key2025('UTXO-EC-0002-25-05'));
+      expect(figures.milestones.cancelled).toBe(0);
+      expect(figures.totals[0].cancelled).toBe('2704000');
+      const cancellations = history.filter((h) => h.event === 'cancelled');
+      expect(cancellations.flatMap((h) => h.amounts)).toEqual([
+        { unit: 'ADA', amount: '2704000' },
+      ]);
+      const same = history.filter((h) => h.txHash === cancellations[0].txHash);
+      expect(same).toHaveLength(1);
+      const dates = history.map((h) => h.at);
+      expect(dates).toEqual([...dates].sort());
+    });
+
+    it('gives a reason and no figure for a contract that does not balance, and the other in full', async () => {
+      await contract(`unbalanced_since=now(),balance_problem='x'`);
+      const { projects } = await compare(
+        key2025('EC-0001-25'),
+        key2026('CTW-26-0003'),
+      );
+      expect(projects[0]).toMatchObject({
+        title: expect.any(String),
+        figures: null,
+        milestones: null,
+        history: null,
+        reading: { state: 'unbalanced', readAt: expect.any(String) },
+        reason: expect.stringContaining('does not balance'),
+        approvals: [{ reason: null }],
+      });
+      expect(projects[1]).toMatchObject({ reason: null });
+      expect(projects[1].milestones).toHaveLength(9);
+      const rows = (await list({ contract: intersect2025.slice(0, 8) })).data;
+      expect(rows.length).toBeGreaterThan(20);
+      expect(rows.every((row) => row.figures === null && row.reason)).toBe(
+        true,
+      );
+    });
+
+    it('names an unknown project, keeps the order and counts a repeated one once', async () => {
+      const [b, a] = [key2026('CTW-26-0003'), key2025('EC-0001-25')];
+      const { projects, unknown } = await compare(b, 'ffffffff:NONE', a, b, a);
+      expect(projects.map(({ key }) => key)).toEqual([b, a]);
+      expect(unknown).toEqual(['ffffffff:NONE']);
+      const odd = await compare('no colon', key2025('EX-000-01'));
+      expect(odd.projects).toEqual([]);
+      expect(odd.unknown).toHaveLength(2);
+    });
+
+    it('lists every project but the tests, and gives none without an ID a key', async () => {
+      const { data, totalItems, contracts, reason } = await list();
+      expect(reason).toBeNull();
+      expect(totalItems).toBe(68);
+      expect(data.map((p) => p.projectId)).not.toEqual(
+        expect.arrayContaining([expect.stringMatching(/^(EX-000-0|12345)/)]),
+      );
+      const unnamed = data.filter(({ key }) => key === null);
+      expect(unnamed).toMatchObject([
+        {
+          title: 'Blink Labs milestone funding',
+          projectId: null,
+          vendor: null,
+          approved: null,
+          approvalReason: CONTRACT_MATCHED,
+        },
+      ]);
+      expect(contracts.length).toBe(
+        new Set(data.map((p) => p.contract.instanceId)).size,
+      );
+      const pages = await Promise.all(
+        ['1', '2', '3'].map((page) => list({ page, pageSize: '25' })),
+      );
+      expect(pages.flatMap((p) => p.data)).toEqual(data);
+    });
+
+    it('gives no key to two projects with one ID in one contract', async () => {
+      await db.query(
+        `UPDATE treasury_project SET project_id='EC-0001-25' WHERE project_id='EC-0014-25'`,
+      );
+      const key = key2025('EC-0001-25');
+      expect((await compare(key)).unknown).toEqual([key]);
+      const { data } = await list({ q: 'EC-0001-25' });
+      expect(data.map((p) => p.key)).toEqual([null, null]);
+    });
+
+    it('names only reviewed vendors, by the entry that stays after a merge', async () => {
+      const key = key2025('EC-0001-25');
+      const vendor = async () => (await one(key)).vendor;
+      const [a, b] = await db.query<{ id: string; slug: string }[]>(
+        'SELECT id,slug FROM entities ORDER BY id LIMIT 2',
+      );
+      const review = (entity: string, reviewer: string | null) =>
+        db.query(
+          `UPDATE treasury_action_matches SET vendor_entity_id=$1,vendor_evidence='Read.',vendor_reviewer=$2,
+             vendor_reviewed_on=CASE WHEN $2::text IS NOT NULL THEN '2027-01-02'::date END
+           WHERE project_id='EC-0001-25'`,
+          [entity, reviewer],
+        );
+      await review(a.id, null);
+      expect(await vendor()).toBeNull();
+      await review(a.id, 'Reviewer');
+      expect(await vendor()).toMatchObject({ slug: a.slug });
+      expect((await list({ vendor: a.slug })).data.map((p) => p.key)).toContain(
+        key,
+      );
+      await db.query(
+        `WITH record AS (INSERT INTO entity_records(entity_id,change,author)
+           VALUES($1,'Built from the public record','Public record') RETURNING id)
+         INSERT INTO entity_merges(entity_id,into_entity_id,record_id) SELECT $1,$2,id FROM record`,
+        [a.id, b.id],
+      );
+      expect(await vendor()).toMatchObject({ slug: b.slug });
+      const merged = await list({ vendor: a.slug });
+      expect(merged.data.map((p) => p.key)).toContain(key);
+      expect((await list({ vendor: 'nobody-here' })).data).toEqual([]);
+    });
+
+    it('follows a match that a reviewer takes back', async () => {
+      const key = key2025('EC-0001-25');
+      await db.query(
+        `UPDATE treasury_action_matches SET reviewer=NULL,reviewed_on=NULL,vendor_entity_id=NULL,vendor_evidence=NULL,
+           vendor_reviewer=NULL,vendor_reviewed_on=NULL WHERE project_id='EC-0001-25'`,
+      );
+      expect(await one(key)).toMatchObject({
+        key,
+        vendor: null,
+        approvals: [],
+        approvalReason: NOT_MATCHED,
+        figures: { paysIn: ['ADA'] },
+      });
+      await db.query(
+        `UPDATE treasury_action_matches SET reviewer='1694.io',reviewed_on='2026-12-27' WHERE project_id='EC-0001-25'`,
+      );
+    });
+
+    it('leaves the first approval out while one of two actions cannot be read', async () => {
+      const key = key2025('EC-0001-25');
+      const own = async () =>
+        (await list({ q: 'EC-0001-25' })).data.find((p) => p.key === key);
+      const { epoch } = (await own()).approved;
+      const later = matches.find(
+        ({ actionId, projectId }) =>
+          projectId &&
+          withdrawn.some(
+            (a) =>
+              `${a.tx_hash}#${a.cert_index}` === actionId &&
+              a.enacted_epoch > epoch,
+          ),
+      );
+      const moveTo = (instanceId: string, projectId: string, from: string) =>
+        db.query(
+          'UPDATE treasury_action_matches SET instance_id=$1,project_id=$2 WHERE action_ref=$3 AND project_id=$4',
+          [instanceId, projectId, later.actionId, from],
+        );
+      await moveTo(intersect2025, 'EC-0001-25', later.projectId);
+      expect((await own()).approved).toMatchObject({ epoch });
+      unread.add(actionOf('EC-0001-25'));
+      expect(await own()).toMatchObject({
+        approved: null,
+        approvalReason: NOT_READ,
+      });
+      unread.clear();
+      await moveTo(later.instanceId, later.projectId, 'EC-0001-25');
+    });
+
+    it('says that tracking is off instead of calling a project unknown', async () => {
+      await db.query('TRUNCATE treasury_contract CASCADE');
+      const reason = expect.stringContaining('not running on this site');
+      expect(await compare(key2025('EC-0001-25'))).toEqual({
+        reason,
+        projects: [],
+        unknown: [],
+      });
+      expect(await list()).toMatchObject({ reason, data: [], totalItems: 0 });
+    });
   });
 });

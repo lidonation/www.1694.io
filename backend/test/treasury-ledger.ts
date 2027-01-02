@@ -8,6 +8,8 @@ import { TreasuryMovements1798410000000 } from '../src/migrations/1798410000000-
 import { TreasuryBalanceCheck1798420000000 } from '../src/migrations/1798420000000-TreasuryBalanceCheck';
 import { TreasurySundae1798448400000 } from '../src/migrations/1798448400000-TreasurySundae';
 import { TreasuryPauseAmounts1798581600000 } from '../src/migrations/1798581600000-TreasuryPauseAmounts';
+import { TreasuryReviewedViews1798860000000 } from '../src/migrations/1798860000000-TreasuryReviewedViews';
+import { TreasuryVendorReview1798856400000 } from '../src/migrations/1798856400000-TreasuryVendorReview';
 import { KindsOfWork1798855200000 } from '../src/migrations/1798855200000-KindsOfWork';
 import matches from '../src/treasury-matches/data/action-matches-2026-12-27.json';
 import type { SundaeMilestone } from '../src/treasury-contracts/milestone-evidence';
@@ -50,6 +52,8 @@ export async function createTreasuryTables(db: DataSource): Promise<void> {
       new TreasurySundae1798448400000(),
       new TreasuryPauseAmounts1798581600000(),
       new KindsOfWork1798855200000(),
+      new TreasuryVendorReview1798856400000(),
+      new TreasuryReviewedViews1798860000000(),
     ])
       await migration.up(queryRunner);
   });

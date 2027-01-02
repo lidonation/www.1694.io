@@ -7096,6 +7096,677 @@
         }
       }
     },
+    "/v1/treasury/projects": {
+      "get": {
+        "operationId": "listTreasuryProjects",
+        "tags": [
+          "Treasury"
+        ],
+        "summary": "List funded treasury projects",
+        "description": "Every project whose milestones are paid from a tracked treasury contract on mainnet, with what was paid, scheduled, paused and cancelled. Money sent to ordinary wallets is not tracked. `freshness.updatedAt` is when the contract that waited longest was last read.",
+        "parameters": [
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "description": "Page number. The first page is 1.",
+            "schema": {
+              "default": 1,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "required": false,
+            "description": "Records on one page.",
+            "schema": {
+              "default": 20,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "description": "Part of a title, project ID or vendor.",
+            "schema": {
+              "default": "",
+              "type": "string",
+              "maxLength": 512
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "description": "Only this kind of work. `unreviewed`: nobody has confirmed one yet.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "core-protocol",
+                "developer-tools",
+                "wallets-apps",
+                "research",
+                "governance",
+                "community-events",
+                "markets",
+                "grant-programmes",
+                "other",
+                "unreviewed"
+              ]
+            }
+          },
+          {
+            "name": "vendor",
+            "in": "query",
+            "required": false,
+            "description": "Only projects of this entity, by its slug. `unknown`: nobody has confirmed the vendor yet.",
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            }
+          },
+          {
+            "name": "contract",
+            "in": "query",
+            "required": false,
+            "description": "Only projects of this contract, by the first 8 characters of its ID.",
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{8}$"
+            }
+          },
+          {
+            "name": "state",
+            "in": "query",
+            "required": false,
+            "description": "Only projects with a milestone in this state. `scheduled` includes those that are ready to claim.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "paid",
+                "scheduled",
+                "ready",
+                "paused",
+                "cancelled"
+              ]
+            }
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "description": "`approved` is the first enactment. `paused` and `cancelled` count milestones. Projects without a value come last.",
+            "schema": {
+              "default": "approved",
+              "type": "string",
+              "enum": [
+                "approved",
+                "name",
+                "set-aside",
+                "paid",
+                "next-claim",
+                "paused",
+                "cancelled"
+              ]
+            }
+          },
+          {
+            "name": "dir",
+            "in": "query",
+            "required": false,
+            "description": "`asc` when left out with `name` or `next-claim`, and otherwise `desc`.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "currency",
+            "in": "query",
+            "required": false,
+            "description": "The one currency that `set-aside` and `paid` compare. Nothing is converted.",
+            "schema": {
+              "default": "ADA",
+              "type": "string",
+              "enum": [
+                "ADA",
+                "USDCx",
+                "USDM"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "description": "Keep the answer for 300 seconds. `max-age` has the exact time.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "description": "Names this version of the data.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/TreasuryProjectSummary"
+                      },
+                      "description": "Empty when nothing matches."
+                    },
+                    "page": {
+                      "$ref": "#/components/schemas/Page"
+                    },
+                    "freshness": {
+                      "$ref": "#/components/schemas/Freshness"
+                    },
+                    "reason": {
+                      "description": "In English. Null unless 1694.io does not track treasury contracts here.",
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "page",
+                    "freshness",
+                    "reason"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "key": "51486a2f:CTW-26-0011",
+                      "projectId": "CTW-26-0011",
+                      "title": "Maintenance of an open source library",
+                      "contract": {
+                        "key": "51486a2f",
+                        "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+                        "name": "Intersect 2026"
+                      },
+                      "vendor": {
+                        "slug": "example-labs",
+                        "name": "Example Labs",
+                        "url": "https://www.1694.io/cardano-treasury-funded-entities/example-labs"
+                      },
+                      "kindOfWork": "developer-tools",
+                      "reading": {
+                        "state": "current",
+                        "readAt": "2027-01-01T10:00:00.000Z",
+                        "block": 14390000
+                      },
+                      "figures": {
+                        "paysIn": [
+                          "ADA"
+                        ],
+                        "totals": [
+                          {
+                            "unit": "ADA",
+                            "setAside": "300000",
+                            "paid": "100000",
+                            "scheduled": "200000",
+                            "paused": "0",
+                            "cancelled": "0"
+                          }
+                        ],
+                        "milestones": {
+                          "paid": 1,
+                          "scheduled": 1,
+                          "ready": 0,
+                          "paused": 0,
+                          "cancelled": 0,
+                          "replaced": 0
+                        },
+                        "dates": {
+                          "first": "2026-10-01T00:00:00.000Z",
+                          "next": "2027-03-01T00:00:00.000Z",
+                          "last": "2027-03-01T00:00:00.000Z"
+                        }
+                      },
+                      "reason": null,
+                      "approved": {
+                        "epoch": 640,
+                        "date": "2026-06-22T21:44:51.000Z"
+                      },
+                      "approvalReason": null
+                    }
+                  ],
+                  "page": {
+                    "number": 1,
+                    "size": 20,
+                    "totalItems": 1,
+                    "totalPages": 1
+                  },
+                  "reason": null,
+                  "freshness": {
+                    "updatedAt": "2027-01-01T10:00:00.000Z",
+                    "epoch": null,
+                    "stale": null
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Nothing changed since the `ETag` you sent."
+          },
+          "400": {
+            "description": "An input was not accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The API is busy or a source cannot be read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/treasury/projects/compare": {
+      "get": {
+        "operationId": "compareTreasuryProjects",
+        "tags": [
+          "Treasury"
+        ],
+        "summary": "Compare up to four treasury projects",
+        "description": "One to four projects in the order you name them, each with its milestones, the dates of its pauses and changes, and the governance actions that approved it with their votes. There is no score, and no total over several projects or currencies. `freshness.updatedAt` is when the contract that waited longest was last read.",
+        "parameters": [
+          {
+            "name": "project",
+            "in": "query",
+            "required": true,
+            "description": "The `key` of a project. Repeat the parameter for each one, up to four. One you repeat counts once.",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                  }
+                },
+                {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 300
+                }
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "description": "Keep the answer for 300 seconds. `max-age` has the exact time.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "ETag": {
+                "description": "Names this version of the data.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "projects": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/TreasuryProject"
+                          },
+                          "description": "In the order you named them."
+                        },
+                        "unknown": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          },
+                          "description": "Those you named that are not in the record."
+                        },
+                        "reason": {
+                          "description": "In English. Null unless 1694.io does not track treasury contracts here.",
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "projects",
+                        "unknown",
+                        "reason"
+                      ]
+                    },
+                    "freshness": {
+                      "$ref": "#/components/schemas/Freshness"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "freshness"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "projects": [
+                      {
+                        "key": "51486a2f:CTW-26-0011",
+                        "projectId": "CTW-26-0011",
+                        "title": "Maintenance of an open source library",
+                        "contract": {
+                          "key": "51486a2f",
+                          "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+                          "name": "Intersect 2026"
+                        },
+                        "vendor": {
+                          "slug": "example-labs",
+                          "name": "Example Labs",
+                          "url": "https://www.1694.io/cardano-treasury-funded-entities/example-labs"
+                        },
+                        "kindOfWork": "developer-tools",
+                        "reading": {
+                          "state": "current",
+                          "readAt": "2027-01-01T10:00:00.000Z",
+                          "block": 14390000
+                        },
+                        "figures": {
+                          "paysIn": [
+                            "ADA"
+                          ],
+                          "totals": [
+                            {
+                              "unit": "ADA",
+                              "setAside": "300000",
+                              "paid": "100000",
+                              "scheduled": "200000",
+                              "paused": "0",
+                              "cancelled": "0"
+                            }
+                          ],
+                          "milestones": {
+                            "paid": 1,
+                            "scheduled": 1,
+                            "ready": 0,
+                            "paused": 0,
+                            "cancelled": 0,
+                            "replaced": 0
+                          },
+                          "dates": {
+                            "first": "2026-10-01T00:00:00.000Z",
+                            "next": "2027-03-01T00:00:00.000Z",
+                            "last": "2027-03-01T00:00:00.000Z"
+                          }
+                        },
+                        "reason": null,
+                        "milestones": [
+                          {
+                            "position": 1,
+                            "label": "m-1",
+                            "state": "paid",
+                            "payableFrom": "2026-10-01T00:00:00.000Z",
+                            "changedAt": "2026-10-05T09:12:44.000Z",
+                            "txHash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                            "amounts": [
+                              {
+                                "amount": "100000",
+                                "unit": "ADA"
+                              }
+                            ]
+                          },
+                          {
+                            "position": 2,
+                            "label": "m-2",
+                            "state": "scheduled",
+                            "payableFrom": "2027-03-01T00:00:00.000Z",
+                            "changedAt": "2026-07-01T12:00:00.000Z",
+                            "txHash": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                            "amounts": [
+                              {
+                                "amount": "200000",
+                                "unit": "ADA"
+                              }
+                            ]
+                          }
+                        ],
+                        "history": [],
+                        "approvals": [
+                          {
+                            "id": "gov_action1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq2803ez",
+                            "url": "https://www.1694.io/cardano-governance-actions/gov_action1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq2803ez",
+                            "title": "Fund open source tooling",
+                            "enacted": {
+                              "epoch": 640,
+                              "date": "2026-06-22T21:44:51.000Z"
+                            },
+                            "approvedLovelace": "350000000000",
+                            "otherProjects": 0,
+                            "reason": null,
+                            "votes": [
+                              {
+                                "body": "committee",
+                                "yes": 6,
+                                "no": 0,
+                                "abstain": 0,
+                                "didNotVote": 1,
+                                "yesLovelace": null,
+                                "noLovelace": null,
+                                "abstainLovelace": null,
+                                "didNotVoteLovelace": null,
+                                "yesPercent": 85.7,
+                                "thresholdPercent": 66.7
+                              }
+                            ],
+                            "votesReason": null
+                          }
+                        ],
+                        "approvalReason": null
+                      }
+                    ],
+                    "unknown": [
+                      "51486a2f:NOT-THERE"
+                    ],
+                    "reason": null
+                  },
+                  "freshness": {
+                    "updatedAt": "2027-01-01T10:00:00.000Z",
+                    "epoch": null,
+                    "stale": null
+                  }
+                }
+              }
+            }
+          },
+          "304": {
+            "description": "Nothing changed since the `ETag` you sent."
+          },
+          "400": {
+            "description": "An input was not accepted.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit": {
+                "description": "What is left for your address in each window: `r` requests, until the window ends in `t` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Policy": {
+                "description": "The limits: `q` requests in each window of `w` seconds.",
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The API is busy or a source cannot be read.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            },
+            "headers": {
+              "Retry-After": {
+                "description": "Seconds to wait before trying again.",
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Any other error.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/surveys": {
       "get": {
         "operationId": "listSurveys",
@@ -10437,6 +11108,25 @@
           "iconUrl"
         ]
       },
+      "Money": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "string",
+            "pattern": "^\\d+(\\.\\d+)?$",
+            "description": "Exact decimal number in `unit`, as a string."
+          },
+          "unit": {
+            "type": "string",
+            "description": "`ADA`, `USD`, `USDM` or the name of another currency or token."
+          }
+        },
+        "required": [
+          "amount",
+          "unit"
+        ],
+        "description": "An amount in its own unit. Nothing is converted, so never add amounts in different units."
+      },
       "Page": {
         "type": "object",
         "properties": {
@@ -11358,6 +12048,628 @@
         "required": [
           "treasury",
           "reserves"
+        ]
+      },
+      "TreasuryContract": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string",
+            "description": "The first 8 characters of `instanceId`, for the filter."
+          },
+          "instanceId": {
+            "type": "string",
+            "description": "ID of the treasury contract that holds the money."
+          },
+          "name": {
+            "description": "Null when it has published none.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "instanceId",
+          "name"
+        ]
+      },
+      "TreasuryProject": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "description": "Names the project in a comparison: the start of its contract ID, a colon and its project ID. Null when it has no ID of its own.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "projectId": {
+            "description": "As written in the contract.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "description": "As written in the contract.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contract": {
+            "$ref": "#/components/schemas/TreasuryContract"
+          },
+          "vendor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityLink"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who received the money. Null when nobody has confirmed it yet."
+          },
+          "kindOfWork": {
+            "description": "What most of the money pays for, such as `developer-tools`. Null when nobody has confirmed it yet.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reading": {
+            "$ref": "#/components/schemas/TreasuryReading"
+          },
+          "figures": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TreasuryProjectFigures"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null while they cannot be shown. `reason` says why."
+          },
+          "reason": {
+            "description": "In English. Null unless the figures cannot be shown.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "milestones": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "position": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Counted from 1, and never used again."
+                    },
+                    "label": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "scheduled",
+                        "paused",
+                        "paid",
+                        "cancelled",
+                        "replaced"
+                      ]
+                    },
+                    "payableFrom": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When it can be claimed from."
+                    },
+                    "changedAt": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "When it got its state."
+                    },
+                    "txHash": {
+                      "type": "string",
+                      "description": "The transaction that gave it."
+                    },
+                    "amounts": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Money"
+                      }
+                    }
+                  },
+                  "required": [
+                    "position",
+                    "label",
+                    "state",
+                    "payableFrom",
+                    "changedAt",
+                    "txHash",
+                    "amounts"
+                  ]
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null while the figures cannot be shown."
+          },
+          "history": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "event": {
+                      "type": "string",
+                      "enum": [
+                        "paused",
+                        "resumed",
+                        "changed",
+                        "cancelled"
+                      ]
+                    },
+                    "at": {
+                      "type": "string",
+                      "format": "date-time",
+                      "description": "Date and time in UTC, ISO 8601."
+                    },
+                    "txHash": {
+                      "type": "string"
+                    },
+                    "amounts": {
+                      "anyOf": [
+                        {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/Money"
+                          }
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ],
+                      "description": "What it was about. Null when there is no amount."
+                    }
+                  },
+                  "required": [
+                    "event",
+                    "at",
+                    "txHash",
+                    "amounts"
+                  ]
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Oldest first. Null while the figures cannot be shown."
+          },
+          "approvals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "CIP-129 governance action ID."
+                },
+                "url": {
+                  "type": "string",
+                  "description": "Its page on 1694.io."
+                },
+                "title": {
+                  "description": "Written by the action's author. Null when there is no document that matches the chain.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "enacted": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/EpochPoint"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "approvedLovelace": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^\\d+$",
+                      "description": "Lovelace, as a string so no digit is lost. 1 ada is 1,000,000 lovelace."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "description": "What the action approved, in lovelace. It is not the amount of the project: an action can pay for several, and keep money outside them."
+                },
+                "otherProjects": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "How many other projects it pays for."
+                },
+                "reason": {
+                  "description": "In English. Null unless the facts about the action are missing.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "votes": {
+                  "anyOf": [
+                    {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/BodyVotes"
+                      }
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "votesReason": {
+                  "description": "In English. Null unless `votes` is null.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "url",
+                "title",
+                "enacted",
+                "approvedLovelace",
+                "otherProjects",
+                "reason",
+                "votes",
+                "votesReason"
+              ]
+            },
+            "description": "The governance actions that approved it, matched by 1694.io. The chain does not name one for the other."
+          },
+          "approvalReason": {
+            "description": "In English. Null unless `approvals` is empty.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "projectId",
+          "title",
+          "contract",
+          "vendor",
+          "kindOfWork",
+          "reading",
+          "figures",
+          "reason",
+          "milestones",
+          "history",
+          "approvals",
+          "approvalReason"
+        ]
+      },
+      "TreasuryProjectFigures": {
+        "type": "object",
+        "properties": {
+          "paysIn": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "What its milestones are paid in. A payment in a stablecoin also carries a little ada, which is in `totals` and not here."
+          },
+          "totals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "type": "string",
+                  "description": "`ADA`, `USDM` or `USDCx`."
+                },
+                "setAside": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d+)?$",
+                  "description": "Set aside for the project: the other four together."
+                },
+                "paid": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d+)?$",
+                  "description": "Released by the contract. It does not say whether the work was delivered."
+                },
+                "scheduled": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d+)?$",
+                  "description": "Planned, also when it can be claimed."
+                },
+                "paused": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d+)?$",
+                  "description": "On hold, and can be resumed."
+                },
+                "cancelled": {
+                  "type": "string",
+                  "pattern": "^\\d+(\\.\\d+)?$",
+                  "description": "Taken out of the project and returned to the contract."
+                }
+              },
+              "required": [
+                "unit",
+                "setAside",
+                "paid",
+                "scheduled",
+                "paused",
+                "cancelled"
+              ]
+            },
+            "description": "One entry for each currency. Never add them up."
+          },
+          "milestones": {
+            "type": "object",
+            "properties": {
+              "paid": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "scheduled": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "ready": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Scheduled, and its date has passed. Also in `scheduled`."
+              },
+              "paused": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "cancelled": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "replaced": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "A change to the project put other milestones in its place."
+              }
+            },
+            "required": [
+              "paid",
+              "scheduled",
+              "ready",
+              "paused",
+              "cancelled",
+              "replaced"
+            ],
+            "description": "How many milestones are in each state."
+          },
+          "dates": {
+            "type": "object",
+            "properties": {
+              "first": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Date and time in UTC, ISO 8601."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The earliest date a milestone can be claimed from."
+              },
+              "next": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Date and time in UTC, ISO 8601."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The earliest of a scheduled milestone, which can have passed. Null when none is left."
+              },
+              "last": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time",
+                    "description": "Date and time in UTC, ISO 8601."
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "The latest that is not cancelled or replaced."
+              }
+            },
+            "required": [
+              "first",
+              "next",
+              "last"
+            ]
+          }
+        },
+        "required": [
+          "paysIn",
+          "totals",
+          "milestones",
+          "dates"
+        ]
+      },
+      "TreasuryProjectSummary": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "description": "Names the project in a comparison: the start of its contract ID, a colon and its project ID. Null when it has no ID of its own.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "projectId": {
+            "description": "As written in the contract.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "description": "As written in the contract.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "contract": {
+            "$ref": "#/components/schemas/TreasuryContract"
+          },
+          "vendor": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntityLink"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Who received the money. Null when nobody has confirmed it yet."
+          },
+          "kindOfWork": {
+            "description": "What most of the money pays for, such as `developer-tools`. Null when nobody has confirmed it yet.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "reading": {
+            "$ref": "#/components/schemas/TreasuryReading"
+          },
+          "figures": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/TreasuryProjectFigures"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null while they cannot be shown. `reason` says why."
+          },
+          "reason": {
+            "description": "In English. Null unless the figures cannot be shown.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "approved": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EpochPoint"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "When the first governance action that approved it was enacted. Null when that is not known."
+          },
+          "approvalReason": {
+            "description": "In English. Null unless `approved` is null.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "key",
+          "projectId",
+          "title",
+          "contract",
+          "vendor",
+          "kindOfWork",
+          "reading",
+          "figures",
+          "reason",
+          "approved",
+          "approvalReason"
+        ]
+      },
+      "TreasuryReading": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "current",
+              "stale",
+              "unbalanced",
+              "not-read",
+              "off"
+            ],
+            "description": "`stale`: read over an hour ago. `unbalanced`: the last check found that the contract does not add up, so nothing is shown. `not-read`: not read yet. `off`: 1694.io does not track contracts here."
+          },
+          "readAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "description": "Date and time in UTC, ISO 8601."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The last good reading. Null before the first."
+          },
+          "block": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Height of the block it read up to."
+          }
+        },
+        "required": [
+          "state",
+          "readAt",
+          "block"
         ]
       },
       "TreasuryTotals": {

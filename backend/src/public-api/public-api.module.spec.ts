@@ -93,7 +93,7 @@ function inspect(root: object) {
 
 describe('READABLE_TABLES', () => {
   // The grant fails on an unknown name, and then no public pod starts.
-  it('names only tables that a migration creates', () => {
+  it('names only tables and views that a migration creates', () => {
     const folder = join(__dirname, '../migrations');
     const created = new Set(
       readdirSync(folder)
@@ -101,7 +101,7 @@ describe('READABLE_TABLES', () => {
         .flatMap((file) =>
           Array.from(
             readFileSync(join(folder, file), 'utf8').matchAll(
-              /CREATE TABLE (?:IF NOT EXISTS )?(?:"?public"?\.)?"?(\w+)/gi,
+              /CREATE (?:TABLE|VIEW) (?:IF NOT EXISTS )?(?:"?public"?\.)?"?(\w+)/gi,
             ),
             ([, table]) => table,
           ),

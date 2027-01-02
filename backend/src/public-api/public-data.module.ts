@@ -15,7 +15,6 @@ import { ConstitutionLedgerService } from 'src/constitution/constitution-ledger.
 import { ConstitutionTexts } from 'src/constitution/constitution-texts.service';
 import { ConstitutionService } from 'src/constitution/constitution.service';
 import { GovernanceActionsService } from 'src/governance-actions/governance-actions.service';
-import { GatewayVotes } from 'src/governance/gateway-votes';
 import { ProposalVotesService } from 'src/proposals/proposal-votes.service';
 import { RuntimeConfigService } from 'src/runtime-config/runtime-config.service';
 import { PublicAnalyticsController } from './analytics.controller';
@@ -39,7 +38,6 @@ import { PublicChainModule } from './public-chain.module';
   ],
   providers: [
     GovernanceActionsService,
-    GatewayVotes,
     ProposalVotesService,
     ConstitutionService,
     ConstitutionLedgerService,

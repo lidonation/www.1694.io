@@ -103,6 +103,7 @@ The project page shows Paid in green, Paused in amber and Cancelled in red today
 | Tracking is off, as on a site without the Mainnet contracts | One message for the page: "Treasury tracking is not running on this site." |
 | The figures are over an hour old | The figures, their date and the existing warning |
 | No reviewed match to an action | "Not available" and "No one has matched this project to a governance action yet." |
+| A project without an ID, in a contract that is matched as a whole | "Not available" and "A governance action is matched to the whole contract, and not to this project by itself." |
 | The vote could not be read | "Not available" and "The chain could not be read just now." The figures above it stay |
 | No reviewed vendor | "Not known yet" |
 | No reviewed kind of work | "Not reviewed yet" |

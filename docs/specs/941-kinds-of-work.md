@@ -79,7 +79,7 @@ Under the reviewer guard, with `Cache-Control: no-store`. Anyone off the list ge
 | `GET /governance-actions/:id` | `treasury.kindOfWork` for the request, and `treasury.distribution.contracts[].kindOfWork` for each project |
 | Proposal records | `kindOfWork` for the proposal, and `distribution.contracts[].kindOfWork` for each project. A kind confirmed under the proposal's Intersect or Ekklesia ID still counts once the proposal is linked to its action |
 
-The public `/v1` has none of this yet (#942). The reviewer and the note are not in any public answer.
+The lists and comparisons of treasury projects have it too, on the site and on `/v1` ([#942](942-project-comparisons.md)). The reviewer and the note are not in any public answer.
 
 ## Why changes are made on the site and not in the CMS
 

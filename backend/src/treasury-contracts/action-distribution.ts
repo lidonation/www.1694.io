@@ -118,19 +118,23 @@ const alsoPays = (
     )
     .map((s) => s.ref);
 
+type ProjectMoney = Pick<TreasuryProject, 'flows' | 'milestones'>;
+
 /** `cancelled` comes from what went back to the contract, not from milestone rows (#864). */
-export function projectAda(project: TreasuryProject) {
+export function projectParts(project: ProjectMoney, unit: string) {
   const left = (state: 'scheduled' | 'paused') =>
     project.milestones
-      .filter((m) => m.state === state && m.asset === LOVELACE)
+      .filter((m) => m.state === state && m.asset === unit)
       .reduce((sum, m) => sum + BigInt(m.amount), 0n);
   return {
-    paid: flowOf(project.flows, 'paid'),
+    paid: flowOf(project.flows, 'paid', unit),
     scheduled: left('scheduled'),
     paused: left('paused'),
-    cancelled: flowOf(project.flows, 'cancelled'),
+    cancelled: flowOf(project.flows, 'cancelled', unit),
   };
 }
+export const projectAda = (project: ProjectMoney) =>
+  projectParts(project, LOVELACE);
 export type AdaParts = ReturnType<typeof projectAda>;
 export const addParts = (parts: readonly AdaParts[]): AdaParts =>
   parts.reduce(
@@ -152,7 +156,7 @@ const adaPartNumbers = (parts: AdaParts) => ({
 });
 
 /** The assets a project pays in. Beside another asset, ada is only the minimum an output needs. */
-export const paysIn = (project: TreasuryProject) => {
+export const paysIn = (project: Pick<TreasuryProject, 'milestones'>) => {
   const assets = new Set(project.milestones.map((m) => m.asset));
   const others = [...assets].filter((asset) => asset !== LOVELACE).sort();
   return others.length ? others : [LOVELACE];

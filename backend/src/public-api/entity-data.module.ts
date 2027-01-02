@@ -7,6 +7,8 @@ import { EarlyTreasuryPaymentsService } from 'src/analytics/early-treasury-payme
 import { BlockfrostService } from 'src/blockfrost/blockfrost.service';
 import { MetadataFetcher } from 'src/drep/metadata-fetcher';
 import { FundingGroupsService } from 'src/funding-groups/funding-groups.service';
+import { ProjectApprovals } from 'src/treasury-contracts/project-approvals.service';
+import { TrackedProjectsService } from 'src/treasury-contracts/tracked-projects.service';
 import { PublicBudgetProposalsController } from './budget-proposals.controller';
 import { BudgetProposals } from './budget-proposals.reader';
 import { PublicEntitiesController } from './entities.controller';
@@ -19,6 +21,10 @@ import { PublicFundingGroupsController } from './funding-groups.controller';
 import { PublicChainModule } from './public-chain.module';
 import { PublicSurveysController } from './surveys.controller';
 import { PublicTreasuryController } from './treasury.controller';
+import {
+  PublicTreasuryProjectsController,
+  StrictProjectApprovals,
+} from './treasury-projects.controller';
 
 /**
  * Entities, funding, the treasury and surveys. The app's own modules are not
@@ -31,6 +37,7 @@ import { PublicTreasuryController } from './treasury.controller';
     PublicFundingGroupsController,
     PublicBudgetProposalsController,
     PublicTreasuryController,
+    PublicTreasuryProjectsController,
     PublicSurveysController,
   ],
   providers: [
@@ -42,6 +49,8 @@ import { PublicTreasuryController } from './treasury.controller';
     SyncedProposalsReader,
     EkklesiaResultsReader,
     EarlyTreasuryPaymentsService,
+    TrackedProjectsService,
+    { provide: ProjectApprovals, useClass: StrictProjectApprovals },
     {
       provide: CycleProposalsService,
       inject: [FundingGroupsService, SyncedProposalsReader],

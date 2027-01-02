@@ -19,6 +19,10 @@ export const READABLE_TABLES = [
   'committee_member_names',
   // What a payment before governance was for. Its route and the list of MIR withdrawals read it.
   'treasury_payment_labels',
+  // What reviewers confirmed about treasury projects, without who or why (#942).
+  'treasury_reviewed_matches',
+  'treasury_confirmed_kinds',
+  'treasury_milestone',
 ];
 
 /**
@@ -62,6 +66,40 @@ export const READABLE_COLUMNS: Readonly<Record<string, readonly string[]>> = {
     'participation',
     'state',
     'certified_at',
+  ],
+  treasury_contract: [
+    'network',
+    'instance_id',
+    'label',
+    'read_block',
+    'read_at',
+    'unbalanced_since',
+  ],
+  treasury_project: [
+    'network',
+    'instance_id',
+    'funding_output',
+    'project_id',
+    'title',
+    'is_test',
+  ],
+  treasury_transaction: [
+    'network',
+    'instance_id',
+    'tx_hash',
+    'block_height',
+    'block_index',
+    'block_time',
+  ],
+  // Without the address that was paid.
+  treasury_contract_movement: [
+    'network',
+    'instance_id',
+    'tx_hash',
+    'kind',
+    'asset',
+    'amount',
+    'funding_output',
   ],
 };
 

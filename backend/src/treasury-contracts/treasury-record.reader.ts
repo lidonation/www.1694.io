@@ -97,11 +97,22 @@ export interface TreasuryRecord {
   unknown: string[];
 }
 
-const flows = (where: string) => `COALESCE((
+/** Movements with an amount, added up by kind and asset. The conditions are SQL. */
+export const flowsSql = (where: string) => `COALESCE((
   SELECT jsonb_object_agg(kind,assets) FROM (
     SELECT kind,jsonb_object_agg(asset,total) AS assets FROM (
       SELECT kind,asset,sum(amount)::text AS total FROM treasury_contract_movement
       WHERE ${where} AND amount IS NOT NULL GROUP BY kind,asset) a GROUP BY kind) k),'{}')`;
+
+/** The milestone rows of one row of `treasury_project`. */
+export const milestonesSql = (project: string) => `COALESCE((
+  SELECT jsonb_agg(jsonb_build_object(
+    'position',s.position,'asset',s.asset,'amount',s.amount::text,'label',s.label,
+    'claimFrom',s.claim_from,'state',s.state,'changedTx',s.changed_tx,'changedAt',t.block_time)
+    ORDER BY s.position,s.asset)
+  FROM treasury_milestone s JOIN treasury_transaction t
+    ON t.network=s.network AND t.instance_id=s.instance_id AND t.tx_hash=s.changed_tx
+  WHERE (s.network,s.instance_id,s.funding_output)=(${project}.network,${project}.instance_id,${project}.funding_output)),'[]')`;
 
 /**
  * What the chain says about the contracts and projects these actions were matched to,
@@ -141,7 +152,7 @@ export async function readTreasuryRecord(
            'instanceId',c.instance_id,'scriptHash',c.treasury_script_hash,'label',c.label,'registryTx',c.registry_tx,
            'readBlock',c.read_block,'readAt',c.read_at,'unbalancedSince',c.unbalanced_since,
            'held',c.held,'uncollected',c.uncollected::text,
-           'flows',${flows('network=$1 AND instance_id=c.instance_id')},
+           'flows',${flowsSql('network=$1 AND instance_id=c.instance_id')},
            'moves',COALESCE((SELECT jsonb_agg(jsonb_build_object('kind',kind,'counterparty',counterparty,'asset',asset,'amount',total)
                ORDER BY kind,counterparty,asset)
              FROM (SELECT kind,counterparty,asset,sum(amount)::text AS total FROM treasury_contract_movement
@@ -159,19 +170,13 @@ export async function readTreasuryRecord(
            'kindOfWork',${kindOfWorkSql({ network: '$1', subject: "'project'", instanceId: 'p.instance_id', ref: projectRefSql('p') })},
            'onSundae',EXISTS(SELECT 1 FROM treasury_sundae_project u
              WHERE u.network=$1 AND u.instance_id=p.instance_id AND u.project_id=p.project_id),
-           'flows',${flows('network=$1 AND instance_id=p.instance_id AND funding_output=p.funding_output')},
+           'flows',${flowsSql('network=$1 AND instance_id=p.instance_id AND funding_output=p.funding_output')},
            'paidByMonth',COALESCE((SELECT jsonb_agg(jsonb_build_object('month',month,'lovelace',total) ORDER BY month)
              FROM (SELECT to_char(t.block_time AT TIME ZONE 'UTC','YYYY-MM') AS month,sum(m.amount)::text AS total
                FROM treasury_contract_movement m JOIN treasury_transaction t USING(network,instance_id,tx_hash)
                WHERE m.network=$1 AND m.instance_id=p.instance_id AND m.funding_output=p.funding_output
                  AND m.kind='paid' AND m.asset='lovelace' GROUP BY 1) months),'[]'),
-           'milestones',COALESCE((SELECT jsonb_agg(jsonb_build_object(
-               'position',s.position,'asset',s.asset,'amount',s.amount::text,'label',s.label,
-               'claimFrom',s.claim_from,'state',s.state,'changedTx',s.changed_tx,'changedAt',t.block_time)
-               ORDER BY s.position,s.asset)
-             FROM treasury_milestone s JOIN treasury_transaction t
-               ON t.network=s.network AND t.instance_id=s.instance_id AND t.tx_hash=s.changed_tx
-             WHERE s.network=$1 AND s.instance_id=p.instance_id AND s.funding_output=p.funding_output),'[]'))
+           'milestones',${milestonesSql('p')})
            ORDER BY p.instance_id,p.project_id,p.funding_output) FROM projects p),'[]')) AS record`,
     [NETWORK, refs, instanceIds],
   );

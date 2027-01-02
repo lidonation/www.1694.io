@@ -16,6 +16,8 @@ proposals and surveys turned out. The shared rules are in [#901](901-public-api-
 | `GET /v1/budget-proposals/{id}` | One of them, with its text and poll result | The same, `EkklesiaResultsReader` |
 | `GET /v1/treasury` | Treasury, reserves, fees and deposits at the start of each epoch | The gateway's `treasury` route |
 | `GET /v1/treasury/before-governance` | The payments before governance, in two groups ([#922](922-treasury-before-governance.md#the-public-api-and-the-agent-tool)) | `EarlyTreasuryPaymentsService` |
+| `GET /v1/treasury/projects` | Every project paid from a tracked treasury contract ([#942](942-project-comparisons.md)) | `TrackedProjectsService`, `StrictProjectApprovals` |
+| `GET /v1/treasury/projects/compare` | Up to four of them with milestones, history and the votes that approved them | The same |
 | `GET /v1/surveys` | Valid CIP-179 surveys | `GatewaySurveys` |
 | `GET /v1/surveys/{id}` | One survey, with its result once that is final | The same |
 
@@ -41,8 +43,8 @@ figure also has `source: { name, url, readAt }`. Nothing is converted. Totals ar
 - **Project Catalyst awards.** When `/v1` was built they were read live from Catalyst Explorer, which these pods
   cannot reach. There is a [saved copy](914-saved-catalyst-awards.md) since #914, which `/v1` does not use yet.
   `notIncluded` names the program and links to the awards there, so nobody takes the list for complete.
-- **What a treasury contract paid on.** The site matches withdrawals to contracts in a table that also names the
-  reviewer. `paid` is null for a treasury withdrawal, and an award says what was withdrawn.
+- **What a treasury contract paid on, in an award.** `paid` is null for a treasury withdrawal, and an award says
+  what was withdrawn. `/v1/treasury/projects` has what each project was paid (#942).
 - **The text of a survey that keeps it off chain**, such as those of the Voting Center. The pods cannot fetch it.
   `document` gives its address and hash.
 - **Running totals of open surveys**, and weights by stake. Every answer counts once.
