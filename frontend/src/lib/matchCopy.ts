@@ -25,6 +25,29 @@ export function matchLine(rows: Target[]) {
   return rows.map((row) => row.projectId).join(' · ');
 }
 
+export const matchTarget = (row: Pick<Target, 'instanceId' | 'projectId'>) =>
+  row.projectId ?? `contract ${shortContract(row.instanceId ?? '')}`;
+/** Whether the vendor of a matched project or contract still needs a person. */
+export const vendorOpen = (rows: TreasuryMatch[]) =>
+  rows.some((row) => row.instanceId && !row.vendorReviewer);
+const vendorState = (row: TreasuryMatch) => {
+  if (row.vendorReviewer) return row.vendorName ?? 'none found';
+  return row.vendorName ? `${row.vendorName} (suggested)` : 'not reviewed';
+};
+/** "vendor of CTW-26-0001 from not reviewed to TxPipe", for each project that stayed. */
+export function vendorChanges(before: TreasuryMatch[], after: TreasuryMatch[]) {
+  return after.flatMap((row) => {
+    const old = before.find(
+      (b) => b.instanceId === row.instanceId && b.projectId === row.projectId,
+    );
+    if (!old || !row.instanceId) return [];
+    const [from, to] = [vendorState(old), vendorState(row)];
+    return from === to && old.vendorEvidence === row.vendorEvidence
+      ? []
+      : [`vendor of ${matchTarget(row)} from ${from} to ${to}`];
+  });
+}
+
 export type MatchChoice = 'project' | 'contract' | 'wallet' | 'none';
 /** What the public action page says after the decision (`trackedProject` and its neighbours). */
 export function matchWrites(choice: MatchChoice, projectIds: string[]): Writes {
@@ -41,3 +64,16 @@ export function matchWrites(choice: MatchChoice, projectIds: string[]): Writes {
     told: [],
   };
 }
+/** What the public action page says about the vendor after the decision. */
+export const vendorWrites = (
+  name: string | null,
+  isProject: boolean,
+): Writes => ({
+  record: [],
+  recordNote: `Nothing. The action page then ${
+    name ? `reads “Vendor: ${name}”.` : 'names no vendor.'
+  }${
+    isProject ? ' This counts for every withdrawal that paid this project.' : ''
+  } Your evidence and your address stay private.`,
+  told: [],
+});

@@ -1,0 +1,568 @@
+[
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "EC-0001-25",
+    "vendorEntityId": "ent_midgard_labs",
+    "evidence": "The signed milestone form cites the “Software Master Services Agreement dated 18 September 2025 between Midgard Labs (Supplier), Cardano Development Holdings (Customer) and Intersect (Administrator)”: https://drive.google.com/file/d/1FHdrOvGesYTVLH9vj50_Y-M1sRwHioQ2. It pays the same address as EC-0008-25. The withdrawal itself describes Anastasia Labs as the vendor: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%230. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/EC-0001-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "UTXO-EC-0002-25-01",
+    "vendorEntityId": "ent_input_output",
+    "evidence": "The contract is titled “Input Output Engineering Core Development Proposal (1of6)”, and the withdrawal says that the vendor submitted it: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%231. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/UTXO-EC-0002-25-01, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "UTXO-EC-0002-25-02",
+    "vendorEntityId": "ent_input_output",
+    "evidence": "The contract is titled “Input Output Engineering Core Development Proposal (2of6)”, and the withdrawal says that the vendor submitted it: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%231. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/UTXO-EC-0002-25-02, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "UTXO-EC-0002-25-03",
+    "vendorEntityId": "ent_input_output",
+    "evidence": "The contract is titled “Input Output Engineering Core Development Proposal (3of6)”, and the withdrawal says that the vendor submitted it: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%231. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/UTXO-EC-0002-25-03, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "UTXO-EC-0002-25-04",
+    "vendorEntityId": "ent_input_output",
+    "evidence": "The contract is titled “Input Output Engineering Core Development Proposal (4of6)”, and the withdrawal says that the vendor submitted it: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%231. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/UTXO-EC-0002-25-04, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "UTXO-EC-0002-25-05",
+    "vendorEntityId": "ent_input_output",
+    "evidence": "The contract is titled “Input Output Engineering Core Development Proposal (5of6)”, and the withdrawal says that the vendor submitted it: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%231. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/UTXO-EC-0002-25-05, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "UTXO-EC-0002-25-06",
+    "vendorEntityId": "ent_input_output",
+    "evidence": "The contract is titled “Input Output Engineering Core Development Proposal (6of6)”, and the withdrawal says that the vendor submitted it: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%231. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/UTXO-EC-0002-25-06, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "UTXO-EC-0003-25",
+    "vendorEntityId": "ent_input_output",
+    "evidence": "The contract is titled “IOG - Blockfrost Platform Community Budget Proposal”, and the withdrawal says that Blockfrost is maintained under the IOG umbrella: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%232. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/UTXO-EC-0003-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "EC-0011-25 EC-0005-25",
+    "vendorEntityId": "ent_vacuumlabs",
+    "evidence": "The contract is titled “VacuumLabs - Hardware Wallets Maintenance & Ledger App Rewrite”, and the withdrawal describes Vacuumlabs as the team that does the work: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%233, https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%239. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/EC-0011-25%20EC-0005-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "EC-0006-25,EC-0007-25,EC-0010-25",
+    "vendorEntityId": "ent_txpipe",
+    "evidence": "The contract is titled “TxPipe - Pallas, UTxO RPC, Dolos”, and the withdrawal describes TxPipe as the team that does the work: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%234, https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%235, https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%238. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/EC-0006-25%2CEC-0007-25%2CEC-0010-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "EC-0008-25",
+    "vendorEntityId": "ent_midgard_labs",
+    "evidence": "The signed milestone form cites the “Software Master Services Agreement dated 18 September 2025 between Midgard Labs (Supplier), Cardano Development Holdings (Customer) and Intersect (Administrator)”: https://drive.google.com/file/d/11T3LiQGd_dGXuGLzYDcfyDmbk2gPwsH2. It pays the same address as EC-0001-25. The withdrawal itself describes Anastasia Labs as the vendor: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%236. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/EC-0008-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "EC-0009-25",
+    "vendorEntityId": "ent_zkfold",
+    "evidence": "The contract is titled “zkFold ZK Rollup”, and the withdrawal describes zkFold as the team that does the work: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%237. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/EC-0009-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "EC-0012-25",
+    "vendorEntityId": "ent_maestro",
+    "evidence": "The contract is titled “GO MAESTRO INC - Complete Web3 developer stack”, and the withdrawal describes Maestro as the team that does the work: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2310. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/EC-0012-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02",
+    "noWork": "Unclear: they name no repository of Maestro. We looked in the withdrawal, and in the description and evidence of the contract."
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "EC-0013(6,10,4)-25",
+    "vendorEntityId": "ent_intersect",
+    "evidence": "The contract is titled “Open Source Committee - Developer Advocates Program, Committee Travel Budget, Bug Bounty”. The Open Source Committee is a committee of Intersect, which the withdrawal describes as the vendor. The three parts pay the same address: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2311. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/EC-0013%286%2C10%2C4%29-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02",
+    "noWork": "None expected: advocates, travel, bug bounties and support services. We looked in the withdrawal, and in the description and evidence of the contract."
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "EC-0013(3,9)-25",
+    "vendorEntityId": "ent_intersect",
+    "evidence": "The contract is titled “OSC - Project Support Services, Accelerator Program”. The Open Source Committee is a committee of Intersect, which the withdrawal describes as the vendor. The three parts pay the same address: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2311. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/EC-0013%283%2C9%29-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02",
+    "noWork": "None expected: advocates, travel, bug bounties and support services. We looked in the withdrawal, and in the description and evidence of the contract."
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "EC-0013(1,2,7)-25",
+    "vendorEntityId": "ent_intersect",
+    "evidence": "The contract is titled “OSC - Maintainer Retainer, Tooling Sustainability, Security Incident Management Programs”. The Open Source Committee is a committee of Intersect, which the withdrawal describes as the vendor. The three parts pay the same address: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2311. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/EC-0013%281%2C2%2C7%29-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02",
+    "noWork": "Unclear: it pays the maintainers of 25 projects, and they name none of the repositories. We looked in the withdrawal, and in the description and evidence of the contract."
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "EC-0014-25",
+    "vendorEntityId": "ent_hlabs",
+    "evidence": "The contract is titled “Harmonic Laboratories: Gerolamo - Cardano Node in typescript”, which names Harmonic Laboratories (HLabs): https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2312. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/EC-0014-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "EC-0022-25,EC-0015-25,ER-0005-25",
+    "vendorEntityId": "ent_mlabs",
+    "evidence": "The contract is titled “MLabs- Core Tool Maintenance: Cardano.nix & Plutarch, Research towards Tooling for Elliptical Curves”, and the withdrawal describes MLabs as the team that does the work: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2313, https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2336, https://www.1694.io/en/cardano-governance-actions/3cf29192a0ee1a77985054072edcdb566ac14707730637c4635d8fb6813cb4c9%230. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/EC-0022-25%2CEC-0015-25%2CER-0005-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "EC-0017-25",
+    "vendorEntityId": "ent_eryx",
+    "evidence": "The contract is titled “Cooperativa de Trabajo Eryx - ZK Bridge”, and the withdrawal describes Eryx as the team that does the work: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2315. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/EC-0017-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "EC-0018-25",
+    "vendorEntityId": "ent_eternl",
+    "evidence": "The contract is titled “Tastenkunst GmbH - Eternl Maintenance”, which names Tastenkunst GmbH, the company that builds Eternl: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2316. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/EC-0018-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02",
+    "noWork": "Unclear: the interface of the wallet is closed, and they name none of its libraries. We looked in the withdrawal, and in the description and evidence of the contract."
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "EC-0020-25",
+    "vendorEntityId": "ent_lantr",
+    "evidence": "The contract is titled “Lantr - Scalus: DApps Development Platform”, which names Lantr: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2317. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/EC-0020-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "EC-0021-25",
+    "vendorEntityId": "ent_vellum_labs",
+    "evidence": "The contract is titled “Vellum Labs: Developer-Focused Blockchain Explorer for Cardano”, which names Vellum Labs: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2318. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/EC-0021-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "EC-0023-25",
+    "vendorEntityId": "ent_nftcdn",
+    "evidence": "The contract is titled “NFTCDN - A free Native Asset CDN for Cardano Developers”, and the withdrawal funds NFTCDN itself: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2319. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/EC-0023-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "EG-0001-25",
+    "vendorEntityId": "ent_adastat",
+    "evidence": "The contract is titled “AdaStat.net Cardano blockchain explorer (1 of 2)”, and the withdrawal funds the makers of AdaStat.net. Both parts pay the same address: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2320. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/EG-0001-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "EG-0001-25-02",
+    "vendorEntityId": "ent_adastat",
+    "evidence": "The contract is titled “AdaStat.net Cardano blockchain explorer (2 of 2)”, and the withdrawal funds the makers of AdaStat.net. Both parts pay the same address: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2320. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/EG-0001-25-02, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "EG-0002-25",
+    "vendorEntityId": "ent_intersect",
+    "evidence": "The contract is titled “Intersect MBO - A member-based organization for the Cardano ecosystem”, and the withdrawal funds Intersect itself: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2321. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/EG-0002-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02",
+    "noWork": "Unclear: it pays to run Intersect, which includes care for the node repositories that many teams share. We looked in the withdrawal, and in the description and evidence of the contract."
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "UTXO-EG-0003-25",
+    "vendorEntityId": "ent_input_output",
+    "evidence": "The contract is titled “IOG - Beyond Minimum Viable Governance”. IOG and IOR are names of Input Output, which the withdrawal describes as the vendor: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2322. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/UTXO-EG-0003-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02",
+    "noWork": "Not found: research on governance. We looked in the withdrawal, and in the description and evidence of the contract."
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "EMI-0001a-25",
+    "vendorEntityId": "ent_input_output",
+    "evidence": "Suggested only. The contract is titled “Catalyst FC - Catalyst 2025 Proposal”, and no public source says who Catalyst FC is. We looked in the withdrawal, the signed milestone form, which names it only in the title of the milestone, and on the web. The withdrawal is the “Catalyst 2025 Proposal by Input Output”, but this part pays another address than the contracts of Input Output: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2323. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/EMI-0001a-25, read 2027-01-02.",
+    "noWork": "None expected: it runs the funding rounds of Project Catalyst. We looked in the withdrawal, and in the description and evidence of the contract."
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "UTXO-EMI-0001-25",
+    "vendorEntityId": "ent_input_output",
+    "evidence": "The contract is titled “IOG - Advancing Decentralised Community Innovation Funding & Infrastructure”, and the withdrawal is the “Catalyst 2025 Proposal by Input Output”: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2323. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/UTXO-EMI-0001-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02",
+    "noWork": "The signed milestone form names the repository Hermes, which the Cardano Foundation now holds, and Input Output no longer does. We looked in the withdrawal, and in the description and evidence of the contract."
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "EMI-0002-25",
+    "vendorEntityId": "ent_cardano_foundation",
+    "evidence": "The contract is titled “Cardano Foundation - Cardano Summit 2025 and regional tech events”, and both contracts of the Cardano Foundation in this budget pay the same address. The withdrawal: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2324. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/EMI-0002-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02",
+    "noWork": "None expected: events. We looked in the withdrawal, and in the description and evidence of the contract."
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "EMI-0003-25",
+    "vendorEntityId": "ent_cardano_foundation",
+    "evidence": "The contract is titled “Cardano Foundation - Unveiling the First Unified Global Events Marketing Strategy for Cardano”, and both contracts of the Cardano Foundation in this budget pay the same address. The withdrawal: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2325. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/EMI-0003-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02",
+    "noWork": "None expected: events. We looked in the withdrawal, and in the description and evidence of the contract."
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "EMI-0004-25",
+    "vendorEntityId": "ent_cardano_builder_dao",
+    "evidence": "Suggested only. The contract is titled “Rainfire DAO - Cardano Builder DAO”, and no public source says who Rainfire DAO is. We looked in the withdrawal, whose text about the vendor describes the team of Clarity, in the evidence of the milestones and on the web. The withdrawal is for the Cardano Builder DAO: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2326. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/EMI-0004-25, read 2027-01-02.",
+    "noWork": "None expected: it passes the money on. The work of each grant is linked to that grant. We looked in the withdrawal, and in the description and evidence of the contract."
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "EMI-0006a-25&EMI-0006b-25",
+    "vendorEntityId": "ent_flowdesk",
+    "evidence": "The contract is titled “Flowdesk - Market Making as a service & Ecosystem Exchange Listing”, and the withdrawal describes Flowdesk as the team that does the work: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2328. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/EMI-0006a-25%26EMI-0006b-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02",
+    "noWork": "None expected: exchange listings and market making. We looked in the withdrawal, and in the description and evidence of the contract."
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "EMI-0007-25",
+    "vendorEntityId": "ent_supplyoneers",
+    "evidence": "The contract is titled “Supplyoneers FZ-LLC - Cardano Ecosystem Pavilions at Exhibitions”, and the withdrawal describes Supplyoneers FZ-LLC as the team that does the work: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2329. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/EMI-0007-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02",
+    "noWork": "None expected: pavilions at exhibitions. No code of the vendor is on GitHub under its name. We looked in the withdrawal, and in the description and evidence of the contract."
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "EMI-0009-25",
+    "vendorEntityId": "ent_anzens",
+    "evidence": "The contract is titled “Anzens - Expanding Stablecoin / Cardano Native Asset Support / Fiat Ramps”, and the withdrawal describes Anzens as the team that does the work: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2331. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/EMI-0009-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02",
+    "noWork": "Not found: they name no repository of Anzens. We looked in the withdrawal, and in the description and evidence of the contract."
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "UTXO-ER-0001-25",
+    "vendorEntityId": "ent_input_output",
+    "evidence": "The contract is titled “IOR - Cardano Vision Work Program 2025”. IOG and IOR are names of Input Output, which the withdrawal describes as the vendor: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2332. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/UTXO-ER-0001-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02",
+    "noWork": "Not found: research, published as papers and reports. We looked in the withdrawal, and in the description and evidence of the contract."
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "ER-0002-25",
+    "vendorEntityId": "ent_opshin",
+    "evidence": "The contract is titled “OpShin - Python Smart Contracts for Cardano”, and the withdrawal was proposed by the makers of OpShin: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2333. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/ER-0002-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "ER-0003-25",
+    "vendorEntityId": "ent_pycardano",
+    "evidence": "The contract is titled “PyCardano - FAIR IO, LLC”: it pays FAIR IO, LLC for PyCardano. The registry lists the makers of PyCardano under that name, and the withdrawal says that its creator leads the work: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2334. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/ER-0003-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "ER-0004a-25",
+    "vendorEntityId": "ent_intersect",
+    "evidence": "The contract is titled “Product Committee - Local Gatherings, Business Calls, Workshops”. The Product Committee is a committee of Intersect, which the withdrawal describes as the vendor. The three parts pay the same address: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2335. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/ER-0004a-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02",
+    "noWork": "None expected: meetings and product research. We looked in the withdrawal, and in the description and evidence of the contract."
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "ER-0004b-25",
+    "vendorEntityId": "ent_intersect",
+    "evidence": "The contract is titled “Product Research (1of2)”. The Product Committee is a committee of Intersect, which the withdrawal describes as the vendor. The three parts pay the same address: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2335. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/ER-0004b-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02",
+    "noWork": "None expected: meetings and product research. We looked in the withdrawal, and in the description and evidence of the contract."
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "ER-0004b-25(2of2)",
+    "vendorEntityId": "ent_intersect",
+    "evidence": "The contract is titled “Product Committee: Research (2of2)”. The Product Committee is a committee of Intersect, which the withdrawal describes as the vendor. The three parts pay the same address: https://www.1694.io/en/cardano-governance-actions/8ad3d454f3496a35cb0d07b0fd32f687f66338b7d60e787fc0a22939e5d8833e%2335. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/ER-0004b-25%282of2%29, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02",
+    "noWork": "None expected: meetings and product research. We looked in the withdrawal, and in the description and evidence of the contract."
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "EC-0019-25",
+    "vendorEntityId": "ent_bloxbean",
+    "evidence": "The contract is titled “BloxBean Java Tools Maintenance and Enhancement”, and the withdrawal describes BloxBean as the team that does the work: https://www.1694.io/en/cardano-governance-actions/2c7f900b7ff68f317a7b0e42231d4aed36227660baf2ee9a4be7e880eb977313%230. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/EC-0019-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+    "projectId": "CTW-26-0009",
+    "vendorEntityId": "ent_txpipe",
+    "evidence": "The contract is titled “Dolos by TxPipe: Maintaining Cardano's Lightweight Data Node, Year 2” and pays the same address as the 2025 contract of TxPipe. The withdrawal: https://www.1694.io/en/cardano-governance-actions/b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf%231. The contract: https://treasury.sundae.fi/budgets/51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e/project/CTW-26-0009, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+    "projectId": "CTW-26-0017",
+    "vendorEntityId": "ent_vacuumlabs",
+    "evidence": "The files of the milestones name Vacuumlabs as the supplier of the contract “Hardware Wallet Maintenance 2026”. Its address has the same staking part as that of the 2025 contract of Vacuumlabs for the same work. The withdrawal: https://www.1694.io/en/cardano-governance-actions/b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf%232. The contract: https://treasury.sundae.fi/budgets/51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e/project/CTW-26-0017, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+    "projectId": "CTW-26-0018",
+    "vendorEntityId": "ent_intersect",
+    "evidence": "The withdrawal funds the support that Intersect gives its Technical Steering Committee. The contract pays the same address as CTW-26-0014, which funds Intersect itself: https://www.1694.io/en/cardano-governance-actions/b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf%233. The contract: https://treasury.sundae.fi/budgets/51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e/project/CTW-26-0018, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02",
+    "noWork": "None expected: coordination and technical review. We looked in the withdrawal, and in the description and evidence of the contract."
+  },
+  {
+    "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+    "projectId": "CTW-26-0014",
+    "vendorEntityId": "ent_intersect",
+    "evidence": "The contract is titled “Intersect: Governance coordination and technical stewardship for the Cardano ecosystem”, and the withdrawal funds Intersect itself: https://www.1694.io/en/cardano-governance-actions/b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf%234. The contract: https://treasury.sundae.fi/budgets/51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e/project/CTW-26-0014, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02",
+    "noWork": "Unclear: it pays to run Intersect, which includes care for the node repositories that many teams share. We looked in the withdrawal, and in the description and evidence of the contract."
+  },
+  {
+    "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+    "projectId": "CTW-26-0013",
+    "vendorEntityId": "ent_teragone",
+    "evidence": "The withdrawal says that Teragone develops and maintains Mithril and “has not previously received direct funding” from the treasury: https://www.1694.io/en/cardano-governance-actions/b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf%235. Input Output announced that the work moved to Teragone: https://www.iog.io/news/mithril-moves-to-teragone-the-next-phase-of-specialist-development. The contract: https://treasury.sundae.fi/budgets/51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e/project/CTW-26-0013, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+    "projectId": "CTW-26-0016",
+    "vendorEntityId": "ent_mlabs",
+    "evidence": "The contract is titled “MLabs Core Tool Maintenance & Enhancement: Plutarch and Ply”, and the withdrawal describes MLabs as the team that does the work: https://www.1694.io/en/cardano-governance-actions/b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf%236. The contract: https://treasury.sundae.fi/budgets/51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e/project/CTW-26-0016, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+    "projectId": "CTW-26-0012",
+    "vendorEntityId": "ent_txpipe",
+    "evidence": "The contract is titled “Oura by TxPipe: Maintaining Cardano's Event Pipeline” and pays the same address as the 2025 contract of TxPipe. The withdrawal: https://www.1694.io/en/cardano-governance-actions/b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf%237. The contract: https://treasury.sundae.fi/budgets/51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e/project/CTW-26-0012, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+    "projectId": "CTW-26-0008",
+    "vendorEntityId": "ent_txpipe",
+    "evidence": "The contract is titled “Pallas by TxPipe: Maintaining Cardano's Core Rust Libraries, Year 2” and pays the same address as the 2025 contract of TxPipe. The withdrawal: https://www.1694.io/en/cardano-governance-actions/b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf%238. The contract: https://treasury.sundae.fi/budgets/51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e/project/CTW-26-0008, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+    "projectId": "CTW-26-0011",
+    "vendorEntityId": "ent_txpipe",
+    "evidence": "The contract is titled “Tx3 by TxPipe: Open API Layer for Cardano's dApp Protocols” and pays the same address as the 2025 contract of TxPipe. The withdrawal: https://www.1694.io/en/cardano-governance-actions/b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf%239. The contract: https://treasury.sundae.fi/budgets/51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e/project/CTW-26-0011, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+    "projectId": "CTW-26-0010",
+    "vendorEntityId": "ent_txpipe",
+    "evidence": "The contract is titled “UTxO RPC by TxPipe: Maintaining Cardano's Integration Standard, Year 2” and pays the same address as the 2025 contract of TxPipe. The withdrawal: https://www.1694.io/en/cardano-governance-actions/b3d452bff7769d7f557ec6b8974760ee6c5e496c276652b654032966621e0ccf%2310. The contract: https://treasury.sundae.fi/budgets/51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e/project/CTW-26-0010, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619",
+    "projectId": "EMI-0010-25",
+    "vendorEntityId": "ent_snek_foundation",
+    "evidence": "The contract is titled “Snek Foundation - ₳5M Loan for Cardano's Global Listing Expansion”, and the proposal says that the legal contract is between the Snek Foundation and Cardano Development Holdings: https://www.1694.io/en/cardano-governance-actions/03f671791fd97011f30e4d6b76c9a91f4f6bcfb60ee37e5399b9545bb3f2757a%230. The contract: https://treasury.sundae.fi/budgets/9e65e4ed7d6fd86fc4827d2b45da6d2c601fb920e8bfd794b8ecc619/project/EMI-0010-25, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02",
+    "noWork": "None expected: a loan for exchange listings. We looked in the withdrawal, and in the description and evidence of the contract."
+  },
+  {
+    "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+    "projectId": "CTW-26-0001",
+    "vendorEntityId": "ent_input_output",
+    "evidence": "The contract is titled “IO: Cardano Developer Experience”. The proposal says that the legal contract is between Input Output and Cardano Development Holdings, and the contracts of Input Output in this budget pay the same address: https://www.1694.io/en/cardano-governance-actions/73e171a4c0730b4b59ecae271ab89f12a9d56360b02920e1f95107dbdc1d6762%230. The contract: https://treasury.sundae.fi/budgets/51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e/project/CTW-26-0001, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+    "projectId": "CTW-26-0002",
+    "vendorEntityId": "ent_input_output",
+    "evidence": "The contract is titled “IO & Ensurable Systems: Cardano Upgrades”. The proposal says that the legal contract is between Input Output and Cardano Development Holdings, and the contracts of Input Output in this budget pay the same address: https://www.1694.io/en/cardano-governance-actions/73e171a4c0730b4b59ecae271ab89f12a9d56360b02920e1f95107dbdc1d6762%231. The contract: https://treasury.sundae.fi/budgets/51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e/project/CTW-26-0002, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02",
+    "noWork": "Unclear: they do not say which of the shared node repositories. We looked in the withdrawal, and in the description and evidence of the contract."
+  },
+  {
+    "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+    "projectId": "CTW-26-0003",
+    "vendorEntityId": "ent_input_output",
+    "evidence": "The contract is titled “IO: Consensus – Leios (Ship It)”. The proposal says that the legal contract is between Input Output and Cardano Development Holdings, and the contracts of Input Output in this budget pay the same address: https://www.1694.io/en/cardano-governance-actions/73e171a4c0730b4b59ecae271ab89f12a9d56360b02920e1f95107dbdc1d6762%232. The contract: https://treasury.sundae.fi/budgets/51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e/project/CTW-26-0003, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+    "projectId": "CTW-26-0004",
+    "vendorEntityId": "ent_input_output",
+    "evidence": "The contract is titled “IO: Cardano Maintenance & Support”. The proposal says that the legal contract is between Input Output and Cardano Development Holdings, and the contracts of Input Output in this budget pay the same address: https://www.1694.io/en/cardano-governance-actions/73e171a4c0730b4b59ecae271ab89f12a9d56360b02920e1f95107dbdc1d6762%233. The contract: https://treasury.sundae.fi/budgets/51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e/project/CTW-26-0004, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02",
+    "noWork": "Unclear: they do not say which of the shared node repositories. We looked in the withdrawal, and in the description and evidence of the contract."
+  },
+  {
+    "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+    "projectId": "CTW-26-0005",
+    "vendorEntityId": "ent_input_output",
+    "evidence": "The contract is titled “IO: Cardano High Assurance Technical Collaboration (1of2)”. The proposal says that the legal contract is between Input Output and Cardano Development Holdings, and the contracts of Input Output in this budget pay the same address: https://www.1694.io/en/cardano-governance-actions/73e171a4c0730b4b59ecae271ab89f12a9d56360b02920e1f95107dbdc1d6762%235. The contract: https://treasury.sundae.fi/budgets/51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e/project/CTW-26-0005, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+    "projectId": "CTW-26-0005-2of2",
+    "vendorEntityId": "ent_input_output",
+    "evidence": "The contract is titled “IO: Cardano High Assurance Technical Collaboration (2of2)”. The proposal says that the legal contract is between Input Output and Cardano Development Holdings, and the contracts of Input Output in this budget pay the same address: https://www.1694.io/en/cardano-governance-actions/73e171a4c0730b4b59ecae271ab89f12a9d56360b02920e1f95107dbdc1d6762%235. The contract: https://treasury.sundae.fi/budgets/51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e/project/CTW-26-0005-2of2, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+    "projectId": "CTW-26-0006",
+    "vendorEntityId": "ent_input_output",
+    "evidence": "The contract is titled “IO & Partners: Enhancing Plutus - Performance, Correctness, and Usability”. The proposal says that the legal contract is between Input Output and Cardano Development Holdings, and the contracts of Input Output in this budget pay the same address: https://www.1694.io/en/cardano-governance-actions/73e171a4c0730b4b59ecae271ab89f12a9d56360b02920e1f95107dbdc1d6762%236. The contract: https://treasury.sundae.fi/budgets/51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e/project/CTW-26-0006, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+    "projectId": "CTW-26-0007",
+    "vendorEntityId": "ent_cardano_foundation",
+    "evidence": "The contract pays the address of the two 2025 contracts of the Cardano Foundation (EMI-0002-25, EMI-0003-25), and the signed milestone form reports the results as those of the Foundation: https://bafkreifhe5sohpyczyuftf7zinskp23jcjkty5aqh7jg6pjcmzmvyuzoqi.ipfs.dweb.link. The proposal had named EMURGO as the facilitator with the legal contract: https://www.1694.io/en/cardano-governance-actions/3f0ff0d848cab1036621f92732fef5ea1cb6466305889777ee95496933dfd1e4%230. The contract: https://treasury.sundae.fi/budgets/51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e/project/CTW-26-0007, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02",
+    "noWork": "None expected: an event. We looked in the withdrawal, and in the description and evidence of the contract."
+  },
+  {
+    "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+    "projectId": "CTW-26-0019",
+    "vendorEntityId": "ent_input_output",
+    "evidence": "The contract is titled “IOR: Cardano Vision 2026: Human Centred, Scalable, Post Quantum Secure”. IOR is Input Output Research, whose proposal this is: https://www.1694.io/en/cardano-governance-actions/5ad10ad39f49a0f93ac91e70482f114fdbcbc05b20ac774dbe23a82efbcb820a%230. The contract: https://treasury.sundae.fi/budgets/51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e/project/CTW-26-0019, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+    "projectId": "CTW-26-0020",
+    "vendorEntityId": "ent_5am_earth_foundation",
+    "evidence": "The contract is titled “5am.earth Foundation: Decentralized Agricultural Trust Layer on Cardano”. The proposal says that Elk GmbH and HashPoint Consulting sign the legal contract as promoters until the 5am.earth Foundation exists: https://www.1694.io/en/cardano-governance-actions/aaa6d9ccb72639c77db46b73bec2eaff9e5fcdfa04909cf1a0f7855a4d31485a%230. The contract: https://treasury.sundae.fi/budgets/51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e/project/CTW-26-0020, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+    "projectId": "CTW-26-0022",
+    "vendorEntityId": "ent_tweag",
+    "evidence": "The contract is titled “Tweag Core Cardano Infrastructure: Treasury Withdrawal 2026–2027”, and the proposal says that the legal contract is between Tweag and Cardano Development Holdings: https://www.1694.io/en/cardano-governance-actions/17e43ffe4b2e0df1787d54f21ac66643c74abb131a326272fceecbdbbdd0d3fc%230. The contract: https://treasury.sundae.fi/budgets/51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e/project/CTW-26-0022, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+    "projectId": "CTW-26-0023",
+    "vendorEntityId": "ent_input_output",
+    "evidence": "The contract is titled “IO: Hydra”. The proposal says that the legal contract is between Input Output and Cardano Development Holdings, and the contracts of Input Output in this budget pay the same address: https://www.1694.io/en/cardano-governance-actions/4f6e5df9a6e14bd49e406e2bbb0d108b3be2be64b9569b930053a0c1eebe0d47%230. The contract: https://treasury.sundae.fi/budgets/51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e/project/CTW-26-0023, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+    "projectId": "CTW-26-0024",
+    "vendorEntityId": "ent_se7en_labs",
+    "evidence": "The contract is titled “Se7en Labs - Daedalus Wallet Maintenance and Improvements 2026-2027”, and the proposal says that Se7en Labs, Inc. delivers the work: https://www.1694.io/en/cardano-governance-actions/d8de068952df50c862fa1bce9b8180d3387976cbae0fb2c3d9ef84f0faaf64d6%230. The contract: https://treasury.sundae.fi/budgets/51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e/project/CTW-26-0024, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  },
+  {
+    "instanceId": "51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e",
+    "projectId": "CTW-26-0025",
+    "vendorEntityId": "ent_alphagrowth",
+    "evidence": "The contract is titled “AlphaGrowth - Cardano PRIME - Treasury Funding, Custody and Program Execution”, and the proposal says that AlphaGrowth executes the programme: https://www.1694.io/en/cardano-governance-actions/529dccaadaa000746c22f1682574cb3f436eeba4d19710b90791a54226dc96d7%230. The contract: https://treasury.sundae.fi/budgets/51486a2f1496d4d3a688a9b111971aa9b731ed045d900b601345ca4e/project/CTW-26-0025, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02",
+    "noWork": "None expected: it passes the money on. The work of each grant is linked to that grant. We looked in the withdrawal, and in the description and evidence of the contract."
+  },
+  {
+    "instanceId": "d161c89f1123fac8043df44aeec0ca36b2a76e84df47592fe92980ac",
+    "projectId": null,
+    "vendorEntityId": "ent_blink_labs",
+    "evidence": "The treasury contract is named “Blink Labs Dingo Treasury 2026” and holds only this withdrawal, which Blink Labs proposed for its node Dingo: https://www.1694.io/en/cardano-governance-actions/f35285db3c4e085ad331843b3007737952b8a322bb3216311edc37fdf44ad3da%230, read 2027-01-02.",
+    "reviewer": "1694.io research",
+    "reviewedOn": "2027-01-02"
+  }
+]

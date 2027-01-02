@@ -8,6 +8,8 @@ import v3 from './data/public-record-2026-12-21-v3.json';
 import entityWork from './data/entity-work-2026-12-30.json';
 import workAwards from './data/entity-work-awards-2026-12-30.json';
 import grantAwards from './data/entity-work-awards-2026-12-31.json';
+import projectVendors from './data/project-vendors-2027-01-02.json';
+import projectWork from './data/entity-work-awards-2027-01-02.json';
 import relationships from './data/entity-relationships-2026-12-31.json';
 import drepLinks from './data/drep-links-2026-12-24.json';
 import { snapshotDrepAlias } from '../governance/delegator-stake.sql';
@@ -16,7 +18,7 @@ import {
   seedEntityCatalogue,
   entityCatalogueChecksum,
 } from './entity-registry.seed';
-import { workTypeOf } from './entity-registry.schema';
+import { TREASURY_AWARD, workTypeOf } from './entity-registry.schema';
 import { EntityRecordsRepository } from './entity-records.repository';
 
 type ListedEntity = { id: string; slug: string; kind: string };
@@ -343,6 +345,11 @@ describe('entity public-record catalogue', () => {
         '0d7292c3e6f5c2cadd34f9665c05e9a82d2121276937afb5a21097520be2013c',
       'entity-work-awards-2026-12-31':
         '134662240ca87b6929e7ccd1480c6d620a1d2f12821f4c8d74e0f17e9357cd23',
+      // Change these two only until the files are merged.
+      'entity-work-awards-2027-01-02':
+        '39dc2b543152b8eb955cbd4ace5017ba8e0c220186900baa24cbb1d62bbb603c',
+      'project-vendors-2027-01-02':
+        'df8d3f855826e56f41d44a9867c2ae5700145fa57d8f2483adb1c9320ec47e4b',
       'orion-fund-2026-12-29':
         '3abe8d7e85bdee467f17535445372a53d1a79d63fe52c4a92ef862e63577306b',
       'prime-grantees-2026-12-27':
@@ -453,8 +460,9 @@ describe('entity public-record catalogue', () => {
   it('the work catalogue answers for code and apps of every entity, with evidence that can be opened', () => {
     const catalogue = validateEntityCatalogue(entityWork);
     const listed = new Map(catalogue.entities.map((e) => [e.id, e]));
+    const later = new Map(projectVendors.entities.map((e) => [e.id, e]));
     for (const { id, slug, kind } of entitiesInCatalogues())
-      expect(listed.get(id), id).toMatchObject({ slug, kind });
+      expect(listed.get(id) ?? later.get(id), id).toMatchObject({ slug, kind });
     for (const { slug, work = [], nothingFound = [] } of catalogue.entities) {
       const found = work.map((w) => workTypeOf(w.kind));
       expect(
@@ -466,6 +474,48 @@ describe('entity public-record catalogue', () => {
         // Which award paid for the work is checked by a person, one by one (#894).
         expect(w.awards, `${slug} ${w.ref}`).toBeUndefined();
       }
+    }
+  });
+  it('the vendors added in 2027 have an answer for code and apps too', () => {
+    const files = [projectVendors, projectWork].map(validateEntityCatalogue);
+    for (const { id, actions } of projectVendors.entities) {
+      expect(actions.map((a) => a.role)).toEqual(['recipient']);
+      const answers = files
+        .flatMap((file) => file.entities.filter((e) => e.id === id))
+        .flatMap(({ work = [], nothingFound = [] }) => [
+          ...work.map((w) => workTypeOf(w.kind)),
+          ...nothingFound.map((n) => n.type),
+        ]);
+      expect(answers.sort(), id).toEqual(['code', 'leaderboard_app']);
+    }
+  });
+  it('the links of 2027 confirm every suggested treasury link, and name a source and a reviewer', () => {
+    const links = (...files: unknown[]) =>
+      files.flatMap((file) =>
+        validateEntityCatalogue(file).entities.flatMap(({ id, work = [] }) =>
+          work.flatMap(({ kind, ref, awards = [] }) =>
+            awards.map((a) => ({
+              ...a,
+              name: [id, kind, ref, a.awardSource, a.awardId].join(' '),
+            })),
+          ),
+        ),
+      );
+    const earlier = links(workAwards, grantAwards);
+    const treasury = earlier.filter((l) => l.awardSource === TREASURY_AWARD);
+    const now = links(projectWork);
+    expect(treasury).toHaveLength(56);
+    expect(
+      now
+        .filter((l) => l.reviewer === 'Darlington')
+        .map((l) => l.name)
+        .sort(),
+    ).toEqual(treasury.map((l) => l.name).sort());
+    for (const { name, status, evidence } of now) {
+      expect(evidence, name).toMatch(/https:\/\//);
+      expect(evidence.endsWith('Not yet checked by a person.'), name).toBe(
+        status === 'suggested',
+      );
     }
   });
   it('repository exposes append, not update/delete, and refuses personally named authors', async () => {

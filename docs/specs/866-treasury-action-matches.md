@@ -12,7 +12,8 @@ Every enacted treasury withdrawal is matched to the projects it funds, or marked
 | `tracking` | `project`, `contract` (contract level only) or `wallet` (an ordinary wallet) |
 | `instance_id` | The treasury contract instance. Null for a wallet |
 | `project_id` | The vendor project ID. Only for `project` |
-| `vendor_entity_id` | The vendor's entry in the entity registry, where the reviewer named one |
+| `vendor_entity_id` | The vendor's entry in the entity registry |
+| `vendor_evidence`, `vendor_reviewer`, `vendor_reviewed_on` | How we know the vendor, and who confirmed it. Apart from the match ([spec 940](940-project-vendors.md#the-columns)) |
 | `evidence` | Why the reviewer accepted the match |
 | `reviewer`, `reviewed_on` | Who confirmed it and when. Both null means it is only a suggestion |
 
@@ -24,7 +25,7 @@ Every enacted treasury withdrawal is matched to the projects it funds, or marked
 
 `treasury.tracking` on `GET /governance-actions/:id` is null until the withdrawal is enacted, and always null off Mainnet, where the tracked contracts are ([spec 864](864-treasury-tracking.md#preview)). After that it has a `state` of `project`, `contract`, `wallet` or `unmatched`, and the reviewed `matches`. `unmatched` means that nobody has reviewed the withdrawal. It never means zero paid, and suggestions never appear. The action page states the same thing in words.
 
-A vendor merged into another entry in the registry is shown under the entry that stays.
+A match names its vendor only once the vendor itself is reviewed ([spec 940](940-project-vendors.md)). A vendor merged into another entry in the registry is shown under the entry that stays.
 
 The evidence, reviewer and suggestions are not in the public API. Operators can read them in the CMS.
 

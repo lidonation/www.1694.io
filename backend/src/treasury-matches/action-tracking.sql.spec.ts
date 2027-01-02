@@ -4,6 +4,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import details from '../funding-groups/data/proposal-details-2026-11-19.json';
 import { EntityMerges1796425500000 } from '../migrations/1796425500000-EntityMerges';
 import { TreasuryActionMatches1798380000000 } from '../migrations/1798380000000-TreasuryActionMatches';
+import { TreasuryVendorReview1798856400000 } from '../migrations/1798856400000-TreasuryVendorReview';
 import { readActionTracking } from './action-tracking.reader';
 import enacted from './data/enacted-withdrawals-2026-12-27.fixture.json';
 
@@ -64,6 +65,7 @@ describe.skipIf(!url)('treasury action matches (#866, Postgres)', () => {
       BEGIN RAISE EXCEPTION 'append-only'; END $$`);
     await new EntityMerges1796425500000().up(db.createQueryRunner());
     await new TreasuryActionMatches1798380000000().up(db.createQueryRunner());
+    await new TreasuryVendorReview1798856400000().up(db.createQueryRunner());
   });
   afterAll(async () => {
     if (db.isInitialized) await db.destroy();
@@ -152,6 +154,57 @@ describe.skipIf(!url)('treasury action matches (#866, Postgres)', () => {
       [unseen],
     );
     expect((await tracking(unseen)).state).toBe('project');
+  });
+
+  it('names a vendor only once the vendor itself is reviewed', async () => {
+    const ref = `${'e'.repeat(64)}#0`;
+    const vendors = async () =>
+      (await tracking(ref)).matches.map((m) => m.vendor?.slug ?? null);
+    const set = (values: string) =>
+      db.query(
+        `UPDATE treasury_action_matches SET ${values} WHERE action_ref=$1`,
+        [ref],
+      );
+    await insert({ action_ref: ref, vendor_entity_id: 'ent_input_output' });
+    expect(await vendors()).toEqual([null]);
+    await set(
+      `vendor_evidence='Signed form.',vendor_reviewer='Reviewer',vendor_reviewed_on='2027-01-02'`,
+    );
+    expect(await vendors()).toEqual(['input-output']);
+    await set('vendor_entity_id=NULL');
+    expect(await vendors()).toEqual([null]);
+  });
+
+  it.each([
+    { vendor_entity_id: 'ent_tweag', vendor_reviewer: 'Reviewer' },
+    {
+      vendor_entity_id: 'ent_tweag',
+      vendor_reviewer: 'Reviewer',
+      vendor_reviewed_on: '2027-01-02',
+    },
+    { vendor_evidence: 'The titles match.' },
+  ])('refuses the vendor review %o', async (row) => {
+    await expect(insert({ project_id: 'CTW-26-0098', ...row })).rejects.toThrow(
+      'treasury_vendor_',
+    );
+  });
+
+  it('gives the older code no suggested vendor to publish when it is reverted', async () => {
+    const runner = db.createQueryRunner();
+    await runner.startTransaction();
+    try {
+      await runner.query(
+        `UPDATE treasury_action_matches SET vendor_reviewer=NULL,vendor_reviewed_on=NULL WHERE vendor_entity_id='ent_tweag'`,
+      );
+      await new TreasuryVendorReview1798856400000().down(runner);
+      const rows = (await runner.query(
+        `SELECT DISTINCT vendor_entity_id AS id FROM treasury_action_matches WHERE vendor_entity_id IS NOT NULL`,
+      )) as { id: string }[];
+      expect(rows).toEqual([{ id: 'ent_input_output' }]);
+    } finally {
+      await runner.rollbackTransaction();
+      await runner.release();
+    }
   });
 
   it('gives no tracking off Mainnet, where no contract is read', async () => {
